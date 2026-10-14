@@ -1,7 +1,8 @@
-// v6 low-hp discipline on the v5 shield star-farm. Same star loop, fire rule, shield casts,
-// and boost tag as tank v5 (agx version 5, a8f39f54). At 1 hp with the shield down, skip a
-// center star a rival can shoot and take a repair or a covered cell. After the shield drops,
-// step off a close line. The waiting cell minimizes open lines. Plan: docs/tank/PLAN_v6.md.
+// v7: v6 low-hp discipline (PR #24) plus D5 on the v5 shield star-farm. Same star loop, fire
+// rule, shield casts, and boost tag as tank v5 (agx version 5, a8f39f54). At 1 hp with the
+// shield down, skip a center star a rival can shoot and take a repair or a covered cell. After
+// the shield drops, step off a close line. With no live star and a rival in sight, a 1 hp hull
+// holds a covered cell instead of the ring waiting cell. Plans: docs/tank/PLAN_v6.md, PLAN_v7.md.
 // LOADOUT is emitted by the official kit on o.first.
 const LOADOUT = 'shield';
 
@@ -557,6 +558,14 @@ function decide(me, rivals, game, q) {
     const boxes = (game.pickups || []).filter(p => p && p.kind === 'ammo' && finite(p.x) && finite(p.y)).map(cellOf);
     const r = boxes.length ? pathTo(field, (x, y) => boxes.some(k => k[0] === x && k[1] === y), AMMO_STEPS * STEP_TICKS) : null;
     if (r && queueSteps(q, r.steps, stride)) return 'ammo';
+  }
+
+  // D5. Low hull, no live star, a rival in sight: hold a covered cell (grass, or no open line) inside
+  // Chebyshev 5 instead of the ring waiting cell. IDLE_LIMIT still forces a move.
+  if (low && !starCell && rivals.length && idle < IDLE_LIMIT) {
+    if (covered(cell[0], cell[1])) { q.wait(2); return 'cover'; }
+    const nest = pathTo(field, covered, 90);
+    if (nest && queueSteps(q, nest.steps, stride)) return 'cover';
   }
 
   // D3. No live star: waiting cell within Chebyshev 3. Hold it. At IDLE_LIMIT ticks, leave so the span stays under 50.
