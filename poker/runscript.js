@@ -1,18 +1,16 @@
 /* METHOD
-H1-v4 (dev) — job 191812ca learn. H1-v3 any-position ~12% blocker 3bet
-  is gone. That mix fired 0/4 and did not cause the gate miss
-  (−690.000 mbb/hand vs T30 −363.542, Δ −326.458). Field was jam-heavy;
-  the earlier overfold read was table-specific. See LEARN_H1v3_191812ca.md.
-Why: UTG 77–88 are the early-seat medium to drop. A sized blocker 3bet
-  stays only BTN/SB vs a min-open. Unopened blockers stay folds. No jam retune.
-What: H1-v2 lines. UTG medium drops 77–88 (keep 99–JJ, AQ, AJs+, KQs).
-  HJ/CO/BTN/SB/BB keep 77–JJ. Facing exactly one open, position BTN or SB,
-  toCall ≤ 3×level.bb, blocker (ATs–A2s or KQo) hashes hole+pot+street and
-  min-raises ~9% (mix < 0.09) when canRaise; else fold/check.
-  Premium jam QQ+/AK. Medium open to=clamp(300). Face raise: jam/call
-  premium else fold. Postflop trips+ or short-SPR top pair+.
+H1-v5 (dev) — job eb595415 learn. H1-v4 tip v5: −157.500 mbb/hand,
+  legal 0/252, rank 6/6. Clears T30 and H1-v3, still cellar.
+  See docs/poker/LEARN_H1v4_eb595415.md.
+Why: After our opens the field folds ~87%. The ~9% BTN/SB blocker mix
+  under-fired. Steal more from CO/BTN. No jam retune.
+What: H1-v4 lines. UTG still drops 77–88. CO/BTN unopened also open
+  ATs–A2s, KQo, KJs, QJs, ATo at to=clamp(300). Those extras fold from
+  UTG/HJ/SB (BB checks when toCall is 0). Facing exactly one min-open (toCall ≤ 3×level.bb),
+  CO/BTN/SB blocker (ATs–A2s or KQo) min-raises ~21% (mix < 0.21) when
+  canRaise; else fold/check. Premium jam QQ+/AK. Postflop unchanged.
 Locks: always {type}; to only; allin; O(1); no cross-rotation memory.
-Gate: stay on dev until mbb > T30 again. No main.
+Gate: dev only. No main until Expert preferred bar / #1. No agx submit.
 END */
 
 function p4Rank(card) {
@@ -59,6 +57,20 @@ function isBlocker(h) {
   if (isPremium(h) || isOpenBand(h)) return false;
   if (h.suited && h.a[0] === 'A') return true;
   return !h.pair && !h.suited && h.a[0] === 'K' && h.b[0] === 'Q';
+}
+
+/**
+ * CO/BTN unopened steal extras. Not part of the medium band and not opened
+ * from UTG/HJ/SB/BB: ATs–A2s, KQo, KJs, QJs, ATo.
+ */
+function isLateSteal(h) {
+  if (isPremium(h) || isOpenBand(h)) return false;
+  if (h.suited && h.a[0] === 'A') return true; // ATs–A2s
+  if (h.suited && h.a[0] === 'K' && h.b[0] === 'J') return true; // KJs
+  if (h.suited && h.a[0] === 'Q' && h.b[0] === 'J') return true; // QJs
+  if (!h.pair && !h.suited && h.a[0] === 'K' && h.b[0] === 'Q') return true; // KQo
+  if (!h.pair && !h.suited && h.a[0] === 'A' && h.b[0] === 'T') return true; // ATo
+  return false;
 }
 
 function p4HasStraight(ranks) {
@@ -152,9 +164,20 @@ function keepsSmallPairs(view) {
   return p === 'HJ' || p === 'CO' || p === 'BTN' || p === 'SB' || p === 'BB';
 }
 
-function isBtnOrSb(view) {
+/** CO and BTN. Trace labels are the exact strings already used by H1-v4. */
+function isCoOrBtn(view) {
   const p = seatPosition(view);
-  return p === 'BTN' || p === 'SB';
+  return p === 'CO' || p === 'BTN';
+}
+
+/**
+ * Late blocker 3bet seats. eb595415 labels are UTG/HJ/CO/BTN/SB/BB.
+ * LEARN lists CO facing min-opens with BTN and SB, so CO is included.
+ * Unlabeled seats are not late.
+ */
+function isLateBlockerSeat(view) {
+  const p = seatPosition(view);
+  return p === 'CO' || p === 'BTN' || p === 'SB';
 }
 
 /** Big blind from view.level.bb (this match: sb 50, bb 100). Missing bb → 0. */
@@ -222,9 +245,9 @@ function act(view) {
         }
         if (canType(view, 'call')) return { type: 'call' };
       }
-      // BTN/SB vs exactly one min-open: blocker ~9% min-raise. Else fold/check.
-      if (aggressiveCount(view) === 1 && isBtnOrSb(view) && isMinOpen(view)
-          && isBlocker(h) && mixUnit(view) < 0.09) {
+      // CO/BTN/SB vs exactly one min-open: blocker ~21% min-raise. Else fold/check.
+      if (aggressiveCount(view) === 1 && isLateBlockerSeat(view) && isMinOpen(view)
+          && isBlocker(h) && mixUnit(view) < 0.21) {
         if (view.canRaise && canType(view, 'raise')) {
           const to = clampTo(view, view.minRaiseTo);
           if (to != null) return { type: 'raise', to };
@@ -240,7 +263,8 @@ function act(view) {
       if (to != null) return { type: 'raise', to };
     }
     const medium = keepsSmallPairs(view) ? isOpenBand(h) : isUtgOpenBand(h);
-    if (medium && view.canRaise && canType(view, 'raise')) {
+    const lateSteal = isCoOrBtn(view) && isLateSteal(h);
+    if ((medium || lateSteal) && view.canRaise && canType(view, 'raise')) {
       const to = clampTo(view, 300);
       if (to != null) return { type: 'raise', to };
     }
