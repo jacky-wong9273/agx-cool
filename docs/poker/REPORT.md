@@ -21,6 +21,20 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
+### 2026-10-14 — T30 blindfold 30% split → main (landed)
+
+- **Why:** Jacky override — try trivial winprob split live on agx.cool before H1; future H1 builds on probabilistic all-in by strength/street.
+- **What changed:** `poker/runscript.js` on `main` (`23e4a71ce4b3c50243f163160753fb516a0d0336`). Proxy winprob `p` (O(1), no Monte-Carlo): preflop = p4Preflop-style score/20; postflop = p4Strength-style made+draw. `p <= 0.30` → fold or check only (never call/bet/raise/allin); `p > 0.30` → `{type:'allin'}` if `allin` is legal, else safeLegal. Locks: always `{type}`; emit `allin` (not `all_in`); empty `legal` → check/fold/call/allin else `{type:'check'}`; no cross-rotation memory.
+- **Data-driven results:** Landed on `main` in `23e4a71ce4b3c50243f163160753fb516a0d0336`. Live score still pending — legal faults and mbb once the agx.cool post is in.
+- **Traces:** none yet (pending live score)
+
+### 2026-10-14 — H1 deterministic TAG shell on `dev`
+
+- **Why:** First Jacky green-light experiment — Probabilistic TAG path; ship preflop chart first, get clamp/legal feedback before mix freqs.
+- **What changed:** `poker/runscript.js` on `dev` at `00c5991` (tight/wide charts, premium 3bet, postflop passive). Label: **deterministic TAG shell**. Connectors one-liner: `rLo>=2` (`84f2a33`). Left on `dev` only; not copied onto this `main` ship.
+- **Data-driven results:** Pending — await `dev` match / JSONL. Kill thresholds: legal failures >0 on happy path; clamp rate >5% on raise acts → fix sizing before strategy claims.
+- **Traces:** none yet (`docs/poker/traces/`)
+
 ### 2026-10-14 — blindfold all-in TEST (not H1)
 
 - **Why:** Probe deterministic opponents with a legal always-shove before any H1 ship.
