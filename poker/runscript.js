@@ -1,11 +1,14 @@
 /* METHOD
-H1-v2 (dev) — T30 learn 2026-10-14 (match 22b9d6d5, −363 mbb, 0 legal faults).
-Why: T30 p>0.30 jam was too loose (~19% shove, speculative 100bb jams).
-What: premium-only jam (QQ+/AK); medium hands open to=clamp(300) or fold;
-  face raise → jam/call premium else fold; postflop all-in only strong made
-  (trips+) or short SPR with top pair+; else check/fold/call. No hash mix yet.
+H1-v3 (dev) — tip v3 H1-v2 learn (jobs 52c90d1c, 359a1699, bfa5d3c7).
+Why: blocker 3bets were 0/38. Unopened blockers 0/57 stay folds.
+  Medium opens (22/22 to 300) and premium jams stay. Postflop left alone.
+  Field overfolds to opens and to sized 3bets; jam stays tight.
+What: H1-v2 lines, plus facing exactly one raise/bet/allin with a blocker
+  (ATs–A2s or KQo), a hash of hole cards + pot + street 3bets ~12%
+  to clamp(minRaiseTo) when canRaise; else fold/check. No jam retune.
+  No new open mix. O(1); no cross-rotation memory.
 Locks: always {type}; to only; allin; O(1); no cross-rotation memory.
-Gate: stay on dev until mbb beats T30 and MODEL/REPORT cite LEARN_T30.
+Gate: stay on dev until a feedback match holds mbb vs T30.
 END */
 
 function p4Rank(card) {
@@ -35,6 +38,13 @@ function isOpenBand(h) {
     if (h.a[0] === 'A' && h.b[0] === 'Q') return true; // AQ
   }
   return false;
+}
+
+/** Blockers: suited ace outside premium and the medium open band (ATs–A2s), or KQo. */
+function isBlocker(h) {
+  if (isPremium(h) || isOpenBand(h)) return false;
+  if (h.suited && h.a[0] === 'A') return true;
+  return !h.pair && !h.suited && h.a[0] === 'K' && h.b[0] === 'Q';
 }
 
 function p4HasStraight(ranks) {
@@ -101,7 +111,27 @@ function clampTo(view, desired) {
 }
 
 function facingRaise(view) {
-  return (view.actions || []).some(a => a.type === 'raise' || a.type === 'bet' || a.type === 'allin');
+  return aggressiveCount(view) > 0;
+}
+
+function aggressiveCount(view) {
+  let n = 0;
+  for (const a of (view.actions || [])) {
+    const t = a && a.type;
+    if (t === 'raise' || t === 'bet' || t === 'allin') n++;
+  }
+  return n;
+}
+
+/** Unit mix in [0, 1). Hole cards + pot + street only — no rotation or recent. */
+function mixUnit(view) {
+  const cards = ((view.me && view.me.cards) || []).slice().sort().join(',');
+  const text = [cards, String(view.pot), String(view.street)].join('|');
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    hash = Math.imul(hash ^ text.charCodeAt(i), 16777619) >>> 0;
+  }
+  return hash / 4294967296;
 }
 
 function foldOrCheck(view) {
@@ -144,6 +174,13 @@ function act(view) {
           if (to != null) return { type: 'raise', to };
         }
         if (canType(view, 'call')) return { type: 'call' };
+      }
+      // Single open + blocker: ~12% min-raise. Misses, and can't-raise, fold/check.
+      if (aggressiveCount(view) === 1 && isBlocker(h) && mixUnit(view) < 0.12) {
+        if (view.canRaise && canType(view, 'raise')) {
+          const to = clampTo(view, view.minRaiseTo);
+          if (to != null) return { type: 'raise', to };
+        }
       }
       return foldOrCheck(view);
     }
