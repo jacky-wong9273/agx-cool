@@ -15,12 +15,31 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-14 | `52c90d1c-1d1d-40bf-ba87-2db7c2467a8f` (H1-v2 v3, own seat 4) | [2026-10-14_52c90d1c-1d1d-40bf-ba87-2db7c2467a8f_training.jsonl](traces/2026-10-14_52c90d1c-1d1d-40bf-ba87-2db7c2467a8f_training.jsonl) | v3 medium-open / blocker mix + mbb vs T30 |
+| 2026-10-14 | `359a1699-68c3-47d1-98b2-fc09264a6351` (H1-v2 v3, own seat 2) | [2026-10-14_359a1699-68c3-47d1-98b2-fc09264a6351_training.jsonl](traces/2026-10-14_359a1699-68c3-47d1-98b2-fc09264a6351_training.jsonl) | v3 medium-open / blocker mix + mbb vs T30 |
+| 2026-10-14 | `bfa5d3c7-b664-4ca8-bbce-323d64131f85` (H1-v2 v3, own seat 1) | [2026-10-14_bfa5d3c7-b664-4ca8-bbce-323d64131f85_training.jsonl](traces/2026-10-14_bfa5d3c7-b664-4ca8-bbce-323d64131f85_training.jsonl) | v3 medium-open / blocker mix + mbb vs T30 |
 | 2026-10-14 | `bbbcf543-8bab-4213-93d2-679e30149ace` (H1-v2 gate, own seat 1) | [2026-10-14_bbbcf543-8bab-4213-93d2-679e30149ace_training.jsonl](traces/2026-10-14_bbbcf543-8bab-4213-93d2-679e30149ace_training.jsonl) | H1-v2 legal faults + mbb vs T30 |
 | 2026-10-14 | `22b9d6d5-69a6-4f9a-b683-28a7928e5660` (version 2, own seat 2) | [2026-10-14_22b9d6d5-69a6-4f9a-b683-28a7928e5660_training.jsonl](traces/2026-10-14_22b9d6d5-69a6-4f9a-b683-28a7928e5660_training.jsonl) | T30 legal-fault rate + mbb |
 
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-14 — H1-v2 version 3 follow-up traces
+
+- **Why:** Next learn cut needs more scored version-3 matches after gate job `bbbcf543-8bab-4213-93d2-679e30149ace`. Interest only, not implemented: medium-open / blocker mix rates, legal faults, mbb versus T30 **−363.542**.
+- **What changed:** Nothing in strategy. `poker/runscript.js` and `tank/` are untouched. Three new own-seat `training.jsonl` files from succeeded `mine=true` jobs whose metadata `source_hash` is `f11ce8d102c512d43f44e526f69050cabf27e346823507e2cbed12dba58e5525` and `version_id` is `7fcc4166-acfc-49a3-a902-e85986b5200e` (same hash as the live version 3 gate trace). `GET /me/competitions` still shows poker `current_version` number `3`, `code_hash_short` `f11ce8d102c5` (`x-request-id` `fbff2361b16f4371bf2b015545ac33f4`).
+- **Data-driven results:** Each match is 240 hands, bb 100. mbb/hand is platform `scores[seat]`. Legal faults are `fault: true` decision rows (platform `faults[seat]` is also 0). Returned action counts. Unopened = preflop with no prior bet/raise/allin. Open = unopened `raise`; jam = unopened `allin`. Medium band = 77–JJ, AQ, AJs+, KQs. Blocker = off-chart ace, or KQ/KJ/KT/QJ outside that band. Every returned `allin` was applied as `raise` with `fault: false` (10/10); those rows stay in the allin column.
+
+| Job | Finished (UTC) | Seat | Legal faults | mbb/hand | Δ vs T30 | Rank | fold/check/raise/allin | Unopened open / jam | Medium open | Blocker voluntary |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- | --- | --- |
+| `52c90d1c-1d1d-40bf-ba87-2db7c2467a8f` | 09:00:39 | 4 | 0/230 | −88.292 | +275.250 | 3/6 | 218/5/3/4 | 3/153 · 3/153 | 3/3 to 300 | 0/16 |
+| `359a1699-68c3-47d1-98b2-fc09264a6351` | 09:10:32 | 2 | 0/241 | +364.583 | +728.125 | 1/6 | 209/16/13/3 | 13/169 · 2/169 | 13/13 to 300 | 0/27 |
+| `bfa5d3c7-b664-4ca8-bbce-323d64131f85` | 09:20:42 | 1 | 0/244 | −200.000 | +163.542 | 5/6 | 233/2/6/3 | 6/120 · 0/120 | 6/6 to 300 | 0/14 |
+| pooled | — | — | 0/715 | +25.431 | +388.973 | — | 660/23/22/10 | 22/442 · 5/442 | 22/22 to 300 | 0/57 |
+
+Hand-weighted pooled mbb is net +1831 over 720 hands. Calls and bets: 0. Facing a raise, medium 20/20 fold and blocker 38/38 fold; premium jam 5/5 unopened and 5/5 facing. Postflop decisions 22, all check or fold (0 allin). Blocker mix rate is 0 on these three traces. All three beat T30’s −363.542; two are still negative in absolute mbb.
+- **Traces:** `docs/poker/traces/2026-10-14_52c90d1c-1d1d-40bf-ba87-2db7c2467a8f_training.jsonl`, `docs/poker/traces/2026-10-14_359a1699-68c3-47d1-98b2-fc09264a6351_training.jsonl`, `docs/poker/traces/2026-10-14_bfa5d3c7-b664-4ca8-bbce-323d64131f85_training.jsonl`
 
 ### 2026-10-14 — H1-v2 premium jam → main
 
