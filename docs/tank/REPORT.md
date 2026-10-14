@@ -25,6 +25,14 @@ Raw exports live on `main` under `traces/` (the version-3 ship commit). This `de
 
 ## Change + results log (newest first)
 
+### 2026-10-15 — v7 for the 08:00 HKT round (dev, PR #26)
+
+- **Why:** The overnight export (`OVERNIGHT_2026-10-15.md`, version 5 × 135) puts 265/297 deaths at 1 hp, and the biggest bucket is **174** at 1 hp inside Chebyshev 3 *off* a star cell. v6 (PR #24) covers the on-star deaths (D1) and the shield gap (D2). Its no-star waiting cell (D3) still sits inside Chebyshev 3 at 1 hp, among the center shield tanks that kill us (小刘鸭 17, XDDCC 16, COMP7607 13).
+- **What changed:** `tank/runscript.js` = PR #24's v6 (`8e3533c`) plus **D5**: hp ≤ 1, shield down and on cooldown, no live star, a rival in sight, idle < 30 → hold or path to the nearest covered cell (grass or no open line, inside Chebyshev 5) instead of the D3 ring cell. Star loop, D1–D4, fire, shield casts, boost tag, and safety unchanged. `tank/sim/*` comes in from PR #24. Plan: `docs/tank/PLAN_v7.md`. No agx.cool submit from this branch. No `main` push.
+- **Data-driven results (local, not ranked):** smoke on all 157 overnight training logs PASSED: 29,407 calls, invalid 0, thrown 0, caught 0, p99 1.618 ms, source 29,987 bytes; mirror ×4 faults 0, idle ≤ 34, every seat fires. Against three v5 copies (seeds 31 and 47, 192 matches) v6 → v7: wins 73 → 85, deaths 2.56 → 2.39, place mean 2.15 → 2.05, stars mean 3.58 → 3.56. Against controller + rusher + ambusher: wins 92 → 89, place mean 1.75 → 1.75, stars mean 6.73 → 6.25. Faults 0 in every row.
+- **Live gates (≥ 8 matches):** faults 0 and fire every match; deaths ≤ 1.80 (v5 1.94); 1 hp ring deaths off a star ≤ 50% (v5 59%); ticks at 1 hp median ≤ 420 (v5 488); stars median ≥ 6, revert to v6 below 5; place median ≤ 2, wins ≥ 40%.
+- **Traces:** `docs/tank/traces/2026-10-15_overnight_*_training.jsonl` (157).
+
 ### 2026-10-15 — overnight export, versions 3–5 (docs only)
 
 - **Why:** Score the live tank window from 2026-10-14 10:00Z through 23:00Z, including cloak version 4 and the star-farm version 5, and hold PR #24 (low-hp discipline, `8e3533c` / runscript `1ea00bb`) up against those matches.

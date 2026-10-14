@@ -25,6 +25,14 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
+### 2026-10-15 — H1-v6 for the 08:00 HKT round (dev, PR #26)
+
+- **Why:** The overnight export (`OVERNIGHT_2026-10-15.md`, 79 H1-v4 matches) shows fold-to-open **97.3%** with **0** calls, and **226 / 231** folds as BB to a sized SB open. The field opens SB 83.6%, BTN 52.3%, CO 35.4% and folds a single open 78–81%; its modal 3-bet is 3×. We fold 77–JJ/AQ/AJs+/KQs to those opens. Our BTN opens are uncontested 60%.
+- **What changed:** `poker/runscript.js` = H1-v5.1 (`a8f39f5`: SB steal, 1/3-pot heads-up c-bet, 3× blocker 3-bet) plus **`LATE_3BET`** (BTN/SB/BB 3-bet the medium band to 3× a single uncalled min-open from CO/BTN/SB; BB vs SB also 3-bets the CO/BTN extras and 22–66, KTs, QTs, JTs, KJo, A9o) and **`BTN_WIDE`** (BTN first-in adds 22–66, KTs, QTs, JTs, KJo, A9o). New `poker/sim/diff.js` replays recorded decisions through two scripts. `poker/sim/*` comes in from PR #19. Plan: `docs/poker/PLAN_v6.md`. No agx.cool submit from this branch. No `main` push.
+- **Data-driven results (local replay, not ranked):** smoke on the overnight traces **36 PASS / 0 FAIL** (legal fuzz 0 invalid, 0 new jams vs `418d984`). Replay of 20,173 recorded decisions: illegal 0, thrown 0, p99 0.028 ms. 146 `fold → raise` changes vs H1-v5.1: BTN first-in 48, BB vs SB 34, BTN vs CO 16, BB vs CO 15, SB vs CO 14, SB vs BTN 11, BB vs BTN 8. Expected about +10 to +20 mbb/hand over H1-v5.1 (estimate, not measured).
+- **Live gates (≥ 8 matches):** faults 0; fold-to-open ≤ 95%; VPIP ≥ 6.5%; BB fold to a sized SB open ≤ 90%; our 3-bet fold-through ≥ 45% and 4-bet against us ≤ 20% (above 25% → `LATE_3BET = false`); mbb median ≥ −60; place median ≤ 4; T30 floor on ≥ 80%.
+- **Traces:** `docs/poker/traces/2026-10-15_overnight_*_training.jsonl` (79).
+
 ### 2026-10-15 — overnight export, H1-v4 version 5 (docs only)
 
 - **Why:** Score every live H1-v4 match from 2026-10-14 10:00Z through 23:00Z, and hold H1-v5.1 (`1d78917` on the PR #19 line; `a8f39f5` is the docs commit on that line) up against those matches.
