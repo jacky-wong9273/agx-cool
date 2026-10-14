@@ -25,7 +25,7 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 - **Why:** Probe deterministic opponents with a legal always-shove before any H1 ship.
 - **What changed:** `poker/runscript.js` returns `{type:'allin'}` when `legal` contains `allin`; otherwise `safeLegal` uses `clampTo` / `canRaise` for a max bet or raise, and calls only if already committed or pot odds are trivial, else folds.
-- **Data-driven results:** pending the agx.cool version and the next poker round.
+- **Data-driven results:** version 1 created. POST 202 `admission_checking` at 2026-10-14T07:55:14Z (`request_id` `fb46e3e7-ee8b-50ea-a44d-5ef5a08f0211`, `source_sha256` `21ab37b62bedc9f087dc65cc49379d7ad6c7658d3f78dc83aa7feb6767ae29c0`); status `passed`; confirm POST 201 at 2026-10-14T07:55:27Z, version `1`, `code_hash_short` `21ab37b62bed`, entry `active`, `effective` `next_round`. Match results not in yet.
 - **Traces:** none yet
 
 ### 2026-10-14 — v0 template bootstrap

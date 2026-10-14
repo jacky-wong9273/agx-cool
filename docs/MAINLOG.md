@@ -4,6 +4,8 @@
 
 Temporary `poker/runscript.js`: `{type:'allin'}` when `allin` is in `legal`, else `safeLegal` (`clampTo` max raise if `canRaise`, else call only if committed or trivial pot odds, else fold). Probe vs deterministic bots. Not probabilistic TAG H1.
 
+Posted from `main` `51b2ff1`. POST 202 `admission_checking` (`request_id` `fb46e3e7-ee8b-50ea-a44d-5ef5a08f0211`), GET status `passed`, confirm POST 201 version `1` (`code_hash_short` `21ab37b62bed`, `created_at` `2026-10-14T07:55:27.370459+00:00`, entry `active`, `effective` `next_round`).
+
 Retired as the sole log. Append shipping entries to the competition report:
 
 - Tank: [tank/REPORT.md](tank/REPORT.md)
