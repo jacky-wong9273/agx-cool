@@ -6,9 +6,10 @@ Why: After our opens the field folds ~87%. The ~9% BTN/SB blocker mix
   under-fired. Steal more from CO/BTN. No jam retune.
 What: H1-v4 lines. UTG still drops 77–88. CO/BTN unopened also open
   ATs–A2s, KQo, KJs, QJs, ATo at to=clamp(300). Those extras fold from
-  UTG/HJ/SB (BB checks when toCall is 0). Facing exactly one min-open (toCall ≤ 3×level.bb),
-  CO/BTN/SB blocker (ATs–A2s or KQo) min-raises ~21% (mix < 0.21) when
-  canRaise; else fold/check. Premium jam QQ+/AK. Postflop unchanged.
+  UTG/HJ/SB (BB checks when toCall is 0). Facing exactly one min-open
+  (toCall ≤ 3×level.bb) and zero preflop calls, CO/BTN/SB blocker
+  (ATs–A2s or KQo) min-raises ~21% (mix < 0.21) when canRaise; a caller
+  folds/checks. Premium jam QQ+/AK. Postflop unchanged.
 Locks: always {type}; to only; allin; O(1); no cross-rotation memory.
 Gate: dev only. No main until Expert preferred bar / #1. No agx submit.
 END */
@@ -150,6 +151,21 @@ function aggressiveCount(view) {
 }
 
 /**
+ * Preflop calls and limps in view.actions. Blind posts are not call
+ * actions. A missing street counts (smoke and some views omit it);
+ * flop/turn/river calls do not. Any count above 0 blocks the 3bet.
+ */
+function preflopCallCount(view) {
+  let n = 0;
+  for (const a of (view.actions || [])) {
+    if (!a || a.type !== 'call') continue;
+    if (a.street && a.street !== 'preflop') continue;
+    n++;
+  }
+  return n;
+}
+
+/**
  * Seat label from the observation. Traces and baselines use
  * view.me.position in {UTG, HJ, CO, BTN, SB, BB}. UTG is first to act
  * preflop. Unlabeled seats stay on the tight UTG medium band.
@@ -245,8 +261,9 @@ function act(view) {
         }
         if (canType(view, 'call')) return { type: 'call' };
       }
-      // CO/BTN/SB vs exactly one min-open: blocker ~21% min-raise. Else fold/check.
-      if (aggressiveCount(view) === 1 && isLateBlockerSeat(view) && isMinOpen(view)
+      // CO/BTN/SB vs exactly one min-open and no preflop call: blocker ~21% min-raise.
+      if (aggressiveCount(view) === 1 && preflopCallCount(view) === 0
+          && isLateBlockerSeat(view) && isMinOpen(view)
           && isBlocker(h) && mixUnit(view) < 0.21) {
         if (view.canRaise && canType(view, 'raise')) {
           const to = clampTo(view, view.minRaiseTo);
