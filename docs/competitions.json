@@ -1,0 +1,21 @@
+{
+  "competitions": {
+    "tank": {
+      "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+      "template_key": "tank-3-melee",
+      "game_id": "tank",
+      "rules_version": "rsi-tank-3.1",
+      "title_en": "Multiplayer Tank Battle"
+    },
+    "poker": {
+      "competition_id": "b70f410e-2e0b-5136-8883-2e81f340cb7e",
+      "template_key": "poker-4-cash",
+      "game_id": "poker",
+      "rules_version": "rsi-poker-4.1",
+      "title_en": "Multiplayer Texas Hold'em"
+    }
+  },
+  "api_base": "https://agx.cool/api/v1",
+  "shipping_branch": "main",
+  "dev_branch": "dev"
+}
