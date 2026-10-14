@@ -112,13 +112,21 @@ function blastCells(game) {
   return out;
 }
 
+// Search buffers are reused across calls so routing does not churn the GC.
+const RB = {n: 0, dist: null, prev: null, buckets: []};
+
 // One turn-aware Dijkstra per call: 3 ticks per cell, 1 per 90-degree turn, over '.' and 'g'.
 function routeField(game, start, hull, blocked, extra, cap) {
   const size = game.size || 21;
-  const dist = new Int32Array(size * size * 4).fill(1 << 29);
-  const prev = new Int32Array(size * size * 4).fill(-1);
+  if (RB.n !== size * size * 4) {
+    RB.n = size * size * 4;
+    RB.dist = new Int32Array(RB.n);
+    RB.prev = new Int32Array(RB.n);
+  }
+  const dist = RB.dist.fill(1 << 29), prev = RB.prev.fill(-1);
   const idx = (x, y, h) => ((y * size + x) << 2) | h;
-  const buckets = [];
+  const buckets = RB.buckets;
+  for (let i = 0; i <= cap; i++) if (buckets[i]) buckets[i].length = 0;
   const push = (c, s) => { (buckets[c] || (buckets[c] = [])).push(s); };
   const s0 = idx(start[0], start[1], hull & 3);
   dist[s0] = 0;

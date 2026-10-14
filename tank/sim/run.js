@@ -54,6 +54,8 @@ function main() {
     hitPct: +(100 * rows.reduce((a, r) => a + r.hits, 0) / Math.max(1, rows.reduce((a, r) => a + r.shots, 0))).toFixed(1),
     faults: rows.reduce((a, r) => a + r.faults, 0), errors: rows.filter(r => r.error).map(r => r.error),
     cpuMsMax: +Math.max(...rows.map(r => r.cpuMs)).toFixed(1), callMsMax: +Math.max(...rows.map(r => r.maxCallMs)).toFixed(2),
+    callMsSteadyMax: +Math.max(...rows.map(r => r.maxSteadyMs)).toFixed(2),
+    callMsP99: (() => { const all = rows.flatMap(r => r.callMs).sort((x, y) => x - y); return all.length ? +all[Math.floor(0.99 * (all.length - 1))].toFixed(3) : 0; })(),
   };
   console.log(JSON.stringify(out));
 }

@@ -141,6 +141,8 @@ class Engine {
     }
     const ms = Number(process.hrtime.bigint() - t0) / 1e6;
     t.cpuMs += ms; t.maxCallMs = Math.max(t.maxCallMs, ms); t.calls++;
+    if (t.calls > 1) t.maxSteadyMs = Math.max(t.maxSteadyMs || 0, ms);
+    (t.callMs || (t.callMs = [])).push(ms);
     if (ms > 200 || t.cpuMs > 10000) { t.faults++; t.disabled = true; t.error = 'cpu'; return; }
     const err = validateResponse(out, t.first);
     if (err) { t.faults++; t.lastInvalid = err; t.first = false; return; }
@@ -438,7 +440,7 @@ class Engine {
         deaths: t.deaths, lives: t.lives, early: (t.deathTicks || []).filter(x => x < 400).length,
         waitPct: 100 * t.decisions.filter(d => d.waitOnly).length / dec, fires: t.decisions.filter(d => d.fire).length,
         shots: t.shots || 0, hits: t.hits || 0, idle: longest, faults: t.faults, error: t.error, cpuMs: t.cpuMs,
-        maxCallMs: t.maxCallMs, calls: t.calls, skill: t.skill, skillUses: t.skillUses || 0,
+        maxCallMs: t.maxCallMs, maxSteadyMs: t.maxSteadyMs || 0, callMs: t.callMs || [], calls: t.calls, skill: t.skill, skillUses: t.skillUses || 0,
       };
     });
   }
