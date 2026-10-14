@@ -55,4 +55,4 @@ That **supports H1-v3 blocker 3bet ~10–15%** (sized, not jam). Jam stay tight.
 
 ## Gate
 
-No `main` push and no agx.cool submit of H1-v3 until a feedback match holds mbb vs T30 (−363.542 mbb/hand). `tank/` is untouched.
+`main` stays closed until Expert says a feedback match holds mbb vs T30 (−363.542 mbb/hand). The feedback tip is agx version 4 (`429ffab`); job `191812ca` scored **−690** mbb/hand and does not clear that bar. `tank/` is untouched.
