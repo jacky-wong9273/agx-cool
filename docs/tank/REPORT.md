@@ -13,38 +13,49 @@ For every change that affects this competition (especially each `main` push that
 
 ## Trace history index
 
-| Date | Job / match ids | Files | Used for |
-| --- | --- | --- | --- |
-| 2026-10-14 | `e5598719` (expert 4-match v2 roll-up; kill-gate 1/4, seat 0) | not stored in `traces/` | H1.0.x naked-center gates |
+| Date | Tip | Job / match ids | Files | Used for |
+| --- | --- | --- | --- | --- |
+| 2026-10-14 | v3 `4feadae11754` | `085e7fd3-c0d6-497e-8003-548378fc88cc` | `traces/2026-10-14_v3_4feadae11754_085e7fd3-c0d6-497e-8003-548378fc88cc_*` | Version 3 gate miss, seat 2: stars 1, early death tick 352, faults 0/271 |
+| 2026-10-14 | v3 `4feadae11754` | `7b9315ca-b560-4108-8d83-b0b52cb243b8` | `traces/2026-10-14_v3_4feadae11754_7b9315ca-b560-4108-8d83-b0b52cb243b8_*` | Version 3 gate miss, seat 2: stars 1, early deaths 0, wait-only 86%, idle t596–1200 at `[4,17]`, faults 0/467 |
+| 2026-10-14 | v3 `4feadae11754` | `f7e29dc2-1f48-4379-be89-ddd3736ac237` | `traces/2026-10-14_v3_4feadae11754_f7e29dc2-1f48-4379-be89-ddd3736ac237_*` | Version 3 gate miss, seat 0: stars 4, early death tick 384, faults 0/246 |
+| 2026-10-14 | v3 `4feadae11754` | `8f76e226-fe63-469b-8dde-238b8a1ab63e` | `traces/2026-10-14_v3_4feadae11754_8f76e226-fe63-469b-8dde-238b8a1ab63e_*` | Version 3 gate miss, seat 2: stars 2, early deaths at 161 and 360, fire at t121 with `skillCd === 0` and `hp === 1`, faults 0/446 |
 
-Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
+Raw exports live on `main` under `traces/` (the version-3 ship commit). This `dev` cut cites them and does not re-post. Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
 
-### 2026-10-14 — H1.0.x (`dev`)
+### 2026-10-14 — H1.0.z cloak Ambush (`dev` only, tip-v4 candidate)
 
-- **Why:** Expert call from 4 v2 traces. Kill-gate fired 1/4 on match `e5598719` seat 0: early center deaths while `skillCd` was high, naked at or near the center with rivals. Stars still worked under H1.0-shield. H1.1 (shield-dump fire) stays parked. These three gates are the `dev` response to that roll-up.
-- **What changed:** `tank/runscript.js` policy is H1.0.x on top of H1.0-shield. The official kit is unchanged, so `LOADOUT='shield'` is still emitted on `o.first`. Still `me.face(0..3)` + `me.go(n)`, `BURST ≤ 4`, passable `.` and `g`, shells via `game.headings[dir]` as `[dx, dy]`, `me.aimAt` then `me.fire()`, `me.useSkill()` only when `skillCd === 0`.
-  - Abort the star when naked (`skillCd > 0` and the shield effect is down) and a rival is within Chebyshev or manhattan 4, or a non-own shell is toward our cell or on the route to the star. The last-life + threat abort stays. A shield that is still up may take the star.
-  - `hp <= 1` is critical even when `lives > 1`. Under fire: shield if ready, break line of sight, dodge, or wait. While critical, do not take the star, and do not walk a non-repair burst into the center. Repair may enter the center only when the shield is up or ready to pre-cast.
-  - Pre-cast `useSkill()` before a go-burst that moves into center Chebyshev radius 4 when `skillCd === 0` and the shield is not already up.
-  - `go` is not queued onto a cell a rival already occupies (`cell` and floored `x,y`).
-- **Data-driven results:** No new posting. This is not on `main`, not sent to agx.cool, and not a ranked result. The evidence for the change is the expert 4-match roll-up (kill-gate 1/4 on match `e5598719` seat 0; stars still worked). Next traces should still be scored on star pickups, early center deaths, and shield vs `hit_taken`.
-- **Traces:** match `e5598719` cited from the expert roll-up. No new export under `docs/tank/traces/`.
+- **Why:** Expert locked Ambush v4 after the version-3 shield tip missed. Roll-up of the four `2026-10-14_v3_4feadae11754_*` matches: kill-gate **3/4** (version 2 was **1/4**), stars **1, 1, 4, 2 median 1.5** (bar was ≥ 3), faults **0**, wait **~71%**, grass **≤ 2.2%**. `7b9315ca` still had 3 lives and spent ticks 596–1200 waiting on open `[4, 17]`. `8f76e226` tick 121 fired while cloak was ready and the hull was at 1 hp. H1.0.x range-4 naked abort plus critical waits produced that miss. Jacky’s override drops shield. The platform axis is Ambusher (grass and cloak); `tank/baselines/ambusher.js` is the in-repo pattern. The live rules panel supplies the star ring, stationary pickups, arena symmetry, fire reveal, and the supply orbit. H1.1 stays parked.
+- **What changed:** `tank/runscript.js` loadout is `cloak`. The kit still emits it on `o.first`. Shield pre-cast, `effects.shield`, and critical-shield center entry are gone. Decision order is survive, cloak, star, one shot, hide, supply, `wait(1)`.
+  - Cloak when `skillCd === 0` before a star, when `dC ≤ 5`, when a rival within 6 has a clear shot in the open, or when a shell is incoming. No fire in that same decision.
+  - Stars come from global `pickups`. With no pickup for 50 ticks, path to one free cell of the five (floored center plus axial ring 3). Stand still to collect. Naked paths do not enter `dC ≤ 4`.
+  - Chebyshev-1 contact aborts a cloaked star only if that rival has line of sight. Opaque `b` / `m` / `s` still hides.
+  - The shot is the lowest visible hp, angled when a brick sits on the cardinal ray. `hp ≤ 1` cloaks or breaks line of sight and does not star, center, or snipe.
+  - After fire, move to mid-ring grass or behind cover. Grass does not hide a clear shot for 5 ticks.
+  - Home is passable `g` at `dC` 3–7 (5–7 while naked). Eight waits, or 50 idle ticks with lives left, forces a den or a star.
+  - Supply crates at `tick % 150 === 75` (ammo, then repair). Stand still on the crate.
+  - Map dens and star cells are rebuilt from `o.map` each match. Passable tiles stay `.` and `g`. `BURST ≤ 4`. No `go` onto a rival or a bomb. Poker is untouched.
+- **Data-driven results:** None for this cut. Not on `main`, not sent to agx.cool, not a ranked claim. Version 3 above is the evidence for the change, not a score for cloak. Tip-v4 targets, still unmeasured: early `died` ≤ 1/4, stars median ≥ 3, wait ≤ 45%, grass ≥ 15%, no idle span ≥ 50 ticks with lives left, place median ≤ 2, faults 0. Re-score when PA posts tip version 4 from this `dev` SHA.
+- **Traces:** version-3 training, replay, job, and `2026-10-14_v3_4feadae11754_submission.json` on `main`. No new cloak export.
 
-### 2026-10-14 — H1.0-shield (`dev`)
+### 2026-10-14 — H1.0.x (`dev`, later shipped on `main` as version 3)
 
-- **Why:** Jacky green-lit H1.0-shield after the tank template smoke passed. Intent is survival on the last life, then an answer to an incoming shell, then a free shot, then the star in a short burst, then supply or wait. The v0 controller walked onto the center and held it; this hypothesis is that short bursts plus a last-life abort cut early center deaths without giving up star pickups, and that shield casts line up with `hit_taken` instead of eating the hit.
-- **What changed:** `tank/runscript.js` policy is H1.0-shield. The official kit stays, so `LOADOUT='shield'` is still emitted on `o.first`. Gates: `BURST ≤ 4` go commands per decision; abort the star when the last life is under threat; passable tiles are only `.` and `g`; shells use `game.headings[dir]` (0..7) as `[dx, dy]`; `me.useSkill()` only when `skillCd === 0`. Hull movement is `me.face(0..3)` + `me.go(n)` from `me.hull` (0..3) and the hull cell. Aim is `me.aimAt(tgt.x, tgt.y)`; idle is `me.wait(n)`.
-- **Data-driven results:** None — `dev` only, not posted to agx.cool. Next traces should be scored on:
-  - star pickups
-  - early center deaths
-  - shield vs `hit_taken`
-- **Traces:** none
+- **Why:** Expert call from 4 v2 traces. Kill-gate fired 1/4 on match `e5598719` seat 0: early center deaths while `skillCd` was high, naked at or near the center with rivals. Stars still worked under H1.0-shield. H1.1 (shield-dump fire) stays parked. These three gates were the shield response to that roll-up. The version-3 post then missed; see the H1.0.z entry.
+- **What changed:** `tank/runscript.js` policy was H1.0.x on top of H1.0-shield. `LOADOUT='shield'`. Abort the star when naked and a rival is within 4, or a shell is on the route. `hp ≤ 1` will not take the star or walk a non-repair burst into the center. Pre-cast `useSkill()` before a burst into center radius 4.
+- **Data-driven results:** Posted from `main` as agx.cool version **3**, `code_hash_short` `4feadae11754`. Four-match roll-up: kill-gate **3/4**, stars median **1.5**, faults **0**, wait **~71%**, grass **≤ 2.2%**. Not a passing tip.
+- **Traces:** `traces/2026-10-14_v3_4feadae11754_*` on `main`.
+
+### 2026-10-14 — H1.0-shield (`dev`, version 2 on `main`)
+
+- **Why:** Short bursts plus a last-life abort, instead of camping the center. Shield casts were meant to line up with `hit_taken`.
+- **What changed:** Shield loadout, `BURST ≤ 4`, star abort on last life under threat, passable `.` and `g`, `me.face` + `me.go`, `me.aimAt` then `me.fire()`.
+- **Data-driven results:** Version 2 (`f8bbf892a704`): stars 4, 3, 4, 5 (median 4); kill-gate 1/4 on `e5598719`; faults 0.
+- **Traces:** version-2 training files indexed on `main`.
 
 ### 2026-10-14 — v0 template bootstrap
 
 - **Why:** Seed repo with official template runscript so `dev`/`main` workflow can start.
 - **What changed:** Added `tank/runscript.js` from platform `example_code` (baselines under `tank/baselines/` for study).
-- **Data-driven results:** None yet — not posted to agx.cool.
+- **Data-driven results:** Posted from `main` as agx.cool tank version 1.
 - **Traces:** none
