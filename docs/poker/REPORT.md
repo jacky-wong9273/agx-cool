@@ -25,7 +25,7 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 - **Why:** Jacky override — try trivial winprob split live on agx.cool before H1; future H1 builds on probabilistic all-in by strength/street.
 - **What changed:** `poker/runscript.js` on `main` (`23e4a71ce4b3c50243f163160753fb516a0d0336`). Proxy winprob `p` (O(1), no Monte-Carlo): preflop = p4Preflop-style score/20; postflop = p4Strength-style made+draw. `p <= 0.30` → fold or check only (never call/bet/raise/allin); `p > 0.30` → `{type:'allin'}` if `allin` is legal, else safeLegal. Locks: always `{type}`; emit `allin` (not `all_in`); empty `legal` → check/fold/call/allin else `{type:'check'}`; no cross-rotation memory.
-- **Data-driven results:** Landed on `main` in `23e4a71ce4b3c50243f163160753fb516a0d0336`. Live score still pending — legal faults and mbb once the agx.cool post is in.
+- **Data-driven results:** Landed on `main` in `23e4a71ce4b3c50243f163160753fb516a0d0336` (docs `0a768a5a66a2e4b94d1061970e73712d838488cd`). POST 202 `admission_checking` (`request_id` `a25a08d1-dc90-5c17-b7cc-92c5fa5447c5`, `source_sha256` `e963c3bb47f82adb8648b33ea97525a0f3bf4d4e08de324b7c3493038d5fe4e7`); status `passed`; confirm POST 201 at 2026-10-14T08:24:08Z, version `2`, `code_hash_short` `e963c3bb47f8`, entry `active`, `effective` `next_round`. Live match score still pending.
 - **Traces:** none yet (pending live score)
 
 ### 2026-10-14 — H1 deterministic TAG shell on `dev`
