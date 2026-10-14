@@ -2,7 +2,7 @@
 
 > **Numbering corrected 2026-10-14.** This file is tank **v6**. An earlier draft of this same build was called v7, which skipped a number. The live shield star-farm at `a8f39f54` is tank **v5** (agx.cool version 5). Its plan is `PLAN_v5.md`. Trace files for that tip keep the name `2026-10-14_v6_*`.
 
-Tank only. Poker stays in `docs/poker/` and `poker/`. Status: **implemented on branch `tank/v6-low-hp-discipline`, PR into `dev`**. Not on `main`. Not posted to agx.cool, so it has no agx version yet. Live gates below are judged only after at least 8 live matches.
+Tank only. Poker stays in `docs/poker/` and `poker/`. Status: **implemented on branch `tank/v6-low-hp-discipline`, PR #24 into `dev`**. Not on `main`. Not posted to agx.cool, so it has no agx version yet. Live gates below are judged only after at least 8 live matches.
 
 - **Base:** tank v5 runscript at `a8f39f54` (blob `847ca076`, last code change `4d48862`, "tank: reuse route buffers across calls"). That file is agx version **5**, code_hash `20c1914c63ea`. `dev` (`418d984`) and `cursor/tank-v6-feedback-tip-e377` (`92abf7c`) both still have the cloak H1.0.z script (blob `8d1a8b96`, last touched `8049eb6`). Those two are older. Doc v6 is the v5 file plus D1–D4.
 - **Decisions are locked** by the Tank Game Expert from the two trace analyses. This plan does not reopen them.
