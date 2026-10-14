@@ -15,11 +15,22 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
-| — | — | — | — |
+| 2026-10-14 | `e5598719` (expert 4-match v2 roll-up; kill-gate 1/4, seat 0) | not stored in `traces/` | H1.0.x naked-center gates |
 
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-14 — H1.0.x (`dev`)
+
+- **Why:** Expert call from 4 v2 traces. Kill-gate fired 1/4 on match `e5598719` seat 0: early center deaths while `skillCd` was high, naked at or near the center with rivals. Stars still worked under H1.0-shield. H1.1 (shield-dump fire) stays parked. These three gates are the `dev` response to that roll-up.
+- **What changed:** `tank/runscript.js` policy is H1.0.x on top of H1.0-shield. The official kit is unchanged, so `LOADOUT='shield'` is still emitted on `o.first`. Still `me.face(0..3)` + `me.go(n)`, `BURST ≤ 4`, passable `.` and `g`, shells via `game.headings[dir]` as `[dx, dy]`, `me.aimAt` then `me.fire()`, `me.useSkill()` only when `skillCd === 0`.
+  - Abort the star when naked (`skillCd > 0` and the shield effect is down) and a rival is within Chebyshev or manhattan 4, or a non-own shell is toward our cell or on the route to the star. The last-life + threat abort stays. A shield that is still up may take the star.
+  - `hp <= 1` is critical even when `lives > 1`. Under fire: shield if ready, break line of sight, dodge, or wait. While critical, do not take the star, and do not walk a non-repair burst into the center. Repair may enter the center only when the shield is up or ready to pre-cast.
+  - Pre-cast `useSkill()` before a go-burst that moves into center Chebyshev radius 4 when `skillCd === 0` and the shield is not already up.
+  - `go` is not queued onto a cell a rival already occupies (`cell` and floored `x,y`).
+- **Data-driven results:** No new posting. This is not on `main`, not sent to agx.cool, and not a ranked result. The evidence for the change is the expert 4-match roll-up (kill-gate 1/4 on match `e5598719` seat 0; stars still worked). Next traces should still be scored on star pickups, early center deaths, and shield vs `hit_taken`.
+- **Traces:** match `e5598719` cited from the expert roll-up. No new export under `docs/tank/traces/`.
 
 ### 2026-10-14 — H1.0-shield (`dev`)
 
