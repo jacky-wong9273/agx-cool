@@ -10,7 +10,7 @@ Shipping runscript: `poker/runscript.js` · branch policy: develop on `dev`, shi
 - **What:** premium jam only (QQ+/AK); medium open `to=clamp(300)` (77–JJ, AQ, AJs+, KQs) and does not jam; facing a raise → jam or call premium, else fold; postflop all-in only trips+ or short SPR with top pair+; otherwise check, fold, or call.
 - **Entrypoint:** `act(view)` in `poker/runscript.js`
 - **Contract locks:** always `{type}`; raise key `to` only; emit `allin`; O(1); no cross-rotation memory; empty `legal` → safeLegal.
-- **Bytes:** same `poker/runscript.js` as `239956b`. sha256 `f11ce8d102c512d43f44e526f69050cabf27e346823507e2cbed12dba58e5525` (the H1-v2 feedback tip).
+- **Bytes:** same `poker/runscript.js` as `239956b`. sha256 `f11ce8d102c512d43f44e526f69050cabf27e346823507e2cbed12dba58e5525`. Live agx.cool poker tip is version **3** (`code_hash_short` `f11ce8d102c5`). A resubmit of these bytes from `main` returned HTTP 409 (versions are immutable).
 
 ## Model history
 
