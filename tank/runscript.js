@@ -1,27 +1,104 @@
-// Controller - star core and supply control (controller)
-// Uses shield; prioritizes the central star core and supply crates, fires on aligned targets, and shields against incoming fire.
-// The platform calls act(o); the official driving kit at the end connects it to onIdle(me, rivals, game).
+// H1.0-shield — last life and incoming shells before a free shot, then a short star burst.
+// LOADOUT is emitted by the official kit on o.first. This file does not build a raw {commands} act.
 const LOADOUT = 'shield';
 let greeted = false;
-// ---- shared helpers (plain JS; copy freely) ----
+
+// Hull facing is me.hull, an integer 0..3. me.face(face) + me.go(n) is how the hull moves.
+// Position is that hull's cell. Shell vectors are game.headings[dir] = [dx, dy] for dir 0..7.
+// Do not turn a hull facing into an 8-way index.
+const BURST = 4;
 const DIRS4 = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-const DIRS8 = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
 const key = (x, y) => x + ',' + y;
-function solid(game, x, y) { const t = game.tile(x, y); return t === 's' || t === 'b' || t === 'm'; }
-// Direction 0..7 of a clear straight shot from cell a to cell b, or -1.
-function shotDir(game, a, b) {
+
+function hullPose(me) {
+  // me.hull is the facing 0..3 (official kit face() reads the same field).
+  // The hull's position is its cell, not an 8-way heading.
+  const face = me.hull;
+  const cell = Array.isArray(me.cell) ? [me.cell[0], me.cell[1]] : [Math.floor(me.x), Math.floor(me.y)];
+  return {face, cell};
+}
+
+function heading(game, dir) {
+  if (!Number.isInteger(dir) || dir < 0 || dir > 7) return null;
+  const h = game.headings && game.headings[dir];
+  if (!h || h.length < 2) return null;
+  return h;
+}
+
+function solid(game, x, y) {
+  const t = game.tile(x, y);
+  return t === 's' || t === 'b' || t === 'm';
+}
+
+function shotClear(game, a, b) {
   const dx = b[0] - a[0], dy = b[1] - a[1];
-  if ((!dx && !dy) || (dx && dy && Math.abs(dx) !== Math.abs(dy))) return -1;
+  if ((!dx && !dy) || (dx && dy && Math.abs(dx) !== Math.abs(dy))) return false;
   const sx = Math.sign(dx), sy = Math.sign(dy), n = Math.max(Math.abs(dx), Math.abs(dy));
   for (let i = 1; i <= n; i++) {
     const x = a[0] + sx * i, y = a[1] + sy * i;
-    if (i < n && solid(game, x, y)) return -1;
-    if (sx && sy && solid(game, x - sx, y) && solid(game, x, y - sy)) return -1;
+    if (i < n && solid(game, x, y)) return false;
+    if (sx && sy && solid(game, x - sx, y) && solid(game, x, y - sy)) return false;
   }
-  return DIRS8.findIndex(d => d[0] === sx && d[1] === sy);
+  for (let d = 0; d < 8; d++) {
+    const h = heading(game, d);
+    if (h && h[0] === sx && h[1] === sy) return true;
+  }
+  return false;
 }
-function rivalCells(rivals) { const s = new Set(); for (const r of rivals) s.add(key(r.cell[0], r.cell[1])); return s; }
-// Breadth-first search over passable tiles; returns the first hull direction and the full path.
+
+function livesLeft(me, game) {
+  if (Number.isInteger(me.lives)) return me.lives;
+  const row = (game.scoreboard || []).find(b => b.seat === me.seat);
+  if (row && Number.isInteger(row.lives)) return row.lives;
+  return null;
+}
+
+function onLastLife(me, game) {
+  const n = livesLeft(me, game);
+  return n !== null && n <= 1;
+}
+
+function shielded(me) {
+  return !!(me.effects && me.effects.shield);
+}
+
+function incoming(me, game, cell) {
+  const cx = cell[0] + 0.5, cy = cell[1] + 0.5;
+  for (const s of game.shells || []) {
+    if (s.owner === me.seat) continue;
+    const h = heading(game, s.dir);
+    if (!h) continue;
+    for (let k = 0; k <= 8; k++) {
+      const x = s.x + h[0] * k * 0.5, y = s.y + h[1] * k * 0.5;
+      if (Math.abs(x - cx) < 0.6 && Math.abs(y - cy) < 0.6) return s;
+    }
+  }
+  return null;
+}
+
+function dodge(me, game, avoid, shell, cell) {
+  const h = heading(game, shell.dir);
+  if (!h) return false;
+  for (let face = 0; face < 4; face++) {
+    if (DIRS4[face][0] * h[0] + DIRS4[face][1] * h[1] !== 0) continue;
+    const nx = cell[0] + DIRS4[face][0], ny = cell[1] + DIRS4[face][1];
+    if (!game.passable(nx, ny) || avoid.has(key(nx, ny))) continue;
+    me.face(face);
+    me.go(1);
+    return true;
+  }
+  return false;
+}
+
+function rivalCells(rivals) {
+  const s = new Set();
+  for (const r of rivals) {
+    if (Array.isArray(r.cell)) s.add(key(r.cell[0], r.cell[1]));
+    else if (Number.isFinite(r.x) && Number.isFinite(r.y)) s.add(key(Math.floor(r.x), Math.floor(r.y)));
+  }
+  return s;
+}
+
 function route(game, start, isGoal, avoid, limit) {
   const q = [[start[0], start[1], -1, 0, -1, -1]], seen = new Set([key(start[0], start[1])]);
   for (let h = 0; h < q.length && h < (limit || 600); h++) {
@@ -39,123 +116,112 @@ function route(game, start, isGoal, avoid, limit) {
   }
   return null;
 }
-// Queue a whole path, tracking the hull heading between turns.
-function follow(me, dirs) {
-  let h = me.hull;
-  for (const d of dirs.slice(0, 5)) {
-    while (h !== d) { if ((d - h + 4) % 4 === 3) { me.turn('left'); h = (h + 3) % 4; } else { me.turn('right'); h = (h + 1) % 4; } }
-    me.go(1);
+
+function burstGo(me, game, avoid, goal, start) {
+  const r = route(game, start, (x, y) => x === goal[0] && y === goal[1], avoid, 600);
+  if (!r || !r.dirs.length) return false;
+  const face = r.dirs[0];
+  if (!Number.isInteger(face) || face < 0 || face > 3) return false;
+  let n = 0;
+  let x = start[0], y = start[1];
+  for (const d of r.dirs) {
+    if (d !== face || n >= BURST) break;
+    const nx = x + DIRS4[d][0], ny = y + DIRS4[d][1];
+    if (!game.passable(nx, ny) || avoid.has(key(nx, ny))) break;
+    x = nx;
+    y = ny;
+    n++;
   }
+  if (n < 1 || n > BURST) return false;
+  me.face(face);
+  me.go(n);
+  return true;
 }
-function drive(me, dir, n) { me.face(dir); me.go(n || 1); }
-function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
-// An enemy shell whose path crosses my cell within the next four tiles.
-function incoming(me, game) {
-  for (const s of game.shells) {
-    if (s.owner === me.seat) continue;
-    const d = DIRS8[s.dir];
-    for (let k = 0; k <= 8; k++) {
-      const x = s.x + d[0] * k * 0.5, y = s.y + d[1] * k * 0.5;
-      if (Math.abs(x - (me.cell[0] + 0.5)) < 0.6 && Math.abs(y - (me.cell[1] + 0.5)) < 0.6) return s;
-    }
+
+function targetOf(r) {
+  if (Number.isFinite(r.x) && Number.isFinite(r.y)) {
+    const cell = Array.isArray(r.cell) ? r.cell : [Math.floor(r.x), Math.floor(r.y)];
+    return {x: r.x, y: r.y, cell};
   }
+  if (Array.isArray(r.cell)) return {x: r.cell[0] + 0.5, y: r.cell[1] + 0.5, cell: r.cell};
   return null;
 }
-function dodge(me, game, avoid) {
-  const s = incoming(me, game);
-  if (!s) return false;
-  const d = DIRS8[s.dir];
-  for (const k of [0, 1, 2, 3]) {
-    if (DIRS4[k][0] * d[0] + DIRS4[k][1] * d[1] !== 0) continue;
-    const nx = me.cell[0] + DIRS4[k][0], ny = me.cell[1] + DIRS4[k][1];
-    if (game.passable(nx, ny) && !avoid.has(key(nx, ny))) { drive(me, k); return true; }
-  }
-  return false;
-}
-function shootIfLined(me, game, rivals) {
+
+function freeShot(me, game, rivals, cell) {
   if (me.ammo < 1 || me.fireCd > 1) return false;
   let best = null;
   for (const r of rivals) {
-    const d = shotDir(game, me.cell, r.cell);
-    if (d >= 0 && (!best || dist(me.cell, r.cell) < best.range)) best = {dir: d, range: dist(me.cell, r.cell), r};
+    const tgt = targetOf(r);
+    if (!tgt || !shotClear(game, cell, tgt.cell)) continue;
+    const range = Math.hypot(cell[0] - tgt.cell[0], cell[1] - tgt.cell[1]);
+    if (!best || range < best.range) best = {tgt, range};
   }
   if (!best) return false;
-  if (me.turret !== best.dir) me.aim(best.dir);
+  const tgt = best.tgt;
+  me.aimAt(tgt.x, tgt.y);
   me.fire();
-  return best;
+  return true;
 }
-function nearest(me, list) {
+
+function pickup(game, kind) {
+  return (game.pickups || []).filter(p => p.kind === kind);
+}
+
+function cellOf(o) {
+  if (Number.isFinite(o.x) && Number.isFinite(o.y)) return [Math.floor(o.x), Math.floor(o.y)];
+  return o.cell;
+}
+
+function nearestCell(from, list) {
   let best = null;
-  for (const o of list) { const c = o.cell || [Math.floor(o.x), Math.floor(o.y)]; const d = dist(me.cell, c); if (!best || d < best.d) best = {o, c, d}; }
-  return best;
-}
-// Cells covered by a live bomb's cross blast (conservative: ignores walls).
-function blastCells(game) {
-  const s = new Set();
-  for (const b of game.bombs) {
-    const bx = Math.floor(b.x), by = Math.floor(b.y);
-    s.add(key(bx, by));
-    for (const d of DIRS4) for (let k = 1; k <= 2; k++) s.add(key(bx + d[0] * k, by + d[1] * k));
+  for (const o of list) {
+    const c = cellOf(o);
+    if (!c) continue;
+    const d = Math.hypot(from[0] - c[0], from[1] - c[1]);
+    if (!best || d < best.d) best = {c, d};
   }
-  return s;
+  return best ? best.c : null;
 }
-function escapeBombs(me, game, avoid) {
-  const danger = blastCells(game);
-  if (!danger.has(key(me.cell[0], me.cell[1]))) return false;
-  const r = route(game, me.cell, (x, y) => !danger.has(key(x, y)), avoid, 200);
-  if (r) { follow(me, r.dirs); return true; }
-  return false;
-}
-// Drop a bomb only with a planned escape out of its cross (and any other live blast), queued at once.
-function bombAndRun(me, game, avoid) {
-  if (me.bombActive || me.bombCd > 0) return false;
-  const danger = blastCells(game);
-  danger.add(key(me.cell[0], me.cell[1]));
-  for (const d of DIRS4) for (let k = 1; k <= 2; k++) danger.add(key(me.cell[0] + d[0] * k, me.cell[1] + d[1] * k));
-  const r = route(game, me.cell, (x, y) => !danger.has(key(x, y)), avoid, 200);
-  if (!r || r.dist > 3) return false;
-  me.bomb();
-  follow(me, r.dirs);
-  return true;
-}
-function goFor(me, game, avoid, isGoal, limit) {
-  const r = route(game, me.cell, isGoal, avoid, limit);
-  if (!r) return false;
-  drive(me, r.dir);
-  return true;
-}
-function pickup(game, kind) { return game.pickups.filter(p => p.kind === kind); }
-function atCell(c) { return (x, y) => x === c[0] && y === c[1]; }
-function cellOf(o) { return [Math.floor(o.x), Math.floor(o.y)]; }
-// ---- end helpers ----
 
 function onIdle(me, rivals, game) {
-  if (!greeted) { greeted = true; me.speak('The star core is mine.'); }
+  if (!greeted) { greeted = true; me.speak('Shield up.'); }
+  const pose = hullPose(me);
+  if (!Number.isInteger(pose.face) || pose.face < 0 || pose.face > 3) {
+    me.wait(1);
+    return;
+  }
   const avoid = rivalCells(rivals);
-  const threat = incoming(me, game);
-  if (threat && me.skillCd === 0) me.useSkill();
-  if (escapeBombs(me, game, avoid)) return;
-  for (const c of blastCells(game)) avoid.add(c); // never path through a live blast cross
-  if (!(me.effects && me.effects.shield) && dodge(me, game, avoid)) return;
-  if (shootIfLined(me, game, rivals.filter(r => dist(me.cell, r.cell) <= 7))) return;
-  if (rivals.length && me.hp <= 2 && me.skillCd === 0) me.useSkill();
-  const star = pickup(game, 'star')[0];
-  if (star && goFor(me, game, avoid, atCell(cellOf(star)))) return;
-  if (me.hp <= 2) {
-    const kit = nearest(me, pickup(game, 'repair').map(p => ({cell: cellOf(p)})));
-    if (kit && goFor(me, game, avoid, atCell(kit.c))) return;
+  const threat = incoming(me, game, pose.cell);
+  const last = onLastLife(me, game);
+  let usedSkill = false;
+
+  // 1–2. Last life under fire, then any incoming shell: shield only if skillCd === 0, then sidestep.
+  if (threat) {
+    if (!usedSkill && me.skillCd === 0 && !shielded(me)) {
+      me.useSkill();
+      usedSkill = true;
+    }
+    if (dodge(me, game, avoid, threat, pose.cell)) return;
   }
-  if (me.ammo <= 2) {
-    const box = nearest(me, pickup(game, 'ammo').map(p => ({cell: cellOf(p)})));
-    if (box && goFor(me, game, avoid, atCell(box.c))) return;
+
+  // 3. Free shot. Aim with coordinates, then fire.
+  if (freeShot(me, game, rivals, pose.cell)) return;
+
+  // 4. Star in a straight burst of at most BURST goes. Abort when the last life is threatened.
+  if (!(last && threat)) {
+    const star = pickup(game, 'star')[0];
+    if (star && burstGo(me, game, avoid, cellOf(star), pose.cell)) return;
   }
-  const t = nearest(me, rivals);
-  if (t && t.d <= 6 && goFor(me, game, avoid, (x, y) => shotDir(game, [x, y], t.c) >= 0 && dist([x, y], game.center.map(Math.floor)) <= 4, 300)) return;
-  const c = [Math.floor(game.center[0]), Math.floor(game.center[1])];
-  if (dist(me.cell, c) > 2.5) { if (goFor(me, game, avoid, (x, y) => dist([x, y], c) <= 2.5)) return; }
-  const guard = t ? shotDir(game, me.cell, t.c) : -1;
-  const look = t ? game.dirTo(me.cell[0], me.cell[1], t.c[0], t.c[1]) : (me.turret + 2) % 8;
-  if (me.turret !== (guard >= 0 ? guard : look)) { me.aim(guard >= 0 ? guard : look); return; }
+
+  // 5. Supply, otherwise wait.
+  if (typeof me.hp === 'number' && me.hp <= 2) {
+    const kit = nearestCell(pose.cell, pickup(game, 'repair'));
+    if (kit && burstGo(me, game, avoid, kit, pose.cell)) return;
+  }
+  if (typeof me.ammo === 'number' && me.ammo <= 2) {
+    const box = nearestCell(pose.cell, pickup(game, 'ammo'));
+    if (box && burstGo(me, game, avoid, box, pose.cell)) return;
+  }
   me.wait(2);
 }
 
