@@ -1,6 +1,6 @@
 # Multiplayer Texas Hold'em — PLAN v5 (H1-v5 base + H1-v5.1 increments)
 
-Poker only. Tank stays in `docs/tank/`. Status: **plan for Expert review**. The code lands on the same branch after this file. Nothing here is on `main` or posted to agx.cool.
+Poker only. Tank stays in `docs/tank/`. Status: **approved by the Poker Expert + AD (no blocks); implemented on the PR #19 branch** as H1-v5.1. Review answers and the AD hard-check results are in §10. Nothing here is on `main` or posted to agx.cool.
 
 - **Base:** `dev` `418d984630ff69907994de907896ec2fe9e42d21` (PR #17), the final H1-v5 from the Algorithmic Designer. It is not rewritten here. H1-v5.1 adds three increments on top of it.
 - **Learn inputs:** `docs/poker/LEARN_H1v4_eb595415.md` (PR #15, not on `dev` yet), `LEARN_H1v3_191812ca.md`, `LEARN_H1v2_v3traces.md`, `LEARN_T30.md`, traces under `docs/poker/traces/`.
@@ -65,7 +65,7 @@ From `418d984`, verbatim intent:
 
 ## 4. H1-v5.1 increments
 
-Three changes. Each one is a constant in `poker/runscript.js` so the Expert can switch it off without touching the rest.
+Three changes. Each one is a constant in `poker/runscript.js` (`SB_STEAL`, `CBET` / `CBET_POT`, `BLOCKER_X` / `STACK_FOLD`) so it can be switched off without touching the rest. `SB_STEAL = false` returns exactly the `418d984` action on every SB first-in view (smoke).
 
 ### 4.1 SB first-in steal (new)
 
@@ -90,7 +90,7 @@ The gate is exactly the Expert's rule after PR #17, now written as one explicit 
 
 Any condition false → fold/check, as in `418d984`.
 
-**Change:** the raise target is `clamp(3 × openTo)` instead of `clamp(minRaiseTo)`, where `openTo` is the `to` of the single open. That is 660 over a 220 open and 900 over a 300 open. Still a sized raise, never a jam. If `3 × openTo` is below `minRaiseTo`, the engine minimum wins (`clamp`).
+**Change:** the raise target is `clamp(3 × openTo)` instead of `clamp(minRaiseTo)`, where `openTo` is the `to` of the single preflop raise, and `minRaiseTo` when that `to` is missing. That is 660 over a 220 open and 900 over a 300 open. If the clamped target is at least 80% of our chips (`stack + bet`), or equals `maxRaiseTo`, the hand folds: it is never sent as an allin. If `3 × openTo` is below `minRaiseTo`, the engine minimum wins (`clamp`).
 
 **Why:** min-raise 3-bets get through 14.6% (n = 82); 3-bets above 2.5× get through 51.9% (n = 1,153). Against a 220 open from the BTN, a rough EV with 30% equity realised when called is about −20 chips for the min-raise and about +35 to +85 chips for the 3× size, depending on how often the open 4-bets.
 
@@ -98,10 +98,10 @@ Any condition false → fold/check, as in `418d984`.
 
 ### 4.3 Heads-up flop c-bet (new)
 
-- **Spot:** street `flop`, we made the **last** preflop raise (we opened or 3-bet), exactly two players are still in the hand (`players[].state !== 'folded'` count is 2), nobody has bet the flop yet (`toCall === 0`), and `bet` is legal with `canRaise`.
-- **Action:** `{type:'bet', to: clamp(½ pot)}` with any holding. Made hands that H1 would jam (trips+, short-SPR top pair) keep the H1 jam.
+- **Spot:** street `flop`; read only from `view.actions` entries tagged `street: 'preflop'`, our action was the **last** preflop raise, bet, or allin (we opened or 3-bet); exactly two players were still in **at the end of preflop** (all players minus distinct preflop folders, not players live now); nobody has bet the flop (`toCall === 0`); `canRaise`. A view with no preflop-tagged history is not a spot.
+- **Action:** bet `clamp(me.bet + ⅓ pot)` with any holding (review: one third, not half). The engine lists an unbet flop as `['check', 'raise', 'allin']` in every recorded view, so the c-bet is sent as `raise` when `raise` is legal and as `bet` only when `bet` is the legal type. A target at 80% of our chips folds back to the H1 line instead. Made hands that H1 would jam (trips+, short-SPR top pair) keep the H1 jam.
 - **After the c-bet:** unchanged H1 logic. Facing a raise, fold unless trips+. Turn and river are not touched: no second barrel.
-- **Why:** 59.5% of heads-up flop c-bets take the pot (n = 383) against a 33.3% break-even. In a field that calls preflop then folds the flop, the c-bet is the cheapest postflop edge.
+- **Why:** 59.5% of heads-up flop c-bets take the pot (n = 383). A one-third-pot bet breaks even at 25% folds. In a field that calls preflop then folds the flop, the c-bet is the cheapest postflop edge.
 
 ### 4.4 What stays exactly as `418d984`
 
@@ -146,13 +146,43 @@ Rough size of the gain per 240-hand match (field rates from §2, not a promise):
 3. **Replay what-if:** run H1-v5 and H1-v5.1 over the 27 replays' actual deals at each of our seats and count the spots each increment fires.
 4. **Local 6-max duplicate simulator:** H1-v5 vs H1-v5.1 in the same seats against field bots fitted to §2 (fold-to-open, 3-bet, fold-to-3-bet, fold-to-c-bet) plus the three official baselines. Report mbb/hand difference and place distribution.
 
-## 9. Open questions for the Expert
+## 9. Open questions for the Expert (answered)
 
-1. Accept the blocker 3-bet resize to `3 × openTo`, or keep min-raise and lower the mix? (Low stakes: about 0.2 fires per match.)
-2. Accept SB as a steal seat (only BB behind), and is the 46% band in §4.1 the right width? The fold-equity math supports wider.
-3. C-bet size: half pot, or one third for a cheaper bluff?
-4. Should the BB defend some hands against SB and BTN min-opens? Not in this cut; H1 postflop is too weak out of position to defend profitably yet.
-5. Next cut: call one flop bet with an overpair or top pair (kicker T+) heads-up instead of folding everything below trips? H1 folds JJ on 7-5-2 to any bet today.
+1. Accept the blocker 3-bet resize to `3 × openTo`, or keep min-raise and lower the mix? (Low stakes: about 0.2 fires per match.) **Accepted.**
+2. Accept SB as a steal seat (only BB behind), and is the 46% band in §4.1 the right width? The fold-equity math supports wider. **Accepted, behind one switch.**
+3. C-bet size: half pot, or one third for a cheaper bluff? **One third (review).**
+4. Should the BB defend some hands against SB and BTN min-opens? Not in this cut; H1 postflop is too weak out of position to defend profitably yet. **No BB defend this cut.**
+5. Next cut: call one flop bet with an overpair or top pair (kicker T+) heads-up instead of folding everything below trips? H1 folds JJ on 7-5-2 to any bet today. **TT–JJ calling one flop bet heads-up is the next cut.**
+
+## 10. Review outcome (Poker Expert + AD) and AD hard checks
+
+**Answers:** (1) blocker 3-bet at `3 × openTo` accepted; (2) SB steal with the 46% band accepted behind one switch (`SB_STEAL`); (3) c-bet at one third of the pot; (4) no BB defend this cut; (5) TT–JJ calling one flop bet heads-up is the next cut. All are in the code.
+
+**One implementation finding.** The plan said `{type: 'bet'}` for the c-bet. Every recorded unbet flop, turn, and river view lists `legal: ['check', 'raise', 'allin']`, with `minRaiseTo` 100. A `bet` there is not a legal type and could be corrected to a check. The c-bet therefore uses whichever of `raise` / `bet` the view lists, preferring `raise`.
+
+**AD hard checks** — `node poker/sim/smoke.js poker/runscript.js <418d984 runscript> docs/poker/traces/*_training.jsonl`, all PASS:
+
+| Check | Result |
+| --- | --- |
+| C-bet only as the last preflop raiser (actions tagged `street: 'preflop'`) on a flop that started heads-up | Fires as PFR heads-up (216 into a 650 pot); not as the caller; **not** when three were in at the end of preflop and one folded on the flop; not with untagged history; not with no preflop history; trips keep the H1 jam |
+| History missing fails loudly in smoke | The smoke fails if any recorded flop view lacks preflop-tagged actions: 14 of 14 carry it |
+| `openTo` is the single raise's `to`, else `minRaiseTo` | 660 over a 220 open; 1020 (3 × 340) when the open has no `to` |
+| 3× target at 80%+ of our chips folds, never allin, no new non-premium jams | 0 raises with 800 chips; 40,000-view fuzz: every allin H1-v5.1 returns is also an allin in `418d984` for the same view (0 new) |
+| Fuzz includes blind posts in `view.actions` | Half of the 40,000 fuzz views carry `blind` entries; 0 invalid returns, 0 throws. Blocker 2333/11280 and the SB steal are unchanged with blind posts present |
+| Smoke reports c-bet targets below `minRaiseTo` | 2 of 57 grid pots (200–3000); 0 of 4 recorded flop c-bets |
+| Blocker gate (PR #17 grid) | CO, BTN, SB: 2333/11280 (20.68%) on a single uncalled min-open; 0 with a caller, 0 after a limp, 0 from UTG/HJ/BB, 0 against two aggressors, 0 above 3bb, 0 without `level.bb` |
+| SB steal switch | 608 combos open to 300, 34 premium jam; `SB_STEAL = false` equals `418d984` on all 1,326 SB first-in views; no steal over a limper |
+
+**Replay what-if** — `node poker/sim/whatif.js poker/runscript.js <418d984 runscript> --ours <our events> --top <top-10 events>`. Each decision view is rebuilt from the public events (750 of 750 recorded training views match field for field) and both scripts act on it:
+
+| Group | Matches | Views | Folded-to-SB spots | SB steals | C-bets | Blocker 3-bets (size) | C-bet target < `minRaiseTo` | Illegal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| Our own jobs (our seat only) | 13 | 3,170 | 110 | 39 | 7 | 2 (660) | 0 | 0 |
+| Top-10 matches (every seat) | 14 | 26,081 | 602 | 262 | 531 | 17 (600–891) | 0 | 0 |
+
+Per seat-match that is about 3.0 SB steals in our jobs and 3.1 in the top-10 matches, and 0.2 blocker 3-bets. C-bet spots depend on how often the seat opens and gets one caller: 0.5 per match for our old versions, 6.3 per seat-match among the top-10 tables. No other decision differs from `418d984`.
+
+**Not done in this cut:** the local 6-max duplicate simulator (§8 item 4). The what-if counts how often each line fires on real histories; it cannot score the counterfactual pot. The mbb estimate in §6 stays a field-rate estimate until a feedback match.
 
 ## Trace index for this plan
 

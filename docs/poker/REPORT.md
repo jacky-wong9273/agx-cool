@@ -15,6 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-14 | 27 replays: our 13 settled jobs (incl. `41bc50b3`, H1-v4 v5, −52.083) + 14 top-10 tables (ids in `PLAN_v5.md`) | not exported; public `replay/streams/public_events/chunks/0` | PLAN_v5 evidence (steal, 3-bet, c-bet rates with all holes visible); H1-v5.1 replay what-if |
 | 2026-10-14 | `eb595415-af4f-4c33-a89b-7ad59835fad4` (H1-v4 v5, own seat 0) | `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_training.jsonl`, `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_replay.json` | H1-v4 feedback tip vs T30 and H1-v3; H1-v5 learn `LEARN_H1v4_eb595415.md` |
 | 2026-10-14 | `191812ca-e626-4dbc-bc34-4a3b3d5bb53f` (H1-v3 v4, own seat 4) | `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_training.jsonl`, `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_replay.json` | H1-v3 feedback tip vs T30 |
 | 2026-10-14 | `52c90d1c`, `359a1699`, `bfa5d3c7` | not exported in this commit; learn note `LEARN_H1v2_v3traces.md` | H1-v3 learn from tip v3 H1-v2 pool |
@@ -23,6 +24,15 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-14 — H1-v5.1 SB steal, ⅓-pot c-bet, 3× blocker (PR #19 branch, not posted)
+
+- **Why:** The live tip (agx version 5, H1-v4 `4003acc`) has two matches: **−157.500** (`eb595415`, 6th) and **−52.083** (`41bc50b3`, 5th); leaderboard 52/63, rating 1247.6. Replays expose all six hole-card pairs, so the field can be read hand by hand. Over 27 replays: an open to 251–300 takes the blinds 34–57% outside the SB but **79.6%** from the SB (n = 108, 0% jammed); heads-up flop c-bets take the pot **59.5%** (n = 383) and H1 never makes one; min-raise 3-bets get through **14.6%** (n = 82) against **51.9%** for 3-bets above 2.5× (n = 1,153). `docs/poker/PLAN_v5.md` was approved by the Poker Expert + AD with answers: 3× blocker accepted, SB steal behind one switch, c-bet at one third of the pot, no BB defend, TT–JJ flop calls next cut.
+- **What changed:** `poker/runscript.js` is **H1-v5.1** on `418d984`. H1-v5 lines unchanged (QQ+/AK jam, opens to 300, UTG 77–88 fold, CO/BTN extras, no-caller blocker gate). Added: `SB_STEAL` first-in band (608 combos to 300); `CBET` ⅓-pot flop bet only when our preflop-tagged action was the last preflop raise and two players were in at the end of preflop, sent as the legal `raise`/`bet` type; blocker target `clamp(3 × openTo)` with `openTo` from the single raise (`minRaiseTo` fallback), folded at 80% of our chips, never allin. New `poker/sim/`: view rebuild from replay events, smoke, what-if. `tank/` untouched by this commit.
+- **Finding:** every recorded unbet flop/turn/river view lists `legal: ['check', 'raise', 'allin']`. A plain `{type: 'bet'}` c-bet would not be a legal type there; the code sends `raise`.
+- **Data-driven results (local, not a match):** smoke all PASS — 40,000-view legal fuzz (half with blind posts in `view.actions`): 0 invalid, 0 throws, 0 allins that `418d984` would not also make; blocker 2333/11280 (20.68%) on CO/BTN/SB single uncalled min-opens, 0 with a caller or a limp, 0 from UTG/HJ/BB, size 660 over a 220 open; SB 608 opens + 34 jams, `SB_STEAL = false` identical to `418d984` on all 1,326 SB first-in views; c-bet fires only as the heads-up PFR; c-bet target below `minRaiseTo` 2/57 on the pot grid and 0/4 on recorded flops; 14/14 recorded flop views carry preflop-tagged history. Replay what-if (750/750 rebuilt views match the recorded ones): our 13 jobs (our seat) 39 SB steals, 7 c-bets, 2 blocker 3-bets; top-10 tables (every seat) 262, 531, 17; 0 illegal returns; no other decision differs from `418d984`. Expected effect from field rates: about +20 to +40 mbb/hand over H1-v5 — break-even territory, not a #1 claim.
+- **Gate:** no `main`; no agx submit from this branch. A feedback tip needs PA. Next cut is TT–JJ calling one heads-up flop bet.
+- **Traces:** `docs/poker/traces/*` (training views for the smoke); replay ids in `docs/poker/PLAN_v5.md`.
 
 ### 2026-10-14 — H1-v5 hotfix: blocker 3bet requires no preflop caller (`dev` only)
 
