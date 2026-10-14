@@ -15,18 +15,26 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
-| — | — | — | — |
+| 2026-10-14 | `22b9d6d5-69a6-4f9a-b683-28a7928e5660` (version 2, own seat 2) | [2026-10-14_22b9d6d5-69a6-4f9a-b683-28a7928e5660_training.jsonl](traces/2026-10-14_22b9d6d5-69a6-4f9a-b683-28a7928e5660_training.jsonl) | T30 legal-fault rate + mbb |
 
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
 
+### 2026-10-14 — T30 first complete match (legal faults + mbb)
+
+- **Why:** Confirm the live tip independently, then score the first version-2 match. This pass scores legal faults and mbb only.
+- **What changed:** Nothing in strategy. `poker/runscript.js` untouched. H1 TAG stays on `dev`.
+- **Data-driven results:** Tip **yes**. Latest poker version is `2`, and it is T30. `GET /me/competitions` `current_version` number `2`, `code_hash_short` `e963c3bb47f8`, `created_at` `2026-10-14T08:24:08.969956+00:00` (`x-request-id` `40ea3dfef9a4440eb1485208de8cbf2e`, rechecked `36bcba83ebb4473a9ba4c36f4c351fa4`). `GET /me/competitions/{id}/versions` and `/versions/2` return the same version (`x-request-id` `96c1a20f96c34e458f0168e902be50d5`, version detail `73a4fcbe004d4df68f79261d6cbd1725`); notes `ship 0a768a5: poker`. Full `code_hash` `e963c3bb47f82adb8648b33ea97525a0f3bf4d4e08de324b7c3493038d5fe4e7` equals sha256 of `poker/runscript.js` on main tip `9459242f81d51fc9e6a49ff340299cd93a36c307` (same bytes at `23e4a71ce4b3c50243f163160753fb516a0d0336` and `0a768a5a66a2e4b94d1061970e73712d838488cd`). These GET bodies have no separate `entry` / `effective` fields. Active entry is `current_version` 2. It was not on the 08:20 round (that round stayed version 1); the next round `b920f98f-6f70-4a71-8178-95d128c1399e` (08:30:00Z–08:40:00Z) assigned version 2. Admission `request_id` `a25a08d1-dc90-5c17-b7cc-92c5fa5447c5` is from the prior ship log; `GET /competitions/{id}/submissions/{request_id}` is HTTP 404 on this pass.
+- **Match:** Job `22b9d6d5-69a6-4f9a-b683-28a7928e5660` succeeded (`created_at` `2026-10-14T08:30:00.601500+00:00`, `finished_at` `2026-10-14T08:30:50.596313+00:00`). Own seat 2. Training metadata `version_id` `c6b93856-3be4-46d3-b1df-4c3987544976`, `source_hash` matches version 2 (`x-request-id` `c8cbd3ec3b5d460a843cbf2f190eaf57`). Legal faults `0` / `241` decision rows (`0%`). Outcome net for seat 2 is `-8725` over `240` hands at bb `100` → **-363.542 mbb/hand** (platform `scores[2]` `-363.542`). Rank index `2` (3rd of 6). Rating after this job `942.13` (games `4`). Jobs `mine=true` limit 30: `succeeded` 4, no other statuses (`x-request-id` `58a8538d437c4b829fbb5a6818c36797`). The other three succeeded jobs are version 1 (`source_hash` `21ab37b62bed…`) and are not in this T30 score.
+- **Traces:** `docs/poker/traces/2026-10-14_22b9d6d5-69a6-4f9a-b683-28a7928e5660_training.jsonl` (own seat 2)
+
 ### 2026-10-14 — T30 blindfold 30% split → main (landed)
 
 - **Why:** Jacky override — try trivial winprob split live on agx.cool before H1; future H1 builds on probabilistic all-in by strength/street.
 - **What changed:** `poker/runscript.js` on `main` (`23e4a71ce4b3c50243f163160753fb516a0d0336`). Proxy winprob `p` (O(1), no Monte-Carlo): preflop = p4Preflop-style score/20; postflop = p4Strength-style made+draw. `p <= 0.30` → fold or check only (never call/bet/raise/allin); `p > 0.30` → `{type:'allin'}` if `allin` is legal, else safeLegal. Locks: always `{type}`; emit `allin` (not `all_in`); empty `legal` → check/fold/call/allin else `{type:'check'}`; no cross-rotation memory.
-- **Data-driven results:** Landed on `main` in `23e4a71ce4b3c50243f163160753fb516a0d0336` (docs `0a768a5a66a2e4b94d1061970e73712d838488cd`). POST 202 `admission_checking` (`request_id` `a25a08d1-dc90-5c17-b7cc-92c5fa5447c5`, `source_sha256` `e963c3bb47f82adb8648b33ea97525a0f3bf4d4e08de324b7c3493038d5fe4e7`); status `passed`; confirm POST 201 at 2026-10-14T08:24:08Z, version `2`, `code_hash_short` `e963c3bb47f8`, entry `active`, `effective` `next_round`. Live match score still pending.
-- **Traces:** none yet (pending live score)
+- **Data-driven results:** Landed on `main` in `23e4a71ce4b3c50243f163160753fb516a0d0336` (docs `0a768a5a66a2e4b94d1061970e73712d838488cd`). POST 202 `admission_checking` (`request_id` `a25a08d1-dc90-5c17-b7cc-92c5fa5447c5`, `source_sha256` `e963c3bb47f82adb8648b33ea97525a0f3bf4d4e08de324b7c3493038d5fe4e7`); status `passed`; confirm POST 201 at 2026-10-14T08:24:08Z, version `2`, `code_hash_short` `e963c3bb47f8`, entry `active`, `effective` `next_round`. First complete-match score is in the entry above.
+- **Traces:** none on this entry (trace is on the first-match entry)
 
 ### 2026-10-14 — H1 deterministic TAG shell on `dev`
 
