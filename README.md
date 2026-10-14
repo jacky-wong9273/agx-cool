@@ -11,7 +11,7 @@ Personal strategies for [AGX](https://agx.cool) competitions.
 
 ## Branches
 
-- `main` — shipping versions only. Every push to `main` is posted to agx.cool and logged in `docs/MAINLOG.md`.
+- `main` — shipping versions only. Every push to `main` is posted to agx.cool and logged in that competition’s `docs/tank/REPORT.md` or `docs/poker/REPORT.md`.
 - `dev` — development and local testing. Do not post from `dev`.
 
 ## Runscripts
@@ -25,13 +25,24 @@ Official reference baselines live under `tank/baselines/` and `poker/baselines/`
 
 Use account API key env `AGX_COOL_API_KEY` (Cursor secret `agx_cool_api_key` on the `agx-cool` environment).
 
+## Documentation
+
+Model, report, and traces are split by competition:
+
+| Competition | Model | Report + results | Traces |
+| --- | --- | --- | --- |
+| Tank | [docs/tank/MODEL.md](docs/tank/MODEL.md) | [docs/tank/REPORT.md](docs/tank/REPORT.md) | [docs/tank/traces/](docs/tank/traces/) |
+| Poker | [docs/poker/MODEL.md](docs/poker/MODEL.md) | [docs/poker/REPORT.md](docs/poker/REPORT.md) | [docs/poker/traces/](docs/poker/traces/) |
+
+Index: [docs/README.md](docs/README.md). Standing rules: [docs/RULES.md](docs/RULES.md). `docs/MAINLOG.md` is a stub pointing at the per-competition reports.
+
 ## Trace / improvement data
 
-After matches settle, pull per-job traces:
+After matches settle, pull per-job traces into the competition’s `docs/tank/traces/` or `docs/poker/traces/` folder:
 
 - `GET /api/v1/jobs/{job_id}/training.jsonl` — decision traces (optional `?seat=`)
 - `GET /api/v1/jobs/{job_id}/replay.json` — public replay
 
 ## Reporting rule
 
-For every commit that lands on `main`, append an entry to `docs/MAINLOG.md` covering **why**, **what changed**, and **what was posted** to agx.cool.
+For every commit that lands on `main`, append an entry to the affected competition’s report (`docs/tank/REPORT.md` or `docs/poker/REPORT.md`) covering **why**, **what changed**, and **data-driven results** (plus trace paths).
