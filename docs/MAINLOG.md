@@ -1,5 +1,9 @@
 # Main shipping log
 
+## 2026-10-14 — poker blindfold all-in TEST (not H1)
+
+Temporary `poker/runscript.js`: `{type:'allin'}` when `allin` is in `legal`, else `safeLegal` (`clampTo` max raise if `canRaise`, else call only if committed or trivial pot odds, else fold). Probe vs deterministic bots. Not probabilistic TAG H1.
+
 Retired as the sole log. Append shipping entries to the competition report:
 
 - Tank: [tank/REPORT.md](tank/REPORT.md)

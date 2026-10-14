@@ -5,10 +5,10 @@ Shipping runscript: `poker/runscript.js` · branch policy: develop on `dev`, shi
 
 ## Current model
 
-- **Status:** v0 platform template / example_code (baseline).
-- **Hypothesis in play:** none shipped yet (see room strategy; poker H1 green-lit for `dev` only).
+- **Status:** temporary blindfold all-in TEST on `main` (not H1, not the probabilistic TAG).
+- **Hypothesis in play:** shove whenever `allin` is legal; else `safeLegal` (`clampTo` a max bet/raise when `canRaise`, else call only if already committed or pot odds are trivial, else fold). Measures deterministic opponents.
 - **Entrypoint:** `act(view)`
-- **Loadout / mix notes:** TBD per green-lit hypothesis.
+- **Loadout / mix notes:** no mix. Ignores hole cards. H1 stays off this shipping file.
 
 ## Model history
 

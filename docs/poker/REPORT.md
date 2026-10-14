@@ -21,6 +21,13 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
+### 2026-10-14 — blindfold all-in TEST (not H1)
+
+- **Why:** Probe deterministic opponents with a legal always-shove before any H1 ship.
+- **What changed:** `poker/runscript.js` returns `{type:'allin'}` when `legal` contains `allin`; otherwise `safeLegal` uses `clampTo` / `canRaise` for a max bet or raise, and calls only if already committed or pot odds are trivial, else folds.
+- **Data-driven results:** pending the agx.cool version and the next poker round.
+- **Traces:** none yet
+
 ### 2026-10-14 — v0 template bootstrap
 
 - **Why:** Seed repo with official template runscript so `dev`/`main` workflow can start.
