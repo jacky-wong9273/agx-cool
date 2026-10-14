@@ -1,18 +1,40 @@
 /* METHOD
-Category: Trivial blindfold 30% strength split (Jacky 2026-10-14).
-Approach: Proxy "win probability" with official-style heuristics (not Monte-Carlo
-equity — O(1), no RNG). Threshold 0.30:
-  p <= 0.30 → fold or check only (never call/bet/raise/allin)
-  p >  0.30 → allin if legal, else safeLegal
-Ship on main → agx.cool BEFORE H1 TAG. Future H1 evolves into probabilistic
-all-in by street/strength from this base.
-Locks: always {type}; emit allin; O(1); no cross-rotation memory;
-empty legal → defensive check/fold/call/allin else {type:check}.
-Data & training: Own cards + public board/bets only.
+H1-v2 (dev) — T30 learn 2026-10-14 (match 22b9d6d5, −363 mbb, 0 legal faults).
+Why: T30 p>0.30 jam was too loose (~19% shove, speculative 100bb jams).
+What: premium-only jam (QQ+/AK); medium hands open to=clamp(300) or fold;
+  face raise → jam/call premium else fold; postflop all-in only strong made
+  (trips+) or short SPR with top pair+; else check/fold/call. No hash mix yet.
+Locks: always {type}; to only; allin; O(1); no cross-rotation memory.
+Gate: stay on dev until mbb beats T30 and MODEL/REPORT cite LEARN_T30.
 END */
 
 function p4Rank(card) {
   return '23456789TJQKA'.indexOf(card[0]) + 2;
+}
+
+function handParts(cards) {
+  const sorted = cards.slice().sort((x, y) => p4Rank(y) - p4Rank(x) || x[1].localeCompare(y[1]));
+  const a = sorted[0], b = sorted[1];
+  return { a, b, pair: a[0] === b[0], suited: a[1] === b[1] };
+}
+
+/** QQ+ or AK */
+function isPremium(h) {
+  if (h.pair && p4Rank(h.a) >= 12) return true; // QQ=12, KK=13, AA=14
+  return !h.pair && h.a[0] === 'A' && h.b[0] === 'K';
+}
+
+/** Medium open band: 77–JJ, AQ, AJs+, KQs — not jam */
+function isOpenBand(h) {
+  if (isPremium(h)) return false;
+  if (h.pair && p4Rank(h.a) >= 7) return true; // 77+
+  if (h.suited) {
+    if (h.a[0] === 'A' && p4Rank(h.b) >= 11) return true; // AJs+
+    if (h.a[0] === 'K' && h.b[0] === 'Q') return true;
+  } else {
+    if (h.a[0] === 'A' && h.b[0] === 'Q') return true; // AQ
+  }
+  return false;
 }
 
 function p4HasStraight(ranks) {
@@ -54,56 +76,32 @@ function p4Made(view) {
   const boardTop = boardRanks.length ? Math.max(...boardRanks) : 0;
   const usesHolePair = pocket || holeRanks.some(r => boardRanks.includes(r));
   const topPair = usesHolePair && (holeRanks.includes(boardTop) || (pocket && holeRanks[0] > boardTop));
-  const flushDraw = Object.entries(suits).some(([suit, ranks]) => ranks.length === 4
-    && view.me.cards.some(card => card[1] === suit));
-  const present = new Set(cards.map(p4Rank));
-  if (present.has(14)) present.add(1);
-  let straightDraw = false;
-  for (let start = 1; start <= 10; start++) {
-    let hits = 0;
-    for (let rank = start; rank < start + 5; rank++) if (present.has(rank)) hits++;
-    if (hits === 4) straightDraw = true;
-  }
-  return { category, usesHolePair, topPair, flushDraw, straightDraw: straightDraw && !straight };
+  return { category, usesHolePair, topPair };
 }
 
-function postflopWinProb(view) {
-  const made = p4Made(view);
-  let value = [0.12, 0.42, 0.66, 0.78, 0.84, 0.88, 0.94, 0.98, 1][made.category];
-  if (made.category === 1) value = !made.usesHolePair ? 0.15 : made.topPair ? 0.58 : 0.38;
-  if (made.category === 2 && !made.usesHolePair) value = 0.3;
-  const draw = view.street === 'river' ? 0 : (made.flushDraw ? 0.16 : 0) + (made.straightDraw ? 0.08 : 0);
-  return Math.min(1, value + draw * 0.5);
-}
-
-function preflopWinProb(view) {
-  const first = p4Rank(view.me.cards[0]);
-  const second = p4Rank(view.me.cards[1]);
-  const high = Math.max(first, second);
-  const low = Math.min(first, second);
-  const base = high === 14 ? 10 : high === 13 ? 8 : high === 12 ? 7 : high === 11 ? 6 : high / 2;
-  let score;
-  if (first === second) score = Math.max(5, base * 2);
-  else {
-    const gap = high - low - 1;
-    const penalty = gap <= 0 ? 0 : gap === 1 ? 1 : gap === 2 ? 2 : gap === 3 ? 4 : 5;
-    score = base + (view.me.cards[0][1] === view.me.cards[1][1] ? 2 : 0)
-      - penalty + (gap <= 1 && high < 12 ? 1 : 0);
-  }
-  // Normalize official p4Preflop (~0–20+) into [0,1]; ~6/20 = 0.30 threshold zone.
-  return Math.max(0, Math.min(1, score / 20));
-}
-
-function winProb(view) {
-  if (!view.me || !view.me.cards || view.me.cards.length < 2) return 0;
-  if (view.street === 'preflop') return preflopWinProb(view);
-  return postflopWinProb(view);
+function shortSPR(view) {
+  const pot = view.pot || 0;
+  const stack = (view.me && view.me.stack != null) ? view.me.stack : 10000;
+  if (pot <= 0) return false;
+  return stack / pot <= 2.5;
 }
 
 function safeLegal(view) {
   const L = view.legal || [];
   for (const t of ['check', 'fold', 'call', 'allin']) if (L.includes(t)) return { type: t };
   return { type: 'check' };
+}
+
+function canType(view, t) { return (view.legal || []).includes(t); }
+
+function clampTo(view, desired) {
+  const lo = view.minRaiseTo, hi = view.maxRaiseTo;
+  if (lo == null || hi == null) return null;
+  return Math.max(lo, Math.min(hi, desired | 0));
+}
+
+function facingRaise(view) {
+  return (view.actions || []).some(a => a.type === 'raise' || a.type === 'bet' || a.type === 'allin');
 }
 
 function foldOrCheck(view) {
@@ -117,11 +115,50 @@ function act(view) {
   try {
     const L = view.legal || [];
     if (!L.length) return safeLegal(view);
-    const p = winProb(view);
-    if (p > 0.30) {
-      if (L.includes('allin')) return { type: 'allin' };
+
+    const h = handParts(view.me.cards);
+
+    // --- postflop ---
+    if (view.street !== 'preflop') {
+      const made = p4Made(view);
+      const strong = made.category >= 3; // trips+
+      const jamOk = strong || (shortSPR(view) && made.category >= 1 && made.topPair);
+      if (jamOk && L.includes('allin')) return { type: 'allin' };
+      if ((view.toCall || 0) > 0) {
+        if (strong && canType(view, 'call')) return { type: 'call' };
+        if (canType(view, 'fold')) return { type: 'fold' };
+        return safeLegal(view);
+      }
+      if (canType(view, 'check')) return { type: 'check' };
       return safeLegal(view);
     }
+
+    // --- preflop ---
+    const facing = facingRaise(view);
+
+    if (facing) {
+      if (isPremium(h)) {
+        if (L.includes('allin')) return { type: 'allin' };
+        if (view.canRaise && canType(view, 'raise')) {
+          const to = clampTo(view, view.minRaiseTo);
+          if (to != null) return { type: 'raise', to };
+        }
+        if (canType(view, 'call')) return { type: 'call' };
+      }
+      return foldOrCheck(view);
+    }
+
+    // unopened
+    if (isPremium(h) && L.includes('allin')) return { type: 'allin' };
+    if (isPremium(h) && view.canRaise && canType(view, 'raise')) {
+      const to = clampTo(view, 300);
+      if (to != null) return { type: 'raise', to };
+    }
+    if (isOpenBand(h) && view.canRaise && canType(view, 'raise')) {
+      const to = clampTo(view, 300);
+      if (to != null) return { type: 'raise', to };
+    }
+    if ((view.toCall || 0) === 0 && canType(view, 'check')) return { type: 'check' };
     return foldOrCheck(view);
   } catch (e) {
     return safeLegal(view);

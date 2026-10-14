@@ -1,5 +1,13 @@
 # Main shipping log
 
+## 2026-10-14 — poker H1-v2 → main
+
+Poker only. Tank H1.0+shield at `ca796eb` stays.
+
+- **Why:** LEARN_T30 (match `22b9d6d5-69a6-4f9a-b683-28a7928e5660`) found T30’s `p > 0.30` jam too loose (−363.542 mbb/hand, ~19% shove, legal faults 0). Gate match `bbbcf543-8bab-4213-93d2-679e30149ace` scored legal **0/252**, **+258.333 mbb/hand** vs T30 −363.542, **Δ +621.875**.
+- **What changed:** `poker/runscript.js` replaced with H1-v2 from `dev` `239956b`: premium jam QQ+/AK, medium open `to=clamp(300)`, tight postflop (trips+ or short SPR). `docs/poker/MODEL.md`, `docs/poker/REPORT.md`, `docs/poker/LEARN_T30.md`, and `docs/poker/traces/2026-10-14_bbbcf543-8bab-4213-93d2-679e30149ace_training.jsonl` updated with this ship. `tank/` and `docs/tank/` untouched. No H1-v3.
+- **What posted:** poker `./scripts/submit.sh poker` after this lands on `main`. Source sha256 `f11ce8d102c512d43f44e526f69050cabf27e346823507e2cbed12dba58e5525`. Receipt (version / request id) is appended on the confirm.
+
 ## 2026-10-14 — poker blindfold all-in TEST (not H1)
 
 Temporary `poker/runscript.js`: `{type:'allin'}` when `allin` is in `legal`, else `safeLegal` (`clampTo` max raise if `canRaise`, else call only if committed or trivial pot odds, else fold). Probe vs deterministic bots. Not probabilistic TAG H1.

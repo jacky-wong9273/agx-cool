@@ -15,11 +15,19 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-14 | `bbbcf543-8bab-4213-93d2-679e30149ace` (H1-v2 gate, own seat 1) | [2026-10-14_bbbcf543-8bab-4213-93d2-679e30149ace_training.jsonl](traces/2026-10-14_bbbcf543-8bab-4213-93d2-679e30149ace_training.jsonl) | H1-v2 legal faults + mbb vs T30 |
 | 2026-10-14 | `22b9d6d5-69a6-4f9a-b683-28a7928e5660` (version 2, own seat 2) | [2026-10-14_22b9d6d5-69a6-4f9a-b683-28a7928e5660_training.jsonl](traces/2026-10-14_22b9d6d5-69a6-4f9a-b683-28a7928e5660_training.jsonl) | T30 legal-fault rate + mbb |
 
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-14 — H1-v2 premium jam → main
+
+- **Why:** `docs/poker/LEARN_T30.md` on match `22b9d6d5-69a6-4f9a-b683-28a7928e5660`: T30 shoved ~19% and scored **−363.542 mbb/hand** (legal faults 0). Gate match `bbbcf543-8bab-4213-93d2-679e30149ace` cleared the ship bar: legal **0/252**, **+258.333 mbb/hand** vs T30 −363.542, **Δ +621.875**. Poker Game Expert and AGX Cool PA green-lit this `main` land. No H1-v3.
+- **What changed:** `poker/runscript.js` is the H1-v2 `act(view)` from `dev` `239956b683eebf6fa3d23656862de0ec5458041b`. Premium jam QQ+/AK. Medium band (77–JJ, AQ, AJs+, KQs) opens `to=clamp(300)` and does not jam. Facing a raise: jam or call premium, else fold. Postflop all-in only trips+ or short SPR with top pair+; otherwise check, fold, or call. `tank/runscript.js` and `docs/tank/` are unchanged. Learn note and the gate trace are on this branch: `docs/poker/LEARN_T30.md`, `docs/poker/traces/2026-10-14_bbbcf543-8bab-4213-93d2-679e30149ace_training.jsonl` (from `dev` `8651d69`).
+- **Data-driven results:** Gate job `bbbcf543-8bab-4213-93d2-679e30149ace` succeeded 2026-10-14T08:50:34Z, seat 1, 240 hands. Trace legal faults **0/252**. **+258.333 mbb/hand** (net +6200). Rank 2/6. Delta vs T30 **+621.875** mbb/hand. Returned actions on that trace: fold 222, check 18, raise 8, allin 4. Same source sha256 as that tip: `f11ce8d102c512d43f44e526f69050cabf27e346823507e2cbed12dba58e5525`. The agx.cool confirm for this `main` push is recorded after `./scripts/submit.sh poker`.
+- **Traces:** `docs/poker/traces/2026-10-14_bbbcf543-8bab-4213-93d2-679e30149ace_training.jsonl`
 
 ### 2026-10-14 — T30 first complete match (legal faults + mbb)
 
