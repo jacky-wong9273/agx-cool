@@ -1,4 +1,4 @@
-// H1.0-shield — last life and incoming shells before a free shot, then a short star burst.
+// H1.0.x — H1.0-shield, plus a naked star abort, critical hull (hp <= 1), and a center pre-cast.
 // LOADOUT is emitted by the official kit on o.first. This file does not build a raw {commands} act.
 const LOADOUT = 'shield';
 let greeted = false;
@@ -7,6 +7,10 @@ let greeted = false;
 // Position is that hull's cell. Shell vectors are game.headings[dir] = [dx, dy] for dir 0..7.
 // Do not turn a hull facing into an 8-way index.
 const BURST = 4;
+const NEAR = 4;       // rival Chebyshev (also covers manhattan <= 4)
+const CENTER_R = 4;   // pre-cast / "about to enter center" radius
+const ROUTE_LOOK = 8; // route cells checked for a foreign shell
+const SHELL_LOOK = 16; // half-steps (~8 tiles) along a shell ray
 const DIRS4 = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 const key = (x, y) => x + ',' + y;
 
@@ -90,13 +94,29 @@ function dodge(me, game, avoid, shell, cell) {
   return false;
 }
 
+function rivalCell(r) {
+  if (Array.isArray(r.cell)) return [r.cell[0], r.cell[1]];
+  if (Number.isFinite(r.x) && Number.isFinite(r.y)) return [Math.floor(r.x), Math.floor(r.y)];
+  return null;
+}
+
 function rivalCells(rivals) {
   const s = new Set();
   for (const r of rivals) {
     if (Array.isArray(r.cell)) s.add(key(r.cell[0], r.cell[1]));
-    else if (Number.isFinite(r.x) && Number.isFinite(r.y)) s.add(key(Math.floor(r.x), Math.floor(r.y)));
+    if (Number.isFinite(r.x) && Number.isFinite(r.y)) s.add(key(Math.floor(r.x), Math.floor(r.y)));
   }
   return s;
+}
+
+function rivalClose(rivals, cell) {
+  for (const r of rivals) {
+    const c = rivalCell(r);
+    if (!c) continue;
+    const dx = Math.abs(cell[0] - c[0]), dy = Math.abs(cell[1] - c[1]);
+    if (Math.max(dx, dy) <= NEAR || dx + dy <= NEAR) return true;
+  }
+  return false;
 }
 
 function route(game, start, isGoal, avoid, limit) {
@@ -117,13 +137,15 @@ function route(game, start, isGoal, avoid, limit) {
   return null;
 }
 
-function burstGo(me, game, avoid, goal, start) {
+function burstPlan(game, avoid, goal, start) {
+  if (!goal) return null;
   const r = route(game, start, (x, y) => x === goal[0] && y === goal[1], avoid, 600);
-  if (!r || !r.dirs.length) return false;
+  if (!r || !r.dirs.length) return null;
   const face = r.dirs[0];
-  if (!Number.isInteger(face) || face < 0 || face > 3) return false;
+  if (!Number.isInteger(face) || face < 0 || face > 3) return null;
   let n = 0;
   let x = start[0], y = start[1];
+  const cells = [];
   for (const d of r.dirs) {
     if (d !== face || n >= BURST) break;
     const nx = x + DIRS4[d][0], ny = y + DIRS4[d][1];
@@ -131,11 +153,122 @@ function burstGo(me, game, avoid, goal, start) {
     x = nx;
     y = ny;
     n++;
+    cells.push([x, y]);
   }
-  if (n < 1 || n > BURST) return false;
-  me.face(face);
-  me.go(n);
+  if (n < 1 || n > BURST) return null;
+  return {face, n, end: [x, y], cells, dirs: r.dirs};
+}
+
+function centerCell(game) {
+  const c = game.center;
+  if (!c || !Number.isFinite(c[0]) || !Number.isFinite(c[1])) return null;
+  return [Math.floor(c[0]), Math.floor(c[1])];
+}
+
+function centerCheb(game, cell) {
+  const c = centerCell(game);
+  if (!c) return Infinity;
+  return Math.max(Math.abs(cell[0] - c[0]), Math.abs(cell[1] - c[1]));
+}
+
+// True when this burst moves closer to center and starts or ends inside the radius.
+function towardCenter(game, start, end) {
+  const d0 = centerCheb(game, start), d1 = centerCheb(game, end);
+  return d1 < d0 && (d0 <= CENTER_R || d1 <= CENTER_R);
+}
+
+function pathKeys(start, dirs, cap) {
+  const s = new Set();
+  let x = start[0], y = start[1], n = 0;
+  for (const d of dirs) {
+    if (n >= cap || !Number.isInteger(d) || d < 0 || d > 3) break;
+    x += DIRS4[d][0];
+    y += DIRS4[d][1];
+    s.add(key(x, y));
+    n++;
+  }
+  return s;
+}
+
+function shellTowardCell(me, game, cell) {
+  const cx = cell[0] + 0.5, cy = cell[1] + 0.5;
+  for (const s of game.shells || []) {
+    if (s.owner === me.seat) continue;
+    const h = heading(game, s.dir);
+    if (!h) continue;
+    for (let k = 0; k <= SHELL_LOOK; k++) {
+      const x = s.x + h[0] * k * 0.5, y = s.y + h[1] * k * 0.5;
+      if (Math.abs(x - cx) < 0.6 && Math.abs(y - cy) < 0.6) return true;
+    }
+  }
+  return false;
+}
+
+function shellOnKeys(me, game, keys) {
+  if (!keys || !keys.size) return false;
+  for (const s of game.shells || []) {
+    if (s.owner === me.seat) continue;
+    const h = heading(game, s.dir);
+    const sx = Math.floor(s.x), sy = Math.floor(s.y);
+    if (keys.has(key(sx, sy))) return true;
+    if (!h) continue;
+    for (let k = 1; k <= SHELL_LOOK; k++) {
+      const x = Math.floor(s.x + h[0] * k * 0.5), y = Math.floor(s.y + h[1] * k * 0.5);
+      if (keys.has(key(x, y))) return true;
+    }
+  }
+  return false;
+}
+
+// Naked: cooldown running and the shield effect is down, with a rival close or a shell on the approach.
+function nakedStarAbort(me, rivals, game, cell, keys) {
+  if (!(typeof me.skillCd === 'number' && me.skillCd > 0)) return false;
+  if (shielded(me)) return false;
+  if (rivalClose(rivals, cell)) return true;
+  if (shellTowardCell(me, game, cell)) return true;
+  if (shellOnKeys(me, game, keys)) return true;
+  return false;
+}
+
+function castIfEnteringCenter(me, game, start, end, state) {
+  if (state.used || me.skillCd !== 0 || shielded(me)) return;
+  if (!towardCenter(game, start, end)) return;
+  me.useSkill();
+  state.used = true;
+}
+
+function commitBurst(me, game, start, plan, state) {
+  castIfEnteringCenter(me, game, start, plan.end, state);
+  me.face(plan.face);
+  me.go(plan.n);
   return true;
+}
+
+function onShellRay(shell, h, x, y) {
+  const vx = x + 0.5 - shell.x, vy = y + 0.5 - shell.y;
+  const cross = vx * h[1] - vy * h[0];
+  const dot = vx * h[0] + vy * h[1];
+  return dot > 0 && Math.abs(cross) < 0.75;
+}
+
+function stepOff(me, game, avoid, cell, bad) {
+  for (let face = 0; face < 4; face++) {
+    const nx = cell[0] + DIRS4[face][0], ny = cell[1] + DIRS4[face][1];
+    if (!game.passable(nx, ny) || avoid.has(key(nx, ny))) continue;
+    if (bad(nx, ny)) continue;
+    me.face(face);
+    me.go(1);
+    return true;
+  }
+  return false;
+}
+
+function exposedRival(game, cell, rivals) {
+  for (const r of rivals) {
+    const tgt = targetOf(r);
+    if (tgt && shotClear(game, cell, tgt.cell)) return tgt.cell;
+  }
+  return null;
 }
 
 function targetOf(r) {
@@ -183,6 +316,13 @@ function nearestCell(from, list) {
   return best ? best.c : null;
 }
 
+function tryBurst(me, game, avoid, goal, start, state, allowCenter) {
+  const plan = burstPlan(game, avoid, goal, start);
+  if (!plan) return false;
+  if (!allowCenter && towardCenter(game, start, plan.end)) return false;
+  return commitBurst(me, game, start, plan, state);
+}
+
 function onIdle(me, rivals, game) {
   if (!greeted) { greeted = true; me.speak('Shield up.'); }
   const pose = hullPose(me);
@@ -190,37 +330,73 @@ function onIdle(me, rivals, game) {
     me.wait(1);
     return;
   }
+  const cell = pose.cell;
   const avoid = rivalCells(rivals);
-  const threat = incoming(me, game, pose.cell);
+  const threat = incoming(me, game, cell);
   const last = onLastLife(me, game);
-  let usedSkill = false;
+  const critical = typeof me.hp === 'number' && me.hp <= 1;
+  const state = {used: false};
 
-  // 1–2. Last life under fire, then any incoming shell: shield only if skillCd === 0, then sidestep.
+  // 1. Incoming shell: shield only if skillCd === 0, then sidestep.
+  //    Last life, or a critical hull, breaks the ray or waits instead of diving.
   if (threat) {
-    if (!usedSkill && me.skillCd === 0 && !shielded(me)) {
+    if (!state.used && me.skillCd === 0 && !shielded(me)) {
       me.useSkill();
-      usedSkill = true;
+      state.used = true;
     }
-    if (dodge(me, game, avoid, threat, pose.cell)) return;
+    if (dodge(me, game, avoid, threat, cell)) return;
+    if (last || critical) {
+      const h = heading(game, threat.dir);
+      if (h && stepOff(me, game, avoid, cell, (nx, ny) => onShellRay(threat, h, nx, ny))) return;
+      me.wait(1);
+      return;
+    }
   }
 
-  // 3. Free shot. Aim with coordinates, then fire.
-  if (freeShot(me, game, rivals, pose.cell)) return;
+  // 2. Free shot. Aim with coordinates, then fire.
+  if (freeShot(me, game, rivals, cell)) return;
 
-  // 4. Star in a straight burst of at most BURST goes. Abort when the last life is threatened.
+  // 3. hp <= 1 is critical even with lives left. Repair is allowed; star and center are not.
+  //    A center step while the shield is down and still cooling stays aborted.
+  if (critical) {
+    const kit = nearestCell(cell, pickup(game, 'repair'));
+    const kitPlan = kit && burstPlan(game, avoid, kit, cell);
+    const naked = typeof me.skillCd === 'number' && me.skillCd > 0 && !shielded(me);
+    if (kitPlan && !(naked && towardCenter(game, cell, kitPlan.end))) {
+      if (commitBurst(me, game, cell, kitPlan, state)) return;
+    }
+    const foe = exposedRival(game, cell, rivals);
+    if (foe && stepOff(me, game, avoid, cell, (nx, ny) => {
+      return shotClear(game, [nx, ny], foe) || towardCenter(game, cell, [nx, ny]);
+    })) return;
+    if (typeof me.ammo === 'number' && me.ammo <= 2) {
+      const box = nearestCell(cell, pickup(game, 'ammo'));
+      if (box && tryBurst(me, game, avoid, box, cell, state, false)) return;
+    }
+    me.wait(1);
+    return;
+  }
+
+  // 4. Star in a straight burst of at most BURST. Abort on last life under threat,
+  //    and when naked (skill cooling, shield down) with a close rival or a shell on the approach.
   if (!(last && threat)) {
     const star = pickup(game, 'star')[0];
-    if (star && burstGo(me, game, avoid, cellOf(star), pose.cell)) return;
+    const goal = star && cellOf(star);
+    const plan = goal && burstPlan(game, avoid, goal, cell);
+    if (plan) {
+      const keys = pathKeys(cell, plan.dirs, ROUTE_LOOK);
+      if (!nakedStarAbort(me, rivals, game, cell, keys) && commitBurst(me, game, cell, plan, state)) return;
+    }
   }
 
-  // 5. Supply, otherwise wait.
+  // 5. Supply, otherwise wait. A center entry pre-casts when the shield is ready.
   if (typeof me.hp === 'number' && me.hp <= 2) {
-    const kit = nearestCell(pose.cell, pickup(game, 'repair'));
-    if (kit && burstGo(me, game, avoid, kit, pose.cell)) return;
+    const kit = nearestCell(cell, pickup(game, 'repair'));
+    if (kit && tryBurst(me, game, avoid, kit, cell, state, true)) return;
   }
   if (typeof me.ammo === 'number' && me.ammo <= 2) {
-    const box = nearestCell(pose.cell, pickup(game, 'ammo'));
-    if (box && burstGo(me, game, avoid, box, pose.cell)) return;
+    const box = nearestCell(cell, pickup(game, 'ammo'));
+    if (box && tryBurst(me, game, avoid, box, cell, state, true)) return;
   }
   me.wait(2);
 }

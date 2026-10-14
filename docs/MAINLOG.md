@@ -1,5 +1,23 @@
 # Main shipping log
 
+## 2026-10-14 — tank H1.0.x → main version 3
+
+Tank only. Poker H1-v2 at `b772e3e` stays (`poker/runscript.js` unchanged).
+
+- **Why:** Version-2 traces (hash `f8bbf892a70497348fd9b50378c350ab9c131c22acb40eff491a7a99f7a41865`) scored early-center kill-gate **1/4**. `e5598719-1d80-49cf-b0a7-813a0924a273` seat 0 died at ticks 230 and 393 near center. Stars on the four matches were 4, 3, 4, 5 (median 4). Decision faults were 0. H1.0.x adds a naked star abort, critical `hp <= 1`, and a center pre-cast so the ranked tip cuts that 1/4 rate while keeping stars (median ≥ 3) and legal faults at 0.
+- **What changed:** `tank/runscript.js` from `dev` `c8cb4ef`. `docs/tank/MODEL.md` and `docs/tank/REPORT.md` record the ship. The four version-2 `training.jsonl` exports are committed under `docs/tank/traces/`. Poker files were not edited.
+- **Tip ↔ commit ↔ traces:**
+
+  | agx version | code_hash | main commit | job id | trace file |
+  | --- | --- | --- | --- | --- |
+  | 2 (baseline) | `f8bbf892a70497348fd9b50378c350ab9c131c22acb40eff491a7a99f7a41865` | `027db0bfd14a1b2c268b42bd5df2695864fb85c3` | `0d27dfa6-047c-4e37-89e2-bc817f90ea25` | `docs/tank/traces/2026-10-14_0d27dfa6-047c-4e37-89e2-bc817f90ea25_training.jsonl` |
+  | 2 | same | `027db0b` | `e5598719-1d80-49cf-b0a7-813a0924a273` | `docs/tank/traces/2026-10-14_e5598719-1d80-49cf-b0a7-813a0924a273_training.jsonl` |
+  | 2 | same | `027db0b` | `6e885711-5b5c-4424-813c-72d3f2c11591` | `docs/tank/traces/2026-10-14_6e885711-5b5c-4424-813c-72d3f2c11591_training.jsonl` |
+  | 2 | same | `027db0b` | `2f764e42-f8c2-4211-b571-072d0d35cb05` | `docs/tank/traces/2026-10-14_2f764e42-f8c2-4211-b571-072d0d35cb05_training.jsonl` |
+  | 3 (this ship) | filled after confirm POST | this main ship commit | filled when the version-3 job finishes | `docs/tank/traces/2026-10-14_<jobId>_training.jsonl` |
+
+- **What posted:** tank-only submit from this main tip (`./scripts/submit.sh tank`). Poker was not posted.
+
 ## 2026-10-14 — poker H1-v2 → main
 
 Poker only. Tank H1.0+shield at `ca796eb` stays.

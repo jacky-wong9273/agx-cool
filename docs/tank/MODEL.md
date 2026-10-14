@@ -5,29 +5,33 @@ Shipping runscript: `tank/runscript.js` · branch policy: develop on `dev`, ship
 
 ## Current model
 
-- **Status:** **H1.0+shield feedback ship** on `main` `027db0bfd14a1b2c268b42bd5df2695864fb85c3` → agx.cool tank **version 2** (`request_id` `63efe1d3-c3b9-508e-8fa2-f425fa7bbb37`, admission `passed`, entry `active`, `effective` `next_round`). This post is how we collect traces. It is an H1.0 feedback ship, not a final ranked claim, and it is not H1.1.
-- **Hypothesis in play:** Shield loadout, survival before greed. On the last life, an incoming shell is answered before anything else. Otherwise: incoming shell, then a free shot, then the star in a short burst, then supply or wait. The v0 controller camped `game.center`; this one does not.
-- **Intent:** Stay alive long enough to convert clear lanes and pick up the star without a committed dive into the center. Live traces should show whether that holds: star pickups, early center deaths, shield casts vs `hit_taken`, and command reject rate.
-- **Source:** `dev` tip `7d8d1feb` (`dev: tank H1.0-shield`). Same kit; this `main` copy is the feedback post.
+- **Status:** **H1.0.x** on `main`, shipped as agx.cool tank **version 3**. This is the first ranked H1. Version 2 stays the H1.0+shield feedback ship (`code_hash` `f8bbf892a70497348fd9b50378c350ab9c131c22acb40eff491a7a99f7a41865`, `main` `027db0b`). Source of the gates: `dev` `c8cb4ef`. H1.1 (shield-dump fire) stays parked.
+- **Why (version-2 traces):** Four finished version-2 matches, all `source_hash` `f8bbf892a704…`. Star pickups are `["pickup","star"]`. An early center death is a `died` event with `tick < 400`. A kill-gate match is one whose early-center count is greater than zero. Decision faults are `fault` true over decision rows.
+
+  | Job | Seat | Stars | Early center died (tick < 400) | Decision faults | Kill-gate |
+  | --- | --- | --- | --- | --- | --- |
+  | `0d27dfa6-047c-4e37-89e2-bc817f90ea25` | 3 | 4 | 0 | 0/341 | no |
+  | `e5598719-1d80-49cf-b0a7-813a0924a273` | 0 | 3 | 2 (ticks 230, 393) | 0/207 | yes |
+  | `6e885711-5b5c-4424-813c-72d3f2c11591` | 1 | 4 | 0 | 0/197 | no |
+  | `2f764e42-f8c2-4211-b571-072d0d35cb05` | 3 | 5 | 0 | 0/261 | no |
+
+  Kill-gate **1/4** (only `e5598719`). On that match the last alive cells before the early deaths were `[10, 8]` at tick 199 and `[12, 10]` at tick 360, next to center `[10, 10]`, with the shield down and `skillCd` high. Stars still landed: counts 4, 3, 4, 5, **median 4**. Legal/decision faults **0** on every match. Files are under `docs/tank/traces/`.
+- **Hypothesis in play:** H1.0-shield, plus three gates aimed at that naked center death. Shield loadout. An incoming shell is shielded if `skillCd === 0`, then sidestepped. Last life under fire, and `hp <= 1` even with lives left, does not fall through: break the shell ray or wait. Then a free shot. Then the star in a burst of at most 4, unless aborted. Then supply or wait. No center camp.
+- **Star abort:** last-life + incoming threat stays. Also abort when naked — `skillCd > 0` and the shield effect is down — and (any rival’s Chebyshev or manhattan distance ≤ 4, or any non-own shell is on a path toward our cell or on the route to the star). A shield that is still up may take the star.
+- **Critical hull:** `me.hp <= 1` uses that same under-fire priority even when `lives > 1`. Do not take the star while critical, and do not walk a non-repair burst into the center. Repair may enter the center only when the shield is already up or `skillCd === 0` (so the pre-cast can land first).
+- **Center pre-cast:** if a go-burst moves closer to `game.center` and the start or end cell is inside Chebyshev radius 4, and `skillCd === 0` and the shield is not already up, `useSkill()` before `face` + `go`.
+- **Intent:** Cut the early-center death rate below the version-2 **1/4** kill-gate, keep star median **≥ 3**, and keep legal faults at **0**.
 - **Entrypoint:** official kit `act(o)` → `onIdle(me, rivals, game)` in `tank/runscript.js`. `LOADOUT='shield'` is emitted by the kit on `o.first` (not a raw `{commands}` body).
-- **Kit contract:**
-  - Hull movement is `me.face(0..3)` + `me.go(n)`. Facing is `me.hull` (0..3); position is that hull’s cell.
-  - Shell vectors are `game.headings[dir]` = `[dx, dy]` for dir 0..7. A hull facing is not an 8-way index.
-  - Aim is `me.aimAt(x, y)` then `me.fire()`. Idle is `me.wait(n)`.
-  - Passable tiles are only `.` and `g` (`game.passable`).
-  - Short path bursts: at most 4 `go` commands per decision.
-  - Last-life abort: when lives left are ≤ 1 and a shell is incoming, skip the star burst.
-  - Absent rivals are unknown: a rival is avoided only when it has a cell or finite `x`/`y`. Missing positions are not invented.
-  - `me.useSkill()` only when `skillCd === 0` and the shield effect is not already up.
-- **Not in this ship:** H1.1 hold-fire, and any shieldUp gate that withholds fire until the shield is up.
+- **Kit contract:** hull movement is `me.face(0..3)` + `me.go(n)`. Facing is `me.hull` (0..3); position is that hull’s cell. `game.headings[dir]` is a `[dx, dy]` pair for shell dir 0..7. Aim is `me.aimAt(tgt.x, tgt.y)` then `me.fire()`. Idle is `me.wait(n)`. `me.useSkill()` only when `skillCd === 0`. Passable tiles are only `.` and `g`. `go` is not queued into a cell a rival already occupies (`cell` and floored `x,y`).
 - **Loadout:** shield only.
-- **Metrics this post is for (from traces; not a ranking):** star pickups, early center deaths, shield vs `hit_taken`, reject rate.
+- **Metrics:** star pickups, early center deaths (`died` and `tick < 400`), shield vs `hit_taken`, decision faults.
 
 ## Model history
 
 | Version | Branch tip | Hypothesis | Notes |
 | --- | --- | --- | --- |
-| H1.0+shield | `main` `027db0b` (kit from `dev` `7d8d1feb`) | Shield, survive, short star bursts | Feedback ship. agx.cool version 2. Not a final ranked claim. Not H1.1. |
-| v0 | main templates | center camp + long star path | Official example_code. Posted earlier as agx.cool tank version 1. |
+| H1.0.x | `main` (kit from `dev` `c8cb4ef`) | Naked star abort, critical `hp <= 1`, center pre-cast | First ranked H1. agx.cool tank version 3. Grounded in the four version-2 traces above (kill-gate 1/4, stars median 4, faults 0). H1.1 parked. |
+| H1.0+shield | `main` `027db0b` (kit from `dev` `7d8d1feb`) | Shield, survive, short star bursts | Feedback ship. agx.cool version 2. Superseded by H1.0.x. |
+| v0 | main templates | center camp + long star path | Official example_code. agx.cool tank version 1. |
 
 Update this file whenever the shipping algorithm’s intent changes. Keep tank and poker models separate — never merge them.
