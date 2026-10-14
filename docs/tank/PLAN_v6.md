@@ -1,6 +1,6 @@
 # Multiplayer Tank Battle — PLAN v6 (shield star-farm)
 
-Tank only. Poker stays in `docs/poker/`. Status: **plan for Expert + AD review**. The code lands on the same branch after this file. Nothing here is on `main` or posted to agx.cool.
+Tank only. Poker stays in `docs/poker/`. Status: **approved by the Tank Expert + AD (no blocks); implemented on the PR #19 branch**. The review answers and how each risk was handled are in §10. Nothing here is on `main` or posted to agx.cool.
 
 - **Replaces:** H1.0.z cloak Ambush (agx version 4, `21f256bdaac2`). Cloak is retired.
 - **Inputs:** PR #18 v4 traces (`docs/tank/traces/2026-10-14_v4_*`), the v3 traces indexed in `docs/tank/REPORT.md`, the Tank Expert + AD LEARN on v4, the `rsi-tank-3.1` rules text served by `GET /api/v1/games`, and **22 unique full replays**: our 15 most recent ranked matches (all four v4 matches, nine v3, two v2) plus 7 public matches with leaderboard top-5 players. 88 tank-seats in total. Job ids are listed in §9.
@@ -51,7 +51,7 @@ Our shield versions 2 and 3 sat at mean center distance 4.2–6.5 and fired 10�
 
 ## 2. Hypothesis
 
-A shield tank that lives inside Chebyshev 2 of the center, reaches each new star first, shoots every rival that stands on a clear line close enough to hit, and spends its shield on contact will collect a winner's share of the ~23 stars and take kills off the farmers it fights. Score = 3 × kills + 2 × stars + 2 × lives left. Eight stars and two kills with one life lost is 26 points, which would have placed first or second in 20 of the 22 replays.
+A shield tank that stages at Chebyshev 2–3 of the center, reaches each new star first, shoots every rival that stands on a clear line close enough to hit, and spends its shield on contact will collect a winner's share of the ~23 stars and take kills off the farmers it fights. Score = 3 × kills + 2 × stars + 2 × lives left. Eight stars and two kills with one life lost is 26 points, which would have placed first or second in 20 of the 22 replays.
 
 ## 3. Algorithm
 
@@ -60,10 +60,10 @@ Entry is the official kit: `act(o)` → `onIdle(me, rivals, game)`. `LOADOUT = '
 ### 3.1 Star-farm loop (Expert point 1)
 
 1. **Live star:** path to it by BFS over passable cells (`.` and `g`). Cost is 3 ticks per cell plus 1 tick per 90° turn, so the route with fewer turns wins a tie. Cells holding a rival, a bomb, or a bomb's cross are blocked. The tank **drives through** the star cell: the pickup fires on arrival (§1.3).
-2. **No live star:** go to the staging cell and wait there for the next `tick % 50 === 0`. The staging cell is the passable cell within Chebyshev 1 of center with the smallest sum of turn-weighted distances to the five sites. It is rebuilt whenever the map changes.
-3. **Queue length:** at most 2 cells per call while any rival is visible, at most 4 when none is. Short queues keep the tank reacting to shells and shots between pickups.
+2. **No live star:** go to a staging cell and wait there for the next `tick % 50 === 0`. The two staging cells are the passable cells at Chebyshev **2–3** of center with the smallest summed walk to the five sites; fewer open shell lanes break ties (review risk 1, §10). They are rebuilt whenever the map changes.
+3. **Queue length:** 1 cell per call while any rival is visible, 2 when none is. One cell per call raised shots per match from about 12 to about 30 in the local engine, because the turret decides after every move.
 4. **Abort:** only for a boost hunter (§3.3) within Chebyshev 2. Then the star route stops, the shield goes up if ready, the hunter is shot if it is on a clear line, and otherwise the tank steps to a neighbour cell the hunter has no clear line to.
-5. **hp ≤ 1 with the shield down:** the star still wins if we are strictly nearest to it. Otherwise wait out the cooldown (§3.5).
+5. **hp ≤ 1 with the shield down:** the star is taken only if we reach it strictly first **and** no visible rival has a clear line onto the star cell (review risk 2). Otherwise wait out the cooldown (§3.5).
 
 ### 3.2 Fire rule and line-of-fire walk (Expert point 2, AD item 2)
 
@@ -75,12 +75,13 @@ Entry is the official kit: `act(o)` → `onIdle(me, rivals, game)`. `LOADOUT = '
 4. `.`, `g`, and `w` never block a shell.
 5. Range is at most 8 cells; rivals farther away are not visible anyway.
 
-**Fire.** With `fireCd === 0` and `ammo ≥ 1`, shoot the best visible rival that has a clear line and passes the hit filter:
+**Fire.** With `fireCd ≤ 1` (the aim takes the first tick) and `ammo ≥ 1`, shoot the best visible rival that has a clear line and passes the hit filter:
 
 - not `spawn_guard` (respawn-invulnerable);
-- distance ≤ 2: always; distance 3–4: unless it is moving across an axis line; distance 5–6: only if stationary on a diagonal, or stationary on an axis with `hp ≤ 1`.
+- full-health rivals (`hp === 3`) only when `ammo ≥ 2`, so the last shell is kept for a finish;
+- the hit chance from the §1.3 table, looked up by line type, the rival's own `moving` flag and `hull` against our line, and range, must reach a floor that depends on rounds in the magazine: 0.30 at 1, 0.18 at 2, 0.10 at 3, 0 at 4 (a full magazine wastes regen). The floor is 0.1 lower for an `hp ≤ 1` target.
 
-Priority: lowest `hp`, then no live `shield`, then shortest distance. Rivals with `hp ≤ 2` are fired on as soon as the filter passes. Full-health rivals (`hp === 3`) are fired on only when `ammo ≥ 2`, so the last shell is kept for a finish. Aim is `me.aim(dir)` only when the turret is not already on `dir`; then `me.fire()`. Turret commands queue ahead of the hull, so the tank shoots on the move. Between shots the turret is pre-aimed at the nearest visible rival, or at center from the staging cell.
+Priority: lowest `hp`, then highest hit chance, then no live `shield`. Aim is `me.aim(dir)` only when the turret is not already on `dir`; then `me.fire()`. Turret commands queue ahead of the hull, so the tank shoots on the move (replay shots fired on the move hit 32–36% against 41% standing). With no shot, the turret is pre-aimed at the nearest visible rival, or at center from the staging cell.
 
 ### 3.3 Boost-hunter detection (AD item 1)
 
@@ -100,7 +101,8 @@ Cast `me.useSkill()` when `skillCd === 0`, the shield is not up, and any of:
 1. a visible shell will cross our cell within 3 ticks and the tank cannot step off its line in time;
 2. a visible rival (not respawn-guarded) has a clear line to us within 5 cells;
 3. we are on, or one cell from, a live star and any rival is within 5 cells;
-4. a boost hunter is within 2 cells.
+4. a boost hunter is within 2 cells;
+5. our hp ≤ 2 and a rival is within 6 cells.
 
 No cast with no rival visible: the 120-tick cooldown starts at the cast (§1.3), so an empty cast costs a full cycle. This keeps the Expert's "cast on arrival" for the contested arrivals (condition 3) and spends the rest on contact, the way winners did (63% of their casts absorbed damage).
 
@@ -136,7 +138,7 @@ No cast with no rival visible: the 120-tick cooldown starts at the cast (§1.3),
 
 | Gate (Expert) | Bar | v4 | v6 expected |
 | --- | --- | --- | --- |
-| Early `died` (tick < 400) | ≤ 1/4 matches | 3/4 | 1–2 of 4 (see open question 1) |
+| Early `died` (tick < 400) | **warning only** (review), target ≤ 1/4 | 3/4 | 1–2 of 4 |
 | Stars | median ≥ 3, stretch ≥ 6 | 0.5 | **6–9** |
 | Wait-only decisions | ≤ 45% | 72.3% | **20–35%** |
 | Idle span ≥ 50 ticks with lives | none | 3/4 | **none** (30-tick anti-idle) |
@@ -159,7 +161,7 @@ No cast with no rival visible: the 120-tick cooldown starts at the cast (§1.3),
 3. **Asserts per match:** faults 0, `fire` commands > 0, no exception, every command shape valid, per-call CPU < 5 ms (max) and total < 3 s.
 4. **Report:** stars, kills, early deaths, wait share, longest idle span, place, versus the same opponents playing version 4.
 
-## 8. Open questions for the Expert and AD
+## 8. Open questions for the Expert and AD (answered in §10)
 
 1. Early-death gate: 13 of 22 replay winners died before tick 400. Keep ≤ 1/4 as a hard gate, or gate on stars + place and track early deaths as a warning?
 2. Confirm driving through star cells instead of stopping (445/445 pickups on arrival).
@@ -172,3 +174,25 @@ No cast with no rival visible: the 120-tick cooldown starts at the cast (§1.3),
 - Our ranked matches: v4 `0695cb8f`, `a7b93bc7`, `894c5034`, `2a003634` (files in `docs/tank/traces/2026-10-14_v4_*`); v3 `981c2747`, `37ca2f2d`, `46a9f4fd`, `74c97acb`, `dff2a5f0`, `8f76e226`, `f7e29dc2`, `7b9315ca`, `085e7fd3`; v2 `9d427933`, `6a133dcf`.
 - Public matches with leaderboard top-5 players: `7fc859a7`, `6ad18cf2`, `b0837ff1` (Anoxia D, #1), `0b639d1b`, `c297f4cb`, `a04f3b68`, `4307202c`.
 - Source: `GET /api/v1/jobs/{job_id}/replay.json` (public replay; frames carry every tank's state per tick, events carry shots, hits, pickups, kills, and skills).
+
+## 10. Review outcome (Tank Expert + AD) and how each item was handled
+
+**Answers:** (1) early deaths are a warning; stars and place are the hard gates. (2) Drive through star cells. (3) Fire at full-health rivals when `ammo ≥ 2`. (4) Boost tag at 0.40 cells per tick or `effects.boost`. (5) No bombs this cut. All five are in the code.
+
+**Risks raised by the reviewers:**
+
+| Risk | Decision | Evidence (local engine, 192 paired matches per lineup, seeds 11 and 23) |
+| --- | --- | --- |
+| Staging within Chebyshev 1 sits where 75% of deaths happen; hold at 2–3 behind cover | **Adopted.** `STAGE_RING = [2, 3]`, fewer open lanes break ties | Ring vs core wins: 70 vs 52 in the mirror (about 2.8 SD), 84 vs 76 against the baselines, 40 vs 49 against three controllers (within noise). The mirror is the closest proxy for a field that is 89% shield farmers |
+| hp ≤ 1 star exception needs a check that nobody has a line onto the star | **Adopted** (§3.1 item 5) | Rule from the review; no A/B needed |
+| Add a mirror test, v6 against three copies of v6 | **Adopted** in the smoke (8 maps, hard asserts) and the runner | 4 × v6: 0 faults, longest idle 32 ticks, every seat fires. As hero against three v6 copies on seed 31: 21/96 wins, place mean 2.55 |
+
+**AD hard checks**, all asserted by `node tank/sim/smoke.js tank/runscript.js <training.jsonl…>`:
+
+- State persists across calls and resets on `o.first` or a backwards tick: a boost tag set at tick 40 still holds at tick 240; `o.first` clears it; a tick going backwards clears it. `o.first` does not reach `onIdle`, so a hook on `TankKit.step` after the unchanged kit block does the reset.
+- Missing assumed fields skip the rule: no lives on the scoreboard disables the speed tag; shells without a finite position or a 0..7 direction, bombs and pickups without coordinates are ignored. Zero exceptions on the malformed sequence.
+- Exceptions are counted (`caught`) and the smoke fails on any: 0 over 10,479 recorded observations.
+- The hit filter reads the rival's `moving` flag and `hull` against our line, not inferred motion.
+- §3.6 guards: `try/catch`, 14-command cap, `left`/`right` turns, aim 0..7, source 24 KB. Per-call CPU p99 1.14 ms on recorded observations, max 2.42 ms; in the four-bot engine p99 1.4–1.8 ms with rare spikes to about 6 ms, and about 60–85 ms CPU per match against the 10 s budget.
+
+**What the local engine says about the gates** (seed 31, 96 matches per lineup, details in `docs/tank/REPORT.md`): stars median 3–8 (meets ≥ 3; ≥ 6 only against the weaker lineups); place median 2 against the baselines and against v4 + v3 + controller, 3 against three controllers and 2.5 in the mirror; wait 11–18%; longest idle 32–34 ticks; fire in every match; faults 0. v6 is at parity with the platform's own controller and with itself, not ahead. Live place median ≤ 2 is therefore the gate most at risk.
