@@ -1,14 +1,18 @@
 /* METHOD
-H1-v3 (dev) — tip v3 H1-v2 learn (jobs 52c90d1c, 359a1699, bfa5d3c7).
-Why: blocker 3bets were 0/38. Unopened blockers 0/57 stay folds.
-  Medium opens (22/22 to 300) and premium jams stay. Postflop left alone.
-  Field overfolds to opens and to sized 3bets; jam stays tight.
-What: H1-v2 lines, plus facing exactly one raise/bet/allin with a blocker
-  (ATs–A2s or KQo), a hash of hole cards + pot + street 3bets ~12%
-  to clamp(minRaiseTo) when canRaise; else fold/check. No jam retune.
-  No new open mix. O(1); no cross-rotation memory.
+H1-v4 (dev) — job 191812ca learn. H1-v3 any-position ~12% blocker 3bet
+  is gone. That mix fired 0/4 and did not cause the gate miss
+  (−690.000 mbb/hand vs T30 −363.542, Δ −326.458). Field was jam-heavy;
+  the earlier overfold read was table-specific. See LEARN_H1v3_191812ca.md.
+Why: UTG 77–88 are the early-seat medium to drop. A sized blocker 3bet
+  stays only BTN/SB vs a min-open. Unopened blockers stay folds. No jam retune.
+What: H1-v2 lines. UTG medium drops 77–88 (keep 99–JJ, AQ, AJs+, KQs).
+  HJ/CO/BTN/SB/BB keep 77–JJ. Facing exactly one open, position BTN or SB,
+  toCall ≤ 3×level.bb, blocker (ATs–A2s or KQo) hashes hole+pot+street and
+  min-raises ~9% (mix < 0.09) when canRaise; else fold/check.
+  Premium jam QQ+/AK. Medium open to=clamp(300). Face raise: jam/call
+  premium else fold. Postflop trips+ or short-SPR top pair+.
 Locks: always {type}; to only; allin; O(1); no cross-rotation memory.
-Gate: stay on dev until a feedback match holds mbb vs T30.
+Gate: stay on dev until mbb > T30 again. No main.
 END */
 
 function p4Rank(card) {
@@ -27,17 +31,27 @@ function isPremium(h) {
   return !h.pair && h.a[0] === 'A' && h.b[0] === 'K';
 }
 
-/** Medium open band: 77–JJ, AQ, AJs+, KQs — not jam */
-function isOpenBand(h) {
-  if (isPremium(h)) return false;
-  if (h.pair && p4Rank(h.a) >= 7) return true; // 77+
+/** AQ, AJs+, KQs. Shared by the full medium band and the tighter UTG band. */
+function isMediumBroadway(h) {
   if (h.suited) {
     if (h.a[0] === 'A' && p4Rank(h.b) >= 11) return true; // AJs+
-    if (h.a[0] === 'K' && h.b[0] === 'Q') return true;
-  } else {
-    if (h.a[0] === 'A' && h.b[0] === 'Q') return true; // AQ
-  }
+    if (h.a[0] === 'K' && h.b[0] === 'Q') return true; // KQs
+  } else if (!h.pair && h.a[0] === 'A' && h.b[0] === 'Q') return true; // AQ
   return false;
+}
+
+/** Medium open band: 77–JJ, AQ, AJs+, KQs — not jam. */
+function isOpenBand(h) {
+  if (isPremium(h)) return false;
+  if (h.pair && p4Rank(h.a) >= 7) return true; // 77–JJ (QQ+ is premium)
+  return isMediumBroadway(h);
+}
+
+/** UTG medium: 99–JJ, AQ, AJs+, KQs. 77–88 fold. */
+function isUtgOpenBand(h) {
+  if (isPremium(h)) return false;
+  if (h.pair && p4Rank(h.a) >= 9) return true; // 99–JJ
+  return isMediumBroadway(h);
 }
 
 /** Blockers: suited ace outside premium and the medium open band (ATs–A2s), or KQo. */
@@ -123,6 +137,39 @@ function aggressiveCount(view) {
   return n;
 }
 
+/**
+ * Seat label from the observation. Traces and baselines use
+ * view.me.position in {UTG, HJ, CO, BTN, SB, BB}. UTG is first to act
+ * preflop. Unlabeled seats stay on the tight UTG medium band.
+ */
+function seatPosition(view) {
+  const p = view.me && view.me.position;
+  return typeof p === 'string' ? p : '';
+}
+
+function keepsSmallPairs(view) {
+  const p = seatPosition(view);
+  return p === 'HJ' || p === 'CO' || p === 'BTN' || p === 'SB' || p === 'BB';
+}
+
+function isBtnOrSb(view) {
+  const p = seatPosition(view);
+  return p === 'BTN' || p === 'SB';
+}
+
+/** Big blind from view.level.bb (this match: sb 50, bb 100). Missing bb → 0. */
+function blindBb(view) {
+  const bb = view.level && view.level.bb;
+  return typeof bb === 'number' && bb > 0 ? bb : 0;
+}
+
+/** Min-open: still to call at most 3 big blinds. */
+function isMinOpen(view) {
+  const bb = blindBb(view);
+  if (!bb) return false;
+  return (view.toCall || 0) <= 3 * bb;
+}
+
 /** Unit mix in [0, 1). Hole cards + pot + street only — no rotation or recent. */
 function mixUnit(view) {
   const cards = ((view.me && view.me.cards) || []).slice().sort().join(',');
@@ -175,8 +222,9 @@ function act(view) {
         }
         if (canType(view, 'call')) return { type: 'call' };
       }
-      // Single open + blocker: ~12% min-raise. Misses, and can't-raise, fold/check.
-      if (aggressiveCount(view) === 1 && isBlocker(h) && mixUnit(view) < 0.12) {
+      // BTN/SB vs exactly one min-open: blocker ~9% min-raise. Else fold/check.
+      if (aggressiveCount(view) === 1 && isBtnOrSb(view) && isMinOpen(view)
+          && isBlocker(h) && mixUnit(view) < 0.09) {
         if (view.canRaise && canType(view, 'raise')) {
           const to = clampTo(view, view.minRaiseTo);
           if (to != null) return { type: 'raise', to };
@@ -191,7 +239,8 @@ function act(view) {
       const to = clampTo(view, 300);
       if (to != null) return { type: 'raise', to };
     }
-    if (isOpenBand(h) && view.canRaise && canType(view, 'raise')) {
+    const medium = keepsSmallPairs(view) ? isOpenBand(h) : isUtgOpenBand(h);
+    if (medium && view.canRaise && canType(view, 'raise')) {
       const to = clampTo(view, 300);
       if (to != null) return { type: 'raise', to };
     }

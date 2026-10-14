@@ -23,6 +23,14 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
+### 2026-10-14 — H1-v4 UTG 77–88 fold, BTN/SB min-open blocker 3bet (`dev` only)
+
+- **Why:** Job `191812ca` (H1-v3, agx version 4) is a **GATE MISS**: **−690.000** mbb/hand vs T30 **−363.542** (Δ **−326.458**), legal **0/246**, rank 5/6. The blocker mix fired **0/4** and did not cause the miss. Medium opens were fine (7/7 at `to=300`). The field was jam-heavy (18× `toCall` ≥ 2000; opponent raise 171 / call 13 in the training views, expert cut raise 155 / call 12). The tip-v3 overfold read was table-specific. Learn: `docs/poker/LEARN_H1v3_191812ca.md`.
+- **What changed:** `poker/runscript.js` on `dev` is **H1-v4**. Base is H1-v2, not the H1-v3 any-position ~12% mix. Premium jam QQ+/AK, medium open `to=clamp(300)`, facing a raise jam/call premium else fold, postflop trips+ or short-SPR top pair+. **UTG** (`view.me.position === 'UTG'`, and unlabeled seats) drops **77–88**; 99–JJ, AQ, AJs+, KQs stay. HJ/CO/BTN/SB/BB keep 77–88. **Blocker 3bet** only BTN/SB, only vs exactly one open with `toCall ≤ 3 × view.level.bb`, blocker class (ATs–A2s or KQo), hash of hole cards + pot + street, ~9% (`mix < 0.09`) min-raise to `clamp(minRaiseTo)`. Else fold/check. Unopened blockers stay fold. No jam retune. `tank/` untouched. Not merged to `main`. Not posted to agx.cool (PA is re-tipping H1-v2 live separately).
+- **Data-driven results:** None for H1-v4 — `dev` only, not posted. Do not read job `191812ca` (−690.000) as an H1-v4 result. It is the H1-v3 miss this version answers.
+- **Gate:** no `main` until mbb is above T30 (−363.542) again.
+- **Traces:** `docs/poker/traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_training.jsonl`, `docs/poker/traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_replay.json`
+
 ### 2026-10-14 — H1-v3 feedback tip (agx version 4, git `main` still T30)
 
 - **Why:** Put the `dev` H1-v3 sized blocker 3bet on agx.cool as a feedback tip and score it against T30 **−363.542** mbb/hand. `main` stays closed until Expert says that bar holds.
