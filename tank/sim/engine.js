@@ -1,5 +1,5 @@
 // Local approximation of rsi-tank-3.1 for self-test. Built from the public rules text and
-// calibrated on public replays (docs/tank/PLAN_v6.md §1.3). Not the official server.
+// calibrated on public replays (docs/tank/PLAN_v5.md §1.3). Not the official server.
 'use strict';
 const vm = require('vm');
 const {validateResponse, HULL, TURRET} = require('./validate');

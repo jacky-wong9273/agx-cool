@@ -1,7 +1,8 @@
-// v7 shield star-farm. Same star loop, fire rule, shield casts, and boost tag as v6.
-// At 1 hp with the shield down, skip a center star a rival can shoot and take a repair or
-// a covered cell. After the shield drops, step off a close line. The waiting cell minimizes
-// open lines. Plan: docs/tank/PLAN_v7.md. LOADOUT is emitted by the official kit on o.first.
+// v6 low-hp discipline on the v5 shield star-farm. Same star loop, fire rule, shield casts,
+// and boost tag as tank v5 (agx version 5, a8f39f54). At 1 hp with the shield down, skip a
+// center star a rival can shoot and take a repair or a covered cell. After the shield drops,
+// step off a close line. The waiting cell minimizes open lines. Plan: docs/tank/PLAN_v6.md.
+// LOADOUT is emitted by the official kit on o.first.
 const LOADOUT = 'shield';
 
 const BOOST_SPEED = 0.40;      // cells/tick; every non-boost tank moves at 1/3, boost at 1/2

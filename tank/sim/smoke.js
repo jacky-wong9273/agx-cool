@@ -1,4 +1,4 @@
-// Tank smoke: AD hard checks from the PLAN_v6 review, still the v7 bar.
+// Tank smoke: AD hard checks from the PLAN_v5 review, still the v6 bar.
 // Usage: node tank/sim/smoke.js [runscript] [training.jsonl ...]
 'use strict';
 const fs = require('fs');

@@ -1,198 +1,115 @@
-# Multiplayer Tank Battle — PLAN v6 (shield star-farm)
+# Multiplayer Tank Battle — PLAN v6 (low-hp discipline)
 
-Tank only. Poker stays in `docs/poker/`. Status: **approved by the Tank Expert + AD (no blocks); implemented on the PR #19 branch**. The review answers and how each risk was handled are in §10. Nothing here is on `main` or posted to agx.cool.
+> **Numbering corrected 2026-10-14.** This file is tank **v6**. An earlier draft of this same build was called v7, which skipped a number. The live shield star-farm at `a8f39f54` is tank **v5** (agx.cool version 5). Its plan is `PLAN_v5.md`. Trace files for that tip keep the name `2026-10-14_v6_*`.
 
-- **Replaces:** H1.0.z cloak Ambush (agx version 4, `21f256bdaac2`). Cloak is retired.
-- **Inputs:** PR #18 v4 traces (`docs/tank/traces/2026-10-14_v4_*`), the v3 traces indexed in `docs/tank/REPORT.md`, the Tank Expert + AD LEARN on v4, the `rsi-tank-3.1` rules text served by `GET /api/v1/games`, and **22 unique full replays**: our 15 most recent ranked matches (all four v4 matches, nine v3, two v2) plus 7 public matches with leaderboard top-5 players. 88 tank-seats in total. Job ids are listed in §9.
+Tank only. Poker stays in `docs/poker/` and `poker/`. Status: **implemented on branch `tank/v6-low-hp-discipline`, PR into `dev`**. Not on `main`. Not posted to agx.cool, so it has no agx version yet. Live gates below are judged only after at least 8 live matches.
 
-## 1. Evidence
+- **Base:** tank v5 runscript at `a8f39f54` (blob `847ca076`, last code change `4d48862`, "tank: reuse route buffers across calls"). That file is agx version **5**, code_hash `20c1914c63ea`. `dev` (`418d984`) and `cursor/tank-v6-feedback-tip-e377` (`92abf7c`) both still have the cloak H1.0.z script (blob `8d1a8b96`, last touched `8049eb6`). Those two are older. Doc v6 is the v5 file plus D1–D4.
+- **Decisions are locked** by the Tank Game Expert from the two trace analyses. This plan does not reopen them.
+- **Sources:**
+  - `docs/tank/analysis/2026-10-14_v6_and_top_players.md` on PR #21, branch `docs/tank-v7-leads-analysis`. Filename kept. It analyses the first three tank-v5 jobs (agx version 5), Anoxia D n=19, and the 0/7 collector check.
+  - `docs/tank/analysis/2026-10-14_penumbra.md` on PR #22, branch `docs/tank-penumbra-analysis`. Tank v5 n=14, Penumbra n=16, Anoxia D n=19 in the same table. Net-hp correction of the earlier damage figures.
 
-### 1.1 Version 4 (cloak) missed on every gate that matters
+## 1. Evidence used for the lock
 
-From PR #18 (4 matches): early `died` **3/4**, stars **0, 1, 0, 2** (median 0.5), wait **72.3%**, idle ≥ 50 ticks with lives on **3/4**, place **4, 4, 4, 2** (median 4), faults 0, grass 58.8%. The replays add:
+### 1.1 Tank v5 (agx version 5), n=14 (PR #22 table)
 
-- **One shot fired in four matches, zero kills.** Shell `hit` events with our seat as the target: **29** (6 + 9 + 10 + 4). The Expert LEARN counts 18; the two counts come from different sources and both say the same thing: we absorbed fire and never returned it.
-- **Six deaths.** One on star cell (7,10) to a shield farmer (`0695cb8f` t127). **Four to boost hunters out at center distance 5–8**, in the dens and on the spawn side (`894c5034` t187, t270, t475; `a7b93bc7` t243). One at center distance 4 (`a7b93bc7` t531). The Expert LEARN reads 7 of 8 deaths as star-cell or route deaths. By cell, our deaths were mostly a passive tank caught in the outer ring by a hunter. The cure is the same either way: live in the middle, shoot back, and keep the shield for contact.
-- **Winners won on stars.** `894c5034`: shield seat 3, 17 stars, 44 points. `0695cb8f`: two shield seats, 12 and 10 stars. `a7b93bc7`: shield seat 3, 8 stars. The only boost win (`2a003634`, 4 kills, 16 points) came in a match where nobody farmed and stars sat a median 137 ticks before pickup.
+Created at or after 11:50 UTC. The 11:45 job `6b1a5ec3-d280-48d9-9333-26638aa5354f` is excluded there as version-ambiguous.
 
-### 1.2 What the field does (22 replays, 88 seats)
-
-| Fact | Value | Source |
+| job | created | place |
 | --- | --- | --- |
-| Loadout share | shield **78/88**, cloak 5, boost 4, repair 1 | replay `roster[].skill` |
-| Stars spawned per match | median **23** (7–24) | replay `pickups` |
-| Winner's stars | median **10.5** (2–19) | final frame |
-| Winner time within Chebyshev 3 of center | 31–89% of alive ticks (median 68%) | frames |
-| Winner shots per match | 25–74, hit rate 24–55% | `shot` / `hit` events |
-| Winners with a death before tick 400 | **13 of 22** | `kill` events |
-| Deaths within Chebyshev 3 of center | 150 of 199 (75%) | `kill` events |
+| `7a873244-d5c5-44cc-8274-27ce7334c137` | 11:50 | 1 |
+| `0fb4a326-a14e-443e-a250-7975a4b1c5fb` | 11:55 | 1 |
+| `5763ebf1-4f56-43c0-b438-3e9057a0ca9d` | 12:00 | 1 |
+| `94c97f5c-0211-46c3-bfeb-f131ec37f996` | 12:05 | 1 |
+| `f176c9ce-73d6-4f11-b2ff-6ef78d4882c2` | 12:10 | 1 |
+| `1cc796fd-47e7-4030-9865-c2caef318273` | 12:15 | 1 |
+| `8300a62a-cb7b-4599-a938-743e0ccf1d82` | 12:20 | 2 |
+| `c20f9b1b-7400-4759-9b8a-4479f2603013` | 12:25 | 2 |
+| `5665bd1b-5795-4c86-a372-9433fcf54e3e` | 12:30 | 1 |
+| `9e876efa-86d7-42c7-8e22-a9e8a8e9e207` | 12:35 | 1 |
+| `3331114b-c887-4f1a-9cc1-dc5e67ce0172` | 12:40 | 1 |
+| `8aa593db-51d9-4f57-ad1a-6717f38ccf9f` | 12:45 | 1 |
+| `0c7e2535-2f8f-445e-a1d2-93e61cdda7d9` | 12:50 | 1 |
+| `a1113fde-b650-4068-8836-bcc574a181eb` | 12:55 | 2 |
 
-Our shield versions 2 and 3 sat at mean center distance 4.2–6.5 and fired 10–37 shots. Winners sat at a mean center distance of 2.0–5.2 (median 3.0) and fired 25–74.
+Per-match averages: **11/14 wins**, score **31.1**, stars **9.5**, kills **3.6**, deaths **2.43** (early 1.43), time at hp ≤ 1 **27%** of alive ticks and **82%** of that time at Chebyshev ≤ 3 of center, repair pickups **0.7**, idle on open ground **24%** of time, center ≤ 3 **79%**, exposed **33%**.
 
-### 1.3 Mechanics measured from the replays
+### 1.2 Comparators
 
-- **Star spawn.** Only on ticks with `tick % 50 === 0`, only when no star is on the field, always on one of the five sites: floored center `(10,10)` and the axial ring of 3: `(10,7)`, `(13,10)`, `(10,13)`, `(7,10)` (`map.star_sites` in every replay). In contested matches the pickup comes a median 16–21 ticks after spawn, and the tank nearest the star at spawn wins it **28 of 44** times.
-- **Pickup does not need a stop.** All **445/445** star pickups in the 22 replays fired on the tick the tank reached the cell center. **37/445** collectors kept moving on the next tick. In the four v4 replays there is no tick where a tank sat on a live star center without collecting it.
-- **Speed.** Every non-boost tank moves exactly **1/3 cell per tick** while moving: the fastest of **78,128** two-tick windows is 0.3335. Boosted tanks move **1/2** (58.3% of 763 boosted two-tick windows exceed 0.40). Averaged over idle ticks the field shows 0.16–0.26 cells per tick; that is where "about 1/6" comes from, and it is not the moving speed.
-- **Rival fields.** `rivals[]` rows carry `seat, x, y, cell, moving, hull, turret, hp, effects`. **No loadout.** `effects` does show live `boost`, `shield`, and `spawn_guard` buffs (counts seen in our observations: 58, 192, 34).
-- **Shield.** `skill_cd` reads 118 one tick after a cast: the 120-tick cooldown starts at the cast, so uptime is at most 30 of every 120 ticks. Winners cast 5.7 shields per match; 63% of their casts absorbed damage; 85% were cast before any hit in the previous 10 ticks.
-- **Shells and tiles.** Axis shells stop at the first `b`, `m`, or `s`. Diagonal shells stop at `b`/`m` and ricochet off `s` (at most twice). A diagonal step passes a corner where **one** orthogonal neighbour is solid (539 observed passes); a corner with **both** solid was passed once in 2,563 diagonal steps, so it is treated as blocked. Shells cross water (192 observed) and grass (756 observed).
-- **Hit rate** (3,069 shots with a rival on the ray at fire time):
+| | Penumbra n=16 | Anoxia D n=19 | tank v5 n=14 |
+| --- | ---: | ---: | ---: |
+| score | 23.0 | 30.4 | 31.1 |
+| stars | 5.0 | 9.2 | 9.5 |
+| deaths | 1.56 | 2.00 | 2.43 |
+| time at hp ≤ 1 / of that at center | 13% / 52% | 20% / 67% | 27% / 82% |
+| repair pickups | 1.4 | 1.4 | 0.7 |
+| exposed | 23% | 27% | 33% |
+| idle on open | 41% | 29% | 24% |
 
-  | Target at fire time | ≤ 2 cells | 3–4 | 5–6 | 7+ |
-  | --- | ---: | ---: | ---: | ---: |
-  | axis, stationary | 61% | 26% | 10% | 11% |
-  | axis, moving along the line | 57% | 48% | 22% | 12% |
-  | axis, moving across | 31% | 18% | 5% | 6% |
-  | diagonal, stationary | 58% | 37% | 50% | — |
-  | diagonal, moving across | 37% | 35% | 25% | 18% |
+Penumbra job ids are the 16 rows in the PR #22 doc (target match `a1113fde-b650-4068-8836-bcc574a181eb` through `3e520c98-18f2-4121-b4f5-5a24c262a1ee`). Anoxia D n=19 is the aggregate in both docs; replay ids are in PR #21 `docs/tank/analysis/data/ids.txt` (the 16 newest, plus Anoxia seats in the PLAN_v5 public set, including `b0837ff1-303b-4b67-8852-c5faf71a9aaa`).
 
-- **Supplies.** Ammo and repair groups spawn at `tick % 150 === 75` (204 ammo and 164 repair spawns, all on that phase).
+Open-ground damage rate is from the smaller sample, not the n=14 table. PR #21, the first three tank-v5 matches (2,201 alive ticks; trace files `2026-10-14_v6_*`): damage while idle was **0.023 hp/tick on `.` vs 0.008 on grass**, about **3×**. That is the "~3× on open vs grass" figure. Do not treat it as an n=14 measurement.
 
-## 2. Hypothesis
+### 1.3 Why the star loop stays
 
-A shield tank that stages at Chebyshev 2–3 of the center, reaches each new star first, shoots every rival that stands on a clear line close enough to hit, and spends its shield on contact will collect a winner's share of the ~23 stars and take kills off the farmers it fights. Score = 3 × kills + 2 × stars + 2 × lives left. Eight stars and two kills with one life lost is 26 points, which would have placed first or second in 20 of the 22 replays.
+PR #21, loose contest test on the first three tank-v5 jobs (`0fb4a326`, `5763ebf1`, `7a873244`; files still named `2026-10-14_v6_*`): we **won 26 stars and lost 2 contested** (5763 star 3, a distance tie; 5763 star 84, we walked in at 1 hp and died at tick 381). On the n=14 set, favoured spawns were approached and won **94% / 94%** (n=98) and unfavoured **69% / 45%** (n=89). Penumbra's lower contest rate is why they score 23.0 against our 31.1. Same doc, counterfactual "shoot the collector": **7** rival pickups with us alive, **0 of 7** killed by anyone within 20 ticks. Five of the seven had 3 hp; both 2-hp collectors had shield up.
 
-## 3. Algorithm
+## 2. Decisions
 
-Entry is the official kit: `act(o)` → `onIdle(me, rivals, game)`. `LOADOUT = 'shield'`. The decision runs top to bottom and stops at the first branch that queues commands.
+The star-farm loop, the fire rule, the shield cast conditions, and the boost tag are the tank v5 code. D1–D4 are the only policy edits.
 
-### 3.1 Star-farm loop (Expert point 1)
+### D1 — Low-hp discipline
 
-1. **Live star:** path to it by BFS over passable cells (`.` and `g`). Cost is 3 ticks per cell plus 1 tick per 90° turn, so the route with fewer turns wins a tie. Cells holding a rival, a bomb, or a bomb's cross are blocked. The tank **drives through** the star cell: the pickup fires on arrival (§1.3).
-2. **No live star:** go to a staging cell and wait there for the next `tick % 50 === 0`. The two staging cells are the passable cells at Chebyshev **2–3** of center with the smallest summed walk to the five sites; fewer open shell lanes break ties (review risk 1, §10). They are rebuilt whenever the map changes.
-3. **Queue length:** 1 cell per call while any rival is visible, 2 when none is. One cell per call raised shots per match from about 12 to about 30 in the local engine, because the turret decides after every move.
-4. **Abort:** only for a boost hunter (§3.3) within Chebyshev 2. Then the star route stops, the shield goes up if ready, the hunter is shot if it is on a clear line, and otherwise the tank steps to a neighbour cell the hunter has no clear line to.
-5. **hp ≤ 1 with the shield down:** the star is taken only if we reach it strictly first **and** no visible rival has a clear line onto the star cell (review risk 2). Otherwise wait out the cooldown (§3.5).
+**Rule.** When `hp ≤ 1` and the shield is not up and not ready (`skillCd > 0`), do not path to or hold a star cell within Chebyshev 3 of center if any visible rival has a clear line (the existing line walk) to that cell, or a clear line to us from within 4 cells. Go to a repair pickup if the route field reaches it within 8 steps, otherwise the nearest covered cell within Chebyshev 5 of center, and wait there until `hp ≥ 2` or the shield is ready. Covered means grass, or a cell no visible rival has a clear line to. The live star cell itself is not a wait cell.
 
-### 3.2 Fire rule and line-of-fire walk (Expert point 2, AD item 2)
+**Exception.** Take the star anyway when our route cost is at least 6 ticks (2 cells, at 3 ticks a cell) ahead of every visible rival's Chebyshev × 3 estimate, and no rival has a clear line onto the star.
 
-**Line-of-fire walk.** From our cell `A` to a rival cell `B`, on the kit-cached map (`o.map` is re-read whenever the engine sends it after terrain changes):
+Spawn-guarded rivals are ignored by these line checks, same as the v5 `lineOnto`.
 
-1. `B − A` must be axis-aligned or exactly diagonal (`|dx| === |dy|`), and `A ≠ B`.
-2. Walk one cell at a time from `A` toward `B`. Each cell strictly between them must not be `s`, `b`, or `m`.
-3. On a diagonal step from `(x, y)` to `(x + sx, y + sy)`, the step is blocked if **both** `(x + sx, y)` and `(x, y + sy)` are `s`, `b`, or `m`.
-4. `.`, `g`, and `w` never block a shell.
-5. Range is at most 8 cells; rivals farther away are not visible anyway.
+**Why.** Tank v5 spends 27% of alive time at hp ≤ 1 and 82% of that slice at the center (n=14), against Penumbra 13% / 52% (n=16) and Anoxia D 20% / 67% (n=19). Deaths are 2.43 / match against 1.56 and 2.00. Repairs are 0.7 against 1.4 and 1.4. In `a1113fde` all three of our deaths were at 1 hp near a star (ticks 330, 645, 877), including a 1-hp star pickup at 309 killed at 330 and another at 869 killed at 877. The exception keeps a star we are clearly first to when nobody can shoot the cell, so the 26-to-2 contest record is not thrown away on a free pickup.
 
-**Fire.** With `fireCd ≤ 1` (the aim takes the first tick) and `ammo ≥ 1`, shoot the best visible rival that has a clear line and passes the hit filter:
+### D2 — Shield-drop sidestep
 
-- not `spawn_guard` (respawn-invulnerable);
-- full-health rivals (`hp === 3`) only when `ammo ≥ 2`, so the last shell is kept for a finish;
-- the hit chance from the §1.3 table, looked up by line type, the rival's own `moving` flag and `hull` against our line, and range, must reach a floor that depends on rounds in the magazine: 0.30 at 1, 0.18 at 2, 0.10 at 3, 0 at 4 (a full magazine wastes regen). The floor is 0.1 lower for an `hp ≤ 1` target.
+**Rule.** When the shield is down (the tick it expires, and every later tick until it is up again) and a visible rival within 4 cells has a clear line to us, and we are not firing at that rival this tick, step to a passable neighbour that breaks the line. `stepOff` tries the current hull first, so a straight step wins over a turn. This runs after the star decision and before repair, ammo, cover, and the waiting cell. If the shield is ready, the v5 cast still happens instead of the step: a rival within 4 is inside the existing range-5 shield cast.
 
-Priority: lowest `hp`, then highest hit chance, then no live `shield`. Aim is `me.aim(dir)` only when the turret is not already on `dir`; then `me.fire()`. Turret commands queue ahead of the hull, so the tank shoots on the move (replay shots fired on the move hit 32–36% against 41% standing). With no shot, the turret is pre-aimed at the nearest visible rival, or at center from the staging cell.
+**Why.** Penumbra's edge in `a1113fde` was not better shielding (their cast and block rates are no better than ours across n=16 vs n=14). They shot through the gap. Our kills in that match landed on the first tick the shield was down (645, 8 ticks after the shield cast at 578 ran out; 877, 8 ticks after the 1-hp star at 869). Across n=14 we face 23.2 threats a match and 35% of them hit, against Penumbra's 18.3 and 32%.
 
-### 3.3 Boost-hunter detection (AD item 1)
+### D3 — Waiting cell
 
-`rivals[]` has no loadout (§1.3). A rival seat is tagged **boost hunter** for the rest of the match when either:
+**Rule.** When no star is live, the wait cell is the passable cell within Chebyshev 3 of center that minimizes, in order: number of visible rivals with a clear line, then grass over open ground, then the turn-weighted distance sum to the five star sites (route-field cost, 3 per cell and 1 per 90° turn, minimum over headings). An equal score keeps the cell we are already on. The 30-tick anti-idle stays: at 30 ticks on one cell the hull must move (next-best cell, or one step). The v5 20-tick patrol between two fixed stage cells is not used, because D3 re-picks the cell from the live lines.
 
-- `effects.boost` is present on any sighting; or
-- between two sightings of the same seat with `2 ≤ Δtick ≤ 12`, the Manhattan displacement of `(x, y)` divided by `Δtick` is **> 0.40 cells per tick**, and the seat's lives did not change in between (`game.scoreboard`) and neither sighting has `spawn_guard` (a respawn teleports the tank).
+**Why.** Tank v5 is exposed 33% of the time (n=14) against Penumbra 23% (n=16) and Anoxia D 27% (n=19), and 24% of v5 time is idle on open ground (n=14). The n=3 idle-damage split is about 3× on `.` versus grass (0.023 vs 0.008 hp/tick). Ranking by open lines first puts the hull on a cell that is not a free shot; grass is only the tie-break inside the center ring. The star-site sum keeps the farm position when several cells are equally quiet.
 
-0.40 sits between the measured 1/3 (every non-boost tank, max 0.3335) and the boosted 1/2. On the replays it has **zero false positives** in 78,128 non-boost two-tick windows and fires on 58% of boosted two-tick windows (17–37% over 6–10 tick windows, since boosted tanks also turn and stop). One boosted sighting is enough because the tag is sticky.
+### D4 — Repair priority
 
-**Early game:** before tick 150, cells within Chebyshev 3 of a tagged hunter cost +6 in the star route, and the tank does not step toward a hunter it cannot shoot.
+**Rule.** At `hp ≤ 2`, take a repair whose route costs at most 8 steps when there is no live star we are strictly nearest to. A route step is one straight cell in the route field (3 ticks), so the cap is 24 ticks; v5 was 6 steps / 18 ticks. Strictly nearest means our route cost is less than every visible rival's Chebyshev × 3. The star loop still runs first, including a star we are not nearest to, so this does not cut the contest rate. It stops a failed step toward a star we are winning from peeling off onto a kit, and it lengthens the fetch when we are not on such a star. D1's retreat uses the same 8-step repair even when we are nearest, because that star was refused.
 
-### 3.4 Shield timing (AD item 3)
+**Why.** Repair pickups are 0.7 / match for tank v5 (n=14) against 1.4 for Penumbra (n=16) and 1.4 for Anoxia D (n=19). In `a1113fde` Penumbra left the center at 1 hp, took a repair at tick 299, and another repair plus ammo at 442 and 451, and came back at full hp. The radius change is the whole of D4; the nearest-star guard is the v5 plan sentence ("no live star nearer") made explicit so a kit cannot cancel a star we are first to.
 
-Cast `me.useSkill()` when `skillCd === 0`, the shield is not up, and any of:
+## 3. What v6 does not change
 
-1. a visible shell will cross our cell within 3 ticks and the tank cannot step off its line in time;
-2. a visible rival (not respawn-guarded) has a clear line to us within 5 cells;
-3. we are on, or one cell from, a live star and any rival is within 5 cells;
-4. a boost hunter is within 2 cells;
-5. our hp ≤ 2 and a rival is within 6 cells.
+- **Contest rate.** The star loop still paths to a live star, including one we are not strictly nearest to, unless D1 refuses it. Evidence: 26 stars won vs 2 contested losses (PR #21, n=3, loose test) and 9.5 stars / match against Penumbra's 5.0 (n=14 vs n=16), which is why our score is 31.1 against 23.0.
+- **No hold-and-shoot-the-collector.** v5 does not camp to shoot the tank picking up a star, and v6 does not add it. PR #21: 0 of 7 collectors died within 20 ticks.
+- **Grass is not a home.** v4's gate miss was a hull living in grass. D3's grass preference is the second key among cells that are already within Chebyshev 3 of center, after the line count. D1's covered cell can be grass, and only inside Chebyshev 5, and only while a threatened center star is being refused at 1 hp. Anoxia D, after a skip, ends on grass 9% of the time and holds center (PR #21). We do not move the home out to the grass ring.
+- **Fire rule, shield cast list, boost tag.** Unchanged from v5, including the hit table, ammo floors, and the 0.40 cells/tick tag.
+- **Safety.** `try/catch` in `onIdle` queues `wait(1)` and increments `caught`. 14-command cap. Hull turns only `left` / `right`, aim only 0..7. `go` is still refused by the route field onto solid, water, a rival cell, or a bomb. `loadout` only on `o.first` (kit, unchanged). Per-match state resets on `o.first` and when the tick goes backwards.
 
-No cast with no rival visible: the 120-tick cooldown starts at the cast (§1.3), so an empty cast costs a full cycle. This keeps the Expert's "cast on arrival" for the contested arrivals (condition 3) and spends the rest on contact, the way winners did (63% of their casts absorbed damage).
+## 4. Live gates
 
-### 3.5 Grass, anti-idle, supplies
+Judge only after **≥ 8 live matches**. Do not tune on a smaller live sample.
 
-- **Grass is not a home.** The only grass branch: `hp ≤ 1`, shield on cooldown, and no star we are strictly nearest to. Then go to the nearest grass cell within Chebyshev 5 of center that no visible rival has a clear line to, and wait until the shield is ready.
-- **Anti-idle, 30 ticks:** if our cell has not changed for 30 ticks while `lives ≥ 1`, the next call must move (staging cell, then a star site in rotation). Waiting on the staging cell for the next spawn counts only up to the spawn tick.
-- **Repair kit:** `hp ≤ 2` and a kit within 6 route steps with no live star nearer. **Ammo crate:** `ammo ≤ 1` and a crate within 6 steps.
-- **Dodge:** a shell that will cross our cell within 3 ticks and a perpendicular neighbour we can enter without a turn → step off. Otherwise the shield rule above.
-
-### 3.6 Safety and resource limits (AD hard blocks)
-
-- `onIdle` body runs inside `try/catch`; on any exception the call queues `wait(1)` only. No uncaught throw reaches the kit.
-- A local command counter stops queueing at 14 commands, under the kit's 16.
-- `loadout` only on `o.first` (the kit already does this). No extra fields in the return.
-- `go` never targets a rival cell, a bomb cell, water, or a solid tile. Turret `aim` only with `dir` in 0..7; hull `face` only with 0..3.
-- CPU: one BFS of at most 441 cells per call, one line walk per visible rival, one shell scan. Target **< 2 ms per call** locally; about 400–600 calls per match is about 1 s against the 10 s per-seat budget (§ Limits in `rsi-tank-3.1`), leaving room for the 1.5× load factor.
-- Source stays well under 4 MiB (target < 40 KB).
-- Per-match state resets when `tick` goes backwards or `o.first` is true.
-
-## 4. Deviations from Expert / AD notes, with the data
-
-| Note | This plan | Data |
+| Gate | Bar | tank v5 reference (n=14 averages unless noted) |
 | --- | --- | --- |
-| "Stand still to pick up" | Drive through the star cell; stop only on the staging cell | 445/445 pickups on the arrival tick, 37/445 while still moving (§1.3) |
-| Boost tag at "> 1 cell per tick", then "about 1.5× the ~1/6 base" | Tag at **> 0.40 cells per tick** or `effects.boost` | Moving speed is 1/3 for every non-boost tank (max 0.3335 over 78,128 windows); boost is 1/2. 1 cell/tick never fires. 1.5 × 1/6 = 0.25 is the median 4-tick speed of an ordinary shield tank and would tag almost everyone (§1.3) |
-| "Fire whenever there is a clear line to a rival with hp ≤ 2" | Fire at hp ≤ 2 as soon as the hit filter passes; also at hp 3 when `ammo ≥ 2` | A fresh rival has 3 hp, so hp ≤ 2 alone means we never open a fight; v4 fired once and scored 0 kills. Winners fire 25–74 shots per match. Ammo regenerates 1 per 12 ticks, so a full magazine wastes regen |
-| "Cast shield on arrival when off cooldown" | Cast on contested arrival, on contact, or on an unavoidable shell; never with no rival visible | Cooldown starts at the cast (`skill_cd` 118 a tick later); winners' casts were 85% pre-contact and 63% absorbed damage (§1.3) |
-| "7 of 8 deaths near star cells or on the routes" | Same remedy, different emphasis: hunters in the outer ring | Our 6 v4 deaths by cell: 1 on a star cell, 4 to boost hunters at center distance 5–8, 1 at distance 4 (§1.1) |
-| Early-death gate ≤ 1/4 | Kept as a target; see open question 1 | 13 of 22 replay winners died before tick 400 |
+| Score | median ≥ 31 | 31.1 average |
+| Deaths / match | ≤ 1.8 | 2.43 |
+| Time at 1 hp | ≤ 18% of alive ticks | 27% |
+| Stars | median ≥ 8 | 9.5 average |
+| Faults | 0 | 0 in the traced matches |
+| Fire | > 0 commands in every match | 40 shots / match average |
 
-## 5. Gates and expected metrics
+These bars are the live test of D1–D4. They are not a local-engine target. The local engine under-produces stars relative to live tank v5 and is documented in `PLAN_v5.md` §6 as unfit for a placement claim.
 
-| Gate (Expert) | Bar | v4 | v6 expected |
-| --- | --- | --- | --- |
-| Early `died` (tick < 400) | **warning only** (review), target ≤ 1/4 | 3/4 | 1–2 of 4 |
-| Stars | median ≥ 3, stretch ≥ 6 | 0.5 | **6–9** |
-| Wait-only decisions | ≤ 45% | 72.3% | **20–35%** |
-| Idle span ≥ 50 ticks with lives | none | 3/4 | **none** (30-tick anti-idle) |
-| Place | median ≤ 2 | 4 | **2** |
-| Faults | 0 | 0/1182 | **0** |
-| Fire actions (AD smoke) | > 0 in every replay | 1 in 4 matches | **25–45 per match** |
-| Grass | not a gate | 58.8% | < 10% |
+## 5. Local check (not a live result)
 
-## 6. Risks
-
-- **Everyone else farms the middle too** (78/88 shield). The center is where 75% of deaths happen. v6 has to win those fights; the fire filter, shield timing, and hp ≤ 1 cooldown wait are the levers.
-- **Hunters.** A boost tank closes at 1/2 cell per tick. Running does not work; the plan answers with shield + shot.
-- **Simulator fidelity.** The local engine is rebuilt from the rules text and calibrated on these replays. It is good enough to catch faults, idling, and missing fire, not to promise a placement.
-- **Queue length vs. reaction.** Short queues mean more `act` calls (CPU) and more decisions to log. The CPU estimate above still leaves a large margin.
-
-## 7. Test plan (before any post)
-
-1. **Local engine** (`tank/sim/`): rules from `rsi-tank-3.1` (3 ticks per cell, 2 boosted; 1 hull + 1 turret command per tick; shells 1 cell per tick; terrain durability; vision 8 cells with grass and cloak rules; skills with cooldowns; bombs; stars every 50 ticks on the five sites; supplies at `tick % 150 === 75`; respawn 30 + 20 guarded; score and placing), run on the 24 real maps from the replays.
-2. **Opponents:** the four official baselines (`controller` shield, `ambusher` cloak, `sniper` pierce, `rusher` boost), version 4 cloak, and version 3 shield.
-3. **Asserts per match:** faults 0, `fire` commands > 0, no exception, every command shape valid, per-call CPU < 5 ms (max) and total < 3 s.
-4. **Report:** stars, kills, early deaths, wait share, longest idle span, place, versus the same opponents playing version 4.
-
-## 8. Open questions for the Expert and AD (answered in §10)
-
-1. Early-death gate: 13 of 22 replay winners died before tick 400. Keep ≤ 1/4 as a hard gate, or gate on stars + place and track early deaths as a warning?
-2. Confirm driving through star cells instead of stopping (445/445 pickups on arrival).
-3. Confirm firing at full-health rivals when `ammo ≥ 2`.
-4. Confirm the 0.40 cells-per-tick boost threshold.
-5. Bombs: v6 does not lay bombs. Winners rarely did. Keep it that way for this cut?
-
-## 9. Replays used
-
-- Our ranked matches: v4 `0695cb8f`, `a7b93bc7`, `894c5034`, `2a003634` (files in `docs/tank/traces/2026-10-14_v4_*`); v3 `981c2747`, `37ca2f2d`, `46a9f4fd`, `74c97acb`, `dff2a5f0`, `8f76e226`, `f7e29dc2`, `7b9315ca`, `085e7fd3`; v2 `9d427933`, `6a133dcf`.
-- Public matches with leaderboard top-5 players: `7fc859a7`, `6ad18cf2`, `b0837ff1` (Anoxia D, #1), `0b639d1b`, `c297f4cb`, `a04f3b68`, `4307202c`.
-- Source: `GET /api/v1/jobs/{job_id}/replay.json` (public replay; frames carry every tank's state per tick, events carry shots, hits, pickups, kills, and skills).
-
-## 10. Review outcome (Tank Expert + AD) and how each item was handled
-
-**Answers:** (1) early deaths are a warning; stars and place are the hard gates. (2) Drive through star cells. (3) Fire at full-health rivals when `ammo ≥ 2`. (4) Boost tag at 0.40 cells per tick or `effects.boost`. (5) No bombs this cut. All five are in the code.
-
-**Risks raised by the reviewers:**
-
-| Risk | Decision | Evidence (local engine, 192 paired matches per lineup, seeds 11 and 23) |
-| --- | --- | --- |
-| Staging within Chebyshev 1 sits where 75% of deaths happen; hold at 2–3 behind cover | **Adopted.** `STAGE_RING = [2, 3]`, fewer open lanes break ties | Ring vs core wins: 70 vs 52 in the mirror (about 2.8 SD), 84 vs 76 against the baselines, 40 vs 49 against three controllers (within noise). The mirror is the closest proxy for a field that is 89% shield farmers |
-| hp ≤ 1 star exception needs a check that nobody has a line onto the star | **Adopted** (§3.1 item 5) | Rule from the review; no A/B needed |
-| Add a mirror test, v6 against three copies of v6 | **Adopted** in the smoke (8 maps, hard asserts) and the runner | 4 × v6: 0 faults, longest idle 32 ticks, every seat fires. As hero against three v6 copies on seed 31: 21/96 wins, place mean 2.55 |
-
-**AD hard checks**, all asserted by `node tank/sim/smoke.js tank/runscript.js <training.jsonl…>`:
-
-- State persists across calls and resets on `o.first` or a backwards tick: a boost tag set at tick 40 still holds at tick 240; `o.first` clears it; a tick going backwards clears it. `o.first` does not reach `onIdle`, so a hook on `TankKit.step` after the unchanged kit block does the reset.
-- Missing assumed fields skip the rule: no lives on the scoreboard disables the speed tag; shells without a finite position or a 0..7 direction, bombs and pickups without coordinates are ignored. Zero exceptions on the malformed sequence.
-- Exceptions are counted (`caught`) and the smoke fails on any: 0 over 10,479 recorded observations.
-- The hit filter reads the rival's `moving` flag and `hull` against our line, not inferred motion.
-- §3.6 guards: `try/catch`, 14-command cap, `left`/`right` turns, aim 0..7, source 24 KB. Per-call CPU p99 1.14 ms on recorded observations, max 2.42 ms; in the four-bot engine p99 1.4–1.8 ms with rare spikes to about 6 ms, and about 60–85 ms CPU per match against the 10 s budget.
-
-**What the local engine says about the gates** (seed 31, 96 matches per lineup, details in `docs/tank/REPORT.md`): stars median 3–8 (meets ≥ 3; ≥ 6 only against the weaker lineups); place median 2 against the baselines and against v4 + v3 + controller, 3 against three controllers and 2.5 in the mirror; wait 11–18%; longest idle 32–34 ticks; fire in every match; faults 0. v6 is at parity with the platform's own controller and with itself, not ahead. Live place median ≤ 2 is therefore the gate most at risk.
+`node tank/sim/smoke.js` on the four v4 training logs from `a8f39f54` and the three tank-v5 training logs from PR #20 (filenames `2026-10-14_v6_*`): source 29,387 bytes, 1,837 calls, 0 invalid, 0 thrown, 0 caught, fire present, p99 1.489 ms. Eight-map mirror: 0 faults, longest idle 33, every seat fires. Runner, seed 31, 96 matches: 0 faults, longest idle ≤ 34, fire in every match. Against three copies of tank v5, v6's median time at 1 hp is 16.6% against v5's own mirror 26.1%, deaths 2.56 against 2.79, stars median 3 both, score median 15 against 14, place median 2 against 2.5 (31/96 wins against 21/96 in the v5 mirror). Against controller + rusher + ambusher, stars median 6 against 5 and score median 23 against 20; deaths stay about 2.6. Full table in `docs/tank/REPORT.md`. The death rate did not fall to the live 1.8 bar inside this engine.
