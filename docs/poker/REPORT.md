@@ -15,7 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
-| 2026-10-14 | `eb595415-af4f-4c33-a89b-7ad59835fad4` (H1-v4 v5, own seat 0) | `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_training.jsonl`, `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_replay.json` | H1-v4 feedback tip vs T30 and H1-v3 |
+| 2026-10-14 | `eb595415-af4f-4c33-a89b-7ad59835fad4` (H1-v4 v5, own seat 0) | `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_training.jsonl`, `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_replay.json` | H1-v4 feedback tip vs T30 and H1-v3; learn `LEARN_H1v4_eb595415.md` (**HOLD main**, H1-v5 next) |
 | 2026-10-14 | `191812ca-e626-4dbc-bc34-4a3b3d5bb53f` (H1-v3 v4, own seat 4) | `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_training.jsonl`, `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_replay.json` | H1-v3 feedback tip vs T30 |
 | 2026-10-14 | `52c90d1c`, `359a1699`, `bfa5d3c7` | not exported in this commit; learn note `LEARN_H1v2_v3traces.md` | H1-v3 learn from tip v3 H1-v2 pool |
 | 2026-10-14 | `bbbcf543-8bab-4213-93d2-679e30149ace` | `traces/2026-10-14_bbbcf543-8bab-4213-93d2-679e30149ace_training.jsonl` | H1-v2 feedback tip vs T30 |
@@ -24,13 +24,21 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
+### 2026-10-14 — H1-v4 learn, HOLD main (job `eb595415`)
+
+- **Why:** Poker Game Expert opponent-read (`williams-private-relabel-v1`, 2026-10-14) on job `eb595415-af4f-4c33-a89b-7ad59835fad4` (tip version 5, H1-v4 from `4003acc`, seat 0, 240 hands).
+- **Decision:** **HOLD main**. Tip v5 stays. The match clears T30 (**+206.042**; −157.500 vs −363.542) and the H1-v3 bleed is fixed (**+532.5** vs −690). Preferred bar / rank #1 is not met (rank 6/6, legal 0/252).
+- **Learn:** `docs/poker/LEARN_H1v4_eb595415.md`. Overfold still true (~87% fold to our opens, steal 13/18). Blocker mix ice-cold (1× KQo 3bet; folded Axs/Kxs/Qxs). Under-aggression: 6 raise + 3 allin / 252 acts. Next cut **H1-v5** on `dev`: warm late blocker 3bet freq and widen CO/BTN opens (harvest folds); keep QQ+/AK jam purity.
+- **What changed:** Docs only. `poker/runscript.js` unchanged. `tank/` untouched. Not merged to `main`.
+- **Traces:** already on the repo via PR #14 — `docs/poker/traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_training.jsonl`, `docs/poker/traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_replay.json`
+
 ### 2026-10-14 — H1-v4 feedback tip (agx version 5, git `main` still T30)
 
 - **Why:** Job `191812ca` (H1-v3, agx version 4) missed the gate on a jam-heavy field (−690.000 mbb/hand vs T30 −363.542). Learn `docs/poker/LEARN_H1v3_191812ca.md`: tighten UTG (drop 77–88) and restrict the blocker 3bet to BTN/SB vs a min-open. Put that H1-v4 code on agx.cool as a feedback tip and score one match. `main` stays closed.
 - **What changed:** Posted `poker/runscript.js` only from `4003acc0cde654e0c9cb89d4888f50299551b4fb` via `POST /competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/submissions` (same body as `scripts/submit.sh`; notes set for this run). Notes: `H1-v4 feedback tip from 4003acc (Expert re-smoke PASS; git main still T30/prior)`. `tank/` untouched. Git `main` not updated. Runscript not changed in this docs commit.
 - **Live tip:** version **5**, `request_id` `198244db-b249-5d67-a306-10691a80a546`, `code_hash` `4a0008f6fca39ff82c2255739a0378c808dc4f7211ad0fc5ffd4a6d31ec448f8` (`4a0008f6fca3`), `created_at` `2026-10-14T09:59:23.503990+00:00`. POST **202** `admission_checking` (`x-request-id` `13beb46449224b519f9a9d175a0a6993`, `source_sha256` matches the file). Status GET passed. Confirm POST **201** (`x-request-id` `9b804e4583804f52af5b2521d4cf9387`), entry `active`, `effective` `next_round`. `GET /me/competitions/.../versions` shows version 5 current (`x-request-id` `836cd5a5fdf84b76997e41fbb0da8b35`).
 - **Data-driven results:** Round `90e4aaed-ae22-4449-b077-a180660983b1` (10:00–10:10Z) assigned version 5. Job `eb595415-af4f-4c33-a89b-7ad59835fad4` succeeded `2026-10-14T10:00:52.947911+00:00`, seat 0, 240 hands. Training `version_id` `bc39361d-3897-4cad-b0b6-f538c154f4ef`, `source_hash` matches version 5. Legal faults **0/252** (engine `faults[0]=0`). **−157.500 mbb/hand** (net −3780; `−3780/(240×100)×1000`; engine `scores[0]=-157.5`). Rank 6/6 (`ranks[0]=5`, 0-best). Delta vs T30: **+206.042** mbb/hand (−157.500 vs −363.542). Delta vs H1-v3 job `191812ca`: **+532.500** mbb/hand (−157.500 vs −690.000). Returned actions: fold 226, check 17, raise 6, allin 3. Three returned allins applied as `raise`, all `fault: false`. Medium opens **5/5** at `to=300` (UTG TT, UTG TT, HJ 99, HJ JJ, CO JJ). Trace had **0** UTG or unlabeled 77–88 decisions. Facing one min-open, BTN/SB blocker min-raises **1/4** (BTN KQo to 400; three SB blockers folded). Premium jams 1/1 unopened and 1/1 facing a raise. Postflop decisions 18.
-- **Gate:** This match is above T30 (−157.500 vs −363.542). It is one match and rank 6/6. Not a `main` ship. Git `main` was not updated. `tank/` was not posted.
+- **Gate:** This match is above T30 (−157.500 vs −363.542). It is one match and rank 6/6. Not a `main` ship. Git `main` was not updated. `tank/` was not posted. Expert learn after this match: **HOLD main** — tip v5 stays; next cut is H1-v5 on `dev`. Cite `docs/poker/LEARN_H1v4_eb595415.md`.
 - **Traces:** `docs/poker/traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_training.jsonl`, `docs/poker/traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_replay.json`
 
 ### 2026-10-14 — H1-v4 UTG 77–88 fold, BTN/SB min-open blocker 3bet (`dev` only)
