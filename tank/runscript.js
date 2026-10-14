@@ -1,22 +1,37 @@
-// H1.0.x — H1.0-shield, plus a naked star abort, critical hull (hp <= 1), and a center pre-cast.
+// H1.0.z cloak Ambush — vision cloak, mid-ring grass, five-cell star clock.
+// Shield pre-cast, shield effects, and H1.1 shield-dump fire are not in this policy.
 // LOADOUT is emitted by the official kit on o.first. This file does not build a raw {commands} act.
-const LOADOUT = 'shield';
+const LOADOUT = 'cloak';
 let greeted = false;
 
 // Hull facing is me.hull, an integer 0..3. me.face(face) + me.go(n) is how the hull moves.
 // Position is that hull's cell. Shell vectors are game.headings[dir] = [dx, dy] for dir 0..7.
-// Do not turn a hull facing into an 8-way index.
 const BURST = 4;
-const NEAR = 4;       // rival Chebyshev (also covers manhattan <= 4)
-const CENTER_R = 4;   // pre-cast / "about to enter center" radius
-const ROUTE_LOOK = 8; // route cells checked for a foreign shell
-const SHELL_LOOK = 16; // half-steps (~8 tiles) along a shell ray
+const STAR_RING = 3;     // axial ring around the floored center; not a map seed
+const CENTER_BAN = 4;    // naked: do not step into dC <= 4
+const HOME_MIN = 3;
+const HOME_MAX = 7;
+const REVEAL_TICKS = 5;   // grass still shows a shooter; opaque tiles still hide
+const STAR_CLOCK = 50;
+const SUPPLY_ORBIT = 150;
+let firedAt = -1;
+let castThisAct = false;
+let brokeCloak = false;
+let waitStreak = 0;
+let lastActive = 0;
+let lastStarAt = 0;
+let lastTick = -1;
+let seenStars = -1;
+let seenDeaths = -1;
+let holdKey = '';
+let holdN = 0;
+let arena = null;
+
 const DIRS4 = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 const key = (x, y) => x + ',' + y;
+const cheb = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
 
 function hullPose(me) {
-  // me.hull is the facing 0..3 (official kit face() reads the same field).
-  // The hull's position is its cell, not an 8-way heading.
   const face = me.hull;
   const cell = Array.isArray(me.cell) ? [me.cell[0], me.cell[1]] : [Math.floor(me.x), Math.floor(me.y)];
   return {face, cell};
@@ -27,6 +42,11 @@ function heading(game, dir) {
   const h = game.headings && game.headings[dir];
   if (!h || h.length < 2) return null;
   return h;
+}
+
+function mapSize(game) {
+  if (Number.isInteger(game.size) && game.size > 0) return game.size;
+  return (game.map && game.map.length) || 0;
 }
 
 function solid(game, x, y) {
@@ -57,13 +77,123 @@ function livesLeft(me, game) {
   return null;
 }
 
-function onLastLife(me, game) {
-  const n = livesLeft(me, game);
-  return n !== null && n <= 1;
+function effectCloak(me) {
+  // Same effects object as shield traces: a positive remain count means the effect is up.
+  // me.skill is the loadout name, not the live effect.
+  return !!(me.effects && me.effects.cloak);
 }
 
-function shielded(me) {
-  return !!(me.effects && me.effects.shield);
+function centerCell(game) {
+  const c = game.center;
+  if (!c || !Number.isFinite(c[0]) || !Number.isFinite(c[1])) return null;
+  return [Math.floor(c[0]), Math.floor(c[1])];
+}
+
+function centerCheb(game, cell) {
+  const c = centerCell(game);
+  if (!c) return Infinity;
+  return cheb(cell, c);
+}
+
+function rivalCell(r) {
+  if (Array.isArray(r.cell)) return [r.cell[0], r.cell[1]];
+  if (Number.isFinite(r.x) && Number.isFinite(r.y)) return [Math.floor(r.x), Math.floor(r.y)];
+  return null;
+}
+
+function rivalCells(rivals) {
+  const s = new Set();
+  for (const r of rivals) {
+    const c = rivalCell(r);
+    if (c) s.add(key(c[0], c[1]));
+  }
+  return s;
+}
+
+function hazardCells(game, rivals) {
+  const s = rivalCells(rivals);
+  for (const b of game.bombs || []) {
+    if (Number.isFinite(b.x) && Number.isFinite(b.y)) s.add(key(Math.floor(b.x), Math.floor(b.y)));
+  }
+  return s;
+}
+
+function buildArena(game) {
+  const c = centerCell(game);
+  const size = mapSize(game);
+  const dens = [];
+  const stars = [];
+  if (c) {
+    const offs = [[0, 0], [0, -STAR_RING], [STAR_RING, 0], [0, STAR_RING], [-STAR_RING, 0]];
+    for (const d of offs) {
+      const p = [c[0] + d[0], c[1] + d[1]];
+      if (game.passable(p[0], p[1]) && game.tile(p[0], p[1]) !== 'w') stars.push(p);
+    }
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (game.tile(x, y) !== 'g' || !game.passable(x, y)) continue;
+        const d = Math.max(Math.abs(x - c[0]), Math.abs(y - c[1]));
+        if (d >= HOME_MIN && d <= HOME_MAX) dens.push([x, y]);
+      }
+    }
+  }
+  arena = {dens, stars, size, c};
+}
+
+function resetMatch(tick) {
+  firedAt = -1;
+  castThisAct = false;
+  brokeCloak = false;
+  waitStreak = 0;
+  lastActive = tick;
+  lastStarAt = tick;
+  seenStars = -1;
+  seenDeaths = -1;
+  holdKey = '';
+  holdN = 0;
+  arena = null;
+  greeted = false;
+}
+
+function syncMatch(me, game) {
+  if (lastTick < 0 || game.tick < lastTick || game.tick <= 1) resetMatch(game.tick);
+  lastTick = game.tick;
+  if (!arena) buildArena(game);
+  if (seenStars < 0) seenStars = me.stars || 0;
+  else if ((me.stars || 0) > seenStars) {
+    seenStars = me.stars || 0;
+    lastStarAt = game.tick;
+  }
+  if (seenDeaths < 0) seenDeaths = me.deaths || 0;
+  else if ((me.deaths || 0) !== seenDeaths) {
+    seenDeaths = me.deaths || 0;
+    brokeCloak = false;
+    firedAt = -1;
+  }
+  if (me.skillCd === 0) brokeCloak = false;
+}
+
+function markActive(game) {
+  lastActive = game.tick;
+  waitStreak = 0;
+}
+
+function idleForce(me, game) {
+  const lives = livesLeft(me, game);
+  if (lives !== null && lives < 1) return false;
+  return waitStreak >= 8 || game.tick - lastActive >= 50;
+}
+
+function fireWindow(game) {
+  return firedAt >= 0 && game.tick - firedAt <= REVEAL_TICKS;
+}
+
+function cloakedNow(me) {
+  // Live cloak is me.effects.cloak (same shape as effects.shield in v3 traces).
+  // A cast in this act counts too: the effect is not on the observation until the next tick.
+  // Fire breaks it. Pickup does not. skillCd === 0 means the buff is down, so we may cast again.
+  if (brokeCloak) return false;
+  return castThisAct || effectCloak(me);
 }
 
 function incoming(me, game, cell) {
@@ -86,7 +216,7 @@ function dodge(me, game, avoid, shell, cell) {
   for (let face = 0; face < 4; face++) {
     if (DIRS4[face][0] * h[0] + DIRS4[face][1] * h[1] !== 0) continue;
     const nx = cell[0] + DIRS4[face][0], ny = cell[1] + DIRS4[face][1];
-    if (!game.passable(nx, ny) || avoid.has(key(nx, ny))) continue;
+    if (!game.passable(nx, ny) || game.tile(nx, ny) === 'w' || avoid.has(key(nx, ny))) continue;
     me.face(face);
     me.go(1);
     return true;
@@ -94,34 +224,28 @@ function dodge(me, game, avoid, shell, cell) {
   return false;
 }
 
-function rivalCell(r) {
-  if (Array.isArray(r.cell)) return [r.cell[0], r.cell[1]];
-  if (Number.isFinite(r.x) && Number.isFinite(r.y)) return [Math.floor(r.x), Math.floor(r.y)];
-  return null;
+function onShellRay(shell, h, x, y) {
+  const vx = x + 0.5 - shell.x, vy = y + 0.5 - shell.y;
+  const cross = vx * h[1] - vy * h[0];
+  const dot = vx * h[0] + vy * h[1];
+  return dot > 0 && Math.abs(cross) < 0.75;
 }
 
-function rivalCells(rivals) {
-  const s = new Set();
-  for (const r of rivals) {
-    if (Array.isArray(r.cell)) s.add(key(r.cell[0], r.cell[1]));
-    if (Number.isFinite(r.x) && Number.isFinite(r.y)) s.add(key(Math.floor(r.x), Math.floor(r.y)));
-  }
-  return s;
-}
-
-function rivalClose(rivals, cell) {
-  for (const r of rivals) {
-    const c = rivalCell(r);
-    if (!c) continue;
-    const dx = Math.abs(cell[0] - c[0]), dy = Math.abs(cell[1] - c[1]);
-    if (Math.max(dx, dy) <= NEAR || dx + dy <= NEAR) return true;
+function stepOff(me, game, avoid, cell, bad) {
+  for (let face = 0; face < 4; face++) {
+    const nx = cell[0] + DIRS4[face][0], ny = cell[1] + DIRS4[face][1];
+    if (!game.passable(nx, ny) || game.tile(nx, ny) === 'w' || avoid.has(key(nx, ny))) continue;
+    if (bad(nx, ny)) continue;
+    me.face(face);
+    me.go(1);
+    return true;
   }
   return false;
 }
 
 function route(game, start, isGoal, avoid, limit) {
   const q = [[start[0], start[1], -1, 0, -1, -1]], seen = new Set([key(start[0], start[1])]);
-  for (let h = 0; h < q.length && h < (limit || 600); h++) {
+  for (let h = 0; h < q.length && h < (limit || 500); h++) {
     const [x, y, first, d] = q[h];
     if (d > 0 && isGoal(x, y)) {
       const dirs = [];
@@ -130,8 +254,9 @@ function route(game, start, isGoal, avoid, limit) {
     }
     for (let k = 0; k < 4; k++) {
       const nx = x + DIRS4[k][0], ny = y + DIRS4[k][1], id = key(nx, ny);
-      if (seen.has(id) || !game.passable(nx, ny) || (avoid && avoid.has(id))) continue;
-      seen.add(id); q.push([nx, ny, first < 0 ? k : first, d + 1, h, k]);
+      if (seen.has(id) || !game.passable(nx, ny) || game.tile(nx, ny) === 'w' || (avoid && avoid.has(id))) continue;
+      seen.add(id);
+      q.push([nx, ny, first < 0 ? k : first, d + 1, h, k]);
     }
   }
   return null;
@@ -139,7 +264,7 @@ function route(game, start, isGoal, avoid, limit) {
 
 function burstPlan(game, avoid, goal, start) {
   if (!goal) return null;
-  const r = route(game, start, (x, y) => x === goal[0] && y === goal[1], avoid, 600);
+  const r = route(game, start, (x, y) => x === goal[0] && y === goal[1], avoid, 500);
   if (!r || !r.dirs.length) return null;
   const face = r.dirs[0];
   if (!Number.isInteger(face) || face < 0 || face > 3) return null;
@@ -149,7 +274,7 @@ function burstPlan(game, avoid, goal, start) {
   for (const d of r.dirs) {
     if (d !== face || n >= BURST) break;
     const nx = x + DIRS4[d][0], ny = y + DIRS4[d][1];
-    if (!game.passable(nx, ny) || avoid.has(key(nx, ny))) break;
+    if (!game.passable(nx, ny) || game.tile(nx, ny) === 'w' || avoid.has(key(nx, ny))) break;
     x = nx;
     y = ny;
     n++;
@@ -157,24 +282,6 @@ function burstPlan(game, avoid, goal, start) {
   }
   if (n < 1 || n > BURST) return null;
   return {face, n, end: [x, y], cells, dirs: r.dirs};
-}
-
-function centerCell(game) {
-  const c = game.center;
-  if (!c || !Number.isFinite(c[0]) || !Number.isFinite(c[1])) return null;
-  return [Math.floor(c[0]), Math.floor(c[1])];
-}
-
-function centerCheb(game, cell) {
-  const c = centerCell(game);
-  if (!c) return Infinity;
-  return Math.max(Math.abs(cell[0] - c[0]), Math.abs(cell[1] - c[1]));
-}
-
-// True when this burst moves closer to center and starts or ends inside the radius.
-function towardCenter(game, start, end) {
-  const d0 = centerCheb(game, start), d1 = centerCheb(game, end);
-  return d1 < d0 && (d0 <= CENTER_R || d1 <= CENTER_R);
 }
 
 function pathKeys(start, dirs, cap) {
@@ -190,20 +297,6 @@ function pathKeys(start, dirs, cap) {
   return s;
 }
 
-function shellTowardCell(me, game, cell) {
-  const cx = cell[0] + 0.5, cy = cell[1] + 0.5;
-  for (const s of game.shells || []) {
-    if (s.owner === me.seat) continue;
-    const h = heading(game, s.dir);
-    if (!h) continue;
-    for (let k = 0; k <= SHELL_LOOK; k++) {
-      const x = s.x + h[0] * k * 0.5, y = s.y + h[1] * k * 0.5;
-      if (Math.abs(x - cx) < 0.6 && Math.abs(y - cy) < 0.6) return true;
-    }
-  }
-  return false;
-}
-
 function shellOnKeys(me, game, keys) {
   if (!keys || !keys.size) return false;
   for (const s of game.shells || []) {
@@ -212,7 +305,7 @@ function shellOnKeys(me, game, keys) {
     const sx = Math.floor(s.x), sy = Math.floor(s.y);
     if (keys.has(key(sx, sy))) return true;
     if (!h) continue;
-    for (let k = 1; k <= SHELL_LOOK; k++) {
+    for (let k = 1; k <= 16; k++) {
       const x = Math.floor(s.x + h[0] * k * 0.5), y = Math.floor(s.y + h[1] * k * 0.5);
       if (keys.has(key(x, y))) return true;
     }
@@ -220,55 +313,104 @@ function shellOnKeys(me, game, keys) {
   return false;
 }
 
-// Naked: cooldown running and the shield effect is down, with a rival close or a shell on the approach.
-function nakedStarAbort(me, rivals, game, cell, keys) {
-  if (!(typeof me.skillCd === 'number' && me.skillCd > 0)) return false;
-  if (shielded(me)) return false;
-  if (rivalClose(rivals, cell)) return true;
-  if (shellTowardCell(me, game, cell)) return true;
-  if (shellOnKeys(me, game, keys)) return true;
+// Block stepping deeper into dC<=4. Leaving the disk is still allowed.
+function blockCenter(game, start, avoid, allow) {
+  if (allow) return avoid;
+  const out = new Set(avoid);
+  const c = centerCell(game);
+  if (!c) return out;
+  const d0 = cheb(start, c);
+  const size = mapSize(game);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const d = Math.max(Math.abs(x - c[0]), Math.abs(y - c[1]));
+      if (d <= CENTER_BAN && (d0 > CENTER_BAN || d < d0)) out.add(key(x, y));
+    }
+  }
+  return out;
+}
+
+function entersCenter(game, start, plan) {
+  const c = centerCell(game);
+  if (!c) return false;
+  const d0 = cheb(start, c);
+  for (const cell of plan.cells) {
+    const d = cheb(cell, c);
+    if (d <= CENTER_BAN && (d0 > CENTER_BAN || d < d0)) return true;
+  }
   return false;
 }
 
-function castIfEnteringCenter(me, game, start, end, state) {
-  if (state.used || me.skillCd !== 0 || shielded(me)) return;
-  if (!towardCenter(game, start, end)) return;
-  me.useSkill();
-  state.used = true;
-}
-
-function commitBurst(me, game, start, plan, state) {
-  castIfEnteringCenter(me, game, start, plan.end, state);
+function tryGo(me, game, avoid, goal, start, allowCenter) {
+  const blocked = blockCenter(game, start, avoid, allowCenter);
+  const plan = burstPlan(game, blocked, goal, start);
+  if (!plan) return false;
+  if (!allowCenter && entersCenter(game, start, plan)) return false;
+  if (shellOnKeys(me, game, pathKeys(start, plan.dirs, 8))) return false;
   me.face(plan.face);
   me.go(plan.n);
   return true;
 }
 
-function onShellRay(shell, h, x, y) {
-  const vx = x + 0.5 - shell.x, vy = y + 0.5 - shell.y;
-  const cross = vx * h[1] - vy * h[0];
-  const dot = vx * h[0] + vy * h[1];
-  return dot > 0 && Math.abs(cross) < 0.75;
+function castCloak(me) {
+  if (me.skillCd !== 0 || castThisAct || effectCloak(me) || brokeCloak) return false;
+  me.useSkill();
+  castThisAct = true;
+  brokeCloak = false;
+  return true;
 }
 
-function stepOff(me, game, avoid, cell, bad) {
-  for (let face = 0; face < 4; face++) {
-    const nx = cell[0] + DIRS4[face][0], ny = cell[1] + DIRS4[face][1];
-    if (!game.passable(nx, ny) || avoid.has(key(nx, ny))) continue;
-    if (bad(nx, ny)) continue;
-    me.face(face);
-    me.go(1);
-    return true;
+function losTo(game, cell, rivals) {
+  for (const r of rivals) {
+    const c = rivalCell(r);
+    if (c && shotClear(game, cell, c)) return true;
   }
   return false;
 }
 
-function exposedRival(game, cell, rivals) {
+function contactRival(game, cell, rivals) {
   for (const r of rivals) {
-    const tgt = targetOf(r);
-    if (tgt && shotClear(game, cell, tgt.cell)) return tgt.cell;
+    const c = rivalCell(r);
+    if (!c || cheb(cell, c) > 1) continue;
+    if (shotClear(game, cell, c)) return r;
   }
   return null;
+}
+
+function farEnough(cell, rivals, n) {
+  for (const r of rivals) {
+    const c = rivalCell(r);
+    if (c && cheb(cell, c) < n) return false;
+  }
+  return true;
+}
+
+function besideSolid(game, x, y) {
+  for (const d of DIRS4) if (solid(game, x + d[0], y + d[1])) return true;
+  return false;
+}
+
+function breakContact(me, game, avoid, cell, rivals, allowCenter) {
+  let best = null;
+  for (let face = 0; face < 4; face++) {
+    const nx = cell[0] + DIRS4[face][0], ny = cell[1] + DIRS4[face][1];
+    const pos = [nx, ny];
+    if (!game.passable(nx, ny) || game.tile(nx, ny) === 'w' || avoid.has(key(nx, ny))) continue;
+    if (!allowCenter && entersCenter(game, cell, {cells: [pos]})) continue;
+    if (contactRival(game, pos, rivals)) continue;
+    let gap = 0;
+    for (const r of rivals) {
+      const c = rivalCell(r);
+      if (c) gap += cheb(pos, c);
+    }
+    const grass = game.tile(nx, ny) === 'g' ? 1 : 0;
+    const score = gap * 2 + grass;
+    if (!best || score > best.score) best = {face, score};
+  }
+  if (!best) return false;
+  me.face(best.face);
+  me.go(1);
+  return true;
 }
 
 function targetOf(r) {
@@ -280,20 +422,20 @@ function targetOf(r) {
   return null;
 }
 
-function freeShot(me, game, rivals, cell) {
-  if (me.ammo < 1 || me.fireCd > 1) return false;
+function snipeTarget(game, cell, rivals) {
   let best = null;
   for (const r of rivals) {
     const tgt = targetOf(r);
     if (!tgt || !shotClear(game, cell, tgt.cell)) continue;
-    const range = Math.hypot(cell[0] - tgt.cell[0], cell[1] - tgt.cell[1]);
-    if (!best || range < best.range) best = {tgt, range};
+    const dx = tgt.cell[0] - cell[0], dy = tgt.cell[1] - cell[1];
+    const angled = dx !== 0 && dy !== 0 ? 0 : 1;
+    const hp = Number.isFinite(r.hp) ? r.hp : 9;
+    const fin = hp <= 1 ? 0 : 1;
+    const range = Math.abs(dx) + Math.abs(dy);
+    const score = fin * 1000 + angled * 100 + hp * 10 + range;
+    if (!best || score < best.score) best = {tgt, score};
   }
-  if (!best) return false;
-  const tgt = best.tgt;
-  me.aimAt(tgt.x, tgt.y);
-  me.fire();
-  return true;
+  return best && best.tgt;
 }
 
 function pickup(game, kind) {
@@ -310,95 +452,289 @@ function nearestCell(from, list) {
   for (const o of list) {
     const c = cellOf(o);
     if (!c) continue;
-    const d = Math.hypot(from[0] - c[0], from[1] - c[1]);
+    const d = cheb(from, c);
     if (!best || d < best.d) best = {c, d};
   }
   return best ? best.c : null;
 }
 
-function tryBurst(me, game, avoid, goal, start, state, allowCenter) {
-  const plan = burstPlan(game, avoid, goal, start);
-  if (!plan) return false;
-  if (!allowCenter && towardCenter(game, start, plan.end)) return false;
-  return commitBurst(me, game, start, plan, state);
+function sameCell(a, b) {
+  return a && b && a[0] === b[0] && a[1] === b[1];
+}
+
+function cellTaken(game, rivals, p) {
+  const id = key(p[0], p[1]);
+  if (rivalCells(rivals).has(id)) return true;
+  for (const b of game.bombs || []) {
+    if (Number.isFinite(b.x) && Number.isFinite(b.y) && key(Math.floor(b.x), Math.floor(b.y)) === id) return true;
+  }
+  for (const u of game.pickups || []) {
+    const c = cellOf(u);
+    if (c && key(c[0], c[1]) === id) return true;
+  }
+  return false;
+}
+
+function starGoal(me, game, rivals, cell) {
+  const live = pickup(game, 'star');
+  if (live.length) return nearestCell(cell, live);
+  const due = game.tick - lastStarAt >= STAR_CLOCK;
+  const clock = game.tick > 0 && game.tick % STAR_CLOCK === 0;
+  if (!due && !clock) return null;
+  const free = (arena.stars || []).filter(p => game.passable(p[0], p[1]) && !cellTaken(game, rivals, p));
+  if (!free.length) return null;
+  const seat = Number.isInteger(me.seat) ? me.seat : 0;
+  free.sort((a, b) => cheb(cell, a) - cheb(cell, b));
+  const near = free[0];
+  const band = free.filter(p => cheb(cell, p) <= cheb(cell, near) + 2);
+  return band[seat % band.length];
+}
+
+function onHome(game, cell, allowInner) {
+  if (game.tile(cell[0], cell[1]) !== 'g') return false;
+  const d = centerCheb(game, cell);
+  const minD = allowInner ? HOME_MIN : CENTER_BAN + 1;
+  return d >= minD && d <= HOME_MAX;
+}
+
+function pickDen(game, cell, seat, allowInner, skipHere) {
+  const minD = allowInner ? HOME_MIN : CENTER_BAN + 1;
+  const c = arena && arena.c;
+  let list = (arena.dens || []).filter(p => {
+    const d = c ? Math.max(Math.abs(p[0] - c[0]), Math.abs(p[1] - c[1])) : centerCheb(game, p);
+    if (d < minD || d > HOME_MAX) return false;
+    if (skipHere && p[0] === cell[0] && p[1] === cell[1]) return false;
+    return true;
+  });
+  if (!list.length) return null;
+  const origin = c || [0, 0];
+  list.sort((a, b) => Math.atan2(a[1] - origin[1], a[0] - origin[0]) - Math.atan2(b[1] - origin[1], b[0] - origin[0]));
+  const rot = ((seat % 4) + Math.floor(game.tick / 40)) % list.length;
+  return list[rot];
+}
+
+function coverCell(game, start, rivals) {
+  const size = mapSize(game);
+  let grass = null;
+  let block = null;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if ((x === start[0] && y === start[1]) || !game.passable(x, y)) continue;
+      const pos = [x, y];
+      const d = centerCheb(game, pos);
+      if (d <= CENTER_BAN || d > HOME_MAX) continue;
+      if (!farEnough(pos, rivals, 2)) continue;
+      const hidden = !losTo(game, pos, rivals);
+      const dist = cheb(start, pos);
+      if (game.tile(x, y) === 'g' && hidden && (!grass || dist < grass.d)) grass = {pos, d: dist};
+      if (hidden && besideSolid(game, x, y) && (!block || dist < block.d)) block = {pos, d: dist};
+    }
+  }
+  if (grass) return grass.pos;
+  if (block) return block.pos;
+  return pickDen(game, start, 0, false, true);
+}
+
+function openRival(game, cell, rivals) {
+  if (game.tile(cell[0], cell[1]) === 'g') return false;
+  for (const r of rivals) {
+    const c = rivalCell(r);
+    if (!c || cheb(cell, c) > 6) continue;
+    if (shotClear(game, cell, c)) return true;
+  }
+  return false;
+}
+
+function holdPickup(me, game, cell) {
+  const id = key(cell[0], cell[1]);
+  if (holdKey !== id) {
+    holdKey = id;
+    holdN = 0;
+  }
+  holdN++;
+  if (holdN > 3) return false;
+  me.wait(1);
+  waitStreak++;
+  return true;
+}
+
+function supplyGoal(me, game, cell) {
+  const wantRepair = typeof me.hp === 'number' && me.hp <= 2;
+  const wantAmmo = typeof me.ammo === 'number' && me.ammo <= 2;
+  if (!wantRepair && !wantAmmo) return null;
+  const orbitAmmo = Math.floor(game.tick / SUPPLY_ORBIT) % 2 === 0;
+  let kind = wantRepair && !wantAmmo ? 'repair' : 'ammo';
+  if (wantRepair && wantAmmo) kind = orbitAmmo ? 'ammo' : 'repair';
+  let list = pickup(game, kind);
+  if (!list.length) list = pickup(game, kind === 'ammo' ? 'repair' : 'ammo');
+  return nearestCell(cell, list);
 }
 
 function onIdle(me, rivals, game) {
-  if (!greeted) { greeted = true; me.speak('Shield up.'); }
+  syncMatch(me, game);
+  if (!greeted) {
+    greeted = true;
+    me.speak('In the grass.');
+  }
   const pose = hullPose(me);
   if (!Number.isInteger(pose.face) || pose.face < 0 || pose.face > 3) {
     me.wait(1);
+    waitStreak++;
     return;
   }
   const cell = pose.cell;
-  const avoid = rivalCells(rivals);
+  const avoid = hazardCells(game, rivals);
   const threat = incoming(me, game, cell);
-  const last = onLastLife(me, game);
   const critical = typeof me.hp === 'number' && me.hp <= 1;
-  const state = {used: false};
+  castThisAct = false;
+  const cloaked = cloakedNow(me);
+  const ready = me.skillCd === 0 && !cloaked;
+  const seat = Number.isInteger(me.seat) ? me.seat : 0;
+  const force = idleForce(me, game);
 
-  // 1. Incoming shell: shield only if skillCd === 0, then sidestep.
-  //    Last life, or a critical hull, breaks the ray or waits instead of diving.
+  // 1. Survive. Cloak does not absorb a shell.
   if (threat) {
-    if (!state.used && me.skillCd === 0 && !shielded(me)) {
-      me.useSkill();
-      state.used = true;
+    if (ready) castCloak(me);
+    if (dodge(me, game, avoid, threat, cell)) {
+      markActive(game);
+      return;
     }
-    if (dodge(me, game, avoid, threat, cell)) return;
-    if (last || critical) {
-      const h = heading(game, threat.dir);
-      if (h && stepOff(me, game, avoid, cell, (nx, ny) => onShellRay(threat, h, nx, ny))) return;
-      me.wait(1);
+    const h = heading(game, threat.dir);
+    if (h && stepOff(me, game, avoid, cell, (nx, ny) => onShellRay(threat, h, nx, ny))) {
+      markActive(game);
+      return;
+    }
+    me.wait(1);
+    waitStreak++;
+    return;
+  }
+
+  // hp <= 1: cloak or break line of sight. No star, no center, no snipe.
+  if (critical) {
+    if (me.skillCd === 0 && !cloakedNow(me)) castCloak(me);
+    const kit = nearestCell(cell, pickup(game, 'repair'));
+    if (kit && centerCheb(game, kit) > CENTER_BAN && tryGo(me, game, avoid, kit, cell, false)) {
+      markActive(game);
+      return;
+    }
+    if (contactRival(game, cell, rivals) && breakContact(me, game, avoid, cell, rivals, false)) {
+      markActive(game);
+      return;
+    }
+    if (losTo(game, cell, rivals)) {
+      const cover = coverCell(game, cell, rivals);
+      if (cover && tryGo(me, game, avoid, cover, cell, false)) {
+        markActive(game);
+        return;
+      }
+    }
+    if (!onHome(game, cell, false) || force) {
+      const den = pickDen(game, cell, seat, false, onHome(game, cell, false));
+      if (den && tryGo(me, game, avoid, den, cell, false)) {
+        markActive(game);
+        return;
+      }
+    }
+    me.wait(1);
+    waitStreak++;
+    return;
+  }
+
+  // Under cloak, Chebyshev-1 reveals only when the rival still has a clear shot.
+  if (contactRival(game, cell, rivals)) {
+    if (ready) castCloak(me);
+    if (breakContact(me, game, avoid, cell, rivals, cloakedNow(me) && !critical)) {
+      markActive(game);
+      return;
+    }
+    const den = pickDen(game, cell, seat, false, true);
+    if (den && tryGo(me, game, avoid, den, cell, false)) {
+      markActive(game);
       return;
     }
   }
 
-  // 2. Free shot. Aim with coordinates, then fire.
-  if (freeShot(me, game, rivals, cell)) return;
+  const goal = starGoal(me, game, rivals, cell);
+  const nearCenter = centerCheb(game, cell) <= 5;
 
-  // 3. hp <= 1 is critical even with lives left. Repair is allowed; star and center are not.
-  //    A center step while the shield is down and still cooling stays aborted.
-  if (critical) {
-    const kit = nearestCell(cell, pickup(game, 'repair'));
-    const kitPlan = kit && burstPlan(game, avoid, kit, cell);
-    const naked = typeof me.skillCd === 'number' && me.skillCd > 0 && !shielded(me);
-    if (kitPlan && !(naked && towardCenter(game, cell, kitPlan.end))) {
-      if (commitBurst(me, game, cell, kitPlan, state)) return;
-    }
-    const foe = exposedRival(game, cell, rivals);
-    if (foe && stepOff(me, game, avoid, cell, (nx, ny) => {
-      return shotClear(game, [nx, ny], foe) || towardCenter(game, cell, [nx, ny]);
-    })) return;
-    if (typeof me.ammo === 'number' && me.ammo <= 2) {
-      const box = nearestCell(cell, pickup(game, 'ammo'));
-      if (box && tryBurst(me, game, avoid, box, cell, state, false)) return;
-    }
-    me.wait(1);
+  // 2. Cloak when ready, before a star, inside dC<=5, in the open within 6, or under fire.
+  //    Never fire in a decision that still has skillCd === 0.
+  if (ready && (goal || nearCenter || openRival(game, cell, rivals))) castCloak(me);
+  const hidden = cloakedNow(me);
+
+  // 3. Star. A pickup only counts when we are stationary on its cell.
+  //    Naked hulls do not step into dC<=4; a cloak cast earlier in this act allows it.
+  if (goal && sameCell(cell, goal)) {
+    const starsHere = pickup(game, 'star').some(p => sameCell(cellOf(p), cell));
+    const waitingOnSpawn = !pickup(game, 'star').length && (arena.stars || []).some(p => sameCell(p, cell));
+    if ((starsHere || waitingOnSpawn || me.moving) && holdPickup(me, game, cell)) return;
+  } else if (goal && hidden && tryGo(me, game, avoid, goal, cell, true)) {
+    markActive(game);
+    return;
+  } else if (goal && !hidden && me.skillCd !== 0 && tryGo(me, game, avoid, goal, cell, false)) {
+    markActive(game);
     return;
   }
 
-  // 4. Star in a straight burst of at most BURST. Abort on last life under threat,
-  //    and when naked (skill cooling, shield down) with a close rival or a shell on the approach.
-  if (!(last && threat)) {
-    const star = pickup(game, 'star')[0];
-    const goal = star && cellOf(star);
-    const plan = goal && burstPlan(game, avoid, goal, cell);
-    if (plan) {
-      const keys = pathKeys(cell, plan.dirs, ROUTE_LOOK);
-      if (!nakedStarAbort(me, rivals, game, cell, keys) && commitBurst(me, game, cell, plan, state)) return;
+  // 4. One shot at the lowest hp rival we can see. Angled shots beat a brick-blocked cardinal.
+  //    Fire is the cloak break. Do not shoot while the skill is ready.
+  if (hidden && me.skillCd !== 0 && !fireWindow(game) && me.ammo >= 1 && !(me.fireCd > 1) && !goal) {
+    const tgt = snipeTarget(game, cell, rivals);
+    if (tgt && me.aimAt(tgt.x, tgt.y) !== null) {
+      me.fire();
+      brokeCloak = true;
+      firedAt = game.tick;
+      markActive(game);
+      const cover = coverCell(game, cell, rivals);
+      if (cover) tryGo(me, game, avoid, cover, cell, false);
+      return;
     }
   }
 
-  // 5. Supply, otherwise wait. A center entry pre-casts when the shield is ready.
-  if (typeof me.hp === 'number' && me.hp <= 2) {
-    const kit = nearestCell(cell, pickup(game, 'repair'));
-    if (kit && tryBurst(me, game, avoid, kit, cell, state, true)) return;
+  // 5. After a shot, grass does not hide a clear line. Break it, then sit the reveal window.
+  if (fireWindow(game)) {
+    if (losTo(game, cell, rivals) || !onHome(game, cell, false)) {
+      const cover = coverCell(game, cell, rivals) || pickDen(game, cell, seat, false, true);
+      if (cover && !sameCell(cover, cell) && tryGo(me, game, avoid, cover, cell, false)) {
+        markActive(game);
+        return;
+      }
+    }
+    me.wait(1);
+    waitStreak++;
+    return;
   }
-  if (typeof me.ammo === 'number' && me.ammo <= 2) {
-    const box = nearestCell(cell, pickup(game, 'ammo'));
-    if (box && tryBurst(me, game, avoid, box, cell, state, true)) return;
+
+  // 6. Home is mid-ring grass. No center camp, no edge tile.
+  if (!onHome(game, cell, hidden) || force) {
+    const den = pickDen(game, cell, seat, hidden, onHome(game, cell, hidden));
+    if (den && !sameCell(den, cell) && tryGo(me, game, avoid, den, cell, hidden)) {
+      markActive(game);
+      return;
+    }
   }
-  me.wait(2);
+
+  // 7. Supplies orbit every 150 ticks at +75, ammo then repair. Stand still on the crate.
+  const crate = supplyGoal(me, game, cell);
+  if (crate) {
+    if (sameCell(cell, crate)) {
+      if (holdPickup(me, game, cell)) return;
+    } else if (tryGo(me, game, avoid, crate, cell, hidden)) {
+      markActive(game);
+      return;
+    }
+  }
+
+  if (force) {
+    const den = pickDen(game, cell, seat + 1, hidden, true);
+    if (den && tryGo(me, game, avoid, den, cell, hidden)) {
+      markActive(game);
+      return;
+    }
+  }
+
+  me.wait(1);
+  waitStreak++;
 }
 
 // ==== Official tank driving kit (copy at the start or end of a strategy) ====
@@ -471,7 +807,7 @@ const TankKit = (() => {
     };
     onIdle(me, rivals, game);
     const out = {commands, speech};
-    if (o.first) out.loadout = typeof LOADOUT === 'string' ? LOADOUT.slice(0, 16) : 'shield';
+    if (o.first) out.loadout = typeof LOADOUT === 'string' ? LOADOUT.slice(0, 16) : 'cloak';
     return out;
   }
   return {step, dirTo, tile};
