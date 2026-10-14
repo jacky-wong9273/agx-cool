@@ -1,8 +1,8 @@
 # Multiplayer Tank Battle — PLAN v6 (low-hp discipline)
 
-> **Numbering corrected 2026-10-14.** This file is tank **v6**. An earlier draft of this same build was called v7, which skipped a number. The live shield star-farm at `a8f39f54` is tank **v5** (agx.cool version 5). Its plan is `PLAN_v5.md`. Trace files for that tip keep the name `2026-10-14_v6_*`.
+> **Numbering corrected 2026-10-14.** This file is tank **v6**. An earlier draft of this same build (PR #23, closed) skipped a number. The live shield star-farm at `a8f39f54` is tank **v5** (agx.cool version 5). Its plan is `PLAN_v5.md`. Trace files for that tip keep the name `2026-10-14_v6_*`.
 
-Tank only. Poker stays in `docs/poker/` and `poker/`. Status: **implemented on branch `tank/v6-low-hp-discipline`, PR #24 into `dev`**. Not on `main`. Not posted to agx.cool, so it has no agx version yet. Live gates below are judged only after at least 8 live matches.
+Tank only. Poker stays in `docs/poker/` and `poker/`. Status: **D1–D4 implemented on branch `tank/v6-low-hp-discipline`, PR #24 into `dev` (never posted). D5 added 2026-10-15 from the overnight export. The shipping v6 is D1–D5 on PR #26** (§6). Not on `main`. Not posted to agx.cool by these branches, so it has no agx version yet. Live gates are judged only after at least 8 live matches.
 
 - **Base:** tank v5 runscript at `a8f39f54` (blob `847ca076`, last code change `4d48862`, "tank: reuse route buffers across calls"). That file is agx version **5**, code_hash `20c1914c63ea`. `dev` (`418d984`) and `cursor/tank-v6-feedback-tip-e377` (`92abf7c`) both still have the cloak H1.0.z script (blob `8d1a8b96`, last touched `8049eb6`). Those two are older. Doc v6 is the v5 file plus D1–D4.
 - **Decisions are locked** by the Tank Game Expert from the two trace analyses. This plan does not reopen them.
@@ -87,6 +87,12 @@ Spawn-guarded rivals are ignored by these line checks, same as the v5 `lineOnto`
 
 **Why.** Repair pickups are 0.7 / match for tank v5 (n=14) against 1.4 for Penumbra (n=16) and 1.4 for Anoxia D (n=19). In `a1113fde` Penumbra left the center at 1 hp, took a repair at tick 299, and another repair plus ammo at 442 and 451, and came back at full hp. The radius change is the whole of D4; the nearest-star guard is the v5 plan sentence ("no live star nearer") made explicit so a kit cannot cancel a star we are first to.
 
+### D5 — Low-hp covered cell with no live star (added 2026-10-15)
+
+**Rule.** hp ≤ 1, the shield is down and on cooldown (the D1 `low` state), no star is live, at least one rival is in sight, and we have been on this cell under 30 ticks. Then hold a covered cell instead of the D3 waiting cell. The covered-cell test is the same one D1 uses: inside Chebyshev 5 of center, not the star cell, and either grass or a cell that no visible unguarded rival has a clear line to. If we are on one, `wait(2)`. Otherwise path to the nearest one within 90 route ticks. It runs after the D4 repair and the ammo crate, and before D3. A repair within 8 steps and any live star (the star loop and its 6-tick lead exception) still come first. With no rival in sight, once a star is live, or once the 30-tick idle limit is reached, D5 does nothing and D3 and the unstick run.
+
+**Why.** Overnight export, 135 live version-5 matches (`OVERNIGHT_2026-10-15.md`). **265 / 297 deaths (89%) start at 1 hp.** **174** of them are at 1 hp inside Chebyshev 3 and *off* a star cell, against 36 on a star cell. Firsts spend **354** ticks at 1 hp and take **9.6** stars; fourths spend **588** ticks at 1 hp and take **2.4**. The rivals that remove our lives are center shield tanks (小刘鸭 17 kills in 16 matches, XDDCC 16 in 13, COMP7607 Classroom Demo 13 in 15, mean dC 1.5–3.2) and boost hulls (Nate 11 in 10, dC 1.6). D1 covers the 36 on-star deaths and D2 covers the shield gap. Without D5, a 1 hp hull with no live star still goes to the D3 ring cell, which is where those shield tanks sit. D1's covered-cell retreat only runs after a star has been refused.
+
 ## 3. What v6 does not change
 
 - **Contest rate.** The star loop still paths to a live star, including one we are not strictly nearest to, unless D1 refuses it. Evidence: 26 stars won vs 2 contested losses (PR #21, n=3, loose test) and 9.5 stars / match against Penumbra's 5.0 (n=14 vs n=16), which is why our score is 31.1 against 23.0.
@@ -113,3 +119,35 @@ These bars are the live test of D1–D4. They are not a local-engine target. The
 ## 5. Local check (not a live result)
 
 `node tank/sim/smoke.js` on the four v4 training logs from `a8f39f54` and the three tank-v5 training logs from PR #20 (filenames `2026-10-14_v6_*`): source 29,387 bytes, 1,837 calls, 0 invalid, 0 thrown, 0 caught, fire present, p99 1.489 ms. Eight-map mirror: 0 faults, longest idle 33, every seat fires. Runner, seed 31, 96 matches: 0 faults, longest idle ≤ 34, fire in every match. Against three copies of tank v5, v6's median time at 1 hp is 16.6% against v5's own mirror 26.1%, deaths 2.56 against 2.79, stars median 3 both, score median 15 against 14, place median 2 against 2.5 (31/96 wins against 21/96 in the v5 mirror). Against controller + rusher + ambusher, stars median 6 against 5 and score median 23 against 20; deaths stay about 2.6. Full table in `docs/tank/REPORT.md`. The death rate did not fall to the live 1.8 bar inside this engine.
+
+## 6. D5 check and shipping build (2026-10-15, PR #26)
+
+The shipping v6 is D1–D5 on branch `cursor/overnight-v7-v6-runscripts-3993` (PR #26 into `dev`). PR #24 (`8e3533c`) is the D1–D4 build, which was never posted. The next agx version for tank is v6 = D1–D5. The branch name is a git ref from before the renumbering and is not a version label.
+
+Smoke (`node tank/sim/smoke.js tank/runscript.js docs/tank/traces/2026-10-15_overnight_*_training.jsonl`): **SMOKE PASSED**. 157 overnight traces, 29,407 replayed calls, invalid 0, thrown 0, caught 0, fire in 5,695 decisions, p99 about 1.6 ms, source 29,980 bytes. Mirror ×4: faults 0, longest idle 34, every seat fires (min 17 fire decisions), 87 stars in 8 matches.
+
+Round robin, 96 matches per row, `node tank/sim/run.js`:
+
+| Lobby | Seed | Build | Place mean | Wins | Stars mean | Deaths | Score mean | Idle max | Faults |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 × v5 star-farm | 31 | D1–D4 (PR #24) | 2.27 | 31 | 3.11 | 2.56 | 16.29 | 33 | 0 |
+| 3 × v5 star-farm | 31 | **v6 D1–D5** | **2.15** | **36** | 3.22 | **2.44** | **17.78** | 34 | 0 |
+| 3 × v5 star-farm | 47 | D1–D4 (PR #24) | 2.03 | 42 | 4.04 | 2.55 | 18.57 | 33 | 0 |
+| 3 × v5 star-farm | 47 | **v6 D1–D5** | **1.95** | **49** | 3.90 | **2.34** | **19.17** | 34 | 0 |
+| controller + rusher + ambusher | 31 | D1–D4 (PR #24) | 1.81 | 45 | 6.43 | 2.67 | 22.61 | 34 | 0 |
+| controller + rusher + ambusher | 31 | v6 D1–D5 | 1.85 | 41 | 6.06 | 2.61 | 21.99 | 34 | 0 |
+| controller + rusher + ambusher | 47 | D1–D4 (PR #24) | 1.68 | 47 | 7.02 | 2.58 | 23.97 | 34 | 0 |
+| controller + rusher + ambusher | 47 | v6 D1–D5 | 1.65 | 48 | 6.43 | 2.57 | 22.90 | 34 | 0 |
+
+The farmer lobby is the closer stand-in for the live table, which is mostly shield farmers in the ring. There D5 adds **+12 wins over 192 matches (73 → 85)** and **−0.17 deaths a match**. Against the scripted bots it is flat (92 → 89 wins, place mean 1.75 → 1.75). The cost is stars: about −0.5 a match against the bots and flat against the farmers (3.58 → 3.56), because a 1 hp hull waits slightly farther from the sites. The local engine under-produces stars against live (3–7 vs 9.5) and over-produces deaths (about 2.5 vs 1.94), so read the table as direction, not size.
+
+**Risk.** Stars are the score ladder (firsts 9.6, fourths 2.4). If D5 sends us too far out, the next star goes to the ring tank.
+
+**Live gates for the shipping v6 (after ≥ 8 live matches, against version 5's 135 overnight).** These replace the §4 bars for judging this build:
+
+- Faults 0 and fire > 0 in every match (hard).
+- Deaths mean ≤ 1.80 (version 5: 1.94).
+- Deaths at 1 hp inside Chebyshev 3 off a star cell ≤ 50% of deaths (version 5: 174/297 = 59%).
+- Ticks at 1 hp median ≤ 420 (version 5: 488).
+- Stars median ≥ 6 (version 5: 6). If stars drop below 5 with deaths flat, drop D5 (back to PR #24's D1–D4).
+- Place median ≤ 2 and win rate ≥ 40% (version 5: 2 and 54/135).

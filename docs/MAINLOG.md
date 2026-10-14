@@ -12,7 +12,7 @@ The v0 template bootstrap entry is in both reports. Models: [tank/MODEL.md](tank
 
 No agx.cool submit from this branch (deploy agents post the SHA). Nothing on `main`.
 
-- Tank **v7** = PR #24 v6 (`8e3533c`) + D5 low-hp cover when no star is live. Smoke PASSED on 157 overnight traces (0 invalid, 0 thrown, p99 1.618 ms, every seat fires). Plan [tank/PLAN_v7.md](tank/PLAN_v7.md), log [tank/REPORT.md](tank/REPORT.md).
+- Tank **v6** = PR #24's D1–D4 (`8e3533c`, never posted) + D5 low-hp cover when no star is live. Smoke PASSED on 157 overnight traces (0 invalid, 0 thrown, p99 about 1.6 ms, every seat fires). Plan [tank/PLAN_v6.md](tank/PLAN_v6.md), log [tank/REPORT.md](tank/REPORT.md).
 - Poker **H1-v6** = H1-v5.1 (`a8f39f5`) + `LATE_3BET` + `BTN_WIDE`. Smoke 36/36 PASS, 0 illegal on 20,173 recorded decisions. Plan [poker/PLAN_v6.md](poker/PLAN_v6.md), log [poker/REPORT.md](poker/REPORT.md).
 
 ## 2026-10-15 overnight export

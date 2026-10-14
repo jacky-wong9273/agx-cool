@@ -1,8 +1,8 @@
-// v7: v6 low-hp discipline (PR #24) plus D5 on the v5 shield star-farm. Same star loop, fire
-// rule, shield casts, and boost tag as tank v5 (agx version 5, a8f39f54). At 1 hp with the
-// shield down, skip a center star a rival can shoot and take a repair or a covered cell. After
-// the shield drops, step off a close line. With no live star and a rival in sight, a 1 hp hull
-// holds a covered cell instead of the ring waiting cell. Plans: docs/tank/PLAN_v6.md, PLAN_v7.md.
+// v6 low-hp discipline (D1-D5) on the v5 shield star-farm. Same star loop, fire rule, shield
+// casts, and boost tag as tank v5 (agx version 5, a8f39f54). At 1 hp with the shield down, skip
+// a center star a rival can shoot and take a repair or a covered cell. After the shield drops,
+// step off a close line. The waiting cell minimizes open lines. With no live star and a rival in
+// sight, a 1 hp hull holds a covered cell instead (D5). Plan: docs/tank/PLAN_v6.md.
 // LOADOUT is emitted by the official kit on o.first.
 const LOADOUT = 'shield';
 
