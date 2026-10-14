@@ -6,3 +6,39 @@ Retired as the sole log. Append shipping entries to the competition report:
 - Poker: [poker/REPORT.md](poker/REPORT.md)
 
 The v0 template bootstrap entry is in both reports. Models: [tank/MODEL.md](tank/MODEL.md), [poker/MODEL.md](poker/MODEL.md).
+
+## v0 templates — 2026-10-14 HKT
+
+Posted from `main` `7b461ec`. Templates only: `tank/runscript.js` and `poker/runscript.js`.
+
+`./scripts/submit.sh all` printed the tank HTTP 202, then posted poker. The poker HTTP 404 raised, so the script exited 1. HTTP 202 is a success for that script (`urllib` accepts 2xx) and did not stop the second game. The script does not poll `status_url` and does not send the confirming POST. After `passed`, a second POST of the same source returns the version (official account guide).
+
+### Tank — accepted
+
+Competition `4e549814-238e-529f-a048-6dc71fadd109`.
+
+| Step | HKT | HTTP | Result |
+| --- | --- | --- | --- |
+| POST `/api/v1/competitions/{id}/submissions` | 2026-10-14 15:21:47 | 202 | `code` `admission_checking`, admission `status` `checking`, `retry_after` 3 |
+| GET `status_url` | 2026-10-14 15:25:15 | 200 | admission `status` `passed` |
+| Confirm POST, same source | 2026-10-14 15:29:49 | 201 | version 1, entry `active`, `effective` `next_round` |
+
+- request_id: `a61d1b64-c836-5a12-bc0b-7a471161ca0f` (same id on the 202 ticket and the 201 receipt)
+- source_sha256: `ffe7ac80c0cddbc457698ac39ac65212f892dcbc2866daa6fa6e60f9bd3ee255`
+- version: `1`, `code_hash_short` `ffe7ac80c0cd`, `created_at` `2026-10-14T07:29:49.217806+00:00`
+- Final admission status: `passed`
+- Round job already assigned this version: `b2fa30f7-dab6-4c29-b7d9-80944ed3a6d5` (round `1e1ea253-b8c6-4a81-a57d-8283d70a77e7`, state `completed`)
+
+### Poker — API rejected before admission
+
+Competition `b70f410e-2e0b-5136-8883-2e81f340cb7e`. `GET /api/v1/competitions/{id}` is HTTP 200 (`game_id` `poker`, `status` `open`). The account’s `GET /api/v1/me/competitions` lists tank only.
+
+| Step | HKT | HTTP | Result |
+| --- | --- | --- | --- |
+| POST `/submissions` via `./scripts/submit.sh` | 2026-10-14 15:21:50 | 404 | `code` `http_404`, `message` 比赛不存在, `message_en` Not found |
+| POST `/submissions` retry | 2026-10-14 15:29:50 | 404 | same body |
+| POST `/registration` | 2026-10-14 15:31 | 403 | `code` `http_403`, `message` 此操作需要账号会话, `message_en` You do not have permission to do this |
+
+- The 404 bodies include no `request_id`, `source_sha256`, or version.
+- Local sha256 of `poker/runscript.js` (computed here; the API did not return one): `4a32535b7f28fcfcf43ddbe52b3ab1656003b4df622580c0c833b21390204aeb`
+- Final status: not submitted. Registration for this competition needs a browser account session; the API key cannot open it. A bogus competition id on `/registration` returns HTTP 404 `记录不存在`, so this 403 is the real poker id failing the session check.
