@@ -1,7 +1,8 @@
 /* METHOD
 H1 Probabilistic TAG — preflop only (dev experiment).
-v1: deterministic charts (mix freqs deferred); rare flats deferred (fold);
+v1: deterministic TAG shell (mix next after metrics); rare flats deferred (fold);
 3bet size = minRaiseTo floor; postflop check/fold/call only.
+Suited connectors gate: rHi-rLo===1 && rLo>=2 (54s+).
 Locks: always {type}, `to` only, `allin`, O(1), no cross-rotation memory.
 Trace fields for clamp rate: street, pos, legal, canRaise, minRaiseTo, maxRaiseTo, ret.
 Update docs/poker/MODEL.md + docs/poker/REPORT.md when this ships or when traces land.
@@ -36,7 +37,7 @@ function wideHit(h){
   if(h.suited){
     if(hi==='A') return true;
     if(rHi>=8 && rLo>=8) return true;
-    if(rHi-rLo===1 && rLo>=3) return true;
+    if(rHi-rLo===1 && rLo>=2) return true;
   } else {
     if(hi==='A' && (lo==='J'||lo==='Q'||lo==='K')) return true;
     if(hi==='K' && lo==='Q') return true;

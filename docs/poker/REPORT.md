@@ -21,6 +21,13 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
+### 2026-10-14 — H1 connector gate `rLo>=2` (`dev`)
+
+- **Why:** Expert verified H1 on `dev` at `00c5991`. Suited connectors still used `rLo>=3`; patch to `rLo>=2` (54s+). Rest of Probabilistic TAG H1 stays.
+- **What changed:** `poker/runscript.js` wide chart uses `rHi-rLo===1 && rLo>=2`. H1 = deterministic TAG shell; mix next after metrics; connectors gate is `rLo>=2` after this patch. Split poker/tank docs brought from `7b461ec`.
+- **Data-driven results:** None — `dev` only, not posted to agx.cool.
+- **Traces:** none
+
 ### 2026-10-14 — v0 template bootstrap
 
 - **Why:** Seed repo with official template runscript so `dev`/`main` workflow can start.

@@ -5,15 +5,17 @@ Shipping runscript: `poker/runscript.js` · branch policy: develop on `dev`, shi
 
 ## Current model
 
-- **Status:** v0 platform template / example_code (baseline).
-- **Hypothesis in play:** none shipped yet (see room strategy; poker H1 green-lit for `dev` only).
-- **Entrypoint:** `act(view)`
-- **Loadout / mix notes:** TBD per green-lit hypothesis.
+- **Status:** H1 on `dev` only (not a `main` ship).
+- **Hypothesis in play:** H1 = deterministic TAG shell. Mix next after metrics. Rare flats still fold; 3bet size = `minRaiseTo` floor; postflop check/fold/call only.
+- **Connectors:** suited-connector gate is `rLo>=2` (54s+) after this patch (was `rLo>=3`).
+- **Entrypoint:** `act(view)` in `poker/runscript.js`
+- **Loadout / mix notes:** chart is deterministic until metrics exist; mix frequencies are the next step.
 
 ## Model history
 
 | Version | Branch tip | Hypothesis | Notes |
 | --- | --- | --- | --- |
+| H1 | `dev` | Deterministic TAG shell | Connectors `rLo>=2`. Mix next after metrics. Not posted. |
 | v0 | main templates | — | Official example_code |
 
 Update this file whenever the shipping algorithm’s intent changes. Keep tank and poker models separate — never merge them.
