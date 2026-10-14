@@ -14,9 +14,14 @@ Tank only. Poker H1-v2 at `b772e3e` stays (`poker/runscript.js` unchanged).
   | 2 | same | `027db0b` | `e5598719-1d80-49cf-b0a7-813a0924a273` | `docs/tank/traces/2026-10-14_e5598719-1d80-49cf-b0a7-813a0924a273_training.jsonl` |
   | 2 | same | `027db0b` | `6e885711-5b5c-4424-813c-72d3f2c11591` | `docs/tank/traces/2026-10-14_6e885711-5b5c-4424-813c-72d3f2c11591_training.jsonl` |
   | 2 | same | `027db0b` | `2f764e42-f8c2-4211-b571-072d0d35cb05` | `docs/tank/traces/2026-10-14_2f764e42-f8c2-4211-b571-072d0d35cb05_training.jsonl` |
-  | 3 (this ship) | filled after confirm POST | this main ship commit | filled when the version-3 job finishes | `docs/tank/traces/2026-10-14_<jobId>_training.jsonl` |
+  | 3 | `4feadae11754c6f3c12ac4cf45c142d3cb55b1d09b427cdfcd6975853178c814` | `e6d14be76be006b52af9743a1d83b6a72ea920a6` | `085e7fd3-c0d6-497e-8003-548378fc88cc` | `docs/tank/traces/2026-10-14_v3_4feadae11754_085e7fd3-c0d6-497e-8003-548378fc88cc_training.jsonl` |
+  | 3 | same | `e6d14be` | `7b9315ca-b560-4108-8d83-b0b52cb243b8` | `docs/tank/traces/2026-10-14_v3_4feadae11754_7b9315ca-b560-4108-8d83-b0b52cb243b8_training.jsonl` |
+  | 3 | same | `e6d14be` | `f7e29dc2-1f48-4379-be89-ddd3736ac237` | `docs/tank/traces/2026-10-14_v3_4feadae11754_f7e29dc2-1f48-4379-be89-ddd3736ac237_training.jsonl` |
+  | 3 | same | `e6d14be` | `8f76e226-fe63-469b-8dde-238b8a1ab63e` | `docs/tank/traces/2026-10-14_v3_4feadae11754_8f76e226-fe63-469b-8dde-238b8a1ab63e_training.jsonl` |
 
-- **What posted:** tank-only submit from this main tip (`./scripts/submit.sh tank`). Poker was not posted.
+- **Re-score (same `died` tick < 400 rule):** kill-gate **3/4** (version 2 was 1/4). Stars 1, 1, 4, 2, median **1.5** (bar ≥ 3). Legal faults **0**. Replay JSON is beside each training file. Receipt `docs/tank/traces/2026-10-14_v3_4feadae11754_submission.json`.
+
+- **What posted:** From `main` `e6d14be`, tank-only `./scripts/submit.sh tank`. POST 202 `admission_checking` (`request_id` `4c6a8c2d-cb7b-5ca6-9742-3e5b8109a03d`, `source_sha256` `4feadae11754c6f3c12ac4cf45c142d3cb55b1d09b427cdfcd6975853178c814`); GET status `passed`; confirm POST 201 version **3**, `code_hash_short` `4feadae11754`, `created_at` `2026-10-14T09:18:38.075706+00:00`, entry `active`, `effective` `next_round`. Poker was not posted.
 
 ## 2026-10-14 — poker H1-v2 → main
 

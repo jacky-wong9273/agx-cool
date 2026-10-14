@@ -5,7 +5,7 @@ Shipping runscript: `tank/runscript.js` · branch policy: develop on `dev`, ship
 
 ## Current model
 
-- **Status:** **H1.0.x** on `main`, shipped as agx.cool tank **version 3**. This is the first ranked H1. Version 2 stays the H1.0+shield feedback ship (`code_hash` `f8bbf892a70497348fd9b50378c350ab9c131c22acb40eff491a7a99f7a41865`, `main` `027db0b`). Source of the gates: `dev` `c8cb4ef`. H1.1 (shield-dump fire) stays parked.
+- **Status:** **H1.0.x** on `main` `e6d14be76be006b52af9743a1d83b6a72ea920a6`, shipped as agx.cool tank **version 3** (`code_hash` `4feadae11754c6f3c12ac4cf45c142d3cb55b1d09b427cdfcd6975853178c814`, `request_id` `4c6a8c2d-cb7b-5ca6-9742-3e5b8109a03d`, entry `active`, `effective` `next_round`, created `2026-10-14T09:18:38Z`). This is the first ranked H1. Version 2 stays the H1.0+shield feedback ship (`code_hash` `f8bbf892a70497348fd9b50378c350ab9c131c22acb40eff491a7a99f7a41865`, `main` `027db0b`). Source of the gates: `dev` `c8cb4ef`. H1.1 (shield-dump fire) stays parked.
 - **Why (version-2 traces):** Four finished version-2 matches, all `source_hash` `f8bbf892a704…`. Star pickups are `["pickup","star"]`. An early center death is a `died` event with `tick < 400`. A kill-gate match is one whose early-center count is greater than zero. Decision faults are `fault` true over decision rows.
 
   | Job | Seat | Stars | Early center died (tick < 400) | Decision faults | Kill-gate |
@@ -24,7 +24,7 @@ Shipping runscript: `tank/runscript.js` · branch policy: develop on `dev`, ship
 - **Entrypoint:** official kit `act(o)` → `onIdle(me, rivals, game)` in `tank/runscript.js`. `LOADOUT='shield'` is emitted by the kit on `o.first` (not a raw `{commands}` body).
 - **Kit contract:** hull movement is `me.face(0..3)` + `me.go(n)`. Facing is `me.hull` (0..3); position is that hull’s cell. `game.headings[dir]` is a `[dx, dy]` pair for shell dir 0..7. Aim is `me.aimAt(tgt.x, tgt.y)` then `me.fire()`. Idle is `me.wait(n)`. `me.useSkill()` only when `skillCd === 0`. Passable tiles are only `.` and `g`. `go` is not queued into a cell a rival already occupies (`cell` and floored `x,y`).
 - **Loadout:** shield only.
-- **Metrics:** star pickups, early center deaths (`died` and `tick < 400`), shield vs `hit_taken`, decision faults.
+- **Metrics:** star pickups, early center deaths (`died` and `tick < 400`), shield vs `hit_taken`, decision faults. First four version-3 matches (`085e7fd3`, `7b9315ca`, `f7e29dc2`, `8f76e226`): kill-gate 3/4, stars 1, 1, 4, 2 (median 1.5), decision faults 0. Counts and paths are in `docs/tank/REPORT.md`.
 
 ## Model history
 

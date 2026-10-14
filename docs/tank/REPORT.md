@@ -19,7 +19,10 @@ For every change that affects this competition (especially each `main` push that
 | 2026-10-14 | v2 `f8bbf892a704` | `e5598719-1d80-49cf-b0a7-813a0924a273` | `traces/2026-10-14_e5598719-1d80-49cf-b0a7-813a0924a273_training.jsonl` | Version-2 baseline (seat 0): stars 3, early-center deaths at 230 and 393, faults 0/207. Kill-gate match. |
 | 2026-10-14 | v2 `f8bbf892a704` | `6e885711-5b5c-4424-813c-72d3f2c11591` | `traces/2026-10-14_6e885711-5b5c-4424-813c-72d3f2c11591_training.jsonl` | Version-2 baseline (seat 1): stars 4, early-center 0, faults 0/197 |
 | 2026-10-14 | v2 `f8bbf892a704` | `2f764e42-f8c2-4211-b571-072d0d35cb05` | `traces/2026-10-14_2f764e42-f8c2-4211-b571-072d0d35cb05_training.jsonl` | Version-2 baseline (seat 3): stars 5, early-center 0, faults 0/261 |
-| 2026-10-14 | v3 (this ship) | filled when the version-3 match export lands | `traces/` named `2026-10-14_<jobId>_training.jsonl` | Expert re-score of H1.0.x: early-center kill-gate vs 1/4, stars median ≥ 3, legal faults 0 |
+| 2026-10-14 | v3 `4feadae11754` | `085e7fd3-c0d6-497e-8003-548378fc88cc` | `traces/2026-10-14_v3_4feadae11754_085e7fd3-c0d6-497e-8003-548378fc88cc_training.jsonl` (+ `_replay.json`, `_job.json`) | Version 3 re-score, seat 2: stars 1, early death tick 352, faults 0/271 |
+| 2026-10-14 | v3 `4feadae11754` | `7b9315ca-b560-4108-8d83-b0b52cb243b8` | `traces/2026-10-14_v3_4feadae11754_7b9315ca-b560-4108-8d83-b0b52cb243b8_training.jsonl` (+ `_replay.json`, `_job.json`) | Version 3 re-score, seat 2: stars 1, early deaths 0, faults 0/467 |
+| 2026-10-14 | v3 `4feadae11754` | `f7e29dc2-1f48-4379-be89-ddd3736ac237` | `traces/2026-10-14_v3_4feadae11754_f7e29dc2-1f48-4379-be89-ddd3736ac237_training.jsonl` (+ `_replay.json`, `_job.json`) | Version 3 re-score, seat 0: stars 4, early death tick 384, faults 0/246 |
+| 2026-10-14 | v3 `4feadae11754` | `8f76e226-fe63-469b-8dde-238b8a1ab63e` | `traces/2026-10-14_v3_4feadae11754_8f76e226-fe63-469b-8dde-238b8a1ab63e_training.jsonl` (+ `_replay.json`, `_job.json`) | Version 3 re-score, seat 2: stars 2, early deaths at 161 and 360, faults 0/446 |
 
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
@@ -34,8 +37,18 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
   - Pre-cast `useSkill()` before a go-burst that moves into center Chebyshev radius 4 when `skillCd === 0` and the shield is not already up.
   - `go` is not queued onto a cell a rival already occupies.
   Poker code is not part of this post.
-- **Data-driven results:** First ranked H1, posted from this `main` tip with tank-only `./scripts/submit.sh tank`. Receipt (version number, `code_hash`, request id) is written here as soon as the confirm POST returns. Expert gate on the version-3 traces: early-center kill-gate **down from 1/4**, stars **median ≥ 3**, legal faults **0**.
-- **Traces:** version-2 evidence files listed above. Version-3 `training.jsonl` (and `replay.json` when the job export exists) is committed under `docs/tank/traces/` with the job id in the filename.
+- **Data-driven results:** Posted from `main` `e6d14be76be006b52af9743a1d83b6a72ea920a6` with tank-only `./scripts/submit.sh tank` (poker not posted). POST 202 `admission_checking` at 2026-10-14T09:18:19Z (`request_id` `4c6a8c2d-cb7b-5ca6-9742-3e5b8109a03d`, `source_sha256` `4feadae11754c6f3c12ac4cf45c142d3cb55b1d09b427cdfcd6975853178c814`, `status_url` `/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submission-check?source_sha256=4feadae11754c6f3c12ac4cf45c142d3cb55b1d09b427cdfcd6975853178c814`); GET status `passed`; confirm POST **201** at 2026-10-14T09:18:38Z, version **3**, `code_hash_short` `4feadae11754`, entry `active`, `effective` `next_round`. `GET /me/competitions` shows tank `current_version` 3. Trace metadata `version_id` `52ab3397-8dd2-46a2-aaa1-10b78c46a233` and `source_hash` `4feadae11754…` on all four jobs below.
+  Same counters as version 2: star = `["pickup","star"]`; early center death = a `died` event with `tick < 400` (the cell on that tick is the respawn cell; the last prior cell is noted); decision fault = `fault` true over decision rows. Expert bar: early-center kill-gate down from **1/4**, stars **median ≥ 3**, legal faults **0**.
+
+  | Job | Created | Seat | Place | Score | Stars | Early `died` tick < 400 | Last cell before that death | Decision faults | Kill-gate |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | `085e7fd3-c0d6-497e-8003-548378fc88cc` | 09:20Z | 2 | 3rd of 4 | 0.3333 | 1 (819) | 1 (352) | `[6, 7]` at tick 320 | 0/271 | fires |
+  | `7b9315ca-b560-4108-8d83-b0b52cb243b8` | 09:25Z | 2 | 2nd of 4 | 0.6667 | 1 (361) | 0 | — | 0/467 | no |
+  | `f7e29dc2-1f48-4379-be89-ddd3736ac237` | 09:30Z | 0 | 4th of 4 | 0 | 4 (271, 473, 618, 833) | 1 (384) | `[9, 14]` at tick 344 | 0/246 | fires |
+  | `8f76e226-fe63-469b-8dde-238b8a1ab63e` | 09:35Z | 2 | 3rd of 4 | 0.3333 | 2 (484, 660) | 2 (161, 360) | `[8, 5]` at 129; `[9, 2]` at 328 | 0/446 | fires |
+
+  Four-match roll-up: kill-gate **3/4** (version 2 was **1/4**). Stars 1, 1, 4, 2, **median 1.5** (bar was ≥ 3; version 2 median was 4). Legal faults **0** on every match (outcome `faults` for our seat is 0). Map center in these traces is `[10.5, 10.5]`.
+- **Traces:** version-2 evidence files in the index. Version-3 training, replay, and job JSON are the `2026-10-14_v3_4feadae11754_<jobId>_*` files. Receipt: `traces/2026-10-14_v3_4feadae11754_submission.json`.
 
 ### 2026-10-14 — H1.0+shield feedback ship (`main` → agx.cool)
 
