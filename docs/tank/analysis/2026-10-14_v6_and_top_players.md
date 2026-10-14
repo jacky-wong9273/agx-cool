@@ -1,5 +1,7 @@
 # Tank v6 and top-player trace analysis (2026-10-14)
 
+Correction 2026-10-14: damage-taken figures here counted shield-blocked hits (replay logs a damage-1 hit even when the shield absorbs it). Actual hp lost: v6 ~8.4/match, Anoxia D ~7.7/match. See 2026-10-14_penumbra.md (PR #22).
+
 Status: analysis only. The items under "v7 leads" are **leads to confirm**, not decisions (no-overfitting rule: n is small and the fields are uneven).
 
 ## Data sources
