@@ -1,0 +1,57 @@
+{
+  "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+  "version": 4,
+  "code_hash": "21f256bdaac22b2806d459319cf24c375f86f25a7e72a45ca81a63ecc024b284",
+  "code_hash_short": "21f256bdaac2",
+  "request_id": "cbb6cf28-d999-5fa8-a04d-c04a97a8c110",
+  "created_at": "2026-10-14T10:01:00.531486+00:00",
+  "sha": "8049eb654f74adaba420b9acd4079d705a5f3826",
+  "notes": "Ambush cloak v4 from 8049eb6 (tip-v3 gate miss; Expert locked gates + 5-cell star addendum)",
+  "version_id": "45eb16a9-db03-44f9-8e9a-b56251462874",
+  "entry": {
+    "state": "active",
+    "effective": "next_round"
+  },
+  "post_202_x_request_id": "05df48a39f4c4f378536bd3a8ae61c6f",
+  "status_passed_x_request_id": "d21a1e5ea5824164ac116577b053aaad",
+  "confirm_201_x_request_id": "e37ab54f2a9045c0b598dd1d5c068ea7",
+  "versions_x_request_id": "718210eb0cb0483e9ac4a4732b7b5a22",
+  "status_url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submission-check?source_sha256=21f256bdaac22b2806d459319cf24c375f86f25a7e72a45ca81a63ecc024b284",
+  "poker_posted": false,
+  "h1_1": "parked",
+  "gate": "MISS",
+  "jobs": [
+    {
+      "job_id": "0695cb8f-7d8e-47df-a359-5bcf272c03c0",
+      "seat": 1,
+      "created_at": "2026-10-14T10:05:00.454071+00:00",
+      "finished_at": "2026-10-14T10:05:12.551785+00:00",
+      "training": "2026-10-14_v4_0695cb8f-7d8e-47df-a359-5bcf272c03c0_training.jsonl",
+      "replay": "2026-10-14_v4_0695cb8f-7d8e-47df-a359-5bcf272c03c0_replay.json"
+    },
+    {
+      "job_id": "a7b93bc7-ac12-429a-91c5-79eec85f152c",
+      "seat": 1,
+      "created_at": "2026-10-14T10:10:00.506698+00:00",
+      "finished_at": "2026-10-14T10:10:14.766958+00:00",
+      "training": "2026-10-14_v4_a7b93bc7-ac12-429a-91c5-79eec85f152c_training.jsonl",
+      "replay": "2026-10-14_v4_a7b93bc7-ac12-429a-91c5-79eec85f152c_replay.json"
+    },
+    {
+      "job_id": "894c5034-a467-42f5-a24e-126370dc31ed",
+      "seat": 2,
+      "created_at": "2026-10-14T10:15:00.341202+00:00",
+      "finished_at": "2026-10-14T10:15:14.644797+00:00",
+      "training": "2026-10-14_v4_894c5034-a467-42f5-a24e-126370dc31ed_training.jsonl",
+      "replay": "2026-10-14_v4_894c5034-a467-42f5-a24e-126370dc31ed_replay.json"
+    },
+    {
+      "job_id": "2a003634-98f1-4344-bf60-0b4da761bd09",
+      "seat": 2,
+      "created_at": "2026-10-14T10:20:00.581911+00:00",
+      "finished_at": "2026-10-14T10:20:15.072605+00:00",
+      "training": "2026-10-14_v4_2a003634-98f1-4344-bf60-0b4da761bd09_training.jsonl",
+      "replay": "2026-10-14_v4_2a003634-98f1-4344-bf60-0b4da761bd09_replay.json"
+    }
+  ]
+}

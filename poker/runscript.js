@@ -1,18 +1,25 @@
 /* METHOD
-H1-v5 (dev) — job eb595415 learn. H1-v4 tip v5: −157.500 mbb/hand,
-  legal 0/252, rank 6/6. Clears T30 and H1-v3, still cellar.
-  See docs/poker/LEARN_H1v4_eb595415.md.
-Why: After our opens the field folds ~87%. The ~9% BTN/SB blocker mix
-  under-fired. Steal more from CO/BTN. No jam retune.
-What: H1-v4 lines. UTG still drops 77–88. CO/BTN unopened also open
-  ATs–A2s, KQo, KJs, QJs, ATo at to=clamp(300). Those extras fold from
-  UTG/HJ/SB (BB checks when toCall is 0). Facing exactly one min-open
-  (toCall ≤ 3×level.bb) and zero preflop calls, CO/BTN/SB blocker
-  (ATs–A2s or KQo) min-raises ~21% (mix < 0.21) when canRaise; a caller
-  folds/checks. Premium jam QQ+/AK. Postflop unchanged.
-Locks: always {type}; to only; allin; O(1); no cross-rotation memory.
+H1-v5.1 (dev) — H1-v5 (418d984) plus three increments from
+  docs/poker/PLAN_v5.md (27 replays with all holes visible).
+Why: SB opens to 300 take the blinds 79.6% (n=108). Heads-up flop
+  c-bets take the pot 59.5% (n=383). Min-raise 3bets get through 14.6%
+  (n=82), 3bets above 2.5x 51.9% (n=1153).
+What: H1-v5 lines unchanged: QQ+/AK jam, opens to clamp(300), UTG
+  77–88 fold, CO/BTN extras. Added: SB first-in steal band (SB_STEAL);
+  heads-up flop c-bet of 1/3 pot when we made the last preflop raise
+  (CBET); blocker 3bet on a single uncalled min-open from CO/BTN/SB
+  sized 3x the open (BLOCKER_X), folded if that reaches 80% of our chips.
+Locks: always {type}; to only on bet/raise; allin only for premium or
+  made-hand jams; O(1); no cross-rotation memory.
 Gate: dev only. No main until Expert preferred bar / #1. No agx submit.
 END */
+
+const SB_STEAL = true;     // SB first-in steal band; false restores H1-v5 SB opens
+const CBET = true;         // heads-up flop c-bet as the last preflop raiser
+const CBET_POT = 1 / 3;    // c-bet size as a fraction of the pot
+const BLOCKER_X = 3;       // blocker 3bet target = BLOCKER_X × the open's `to`
+const STACK_FOLD = 0.8;    // a blocker 3bet at 80%+ of our chips folds instead
+const VOLUNTARY = ['fold', 'check', 'call', 'bet', 'raise', 'allin'];
 
 function p4Rank(card) {
   return '23456789TJQKA'.indexOf(card[0]) + 2;
@@ -72,6 +79,24 @@ function isLateSteal(h) {
   if (!h.pair && !h.suited && h.a[0] === 'K' && h.b[0] === 'Q') return true; // KQo
   if (!h.pair && !h.suited && h.a[0] === 'A' && h.b[0] === 'T') return true; // ATo
   return false;
+}
+
+/**
+ * SB first-in steal band, 642 of 1326 combos (608 once QQ+/AK jam first):
+ * any pair; suited A/K any, Q4s+, J6s+, T6s+, 96s+, 85s+, 75s+, 64s+, 54s;
+ * offsuit A2o+, K5o+, Q8o+, J8o+, T8o+, 98o.
+ */
+function isSbStealBand(h) {
+  const hi = p4Rank(h.a), lo = p4Rank(h.b);
+  if (h.pair) return true;
+  if (h.suited) {
+    if (hi >= 13) return true;
+    const minLo = {12: 4, 11: 6, 10: 6, 9: 6, 8: 5, 7: 5, 6: 4, 5: 4}[hi];
+    return minLo !== undefined && lo >= minLo;
+  }
+  if (hi === 14) return true;
+  const minLo = {13: 5, 12: 8, 11: 8, 10: 8, 9: 8}[hi];
+  return minLo !== undefined && lo >= minLo;
 }
 
 function p4HasStraight(ranks) {
@@ -165,6 +190,84 @@ function preflopCallCount(view) {
   return n;
 }
 
+/** Preflop raise/bet/allin count; a missing street counts like preflopCallCount. */
+function preflopRaiseCount(view) {
+  let n = 0;
+  for (const a of (view.actions || [])) {
+    if (!a || (a.street && a.street !== 'preflop')) continue;
+    if (a.type === 'raise' || a.type === 'bet' || a.type === 'allin') n++;
+  }
+  return n;
+}
+
+/**
+ * The blocker gate: exactly one preflop raise, zero preflop calls (no limp,
+ * no caller), and a min-open (toCall ≤ 3 × level.bb). Blind posts are not
+ * voluntary actions and do not count either way.
+ */
+function singleUncalledMinOpen(view) {
+  return view.street === 'preflop' && preflopRaiseCount(view) === 1
+    && preflopCallCount(view) === 0 && isMinOpen(view);
+}
+
+/** `to` of the single preflop raise; minRaiseTo when it is missing. */
+function singleOpenTo(view) {
+  for (const a of (view.actions || [])) {
+    if (!a || (a.street && a.street !== 'preflop')) continue;
+    if ((a.type === 'raise' || a.type === 'bet' || a.type === 'allin') && typeof a.to === 'number' && a.to > 0) return a.to;
+  }
+  return view.minRaiseTo;
+}
+
+/** Everyone before us folded preflop (no raise, bet, allin, call or check). */
+function foldedToUs(view) {
+  for (const a of (view.actions || [])) {
+    if (!a || (a.street && a.street !== 'preflop')) continue;
+    if (VOLUNTARY.includes(a.type) && a.type !== 'fold') return false;
+  }
+  return true;
+}
+
+function chips(view) {
+  const me = view.me || {};
+  return (typeof me.stack === 'number' ? me.stack : 0) + (typeof me.bet === 'number' ? me.bet : 0);
+}
+
+/** Opening bets are type 'raise' in this engine's legal list; 'bet' if that is what is legal. */
+function raiseKind(view) {
+  if (canType(view, 'raise')) return 'raise';
+  if (canType(view, 'bet')) return 'bet';
+  return null;
+}
+
+function isMe(view, a) {
+  const me = view.me || {};
+  if (Number.isInteger(a.player) && Number.isInteger(me.player)) return a.player === me.player;
+  if (Number.isInteger(a.seat) && Number.isInteger(me.seat)) return a.seat === me.seat;
+  return false;
+}
+
+/**
+ * Heads-up flop c-bet spot, read only from actions tagged street 'preflop':
+ * our action was the last preflop raise/bet/allin, exactly two players were
+ * still in at the end of preflop (all players minus distinct preflop
+ * folders, not players live now), and nobody has bet the flop. A view with
+ * no preflop-tagged history is not a c-bet spot.
+ */
+function cbetSpot(view) {
+  const acts = view.actions || [];
+  const pre = acts.filter(a => a && a.street === 'preflop');
+  if (!pre.length) return false;
+  let last = null;
+  for (const a of pre) if (a.type === 'raise' || a.type === 'bet' || a.type === 'allin') last = a;
+  if (!last || !isMe(view, last)) return false;
+  const folded = new Set();
+  for (const a of pre) if (a.type === 'fold') folded.add(Number.isInteger(a.player) ? 'p' + a.player : 's' + a.seat);
+  const total = (view.players || []).length || 6;
+  if (total - folded.size !== 2) return false;
+  return !acts.some(a => a && a.street === 'flop' && (a.type === 'raise' || a.type === 'bet' || a.type === 'allin'));
+}
+
 /**
  * Seat label from the observation. Traces and baselines use
  * view.me.position in {UTG, HJ, CO, BTN, SB, BB}. UTG is first to act
@@ -240,6 +343,12 @@ function act(view) {
       const strong = made.category >= 3; // trips+
       const jamOk = strong || (shortSPR(view) && made.category >= 1 && made.topPair);
       if (jamOk && L.includes('allin')) return { type: 'allin' };
+      if (CBET && view.street === 'flop' && (view.toCall || 0) === 0 && view.canRaise && cbetSpot(view)) {
+        const kind = raiseKind(view);
+        const bet = (view.me.bet || 0) + Math.floor((view.pot || 0) * CBET_POT);
+        const to = kind ? clampTo(view, bet) : null;
+        if (to != null && to < view.maxRaiseTo && to < STACK_FOLD * chips(view)) return { type: kind, to };
+      }
       if ((view.toCall || 0) > 0) {
         if (strong && canType(view, 'call')) return { type: 'call' };
         if (canType(view, 'fold')) return { type: 'fold' };
@@ -261,13 +370,13 @@ function act(view) {
         }
         if (canType(view, 'call')) return { type: 'call' };
       }
-      // CO/BTN/SB vs exactly one min-open and no preflop call: blocker ~21% min-raise.
-      if (aggressiveCount(view) === 1 && preflopCallCount(view) === 0
-          && isLateBlockerSeat(view) && isMinOpen(view)
+      // CO/BTN/SB vs a single uncalled min-open: blocker ~21% 3bet to 3× the open.
+      // A target at 80%+ of our chips, or at maxRaiseTo, folds: never an allin.
+      if (singleUncalledMinOpen(view) && isLateBlockerSeat(view)
           && isBlocker(h) && mixUnit(view) < 0.21) {
         if (view.canRaise && canType(view, 'raise')) {
-          const to = clampTo(view, view.minRaiseTo);
-          if (to != null) return { type: 'raise', to };
+          const to = clampTo(view, BLOCKER_X * singleOpenTo(view));
+          if (to != null && to < view.maxRaiseTo && to < STACK_FOLD * chips(view)) return { type: 'raise', to };
         }
       }
       return foldOrCheck(view);
@@ -281,7 +390,8 @@ function act(view) {
     }
     const medium = keepsSmallPairs(view) ? isOpenBand(h) : isUtgOpenBand(h);
     const lateSteal = isCoOrBtn(view) && isLateSteal(h);
-    if ((medium || lateSteal) && view.canRaise && canType(view, 'raise')) {
+    const sbSteal = SB_STEAL && seatPosition(view) === 'SB' && foldedToUs(view) && isSbStealBand(h);
+    if ((medium || lateSteal || sbSteal) && view.canRaise && canType(view, 'raise')) {
       const to = clampTo(view, 300);
       if (to != null) return { type: 'raise', to };
     }
