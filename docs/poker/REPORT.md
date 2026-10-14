@@ -15,12 +15,22 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-14 | `191812ca-e626-4dbc-bc34-4a3b3d5bb53f` (H1-v3 v4, own seat 4) | `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_training.jsonl`, `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_replay.json` | H1-v3 feedback tip vs T30 |
 | 2026-10-14 | `52c90d1c`, `359a1699`, `bfa5d3c7` | not exported in this commit; learn note `LEARN_H1v2_v3traces.md` | H1-v3 learn from tip v3 H1-v2 pool |
 | 2026-10-14 | `bbbcf543-8bab-4213-93d2-679e30149ace` | `traces/2026-10-14_bbbcf543-8bab-4213-93d2-679e30149ace_training.jsonl` | H1-v2 feedback tip vs T30 |
 
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-14 — H1-v3 feedback tip (agx version 4, git `main` still T30)
+
+- **Why:** Put the `dev` H1-v3 sized blocker 3bet on agx.cool as a feedback tip and score it against T30 **−363.542** mbb/hand. `main` stays closed until Expert says that bar holds.
+- **What changed:** Posted `poker/runscript.js` only from `429ffaba3c700fc9fe1d5d47c0e94cb70c8cf32f` via `POST /competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/submissions`. Notes: `H1-v3 feedback tip from 429ffab (dev match; git main still T30)`. `tank/` untouched. Git `main` not updated.
+- **Live tip:** version **4**, `request_id` `59801a38-724c-53d6-ac5c-9b41769b523d`, `code_hash` `b20e3f7faa12937e9fe29a74ff76e4ff6c3dc8e40ea7c316fef2e5ed3eac8694` (`b20e3f7faa12`), `created_at` `2026-10-14T09:38:54.743998+00:00`. POST **202** `admission_checking` (`x-request-id` `79620e660df74c21bc747d2a3e1f53a8`, `source_sha256` matches the file). Status GET passed. Confirm POST **201** (`x-request-id` `ba14e13f2cbd4a4f9437a137f369fc17`), entry `active`, `effective` `next_round`. `GET /me/competitions/.../versions` shows version 4 current (`x-request-id` `dffd6b13a5594343b7a70ce1a60a0016`).
+- **Data-driven results:** Round `666fc7f8-c906-4964-8ff0-ee8c0d5509da` (09:40–09:50Z) assigned version 4. Job `191812ca-e626-4dbc-bc34-4a3b3d5bb53f` succeeded `2026-10-14T09:40:38.241471+00:00`, seat 4, 240 hands. Training `version_id` `f43acd55-69b5-425f-8447-6c412e9b930d`, `source_hash` matches version 4. Legal faults **0/246** (engine `faults[4]=0`). **−690.000 mbb/hand** (net −16560; `−16560/(240×100)×1000`). Rank 5/6 (`ranks[4]=4`, 0-best). Delta vs T30: **−326.458** mbb/hand. Returned actions: fold 231, raise 7, allin 8. Seven returned allins applied as `raise` and one as `call`, all `fault: false`. Medium opens **7/7** at `to=300`. Premium jams 5/5 unopened and 3/3 facing a raise. Facing one open, blocker min-raises **0/4**. Unopened blockers stayed fold (**0/2** voluntary). Postflop decisions 0.
+- **Gate:** This match is below T30 (−690.000 vs −363.542). No `main` merge until Expert says mbb holds vs T30.
+- **Traces:** `docs/poker/traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_training.jsonl`, `docs/poker/traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_replay.json`
 
 ### 2026-10-14 — H1-v3 blocker 3bet mix (`dev` only)
 
