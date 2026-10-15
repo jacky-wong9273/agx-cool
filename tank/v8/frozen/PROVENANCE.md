@@ -1,7 +1,11 @@
-# Frozen league slots v5 and v6
+# Frozen league slots
 
-These two files are byte-for-byte copies of tipped `tank/runscript.js` blobs.
+`v5.js` and `v6.js` are byte-for-byte copies of tipped `tank/runscript.js` blobs.
 `tank/runscript.js` on this branch is not modified and is not tipped from here.
+
+`edge.js` (seat 8, pierce) and `hunter.js` (seat 9, boost) are new v8.2 teachers.
+They are not tipped blobs, not star farmers, and not checkpoint candidates.
+Both are deterministic and do not path to pickups. See `docs/tank/v8/frozen.md`.
 
 | Slot | File | What | Loadout | Commit | Git blob | SHA-256 of the file bytes |
 | --- | --- | --- | --- | --- | --- | --- |

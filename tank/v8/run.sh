@@ -1,22 +1,27 @@
 #!/usr/bin/env bash
-# Jacky's one command for tank v8. The full run is:
+# Jacky's one command for tank v8.2. The full run is:
 #   bash tank/v8/run.sh --full
-# --full trains exactly 1000 rounds x 1200 ticks at hidden 256, on CUDA when
-# present and on CPU otherwise. There is no early stop. Without --full a
-# CPU-only torch runs the 2-round x 100-tick smoke.
-# Every 5 rounds a held league (3 greedy partitions + 3 scripted v5/v6
-# tables) runs; checkpoints/best is saved when its tie-shared mean place
-# improves and checkpoints/last is refreshed. The export loads
-# checkpoints/best and must pass the JS parity gate.
-# Reward: dense + taken-out + tie-shared place, plus -0.5 per idle 50-tick
-# window and -0.25 per star a rival picks up (--reward locked is PR #39).
-# Weights start Gaussian: He-normal trunk, N(0, 0.01^2) policy and value heads,
-# zero biases.
-# Adam peaks at 3e-4 (5-round warmup), cosines to 3e-5 on round 1000.
-# Entropy 0.01 -> 0.001. Critic targets are return/50, 2 PPO minibatches,
-# KL stop 0.02. Every 20 rounds a sample goes to exports/samples/. The
-# console is appended to exports/logs/train_YYYYMMDD_HHMMSSZ.txt (UTC).
-# See docs/tank/v8/TRAINING.md.
+# --full plays 20 star-curriculum rounds, then exactly 10000 rounds x 1200
+# ticks at hidden 256, on CUDA when present and on CPU otherwise. There is
+# no early stop. Without --full a CPU-only torch runs the 2-round x 100-tick
+# smoke and skips the curriculum.
+# The curriculum benches v5/v6, spawns all 5 star sites, and pays +8 per star
+# so the nets can learn the star signal the PR #40 farmers were vacuuming.
+# It also pays +0.5 per Manhattan cell closed toward (10, 10). That is the
+# v8.1 lesson: a corner 5x5 view does not show the center, so the star term
+# never fires until the walk inward is paid. The term is signed (a trip back
+# cancels it) and it is off for the 10000. Then the full league and the +2
+# star term return.
+# Every 20 full rounds a held league runs. Each net keeps its own best 3
+# files at checkpoints/net_XX/top{1,2,3}.pt (that net only, not a shared pack).
+# best.js loads the single top1 named by checkpoints/tip.json.
+# Score: mean_place - 0.05*mean_score - 0.15*mean_kills.
+# Reward after the curriculum: dense + taken-out + tie-shared place, plus
+# -0.5 per idle window and -0.25 per star a rival picks up.
+# Weights start Gaussian: He-normal trunk, N(0, 0.01^2) heads, zero biases.
+# Adam peaks at 1e-3 (the 20 curriculum rounds are the warmup) and cosines
+# to 1e-4 across the 10000. Entropy stays 0.01 through the curriculum, then
+# 0.01 -> 0.001 across the 10000. See docs/tank/v8/TRAINING.md.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"

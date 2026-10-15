@@ -62,6 +62,7 @@ from tank.v8.reward import (
     uses_dense,
     uses_shaping,
     uses_taken_out,
+    window_center,
     window_dense,
     window_idle,
 )
@@ -152,6 +153,8 @@ class Tank:
     hp_lost_win: float = 0.0
     stars_mark: int = 0
     kills_mark: int = 0
+    # Manhattan cells to the floored map center at the last window boundary.
+    center_dist_mark: int | None = None
     # Per-window idle and star-denied trackers, reset when the window closes.
     alive_win: int = 0
     engaged_win: bool = False
@@ -191,6 +194,9 @@ class Match:
         idle_penalty: float = IDLE_PENALTY,
         star_denied: float = STAR_DENIED,
         idle_near: int = IDLE_NEAR,
+        star_coef: float = 2.0,
+        stars_per_wave: int = 1,
+        center_coef: float = 0.0,
     ):
         self.seed = seed
         self.max_ticks = max_ticks
@@ -200,6 +206,9 @@ class Match:
         self.idle_penalty = float(idle_penalty)
         self.star_denied = float(star_denied)
         self.idle_near = int(idle_near)
+        self.star_coef = float(star_coef)
+        self.stars_per_wave = max(1, int(stars_per_wave))
+        self.center_coef = float(center_coef)
         self.shaping = uses_shaping(reward_mode)
         self.terms = [{k: 0.0 for k in REWARD_TERMS} for _ in range(4)]
         self.size = size
@@ -217,6 +226,8 @@ class Match:
         self.stars_truncated = False
         skills = loadouts or ["shield"] * 4
         self.tanks = [self._make_tank(s, skills[s]) for s in range(4)]
+        for tank in self.tanks:
+            tank.center_dist_mark = self._center_dist(tank)
         self._supply = self._choose_supply_sites()
         self.finished = False
 
@@ -250,6 +261,17 @@ class Match:
         return {"ammo": ammo, "repair": repair}
 
     # --- geometry ----------------------------------------------------------
+
+    def _center_dist(self, tank: Tank) -> int:
+        """Manhattan cells from this tank to the floored map center.
+
+        On a 21-map that cell is (10, 10), the center star site. A corner
+        spawn (2, 2) is 16. One step on either axis changes it by 1, which
+        Chebyshev does not: walking east from (2, 2) stays at Chebyshev 8.
+        """
+        cx, cy = self.size // 2, self.size // 2
+        x, y = tank.cell
+        return abs(x - cx) + abs(y - cy)
 
     def in_bounds(self, x: int, y: int) -> bool:
         return 0 <= x < self.size and 0 <= y < self.size
@@ -465,13 +487,16 @@ class Match:
         if self.tick > 0 and self.tick % STAR_PERIOD == 0:
             sites = list(STAR_CELLS)
             self.rng.shuffle(sites)
+            spawned = 0
             for x, y in sites:
                 if not self.in_bounds(x, y) or self.tiles[y][x] not in PASSABLE:
                     continue
                 if any(p.alive and p.cell == (x, y) for p in self.pickups):
                     continue
                 self.pickups.append(Pickup("star", x * CELL_UNITS + CELL_UNITS // 2, y * CELL_UNITS + CELL_UNITS // 2))
-                break
+                spawned += 1
+                if spawned >= self.stars_per_wave:
+                    break
         if self.tick % SUPPLY_PERIOD == SUPPLY_PHASE:
             kind = "ammo" if (self.tick // SUPPLY_PERIOD) % 2 == 0 else "repair"
             if any(p.alive and p.kind == kind for p in self.pickups):
@@ -965,7 +990,20 @@ class Match:
                 d_stars = t.stars - t.stars_mark
                 d_kills = t.kills - t.kills_mark
                 if uses_dense(self.reward_mode):
-                    add(t.seat, "dense", window_dense(d_stars, d_kills, t.hp_lost_win))
+                    add(t.seat, "dense", window_dense(d_stars, d_kills, t.hp_lost_win, self.star_coef))
+                    dist_now = self._center_dist(t) if t.alive else None
+                    if (
+                        self.center_coef
+                        and t.alive_win >= self.window
+                        and t.center_dist_mark is not None
+                        and dist_now is not None
+                    ):
+                        add(
+                            t.seat,
+                            "dense",
+                            window_center(t.center_dist_mark, dist_now, self.center_coef),
+                        )
+                    t.center_dist_mark = dist_now
                 if self.shaping:
                     if t.denied_win and self.star_denied:
                         add(t.seat, "star_denied", -self.star_denied * t.denied_win)
