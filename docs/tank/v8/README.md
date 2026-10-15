@@ -114,7 +114,7 @@ The platform calls `act(o)` and takes `{commands, speech, loadout?}`.
 - `commands` is a non-empty list of at most 16 of the command types above.
 - `speech` is a list. The exported net sends `[]`. The frozen kit sends at most one string, trimmed to 40 characters.
 - `loadout` is one of `shield`, `boost`, `pierce`, `cloak`, and it is present only when `o.first` is true. Later decisions omit it. If a first observation omits the field, the kit fallback is shield. The exporter always sends one of the four names.
-- In the exported net, a NaN, a non-finite feature or logit, or a throw becomes `{commands:[{type:'wait'}], speech:[]}`.
+- In the exported net, a NaN feature, a non-finite pre-activation, hidden unit, or logit, a layer shape that does not match its weight, or a throw becomes `{commands:[{type:'wait'}], speech:[]}`. ReLU does not turn NaN or −Infinity into 0.
 
 Frozen v5 and v6 do not hand-write `act`. Their entry is `act(o) = TankKit.step(o, onIdle)`. The kit calls `onIdle(me, rivals, game)` once per decision. `onIdle` queues with `me.go(n)`, `me.turn('left'|'right')`, `me.face(0..3)`, `me.aim(0..7)`, `me.aimAt(x, y)`, `me.fire()`, `me.useSkill()`, `me.bomb()`, `me.wait(n)`, and `me.speak(text)`. The kit throws if that queue would pass 16; both tipped scripts cap their own plans at 14, and an empty plan becomes one `wait`. `o.first` is not an argument of `onIdle`. Each frozen file wraps `TankKit.step` and clears its match state when `o.first` is set, because that flag never reaches `onIdle`.
 
