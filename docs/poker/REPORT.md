@@ -24,6 +24,10 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
+### 2026-10-15 — H1-v7 Expert re-smoke PASS (`f8cb1d2`, PR #31, docs only)
+
+Expert re-smoke of `f8cb1d2` is **PASS**. Review: `docs/poker/REVIEW_H1v7_f8cb1d2.md` (index: `docs/poker/REVIEWS.md`). The numbers are the 2026-10-15 H1-v7 entry in `docs/poker/REPORT.md` on that commit: HJ and BTN/SB/BB medium `LATE_3BET` **54/54** to 660, UTG **32/32** folds of 77–TT/AJs/KQs, caller in the pot **0 / 253,800**, illegal **0**, smoke **51/0**, source **17,947** bytes. AKs still jams first. A short stack folds. CO does not 3-bet an HJ open. Tip v6 stays. Tip H1-v7 only on Jacky go. No `main`. No agx.cool submit. `poker/runscript.js` is unchanged in this commit.
+
 ### 2026-10-14 — H1-v5 hotfix: blocker 3bet requires no preflop caller (`dev` only)
 
 Expert re-smoke of `8d70654` failed because the CO/BTN/SB blocker 3bet still fired **324/1624** when the preflop open already had a caller: `aggressiveCount` only counts raise/bet/allin, so a limp or call in `view.actions` was invisible and the ~21% mix treated open+caller like a single open. The blocker line now requires that one preflop raise and zero preflop `call` actions (limps before the open and calls after it; blind posts are not calls). Any caller folds or checks. QQ+/AK jam, opens at `to=clamp(300)`, UTG 77–88 fold, `mix < 0.21`, `toCall ≤ 3×bb`, and seats CO/BTN/SB are unchanged. Local smoke on the same 48-combo × 235-pot grid: single-open blocker **2333/11280 (20.68%)** on CO, BTN, and SB; open+caller (call before or after the raise) **0/11280** on those seats. Folds around the open stay on the mix (2333/11280). No `main`, no agx submit. `tank/` and LEARN files untouched.
