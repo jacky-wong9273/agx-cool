@@ -1,10 +1,15 @@
-"""Self-play league, v8.2. Eight from-scratch nets, two scripted teachers, frozen v5/v6, PPO.
+"""Self-play league, v8.3. Eight from-scratch nets, two scripted teachers, frozen v5/v6, PPO.
 
-Default reward is Jacky's windowed dense term + taken-out curve + place
-+50/0/−40/−60, plus two small shaping terms (idle −0.5 per idle 50-tick
-window, −0.25 per star a rival picks up) and tie-shared place bonuses.
-``--reward locked`` is the PR #39 reward exactly. Ablations: ``place_only``,
-``place_jacky``.
+Default reward (v8.3, ``--reward rank``) is official points: +2 per star,
++3 per kill, −0.5 per hull point, and each death −(2 + ρ × ticks out / 50),
+where ρ is the league's points per live window and the final death is out
+for every tick left. Place is +9/+3/−3/−9 on the official standings, and
+an eliminated seat's place is not discounted for the ticks it sat out.
+Idle −0.5 and star-denied −0.25 per wave stay. The platform's star, pickup,
+and standings rules apply. ``--reward default`` is the v8.2 reward
+(windowed dense + taken-out curve + place +50/0/−40/−60 + idle and
+star-denied) on the v8.2 simulator. ``--reward locked`` is the PR #39
+reward exactly. Ablations: ``place_only``, ``place_jacky``.
 
 Dense ``−0.5×hp_lost`` is hull damage inside the 50-tick window only.
 A lost life is not subtracted again there; the taken-out curve covers it.
@@ -30,7 +35,10 @@ shuffle all 12 seats, so the teachers sit with the nets. That center term
 is the v8.1 lesson: a corner seat's 5×5 tile view does not show the center,
 so the star term never fires until the walk inward is paid. The 10000 full
 rounds use the normal reward, with the center term off, and bombs legal
-again. Every ``--eval-every`` full rounds (default 20) a fixed greedy held
+again. Under ``--reward rank`` the first ``--bridge`` (200) full rounds
+anneal the star coefficient, wave size, breadcrumb, net bomb mask, and
+teacher-table seating from their warm values to the full ones, so full
+round 1 plays the same game as warm round 50. Every ``--eval-every`` full rounds (default 20) a fixed greedy held
 league scores
 
     mean_place - 0.05 * mean_score - 0.15 * mean_kills
@@ -68,7 +76,12 @@ from tank.v8.constants import (
     BOT_HUNTER,
     BOT_V5,
     BOT_V6,
+    BRIDGE_ROUNDS,
     DEFAULT_SEED,
+    FORFEIT_EMA,
+    FORFEIT_RATE,
+    FORFEIT_RATE_MAX,
+    FORFEIT_RATE_MIN,
     FULL_ROUNDS,
     IDLE_PENALTY,
     LOADOUTS,
@@ -79,6 +92,8 @@ from tank.v8.constants import (
     N_MOVE,
     N_NETS,
     N_UTIL,
+    SCORE_KILL,
+    SCORE_STAR,
     STAR_COEF,
     STAR_DENIED,
     STAR_WARMUP_CENTER,
@@ -91,8 +106,8 @@ from tank.v8.export_js import write_module
 from tank.v8.features import encode_obs, feature_dim, feature_names
 from tank.v8.model import DecisionNet, export_state, head_logp, masked_logits, weights_sha256
 from tank.v8.parity import check_features, check_forward
-from tank.v8.reward import REWARD_MODES
-from tank.v8.sim import REWARD_TERMS, Match
+from tank.v8.reward import REWARD_MODES, stops_clock
+from tank.v8.sim import PART_TERMS, REWARD_TERMS, Match
 
 ROOT = Path(__file__).resolve().parents[2]
 FROZEN = Path(__file__).resolve().parent / "frozen"
@@ -123,18 +138,36 @@ def _removed_dest(flag: str) -> str:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="tank v8 self-play")
     p.add_argument("--seed", type=int, default=DEFAULT_SEED)
-    p.add_argument("--reward", choices=REWARD_MODES, default="default")
+    p.add_argument("--reward", choices=REWARD_MODES, default="rank")
     p.add_argument(
         "--idle-penalty",
         type=float,
         default=IDLE_PENALTY,
-        help="default reward: charge per idle 50-tick window; 0 disables",
+        help="rank and default rewards: charge per idle 50-tick window; 0 disables",
     )
     p.add_argument(
         "--star-denied",
         type=float,
         default=STAR_DENIED,
-        help="default reward: charge per star a rival picks up; 0 disables",
+        help="rank and default rewards: charge per star a rival picks up (rank divides by the wave size); 0 disables",
+    )
+    p.add_argument(
+        "--forfeit-rate",
+        type=float,
+        default=FORFEIT_RATE,
+        help="rank reward: starting points per 50-tick window a death forfeits while the seat is out",
+    )
+    p.add_argument(
+        "--forfeit-ema",
+        type=float,
+        default=FORFEIT_EMA,
+        help="rank reward: per-round EMA step toward the league's measured rate after the bridge; 0 keeps it fixed",
+    )
+    p.add_argument(
+        "--bridge",
+        type=int,
+        default=None,
+        help="full rounds that anneal the warm settings into the full ones; default 200 for rank with a warm-up, else 0",
     )
     p.add_argument("--rounds", type=int, default=None)
     p.add_argument("--ticks", type=int, default=None)
@@ -389,6 +422,16 @@ def apply_defaults(args: argparse.Namespace) -> None:
         value = getattr(args, name)
         if not (value >= 0 and math.isfinite(value)):
             raise SystemExit(f"--{name.replace('_', '-')} must be a finite number >= 0, got {value}")
+    if not (FORFEIT_RATE_MIN <= args.forfeit_rate <= FORFEIT_RATE_MAX):
+        raise SystemExit(
+            f"--forfeit-rate must be in [{FORFEIT_RATE_MIN:g}, {FORFEIT_RATE_MAX:g}], got {args.forfeit_rate}"
+        )
+    if not (0 <= args.forfeit_ema <= 1):
+        raise SystemExit(f"--forfeit-ema must be in [0, 1], got {args.forfeit_ema}")
+    if args.bridge is None:
+        args.bridge = BRIDGE_ROUNDS if args.reward == "rank" and args.star_warmup > 0 else 0
+    if args.bridge < 0:
+        raise SystemExit(f"--bridge must be >= 0, got {args.bridge}")
 
 
 class FrozenPool:
@@ -579,11 +622,84 @@ def mixed_partition(rng: random.Random) -> list[list[int]]:
     return [seats[0:4], seats[4:8], seats[8:12]]
 
 
-def training_groups(phase: str, rng: random.Random) -> list[list[int]]:
+def pick_seating(phase: str, rng: random.Random, mix: float = 1.0) -> tuple[str, list[list[int]]]:
+    """``("teacher-table", partition)`` or ``("mixed", mixed_partition)`` for this round.
+
+    Warm keeps the teacher table. During the bridge a full round is mixed
+    with probability ``mix``; that coin is drawn only when ``0 < mix < 1``.
+    """
+    if phase == "warm" or mix <= 0.0:
+        return "teacher-table", partition(rng)
+    if mix >= 1.0 or rng.random() < mix:
+        return "mixed", mixed_partition(rng)
+    return "teacher-table", partition(rng)
+
+
+def training_groups(phase: str, rng: random.Random, mix: float = 1.0) -> list[list[int]]:
     """Warm keeps the teacher table. Full mixes teachers in with the nets."""
+    return pick_seating(phase, rng, mix)[1]
+
+
+def round_settings(phase: str, phase_round: int, args) -> dict:
+    """Star coefficient, wave, breadcrumb, net bombs, and seating for one round.
+
+    Warm rounds use the curriculum values. Full round ``r`` of a bridge of
+    ``B`` rounds is ``p = (r − 1) / B`` of the way to the full values, so
+    full round 1 plays exactly the warm round-50 game and round ``B + 1``
+    is the full game. The wave steps 5, 4, 3, 2, 1. A net's match has
+    bombs legal with probability ``p``, and a round is mixed with
+    probability ``p``. With no bridge, full rounds are the full game.
+    """
     if phase == "warm":
-        return partition(rng)
-    return mixed_partition(rng)
+        return {
+            "star_coef": float(args.star_warmup_coef),
+            "stars_per_wave": int(args.star_warmup_wave),
+            "center_coef": float(args.star_warmup_center),
+            "net_bomb_ok": 0.0,
+            "mix": 0.0,
+            "bridge_p": 0.0,
+        }
+    bridge = int(getattr(args, "bridge", 0) or 0)
+    p = 1.0 if bridge <= 0 else min(1.0, (phase_round - 1) / bridge)
+    if p >= 1.0:
+        return {
+            "star_coef": STAR_COEF,
+            "stars_per_wave": STARS_PER_WAVE,
+            "center_coef": 0.0,
+            "net_bomb_ok": 1.0,
+            "mix": 1.0,
+            "bridge_p": 1.0,
+        }
+    wave = float(args.star_warmup_wave) + (STARS_PER_WAVE - float(args.star_warmup_wave)) * p
+    return {
+        "star_coef": float(args.star_warmup_coef) + (STAR_COEF - float(args.star_warmup_coef)) * p,
+        "stars_per_wave": max(STARS_PER_WAVE, int(math.floor(wave + 0.5))),
+        "center_coef": float(args.star_warmup_center) * (1.0 - p),
+        "net_bomb_ok": p,
+        "mix": p,
+        "bridge_p": p,
+    }
+
+
+def league_rate(stats: list, window: int) -> float | None:
+    """Points from stars and kills per live ``window`` ticks, over every seat this round."""
+    points = 0.0
+    alive = 0
+    for st in stats:
+        for row in st.get("seats") or []:
+            points += SCORE_STAR * int(row.get("stars") or 0) + SCORE_KILL * int(row.get("kills") or 0)
+            alive += int(row.get("alive_ticks") or 0)
+    if alive <= 0:
+        return None
+    return points * float(window) / alive
+
+
+def next_forfeit_rate(rate: float, measured: float | None, ema: float) -> float:
+    """One EMA step toward the measured league rate, clamped to the documented band."""
+    if measured is None or ema <= 0:
+        return rate
+    value = rate + float(ema) * (float(measured) - rate)
+    return min(FORFEIT_RATE_MAX, max(FORFEIT_RATE_MIN, value))
 
 
 def apply_net_bomb_mask(mask: dict, forbid: bool) -> dict:
@@ -622,6 +738,7 @@ class SeatRT:
     gnext: float = 1.0
     loadout_once: tuple | None = None
     used_loadout: bool = False
+    no_bomb: bool = False
 
 
 def play_round(
@@ -637,6 +754,8 @@ def play_round(
     stars_per_wave: int = STARS_PER_WAVE,
     center_coef: float = 0.0,
     forbid_net_bomb: bool = False,
+    forfeit_rate: float = FORFEIT_RATE,
+    net_bomb_ok: float = 1.0,
 ) -> tuple[dict, list]:
     """Play ``groups`` (default: warm seating from ``partition``) in lockstep.
 
@@ -646,10 +765,16 @@ def play_round(
     Match seeds are drawn from ``rng`` in table order, so the first table
     of an explicit one-table call gets the same seed as the first table of
     the full partition.
+
+    ``net_bomb_ok`` is the chance that a net seat's match has bombs legal
+    (the bridge ramp). It draws from ``rng`` only when it is strictly
+    between 0 and 1. Each seat row's ``reward`` is the undiscounted sum of
+    what that seat was paid, and ``parts`` splits it by ``PART_TERMS``.
     """
     if groups is None:
         groups = partition(rng)
     bench = set(bench or ())
+    clock_stops = stops_clock(args.reward)
     matches = []
     runtimes = []
     traj = {i: [] for i in range(N_NETS)}
@@ -670,10 +795,16 @@ def play_round(
             star_coef=star_coef,
             stars_per_wave=stars_per_wave,
             center_coef=center_coef,
+            forfeit_rate=forfeit_rate,
         )
         seats = []
         for seat, bot in enumerate(bots):
             rt = SeatRT(bot=bot)
+            if bot < N_NETS:
+                if forbid_net_bomb or net_bomb_ok <= 0.0:
+                    rt.no_bomb = True
+                elif net_bomb_ok < 1.0:
+                    rt.no_bomb = rng.random() >= net_bomb_ok
             if skill_for(bot) is None:
                 match.tanks[seat].skill = ""
                 obs = match.observation(seat, consume=False)
@@ -723,7 +854,7 @@ def play_round(
                     match.tanks[seat].queue = cmds
                     continue
                 feat = encode_obs(obs)
-                mask = apply_net_bomb_mask(masks(obs), forbid_net_bomb and rt.bot < N_NETS)
+                mask = apply_net_bomb_mask(masks(obs), rt.no_bomb)
                 actions, logp, value, ok = sample_heads(nets[rt.bot], feat, mask, device, greedy)
                 if not ok:
                     cmds = fallback_act()["commands"]
@@ -767,7 +898,8 @@ def play_round(
             rewards, done = match.finish({})
             for s, rt in enumerate(seats):
                 rt.acc += rt.gnext * rewards[s]
-                rt.gnext *= args.gamma
+                if not (clock_stops and match.tanks[s].lives <= 0):
+                    rt.gnext *= args.gamma
             if done:
                 alive[mi] = False
                 for s, rt in enumerate(seats):
@@ -790,6 +922,7 @@ def play_round(
         for seat, bot in enumerate(bots):
             tank = match.tanks[seat]
             terms = {k: float(v) for k, v in match.terms[seat].items()}
+            parts = {k: float(match.parts[seat][k]) for k in PART_TERMS}
             seat_rows.append(
                 {
                     "seat": seat,
@@ -806,8 +939,10 @@ def play_round(
                     "hp": int(tank.hp),
                     "alive": bool(tank.alive),
                     "idle_windows": int(tank.idle_windows),
+                    "alive_ticks": int(tank.alive_ticks),
                     "reward": sum(terms.values()),
                     "terms": terms,
+                    "parts": parts,
                 }
             )
         highlights = []
@@ -925,6 +1060,7 @@ def round_sample(round_no: int, stats: list, losses: list[dict], lr: float, entr
         "reward": args.reward,
         "idle_penalty": getattr(args, "idle_penalty", IDLE_PENALTY),
         "star_denied": getattr(args, "star_denied", STAR_DENIED),
+        "part_terms": list(PART_TERMS),
         "hidden": args.hidden,
         "lr": lr,
         "entropy": entropy,
@@ -1011,6 +1147,17 @@ def render_round_md(doc: dict) -> str:
                 )
             )
         lines.append("")
+        if any(seat.get("parts") for seat in match["seats"]):
+            heads = [head for _part, head in SEAT_REWARD_COLUMNS]
+            lines.append("| Seat | Bot | " + " | ".join(heads) + " | Total |")
+            lines.append("| --- | --- | " + " | ".join("---:" for _ in heads) + " | ---: |")
+            for seat in match["seats"]:
+                parts = seat.get("parts") or {}
+                cells = " | ".join(f"{float(parts.get(p, 0.0)):+.2f}" for p, _head in SEAT_REWARD_COLUMNS)
+                lines.append(
+                    f"| {seat.get('seat')} | {seat.get('bot')} | {cells} | {float(seat.get('reward') or 0.0):+.2f} |"
+                )
+            lines.append("")
         highlights = match.get("highlights") or []
         if not highlights:
             lines.append("Highlights: none recorded.")
@@ -1277,6 +1424,52 @@ def format_reward_terms(stats: list) -> str:
         f"  reward-terms net-seat mean  {parts} total={means['total']:+.2f} "
         f"idle_windows={means['idle_windows']:.1f} n={means['n']}"
     )
+
+
+# Per-seat log columns: (part, header). ``denied`` is star_denied, ``center`` the warm breadcrumb.
+SEAT_REWARD_COLUMNS = (
+    ("stars", "stars"),
+    ("kills", "kills"),
+    ("hp_lost", "hp_lost"),
+    ("taken_out", "taken_out"),
+    ("place", "place"),
+    ("idle", "idle"),
+    ("star_denied", "denied"),
+    ("center", "center"),
+)
+
+
+def seat_reward_rows(stats: list) -> list[dict]:
+    """Every seat of every match this round, nets and teachers, ordered by bot id."""
+    rows = []
+    for mi, st in enumerate(stats, start=1):
+        for row in st.get("seats") or []:
+            rows.append(dict(row, match=mi))
+    rows.sort(key=lambda row: (int(row.get("bot", 0)), int(row.get("match", 0))))
+    return rows
+
+
+def format_seat_rewards(stats: list) -> str:
+    """One header and one line per seat: that seat's return this round, by term, and the total.
+
+    ``total`` is the seat's undiscounted reward for the match, the same
+    number the PPO transitions of a net sum to at γ = 1.
+    """
+    rows = seat_reward_rows(stats)
+    if not rows:
+        return "  seat-reward none"
+    widths = [max(8, len(head)) for _part, head in SEAT_REWARD_COLUMNS]
+    head = " ".join(f"{h:>{w}}" for (_p, h), w in zip(SEAT_REWARD_COLUMNS, widths))
+    lines = [f"  seat-reward bot {'who':<12} seat  P {head}    total"]
+    for row in rows:
+        parts = row.get("parts") or {}
+        cells = " ".join(f"{float(parts.get(p, 0.0)):+{w}.2f}" for (p, _h), w in zip(SEAT_REWARD_COLUMNS, widths))
+        lines.append(
+            f"  seat-reward {int(row.get('bot', 0)):3d} {str(row.get('who') or bot_who(int(row.get('bot', 0)))):<12} "
+            f"m{int(row.get('match', 0))}s{int(row.get('seat', 0))} P{int(row.get('place') or 0)} {cells} "
+            f"{float(row.get('reward') or 0.0):+8.2f}"
+        )
+    return "\n".join(lines)
 
 
 def summarize_eval(stats: list) -> dict:
@@ -1665,7 +1858,7 @@ def main(argv: list[str] | None = None) -> dict:
     pool = None if args.skip_frozen else FrozenPool()
     rng = random.Random(args.seed)
     log(
-        f"tank v8.2 seed={args.seed} device={device} reward={args.reward} "
+        f"tank v8.3 seed={args.seed} device={device} reward={args.reward} "
         f"star_warmup={args.star_warmup} rounds={args.rounds} ticks={args.ticks} hidden={args.hidden} "
         f"features={dim} smoke={args.smoke} early_stop=off eval_every={args.eval_every} "
         f"eval_rounds={args.eval_rounds} scripted_tables={args.scripted_tables} "
@@ -1675,6 +1868,7 @@ def main(argv: list[str] | None = None) -> dict:
         f"star_warmup_center={args.star_warmup_center:g} "
         f"sample_every={args.sample_every} "
         f"idle_penalty={args.idle_penalty:g} star_denied={args.star_denied:g} "
+        f"forfeit_rate={args.forfeit_rate:g} forfeit_ema={args.forfeit_ema:g} bridge={args.bridge} "
         f"value_scale={args.value_scale:g} "
         f"minibatches={args.minibatches} target_kl={args.target_kl:g}"
     )
@@ -1691,6 +1885,8 @@ def main(argv: list[str] | None = None) -> dict:
         if args.star_warmup > 0:
             phases.append(("warm", args.star_warmup))
         phases.append(("full", args.rounds))
+        rank = args.reward == "rank"
+        forfeit_rate = float(args.forfeit_rate)
         for phase, cap in phases:
             for step in range(cap):
                 phase_round = step + 1
@@ -1698,33 +1894,42 @@ def main(argv: list[str] | None = None) -> dict:
                     warmup_ran = phase_round
                     lr_now = args.lr * (phase_round / max(cap, 1))
                     ent_now = args.entropy
-                    bench = set()
-                    star_coef = args.star_warmup_coef
-                    stars_per_wave = args.star_warmup_wave
-                    center_coef = args.star_warmup_center
-                    forbid_net_bomb = True
                     label = f"warm {phase_round}/{cap}"
                 else:
                     rounds_ran = phase_round
                     warm_rounds = 0 if args.star_warmup > 0 else args.warmup
                     lr_now = scheduled_lr(phase_round, cap, args.lr, args.lr_end, warm_rounds)
                     ent_now = scheduled_entropy(phase_round, cap, args.entropy, args.entropy_end)
-                    bench = set()
-                    star_coef = STAR_COEF
-                    stars_per_wave = STARS_PER_WAVE
-                    center_coef = 0.0
-                    forbid_net_bomb = False
                     label = f"round {phase_round}/{cap}"
+                bench = set()
+                setting = round_settings(phase, phase_round, args)
+                star_coef = setting["star_coef"]
+                stars_per_wave = setting["stars_per_wave"]
+                center_coef = setting["center_coef"]
+                net_bomb_ok = setting["net_bomb_ok"]
+                forbid_net_bomb = phase == "warm"
+                seating, groups = pick_seating(phase, rng, setting["mix"])
                 for opt in opts:
                     for group in opt.param_groups:
                         group["lr"] = lr_now
+                if forbid_net_bomb or net_bomb_ok <= 0:
+                    bomb_txt = "off"
+                elif net_bomb_ok >= 1:
+                    bomb_txt = "on"
+                else:
+                    bomb_txt = f"p{net_bomb_ok:.3f}"
+                extra = ""
+                if rank:
+                    extra += f" forfeit_rate={forfeit_rate:.4f}"
+                if phase == "full" and args.bridge > 0 and setting["bridge_p"] < 1:
+                    extra += f" bridge={phase_round}/{args.bridge} p={setting['bridge_p']:.3f}"
                 log(
                     f"{label} start  lr={lr_now:.3e}  entropy={ent_now:.4f}  "
                     f"star_coef={star_coef:g} stars_per_wave={stars_per_wave} "
                     f"center_coef={center_coef:g} "
                     f"bench={','.join(TEACHERS[b][0] for b in sorted(bench)) or 'none'} "
-                    f"seating={'teacher-table' if phase == 'warm' else 'mixed'} "
-                    f"net_bomb={'off' if forbid_net_bomb else 'on'}"
+                    f"seating={seating} "
+                    f"net_bomb={bomb_txt}{extra}"
                 )
                 rnd_t0 = time.perf_counter()
                 traj, stats = play_round(
@@ -1734,12 +1939,14 @@ def main(argv: list[str] | None = None) -> dict:
                     args,
                     device,
                     greedy=False,
-                    groups=training_groups(phase, rng),
+                    groups=groups,
                     bench=bench,
                     star_coef=star_coef,
                     stars_per_wave=stars_per_wave,
                     center_coef=center_coef,
                     forbid_net_bomb=forbid_net_bomb,
+                    forfeit_rate=forfeit_rate,
+                    net_bomb_ok=net_bomb_ok,
                 )
                 loss_rows = []
                 for i, net in enumerate(nets):
@@ -1752,11 +1959,21 @@ def main(argv: list[str] | None = None) -> dict:
                 )
                 log(render_leaderboard(stats, loss_rows))
                 log(format_reward_terms(stats))
+                log(format_seat_rewards(stats))
                 log(format_ppo_diag(loss_rows))
+                measured = league_rate(stats, args.window)
+                used_rate = forfeit_rate
+                if rank:
+                    if phase == "full" and setting["bridge_p"] >= 1:
+                        forfeit_rate = next_forfeit_rate(forfeit_rate, measured, args.forfeit_ema)
+                    league_txt = "none" if measured is None else f"{measured:.4f}"
+                    log(f"  forfeit-rate used={used_rate:.4f} league={league_txt} next={forfeit_rate:.4f}")
                 if args.sample_every > 0 and phase_round % args.sample_every == 0:
                     doc = round_sample(phase_round, stats, loss_rows, lr_now, ent_now, args)
                     doc["phase"] = phase
                     doc["rounds_cap"] = cap
+                    doc["forfeit_rate"] = used_rate
+                    doc["round_settings"] = dict(setting, seating=seating)
                     sample_path = write_round_sample(out, doc)
                     log(f"sample {label} wrote {sample_path}")
                 if phase != "full" or args.skip_eval or args.eval_every <= 0 or phase_round % args.eval_every != 0:
@@ -1830,7 +2047,11 @@ def main(argv: list[str] | None = None) -> dict:
             "reward": args.reward,
             "window": args.window,
             "taken_c": args.taken_c,
-            "cut": "v8.2",
+            "cut": "v8.3",
+            "forfeit_rate": args.forfeit_rate,
+            "forfeit_ema": args.forfeit_ema,
+            "forfeit_rate_final": forfeit_rate,
+            "bridge": args.bridge,
             "rounds": args.rounds,
             "rounds_cap": args.rounds,
             "rounds_ran": rounds_ran,
