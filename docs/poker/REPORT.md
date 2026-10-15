@@ -15,6 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-15 | 8 jobs, H1-v6 v6 `3ae5c6f3b970`, 00:10–01:20Z | `traces/2026-10-15_h1v6_*_training.jsonl` (PR #29) | H1-v6 gate miss; H1-v7 learn `LEARN_H1v6_3ae5c6f3b970.md` |
 | 2026-10-15 | 79 jobs, H1-v4 v5 `4a0008f6fca3`, 10:00–23:00Z | `traces/2026-10-15_overnight_*_training.jsonl`, `traces/2026-10-15_overnight_jobs.jsonl` | Overnight H1-v4 sample; H1-v5.1 read. Full table in `OVERNIGHT_2026-10-15.md` |
 | 2026-10-14 | `eb595415-af4f-4c33-a89b-7ad59835fad4` (H1-v4 v5, own seat 0) | `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_training.jsonl`, `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_replay.json` | H1-v4 feedback tip vs T30 and H1-v3; H1-v5 learn `LEARN_H1v4_eb595415.md` |
 | 2026-10-14 | `191812ca-e626-4dbc-bc34-4a3b3d5bb53f` (H1-v3 v4, own seat 4) | `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_training.jsonl`, `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_replay.json` | H1-v3 feedback tip vs T30 |
@@ -24,6 +25,13 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-15 — H1-v7 HJ 3-bet and tighter UTG (dev, prep)
+
+- **Why:** H1-v6 (agx version 6, `3ae5c6f3b970`, SHA `3c5a8fb`) played eight ranked matches after the quota reset (PR #29). Fold-to-open is **684/712 (96.1%)**, above the 95% bar. Split by opener: **UTG 216/219 (98.6%)**, **HJ 194/197 (98.5%)**, CO **146/156 (93.6%)**, BTN **103/109 (94.5%)**, SB **25/31 (80.6%)**. CO and BTN already clear 95% because `LATE_3BET` 3-bets those opens. BTN/SB/BB folded every HJ open (58/58, 36/36, 46/46). The other gates pass, including 4-bet against our 3-bet **0/16**, so `LATE_3BET` stays on. This is not a `main` ship and not an agx.cool submit. Tip v6 stays live until Expert re-smoke PASS and Jacky go.
+- **What changed:** `poker/runscript.js` is H1-v7. `LATE_3BET` includes HJ on the same medium band as CO/BTN/SB (77–JJ, AQ, AJs+, KQs), to `clamp(3 × openTo)`, with the same guards: exactly one preflop raise, zero preflop callers, min-open only, fold at ~80% of our stack or at `maxRaiseTo`, never an allin. BTN/SB/BB 3-bet that band versus an HJ open. HJ 3-bets that band versus the single uncalled min-open in front of it. UTG and unlabeled open only JJ and AQ; QQ+/AK still jam (JJ+, AQ+, AKs). 77–TT, AJs, and KQs fold from UTG and are not 3-bet from UTG. Late opens, SB steal, the heads-up c-bet, the blocker mix, `BTN_WIDE`, and BB versus SB are unchanged. `poker/sim/smoke.js` asserts the new spots. `tank/` untouched.
+- **Data-driven results (local replay, not ranked):** smoke **51 PASS / 0 FAIL**. Legal fuzz 40,000 views, invalid 0, thrown 0, 0 new jams versus `418d984`. Blocker grids still 2333/11280 on a single uncalled min-open and 0 with a caller. Medium-band `LATE_3BET` with a caller: **0 / 253,800**. HJ and BTN/SB/BB 3-bet all 54 medium combos to 660 versus the single min-open; UTG folds all 32 of 77–TT/AJs/KQs unopened and facing an open. Replay of the eight live traces versus H1-v6: 2,045 views, illegal 0, thrown 0, p99 0.052 ms, 12 differences (4 UTG AJs/KQs opens fold, 4 BTN and 1 BB raise versus HJ, 3 HJ raises versus UTG). Overnight replay: 20,173 views, illegal 0, p99 0.026 ms, 81 differences, all UTG opens folding or medium 3-bets versus HJ / from HJ. Source 17,947 bytes (H1-v6 17,404).
+- **Traces:** `docs/poker/traces/2026-10-15_h1v6_<jobId>_{training.jsonl,job.json}` on PR #29. Jobs `f7e5cd7d`, `a1196bdf`, `9174921e`, `2b057587`, `81cf40b1`, `5beb92b0`, `abb8d912`, `f7577960`. Learn: `docs/poker/LEARN_H1v6_3ae5c6f3b970.md`.
 
 ### 2026-10-15 — H1-v6 for the 08:00 HKT round (dev, PR #26)
 

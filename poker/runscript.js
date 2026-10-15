@@ -1,19 +1,22 @@
 /* METHOD
-H1-v6 (dev) — H1-v5.1 (a8f39f5) plus two increments from
-  docs/poker/PLAN_v6.md (79 overnight H1-v4 matches, 18,960 hands).
-Why: we fold 97.3% of single opens and call 0; the field folds a single
-  open 78–81%, opens the SB 83.6% of unopened pots, BTN 52.3%, CO 35.4%.
-  We fold 77–JJ/AQ/AJs+/KQs to those opens. Our sized BTN opens are
-  uncontested 60% (28/47), the best seat.
-What: H1-v5.1 lines unchanged (QQ+/AK jam, opens to clamp(300), UTG
-  77–88 fold, CO/BTN extras, SB steal, 1/3-pot HU c-bet, 3x blocker).
-  Added: LATE_3BET — BTN/SB/BB facing a single uncalled min-open from
-  CO/BTN/SB 3bet the medium band to 3x the open; BB facing the SB open
-  also 3bets the CO/BTN steal extras and the BTN_WIDE set. BTN_WIDE — BTN first-in
-  also opens 22–66, KTs, QTs, JTs, KJo, A9o. Same 80%-of-chips fold guard.
+H1-v7 (dev, prep) — H1-v6 (3c5a8fb, agx version 6) plus two cuts from the
+  eight-match gate miss (PR #29, docs/poker/traces/2026-10-15_h1v6_*).
+Why: fold-to-open 684/712 (96.1%) misses 95%. Opens from UTG are folded
+  216/219 (98.6%) and from HJ 194/197 (98.5%). CO 146/156 (93.6%) and
+  BTN 103/109 (94.5%) already clear 95%. 4-bet vs our 3-bet was 0/16,
+  so LATE_3BET stays on.
+What: H1-v6 lines stay (QQ+/AK jam, late opens to clamp(300), CO/BTN
+  extras, SB steal, 1/3-pot HU c-bet, 3x blocker, BTN_WIDE, BB vs SB).
+  LATE_3BET now includes HJ: BTN/SB/BB 3-bet 77–JJ, AQ, AJs+, KQs to 3x
+  a single uncalled min-open from HJ as well as from CO/BTN/SB, and HJ
+  itself 3-bets that same band versus the single uncalled min-open in
+  front of it. UTG and unlabeled open only JJ and AQ; 77–TT, AJs, KQs
+  fold and are not 3-bet from UTG. Same guards: one raise, zero preflop
+  callers, min-open, 80%-of-chips fold, never an allin.
 Locks: always {type}; to only on bet/raise; allin only for premium or
   made-hand jams; O(1); no cross-rotation memory.
-Gate: dev only. No main until Expert preferred bar / #1. No agx submit.
+Gate: dev only. Tip v6 stays live until Expert re-smoke PASS and Jacky go.
+  No main. No agx submit.
 END */
 
 const SB_STEAL = true;     // SB first-in steal band; false restores H1-v5 SB opens
@@ -57,11 +60,14 @@ function isOpenBand(h) {
   return isMediumBroadway(h);
 }
 
-/** UTG medium: 99–JJ, AQ, AJs+, KQs. 77–88 fold. */
+/**
+ * UTG and unlabeled continue: JJ and AQ (AQo/AQs). QQ+/AK jam earlier.
+ * 77–TT, AJs, and KQs are late-seat mediums and fold from UTG.
+ */
 function isUtgOpenBand(h) {
   if (isPremium(h)) return false;
-  if (h.pair && p4Rank(h.a) >= 9) return true; // 99–JJ
-  return isMediumBroadway(h);
+  if (h.pair && p4Rank(h.a) >= 11) return true; // JJ
+  return !h.pair && h.a[0] === 'A' && h.b[0] === 'Q'; // AQ
 }
 
 /** Blockers: suited ace outside premium and the medium open band (ATs–A2s), or KQo. */
@@ -303,7 +309,7 @@ function cbetSpot(view) {
 /**
  * Seat label from the observation. Traces and baselines use
  * view.me.position in {UTG, HJ, CO, BTN, SB, BB}. UTG is first to act
- * preflop. Unlabeled seats stay on the tight UTG medium band.
+ * preflop. Unlabeled seats stay on the tight UTG band (JJ and AQ only).
  */
 function seatPosition(view) {
   const p = view.me && view.me.position;
@@ -402,14 +408,18 @@ function act(view) {
         }
         if (canType(view, 'call')) return { type: 'call' };
       }
-      // BTN/SB/BB vs a single uncalled min-open from CO/BTN/SB: medium band 3bet to 3× the open.
-      // Same guard as the blocker: a target at 80%+ of our chips, or at maxRaiseTo, folds.
+      // Medium band 3bet to 3× a single uncalled min-open.
+      // H1-v6: BTN/SB/BB versus CO/BTN/SB. H1-v7 adds HJ as an opener on that
+      // same band, and HJ itself 3-bets the band versus the open in front of it.
+      // A caller, a second raise, or a bigger-than-min open never reaches here.
+      // A target at 80%+ of our chips, or at maxRaiseTo, folds. Never an allin.
       if (LATE_3BET && singleUncalledMinOpen(view)) {
         const me = seatPosition(view), opener = openerPosition(view);
-        const lateOpen = opener === 'CO' || opener === 'BTN' || opener === 'SB';
+        const lateOpen = opener === 'HJ' || opener === 'CO' || opener === 'BTN' || opener === 'SB';
         const behind = me === 'BTN' || me === 'SB' || me === 'BB';
+        const hjThree = me === 'HJ' && opener !== me;
         const band = isOpenBand(h) || (me === 'BB' && opener === 'SB' && isBbVsSbExtra(h));
-        if (lateOpen && behind && opener !== me && band && view.canRaise && canType(view, 'raise')) {
+        if (opener !== me && band && (hjThree || (lateOpen && behind)) && view.canRaise && canType(view, 'raise')) {
           const to = clampTo(view, BLOCKER_X * singleOpenTo(view));
           if (to != null && to < view.maxRaiseTo && to < STACK_FOLD * chips(view)) return { type: 'raise', to };
         }

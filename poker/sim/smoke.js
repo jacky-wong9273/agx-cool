@@ -223,5 +223,114 @@ const isBlockerCombo = c => {
   console.log(`INFO recorded flop views: c-bet fires ${fires}, target below minRaiseTo ${belowMin}/${fires}`);
 }
 
+// 6. H1-v7: HJ joins LATE_3BET; UTG opens and 3-bets only JJ+, AQ+, AKs.
+{
+  const rank = c => RANKS.indexOf(c[0]) + 2;
+  const parts = c => {
+    const s = c.slice().sort((x, y) => rank(y) - rank(x));
+    return {pair: s[0][0] === s[1][0], suited: s[0][1] === s[1][1], hi: rank(s[0]), lo: rank(s[1]), a: s[0], b: s[1]};
+  };
+  const premium = h => (h.pair && h.hi >= 12) || (!h.pair && h.a[0] === 'A' && h.b[0] === 'K');
+  const medium = c => {
+    const h = parts(c);
+    if (premium(h)) return false;
+    if (h.pair && h.hi >= 7 && h.hi <= 11) return true;
+    if (h.suited && h.a[0] === 'A' && h.lo >= 11) return true;
+    if (h.suited && h.a[0] === 'K' && h.b[0] === 'Q') return true;
+    return !h.pair && !h.suited && h.a[0] === 'A' && h.b[0] === 'Q';
+  };
+  const utgFold = c => {
+    const h = parts(c);
+    if (premium(h)) return false;
+    if (h.pair && h.hi >= 7 && h.hi <= 10) return true; // 77–TT
+    if (h.suited && h.a[0] === 'A' && h.b[0] === 'J') return true; // AJs
+    return h.suited && h.a[0] === 'K' && h.b[0] === 'Q'; // KQs
+  };
+  const MED = ALL.filter(medium);
+  const UTG_FOLD = ALL.filter(utgFold);
+  check(MED.length === 54, 'medium band is 54 combos (77–JJ, AQ, AJs, KQs)', String(MED.length));
+  check(UTG_FOLD.length === 32, 'UTG late-medium fold class is 32 combos (77–TT, AJs, KQs)', String(UTG_FOLD.length));
+
+  const openFrom = (pos, to) => [A(pos, 'raise', to)];
+  let hjRaises = 0, hjSizeBad = 0;
+  for (const c of MED) {
+    const v = view({pos: 'HJ', cards: c, pot: 350, toCall: 220, min: 340, legal: ['fold', 'call', 'raise', 'allin'], actions: openFrom('UTG', 220)});
+    const out = hero(v);
+    if (out.type === 'raise') {
+      hjRaises++;
+      if (out.to !== 660) hjSizeBad++;
+    }
+  }
+  check(hjRaises === MED.length && hjSizeBad === 0, 'HJ medium band 3-bets a single UTG min-open to 3×', `${hjRaises}/${MED.length}, bad size ${hjSizeBad}`);
+
+  for (const pos of ['BTN', 'SB', 'BB']) {
+    let n = 0, bad = 0;
+    for (const c of MED) {
+      const toCall = 220 - (pos === 'SB' ? 50 : pos === 'BB' ? 100 : 0);
+      const v = view({pos, cards: c, pot: 370, toCall, min: 340, bet: pos === 'SB' ? 50 : pos === 'BB' ? 100 : 0,
+        stack: pos === 'SB' ? 9950 : pos === 'BB' ? 9900 : 10000,
+        legal: ['fold', 'call', 'raise', 'allin'], actions: openFrom('HJ', 220)});
+      const out = hero(v);
+      if (out.type === 'raise' && out.to === 660) n++;
+      else bad++;
+    }
+    check(n === MED.length && bad === 0, `${pos} medium band 3-bets a single HJ min-open to 3×`, `${n}/${MED.length}`);
+  }
+
+  // Caller in the pot: large sample, blocker seats and LATE_3BET seats, 0 raises.
+  let callerSpots = 0, callerRaises = 0;
+  const callerPatterns = [
+    () => [A('UTG', 'raise', 220), A('HJ', 'call', 220)],
+    () => [A('UTG', 'call', 100), A('HJ', 'raise', 220)],
+    () => [A('HJ', 'raise', 220), A('CO', 'call', 220)],
+    () => [A('UTG', 'call', 100), A('CO', 'raise', 220)],
+  ];
+  for (let pot = 150; pot <= 384; pot++) {
+    for (const pos of ['HJ', 'CO', 'BTN', 'SB', 'BB']) {
+      for (const c of MED) {
+        for (const actsFn of callerPatterns) {
+          const v = view({pos, cards: c, pot, toCall: 220, min: 340, legal: ['fold', 'call', 'raise', 'allin'], actions: actsFn()});
+          callerSpots++;
+          if (hero(v).type === 'raise' || hero(v).type === 'allin') callerRaises++;
+        }
+      }
+    }
+  }
+  check(callerRaises === 0 && callerSpots > 100000, 'LATE_3BET/medium never fires with a caller in the pot', `${callerRaises} raises / ${callerSpots} spots`);
+
+  let utgOpenFold = 0, utgFaceFold = 0;
+  for (const c of UTG_FOLD) {
+    const unopened = hero(view({pos: 'UTG', cards: c, pot: 150, toCall: 100, min: 200, legal: ['fold', 'call', 'raise', 'allin'], actions: []}));
+    if (unopened.type === 'fold') utgOpenFold++;
+    const facing = hero(view({pos: 'UTG', cards: c, pot: 450, toCall: 300, min: 500, legal: ['fold', 'call', 'raise', 'allin'], actions: [A('CO', 'raise', 300)]}));
+    if (facing.type === 'fold') utgFaceFold++;
+  }
+  check(utgOpenFold === UTG_FOLD.length, 'UTG folds 77–TT / AJs / KQs unopened', `${utgOpenFold}/${UTG_FOLD.length}`);
+  check(utgFaceFold === UTG_FOLD.length, 'UTG does not 3-bet 77–TT / AJs / KQs', `${utgFaceFold}/${UTG_FOLD.length}`);
+
+  const jj = hero(view({pos: 'UTG', cards: ['Jc', 'Jd'], pot: 150, toCall: 100, min: 200, legal: ['fold', 'call', 'raise', 'allin'], actions: []}));
+  const aq = hero(view({pos: 'UTG', cards: ['Ac', 'Qd'], pot: 150, toCall: 100, min: 200, legal: ['fold', 'call', 'raise', 'allin'], actions: []}));
+  const aqs = hero(view({pos: 'UTG', cards: ['As', 'Qs'], pot: 150, toCall: 100, min: 200, legal: ['fold', 'call', 'raise', 'allin'], actions: []}));
+  const aks = hero(view({pos: 'UTG', cards: ['As', 'Ks'], pot: 150, toCall: 100, min: 200, legal: ['fold', 'call', 'raise', 'allin'], actions: []}));
+  check(jj.type === 'raise' && jj.to === 300 && aq.type === 'raise' && aq.to === 300 && aqs.type === 'raise' && aqs.to === 300,
+    'UTG still opens JJ and AQ to 300', JSON.stringify({jj, aq, aqs}));
+  check(aks.type === 'allin', 'UTG AKs still jams', JSON.stringify(aks));
+
+  const hj77 = hero(view({pos: 'HJ', cards: ['7c', '7d'], pot: 150, toCall: 100, min: 200, legal: ['fold', 'call', 'raise', 'allin'], actions: [A('UTG', 'fold')]}));
+  const coAjs = hero(view({pos: 'CO', cards: ['Ac', 'Jc'], pot: 150, toCall: 100, min: 200, legal: ['fold', 'call', 'raise', 'allin'], actions: [A('UTG', 'fold'), A('HJ', 'fold')]}));
+  check(hj77.type === 'raise' && hj77.to === 300 && coAjs.type === 'raise' && coAjs.to === 300,
+    'HJ/CO still open the late mediums UTG now folds', JSON.stringify({hj77, coAjs}));
+
+  const capped = hero(view({pos: 'HJ', cards: ['Tc', 'Td'], pot: 350, toCall: 220, min: 340, stack: 800, max: 800,
+    legal: ['fold', 'call', 'raise', 'allin'], actions: openFrom('UTG', 220)}));
+  check(capped.type === 'fold', 'HJ 3-bet at 80%+ of our chips folds', JSON.stringify(capped));
+  const fatOpen = hero(view({pos: 'BTN', cards: ['Jc', 'Jd'], pot: 500, toCall: 301, min: 502,
+    legal: ['fold', 'call', 'raise', 'allin'], actions: [A('HJ', 'raise', 301)]}));
+  check(fatOpen.type === 'fold', 'medium band does not 3-bet an open above 3bb', JSON.stringify(fatOpen));
+  const withBlinds = hero(view({pos: 'HJ', cards: ['Ac', 'Jc'], pot: 350, toCall: 220, min: 340,
+    legal: ['fold', 'call', 'raise', 'allin'], actions: BLINDS.concat(openFrom('UTG', 220))}));
+  check(withBlinds.type === 'raise' && withBlinds.to === 660, 'HJ 3-bet ignores blind posts', JSON.stringify(withBlinds));
+}
+
 console.log(failed ? `SMOKE FAILED (${failed})` : 'SMOKE PASSED');
 process.exit(failed ? 1 : 0);
