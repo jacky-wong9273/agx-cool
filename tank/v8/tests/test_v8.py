@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import hashlib
+import io
 import json
 import math
 import random
@@ -36,10 +38,19 @@ from tank.v8.constants import (
 )
 from tank.v8.export_js import render_module
 from tank.v8.features import encode_obs, feature_dim, feature_names
-from tank.v8.model import DecisionNet, weights_sha256
+from tank.v8.model import POLICY_HEAD_STD, POLICY_HEADS, VALUE_HEAD_STD, DecisionNet, init_std, weights_sha256
 from tank.v8.parity import check_features, check_forward, run_js
-from tank.v8.reward import place_bonus, taken_out_penalty, uses_dense, uses_taken_out, window_dense
-from tank.v8.sim import CELL_UNITS as SIM_CELL, Match, Pickup, Shell, official_score
+from tank.v8.reward import (
+    place_bonus,
+    shared_place_bonus,
+    taken_out_penalty,
+    uses_dense,
+    uses_shaping,
+    uses_taken_out,
+    window_dense,
+    window_idle,
+)
+from tank.v8.sim import CELL_UNITS as SIM_CELL, REWARD_TERMS, Match, Pickup, Shell, official_score
 from tank.v8.train import (
     TR,
     FrozenPool,
@@ -51,15 +62,17 @@ from tank.v8.train import (
     loadout_advantages,
     mc_returns,
     metric_improved,
-    next_stop,
     parse_args,
     play_round,
     ppo_update,
     render_leaderboard,
     render_round_md,
     resolve_train_log,
+    reward_term_means,
     round_sample,
     save_checkpoint,
+    save_last,
+    summarize_eval,
     start_train_log,
     stop_train_log,
     scheduled_entropy,
@@ -93,14 +106,47 @@ class RewardTests(unittest.TestCase):
     def test_place_tables(self):
         for index, value in enumerate(PLACE_DEFAULT):
             self.assertEqual(place_bonus(index, "default"), value)
+            self.assertEqual(place_bonus(index, "locked"), value)
             self.assertEqual(place_bonus(index, "place_only"), value)
         for index, value in enumerate(PLACE_JACKY):
             self.assertEqual(place_bonus(index, "place_jacky"), value)
         self.assertTrue(uses_dense("default"))
+        self.assertTrue(uses_dense("locked"))
         self.assertFalse(uses_dense("place_only"))
         self.assertFalse(uses_dense("place_jacky"))
         self.assertTrue(uses_taken_out("default"))
+        self.assertTrue(uses_taken_out("locked"))
         self.assertFalse(uses_taken_out("place_jacky"))
+        self.assertTrue(uses_shaping("default"))
+        for mode in ("locked", "place_only", "place_jacky"):
+            self.assertFalse(uses_shaping(mode))
+
+    def test_locked_mode_is_the_pr39_reward(self):
+        report = reward_report("locked", damage=3, max_ticks=100)
+        acc = report["accounted"]
+        self.assertAlmostEqual(report["totals"][0], -109.7673, places=4)
+        self.assertEqual(acc["idle"], 0.0)
+        self.assertEqual(acc["star_denied"], 0.0)
+        # Seats 2 and 3 tie at 6 points; the seat index still decides.
+        self.assertEqual(report["places"][2:], [1, 2])
+        self.assertEqual([report["terms"][s]["place"] for s in (2, 3)], [0.0, -40.0])
+
+    def test_tied_seats_share_the_place_bonus(self):
+        order = [0, 1, 2, 3]
+        same = [(0,)] * 4
+        self.assertEqual(shared_place_bonus(order, same, "default"), [-12.5] * 4)
+        pair = [(-9,), (-6,), (-6,), (-4,)]
+        self.assertEqual(shared_place_bonus(order, pair, "default"), [50.0, -20.0, -20.0, -60.0])
+        bottom = [(-15,), (-6,), (0,), (0,)]
+        self.assertEqual(shared_place_bonus(order, bottom, "default"), [50.0, 0.0, -50.0, -50.0])
+        report = reward_report("default", damage=3, max_ticks=100)
+        self.assertEqual([report["terms"][s]["place"] for s in range(4)], [-60.0, 50.0, -20.0, -20.0])
+        self.assertEqual(sum(report["place_rewards"]), sum(PLACE_DEFAULT))
+        match = Match(seed=0, map_name="iron", max_ticks=10)
+        self.assertEqual(match.places(), [0, 1, 2, 3])
+        self.assertEqual(match.shared_places(), [1.5] * 4)
+        match.tanks[3].stars = 1
+        self.assertEqual(match.shared_places(), [2.0, 2.0, 2.0, 0.0])
 
     def test_kill_does_not_charge_the_life_in_the_dense_window(self):
         report = reward_report("default", damage=3, max_ticks=100)
@@ -397,26 +443,34 @@ class SimTests(unittest.TestCase):
         self.assertEqual(fallback_act(True, "boost")["loadout"], "boost")
 
     def test_shield_absorb_is_not_hull_loss(self):
-        match = Match(seed=2, map_name="iron", max_ticks=REWARD_WINDOW, reward_mode="default")
-        totals = [0.0] * 4
-        while match.tick < match.max_ticks:
-            match.begin()
-            if match.tick == 10:
-                tank = match.tanks[0]
-                tank.shield = 30
-                tank.shield_hp = 2
-                match.hurt(tank, 2, 1)
-                self.assertEqual(tank.hp, MAX_HP)
-                self.assertEqual(tank.shield_hp, 0)
-                self.assertEqual(tank.hp_lost_win, 0)
-                self.assertEqual(tank.lives, 3)
-            rewards, done = match.finish({})
-            for i, value in enumerate(rewards):
-                totals[i] += value
-            if done:
-                break
-        for seat, bonus in enumerate(PLACE_DEFAULT):
-            self.assertAlmostEqual(totals[seat], bonus, places=8)
+        for mode in ("locked", "default"):
+            match = Match(seed=2, map_name="iron", max_ticks=REWARD_WINDOW, reward_mode=mode)
+            totals = [0.0] * 4
+            while match.tick < match.max_ticks:
+                match.begin()
+                if match.tick == 10:
+                    tank = match.tanks[0]
+                    tank.shield = 30
+                    tank.shield_hp = 2
+                    match.hurt(tank, 2, 1)
+                    self.assertEqual(tank.hp, MAX_HP)
+                    self.assertEqual(tank.shield_hp, 0)
+                    self.assertEqual(tank.hp_lost_win, 0)
+                    self.assertEqual(tank.lives, 3)
+                rewards, done = match.finish({})
+                for i, value in enumerate(rewards):
+                    totals[i] += value
+                if done:
+                    break
+            if mode == "locked":
+                # PR #39: a four-way tie is broken by seat index.
+                for seat, bonus in enumerate(PLACE_DEFAULT):
+                    self.assertAlmostEqual(totals[seat], bonus, places=8)
+            else:
+                # Tie shared (−12.5 each), and every corner seat sat one full idle window.
+                for seat in range(4):
+                    self.assertAlmostEqual(totals[seat], -12.5 - 0.5, places=8)
+                    self.assertEqual(match.terms[seat]["dense"], 0.0)
 
     def test_partial_shield_counts_only_overflow_hull(self):
         match = Match(seed=0, map_name="iron", max_ticks=5)
@@ -847,7 +901,7 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertFalse(full.smoke)
         self.assertEqual(full.rounds, 1000)
         self.assertEqual(full.ticks, 1200)
-        self.assertEqual(full.patience, 50)
+        self.assertEqual(full.reward, "default")
         self.assertEqual(full.eval_every, 5)
         self.assertEqual(full.eval_rounds, 3)
         self.assertEqual(full.scripted_tables, 3)
@@ -869,7 +923,8 @@ class TrainScheduleTests(unittest.TestCase):
         narrow = parse_args(["--full", "--hidden", "128"])
         apply_defaults(narrow)
         self.assertEqual(narrow.hidden, 128)
-        self.assertIsNone(full.frozen_place_ceiling)
+        self.assertFalse(hasattr(full, "patience"))
+        self.assertFalse(hasattr(full, "frozen_place_ceiling"))
         plans = scripted_plans(full)
         self.assertEqual(len(plans), 3)
         self.assertEqual([bots for bots, _seed in plans], [[0, 10, 11, 1], [1, 10, 11, 2], [2, 10, 11, 3]])
@@ -1063,26 +1118,18 @@ class TrainScheduleTests(unittest.TestCase):
         match.hurt(match.tanks[2], 1, 1)
         self.assertEqual([row["type"] for row in match.highlights], ["died", "kill"])
 
-    def test_patience_and_frozen_ceiling(self):
-        reason, poor, _note = next_stop(10, 10, 50, None, 2.0, None)
-        self.assertIsNone(reason)
-        reason, poor, _note = next_stop(60, 10, 50, poor, 2.0, None)
-        self.assertEqual(reason, "patience")
-        reason, poor, _note = next_stop(10, 10, 50, None, 2.0, 1.0)
-        self.assertIsNone(reason)
-        self.assertEqual(poor, 10)
-        reason, poor, note = next_stop(60, 60, 50, poor, 2.4, 1.0)
-        self.assertEqual(reason, "frozen_place")
-        self.assertIn("worse than ceiling", note)
-        reason, poor, _note = next_stop(70, 70, 50, poor, 0.5, 1.0)
-        self.assertIsNone(reason)
-        self.assertIsNone(poor)
-        reason, poor, note = next_stop(20, 20, 50, 10, None, 1.0)
-        self.assertIsNone(reason)
-        self.assertEqual(poor, 10)
-        self.assertIn("unavailable", note)
-        reason, _poor, _note = next_stop(60, 10, 50, 10, 2.0, 1.0)
-        self.assertEqual(reason, "patience+frozen_place")
+    def test_early_stop_flags_are_rejected(self):
+        for flag, value in (("--patience", "50"), ("--min-rounds", "200"), ("--frozen-place-ceiling", "1.5")):
+            args = parse_args(["--full", flag, value])
+            with self.assertRaises(SystemExit) as caught:
+                apply_defaults(args)
+            self.assertIn("no early stop", str(caught.exception))
+        for flag in ("--idle-penalty", "--star-denied"):
+            with self.assertRaises(SystemExit):
+                apply_defaults(parse_args(["--full", flag, "-1"]))
+        off = parse_args(["--full", "--idle-penalty", "0", "--star-denied", "0"])
+        apply_defaults(off)
+        self.assertEqual((off.idle_penalty, off.star_denied), (0.0, 0.0))
 
     def test_checkpoint_roundtrip(self):
         torch.manual_seed(0)
@@ -1130,7 +1177,6 @@ class ReviewOpusTests(unittest.TestCase):
         full = parse_args(["--full"])
         apply_defaults(full)
         self.assertEqual(full.value_scale, 50.0)
-        self.assertEqual(full.min_rounds, 200)
         self.assertEqual(full.minibatches, 2)
         self.assertEqual(full.target_kl, 0.02)
         with self.assertRaises(SystemExit):
@@ -1147,18 +1193,6 @@ class ReviewOpusTests(unittest.TestCase):
             self.assertAlmostEqual(a / 50.0, b, places=12)
         self.assertEqual([t.reward for t in trs], [2.0, -1.5, 50.0])
 
-    def test_min_rounds_blocks_early_stop(self):
-        reason, poor, _note = next_stop(60, 10, 50, None, 2.0, 1.0, 200)
-        self.assertIsNone(reason)
-        self.assertEqual(poor, 60)
-        reason, _poor, _note = next_stop(195, 10, 50, poor, 2.0, 1.0, 200)
-        self.assertIsNone(reason)
-        reason, _poor, _note = next_stop(200, 10, 50, poor, 2.0, 1.0, 200)
-        self.assertEqual(reason, "patience+frozen_place")
-        reason, _poor, _note = next_stop(200, 10, 50, None, 2.0, None, 200)
-        self.assertEqual(reason, "patience")
-        reason, _poor, _note = next_stop(60, 10, 50, None, 2.0, None, 0)
-        self.assertEqual(reason, "patience")
 
     def test_nonfinite_ppo_step_is_dropped(self):
         torch.manual_seed(0)
@@ -1222,6 +1256,225 @@ class ReviewOpusTests(unittest.TestCase):
         self.assertEqual(old[0]["places"], new[0]["places"])
         self.assertEqual(old[0]["scores"], new[0]["scores"])
         self.assertEqual(old[0]["seats"], new[0]["seats"])
+
+
+def _center(cell):
+    return cell[0] * CELL_UNITS + CELL_UNITS // 2, cell[1] * CELL_UNITS + CELL_UNITS // 2
+
+
+def _run(match: Match, hook=None) -> list[float]:
+    totals = [0.0] * 4
+    while not match.finished:
+        match.begin()
+        if hook:
+            hook(match)
+        rewards, _done = match.finish({})
+        totals = [a + b for a, b in zip(totals, rewards)]
+    return totals
+
+
+class FullBudgetRewardTests(unittest.TestCase):
+    def test_idle_window_rules(self):
+        self.assertTrue(window_idle(50, 50, False, 0, 0, 0))
+        self.assertFalse(window_idle(49, 50, False, 0, 0, 0))
+        self.assertFalse(window_idle(50, 50, True, 0, 0, 0))
+        self.assertFalse(window_idle(50, 50, False, 1, 0, 0))
+        self.assertFalse(window_idle(50, 50, False, 0, 1, 0))
+        self.assertFalse(window_idle(50, 50, False, 0, 0, 1))
+
+    def test_corner_campers_pay_idle_and_locked_does_not(self):
+        camp = Match(seed=0, map_name="iron", max_ticks=100)
+        totals = _run(camp)
+        self.assertEqual([t.idle_windows for t in camp.tanks], [2, 2, 2, 2])
+        for seat in range(4):
+            self.assertEqual(camp.terms[seat]["idle"], -1.0)
+            self.assertAlmostEqual(totals[seat], -12.5 - 1.0, places=8)
+        locked = Match(seed=0, map_name="iron", max_ticks=100, reward_mode="locked")
+        self.assertEqual(_run(locked), list(PLACE_DEFAULT))
+        self.assertEqual([t.idle_windows for t in locked.tanks], [0, 0, 0, 0])
+        off = Match(seed=0, map_name="iron", max_ticks=100, idle_penalty=0.0)
+        _run(off)
+        self.assertEqual([off.terms[s]["idle"] for s in range(4)], [0.0] * 4)
+
+    def test_star_rival_hit_and_death_each_clear_idle(self):
+        match = Match(seed=0, map_name="iron", max_ticks=50)
+        star_seat, near_a, near_b, shooter = match.tanks[0], match.tanks[1], match.tanks[2], match.tanks[3]
+        sx, sy = star_seat.cell
+        match.pickups.append(Pickup("star", *_center((sx - 2, sy))))
+        near_b.ux, near_b.uy = _center((near_a.cell[0] + 3, near_a.cell[1]))
+
+        def hook(m):
+            if m.tick == 20:
+                m.hurt(near_a, 1, shooter.seat)
+
+        _run(match, hook)
+        self.assertEqual([t.idle_windows for t in match.tanks], [0, 0, 0, 0])
+        self.assertEqual(shooter.stars + shooter.kills, 0)
+
+        dead = Match(seed=0, map_name="iron", max_ticks=50)
+
+        def kill(m):
+            if m.tick == 10:
+                m.hurt(m.tanks[0], 3, 1)
+
+        _run(dead, kill)
+        self.assertEqual([t.idle_windows for t in dead.tanks], [0, 0, 1, 1])
+
+    def test_star_denied_charges_rivals_with_lives(self):
+        match = Match(seed=0, map_name="iron", max_ticks=50)
+        out = match.tanks[3]
+        out.lives, out.alive, out.hp = 0, False, 0
+
+        def hook(m):
+            if m.tick == 5:
+                m.pickups.append(Pickup("star", *_center(m.tanks[0].cell)))
+
+        _run(match, hook)
+        self.assertEqual(match.tanks[0].stars, 1)
+        self.assertEqual(match.terms[0]["dense"], 2.0)
+        self.assertEqual(match.terms[0]["star_denied"], 0.0)
+        self.assertEqual([match.terms[s]["star_denied"] for s in (1, 2, 3)], [-0.25, -0.25, 0.0])
+        quiet = Match(seed=0, map_name="iron", max_ticks=50, star_denied=0.0)
+        _run(quiet, hook)
+        self.assertEqual([quiet.terms[s]["star_denied"] for s in range(4)], [0.0] * 4)
+
+    def test_held_metric_uses_shared_places_and_terms_are_logged(self):
+        stats = [
+            {
+                "bots": [0, 1, 2, 3],
+                "places": [0, 1, 2, 3],
+                "shared_places": [1.5, 1.5, 1.5, 1.5],
+                "scores": [6, 6, 6, 6],
+                "seats": [
+                    {"bot": b, "idle_windows": 2, "terms": {k: (-1.0 if k == "idle" else 0.0) for k in REWARD_TERMS}}
+                    for b in (0, 1, 2, 3)
+                ],
+            }
+        ]
+        report = summarize_eval(stats)
+        self.assertEqual([report[str(i)]["mean_place"] for i in range(4)], [1.5] * 4)
+        means = reward_term_means(stats)
+        self.assertEqual(means["idle"], -1.0)
+        self.assertEqual(means["total"], -1.0)
+        self.assertEqual(means["n"], 4)
+
+    def test_full_budget_runs_every_round_with_no_improvement(self):
+        import tank.v8.train as train
+
+        fixed = {
+            str(i): {
+                "mean_place": 1.5,
+                "mean_score": 6.0,
+                "vs_v5_v6_n": 0,
+                "vs_v5_v6_mean_place": None,
+                "vs_v5_v6_mean_score": None,
+            }
+            for i in range(10)
+        }
+        original = train.held_league
+        train.held_league = lambda *a, **k: copy.deepcopy(fixed)
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = Path(tmp) / "train.txt"
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    summary = train.main(
+                        [
+                            "--full", "--rounds", "12", "--ticks", "20", "--hidden", "16", "--eval-every", "2",
+                            "--skip-frozen", "--sample-every", "0", "--out", tmp, "--log", str(log_path),
+                        ]
+                    )
+                finally:
+                    train.held_league = original
+                    stop_train_log()
+            text = log_path.read_text()
+            best = json.loads((Path(tmp) / "checkpoints" / "best" / "meta.json").read_text())
+            last = json.loads((Path(tmp) / "checkpoints" / "last" / "meta.json").read_text())
+        self.assertEqual(summary["rounds_ran"], 12)
+        self.assertEqual(summary["stop_reason"], "rounds")
+        self.assertFalse(summary["early_stop"])
+        self.assertEqual(summary["best_round"], 2)
+        self.assertEqual(summary["rounds_since_best"], 10)
+        self.assertEqual((best["round"], last["round"]), (2, 12))
+        self.assertIn("round 12/12 end", text)
+        self.assertIn("since_best=10", text)
+        self.assertIn("reward-terms net-seat mean", text)
+        self.assertNotIn("early stop", text)
+        self.assertLessEqual(summary["parity_forward_max_abs"], 1e-5)
+
+    def test_save_last_overwrites(self):
+        torch.manual_seed(0)
+        nets = [DecisionNet(4, 4) for _ in range(10)]
+        with tempfile.TemporaryDirectory() as tmp:
+            save_last(nets, Path(tmp), 5, None)
+            dest = save_last(nets, Path(tmp), 10, None)
+            meta = json.loads((dest / "meta.json").read_text())
+            self.assertEqual(meta["round"], 10)
+            self.assertTrue((dest / "net_09.pt").exists())
+
+
+class InitTests(unittest.TestCase):
+    def _net(self, seed: int = 20261015, hidden: int = 256) -> DecisionNet:
+        torch.manual_seed(seed)
+        return DecisionNet(feature_dim(), hidden)
+
+    def test_every_linear_layer_is_covered(self):
+        net = self._net()
+        linears = {name for name, mod in net.named_modules() if isinstance(mod, torch.nn.Linear)}
+        self.assertEqual(linears, {"fc1", "fc2", *POLICY_HEADS, "value"})
+        self.assertEqual(set(net.state_dict()), {f"{n}.{p}" for n in linears for p in ("weight", "bias")})
+        with self.assertRaises(KeyError):
+            init_std("trunk", 8)
+
+    def test_weights_are_gaussian_at_the_documented_std_and_biases_zero(self):
+        net = self._net()
+        self.assertAlmostEqual(init_std("fc1", 348), math.sqrt(2 / 348))
+        self.assertAlmostEqual(init_std("fc2", 256), math.sqrt(2 / 256))
+        self.assertEqual(init_std("value", 256), VALUE_HEAD_STD)
+        self.assertEqual(init_std("move", 256), POLICY_HEAD_STD)
+        self.assertEqual((POLICY_HEAD_STD, VALUE_HEAD_STD), (0.01, 0.01))
+        for name in ("fc1", "fc2", *POLICY_HEADS, "value"):
+            layer = getattr(net, name)
+            w = layer.weight.detach().double().reshape(-1)
+            want = init_std(name, layer.in_features)
+            self.assertEqual(int(torch.count_nonzero(w)), w.numel(), name)
+            self.assertLess(abs(float(w.mean())), 4 * want / math.sqrt(w.numel()), name)
+            tol = 0.02 if name in ("fc1", "fc2") else 0.2
+            self.assertLess(abs(float(w.std()) / want - 1), tol, name)
+            self.assertEqual(int(torch.count_nonzero(layer.bias)), 0, name)
+        for name in ("fc1", "fc2"):
+            w = getattr(net, name).weight.detach().double().reshape(-1)
+            z = (w - w.mean()) / w.std()
+            kurtosis = float((z**4).mean())
+            self.assertGreater(kurtosis, 2.8, name)
+            self.assertLess(kurtosis, 3.2, name)
+
+    def test_trunk_keeps_scale_and_heads_start_near_uniform(self):
+        net = self._net()
+        rows = []
+        for seed in range(6):
+            match = Match(seed=seed, map_name="iron", max_ticks=5, loadouts=list(LOADOUTS))
+            match.begin()
+            rows.extend(encode_obs(match.observation(seat)) for seat in range(4))
+        x = torch.tensor(rows, dtype=torch.float32)
+        with torch.no_grad():
+            h1 = torch.relu(net.fc1(x))
+            h2 = net.trunk(x)
+            out = net(x)
+        rms = lambda t: float(t.pow(2).mean().sqrt())
+        self.assertGreater(rms(h1) / rms(x), 0.6)
+        self.assertGreater(rms(h2) / rms(h1), 0.6)
+        for name in POLICY_HEADS:
+            logits = out[name]
+            n = logits.shape[-1]
+            entropy = torch.distributions.Categorical(logits=logits).entropy()
+            self.assertGreaterEqual(float(entropy.min()), 0.99 * math.log(n), name)
+            self.assertLess(float(logits.abs().max()), 0.5, name)
+        self.assertLess(float(out["value"].std()), 0.1)
+        self.assertLess(float(out["value"].abs().max()), 0.5)
+
+    def test_same_seed_same_weights(self):
+        self.assertEqual(weights_sha256(self._net(5, 16)), weights_sha256(self._net(5, 16)))
+        self.assertNotEqual(weights_sha256(self._net(5, 16)), weights_sha256(self._net(6, 16)))
 
 
 if __name__ == "__main__":

@@ -8,10 +8,34 @@ the six unlocked networks. Value head is the critic.
 
 from __future__ import annotations
 
+import math
+
 import torch
 import torch.nn as nn
 
 from tank.v8.constants import N_AIM, N_FIRE, N_LOADOUT, N_MOVE, N_UTIL
+
+POLICY_HEADS = ("move", "aim", "fire", "util", "loadout")
+# Small policy-logit weights start every head near uniform (PPO practice).
+POLICY_HEAD_STD = 0.01
+# Small too: at sqrt(1/fan_in) the untrained critic is ~13 return points of noise
+# per state (after --value-scale 50), and GAE passes that into every advantage.
+VALUE_HEAD_STD = 0.01
+
+
+def init_std(name: str, fan_in: int) -> float:
+    """Std of the Gaussian each weight matrix is drawn from. Biases start at 0.
+
+    fc1 / fc2 feed a ReLU: Kaiming (He) normal, sqrt(2 / fan_in).
+    Policy heads: POLICY_HEAD_STD. Value head: VALUE_HEAD_STD.
+    """
+    if name in ("fc1", "fc2"):
+        return math.sqrt(2.0 / fan_in)
+    if name in POLICY_HEADS:
+        return POLICY_HEAD_STD
+    if name == "value":
+        return VALUE_HEAD_STD
+    raise KeyError(name)
 
 
 class DecisionNet(nn.Module):
@@ -27,6 +51,15 @@ class DecisionNet(nn.Module):
         self.util = nn.Linear(hidden, N_UTIL)
         self.loadout = nn.Linear(hidden, N_LOADOUT)
         self.value = nn.Linear(hidden, 1)
+        self.reset_parameters()
+
+    def reset_parameters(self) -> None:
+        """Gaussian N(0, init_std²) for every weight matrix, zero biases. Never all-zero weights."""
+        with torch.no_grad():
+            for name in ("fc1", "fc2", *POLICY_HEADS, "value"):
+                layer = getattr(self, name)
+                layer.weight.normal_(0.0, init_std(name, layer.in_features))
+                layer.bias.zero_()
 
     def trunk(self, x: torch.Tensor) -> torch.Tensor:
         return torch.relu(self.fc2(torch.relu(self.fc1(x))))

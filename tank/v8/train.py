@@ -1,31 +1,34 @@
 """Self-play league. Ten from-scratch nets, frozen v5/v6, PPO.
 
 Default reward is Jacky's windowed dense term + taken-out curve + place
-+50/0/−40/−60. Ablations: ``place_only``, ``place_jacky``.
++50/0/−40/−60, plus two small shaping terms (idle −0.5 per idle 50-tick
+window, −0.25 per star a rival picks up) and tie-shared place bonuses.
+``--reward locked`` is the PR #39 reward exactly. Ablations: ``place_only``,
+``place_jacky``.
 
 Dense ``−0.5×hp_lost`` is hull damage inside the 50-tick window only.
 A lost life is not subtracted again there; the taken-out curve covers it.
 
-    python -m tank.v8.train
-    bash tank/v8/run.sh
+    python -m tank.v8.train --full
+    bash tank/v8/run.sh --full
 
 CUDA when it is present (batch-1 forwards, PPO update). CPU smoke otherwise,
 unless ``--full``.
 
 PPO regresses the critic on return / ``--value-scale`` (50), splits each epoch
 into ``--minibatches`` (2), and stops a net's round early past 1.5 x
-``--target-kl`` (0.02). Early stop never fires before ``--min-rounds`` (200).
-See docs/tank/v8/REVIEW_OPUS.md.
+``--target-kl`` (0.02). See docs/tank/v8/TRAINING.md.
 
-A full run caps at 1000 rounds of 1200 ticks at hidden width 256. Every
-``--eval-every`` rounds (default 5) a fixed greedy held league scores mean
-place, then mean score. That league is 3 greedy partitions plus
-``--scripted-tables`` v5/v6 tables (default 3). Adam's peak is ``--lr``
-(3e-4): a 5-round linear warmup when the cap is longer than that, then
-cosine decay to ``--lr-end`` (3e-5). Entropy anneals linearly from 0.01 to
-0.001 over the same cap. The best weights are checkpointed. Training stops
-after ``--patience`` rounds (default 50) with no improvement. The JS export
-loads that checkpoint.
+A full run is exactly ``--rounds`` (1000) rounds of 1200 ticks at hidden
+width 256. There is no early stop. Every ``--eval-every`` rounds (default 5)
+a fixed greedy held league scores mean place (tied seats share their mean
+place), then mean score. That league is 3 greedy partitions plus
+``--scripted-tables`` v5/v6 tables (default 3). Each check that improves the
+metric saves ``checkpoints/best``; every check also refreshes
+``checkpoints/last``. Adam's peak is ``--lr`` (3e-4): a 5-round linear warmup,
+then cosine decay to ``--lr-end`` (3e-5) on the last round. Entropy anneals
+linearly from 0.01 to 0.001 over the same rounds. The JS export loads
+``checkpoints/best``.
 """
 
 from __future__ import annotations
@@ -47,23 +50,53 @@ import torch.nn as nn
 from torch.distributions import Categorical
 
 from tank.v8.actions import commands_from_heads, fallback_act, masks, sanitize_commands
-from tank.v8.constants import DEFAULT_SEED, LOADOUTS, N_AIM, N_BOTS, N_FIRE, N_MOVE, N_NETS, N_UTIL
+from tank.v8.constants import (
+    DEFAULT_SEED,
+    IDLE_PENALTY,
+    LOADOUTS,
+    N_AIM,
+    N_BOTS,
+    N_FIRE,
+    N_MOVE,
+    N_NETS,
+    N_UTIL,
+    STAR_DENIED,
+)
 from tank.v8.export_js import write_module
 from tank.v8.features import encode_obs, feature_dim, feature_names
 from tank.v8.model import DecisionNet, export_state, head_logp, masked_logits, weights_sha256
 from tank.v8.parity import check_features, check_forward
-from tank.v8.sim import Match
+from tank.v8.reward import REWARD_MODES
+from tank.v8.sim import REWARD_TERMS, Match
 
 ROOT = Path(__file__).resolve().parents[2]
 FROZEN = Path(__file__).resolve().parent / "frozen"
 V5 = 10
 V6 = 11
+# Early-stop flags from PR #33 / #39. A run always spends the full --rounds budget.
+REMOVED_FLAGS = ("--patience", "--min-rounds", "--frozen-place-ceiling")
+
+
+def _removed_dest(flag: str) -> str:
+    return "removed_" + flag.lstrip("-").replace("-", "_")
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="tank v8 self-play")
     p.add_argument("--seed", type=int, default=DEFAULT_SEED)
-    p.add_argument("--reward", choices=("default", "place_only", "place_jacky"), default="default")
+    p.add_argument("--reward", choices=REWARD_MODES, default="default")
+    p.add_argument(
+        "--idle-penalty",
+        type=float,
+        default=IDLE_PENALTY,
+        help="default reward: charge per idle 50-tick window; 0 disables",
+    )
+    p.add_argument(
+        "--star-denied",
+        type=float,
+        default=STAR_DENIED,
+        help="default reward: charge per star a rival picks up; 0 disables",
+    )
     p.add_argument("--rounds", type=int, default=None)
     p.add_argument("--ticks", type=int, default=None)
     p.add_argument("--hidden", type=int, default=256)
@@ -107,25 +140,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=None,
         help="v5/v6 scripted tables inside each held league; default 3, smoke 1",
     )
-    p.add_argument("--patience", type=int, default=50, help="stop after this many rounds with no better held place")
-    p.add_argument(
-        "--min-rounds",
-        type=int,
-        default=200,
-        help="no early stop (patience or frozen ceiling) before this round; 0 restores the old behaviour",
-    )
     p.add_argument(
         "--sample-every",
         type=int,
         default=20,
         help="write a readable dump of that training round; 0 disables",
     )
-    p.add_argument(
-        "--frozen-place-ceiling",
-        type=float,
-        default=None,
-        help="optional: stop if the best net's vs-frozen mean place stays worse than this (0 is 1st) for --patience rounds",
-    )
+    for flag in REMOVED_FLAGS:
+        p.add_argument(flag, dest=_removed_dest(flag), default=None, help=argparse.SUPPRESS)
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--full", action="store_true")
     p.add_argument("--skip-eval", action="store_true")
@@ -279,6 +301,16 @@ def apply_defaults(args: argparse.Namespace) -> None:
         args.scripted_tables = 1 if args.smoke else 3
     if not (args.value_scale > 0 and math.isfinite(args.value_scale)):
         raise SystemExit(f"--value-scale must be a positive finite number, got {args.value_scale}")
+    for flag in REMOVED_FLAGS:
+        if getattr(args, _removed_dest(flag)) is not None:
+            raise SystemExit(
+                f"{flag} was removed: there is no early stop, every run trains all --rounds "
+                f"({args.rounds}) rounds and keeps checkpoints/best. Drop the flag."
+            )
+    for name in ("idle_penalty", "star_denied"):
+        value = getattr(args, name)
+        if not (value >= 0 and math.isfinite(value)):
+            raise SystemExit(f"--{name.replace('_', '-')} must be a finite number >= 0, got {value}")
 
 
 class FrozenPool:
@@ -499,6 +531,8 @@ def play_round(nets, pool, rng, args, device, greedy: bool, groups: list[list[in
             window=args.window,
             taken_c=args.taken_c,
             loadouts=skills,
+            idle_penalty=args.idle_penalty,
+            star_denied=args.star_denied,
         )
         seats = []
         for seat, bot in enumerate(bots):
@@ -611,6 +645,7 @@ def play_round(nets, pool, rng, args, device, greedy: bool, groups: list[list[in
         seat_rows = []
         for seat, bot in enumerate(bots):
             tank = match.tanks[seat]
+            terms = {k: float(v) for k, v in match.terms[seat].items()}
             seat_rows.append(
                 {
                     "seat": seat,
@@ -626,6 +661,9 @@ def play_round(nets, pool, rng, args, device, greedy: bool, groups: list[list[in
                     "suicides": int(tank.suicides),
                     "hp": int(tank.hp),
                     "alive": bool(tank.alive),
+                    "idle_windows": int(tank.idle_windows),
+                    "reward": sum(terms.values()),
+                    "terms": terms,
                 }
             )
         highlights = []
@@ -640,6 +678,7 @@ def play_round(nets, pool, rng, args, device, greedy: bool, groups: list[list[in
             {
                 "bots": bots,
                 "places": places,
+                "shared_places": match.shared_places(),
                 "scores": [t.score() for t in match.tanks],
                 "loadouts": [t.skill for t in match.tanks],
                 "match_seed": match.seed,
@@ -740,10 +779,13 @@ def round_sample(round_no: int, stats: list, losses: list[dict], lr: float, entr
         "map": args.map,
         "ticks": args.ticks,
         "reward": args.reward,
+        "idle_penalty": getattr(args, "idle_penalty", IDLE_PENALTY),
+        "star_denied": getattr(args, "star_denied", STAR_DENIED),
         "hidden": args.hidden,
         "lr": lr,
         "entropy": entropy,
         "partition": [st["bots"] for st in stats],
+        "reward_terms": reward_term_means(stats),
         "ppo": ppo_rows(losses),
         "matches": matches,
         "note": "Human sample of one training round. P1 is first. Score is official points.",
@@ -774,8 +816,11 @@ def render_round_md(doc: dict) -> str:
         "",
         "PPO: " + " ".join(ppo),
         "",
+        format_reward_terms_doc(doc.get("reward_terms") or {}),
+        "",
         "P1 is first. Score is official points (3×kills + 2×stars + 2×lives).",
         "A seat cell is `bot/loadout Pplace score (k kills, s stars, L lives, d deaths)`.",
+        "Reward is that seat's training return for the match (all terms, undiscounted). Ties share the place bonus.",
         "",
     ]
     for match in doc["matches"]:
@@ -790,12 +835,16 @@ def render_round_md(doc: dict) -> str:
             lines.append(format_tally(match["match"], tally).strip())
             lines.append("")
         lines.append(
-            "| Seat | Bot | Loadout | Place | Score | Kills | Stars | Lives | Deaths | Suicides | HP | Alive |"
+            "| Seat | Bot | Loadout | Place | Score | Kills | Stars | Lives | Deaths | Suicides | HP | Alive "
+            "| Idle windows | Reward |"
         )
-        lines.append("| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |")
+        lines.append(
+            "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |"
+        )
         for seat in match["seats"]:
             lines.append(
-                "| {seat} | {bot} {who} | {loadout} | P{place} | {score} | {kills} | {stars} | {lives} | {deaths} | {suicides} | {hp} | {alive} |".format(
+                "| {seat} | {bot} {who} | {loadout} | P{place} | {score} | {kills} | {stars} | {lives} | {deaths} "
+                "| {suicides} | {hp} | {alive} | {idle} | {reward:.2f} |".format(
                     seat=seat.get("seat"),
                     bot=seat.get("bot"),
                     who=seat.get("who"),
@@ -809,6 +858,8 @@ def render_round_md(doc: dict) -> str:
                     suicides=int(seat.get("suicides") or 0),
                     hp=seat.get("hp"),
                     alive=seat.get("alive"),
+                    idle=int(seat.get("idle_windows") or 0),
+                    reward=float(seat.get("reward") or 0.0),
                 )
             )
         lines.append("")
@@ -1048,17 +1099,51 @@ def format_ppo_diag(losses: list[dict]) -> str:
     )
 
 
+def reward_term_means(stats: list) -> dict:
+    """Mean undiscounted return per network seat this round, split by term."""
+    rows = [row for st in stats for row in (st.get("seats") or []) if int(row.get("bot", N_NETS)) < N_NETS]
+    if not rows:
+        return {}
+    n = len(rows)
+    out = {k: sum(float((row.get("terms") or {}).get(k, 0.0)) for row in rows) / n for k in REWARD_TERMS}
+    out["total"] = sum(out[k] for k in REWARD_TERMS)
+    out["idle_windows"] = sum(int(row.get("idle_windows") or 0) for row in rows) / n
+    out["n"] = n
+    return out
+
+
+def format_reward_terms_doc(means: dict) -> str:
+    if not means:
+        return "Reward terms: none."
+    parts = ", ".join(f"{k} {means[k]:+.2f}" for k in REWARD_TERMS)
+    return f"Reward terms, mean per network seat: {parts}, total {means['total']:+.2f}, idle windows {means['idle_windows']:.1f}."
+
+
+def format_reward_terms(stats: list) -> str:
+    """One line: mean return per net seat, by term. Shows whether a shaping term dominates."""
+    means = reward_term_means(stats)
+    if not means:
+        return "  reward-terms none"
+    parts = " ".join(f"{k}={means[k]:+.2f}" for k in REWARD_TERMS)
+    return (
+        f"  reward-terms net-seat mean  {parts} total={means['total']:+.2f} "
+        f"idle_windows={means['idle_windows']:.1f} n={means['n']}"
+    )
+
+
 def summarize_eval(stats: list) -> dict:
+    """Per-net held report. Place is tie-shared: a full tie is the mean of the places it covers."""
     per = {i: {"place": [], "score": [], "vs_frozen_place": [], "vs_frozen_score": []} for i in range(N_NETS)}
     for st in stats:
         frozen = V5 in st["bots"] or V6 in st["bots"]
+        places = st.get("shared_places") or st["places"]
         for seat, bot in enumerate(st["bots"]):
             if bot >= N_NETS:
                 continue
-            per[bot]["place"].append(st["places"][seat])
+            per[bot]["place"].append(places[seat])
             per[bot]["score"].append(st["scores"][seat])
             if frozen:
-                per[bot]["vs_frozen_place"].append(st["places"][seat])
+                per[bot]["vs_frozen_place"].append(places[seat])
                 per[bot]["vs_frozen_score"].append(st["scores"][seat])
 
     def avg(xs):
@@ -1152,73 +1237,41 @@ def frozen_vs_place(report: dict, net_id: int) -> float | None:
     return float(value)
 
 
-def next_stop(
-    round_no: int,
-    best_round: int | None,
-    patience: int,
-    poor_since: int | None,
-    vs_place: float | None,
-    ceiling: float | None,
-    min_rounds: int = 0,
-) -> tuple[str | None, int | None, str | None]:
-    """Decide whether this held check ends training.
-
-    Place index 0 is first. A vs-frozen place above ``ceiling`` is poor.
-    ``vs_place is None`` does not start, extend, or clear that streak.
-    Patience is counted in training rounds from the last improvement, or
-    from the first poor vs-frozen check. Before ``min_rounds`` the streaks
-    are still tracked, but no stop is returned.
-    """
-    patience_hit = best_round is not None and round_no - best_round >= patience
-    note = None
-    frozen_hit = False
-    if ceiling is not None and vs_place is not None:
-        if vs_place > ceiling:
-            if poor_since is None:
-                poor_since = round_no
-            note = (
-                f"vs-frozen mean_place={vs_place:.3f} worse than ceiling {ceiling:g} "
-                f"since round {poor_since}"
-            )
-            frozen_hit = round_no - poor_since >= patience
-        else:
-            poor_since = None
-            note = f"vs-frozen mean_place={vs_place:.3f} within ceiling {ceiling:g}"
-    elif ceiling is not None and vs_place is None:
-        note = "vs-frozen place unavailable"
-    if round_no < int(min_rounds):
-        patience_hit = False
-        frozen_hit = False
-    reason = None
-    if patience_hit and frozen_hit:
-        reason = "patience+frozen_place"
-    elif patience_hit:
-        reason = "patience"
-    elif frozen_hit:
-        reason = "frozen_place"
-    return reason, poor_since, note
-
-
-def save_checkpoint(nets, out: Path, round_no: int, report: dict) -> Path:
-    """Write every net under checkpoints/rNNNN and refresh checkpoints/best."""
+def _checkpoint_meta(round_no: int, report: dict | None) -> dict:
+    if not report:
+        return {"round": round_no, "best_net": None, "mean_place": None, "mean_score": None, "vs_v5_v6_mean_place": None}
     key = metric_key(report)
-    meta = {
+    return {
         "round": round_no,
         "best_net": key[2],
         "mean_place": None if key[0] >= 99 else key[0],
         "mean_score": None if key[0] >= 99 else -key[1],
         "vs_v5_v6_mean_place": frozen_vs_place(report, key[2]),
     }
-    payload = json.dumps(meta, indent=2) + "\n"
+
+
+def _write_nets(nets, dest: Path, meta: dict) -> None:
+    dest.mkdir(parents=True, exist_ok=True)
+    for i, net in enumerate(nets):
+        torch.save(net.state_dict(), dest / f"net_{i:02d}.pt")
+    (dest / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+
+
+def save_checkpoint(nets, out: Path, round_no: int, report: dict) -> Path:
+    """Write every net under checkpoints/rNNNN and refresh checkpoints/best."""
+    meta = _checkpoint_meta(round_no, report)
     root = out / "checkpoints"
     snap = root / f"r{round_no:04d}"
-    best = root / "best"
-    for dest in (snap, best):
-        dest.mkdir(parents=True, exist_ok=True)
-        for i, net in enumerate(nets):
-            torch.save(net.state_dict(), dest / f"net_{i:02d}.pt")
-        (dest / "meta.json").write_text(payload)
+    for dest in (snap, root / "best"):
+        _write_nets(nets, dest, meta)
     return snap
+
+
+def save_last(nets, out: Path, round_no: int, report: dict | None) -> Path:
+    """Overwrite checkpoints/last with the current weights. Weights only, no optimizer state."""
+    dest = out / "checkpoints" / "last"
+    _write_nets(nets, dest, _checkpoint_meta(round_no, report))
+    return dest
 
 
 def load_checkpoint(nets, path: Path, device: str) -> dict:
@@ -1325,13 +1378,13 @@ def main(argv: list[str] | None = None) -> dict:
     log(
         f"tank v8 seed={args.seed} device={device} reward={args.reward} "
         f"rounds={args.rounds} ticks={args.ticks} hidden={args.hidden} features={dim} "
-        f"smoke={args.smoke} patience={args.patience} eval_every={args.eval_every} "
+        f"smoke={args.smoke} early_stop=off eval_every={args.eval_every} "
         f"eval_rounds={args.eval_rounds} scripted_tables={args.scripted_tables} "
         f"lr={args.lr:.3e} lr_end={args.lr_end:.3e} warmup={args.warmup} "
         f"entropy={args.entropy:.4f} entropy_end={args.entropy_end:.4f} "
         f"sample_every={args.sample_every} "
-        f"frozen_place_ceiling={args.frozen_place_ceiling} "
-        f"value_scale={args.value_scale:g} min_rounds={args.min_rounds} "
+        f"idle_penalty={args.idle_penalty:g} star_denied={args.star_denied:g} "
+        f"value_scale={args.value_scale:g} "
         f"minibatches={args.minibatches} target_kl={args.target_kl:g}"
     )
     train_t0 = time.perf_counter()
@@ -1340,7 +1393,7 @@ def main(argv: list[str] | None = None) -> dict:
         stop_reason = "rounds"
         best_key = None
         best_round = None
-        frozen_poor_since = None
+        last_round = None
         out = Path(args.out)
         for rnd in range(args.rounds):
             rounds_ran = rnd + 1
@@ -1358,6 +1411,7 @@ def main(argv: list[str] | None = None) -> dict:
                 f"lr={lr_now:.3e}  entropy={ent_now:.4f}"
             )
             log(render_leaderboard(stats, loss_rows))
+            log(format_reward_terms(stats))
             log(format_ppo_diag(loss_rows))
             if args.sample_every > 0 and rounds_ran % args.sample_every == 0:
                 sample_path = write_round_sample(
@@ -1371,44 +1425,34 @@ def main(argv: list[str] | None = None) -> dict:
             key = metric_key(held_report)
             place_txt = "none" if key[0] >= 99 else f"{key[0]:.3f}"
             score_txt = "none" if key[0] >= 99 else f"{-key[1]:.3f}"
+            vs = frozen_vs_place(held_report, key[2])
+            vs_txt = "none" if vs is None else f"{vs:.3f}"
             if metric_improved(key, best_key):
                 best_key = key
                 best_round = rounds_ran
                 snap = save_checkpoint(nets, out, rounds_ran, held_report)
                 log(
                     f"held round {rounds_ran} improved  net={key[2]:02d} "
-                    f"mean_place={place_txt} mean_score={score_txt}  checkpoint {snap}"
+                    f"mean_place={place_txt} mean_score={score_txt} vs_v5_v6_place={vs_txt}  checkpoint {snap}"
                 )
             else:
                 log(
                     f"held round {rounds_ran} no improvement  net={key[2]:02d} "
-                    f"mean_place={place_txt} mean_score={score_txt}  best_round={best_round}"
+                    f"mean_place={place_txt} mean_score={score_txt} vs_v5_v6_place={vs_txt}  "
+                    f"best_round={best_round} since_best={rounds_ran - best_round}"
                 )
-            reason, frozen_poor_since, note = next_stop(
-                rounds_ran,
-                best_round,
-                args.patience,
-                frozen_poor_since,
-                frozen_vs_place(held_report, key[2]),
-                args.frozen_place_ceiling,
-                args.min_rounds,
-            )
-            if note:
-                log(f"held round {rounds_ran} {note}")
-            if reason:
-                stop_reason = reason
-                log(
-                    f"early stop {stop_reason}  round {rounds_ran} best_round={best_round} "
-                    f"patience={args.patience} min_rounds={args.min_rounds}"
-                )
-                break
+            save_last(nets, out, rounds_ran, held_report)
+            last_round = rounds_ran
         train_seconds = time.perf_counter() - train_t0
+        if last_round != rounds_ran:
+            save_last(nets, out, rounds_ran, None)
+        log(f"training done  rounds_ran={rounds_ran}/{args.rounds}  last weights {out / 'checkpoints' / 'last'}")
         best_dir = out / "checkpoints" / "best"
-        if (best_dir / "net_00.pt").exists():
+        if best_round is not None and (best_dir / "net_00.pt").exists():
             meta = load_checkpoint(nets, best_dir, device)
             log(f"restored best checkpoint round {meta.get('round')} from {best_dir}")
         else:
-            log("no held-league checkpoint; exporting the last training weights")
+            log("no held-league checkpoint this run; exporting the last training weights")
         report = {}
         if not args.skip_eval:
             report = held_league(nets, pool, args, device, prefix="")
@@ -1437,9 +1481,11 @@ def main(argv: list[str] | None = None) -> dict:
             "rounds_cap": args.rounds,
             "rounds_ran": rounds_ran,
             "best_round": best_round,
+            "rounds_since_best": None if best_round is None else rounds_ran - best_round,
             "stop_reason": stop_reason,
-            "patience": args.patience,
-            "min_rounds": args.min_rounds,
+            "early_stop": False,
+            "idle_penalty": args.idle_penalty,
+            "star_denied": args.star_denied,
             "value_scale": args.value_scale,
             "minibatches": args.minibatches,
             "target_kl": args.target_kl,
@@ -1453,7 +1499,7 @@ def main(argv: list[str] | None = None) -> dict:
             "entropy_end": args.entropy_end,
             "sample_every": args.sample_every,
             "log_file": args.log_file,
-            "frozen_place_ceiling": args.frozen_place_ceiling,
+            "last_checkpoint": str(out / "checkpoints" / "last"),
             "ticks": args.ticks,
             "hidden": args.hidden,
             "feature_dim": dim,
