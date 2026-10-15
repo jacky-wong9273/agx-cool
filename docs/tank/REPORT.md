@@ -15,6 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-10-15 | v7 `f3cc65aa0dbb` from `17b0d91` | admission `aaf3857a-aae7-5843-bf3c-9199b94e005d` | `traces/2026-10-15_v7_f3cc65aa0dbb_submission.json` | Main-account tip, agx version 7. No match traces yet. |
 | 2026-10-14 | v2 `f8bbf892a704` | `0d27dfa6-047c-4e37-89e2-bc817f90ea25` | `traces/2026-10-14_0d27dfa6-047c-4e37-89e2-bc817f90ea25_training.jsonl` | Version-2 baseline (seat 3): stars 4, early-center 0, faults 0/341 |
 | 2026-10-14 | v2 `f8bbf892a704` | `e5598719-1d80-49cf-b0a7-813a0924a273` | `traces/2026-10-14_e5598719-1d80-49cf-b0a7-813a0924a273_training.jsonl` | Version-2 baseline (seat 0): stars 3, early-center deaths at 230 and 393, faults 0/207. Kill-gate match. |
 | 2026-10-14 | v2 `f8bbf892a704` | `6e885711-5b5c-4424-813c-72d3f2c11591` | `traces/2026-10-14_6e885711-5b5c-4424-813c-72d3f2c11591_training.jsonl` | Version-2 baseline (seat 1): stars 4, early-center 0, faults 0/197 |
@@ -27,6 +28,13 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-15 — v7 ring exit on the v6 star-farm (`main` → agx.cool version 7)
+
+- **Why:** Tip tank v7 from `17b0d91` (PR #38, `cursor/tank-v7-strategy-92ac`) to the main account after that file’s test-key admission hard-block pass. Live tank v6 (agx version 6, `code_hash_short` `5ad16ec5f35e`, posted 2026-10-15T00:03:56Z) missed the death gates on the eight ranked matches in PR #27: deaths per match **2.125** (17/8, bar 1.80) and 1 hp ring deaths off a star **15/17** (bar 50%). Stars median **8.5**, faults **0**. All 17 deaths were at hp 1 on open ground with the shield down; 16/17 were inside Chebyshev 3; 9/17 had a repair 5–8 cells away that was not taken. PR #28 (500 matches): a taken kit dies 19% of the time and a skipped available kit dies 62% (top10, 788 low-hp episodes). This post is that v7 script. Poker was not tipped.
+- **What changed:** `tank/runscript.js` on `main` is the v7 shield file from `17b0d91` (strategy `4637a5b`, recorded at `17b0d91`). `LOADOUT` stays `shield`. On the v6 star-farm it adds a repair radius of 10 route steps that refuses a path through a rival’s clear line within 3, a ring exit at 1 hp when a rival is within 3 or a shield/boost rival is within 5, no unshielded shot on ticks 0–120, ammo reserve 1, and one `v7:` speech tag. `poker/runscript.js` was not edited. Poker on the main account stays version 7, `code_hash_short` `72dbc29446d3`.
+- **Data-driven results:** Posted from `main` `922598ad701b48b9b30fd8ba057b75452a361e0d` with the tank-only submissions call (same body as `./scripts/submit.sh tank`, `notes` `ship 922598a: tank`). Key was `AGX_COOL_API_KEY` / `agx_cool_api_key`. The test key was not used. POST 202 `admission_checking` (`request_id` `aaf3857a-aae7-5843-bf3c-9199b94e005d`, `x-request-id` `c3420b9e055240be8c9da2a0e9aa15ad`, `source_sha256` `f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719`, `status_url` `/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submission-check?source_sha256=f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719`); GET status `passed` (`x-request-id` `96dcd65940af4d4c9b4583f36633c7d2`); confirm POST **201** at 2026-10-15T06:48:34.543782Z, version **7**, `code_hash_short` `f3cc65aa0dbb`, entry `active`, `effective` `next_round`, confirm `x-request-id` `5fcd7ea43be849faa24f9d31b5c2718c`. The admission object’s id is that `request_id`; the 202 and the passed status did not return a separate job id. `GET /me/competitions` shows tank `current_version` 7 with the same `code_hash_short` and `created_at`. `GET /me/competitions/{id}/versions/7` source sha256 matches the file. Live v7 matches are not in. The v6 counts above are why this shipped, not a score for v7. Smoke already recorded on `17b0d91`: 1,717 replayed calls, invalid 0, thrown 0, caught 0.
+- **Traces:** no version-7 match export. Receipt: `traces/2026-10-15_v7_f3cc65aa0dbb_submission.json`. v6 blobs stay on PR #27.
 
 ### 2026-10-14 — H1.0.x ranked ship (`main` → agx.cool version 3)
 

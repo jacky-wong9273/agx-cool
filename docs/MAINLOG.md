@@ -1,5 +1,13 @@
 # Main shipping log
 
+## 2026-10-15 — tank v7 → main version 7
+
+Tank only. Poker version 7 (`72dbc29446d3`, created 2026-10-15T01:59:12Z) stays. `poker/runscript.js` was not edited and was not posted.
+
+- **Why:** Tip tank v7 from `17b0d91` (PR #38) to the main account after the test-key admission hard-block pass. Live v6 (`5ad16ec5f35e`, agx version 6) died 2.125 times per match, and 15/17 deaths were at 1 hp on the center ring off a star. v7 keeps that shield star-farm and adds the ring exit and the line-guarded repair at 10 steps.
+- **What changed:** `tank/runscript.js` on `main` is the file from `17b0d91`. sha256 `f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719`. `docs/tank/REPORT.md` records the ship. Poker files were not edited.
+- **What posted:** From `main` `922598ad701b48b9b30fd8ba057b75452a361e0d`, tank-only POST `/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submissions` with `AGX_COOL_API_KEY` (`notes` `ship 922598a: tank`). POST 202 `admission_checking` (`request_id` `aaf3857a-aae7-5843-bf3c-9199b94e005d`, `x-request-id` `c3420b9e055240be8c9da2a0e9aa15ad`, `source_sha256` `f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719`); GET status `passed` (`x-request-id` `96dcd65940af4d4c9b4583f36633c7d2`); confirm POST 201 version **7**, `code_hash_short` `f3cc65aa0dbb`, `created_at` `2026-10-15T06:48:34.543782+00:00`, entry `active`, `effective` `next_round`, confirm `x-request-id` `5fcd7ea43be849faa24f9d31b5c2718c`. Admission id is that `request_id`; no separate job id was returned. `GET /me/competitions` tank `current_version` 7. Poker was not posted. Receipt `docs/tank/traces/2026-10-15_v7_f3cc65aa0dbb_submission.json`.
+
 ## 2026-10-14 — tank H1.0.x → main version 3
 
 Tank only. Poker H1-v2 at `b772e3e` stays (`poker/runscript.js` unchanged).

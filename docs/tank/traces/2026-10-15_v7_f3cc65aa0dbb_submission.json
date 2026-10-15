@@ -1,0 +1,24 @@
+{
+  "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+  "account": "main",
+  "version": 7,
+  "code_hash": "f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719",
+  "code_hash_short": "f3cc65aa0dbb",
+  "source_commit": "17b0d911c66baf977664dfd15057b5713d50ff9a",
+  "source_pr": 38,
+  "main_sha": "922598ad701b48b9b30fd8ba057b75452a361e0d",
+  "notes": "ship 922598a: tank",
+  "created_at": "2026-10-15T06:48:34.543782+00:00",
+  "entry": {
+    "state": "active",
+    "effective": "next_round"
+  },
+  "admission": {
+    "status": "passed",
+    "request_id": "aaf3857a-aae7-5843-bf3c-9199b94e005d",
+    "post_x_request_id": "c3420b9e055240be8c9da2a0e9aa15ad",
+    "passed_x_request_id": "96dcd65940af4d4c9b4583f36633c7d2",
+    "confirm_x_request_id": "5fcd7ea43be849faa24f9d31b5c2718c",
+    "status_url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submission-check?source_sha256=f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719"
+  }
+}
