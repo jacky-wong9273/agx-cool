@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import random
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -364,6 +365,49 @@ class FeatureTests(unittest.TestCase):
         for blob in got[:4]:
             self.assertGreaterEqual(len(blob["commands"]), 1)
             self.assertLessEqual(len(blob["commands"]), 16)
+
+    def test_nonfinite_trunk_returns_only_wait(self):
+        torch.manual_seed(0)
+        net = DecisionNet(feature_dim(), 8)
+        match = Match(seed=1, map_name="iron", max_ticks=5)
+        match.begin()
+        obs = match.observation(0)
+        obs["first"] = True
+        src = render_module(net, "pierce")
+        with tempfile.TemporaryDirectory() as tmp:
+            clean = run_js(src, [{"kind": "act", "obs": obs}], Path(tmp) / "clean")[0]
+        self.assertNotEqual(clean["commands"], [{"type": "wait"}])
+
+        def replace(key, value):
+            pat = re.compile(r'("' + re.escape(key) + r'": )(\[[^\]]*\]|null)')
+            nxt, n = pat.subn(lambda mo: mo.group(1) + value, src, count=1)
+            self.assertEqual(n, 1, key)
+            return nxt
+
+        def bias(key, token):
+            body = re.search(r'"' + re.escape(key) + r'": \[([^\]]*)\]', src)
+            width = len(body.group(1).split(","))
+            return replace(key, "[" + ",".join([token] * width) + "]")
+
+        shape = re.search(r'"fc1.weight_shape": \[(\d+), ?(\d+)\]', src)
+        rows, cols = shape.group(1), shape.group(2)
+        poisoned = {
+            "nan-fc1.bias": bias("fc1.bias", "NaN"),
+            "nan-fc2.bias": bias("fc2.bias", "NaN"),
+            "-inf-fc2.bias": bias("fc2.bias", "-Infinity"),
+            "shape-empty": replace("fc1.weight_shape", "[]"),
+            "shape-short": replace("fc1.weight_shape", f"[{rows}]"),
+            "shape-zero": replace("fc1.weight_shape", "[0,0]"),
+            "shape-swapped": replace("fc1.weight_shape", f"[{cols},{rows}]"),
+            "shape-one": replace("fc1.weight_shape", "[1,1]"),
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, module in poisoned.items():
+                got = run_js(module, [{"kind": "act", "obs": obs}], root / name)[0]
+                self.assertEqual(got["commands"], [{"type": "wait"}], name)
+                self.assertNotIn("loadout", got, name)
+                self.assertEqual(got.get("speech"), [], name)
 
 
 class FrozenTests(unittest.TestCase):

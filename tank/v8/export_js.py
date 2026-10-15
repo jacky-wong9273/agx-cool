@@ -17,7 +17,8 @@ def render_module(net: DecisionNet, loadout: str) -> str:
     loadout = (loadout or "shield")[:16]
     header = (
         "// tank v8 decision net — inline weights, no runtime fetch.\n"
-        "// NaN or throw → {commands:[{type:'wait'}]}. No rule-policy fallback.\n"
+        "// Non-finite hidden or logit, a broken layer shape, or a throw → {commands:[{type:'wait'}]}.\n"
+        "// No rule-policy fallback. A first compile of about 13–16 ms is normal.\n"
         f"const LOADOUT = {json.dumps(loadout)};\n"
         f"const WEIGHTS = {json.dumps(weights)};\n"
     )

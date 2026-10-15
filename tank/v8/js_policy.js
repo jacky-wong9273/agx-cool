@@ -273,40 +273,71 @@ function argmaxMasked(arr, mask) {
   return saw ? bi : 0;
 }
 
+function finiteNum(v) {
+  return typeof v === "number" && Number.isFinite(v);
+}
+
 function finiteArr(a) {
   if (!a || !a.length) return false;
-  for (var i = 0; i < a.length; i++) if (!isFinite(a[i])) return false;
+  for (var i = 0; i < a.length; i++) if (!finiteNum(a[i])) return false;
   return true;
 }
 
 function linear(x, w, shape, b) {
+  if (!shape || shape.length !== 2) return null;
   var rows = shape[0], cols = shape[1];
+  if (!finiteNum(rows) || !finiteNum(cols) || (rows | 0) !== rows || (cols | 0) !== cols || rows < 1 || cols < 1) return null;
+  if (!x || x.length !== cols || !w || !b || b.length !== rows || w.length !== rows * cols) return null;
   var y = new Array(rows);
   for (var i = 0; i < rows; i++) {
     var s = b[i];
+    if (!finiteNum(s)) return null;
     var base = i * cols;
-    for (var j = 0; j < cols; j++) s += w[base + j] * x[j];
+    for (var j = 0; j < cols; j++) {
+      var wv = w[base + j], xv = x[j];
+      if (!finiteNum(wv) || !finiteNum(xv)) return null;
+      s += wv * xv;
+    }
+    if (!finiteNum(s)) return null;
     y[i] = s;
   }
   return y;
 }
 
 function relu(x) {
+  // `v > 0 ? v : 0` turns NaN and -Infinity into 0 and hides a broken trunk.
+  if (!x) return null;
   var y = new Array(x.length);
-  for (var i = 0; i < x.length; i++) y[i] = x[i] > 0 ? x[i] : 0;
+  for (var i = 0; i < x.length; i++) {
+    var v = x[i];
+    if (!finiteNum(v)) return null;
+    y[i] = v > 0 ? v : 0;
+  }
   return y;
 }
 
 function forwardNet(x) {
-  var h = relu(linear(x, WEIGHTS["fc1.weight"], WEIGHTS["fc1.weight_shape"], WEIGHTS["fc1.bias"]));
-  h = relu(linear(h, WEIGHTS["fc2.weight"], WEIGHTS["fc2.weight_shape"], WEIGHTS["fc2.bias"]));
+  if (!finiteArr(x)) return null;
+  var h1 = relu(linear(x, WEIGHTS["fc1.weight"], WEIGHTS["fc1.weight_shape"], WEIGHTS["fc1.bias"]));
+  if (!finiteArr(h1)) return null;
+  var h2 = relu(linear(h1, WEIGHTS["fc2.weight"], WEIGHTS["fc2.weight_shape"], WEIGHTS["fc2.bias"]));
+  if (!finiteArr(h2)) return null;
+  var move = linear(h2, WEIGHTS["move.weight"], WEIGHTS["move.weight_shape"], WEIGHTS["move.bias"]);
+  var aim = linear(h2, WEIGHTS["aim.weight"], WEIGHTS["aim.weight_shape"], WEIGHTS["aim.bias"]);
+  var fire = linear(h2, WEIGHTS["fire.weight"], WEIGHTS["fire.weight_shape"], WEIGHTS["fire.bias"]);
+  var util = linear(h2, WEIGHTS["util.weight"], WEIGHTS["util.weight_shape"], WEIGHTS["util.bias"]);
+  var loadout = linear(h2, WEIGHTS["loadout.weight"], WEIGHTS["loadout.weight_shape"], WEIGHTS["loadout.bias"]);
+  var valueV = linear(h2, WEIGHTS["value.weight"], WEIGHTS["value.weight_shape"], WEIGHTS["value.bias"]);
+  if (!finiteArr(move) || !finiteArr(aim) || !finiteArr(fire) || !finiteArr(util) || !finiteArr(loadout) || !valueV || !finiteNum(valueV[0])) return null;
   return {
-    move: linear(h, WEIGHTS["move.weight"], WEIGHTS["move.weight_shape"], WEIGHTS["move.bias"]),
-    aim: linear(h, WEIGHTS["aim.weight"], WEIGHTS["aim.weight_shape"], WEIGHTS["aim.bias"]),
-    fire: linear(h, WEIGHTS["fire.weight"], WEIGHTS["fire.weight_shape"], WEIGHTS["fire.bias"]),
-    util: linear(h, WEIGHTS["util.weight"], WEIGHTS["util.weight_shape"], WEIGHTS["util.bias"]),
-    loadout: linear(h, WEIGHTS["loadout.weight"], WEIGHTS["loadout.weight_shape"], WEIGHTS["loadout.bias"]),
-    value: linear(h, WEIGHTS["value.weight"], WEIGHTS["value.weight_shape"], WEIGHTS["value.bias"])[0]
+    move: move,
+    aim: aim,
+    fire: fire,
+    util: util,
+    loadout: loadout,
+    value: valueV[0],
+    fc1: h1,
+    fc2: h2
   };
 }
 
@@ -325,7 +356,7 @@ function act(o) {
     var feat = encodeObs(obs);
     if (!finiteArr(feat)) return { commands: [{ type: "wait" }], speech: [] };
     var logits = forwardNet(feat);
-    if (!finiteArr(logits.move) || !finiteArr(logits.aim) || !finiteArr(logits.fire) || !finiteArr(logits.util) || !isFinite(logits.value)) {
+    if (!logits || !finiteArr(logits.fc1) || !finiteArr(logits.fc2) || !finiteArr(logits.move) || !finiteArr(logits.aim) || !finiteArr(logits.fire) || !finiteArr(logits.util) || !finiteArr(logits.loadout) || !finiteNum(logits.value)) {
       return { commands: [{ type: "wait" }], speech: [] };
     }
     var mask = legalMasks(obs);

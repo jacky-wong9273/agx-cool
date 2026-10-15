@@ -17,7 +17,7 @@ const fs = require("fs");
 const vm = require("vm");
 const src = fs.readFileSync(process.argv[1], "utf8");
 const payload = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
-const sandbox = { Math, isFinite, console };
+const sandbox = { Math, Number, isFinite, console };
 vm.createContext(sandbox);
 vm.runInContext(src, sandbox);
 const out = [];

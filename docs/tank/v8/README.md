@@ -185,6 +185,8 @@ Trace-backed (see `docs/tank/v8/data_manifest.json`, blobs on `main`):
 
 After a run, `tank/v8/exports/summary.json` lists each net. The hash is SHA-256 over `state_dict` order of the parameter name (UTF-8) followed by the little-endian float32 bytes of that tensor. The same function is `tank.v8.model.weights_sha256`. A smoke hash and a full-run hash differ; both use this procedure. The JS file embeds the same float32 values as JSON, so the forward pass can be checked without loading a sidecar at match time.
 
+`act` reads every pre-activation, hidden unit, and logit with `Number.isFinite`. A NaN or an infinity in `fc1` / `fc2` (including a bias of NaN or −Infinity) and a layer shape that does not match its weight, bias, and input all return `{commands:[{type:'wait'}]}` before any aim or move is decoded. ReLU does not map those values to 0. Compiling the inlined file the first time takes about 13–16 ms; that is the parse cost, not a bad plan.
+
 Parity gate, fail the process on a miss:
 
 - JS `encodeObs` vs `encode_obs`, max abs ≤ 1e-9
@@ -196,7 +198,7 @@ Policy width 128 and feature width 348 are small next to the tick loop. CUDA spe
 
 Full default is 8 rounds × 1200 ticks × 3 matches, then 3 greedy eval rounds, then 10 scripted tables (each net once with v5 and v6). Each scripted call still plays the other two matches in that partition; only the first match is recorded as the v5/v6 table. Smoke is 2 rounds × 100 ticks plus one greedy round and one scripted table.
 
-On this CPU sandbox (no CUDA, torch 2.14) the smoke training rounds took 0.29s and 0.30s, 0.59s combined. Feature parity was 0. Forward parity was 1.4e-16. The best smoke net was `net_03` (cloak), sha256 `3f75691a5552359d87451b347446d64e32251fb40d74450148ebc2c22d708d9e`. That digest is the 2×100 smoke, not a 1200-tick run; `summary.json` lists all ten.
+On this CPU sandbox (no CUDA, torch 2.14) the smoke training rounds took 0.35s and 0.33s. Feature parity was 0. Forward parity was 1.1e-16. The best smoke net was `net_03` (cloak). Its parameter hash is `2544bdb078c75da5e5cfe234c8b5f97a132b6f757e68500f4366bec5ea2f9a30`. The exported file `tank/v8/exports/best.js` hashes to `1e13d54094413d51276fea08cb25020695512da9d841c27f02b68c2e2cb4fcf8`. Those digests are the 2×100 smoke, not a 1200-tick run.
 
 Training env-steps scale by `(8/2) × (1200/100) = 48`. At this per-tick cost the full train plus the greedy eval and the ten scripted partitions is on the order of one to two minutes of CPU simulation. The 4060 runs that same tick loop on CPU and moves the MLP and the PPO update onto CUDA. The network is width 128 on a 348-vector, so the GPU share is the small part of the wall clock.
 
