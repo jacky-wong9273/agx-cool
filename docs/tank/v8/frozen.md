@@ -16,3 +16,5 @@ sha256sum tank/v8/frozen/v5.js tank/v8/frozen/v6.js
 ```
 
 The star-farm file's opening comment still says "v6 shield star-farm". That sentence is inside blob `847ca076`. The D1–D5 script at `3c5a8fb` calls `a8f39f54` agx version 5, and `95e03d8` is the numbering correction that makes the star-farm v5 and the low-hp build v6. Both loadouts are `shield`.
+
+Both files enter through `act(o) = TankKit.step(o, onIdle)`. The kit calls `onIdle(me, rivals, game)` and returns `{commands, speech, loadout?}`, with `loadout` only when `o.first` is true. The observation fields that `act` receives are listed in `docs/tank/v8/README.md`.

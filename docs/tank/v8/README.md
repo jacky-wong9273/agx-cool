@@ -107,7 +107,39 @@ Illegal logits are set to −1e9. Training samples. Export is greedy argmax. Log
 
 Commands are `go`, `turn` (`left`/`right`), `aim` (`dir` 0..7), `fire`, `skill`, `bomb`, `wait`. At most 16. A plan that would step onto steel, brick, mound, water, a rival, or a bomb becomes `wait`. An empty plan becomes one `wait`.
 
-`act(o)` returns `{commands, speech, loadout?}`. `loadout` is present only when `o.first` is true. The kit fallback if that field is omitted is shield; the exporter always sends one of the four names.
+### `act(o)` and `onIdle`
+
+The platform calls `act(o)` and takes `{commands, speech, loadout?}`.
+
+- `commands` is a non-empty list of at most 16 of the command types above.
+- `speech` is a list. The exported net sends `[]`. The frozen kit sends at most one string, trimmed to 40 characters.
+- `loadout` is one of `shield`, `boost`, `pierce`, `cloak`, and it is present only when `o.first` is true. Later decisions omit it. If a first observation omits the field, the kit fallback is shield. The exporter always sends one of the four names.
+- In the exported net, a NaN, a non-finite feature or logit, or a throw becomes `{commands:[{type:'wait'}], speech:[]}`.
+
+Frozen v5 and v6 do not hand-write `act`. Their entry is `act(o) = TankKit.step(o, onIdle)`. The kit calls `onIdle(me, rivals, game)` once per decision. `onIdle` queues with `me.go(n)`, `me.turn('left'|'right')`, `me.face(0..3)`, `me.aim(0..7)`, `me.aimAt(x, y)`, `me.fire()`, `me.useSkill()`, `me.bomb()`, `me.wait(n)`, and `me.speak(text)`. The kit throws if that queue would pass 16; both tipped scripts cap their own plans at 14, and an empty plan becomes one `wait`. `o.first` is not an argument of `onIdle`. Each frozen file wraps `TankKit.step` and clears its match state when `o.first` is set, because that flag never reaches `onIdle`.
+
+`game` is the kit view of the same observation: `tick`, `size`, `center`, the cached `map`, `tile(x, y)` (out of bounds reads as steel), `passable`, `headings` (dir 0..7), `dirTo`, `pickups`, `shells`, `bombs`, and `scoreboard`. The kit turns the tuple rows below into `{kind,x,y}`, `{x,y,dir,owner}`, `{x,y,fuse,owner}`, `{seat,score,lives,alive}`, and events `{type,a,b}` before `onIdle` sees them.
+
+### Observation fields
+
+`Match.observation` in `tank/v8/sim.py` is the object both `encode_obs` and the frozen `act(o)` receive. Rows are tuples, which is the shape the kit indexes. The Python encoder also accepts the dict form of those rows.
+
+| Field | Contents |
+| --- | --- |
+| `tick` | int, the decision tick |
+| `first` | true only on that seat's first consumed observation of the match. Respawn does not set it again |
+| `size` | 21 |
+| `center` | `[x, y]` |
+| `map` | 21 strings, row `y`, characters `. g w s b m`. The kit caches this between calls |
+| `me` | `seat`, `x`, `y`, `cell` `[x, y]`, `moving`, `hull` 0..3, `turret` 0..7, `hp`, `ammo`, `fireCd`, `reload`, `skill`, `skillCd`, `effects` (`shield`, `cloak`, `boost`, `spawn_guard`, `pierce`, ticks left), `shieldHp`, `pierce`, `bombCd`, `bombActive`, `lives`, `score`, `kills`, `deaths`, `stars` |
+| `rivals` | visible seats only, nearest not yet sorted: `seat`, `x`, `y`, `cell`, `moving`, `hull`, `turret`, `hp`, `effects` |
+| `board` | four rows `[seat, score, lives, alive]` with `alive` 0 or 1 |
+| `shells` | `[x, y, dir, owner]` |
+| `pickups` | `[kind, x, y]`, `kind` one of `star`, `repair`, `ammo` |
+| `bombs` | `[x, y, fuse, owner]` |
+| `events` | `[type, a, b]`, consumed on read. `hit_taken` (`a` hull points removed, `b` shooter or −1), `hit_dealt` (`a` hull points, `b` victim), `pickup` (`a` kind), `died` (`a` lives left), `respawn` (`a`, `b` cell), `kill` (`a` victim), `rejected`. A shield absorb that removes no hull writes no hit event |
+
+Rivals are filtered with the visibility rule before this object is built: line of sight (water does not block; a diagonal is blocked when both side cells are solid), grass hides past Chebyshev 1 unless the target fired within 5 ticks, cloak hides past Chebyshev 1. The map itself is always present.
 
 ## Features
 
@@ -126,9 +158,7 @@ Commands are `go`, `turn` (`left`/`right`), `aim` (`dir` 0..7), `fire`, `skill`,
 | board | 4 × 4 | score `/ 60`, lives `/ 3`, alive, self |
 | events | 7 | hit_taken, hit_dealt, pickup, died, respawn, kill, rejected |
 
-Rivals are filtered with the visibility rule before encoding: line of sight (water does not block; a diagonal is blocked when both side cells are solid), grass hides past Chebyshev 1 unless the target fired within 5 ticks, cloak hides past Chebyshev 1. The map itself is always in the observation. The JS bot caches `o.map` the way the kit does.
-
-Partial observability is the rival list. Training and export call the same Python encoder; the shipped file is the JS copy, checked to 1e-9 on holdout observations.
+The encoder reads the observation fields above. Partial observability is the rival list. Training and export call the same Python encoder; the shipped file is the JS copy, checked to 1e-9 on holdout observations. The JS bot caches `o.map` the way the kit does.
 
 ## Simulator
 
@@ -188,7 +218,7 @@ Tagged `ASSUME` in `tank/v8/constants.py`. They are implemented and tested, and 
 ## PA checklist
 
 - Sim, train, export, and `tank/v8/train_v8.ipynb`
-- Feature and action schema above
+- Feature and action schema above, plus the `act(o)` / `onIdle(me, rivals, game)` contract and the raw observation fields
 - Loadouts: shield, boost, pierce, cloak
 - Default reward and the two place-only ablations
 - League: 10 nets + frozen v5/v6
