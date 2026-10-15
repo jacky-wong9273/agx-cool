@@ -4,6 +4,16 @@ This tree is a separate path from the live rule bot. `tank/runscript.js` is unto
 
 v8.2 is a lockstep simulator of rsi-tank-3.1, a factored decision network, and an exporter that writes one AGX `act(o)` file with the weights inlined. Training is self-play in a league of 8 networks, two scripted teachers, and two frozen rule bots. The policy is the only decision maker. A NaN or a throw becomes `{commands:[{type:'wait'}]}`.
 
+v8.3 changes the training reward to `--reward rank` and adds a 200-round warm-to-full bridge.
+
+- Every term is in official points.
+- A death costs its life plus `ρ × ticks out of play / 50`: the respawn trip, or every tick left for the final death.
+- Place is `+9 / +3 / −3 / −9` on the official standings.
+- The simulator plays the platform's one-live-star rules in that mode.
+- Each round logs every seat's reward by term.
+
+The rules review, the formulas, the why for each change, and the A/B are in `docs/tank/v8/TRAINING.md`. The [Reward](#reward) section below is the v8.2 reward, still available as `--reward default`.
+
 ## One command
 
 From the repo root, on the 4060 box:
@@ -19,8 +29,10 @@ The notebook `tank/v8/train_v8.ipynb` is the same full run. Run All from the rep
 Useful flags:
 
 ```bash
-bash tank/v8/run.sh --full                 # 50 curriculum + 10000 x 1200, CUDA if present, else CPU
+bash tank/v8/run.sh --full                 # 50 curriculum + 10000 x 1200 (first 200 are the bridge), rank reward
 bash tank/v8/run.sh --full --device cpu    # same run, forced onto the CPU
+bash tank/v8/run.sh --full --reward default  # the v8.2 reward and simulator, as trained on 952d907
+bash tank/v8/run.sh --full --forfeit-ema 0 # rank reward with the forfeit rate held at --forfeit-rate (1.0)
 bash tank/v8/run.sh --full --reward locked # PR #39 reward (no idle, no star-denied, seat tiebreak)
 bash tank/v8/run.sh --full --idle-penalty 0 --star-denied 0   # default reward without the two shaping terms
 bash tank/v8/run.sh --reward place_only    # ablation
@@ -47,7 +59,9 @@ These are capacity, a smaller step size later in the run, and less late policy n
 
 ## Reward
 
-Default training reward for the 10000 full rounds, match length `T` (1200 in a full run, 100 in smoke). The 50 curriculum rounds use the same terms with the dense star coefficient at +8, five stars a wave, and `+0.5` per Manhattan cell closed toward `(10, 10)` (signed, so a trip back out cancels it). Farmers play on the teacher table, and nets cannot place a bomb. That center term is the v8.1 lesson in `docs/tank/v8/TRAINING.md`. It is off after the curriculum:
+This section is the v8.2 reward (`--reward default`). The v8.3 training default, `--reward rank`, is in `docs/tank/v8/TRAINING.md` (The rank reward).
+
+v8.2 training reward for the 10000 full rounds, match length `T` (1200 in a full run, 100 in smoke). The 50 curriculum rounds use the same terms with the dense star coefficient at +8, five stars a wave, and `+0.5` per Manhattan cell closed toward `(10, 10)` (signed, so a trip back out cancels it). Farmers play on the teacher table, and nets cannot place a bomb. That center term is the v8.1 lesson in `docs/tank/v8/TRAINING.md`. It is off after the curriculum:
 
 **Dense**, every `W = 50` ticks, on the windows that close at ticks 50, 100, … and on the tick the match ends if that tick is not already a window boundary:
 

@@ -1,6 +1,13 @@
-# Tank v8.2 training
+# Tank v8.3 training
 
-This is how `python -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.2 cut. This push is the **warm-50 + no-warm-bomb revise of v8.2**: the star curriculum is 50 rounds, trainable nets cannot place a bomb during those rounds, warm rounds keep a teacher-only table, and full rounds mix seats 8–11 back in with the nets. `tank/runscript.js` is not touched, and nothing here is tipped. Jacky is watching the PR #40 1000-round run separately. This cut does not resume it.
+This is how `python -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.3 cut. v8.3 is stacked on the v8.2 warm-50 revise (`952d907`, PR #41) and changes the reward, not the network. Training now defaults to `--reward rank`:
+
+- every term is in official points;
+- a death costs its life plus the farming time it forfeits, so being taken out early is expensive and a mid-match death is cheap;
+- the place bonus is linear and zero-sum on the platform's standings;
+- a 200-round bridge anneals the warm star curriculum into the full game, so round 51 is not a reward cliff.
+
+In rank mode the simulator plays the platform's star, pickup, and standings rules. The console and the log print every seat's reward by term on every round. The Gaussian init, the export, the parity gate, and the 4 MiB source cap are unchanged. `--reward default` is the v8.2 reward on the v8.2 simulator, bit for bit, so the run Jacky started on `952d907` can still be reproduced. `tank/runscript.js` is not touched, and nothing here is tipped.
 
 ## Start the run
 
@@ -10,7 +17,7 @@ From the repo root on the 4060 box:
 bash tank/v8/run.sh --full
 ```
 
-That plays 50 star-curriculum rounds and then exactly 10000 rounds of 1200 ticks at hidden width 256. There is no early stop. Held checks run every 20 full rounds. Each net keeps its own best 3 weight files. `best.js` is the single best of those files.
+That plays 50 star-curriculum rounds and then exactly 10000 rounds of 1200 ticks at hidden width 256. The first 200 of the 10000 are the [warm-to-full bridge](#warm-to-full-the-bridge). There is no early stop. Held checks run every 20 full rounds. Each net keeps its own best 3 weight files. `best.js` is the single best of those files.
 
 Pass `--full` every time. Without it, `run.sh` only runs the long loop when `torch.cuda.is_available()` is true, so a CPU-only torch wheel silently turns the slot into a 2-round smoke. Smoke skips the curriculum.
 
@@ -18,22 +25,207 @@ Time budget: the PR #40 CUDA run trained for 2592 s over 105 rounds with a held 
 
 There is no resume. If the process dies, the per-net top files and `checkpoints/last` still hold weights, but a restart begins again at the curriculum.
 
-## Why v8.2: the PR #40 run
+## What v8.3 changes, and why
 
-The live PR #40 run is the same league and the same reward as the measurements below. Two failures in that run are why this cut exists.
+| Piece | v8.2 (`--reward default`) | v8.3 (`--reward rank`) | Why |
+| --- | --- | --- | --- |
+| Death | taken-out curve, −50 at `t = 0` down to 0 at `T` | `−(2 + ρ × ticks_out / 50)`: the life plus the farming forfeited | A mid-match death cost about 18 stars. On the platform, winners die as often as losers. |
+| Being taken out | same curve as any other death | `ticks_out` is every tick left in the match | An early elimination forfeits every star the seat could still farm. This is the time element Jacky asked for. |
+| Place | `+50 / 0 / −40 / −60` on (score, kills, stars, lives, deaths) | `+9 / +3 / −3 / −9` on the official standings, ties shared | One step is 3 stars, under the typical platform point gap. It is zero-sum. |
+| Eliminated seat's discount | the place is shrunk by `γ^(T − t_elim)` | the clock stops at elimination | v8.2 made a bad place hurt less the earlier the seat was out. |
+| Warm breadcrumb | paid per survived window, so each respawn paid the walk again | a potential; a dead seat counts at its spawn | A death refunded the walk. |
+| Star denied | −0.25 per rival star | −0.25 / stars_per_wave per rival star | A 5-site warm wave charged 5× the full-phase cost. |
+| Stars in the simulator | a wave every 50 ticks whether or not a star is live; up to 5 stacked, spawning under parked tanks; picked up while moving | one live star, on a free site only, picked up while stationary | Platform traces never show more than 1 live star. |
+| Standings | score, kills, stars, lives, deaths | score, lives, alive hp, damage dealt, elimination tick | That is the platform's order. |
+| Warm to full | one switch at round 51: star +8 → +2, wave 5 → 1, center off, bombs on, teachers mixed | a 200-round linear bridge | v8.2's mean net return fell from −20 to −144 at the switch. |
+| Forfeit rate ρ | none | 1.0 through warm and the bridge, then an EMA of the league's points per live window, clamped to [0.5, 2] | The price of time out of play follows what a live seat actually earns. |
+| Log | per-net means | every seat, every term, every round | So Jacky can read the reward a round actually paid. |
+
+Each row is explained below. The evidence is the 157 platform matches in the overnight traces and a 300-round A/B of both rewards on this branch.
+
+## Rules review: what decides the place
+
+The rules below are from the platform's tank page (agx.cool/docs/tank, "Objectives and placing"):
+
+- Score is `3 × kills + 2 × stars + 2 × remaining lives`. A seat starts at 6 (three lives).
+- The center is checked every 50 ticks. A star spawns only if no star is on the field.
+- A destroyed tank respawns at its spawn after 30 ticks and is invulnerable for 20. A seat with no lives left is eliminated.
+- Movement is 3 ticks per cell (2 while boosting).
+- The match ends when one seat is left or at tick 1200.
+- Seats are ranked by score, then remaining lives, HP, total damage dealt, and elimination time. Complete ties share a place.
+
+The platform data is on branch `cursor/overnight-2026-10-15-traces-5911` (commit `58f5003`):
+
+- `docs/tank/OVERNIGHT_2026-10-15.md` is the summary.
+- `docs/tank/traces/2026-10-15_overnight_jobs.jsonl` is the job list.
+- `docs/tank/traces/2026-10-15_overnight_*_training.jsonl` holds the per-tick observations of 157 matches.
+
+Across all 157 matches, live stars per observation were 0 on 19028 observations and 1 on 10379. The platform never had two live stars.
+
+Our seat by final place, over all 157 matches:
+
+| Place | Matches | Points | Stars | Kills | Lives left | Deaths |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 54 | 31.50 | 9.59 | 3.35 | 1.13 | 1.87 |
+| 2 | 27 | 18.59 | 5.52 | 1.70 | 1.22 | 1.78 |
+| 3 | 33 | 14.30 | 3.85 | 1.52 | 1.03 | 1.97 |
+| 4 | 43 | 8.28 | 2.02 | 0.70 | 1.07 | 1.93 |
+
+All four seats, in the 20 matches observed to tick 1190 or later:
+
+| Place | Points | Lives left | Points from stars and kills |
+| --- | ---: | ---: | ---: |
+| 1 | 33.45 | 1.55 | 30.35 |
+| 2 | 17.60 | 1.05 | 15.50 |
+| 3 | 9.60 | 0.80 | 8.00 |
+| 4 | 6.05 | 1.35 | 3.35 |
+
+What that says:
+
+1. **Stars and kills decide the place.** First place took 4.75× the stars and 4.8× the kills of fourth. Deaths are flat across places (1.78–1.97), and so are lives left (1.03–1.22). A life is worth 2 points, the same as a star, but places are not separated by lives.
+2. **Place follows points.** In 20 of 20 full-view matches the place order is the points order. Only 3 had any point tie, so the tiebreaks rarely matter.
+3. **A live seat earns points at a rate.** First place earns 30.35 / 24 = 1.26 points of stars and kills per 50-tick window. The mean seat earns 57.2 / 96 = 0.60.
+4. **A seat out of play earns nothing.** A seat taken out at tick `t` gives up `(1200 − t) / 50` windows of that rate. This is Jacky's observation: a seat can lead the scoreboard when it is eliminated and still finish last, because the others keep farming.
+5. **Adjacent places are 15.85, 8.0, and 3.55 points apart** (1st to 2nd, 2nd to 3rd, 3rd to 4th).
+
+### How the v8.2 reward lines up with that
+
+| v8.2 term | Value | Against the rank | Verdict |
+| --- | --- | --- | --- |
+| Dense star, kill | +2, +3 | Exactly the official points. | Aligned, but swamped (see scale below). |
+| Dense hp_lost | −0.5 per hull hp | Not in the score. HP is the third tiebreak, and lost hp is the step before a death. | Small and harmless. Kept. |
+| Taken-out | −50 at `t = 0`, −36.55 at `t = 600`, −22.75 at `t = 900`, 0 at `T` | A death officially costs 2 points plus the time out of play. A mid-match respawn is out for about 78 ticks (30 respawn + 16 cells × 3 ticks back to the center), about 1.6 windows. | **Conflicts.** A mid-match death costs 18 stars. The platform's winners die 1.87 times a match. The curve also makes a final death near `T` almost free (−0.10 at `T − 1`), though it still costs the life's 2 points. |
+| Place | `+50 / 0 / −40 / −60`, tie-shared | One step is 20–50 points, 10–25 stars. The platform's gaps are 3.5–16 points. | **Conflicts.** Place outweighs the stars and kills that earn it. The tiebreak key is not the platform's. Deaths are counted twice: once in taken-out and again through the lives in the score. |
+| Discount on an eliminated seat | the open transition decays `γ^(T − t)` to match end | An earlier elimination should hurt more. | **Inverted.** The place lands at weight 0.30 for a seat out at `t = 0`, 0.41 at `t = 300`, 0.55 at `t = 600`, and 0.74 at `t = 900`. |
+| Idle | −0.5 per idle window, at most −12 | Right sign. | Too weak next to taken-out. Twenty-four idle windows cost less than one death, so idling beats any risk. |
+| Star denied | −0.25 per rival star | Right sign in full rounds. | Warm waves fill 5 sites, so the same miss cost up to 5× as much per wave. |
+| Warm star | +8 | Above the official +2 on purpose. | Fine for warm, but v8.2 drops it to +2 in one round. |
+| Warm breadcrumb | +0.5 per cell toward `(10, 10)` in a survived window | It should pay the walk in once. | **Exploitable.** A death resets the mark, so after each respawn the same walk pays +8 again. Only taken-out stopped the loop. |
+
+**Scale mismatch between warm and full.** Baseline run on `952d907` (seed 20261015, 50 warm + 60 full rounds, `python3 -m tank.v8.train --full --rounds 60 --reward default`):
+
+- Warm rounds: the mean net return is +3.8 to +20 of dense and −20 in total. There were 538 kills and deaths and 0 suicides over 50 rounds.
+- Full rounds 50–60: taken-out is −49.5 to −73.6, place −26 to −37.5, dense −0.9 to −2.3, and the total −85 to −118. There are 1–3 own-bomb suicides per match.
+- The A/B below shows the same switch. The mean net return goes from −20 on warm rounds to −144 on full rounds 1–100, and the full rounds have 3.4 own-bomb suicides per match.
+- The critic is fit on warm returns. At round 51 it suddenly sees returns 7× larger and of a different composition, so its advantages there are mostly error.
+
+**Advantage normalisation.** Each net's advantages are normalized over its one match per round. That makes the reward's absolute scale irrelevant, but its composition is what the policy follows. Under v8.2, a match's return varies mostly with the death count and the place, which spread by tens of points. A star (+2) is a few percent of that spread. After normalisation, a star's advantage is noise, and what is left is "do not die". The cheapest way not to die is not to move. That is the passive, non-farming net seen at round 100. Bombs make it worse. They were masked for 50 rounds, so at round 51 a near-uniform util head bombs itself, each suicide costs about −40, and the gradient learns to do nothing.
+
+**Hacks checked:**
+
+- **Star farming against kills.** Both rewards pay +2 a star and +3 a kill, the official values, and a kill also costs the victim. There is no exploit. The ratio is the game's.
+- **Idling.** Under v8.2 this is the dominant strategy, for the reason above. Under rank, 24 idle windows (−12) cost more than two mid-match deaths (−7.12). A seat that farms at even the mean platform rate (0.6 a window, 14 points a match) beats a seat that hides.
+- **Suicide and bomb.** v8.2 made a late final death almost free (−4.6 at `t = 1150`). Rank makes a suicide cost its life (2) plus the respawn trip or the rest of the match. A late bomb that takes a rival with it pays +3 − 2 − ε, the same as the official points.
+- **Breadcrumb.** Fixed with a potential (below).
+- **Place parking.** A four-way tie of idle seats at 6 shares `+9 + 3 − 3 − 9 = 0`. Nobody is paid for a camp, and each still pays its idle windows.
+
+## The rank reward
+
+`--reward rank` is the training default. Every term is per seat, in official points. `W = 50`. `T` is the scheduled match length (1200, or 100 in smoke). `ρ` is the [forfeit rate](#forfeit-rate).
+
+| Term | When | Value |
+| --- | --- | --- |
+| Stars | each window close | `+2 × Δstars` (+8 on warm rounds, 8 → 2 across the bridge) |
+| Kills | each window close | `+3 × Δkills` |
+| hp_lost | each window close | `−0.5 × hull hp lost` (shield absorbs excluded) |
+| Taken out | each death at tick `t` | `−(2 + ρ × ticks_out / 50)`. `ticks_out = min(78, T − t)` while lives are left, and `T − t` for the final death |
+| Place | match end | `+9 / +3 / −3 / −9` on the official standings, full ties share the mean |
+| Idle | each idle window | `−0.5` (`--idle-penalty`), the same idle test as v8.2 |
+| Star denied | each window close | `−0.25 / stars_per_wave` per star a rival picked up while this seat had lives (`--star-denied`) |
+| Center | each window close, warm and bridge only | `coef × (d_start − d_end)`, Manhattan distance to `(10, 10)`, a dead seat counted at its spawn (16) |
+
+The log prints these as the `taken_out` term (the forfeit) and `dense` (stars + kills + hp_lost + center), so the v8.2 term names still line up.
+
+### Death: the time element
+
+A death costs the life on the scoreboard (2) and the points a live seat would have earned while this one is out of play. A death with lives left is out for the respawn trip. That is 30 ticks dead plus 16 cells × 3 ticks to walk from a corner spawn back to the center star, 78 ticks in all, capped at the ticks left. The final death is out for every tick left. At `ρ = 1`:
+
+| Death | Rank | v8.2 taken-out |
+| --- | ---: | ---: |
+| With lives left, any time before `T − 78` | −3.56 | −36.55 at `t = 600` |
+| Final, `t = 0` | −26.00 | −50.00 |
+| Final, `t = 300` | −20.00 | −44.92 |
+| Final, `t = 600` | −14.00 | −36.55 |
+| Final, `t = 900` | −8.00 | −22.75 |
+| Final, `t = 1150` | −3.00 | −4.62 |
+| Final, `t = 1200` | −2.00 | 0 |
+
+A mid-match death is now 1.8 stars, not 18. Being taken out at `t = 300` is 10 stars, the farming the seat can no longer do. A seat that loses all three lives with the last at `t = 300` pays −27.12 (two mid deaths and the final one). A first-place seat farms about 22.7 points in those 900 ticks (18 windows at 1.26). The later the elimination, the cheaper it is, because less of the match is forfeited. v8.2's curve depended only on the tick, so a first death and a final death at the same tick cost the same.
+
+`ρ = 1.0` sits between the platform's mean seat (0.60 points a window) and its winner (1.26). It is the earning rate of a seat that plays for first. At `ρ = 0.5` the final death at `t = 300` is −11 and a mid death −2.78. At `ρ = 2` they are −38 and −5.12.
+
+### Place
+
+`+9 / +3 / −3 / −9` is linear, like the platform's per-match rating, and zero-sum, so it does not shift every return negative. One step is 6 points: 3 stars or 2 kills. The platform's adjacent gaps are 15.85, 8.0, and 3.55 points. A step under the typical gap pays the rank without outweighing the points that earn it. Ties are on the official key `(points, lives, alive hp, damage dealt, elimination tick)`. A seat that is never eliminated sorts after every elimination tick. Full ties share the mean of the places they cover.
+
+### The clock stops at elimination
+
+PPO here sums `γ^k × r` over the ticks between two decisions (γ = 0.999 per tick). An eliminated seat makes no more decisions, so its last transition stays open until the match ends and keeps discounting. Under v8.2 the place paid at `T` reached a seat eliminated at `t = 300` at weight `0.999^900 = 0.41`. That is backwards: the earlier the elimination, the less the bad place hurt. In rank mode the open transition stops discounting once the seat has no lives (`stops_clock`), so the place lands at full weight. The forfeit itself is paid at the death tick.
+
+### Warm breadcrumb as a potential
+
+v8.1's center breadcrumb pays the walk inward, which matters because a corner's 5×5 view does not show the center. Rank mode makes it a potential: each window pays `coef × (d_start − d_end)`, and a dead seat stands at its spawn distance (16). A death therefore returns the walk, and a match sums to `coef × (16 − final distance)` however often the seat dies. At the warm coefficient 0.5 the most a match can pay is +8, one warm star. The bridge takes the coefficient to 0.
+
+### Star denied per wave
+
+Warm waves fill 5 sites, so rivals pick up to 5 stars per wave. A flat −0.25 per rival star charged a warm seat up to five times the full-phase price for the same missed wave. Rank mode charges `0.25 / stars_per_wave`: 0.05 a star on 5-site warm waves, 0.25 on the 1-star full game. A wave's worth of rival stars costs the same −0.25 in every phase.
+
+### Platform rules in the simulator
+
+Rank mode plays the platform's rules, so the stars the reward pays are the stars the game has:
+
+- **One live star.** A star spawns at the 50-tick check only when fewer than `stars_per_wave` are live: 1 in the full game, up to 5 on warm rounds. It spawns only on a free site, one with no live tank, bomb, or pickup on it. v8.2 spawned a star every 50 ticks on any site without a pickup, so stars stacked up to 5 and appeared under tanks parked on the sites. That is how v5 farmed 19–23 stars in training against 9.59 for platform winners.
+- **Stationary pickup.** A tank picks up only when it is not moving. A slide through a star does not take it.
+- **Official standings,** as in [Place](#place). `damage dealt` counts every hit on a rival, shield absorbs included. The platform only says "total damage dealt".
+
+`--reward default`, `locked`, `place_only`, and `place_jacky` keep the v8.2 simulator.
+
+## Warm to full: the bridge
+
+v8.2 switched five things at once at round 51: the star term (+8 → +2), the wave (5 → 1), the breadcrumb (on → off), net bombs (off → on), and the seating (teacher table → mixed). v8.3 anneals all five across the first `--bridge` full rounds (200 by default with `--reward rank` and a curriculum, 0 otherwise). Full round `r` is `p = (r − 1) / B` of the way to the full game:
+
+| Full round | p | Star coef | Stars per wave | Center coef | Net bomb | Seating |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| 1 | 0 | 8 | 5 | 0.5 | off | teacher table |
+| 51 | 0.25 | 6.5 | 4 | 0.375 | legal on 25% of net seats | mixed on 25% of rounds |
+| 101 | 0.5 | 5 | 3 | 0.25 | 50% | 50% |
+| 151 | 0.75 | 3.5 | 2 | 0.125 | 75% | 75% |
+| 201 and on | 1 | 2 | 1 | 0 | on | mixed |
+
+- Full round 1 is exactly the warm round-50 game, and round `B + 1` is exactly the full game.
+- The wave is `5 − 4p` rounded half up, stepping to 4, 3, 2, and 1 at full rounds 27, 77, 127, and 177.
+- Bombs come in per net seat per match with probability `p`. A net learns the bomb on some of its matches while its other matches still pay stars.
+- A round is mixed with probability `p`.
+- The learning rate and entropy schedules do not change; the cosine still spans all 10000.
+- Bridge rounds are held-checked like any full round. The held league always plays the full game.
+- `--bridge 0` switches at round 51 the way v8.2 did.
+
+## Forfeit rate
+
+`ρ` is the points a live seat earns per 50-tick window. It starts at `--forfeit-rate` (1.0) and stays fixed through the curriculum and the bridge. Warm waves inflate the league's star rate, and pricing deaths with curriculum stars would make them too expensive. After the bridge, each full round updates it:
+
+```text
+measured = 50 × Σ (2 × stars + 3 × kills) / Σ live ticks     over all 12 seats this round
+ρ ← clamp(ρ + 0.05 × (measured − ρ), 0.5, 2.0)
+```
+
+`--forfeit-ema` is the 0.05. Its half-life is about 14 rounds. As the league gets better at farming, a tick out of play is worth more, and the price of a death follows it. The floor 0.5 sits near the platform's mean seat (0.60), so a league that stops farming does not make deaths free. The ceiling 2.0 keeps a farm-heavy table from making one death worth a whole place. The value used each round is on the round's start line, and the measured rate and the next value are printed after the round.
+
+This is the v8.2 history. v8.3 keeps the curriculum, the seating, and the held score it introduced. The live PR #40 run is the same league and the same reward as the measurements below. Two failures in that run are why v8.2 exists.
 
 **Farmers vacuum the stars, and the nets never learn to take them.** Frozen v5 is a star-farm and v6 is the same loop with low-hp discipline. In the CUDA run that PR #40 is built on, v5 finished matches at 19–23 stars. Twenty stars is 40 official points. A kill-taking net in that same log (net 3, cloak, 4–6 kills) scores 12–18 from kills. The dense term pays the picker +2 and, under the PR #40 reward, charges every other living seat −0.25. At a table where v5 farms 20 stars, each other seat pays about −5 and the +2 never fires for them. The first 10 full-length rounds on this reward (seed 20261015, untrained nets) already show the credit missing: mean dense −2.6, star-denied −2.7 to −3.1, idle −6.5, about 12.6 idle windows out of 24. Round 10 of that log is `dense=-2.25 star_denied=-3.10 idle=-6.30 idle_windows=12.6`. The nets are paying for stars they do not pick up, and they are standing still. A short exposure to v5/v6 plus `+2` per star does not teach the star signal. That is why the opening rounds are a star curriculum, and why seats 8 and 9 are no longer two more free nets sitting in that same vacuum. The warm-50 revise lengthens that curriculum from 20 rounds to 50. Twenty rounds was too short for the walk into the center to stick.
 
 **Place-only selection shipped a passive net.** The same CUDA run ended `rounds_ran=105 stop=patience best_round=55`. The held key was mean place, then mean score only as a tiebreak, so any place gap beat any number of kills. The round-55 checkpoint that won had no kill-taking. The kill-taking nets were not kept. v8.2 still has no early stop, and it stops treating place as a lexicographic key.
 
-## Star curriculum, then 10000
+## Star curriculum, bridge, then the full game
 
-Total play is 50 curriculum rounds plus 10000 full rounds. The 10000 is `--rounds`. The cosine and the entropy anneal span those 10000, not the curriculum.
+Total play is 50 curriculum rounds plus 10000 full rounds. The 10000 is `--rounds`, and its first 200 are the bridge. The cosine and the entropy anneal span those 10000, not the curriculum.
 
 | Phase | Rounds | League | Stars | Dense star term | Center breadcrumb | Net bombs |
 | --- | --- | --- | --- | --- | --- | --- |
-| Curriculum | 50 (`--star-warmup`) | Two net-only tables and one table of edge, hunter, v5, and v6. Farmers play. | all 5 sites each wave | +8 | +0.5 per Manhattan cell closed toward (10, 10). Walking back out cancels it. | off for nets 0–7 |
-| Full | 10000 | All 12 seats shuffled into three tables, so the teachers sit with nets. | 1 site per wave, as before | +2 | off | on |
+| Curriculum | 50 (`--star-warmup`) | Two net-only tables and one table of edge, hunter, v5, and v6. Farmers play. | up to 5 live each wave | +8 | +0.5 per Manhattan cell closed toward (10, 10). Walking back out cancels it. | off for nets 0–7 |
+| Bridge | full rounds 1–200 (`--bridge`) | Teacher table, mixed on a growing share of rounds | 5 → 1 | +8 → +2 | 0.5 → 0 | legal on a growing share of net seats |
+| Full | full rounds 201–10000 | All 12 seats shuffled into three tables, so the teachers sit with nets. | 1 live star | +2 | off | on |
 
 Warm rounds keep the teacher table. Seats 8–11 (edge, hunter, v5, v6) share one table, order shuffled. Nets 0–7 fill the other two. A random mix of the 12 seats was putting a farmer or the edge teacher into a net's match, so the warm-up never gave the nets a clean star table. The farmers still play: they play each other, with edge and hunter, on that table. They are not benched.
 
@@ -41,7 +233,7 @@ Full rounds do not use that table. `mixed_partition` shuffles all 12 seats into 
 
 Warm rounds also take the bomb away from trainable nets. Early nets were placing a bomb and dying on it before they learned to walk, close on the center, or pick up a star, so the curriculum was spent on respawns. During `phase == "warm"` the util head's bomb index is illegal for bots 0–7. Teachers keep the normal bomb rules. Full rounds and the held league do not use this mask.
 
-A wave is still every 50 ticks. During the curriculum each wave fills every traced star site that is empty, so one net cannot take the only star. The +8 is four times the normal +2 and larger than one kill's dense +3, so a star the net actually touches is visible in the return. It is still under a place step (20). After round 50 the reward, the wave size, the seating, and the bomb mask return to the full-phase rules. Curriculum rounds are logged `warm N/50` with `bench=none seating=teacher-table net_bomb=off`. They are not held-checked and they do not write a top file. A curriculum checkpoint would be whoever touched stars in the warm-up league, which is not the league that ships.
+A wave is still every 50 ticks. During the curriculum each wave tops the field up to five live stars on free sites, so one net cannot take the only star. The +8 is four times the normal +2 and larger than one kill's dense +3, so a star the net actually touches is visible in the return. Under rank it is above a place step (6); under v8.2 it was under one (20). After round 50 the [bridge](#warm-to-full-the-bridge) takes the reward, the wave size, the seating, and the bomb mask to the full-phase rules over 200 rounds. With `--bridge 0` (and on every v8.2 mode) they switch at once, as in v8.2. Curriculum rounds are logged `warm N/50` with `bench=none seating=teacher-table net_bomb=off`. They are not held-checked and they do not write a top file. A curriculum checkpoint would be whoever touched stars in the warm-up league, which is not the league that ships.
 
 `--star-warmup 0` skips the curriculum. The 20-round linear learning-rate warmup (`--warmup`, which stays 20) then happens inside the 10000 instead.
 
@@ -55,7 +247,7 @@ The curriculum therefore pays the walk, not only the pickup. On each full 50-tic
 dense += 0.5 × (Manhattan_to_(10,10)_at_window_start − Manhattan_now)
 ```
 
-`(10, 10)` is the floored map center and the center star site. A corner spawn is 16 Manhattan cells away, so a one-way walk is `0.5 × 16 = +8`, the same as one heavy star and under a place step of 20. The term is signed. Walking back to the corner subtracts the same amount, so a shuttle does not farm it. A window with a death in it pays no center term: a respawn teleport is not a step. Chebyshev would have been the wrong distance: from `(2, 2)`, one step east stays at Chebyshev 8, so the first move toward center would have paid nothing. The full 10000 does not use this term. `--star-warmup-center 0` turns it off and leaves the +8 star and the five sites.
+`(10, 10)` is the floored map center and the center star site. A corner spawn is 16 Manhattan cells away, so a one-way walk is `0.5 × 16 = +8`, the same as one heavy star and under a place step of 20. The term is signed. Walking back to the corner subtracts the same amount, so a shuttle does not farm it. Under v8.2 a window with a death in it pays no center term, so a respawn teleport is not charged, and the walk back in pays again. Rank mode charges it: a dead seat counts at its spawn distance, so the breadcrumb is a potential and a match sums to `0.5 × (16 − final distance)` however often the seat dies (see [Warm breadcrumb as a potential](#warm-breadcrumb-as-a-potential)). Chebyshev would have been the wrong distance: from `(2, 2)`, one step east stays at Chebyshev 8, so the first move toward center would have paid nothing. The bridge takes the coefficient from 0.5 to 0, and the full game does not use this term. `--star-warmup-center 0` turns it off and leaves the +8 star and the five sites.
 
 ## Rounds, schedule, and checkpoints
 
@@ -101,9 +293,9 @@ The first full check (round 20) always fills top1. Later checks log `since_best=
 
 `--skip-eval` turns off the held league (nothing is saved as a top file, and the export uses the last weights). `--eval-every 0` turns off only the periodic checks. Smoke is 2 rounds, shorter than 20, so it does not write a top file and exports its last weights.
 
-## Reward
+## The v8.2 reward (`--reward default`)
 
-The default (`--reward default`) is the PR #39 reward plus two small shaping terms and tie-shared place. Every term below is the full-phase reward, per seat. `T` is the scheduled match length (1200, or 100 in smoke). The 50 curriculum rounds are the exception: the dense star coefficient is +8 instead of +2, every wave fills all five star sites, and the [center breadcrumb](#v81-lesson-the-center-breadcrumb) is on. Nets cannot place a bomb. Farmers play on the teacher table. Idle, star-denied, taken-out, and place stay as in this table. After the curriculum the table is the reward for all 10000 rounds, bombs are legal, seating is mixed, and the center term is off.
+Training uses [the rank reward](#the-rank-reward). This section is the v8.2 reward, kept as `--reward default` on the v8.2 simulator so a v8.2 run can be reproduced. It never uses the bridge. `--reward default` is the PR #39 reward plus two small shaping terms and tie-shared place. Every term below is the full-phase reward, per seat. `T` is the scheduled match length (1200, or 100 in smoke). The 50 curriculum rounds are the exception: the dense star coefficient is +8 instead of +2, every wave fills all five star sites, and the [center breadcrumb](#v81-lesson-the-center-breadcrumb) is on. Nets cannot place a bomb. Farmers play on the teacher table. Idle, star-denied, taken-out, and place stay as in this table. After the curriculum the table is the reward for all 10000 rounds, bombs are legal, seating is mixed, and the center term is off.
 
 | Term | When | Value |
 | --- | --- | --- |
@@ -129,37 +321,68 @@ Under PyTorch's old uniform init, the same 10 rounds gave −80, −25, −6.5, 
 
 Both shaping terms stay under one tenth of the return and well under the smallest place step (20 points, 3rd to 4th). A seat that survives while idling is still far ahead of one that dies. In round 10, net 7 was idle for 14 windows, died once, and finished at −15. Net 1 in the same match died three times and finished at −169. Idle can nudge survivors toward stars and rivals. It cannot make dying worth it.
 
+The [rules review](#how-the-v82-reward-lines-up-with-that) explains why that last claim is the problem: under v8.2, dying is so expensive that idling is the safe policy.
+
 Other modes:
 
+- `--reward rank` is [the v8.3 training default](#the-rank-reward).
 - `--reward locked` is the PR #39 reward, term for term: dense, taken-out, and the place table with the seat-index tiebreak. No idle, no star-denied.
 - `--reward place_only` is the `+50 / 0 / −40 / −60` table only.
 - `--reward place_jacky` is `+100 / −20 / −80 / −100` only.
 
-`--idle-penalty 0` or `--star-denied 0` turns off that one term and keeps the rest of the default. `python -m tank.v8.calibrate` prints the split for a scripted kill and a scripted chip in every mode. The reasoning for each magnitude, and what was rejected, is in `docs/tank/v8/REVIEW_OPUS.md` (Review 2).
+`--idle-penalty 0` or `--star-denied 0` turns off that one term and keeps the rest of the reward, in `default` and in `rank`. `python -m tank.v8.calibrate` prints the split for a scripted kill and a scripted chip in every mode. The v8.2 numbers are unchanged: default kill −110.27, chip −14.0, locked kill −109.77. Rank adds a line of death prices at ρ = 1 and prints a kill total of −14.56 for seat 0 (forfeit −3.56, dense −1.50, place −9, idle −0.5). Its chip total is −10.50, because the chipped seat is last on alive hp under the official standings. The reasoning for each magnitude, and what was rejected, is in `docs/tank/v8/REVIEW_OPUS.md` (Review 2).
 
 ## Reading the log
 
-Every line goes to the console and to `tank/v8/exports/logs/train_YYYYMMDD_HHMMSSZ.txt` (UTC). The first line names that file. The second line lists the settings. Check `tank v8.2`, `star_warmup=50 rounds=10000 ticks=1200 hidden=256 early_stop=off eval_every=20 lr=1.000e-03 lr_end=1.000e-04 warmup=20 idle_penalty=0.5 star_denied=0.25`. `warmup=20` is the ramp used only when `--star-warmup 0`. With the curriculum on, those 50 rounds are the ramp.
+Every line goes to the console and to `tank/v8/exports/logs/train_YYYYMMDD_HHMMSSZ.txt` (UTC). The first line names that file. The second line lists the settings. Check `tank v8.3`, `reward=rank star_warmup=50 rounds=10000 ticks=1200 hidden=256 early_stop=off eval_every=20 lr=1.000e-03 lr_end=1.000e-04 warmup=20 idle_penalty=0.5 star_denied=0.25 forfeit_rate=1 forfeit_ema=0.05 bridge=200`. `warmup=20` is the ramp used only when `--star-warmup 0`. With the curriculum on, those 50 rounds are the ramp.
 
-Curriculum rounds print `warm N/50`. Full rounds print `round N/10000`. A full-phase round looks like this. The `reward-terms` numbers are the documented round-10 measurement (seed 20261015, untrained nets); a live v8.2 round prints its own. The PPO line is the eight trainable nets:
+Curriculum rounds print `warm N/50`. Full rounds print `round N/10000`. This is a real full-phase round under rank, full round 201 of the 300-round A/B below (`--bridge 100`, so it is the second round after the bridge). The PPO line is the eight trainable nets:
 
 ```text
-round 1/10000 start  lr=1.000e-03  entropy=0.0100  star_coef=2 stars_per_wave=1 center_coef=0 bench=none seating=mixed net_bomb=on
-round 1/10000 end  2.26s  transitions=2311  lr=1.000e-03  entropy=0.0100
-  m1  2/pierce P3 0 (k0 s0 L0 d3) | 0/shield P4 0 (k0 s0 L0 d3) | 8/pierce P2 3 (k1 s0 L0 d3) | 11/shield P1 54 (k4 s18 L3 d0)
-  m1 tally  kills=5 deaths=9 suicides=4
-  ppo  0:-0.044 1:0.002 2:0.096 3:-0.018 4:0.019 5:0.187 6:-0.166 7:-0.485
-  reward-terms net-seat mean  dense=-2.25 taken_out=-75.92 place=-25.00 idle=-6.30 star_denied=-3.10 total=-112.57 idle_windows=12.6 n=8
-  ppo-diag mean/max  kl=0.0001/0.0003 clipfrac=0.0000/0.0000 ev=-0.0269/0.1797 v_loss=0.0668/0.2091 gnorm=3.8233/13.0119 H=4.0193/4.1341 kl_stop=0 nonfinite=0
+round 201/300 start  lr=3.223e-04  entropy=0.0040  star_coef=2 stars_per_wave=1 center_coef=0 bench=none seating=mixed net_bomb=on forfeit_rate=0.5079
+round 201/300 end  2.49s  transitions=1852  lr=3.223e-04  entropy=0.0040
+  m1  11/shield P1 52 (k0 s23 L3 d0) | 6/shield P4 3 (k1 s0 L0 d3) | 1/boost P3 6 (k0 s0 L3 d0) | 8/pierce P2 13 (k3 s0 L2 d1)
+  m1 tally  kills=4 deaths=4 suicides=0
+  m2  0/shield P4 0 (k0 s0 L0 d3) | 3/cloak P2 10 (k2 s0 L2 d1) | 9/boost P1 15 (k3 s1 L2 d1) | 5/pierce P3 3 (k1 s0 L0 d3)
+  m2 tally  kills=6 deaths=8 suicides=2
+  m3  4/shield P3 2 (k0 s0 L1 d2) | 7/shield P2 3 (k1 s0 L0 d3) | 2/pierce P4 0 (k0 s0 L0 d3) | 10/shield P1 35 (k3 s10 L3 d0)
+  m3 tally  kills=4 deaths=8 suicides=4
+  ppo  0:-0.066 1:0.001 2:-0.130 3:0.027 4:-0.170 5:-0.256 6:-0.051 7:-0.166
+  reward-terms net-seat mean  dense=-1.88 taken_out=-7.67 place=-3.75 idle=-6.75 star_denied=-2.22 total=-22.26 idle_windows=13.5 n=8
+  seat-reward bot who          seat  P    stars    kills  hp_lost taken_out    place     idle   denied   center    total
+  seat-reward   0 net 0 locked m2s0 P4    +0.00    +0.00    -4.50    -13.30    -9.00    -2.00    -0.25    +0.00   -29.05
+  seat-reward   1 net 1 locked m1s2 P3    +0.00    +0.00    +0.00     +0.00    -3.00   -12.00    -5.75    +0.00   -20.75
+  seat-reward   2 net 2 locked m3s2 P4    +0.00    +0.00    -5.00     -8.72    -9.00    -6.50    -2.00    +0.00   -31.22
+  seat-reward   3 net 3 locked m2s1 P2    +0.00    +6.00    -2.00     -2.79    +3.00    -7.50    -0.25    +0.00    -3.54
+  seat-reward   4 net 4 free   m3s0 P3    +0.00    +0.00    -4.50     -5.58    -3.00    -8.50    -2.50    +0.00   -24.08
+  seat-reward   5 net 5 free   m2s3 P3    +0.00    +3.00    -4.50    -12.73    -3.00    -3.00    -0.25    +0.00   -20.48
+  seat-reward   6 net 6 free   m1s1 P4    +0.00    +3.00    -5.00     -9.18    -9.00    -7.00    -5.00    +0.00   -32.18
+  seat-reward   7 net 7 free   m3s1 P2    +0.00    +3.00    -4.50     -9.04    +3.00    -7.50    -1.75    +0.00   -16.79
+  seat-reward   8 edge         m1s3 P2    +0.00    +9.00    -1.50     -2.79    +3.00    -9.00    -5.75    +0.00    -7.04
+  seat-reward   9 hunter       m2s2 P1    +2.00    +9.00    -1.50     -2.79    +9.00    -5.00    +0.00    +0.00   +10.71
+  seat-reward  10 v5           m3s3 P1   +20.00    +9.00    +0.00     +0.00    +9.00    +0.00    +0.00    +0.00   +38.00
+  seat-reward  11 v6           m1s0 P1   +46.00    +0.00    +0.00     +0.00    +9.00    +0.00    +0.00    +0.00   +55.00
+  ppo-diag mean/max  kl=0.0235/0.0347 clipfrac=0.3143/0.4554 ev=-0.3345/0.6481 v_loss=0.0019/0.0034 gnorm=1.1466/1.5417 H=2.2578/2.7813 kl_stop=1 nonfinite=0
+  forfeit-rate used=0.5079 league=0.4413 next=0.5045
 ```
 
-That `reward-terms` line is the measurement quoted in [Why v8.2](#why-v82-the-pr-40-run). On that older 10-net run `n=10`. v8.2's `n` is the number of trainable-net seats in the round, so a full round prints `n=8`.
+`n` on the `reward-terms` line is the number of trainable-net seats in the round, so a full round prints `n=8`.
 
-- `warm N/50 start` is a curriculum round: `star_coef=8`, `stars_per_wave=5`, `center_coef=0.5`, `bench=none`, `seating=teacher-table`, `net_bomb=off`. Round 1 of the curriculum is `lr=2.000e-05`. Round 50 is `lr=1.000e-03`. Entropy stays `0.0100`. These rounds are not held-checked. `center_coef` is the v8.1 breadcrumb and is `0` on every full round. `bench=none` on warm and full: v5 and v6 play. On a warm round they play on the teacher table. On a full round they sit with nets (`seating=mixed`, `net_bomb=on`).
+- `warm N/50 start` is a curriculum round: `star_coef=8`, `stars_per_wave=5`, `center_coef=0.5`, `bench=none`, `seating=teacher-table`, `net_bomb=off`, and under rank `forfeit_rate=1.0000`. Round 1 of the curriculum is `lr=2.000e-05`. Round 50 is `lr=1.000e-03`. Entropy stays `0.0100`. These rounds are not held-checked. `center_coef` is the v8.1 breadcrumb. `bench=none` on warm and full: v5 and v6 play. On a warm round they play on the teacher table. On a full round they sit with nets (`seating=mixed`, `net_bomb=on`).
+- A bridge round adds `bridge=r/B p=…` and prints its interpolated values, for example `round 60/300 start  … star_coef=4.46 stars_per_wave=3 center_coef=0.205 bench=none seating=mixed net_bomb=p0.590 forfeit_rate=1.0000 bridge=60/100 p=0.590`. `net_bomb=p0.590` means each net seat's match had bombs legal with probability 0.59. `seating` is what this round drew (`mixed` or `teacher-table`).
+- `forfeit_rate=` on the start line is the ρ this round's deaths are priced at.
 - `round N/10000 end` gives the wall time of that full round. On the review sandbox a 1200-tick round is about 2.1 s. Multiply by 10050 and add about 500 held checks at about 9.5 s each for the whole cut.
-- Each `mN` cell is `bot/loadout Pplace score (k kills, s stars, L lives, d deaths)`. Bots 0–3 are locked nets, 4–7 are free nets, 8 is the edge teacher (pierce), 9 is the hunter (boost), 10 is v5, 11 is v6. `P1` is first by the official order (score, kills, stars, lives, fewer deaths, seat index). The reward shares a full tie; the printed `P` does not.
+- Each `mN` cell is `bot/loadout Pplace score (k kills, s stars, L lives, d deaths)`. Bots 0–3 are locked nets, 4–7 are free nets, 8 is the edge teacher (pierce), 9 is the hunter (boost), 10 is v5, 11 is v6. `P1` is first. Under rank the order is the official standings (points, lives, alive hp, damage dealt, later elimination, then seat index). Under the v8.2 modes it is score, kills, stars, lives, fewer deaths, then seat index. The reward shares a full tie; the printed `P` does not.
 - `mN tally` sums kills, deaths, and own-bomb suicides. `deaths == suicides` with `kills=0` means the nets are killing themselves with their own bombs. That should fall over the first hundred full rounds.
-- `reward-terms` is the mean undiscounted return per net seat this round, split by term, and the mean number of idle windows (out of 24). Taken-out and place should dominate. If `idle` ever rivals `place`, or `idle_windows` stays near 24, lower `--idle-penalty`. A warm round's two net tables have no v5, so `star_denied` there is other nets taking stars. A full round mixes the farmers back in. During the curriculum a star the net picks up pays +8.
+- `reward-terms` is the mean undiscounted return per net seat this round, split by term, and the mean number of idle windows (out of 24). Under rank `taken_out` is the forfeit, and no term should dominate the way taken-out did under v8.2. Stars, kills, and place should carry the return as the nets learn. If `idle` ever rivals `place`, or `idle_windows` stays near 24, lower `--idle-penalty`. A warm round's two net tables have no v5, so `star_denied` there is other nets taking stars. A full round mixes the farmers back in. During the curriculum a star the net picks up pays +8.
+- `seat-reward` is one line per seat, all 12, every warm and full round, sorted by bot id. `who` is the bot (`net N locked`, `net N free`, `edge`, `hunter`, `v5`, `v6`). `seat` is `m<match>s<seat>`, and `P` is the printed place. The term columns are that seat's undiscounted reward for the match:
+  - `stars`, `kills`, and `hp_lost` are the dense parts;
+  - `taken_out` is the forfeit under rank and the taken-out curve under v8.2;
+  - `place`, `idle`, and `denied` (star denied) are as named;
+  - `center` is the warm breadcrumb, 0 once the bridge is over.
+
+  `total` is the sum. For a net it is exactly what that net's PPO transitions receive, summed at γ = 1 (`RankRewardTests.test_logged_seat_totals_equal_the_reward_fed_to_ppo` checks this for rank and for v8.2). Teachers take no PPO step, but their lines show what the same reward would have paid them, so the nets' returns can be read against the farmers'. The block costs 13 lines per round.
+- `forfeit-rate` (rank only) prints the ρ the round `used`, the `league` rate it measured (points from stars and kills per live 50 ticks over all 12 seats), and the ρ the `next` round will use. During warm and the bridge `next` equals `used`.
 - `ppo-diag` is the update. `kl` above about 0.03 or `clipfrac` above 0.3 for long stretches means the steps are too big. `ev` (explained variance of the critic) starts near 0 (−0.06 to +0.02 over the first 10 rounds) and should climb above 0 over the first tens of rounds. If it sits well below 0, the critic is adding noise to the advantages. `gnorm` is the pre-clip norm of the last PPO step, before the 0.5 clip. Over the first 10 rounds it is 1.7–6.2 mean and up to 18 max. Under the old init it was 0.5–1.3 mean over rounds 1–5. The He trunk's activations are about five times larger, and they scale the head-weight gradients. A mean that climbs into the tens and stays there points at the value scale. `kl_stop` and `nonfinite` should be 0 on the full run. Smoke is the exception: its cap is 2 and it skips the curriculum, so smoke round 1 steps at the peak `1e-3` and can print `kl_stop` above 0. The full run's first step is the curriculum step `2e-5`.
 
 Every 20 full rounds the held league prints progress and one result line. The first check is full round 20. Curriculum rounds do not print this:
@@ -175,7 +398,7 @@ The end of the run prints `training done  warmup_ran=50/50  rounds_ran=10000/100
 
 `best.js` is the tip net, the rank-1 file with the lowest H. The final held league is played after each net has been restored from its own `top1.pt`, so those eight files can come from different rounds. That league is written into `summary.json`. It does not pick a different file for `best.js`.
 
-`tank/v8/exports/summary.json` records `cut` (`v8.2`), `star_warmup_ran`, `rounds_ran`, `best_round`, `rounds_since_best`, `stop_reason` (always `rounds`), `early_stop` (false), `reward`, `idle_penalty`, `star_denied`, `checkpoint_formula`, `tip`, `last_checkpoint`, the schedule, the final held report per net, the export hashes, and both parity numbers.
+`tank/v8/exports/summary.json` records `cut` (`v8.3`), `star_warmup_ran`, `rounds_ran`, `best_round`, `rounds_since_best`, `stop_reason` (always `rounds`), `early_stop` (false), `reward`, `idle_penalty`, `star_denied`, `forfeit_rate` (the starting ρ), `forfeit_ema`, `forfeit_rate_final`, `bridge`, `checkpoint_formula`, `tip`, `last_checkpoint`, the schedule, the final held report per net, the export hashes, and both parity numbers.
 
 ## Knobs
 
@@ -190,9 +413,12 @@ PPO is factored across move, aim, fire, and util. The loadout head is trained on
 | `--rounds` | 10000 | 2 | Full-phase rounds after the curriculum. The run trains all of them. |
 | `--ticks` | 1200 | 100 | Match length. |
 | `--hidden` | 256 | 256 | Trunk width. 512 does not fit the 4 MiB export. |
-| `--reward` | `default` | `default` | `default`, `locked`, `place_only`, `place_jacky`. |
-| `--idle-penalty` | 0.5 | 0.5 | Charge per idle window, default reward only. `0` disables. |
-| `--star-denied` | 0.25 | 0.25 | Charge per rival star, default reward only. `0` disables. |
+| `--reward` | `rank` | `rank` | `rank`, `default` (v8.2), `locked`, `place_only`, `place_jacky`. Rank plays the platform rules; the others keep the v8.2 simulator. |
+| `--forfeit-rate` | 1.0 | 1.0 | Starting ρ, points per 50 live ticks a death forfeits. Rank only. Must be in [0.5, 2]. |
+| `--forfeit-ema` | 0.05 | 0.05 | EMA step of ρ toward the league rate after the bridge. `0` keeps ρ fixed. Must be in [0, 1]. |
+| `--bridge` | 200 with `rank` and a curriculum, else 0 | 0 | Full rounds that anneal the curriculum into the full game. `0` switches at once. |
+| `--idle-penalty` | 0.5 | 0.5 | Charge per idle window, `rank` and `default`. `0` disables. |
+| `--star-denied` | 0.25 | 0.25 | Charge per rival star in `default`; per wave (÷ stars per wave) in `rank`. `0` disables. |
 | `--lr` | `1e-3` | `1e-3` | Adam peak. |
 | `--lr-end` | `1e-4` | `1e-4` | Learning rate on the last full round. |
 | `--warmup` | 20 | skipped (2 rounds) | Linear ramp inside the 10000, used only when `--star-warmup 0`. On `--full` the 50 curriculum rounds are the ramp, and this flag stays 20. |
@@ -204,7 +430,7 @@ PPO is factored across move, aim, fire, and util. The loadout head is trained on
 | `--epochs` | 4 | 4 | PPO epochs per round. |
 | `--minibatches` | 2 | 2 | Shuffled minibatches per epoch. |
 | `--target-kl` | 0.02 | 0.02 | A net stops its remaining PPO steps for the round past 1.5× this approx-KL. `0` disables. |
-| `--value-scale` | 50 | 50 | Critic target is return / this. The reward is unchanged. |
+| `--value-scale` | 50 | 50 | Critic target is return / this. The reward is unchanged. Rank returns are about a sixth of v8.2's; the scale was left at 50 so the reward is the only thing this cut changes. |
 | `--eval-every` | 20 | 20 | Held-league period, full phase only. `0` disables periodic checks. |
 | `--eval-rounds` | 3 | 1 | Greedy partitions inside each held league. |
 | `--scripted-tables` | 3 | 1 | v5/v6 tables inside each held league. |
@@ -231,7 +457,7 @@ Smoke (`C = 2`, warmup 20, `C ≤ W`) skips the ramp: `p = (t − 1)/(C − 1)`.
 
 ## Weight initialization
 
-`DecisionNet` (`tank/v8/model.py`) draws every weight matrix from a zero-mean Gaussian when it is built, and sets every bias to 0. No weight matrix starts at zero. The std depends on the layer:
+v8.3 does not change the init, `model.py`, the export, or the parity gate. `DecisionNet` (`tank/v8/model.py`) draws every weight matrix from a zero-mean Gaussian when it is built, and sets every bias to 0. No weight matrix starts at zero. The std depends on the layer:
 
 | Layer | Shape at width 256 | Weight std | Measured std (seed 20261015) | Why |
 | --- | --- | --- | --- | --- |
@@ -278,8 +504,8 @@ Jacky reads these by hand and sends them back for strategy notes. They are not a
 
 Every `--sample-every` training rounds (default 20) the trainer writes that round under `tank/v8/exports/samples/rNNNN/`:
 
-- `round.md` — the page to read. A reward-terms line (the same means as the console `reward-terms` line), then three matches. Each match opens with the same board line as the console (`1/boost P1 6 (k0 s0 L3 d0)`) and a tally of `kills`, `deaths`, and `suicides`. Then a table: bot, loadout, place, official points, kills, stars, lives, deaths, suicides, ending hp, idle windows, and that seat's training return for the match (all reward terms, undiscounted). Then a short highlight list: kills, deaths (an own-bomb death is marked `own_bomb`), and the first 8 star pickups.
-- `round.json` — the same facts, plus the training seed, the reward mode and shaping magnitudes, the three-match partition, each match seed, each seat's reward split by term, the PPO line (`skip` when a net had fewer than two transitions), and the round's learning rate and entropy.
+- `round.md` — the page to read. A reward-terms line (the same means as the console `reward-terms` line), then three matches. Each match opens with the same board line as the console (`1/boost P1 6 (k0 s0 L3 d0)`) and a tally of `kills`, `deaths`, and `suicides`. Then a table: bot, loadout, place, official points, kills, stars, lives, deaths, suicides, ending hp, idle windows, and that seat's training return for the match (all reward terms, undiscounted). Then a per-term table with the same columns as the console `seat-reward` block (`| Seat | Bot | stars | kills | hp_lost | taken_out | place | idle | denied | center | Total |`). Then a short highlight list: kills, deaths (an own-bomb death is marked `own_bomb`), and the first 8 star pickups.
+- `round.json` — the same facts, plus the training seed, the reward mode and shaping magnitudes, the three-match partition, each match seed, each seat's reward split by term (`terms`) and by part (`parts`, named in `part_terms`), the round's `forfeit_rate` and `round_settings` (star coef, wave, center coef, net-bomb probability, mix, bridge p, seating), the PPO line (`skip` when a net had fewer than two transitions), and the round's learning rate and entropy.
 
 `P1` is first. The directory is under `tank/v8/exports/`, which is gitignored. `--sample-every 0` writes nothing. A smoke run of 2 rounds does not hit the default of 20, so it does not write a sample unless you pass `--sample-every 1`.
 
@@ -308,7 +534,7 @@ Each match log line is followed by `mN tally  kills=.. deaths=.. suicides=..`. T
 
 A match ends when fewer than two seats still have lives, or when the tick cap is reached. One seat left is the sole survivor. Zero seats left is a same-tick wipe. Either way that tick finalizes the scoreboard: the open dense window closes, and the place bonus is paid, the same as on tick `T`. That short last window is never charged as idle.
 
-Taken-out still uses `t/T` with the scheduled cap (`T` is 1200 in a full run and 100 in smoke). An early finish does not rescale those deaths onto the shorter match. A seat that is dead this tick but still has lives left is respawning, and the match continues. Two seats with lives left is still a match.
+Taken-out and the rank forfeit both use the scheduled cap `T` (1200 in a full run and 100 in smoke). An early finish does not rescale those deaths onto the shorter match. Under rank, a seat that is taken out while two others play on pays every scheduled tick left, and the last seat standing is not paid for the ticks the match did not play. A seat that is dead this tick but still has lives left is respawning, and the match continues. Two seats with lives left is still a match.
 
 ## Arena and features
 
@@ -317,12 +543,22 @@ Training maps are 21×21. The characters are exactly `. g w s b m`, in that orde
 - `.` and `g` are passable. `w` blocks hulls, does not block shells, and does not block line of sight. `s`, `b`, and `m` are solid. Out of bounds is steel, and so is any other character.
 - The border is steel. `IRON_RING_21` and `generate_arena` are both 4-fold symmetric. The generator is not the official Arena RNG.
 - Spawns are `(2, 2)` and its three clockwise rotations, `(18, 2)`, `(18, 18)`, `(2, 18)`. Seat `s` uses index `(s+2) % 4`. The tank stands on the cell center, so the coordinates are `(2.5, 2.5)` and the matching rotations.
-- Star sites are the floored center `(10, 10)` plus the axial ring of 3: `(10, 7)`, `(13, 10)`, `(10, 13)`, `(7, 10)`. The full league spawns one live star per wave. The 50-round curriculum fills every empty site.
+- Star sites are the floored center `(10, 10)` plus the axial ring of 3: `(10, 7)`, `(13, 10)`, `(10, 13)`, `(7, 10)`. Under rank, a star spawns at the 50-tick check only while fewer than `stars_per_wave` are live, and only on a site with no live tank, bomb, or pickup on it. The full game keeps one live star, the curriculum up to five, and the bridge steps between them. Pickup needs a stationary tank. Under the v8.2 modes each check adds `stars_per_wave` stars on sites without a pickup, whether or not stars are already live, and a moving tank picks up.
 - The network input is 348 floats. The groups, in order, are in [Net inputs](#net-inputs).
 
 The JS encoder used to leave an unknown tile on the mound channel. It now uses steel, matching `encode_obs`.
 
-Shield absorbs up to 2 hits and that absorb is not hull `hp_lost`. Boost moves at 1/2 cell per tick. A pierce shell keeps going through brick, mound, and tanks, including a point-blank shot; steel stops it. Cloak hides a tank past Chebyshev 1 and drops when that tank fires. Cloak, boost, and pierce last 30 ticks, the same family as the measured shield, and that duration is still an assumption. The reward is in [Reward](#reward) above.
+Shield absorbs up to 2 hits and that absorb is not hull `hp_lost`. Boost moves at 1/2 cell per tick. A pierce shell keeps going through brick, mound, and tanks, including a point-blank shot; steel stops it. Cloak hides a tank past Chebyshev 1 and drops when that tank fires. Cloak, boost, and pierce last 30 ticks, the same family as the measured shield, and that duration is still an assumption (see [Known simulator deviations](#known-simulator-deviations)). The reward is in [The rank reward](#the-rank-reward) above.
+
+## Known simulator deviations
+
+These differ from the platform page and are not changed by v8.3. None of them changes what a reward term pays for. They change how often the events happen.
+
+- **Simultaneous kills.** The platform credits every seat that destroys the same target in one tick. The simulator resolves hits in order, so only the first killing hit is credited.
+- **Skill durations.** The platform's cloak and boost last 40 ticks and pierce 60. The simulator uses 30 for all three (`CLOAK_TIME`, `BOOST_TIME`, `PIERCE_TIME`).
+- **Skill cooldowns.** The platform's cooldowns are per skill: shield 120, boost 100, cloak 140, repair 150, pierce 110. The simulator uses 120 for every skill (`SKILL_CD_MAX`).
+- **Cooldowns across a respawn.** The simulator's revive refills ammo and clears the fire and skill cooldowns. The bomb cooldown keeps running while the tank is dead. The platform page does not say which it does.
+- **Damage dealt.** The official standings use "total damage dealt". The simulator counts every hit on a rival, shield absorbs and spawn-guard hits included.
 
 ## Net inputs
 
@@ -341,7 +577,7 @@ Shield absorbs up to 2 hits and that absorb is not hull `hp_lost`. Boost moves a
 | 325–340 | Scoreboard | This table's four seats. Score / 60, lives / 3, alive, and whether the seat is me. |
 | 341–347 | Events | 1 if this observation included that event. |
 
-Action masks are four 0/1 vectors beside that input. Move has 5 (wait is always legal; N/E/S/W only onto an open cell). Aim has 8, all legal. Fire has 2 (fire needs ammo and a clear cooldown). Util has 3: none, skill when its cooldown is 0, bomb when its cooldown is 0 and no bomb is already out. Warm rounds force that bomb bit off for nets 0–7. Teachers are not masked that way. The stored PPO mask is the one that was applied.
+Action masks are four 0/1 vectors beside that input. Move has 5 (wait is always legal; N/E/S/W only onto an open cell). Aim has 8, all legal. Fire has 2 (fire needs ammo and a clear cooldown). Util has 3: none, skill when its cooldown is 0, bomb when its cooldown is 0 and no bomb is already out. Warm rounds force that bomb bit off for nets 0–7. During the bridge each net seat's match keeps it off with probability `1 − p`. Teachers are not masked that way. The stored PPO mask is the one that was applied.
 
 The trunk is 348 → 256 → 256, then six heads: move 5, aim 8, fire 2, util 3, loadout 4 (once per match, free nets only), and a scalar value.
 
@@ -379,4 +615,4 @@ Changing the width changes `best.js`, and the source-size check has to be run ag
 
 ## Why this schedule
 
-The held league decides which file ships, and it decides that per net. A later PPO update on net 3 cannot replace net 3's `top1.pt`, and it never writes into another net's directory. That is what makes it safe to train the whole 10000. Cosine decay keeps the search at `1e-3` after the curriculum and the late updates near `1e-4`. Entropy stays at `0.01` while the stars are easy, then anneals to `0.001` across the 10000. Both finish because the run always reaches its last full round. The 50 curriculum rounds are the linear ramp, so full round 1 is already at the peak and is not a cold `1e-3` step on random weights. Smoke is too short for that ramp, so its first round stays at the peak.
+The held league decides which file ships, and it decides that per net. A later PPO update on net 3 cannot replace net 3's `top1.pt`, and it never writes into another net's directory. That is what makes it safe to train the whole 10000. Cosine decay keeps the search at `1e-3` after the curriculum and the late updates near `1e-4`. Entropy stays at `0.01` while the stars are easy, then anneals to `0.001` across the 10000. Both finish because the run always reaches its last full round. The 50 curriculum rounds are the linear ramp, so full round 1 is already at the peak and is not a cold `1e-3` step on random weights. Smoke is too short for that ramp, so its first round stays at the peak. The bridge does not touch the schedule. It moves the game and the reward from the curriculum to the full rules while the learning rate is still near the peak, so the nets adapt to the full game with large steps and finish it with small ones.
