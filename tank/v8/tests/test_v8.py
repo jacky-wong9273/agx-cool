@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import random
 import tempfile
 import unittest
@@ -366,12 +367,23 @@ class FeatureTests(unittest.TestCase):
 
 
 class FrozenTests(unittest.TestCase):
+    def test_frozen_files_are_the_tipped_blobs(self):
+        root = Path(__file__).resolve().parents[1] / "frozen"
+        expected = {
+            "v5.js": "20c1914c63ead5647cc2fddb1b4077055036f2e8e5d3aec9ee81e45dee365257",
+            "v6.js": "5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d",
+        }
+        for name, digest in expected.items():
+            data = (root / name).read_bytes()
+            self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
+            self.assertIn(b"const LOADOUT = 'shield';", data)
+
     def test_v5_and_v6_act_on_a_sim_observation(self):
         pool = FrozenPool()
         try:
             match = Match(seed=1, map_name="iron", max_ticks=5)
             match.begin()
-            for bot, loadout in ((10, "shield"), (11, "cloak")):
+            for bot, loadout in ((10, "shield"), (11, "shield")):
                 obs = match.observation(0, consume=False)
                 obs["first"] = True
                 first = pool.act(bot, obs)

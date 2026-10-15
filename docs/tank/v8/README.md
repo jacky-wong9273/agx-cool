@@ -83,10 +83,10 @@ Twelve seats. Each round shuffles them into three matches of four.
 | --- | --- | --- |
 | 0–3 | networks, one locked loadout each | shield, boost, pierce, cloak |
 | 4–9 | networks, loadout head sampled once per match | one of those four |
-| 10 | frozen `tank/v8/frozen/v5.js` | shield |
-| 11 | frozen `tank/v8/frozen/v6.js` | cloak |
+| 10 | frozen `tank/v8/frozen/v5.js` | shield (agx version 5 star-farm) |
+| 11 | frozen `tank/v8/frozen/v6.js` | shield (agx version 6 low-hp D1–D5) |
 
-The repo has no tank bots named v5 or v6. Slot 10 is a byte copy of `origin/main:tank/runscript.js` (H1.0.x shield, the agx version 3 tip). Slot 11 is a byte copy of `dev:tank/runscript.js` at the branch point (H1.0.z cloak). Provenance is in `tank/v8/frozen/PROVENANCE.md`. Replace those two files if the league should freeze something else. The bridge only needs `act(o)`.
+Slot 10 is blob `847ca076f91201ce2d027fda0edeefc7f5dca1af` from commit `a8f39f54b89b13abf9d84cfbb7949ffca04092fa`. Slot 11 is blob `11fd023abc580c6b5b2f3596857c3ea98fdc1484` from commit `3c5a8fb880395a6585b9bbd3fec49919831a62a6`. File hashes and the check commands are in `docs/tank/v8/frozen.md`. `tank/runscript.js` on this branch is not those files and is not modified.
 
 Locked nets ignore the loadout head. Free nets see a feature vector with the skill one-hot empty, sample once, then play that skill for the match. Export bakes one legal string into each JS file (the locked skill, or the greedy loadout head on a zero vector for a free net).
 

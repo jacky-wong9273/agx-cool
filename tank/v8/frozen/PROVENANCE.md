@@ -1,17 +1,14 @@
 # Frozen league slots v5 and v6
 
-The repository does not contain tank bots named v5 or v6. Posted history stops
-at agx version 3 (H1.0.x shield). The current `dev` rule bot is H1.0.z cloak,
-the tip-v4 candidate, and it is not posted.
+These two files are byte-for-byte copies of tipped `tank/runscript.js` blobs.
+`tank/runscript.js` on this branch is not modified and is not tipped from here.
 
-These two files are byte-for-byte snapshots used as the league's frozen
-opponents:
+| Slot | File | What | Loadout | Commit | Git blob | SHA-256 of the file bytes |
+| --- | --- | --- | --- | --- | --- | --- |
+| v5 | `v5.js` | agx version 5 shield star-farm | shield | `a8f39f54b89b13abf9d84cfbb7949ffca04092fa` | `847ca076f91201ce2d027fda0edeefc7f5dca1af` | `20c1914c63ead5647cc2fddb1b4077055036f2e8e5d3aec9ee81e45dee365257` |
+| v6 | `v6.js` | agx version 6 low-hp D1–D5 | shield | `3c5a8fb880395a6585b9bbd3fec49919831a62a6` | `11fd023abc580c6b5b2f3596857c3ea98fdc1484` | `5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d` |
 
-| Slot | File | Source | Loadout |
-| --- | --- | --- | --- |
-| v5 | `v5.js` | `origin/main:tank/runscript.js` (H1.0.x shield, agx version 3) | shield |
-| v6 | `v6.js` | `dev:tank/runscript.js` at the branch point (H1.0.z cloak Ambush) | cloak |
+The star-farm blob's first comment still says "v6 shield star-farm". That is the text at `a8f39f5`. The low-hp script names that same commit as agx version 5, and the later numbering note (`95e03d8`) calls the star-farm v5 and the D1–D5 build v6. The bytes are unchanged.
 
-`tank/runscript.js` itself is not modified. If Jacky has different v5/v6
-sources, replace these two files only. The bridge loads whatever `act(o)`
-they define.
+`git hash-object tank/v8/frozen/v5.js` is `847ca076f91201ce2d027fda0edeefc7f5dca1af`.
+`git hash-object tank/v8/frozen/v6.js` is `11fd023abc580c6b5b2f3596857c3ea98fdc1484`.

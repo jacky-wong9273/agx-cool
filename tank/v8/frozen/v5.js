@@ -1,404 +1,515 @@
-// H1.0.x — H1.0-shield, plus a naked star abort, critical hull (hp <= 1), and a center pre-cast.
-// LOADOUT is emitted by the official kit on o.first. This file does not build a raw {commands} act.
+// v6 shield star-farm. Stage at Chebyshev 2-3 of center behind cover, take every star on
+// arrival, shoot rivals on a clear line, and spend the shield on contact. Cloak is retired.
+// Plan and evidence: docs/tank/PLAN_v6.md. LOADOUT is emitted by the official kit on o.first.
 const LOADOUT = 'shield';
-let greeted = false;
 
-// Hull facing is me.hull, an integer 0..3. me.face(face) + me.go(n) is how the hull moves.
-// Position is that hull's cell. Shell vectors are game.headings[dir] = [dx, dy] for dir 0..7.
-// Do not turn a hull facing into an 8-way index.
-const BURST = 4;
-const NEAR = 4;       // rival Chebyshev (also covers manhattan <= 4)
-const CENTER_R = 4;   // pre-cast / "about to enter center" radius
-const ROUTE_LOOK = 8; // route cells checked for a foreign shell
-const SHELL_LOOK = 16; // half-steps (~8 tiles) along a shell ray
+const BOOST_SPEED = 0.40;      // cells/tick; every non-boost tank moves at 1/3, boost at 1/2
+const IDLE_LIMIT = 30;         // ticks on one cell (lives left) before a forced move
+const EARLY_TICKS = 150;       // hunters cost extra in routes before this tick
+const MAX_CMDS = 14;           // the kit throws at 16
+const SHIELD_RANGE = 5;
+const HUNTER_ABORT = 2;
+const STAGE_PATROL = 20;
+const STAGE_RING = [2, 3];     // Chebyshev band around center for the staging cells
+const ROUTE_CAP = 240;         // route search horizon in ticks
 const DIRS4 = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-const key = (x, y) => x + ',' + y;
+const DIRS8 = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
 
-function hullPose(me) {
-  // me.hull is the facing 0..3 (official kit face() reads the same field).
-  // The hull's position is its cell, not an 8-way heading.
-  const face = me.hull;
-  const cell = Array.isArray(me.cell) ? [me.cell[0], me.cell[1]] : [Math.floor(me.x), Math.floor(me.y)];
-  return {face, cell};
+// Measured hit rate by line type, target motion and range (22 replays, 3,069 shots).
+// Columns: <=2, 3-4, 5-6, 7-8 cells. A tank only drives on axes, so a moving target is
+// always "across" a diagonal line.
+const HIT = {
+  axis: {still: [0.61, 0.26, 0.10, 0.11], along: [0.57, 0.48, 0.22, 0.12], across: [0.31, 0.18, 0.05, 0.06]},
+  diag: {still: [0.58, 0.37, 0.50, 0.35], along: [0.37, 0.35, 0.25, 0.18], across: [0.37, 0.35, 0.25, 0.18]},
+};
+// Minimum hit chance worth a shell, by rounds in the magazine. A full magazine wastes regen.
+const FIRE_FLOOR = [1, 0.30, 0.18, 0.10, 0];
+
+let S = null;       // per-match state; reset on o.first or when the tick goes backwards
+let caught = 0;     // exceptions swallowed by onIdle (the smoke test fails on any)
+
+const key = (x, y) => x * 32 + y;
+const cheb = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
+const finite = v => typeof v === 'number' && Number.isFinite(v);
+
+function newState(tick) {
+  return {
+    lastTick: tick, greeted: false, sites: null, stage: null, stageAlt: null, center: [10, 10],
+    mapRef: null, seen: {}, hunters: {}, lastCell: null, lastMoveTick: tick, patrolFlip: false,
+  };
 }
 
-function heading(game, dir) {
-  if (!Number.isInteger(dir) || dir < 0 || dir > 7) return null;
-  const h = game.headings && game.headings[dir];
-  if (!h || h.length < 2) return null;
-  return h;
-}
+function solidTile(t) { return t === 's' || t === 'b' || t === 'm'; }
+function solidAt(game, x, y) { return solidTile(game.tile(x, y)); }
+function passAt(game, x, y) { const t = game.tile(x, y); return t === '.' || t === 'g'; }
+function cellOf(o) { return [Math.floor(o.x), Math.floor(o.y)]; }
+function sameCell(a, b) { return !!a && !!b && a[0] === b[0] && a[1] === b[1]; }
 
-function solid(game, x, y) {
-  const t = game.tile(x, y);
-  return t === 's' || t === 'b' || t === 'm';
-}
-
-function shotClear(game, a, b) {
+// Line-of-fire walk from cell a to cell b on the cached map: direction 0..7, or -1.
+// The offset must be axis-aligned or exactly diagonal and at most 8 cells. Every cell strictly
+// between a and b must not be s, b or m. A diagonal step is blocked when both side cells are
+// s, b or m. Grass, water and open ground never block a shell.
+function lineDir(game, a, b) {
   const dx = b[0] - a[0], dy = b[1] - a[1];
-  if ((!dx && !dy) || (dx && dy && Math.abs(dx) !== Math.abs(dy))) return false;
+  if ((!dx && !dy) || (dx && dy && Math.abs(dx) !== Math.abs(dy))) return -1;
   const sx = Math.sign(dx), sy = Math.sign(dy), n = Math.max(Math.abs(dx), Math.abs(dy));
+  if (n > 8) return -1;
+  let x = a[0], y = a[1];
   for (let i = 1; i <= n; i++) {
-    const x = a[0] + sx * i, y = a[1] + sy * i;
-    if (i < n && solid(game, x, y)) return false;
-    if (sx && sy && solid(game, x - sx, y) && solid(game, x, y - sy)) return false;
+    if (sx && sy && solidAt(game, x + sx, y) && solidAt(game, x, y + sy)) return -1;
+    x += sx;
+    y += sy;
+    if (i < n && solidAt(game, x, y)) return -1;
   }
-  for (let d = 0; d < 8; d++) {
-    const h = heading(game, d);
-    if (h && h[0] === sx && h[1] === sy) return true;
-  }
-  return false;
+  for (let d = 0; d < 8; d++) if (DIRS8[d][0] === sx && DIRS8[d][1] === sy) return d;
+  return -1;
 }
 
-function livesLeft(me, game) {
-  if (Number.isInteger(me.lives)) return me.lives;
-  const row = (game.scoreboard || []).find(b => b.seat === me.seat);
-  if (row && Number.isInteger(row.lives)) return row.lives;
+function livesOf(game, seat) {
+  for (const b of game.scoreboard || []) if (b && b.seat === seat && Number.isInteger(b.lives)) return b.lives;
   return null;
 }
 
-function onLastLife(me, game) {
-  const n = livesLeft(me, game);
-  return n !== null && n <= 1;
+function guarded(r) { return !!(r.effects && r.effects.spawn_guard); }
+function shielded(r) { return !!(r.effects && r.effects.shield); }
+
+// Boost hunters: effects.boost on any sighting, or > 0.40 cells/tick between two sightings
+// 2-12 ticks apart in the same life. The tag is sticky for the match. Without a lives count
+// on the scoreboard the speed rule is skipped (a respawn would look like a jump).
+function trackRivals(rivals, game) {
+  for (const r of rivals) {
+    if (!Number.isInteger(r.seat)) continue;
+    if (r.effects && r.effects.boost) S.hunters[r.seat] = game.tick;
+    const lv = livesOf(game, r.seat);
+    const prev = S.seen[r.seat];
+    if (prev && lv !== null && prev.lives === lv && !guarded(r) && !prev.guard) {
+      const dt = game.tick - prev.tick;
+      if (dt >= 2 && dt <= 12) {
+        const v = (Math.abs(r.x - prev.x) + Math.abs(r.y - prev.y)) / dt;
+        if (v > BOOST_SPEED && S.hunters[r.seat] === undefined) S.hunters[r.seat] = game.tick;
+      }
+    }
+    S.seen[r.seat] = {x: r.x, y: r.y, tick: game.tick, lives: lv, guard: guarded(r)};
+  }
 }
 
-function shielded(me) {
-  return !!(me.effects && me.effects.shield);
+function isHunter(r) { return S.hunters[r.seat] !== undefined; }
+
+function blastCells(game) {
+  const out = new Set();
+  for (const b of game.bombs || []) {
+    if (!b || !finite(b.x) || !finite(b.y)) continue;
+    const bx = Math.floor(b.x), by = Math.floor(b.y);
+    out.add(key(bx, by));
+    for (const d of DIRS4) {
+      for (let k = 1; k <= 2; k++) {
+        const x = bx + d[0] * k, y = by + d[1] * k;
+        if (solidAt(game, x, y)) break;
+        out.add(key(x, y));
+      }
+    }
+  }
+  return out;
 }
 
-function incoming(me, game, cell) {
-  const cx = cell[0] + 0.5, cy = cell[1] + 0.5;
+// Search buffers are reused across calls so routing does not churn the GC.
+const RB = {n: 0, dist: null, prev: null, buckets: []};
+
+// One turn-aware Dijkstra per call: 3 ticks per cell, 1 per 90-degree turn, over '.' and 'g'.
+function routeField(game, start, hull, blocked, extra, cap) {
+  const size = game.size || 21;
+  if (RB.n !== size * size * 4) {
+    RB.n = size * size * 4;
+    RB.dist = new Int32Array(RB.n);
+    RB.prev = new Int32Array(RB.n);
+  }
+  const dist = RB.dist.fill(1 << 29), prev = RB.prev.fill(-1);
+  const idx = (x, y, h) => ((y * size + x) << 2) | h;
+  const buckets = RB.buckets;
+  for (let i = 0; i <= cap; i++) if (buckets[i]) buckets[i].length = 0;
+  const push = (c, s) => { (buckets[c] || (buckets[c] = [])).push(s); };
+  const s0 = idx(start[0], start[1], hull & 3);
+  dist[s0] = 0;
+  push(0, s0);
+  for (let c = 0; c <= cap; c++) {
+    const list = buckets[c];
+    if (!list) continue;
+    for (let li = 0; li < list.length; li++) {
+      const s = list[li];
+      if (dist[s] !== c) continue;
+      const h = s & 3, cell = s >> 2, x = cell % size, y = (cell - x) / size;
+      for (const turn of [1, 3]) {
+        const ns = (s & ~3) | ((h + turn) & 3), nc = c + 1;
+        if (nc < dist[ns]) { dist[ns] = nc; prev[ns] = s; push(nc, ns); }
+      }
+      const nx = x + DIRS4[h][0], ny = y + DIRS4[h][1];
+      if (nx < 0 || ny < 0 || nx >= size || ny >= size || !passAt(game, nx, ny)) continue;
+      const k = key(nx, ny);
+      if (blocked && blocked.has(k)) continue;
+      const ns = idx(nx, ny, h), nc = c + 3 + (extra ? (extra.get(k) || 0) : 0);
+      if (nc < dist[ns]) { dist[ns] = nc; prev[ns] = s; push(nc, ns); }
+    }
+  }
+  return {dist, prev, size, start};
+}
+
+// Cheapest route in the field to any cell other than the start that satisfies isGoal.
+function pathTo(field, isGoal, maxCost) {
+  const {dist, prev, size, start} = field;
+  let best = -1, bestCost = maxCost === undefined ? (1 << 28) : maxCost + 1;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if ((x === start[0] && y === start[1]) || !isGoal(x, y)) continue;
+      for (let h = 0; h < 4; h++) {
+        const s = ((y * size + x) << 2) | h;
+        if (dist[s] < bestCost) { bestCost = dist[s]; best = s; }
+      }
+    }
+  }
+  if (best < 0) return null;
+  const steps = [];
+  for (let t = best; prev[t] >= 0; t = prev[t]) {
+    const p = prev[t];
+    steps.push((p & 3) === (t & 3) ? 'go' : ((((t & 3) - (p & 3) + 4) & 3) === 1 ? 'right' : 'left'));
+  }
+  steps.reverse();
+  const c = best >> 2;
+  return {cost: bestCost, steps, cell: [c % size, (c - (c % size)) / size]};
+}
+
+function bfsFrom(game, start) {
+  const size = game.size || 21;
+  const dist = new Int16Array(size * size).fill(-1);
+  const q = [start[0] + start[1] * size];
+  dist[q[0]] = 0;
+  for (let h = 0; h < q.length; h++) {
+    const c = q[h], x = c % size, y = (c - x) / size;
+    for (const d of DIRS4) {
+      const nx = x + d[0], ny = y + d[1];
+      if (nx < 0 || ny < 0 || nx >= size || ny >= size || !passAt(game, nx, ny)) continue;
+      const n = nx + ny * size;
+      if (dist[n] >= 0) continue;
+      dist[n] = dist[c] + 1;
+      q.push(n);
+    }
+  }
+  return dist;
+}
+
+// Open shell lanes out of a cell (8 directions, up to 6 cells): fewer lanes, more cover.
+function lanes(game, x0, y0) {
+  let n = 0;
+  for (const d of DIRS8) {
+    let x = x0, y = y0;
+    for (let i = 0; i < 6; i++) {
+      x += d[0]; y += d[1];
+      if (solidAt(game, x, y)) break;
+      n++;
+    }
+  }
+  return n;
+}
+
+// Star sites are floored center plus the axial ring of 3. Staging cells are the two passable
+// cells in the STAGE_RING band with the smallest walk to the five sites (cover breaks ties).
+function buildSites(game) {
+  const size = game.size || 21;
+  const c = Array.isArray(game.center) && finite(game.center[0]) && finite(game.center[1])
+    ? [Math.floor(game.center[0]), Math.floor(game.center[1])] : [Math.floor(size / 2), Math.floor(size / 2)];
+  const sites = [[0, 0], [0, -3], [3, 0], [0, 3], [-3, 0]]
+    .map(d => [c[0] + d[0], c[1] + d[1]])
+    .filter(p => passAt(game, p[0], p[1]));
+  const maps = sites.map(s => bfsFrom(game, s));
+  const scored = [];
+  for (let y = c[1] - STAGE_RING[1]; y <= c[1] + STAGE_RING[1]; y++) {
+    for (let x = c[0] - STAGE_RING[1]; x <= c[0] + STAGE_RING[1]; x++) {
+      const r = cheb([x, y], c);
+      if (r < STAGE_RING[0] || !passAt(game, x, y)) continue;
+      let sum = 0;
+      for (const m of maps) {
+        const d = m[x + y * size];
+        sum += d < 0 ? 99 : d;
+      }
+      scored.push({p: [x, y], score: sum + 0.25 * lanes(game, x, y)});
+    }
+  }
+  scored.sort((a, b) => a.score - b.score);
+  S.sites = sites;
+  S.center = c;
+  S.stage = scored.length ? scored[0].p : c;
+  S.stageAlt = scored.length > 1 ? scored[1].p : S.stage;
+  S.mapRef = game.map;
+}
+
+function Q(me) {
+  let n = 0;
+  return {
+    n: () => n,
+    room: k => n + (k || 1) <= MAX_CMDS,
+    aim(d) { if (n < MAX_CMDS && Number.isInteger(d) && d >= 0 && d < 8) { me.aim(d); n++; } },
+    fire() { if (n < MAX_CMDS) { me.fire(); n++; } },
+    skill() { if (n < MAX_CMDS) { me.useSkill(); n++; } },
+    turn(side) { if (n < MAX_CMDS && (side === 'left' || side === 'right')) { me.turn(side); n++; } },
+    go() { if (n < MAX_CMDS) { me.go(1); n++; } },
+    wait(k) { const m = Math.min(Math.max(1, k | 0), MAX_CMDS - n); if (m >= 1) { me.wait(m); n += m; } },
+  };
+}
+
+// Queue the first `cells` moves of a route; returns the number of cells queued.
+function queueSteps(q, steps, cells) {
+  let moved = 0;
+  for (const st of steps) {
+    if (moved >= cells || !q.room(1)) break;
+    if (st === 'go') { q.go(); moved++; }
+    else q.turn(st);
+  }
+  return moved;
+}
+
+function faceAndGo(q, hull, h) {
+  const d = (h - hull + 4) & 3;
+  if (d === 1) q.turn('right');
+  else if (d === 3) q.turn('left');
+  else if (d === 2) { q.turn('right'); q.turn('right'); }
+  q.go();
+}
+
+// First visible enemy shell whose path crosses our cell within 4 cells. Shells without a
+// finite position or a valid direction are skipped.
+function incomingShell(me, game, cell) {
+  let best = null;
   for (const s of game.shells || []) {
-    if (s.owner === me.seat) continue;
-    const h = heading(game, s.dir);
-    if (!h) continue;
+    if (!s || s.owner === me.seat || !Number.isInteger(s.dir) || s.dir < 0 || s.dir > 7) continue;
+    if (!finite(s.x) || !finite(s.y)) continue;
+    const h = DIRS8[s.dir];
     for (let k = 0; k <= 8; k++) {
       const x = s.x + h[0] * k * 0.5, y = s.y + h[1] * k * 0.5;
-      if (Math.abs(x - cx) < 0.6 && Math.abs(y - cy) < 0.6) return s;
+      if (Math.abs(x - (cell[0] + 0.5)) < 0.6 && Math.abs(y - (cell[1] + 0.5)) < 0.6) {
+        const eta = k * 0.5;
+        if (!best || eta < best.eta) best = {s, eta, h};
+        break;
+      }
     }
   }
-  return null;
+  return best;
 }
 
-function dodge(me, game, avoid, shell, cell) {
-  const h = heading(game, shell.dir);
-  if (!h) return false;
-  for (let face = 0; face < 4; face++) {
-    if (DIRS4[face][0] * h[0] + DIRS4[face][1] * h[1] !== 0) continue;
-    const nx = cell[0] + DIRS4[face][0], ny = cell[1] + DIRS4[face][1];
-    if (!game.passable(nx, ny) || avoid.has(key(nx, ny))) continue;
-    me.face(face);
-    me.go(1);
-    return true;
-  }
-  return false;
+// Target motion relative to our line, from the rival's own moving flag and hull direction.
+function motionVsLine(r, d) {
+  if (!r.moving || !Number.isInteger(r.hull) || r.hull < 0 || r.hull > 3) return 'still';
+  const hv = DIRS4[r.hull], lv = DIRS8[d];
+  return hv[0] * lv[1] - hv[1] * lv[0] === 0 ? 'along' : 'across';
 }
 
-function rivalCell(r) {
-  if (Array.isArray(r.cell)) return [r.cell[0], r.cell[1]];
-  if (Number.isFinite(r.x) && Number.isFinite(r.y)) return [Math.floor(r.x), Math.floor(r.y)];
-  return null;
+function hitChance(d, dist, mv) {
+  const band = dist <= 2 ? 0 : dist <= 4 ? 1 : dist <= 6 ? 2 : 3;
+  return HIT[d % 2 ? 'diag' : 'axis'][mv][band];
 }
 
-function rivalCells(rivals) {
-  const s = new Set();
-  for (const r of rivals) {
-    if (Array.isArray(r.cell)) s.add(key(r.cell[0], r.cell[1]));
-    if (Number.isFinite(r.x) && Number.isFinite(r.y)) s.add(key(Math.floor(r.x), Math.floor(r.y)));
-  }
-  return s;
-}
-
-function rivalClose(rivals, cell) {
-  for (const r of rivals) {
-    const c = rivalCell(r);
-    if (!c) continue;
-    const dx = Math.abs(cell[0] - c[0]), dy = Math.abs(cell[1] - c[1]);
-    if (Math.max(dx, dy) <= NEAR || dx + dy <= NEAR) return true;
-  }
-  return false;
-}
-
-function route(game, start, isGoal, avoid, limit) {
-  const q = [[start[0], start[1], -1, 0, -1, -1]], seen = new Set([key(start[0], start[1])]);
-  for (let h = 0; h < q.length && h < (limit || 600); h++) {
-    const [x, y, first, d] = q[h];
-    if (d > 0 && isGoal(x, y)) {
-      const dirs = [];
-      for (let i = h; q[i][4] >= 0; i = q[i][4]) dirs.unshift(q[i][5]);
-      return {dir: first, dist: d, cell: [x, y], dirs};
-    }
-    for (let k = 0; k < 4; k++) {
-      const nx = x + DIRS4[k][0], ny = y + DIRS4[k][1], id = key(nx, ny);
-      if (seen.has(id) || !game.passable(nx, ny) || (avoid && avoid.has(id))) continue;
-      seen.add(id); q.push([nx, ny, first < 0 ? k : first, d + 1, h, k]);
-    }
-  }
-  return null;
-}
-
-function burstPlan(game, avoid, goal, start) {
-  if (!goal) return null;
-  const r = route(game, start, (x, y) => x === goal[0] && y === goal[1], avoid, 600);
-  if (!r || !r.dirs.length) return null;
-  const face = r.dirs[0];
-  if (!Number.isInteger(face) || face < 0 || face > 3) return null;
-  let n = 0;
-  let x = start[0], y = start[1];
-  const cells = [];
-  for (const d of r.dirs) {
-    if (d !== face || n >= BURST) break;
-    const nx = x + DIRS4[d][0], ny = y + DIRS4[d][1];
-    if (!game.passable(nx, ny) || avoid.has(key(nx, ny))) break;
-    x = nx;
-    y = ny;
-    n++;
-    cells.push([x, y]);
-  }
-  if (n < 1 || n > BURST) return null;
-  return {face, n, end: [x, y], cells, dirs: r.dirs};
-}
-
-function centerCell(game) {
-  const c = game.center;
-  if (!c || !Number.isFinite(c[0]) || !Number.isFinite(c[1])) return null;
-  return [Math.floor(c[0]), Math.floor(c[1])];
-}
-
-function centerCheb(game, cell) {
-  const c = centerCell(game);
-  if (!c) return Infinity;
-  return Math.max(Math.abs(cell[0] - c[0]), Math.abs(cell[1] - c[1]));
-}
-
-// True when this burst moves closer to center and starts or ends inside the radius.
-function towardCenter(game, start, end) {
-  const d0 = centerCheb(game, start), d1 = centerCheb(game, end);
-  return d1 < d0 && (d0 <= CENTER_R || d1 <= CENTER_R);
-}
-
-function pathKeys(start, dirs, cap) {
-  const s = new Set();
-  let x = start[0], y = start[1], n = 0;
-  for (const d of dirs) {
-    if (n >= cap || !Number.isInteger(d) || d < 0 || d > 3) break;
-    x += DIRS4[d][0];
-    y += DIRS4[d][1];
-    s.add(key(x, y));
-    n++;
-  }
-  return s;
-}
-
-function shellTowardCell(me, game, cell) {
-  const cx = cell[0] + 0.5, cy = cell[1] + 0.5;
-  for (const s of game.shells || []) {
-    if (s.owner === me.seat) continue;
-    const h = heading(game, s.dir);
-    if (!h) continue;
-    for (let k = 0; k <= SHELL_LOOK; k++) {
-      const x = s.x + h[0] * k * 0.5, y = s.y + h[1] * k * 0.5;
-      if (Math.abs(x - cx) < 0.6 && Math.abs(y - cy) < 0.6) return true;
-    }
-  }
-  return false;
-}
-
-function shellOnKeys(me, game, keys) {
-  if (!keys || !keys.size) return false;
-  for (const s of game.shells || []) {
-    if (s.owner === me.seat) continue;
-    const h = heading(game, s.dir);
-    const sx = Math.floor(s.x), sy = Math.floor(s.y);
-    if (keys.has(key(sx, sy))) return true;
-    if (!h) continue;
-    for (let k = 1; k <= SHELL_LOOK; k++) {
-      const x = Math.floor(s.x + h[0] * k * 0.5), y = Math.floor(s.y + h[1] * k * 0.5);
-      if (keys.has(key(x, y))) return true;
-    }
-  }
-  return false;
-}
-
-// Naked: cooldown running and the shield effect is down, with a rival close or a shell on the approach.
-function nakedStarAbort(me, rivals, game, cell, keys) {
-  if (!(typeof me.skillCd === 'number' && me.skillCd > 0)) return false;
-  if (shielded(me)) return false;
-  if (rivalClose(rivals, cell)) return true;
-  if (shellTowardCell(me, game, cell)) return true;
-  if (shellOnKeys(me, game, keys)) return true;
-  return false;
-}
-
-function castIfEnteringCenter(me, game, start, end, state) {
-  if (state.used || me.skillCd !== 0 || shielded(me)) return;
-  if (!towardCenter(game, start, end)) return;
-  me.useSkill();
-  state.used = true;
-}
-
-function commitBurst(me, game, start, plan, state) {
-  castIfEnteringCenter(me, game, start, plan.end, state);
-  me.face(plan.face);
-  me.go(plan.n);
-  return true;
-}
-
-function onShellRay(shell, h, x, y) {
-  const vx = x + 0.5 - shell.x, vy = y + 0.5 - shell.y;
-  const cross = vx * h[1] - vy * h[0];
-  const dot = vx * h[0] + vy * h[1];
-  return dot > 0 && Math.abs(cross) < 0.75;
-}
-
-function stepOff(me, game, avoid, cell, bad) {
-  for (let face = 0; face < 4; face++) {
-    const nx = cell[0] + DIRS4[face][0], ny = cell[1] + DIRS4[face][1];
-    if (!game.passable(nx, ny) || avoid.has(key(nx, ny))) continue;
-    if (bad(nx, ny)) continue;
-    me.face(face);
-    me.go(1);
-    return true;
-  }
-  return false;
-}
-
-function exposedRival(game, cell, rivals) {
-  for (const r of rivals) {
-    const tgt = targetOf(r);
-    if (tgt && shotClear(game, cell, tgt.cell)) return tgt.cell;
-  }
-  return null;
-}
-
-function targetOf(r) {
-  if (Number.isFinite(r.x) && Number.isFinite(r.y)) {
-    const cell = Array.isArray(r.cell) ? r.cell : [Math.floor(r.x), Math.floor(r.y)];
-    return {x: r.x, y: r.y, cell};
-  }
-  if (Array.isArray(r.cell)) return {x: r.cell[0] + 0.5, y: r.cell[1] + 0.5, cell: r.cell};
-  return null;
-}
-
-function freeShot(me, game, rivals, cell) {
-  if (me.ammo < 1 || me.fireCd > 1) return false;
+// While the hull moves the shell leaves from the cell the tank is in now (at most 1/3 cell off
+// center); replay shots fired on the move hit 32-36% against 41% standing.
+function pickShot(me, rivals, game, src) {
+  if (!(me.ammo >= 1) || !(me.fireCd <= 1)) return null;
+  const floor = FIRE_FLOOR[Math.max(0, Math.min(4, me.ammo | 0))];
   let best = null;
   for (const r of rivals) {
-    const tgt = targetOf(r);
-    if (!tgt || !shotClear(game, cell, tgt.cell)) continue;
-    const range = Math.hypot(cell[0] - tgt.cell[0], cell[1] - tgt.cell[1]);
-    if (!best || range < best.range) best = {tgt, range};
+    if (guarded(r)) continue;
+    const hp = finite(r.hp) ? r.hp : 3;
+    if (hp >= 3 && me.ammo < 2) continue;
+    const tc = cellOf(r);
+    const d = lineDir(game, src, tc);
+    if (d < 0) continue;
+    const p = hitChance(d, cheb(src, tc), motionVsLine(r, d));
+    if (p < floor - (hp <= 1 ? 0.1 : 0)) continue;
+    const score = hp * 2 - p * 3 + (shielded(r) ? 1 : 0);
+    if (!best || score < best.score) best = {r, d, score};
   }
-  if (!best) return false;
-  const tgt = best.tgt;
-  me.aimAt(tgt.x, tgt.y);
-  me.fire();
-  return true;
+  return best;
 }
 
-function pickup(game, kind) {
-  return (game.pickups || []).filter(p => p.kind === kind);
-}
-
-function cellOf(o) {
-  if (Number.isFinite(o.x) && Number.isFinite(o.y)) return [Math.floor(o.x), Math.floor(o.y)];
-  return o.cell;
-}
-
-function nearestCell(from, list) {
+function nearestRival(rivals, cell) {
   let best = null;
-  for (const o of list) {
-    const c = cellOf(o);
-    if (!c) continue;
-    const d = Math.hypot(from[0] - c[0], from[1] - c[1]);
-    if (!best || d < best.d) best = {c, d};
+  for (const r of rivals) {
+    const d = cheb(cell, cellOf(r));
+    if (!best || d < best.d) best = {r, d};
   }
-  return best ? best.c : null;
+  return best;
 }
 
-function tryBurst(me, game, avoid, goal, start, state, allowCenter) {
-  const plan = burstPlan(game, avoid, goal, start);
-  if (!plan) return false;
-  if (!allowCenter && towardCenter(game, start, plan.end)) return false;
-  return commitBurst(me, game, start, plan, state);
+function lineOnto(game, rivals, target, range) {
+  for (const r of rivals) {
+    if (guarded(r)) continue;
+    const rc = cellOf(r);
+    if (cheb(rc, target) <= range && lineDir(game, rc, target) >= 0) return r;
+  }
+  return null;
+}
+
+function stepOff(game, cell, hull, blocked, bad) {
+  for (const h of [hull, (hull + 1) & 3, (hull + 3) & 3, (hull + 2) & 3]) {
+    const nx = cell[0] + DIRS4[h][0], ny = cell[1] + DIRS4[h][1];
+    if (!passAt(game, nx, ny) || blocked.has(key(nx, ny)) || bad(nx, ny)) continue;
+    return h;
+  }
+  return -1;
+}
+
+function decide(me, rivals, game, q) {
+  const tick = game.tick;
+  const cell = Array.isArray(me.cell) && Number.isInteger(me.cell[0]) ? [me.cell[0], me.cell[1]] : cellOf(me);
+  const src = me.moving ? cellOf(me) : cell;
+  const hull = Number.isInteger(me.hull) ? me.hull & 3 : 0;
+  const hp = finite(me.hp) ? me.hp : 3;
+  const shieldUp = !!(me.effects && me.effects.shield);
+  const ready = me.skillCd === 0 && !shieldUp;
+
+  if (!sameCell(S.lastCell, cell)) { S.lastCell = cell; S.lastMoveTick = tick; }
+  const idle = tick - S.lastMoveTick;
+
+  const blast = blastCells(game);
+  const blocked = new Set(blast);
+  for (const r of rivals) {
+    blocked.add(key(...cellOf(r)));
+    if (Array.isArray(r.cell)) blocked.add(key(r.cell[0], r.cell[1]));
+  }
+  for (const b of game.bombs || []) if (b && finite(b.x) && finite(b.y)) blocked.add(key(Math.floor(b.x), Math.floor(b.y)));
+
+  const extra = new Map();
+  const hunters = rivals.filter(isHunter);
+  if (tick < EARLY_TICKS) {
+    for (const r of hunters) {
+      const rc = cellOf(r);
+      for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) extra.set(key(rc[0] + dx, rc[1] + dy), 6);
+    }
+  }
+
+  // One cell per call while anyone is in sight keeps the turret deciding every move.
+  const stride = rivals.length ? 1 : 2;
+  const shell = incomingShell(me, game, cell);
+  const imminent = !!shell && shell.eta <= 3;
+  const star = (game.pickups || []).find(p => p && p.kind === 'star' && finite(p.x) && finite(p.y));
+  const starCell = star ? cellOf(star) : null;
+  const near = nearestRival(rivals, cell);
+  const hunterNear = hunters.find(r => cheb(cellOf(r), cell) <= HUNTER_ABORT);
+  const threat = lineOnto(game, rivals, cell, SHIELD_RANGE);
+  const contestedStar = !!starCell && cheb(cell, starCell) <= 1 && !!near && near.d <= SHIELD_RANGE;
+
+  // Turret: shield first when a shell is about to land, otherwise shoot first.
+  const shot = pickShot(me, rivals, game, src);
+  const wantShield = ready && (imminent || !!threat || contestedStar || !!hunterNear || (hp <= 2 && !!near && near.d <= 6));
+  if (wantShield && imminent) q.skill();
+  if (shot) {
+    if (me.turret !== shot.d) q.aim(shot.d);
+    q.fire();
+  } else if (near && near.d <= 8) {
+    const look = game.dirTo(me.x, me.y, near.r.x, near.r.y);
+    if (Number.isInteger(look) && look !== me.turret) q.aim(look);
+  }
+  if (wantShield && !imminent) q.skill();
+
+  // Hull.
+  if (blast.has(key(cell[0], cell[1]))) {
+    const open = new Set([...blocked].filter(k => !blast.has(k)));
+    const r = pathTo(routeField(game, cell, hull, open, null, 60), (x, y) => !blast.has(key(x, y)));
+    if (r && queueSteps(q, r.steps, 3)) return 'escape';
+  }
+
+  if (imminent && !shieldUp && !(wantShield && imminent) && !me.moving) {
+    const h = shell.h;
+    const off = stepOff(game, cell, hull, blocked, (x, y) => {
+      const vx = x + 0.5 - shell.s.x, vy = y + 0.5 - shell.s.y;
+      return Math.abs(vx * h[1] - vy * h[0]) < 0.75 && vx * h[0] + vy * h[1] > 0;
+    });
+    if (off >= 0 && (off === hull || shell.eta >= 2)) { faceAndGo(q, hull, off); return 'dodge'; }
+  }
+
+  if (hunterNear && !shot) {
+    const rc = cellOf(hunterNear);
+    const off = stepOff(game, cell, hull, blocked, (x, y) => lineDir(game, rc, [x, y]) >= 0);
+    if (off >= 0) { faceAndGo(q, hull, off); return 'hunter'; }
+  }
+
+  const weak = hp <= 1 && !shieldUp && me.skillCd > 0;
+  const inLine = (x, y) => !!lineOnto(game, rivals, [x, y], 6);
+  const adjacentStar = !!starCell && cheb(cell, starCell) <= 1;
+  if (weak && !adjacentStar && inLine(cell[0], cell[1])) {
+    const off = stepOff(game, cell, hull, blocked, inLine);
+    if (off >= 0) { faceAndGo(q, hull, off); return 'break-line'; }
+  }
+
+  const field = routeField(game, cell, hull, blocked, extra, ROUTE_CAP);
+
+  if (starCell && !hunterNear) {
+    const r = pathTo(field, (x, y) => x === starCell[0] && y === starCell[1]);
+    let go = !!r;
+    if (go && weak) {
+      // hp <= 1 with the shield down: only a star we reach first and nobody has a line onto.
+      let theirs = 1 << 29;
+      for (const rv of rivals) theirs = Math.min(theirs, cheb(cellOf(rv), starCell) * 3);
+      go = r.cost < theirs && !lineOnto(game, rivals, starCell, 8);
+    }
+    if (go && queueSteps(q, r.steps, stride)) return 'star';
+  }
+
+  if (hp <= 2) {
+    const kits = (game.pickups || []).filter(p => p && p.kind === 'repair' && finite(p.x) && finite(p.y)).map(cellOf);
+    const r = kits.length ? pathTo(field, (x, y) => kits.some(k => k[0] === x && k[1] === y), 18) : null;
+    if (r && queueSteps(q, r.steps, stride)) return 'repair';
+  }
+  if (!(me.ammo > 1)) {
+    const boxes = (game.pickups || []).filter(p => p && p.kind === 'ammo' && finite(p.x) && finite(p.y)).map(cellOf);
+    const r = boxes.length ? pathTo(field, (x, y) => boxes.some(k => k[0] === x && k[1] === y), 18) : null;
+    if (r && queueSteps(q, r.steps, stride)) return 'ammo';
+  }
+
+  if (weak) {
+    // Grass only to wait out the shield cooldown, never as a home.
+    if (game.tile(cell[0], cell[1]) === 'g' && !inLine(cell[0], cell[1]) && idle < IDLE_LIMIT) {
+      q.wait(2);
+      return 'cooldown';
+    }
+    const c = S.center;
+    const r = pathTo(field, (x, y) => game.tile(x, y) === 'g' && cheb([x, y], c) <= 5 && !inLine(x, y), 60);
+    if (r && queueSteps(q, r.steps, stride)) return 'cover';
+  }
+
+  // Staging: hold for the next spawn; patrol so the hull never parks.
+  const onStage = sameCell(cell, S.stage) || sameCell(cell, S.stageAlt);
+  if (!onStage) {
+    const r = pathTo(field, (x, y) => sameCell([x, y], S.stage) || sameCell([x, y], S.stageAlt));
+    if (r && queueSteps(q, r.steps, stride)) return 'stage';
+  }
+  if (idle >= STAGE_PATROL) {
+    S.patrolFlip = !S.patrolFlip;
+    const other = sameCell(cell, S.stage) ? S.stageAlt : S.stage;
+    const r = sameCell(other, cell) ? null : pathTo(field, (x, y) => sameCell([x, y], other), 60);
+    if (r && queueSteps(q, r.steps, stride)) return 'patrol';
+    const off = stepOff(game, cell, hull, blocked, () => false);
+    if (off >= 0 && idle >= IDLE_LIMIT) { faceAndGo(q, hull, off); return 'unstick'; }
+  }
+
+  if (q.n() === 0) {
+    const look = game.dirTo(me.x, me.y, S.center[0] + 0.5, S.center[1] + 0.5);
+    if (Number.isInteger(look) && look !== me.turret) q.aim(look);
+  }
+  q.wait(Number.isInteger(me.lives) && me.lives < 1 ? 1 : 2);
+  return 'hold';
 }
 
 function onIdle(me, rivals, game) {
-  if (!greeted) { greeted = true; me.speak('Shield up.'); }
-  const pose = hullPose(me);
-  if (!Number.isInteger(pose.face) || pose.face < 0 || pose.face > 3) {
-    me.wait(1);
-    return;
+  const q = Q(me);
+  try {
+    if (!S || !finite(game.tick) || game.tick < S.lastTick) S = newState(game.tick);
+    S.lastTick = game.tick;
+    if (!S.sites || S.mapRef !== game.map) buildSites(game);
+    if (!S.greeted) { S.greeted = true; me.speak('Stars.'); }
+    const seen = (rivals || []).filter(r => r && finite(r.x) && finite(r.y));
+    trackRivals(seen, game);
+    decide(me, seen, game, q);
+  } catch (e) {
+    caught++;
   }
-  const cell = pose.cell;
-  const avoid = rivalCells(rivals);
-  const threat = incoming(me, game, cell);
-  const last = onLastLife(me, game);
-  const critical = typeof me.hp === 'number' && me.hp <= 1;
-  const state = {used: false};
-
-  // 1. Incoming shell: shield only if skillCd === 0, then sidestep.
-  //    Last life, or a critical hull, breaks the ray or waits instead of diving.
-  if (threat) {
-    if (!state.used && me.skillCd === 0 && !shielded(me)) {
-      me.useSkill();
-      state.used = true;
-    }
-    if (dodge(me, game, avoid, threat, cell)) return;
-    if (last || critical) {
-      const h = heading(game, threat.dir);
-      if (h && stepOff(me, game, avoid, cell, (nx, ny) => onShellRay(threat, h, nx, ny))) return;
-      me.wait(1);
-      return;
-    }
-  }
-
-  // 2. Free shot. Aim with coordinates, then fire.
-  if (freeShot(me, game, rivals, cell)) return;
-
-  // 3. hp <= 1 is critical even with lives left. Repair is allowed; star and center are not.
-  //    A center step while the shield is down and still cooling stays aborted.
-  if (critical) {
-    const kit = nearestCell(cell, pickup(game, 'repair'));
-    const kitPlan = kit && burstPlan(game, avoid, kit, cell);
-    const naked = typeof me.skillCd === 'number' && me.skillCd > 0 && !shielded(me);
-    if (kitPlan && !(naked && towardCenter(game, cell, kitPlan.end))) {
-      if (commitBurst(me, game, cell, kitPlan, state)) return;
-    }
-    const foe = exposedRival(game, cell, rivals);
-    if (foe && stepOff(me, game, avoid, cell, (nx, ny) => {
-      return shotClear(game, [nx, ny], foe) || towardCenter(game, cell, [nx, ny]);
-    })) return;
-    if (typeof me.ammo === 'number' && me.ammo <= 2) {
-      const box = nearestCell(cell, pickup(game, 'ammo'));
-      if (box && tryBurst(me, game, avoid, box, cell, state, false)) return;
-    }
-    me.wait(1);
-    return;
-  }
-
-  // 4. Star in a straight burst of at most BURST. Abort on last life under threat,
-  //    and when naked (skill cooling, shield down) with a close rival or a shell on the approach.
-  if (!(last && threat)) {
-    const star = pickup(game, 'star')[0];
-    const goal = star && cellOf(star);
-    const plan = goal && burstPlan(game, avoid, goal, cell);
-    if (plan) {
-      const keys = pathKeys(cell, plan.dirs, ROUTE_LOOK);
-      if (!nakedStarAbort(me, rivals, game, cell, keys) && commitBurst(me, game, cell, plan, state)) return;
-    }
-  }
-
-  // 5. Supply, otherwise wait. A center entry pre-casts when the shield is ready.
-  if (typeof me.hp === 'number' && me.hp <= 2) {
-    const kit = nearestCell(cell, pickup(game, 'repair'));
-    if (kit && tryBurst(me, game, avoid, kit, cell, state, true)) return;
-  }
-  if (typeof me.ammo === 'number' && me.ammo <= 2) {
-    const box = nearestCell(cell, pickup(game, 'ammo'));
-    if (box && tryBurst(me, game, avoid, box, cell, state, true)) return;
-  }
-  me.wait(2);
+  if (q.n() === 0) q.wait(1);
 }
 
 // ==== Official tank driving kit (copy at the start or end of a strategy) ====
@@ -478,3 +589,10 @@ const TankKit = (() => {
 })();
 function act(o) { return TankKit.step(o, typeof onIdle === 'function' ? onIdle : null); }
 // ==== End of official tank driving kit ====
+
+// o.first does not reach onIdle through the kit, so the per-match reset hooks the kit entry.
+const kitStep = TankKit.step;
+TankKit.step = (o, idle) => {
+  if (o && o.first) S = null;
+  return kitStep(o, idle);
+};

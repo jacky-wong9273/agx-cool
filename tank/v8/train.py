@@ -222,10 +222,9 @@ def sample_heads(net: DecisionNet, feat: list, mask: dict, device: str, greedy: 
 def skill_for(bot: int) -> str | None:
     if bot < 4:
         return LOADOUTS[bot]
-    if bot == V5:
+    if bot in (V5, V6):
+        # Both tipped scripts are shield: v5 star-farm and v6 low-hp D1–D5.
         return "shield"
-    if bot == V6:
-        return "cloak"
     return None  # free net
 
 
