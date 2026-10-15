@@ -38,6 +38,7 @@ PPO is factored across move, aim, fire, and util. The loadout head is trained on
 | `--scripted-tables` | 3 | 1 | v5/v6 tables inside each held league. |
 | `--seed` | 20261015 | 20261015 | |
 | `--sample-every` | 20 | 20 | Readable dump of that training round. `0` disables. |
+| `--log` | `{out}/logs/train_YYYYMMDD_HHMMSSZ.txt` | same | Console tee. UTC. Override with a file path. |
 
 `--full` and `--smoke` select the round and tick defaults. Passing `--rounds`, `--ticks`, `--hidden`, or `--scripted-tables` overrides that default. CPU with no flags is smoke.
 
@@ -91,6 +92,24 @@ Every `--sample-every` training rounds (default 20) the trainer writes that roun
 `P1` is first. The directory is under `tank/v8/exports/`, which is gitignored. `--sample-every 0` writes nothing. A smoke run of 2 rounds does not hit the default of 20, so it does not write a sample unless you pass `--sample-every 1`.
 
 The log line is `sample round N wrote <path>`. The dump is one round's three matches. It does not keep a tick trace. Hits that do not kill are omitted. Star pickups after the first 8 are omitted, and the markdown says so.
+
+## Console log
+
+Every line printed by a training run is also appended to a text file, so an AFK run still has the full record. Stdout and stderr both go to the terminal and to the file. That includes round start and end lines, the leaderboard, held-league progress, sample paths, export and parity lines, and a traceback if the process crashes.
+
+The default file is
+
+```text
+tank/v8/exports/logs/train_YYYYMMDD_HHMMSSZ.txt
+```
+
+The stamp is UTC. The `Z` is that label. The first line of the run prints the path once:
+
+```text
+log file tank/v8/exports/logs/train_20261015_045200Z.txt timezone=UTC started=2026-10-15T04:52:00Z
+```
+
+`--log path/to/file.txt` uses that path instead and still appends. `--out` changes the default directory because the default log lives under the export directory. `tank/v8/exports/` is gitignored, and so is `tank/v8/exports/logs/`.
 
 ## Source budget
 

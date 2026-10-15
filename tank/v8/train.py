@@ -24,6 +24,7 @@ loads that checkpoint.
 
 from __future__ import annotations
 
+import atexit
 import argparse
 import json
 import math
@@ -32,6 +33,7 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 
 import torch
@@ -98,7 +100,84 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--full", action="store_true")
     p.add_argument("--skip-eval", action="store_true")
     p.add_argument("--skip-frozen", action="store_true", help="debug only: replace v5/v6 with idle waits")
+    p.add_argument("--log", default=None, help="append the console log to this file; default is a UTC-stamped txt")
     return p.parse_args(argv)
+
+
+class _Tee:
+    """Write each chunk to the original stream and to the log file."""
+
+    def __init__(self, stream, handle):
+        self._stream = stream
+        self._handle = handle
+
+    def write(self, data):
+        self._stream.write(data)
+        self._handle.write(data)
+        if isinstance(data, str) and "\n" in data:
+            self._handle.flush()
+        return len(data)
+
+    def flush(self):
+        self._stream.flush()
+        self._handle.flush()
+
+    def isatty(self):
+        return self._stream.isatty()
+
+    def fileno(self):
+        return self._stream.fileno()
+
+    @property
+    def encoding(self):
+        return getattr(self._stream, "encoding", "utf-8")
+
+
+_log_handle = None
+_log_restore = None
+_log_atexit = False
+
+
+def resolve_train_log(args) -> Path:
+    """Default path is ``{out}/logs/train_YYYYMMDD_HHMMSSZ.txt`` (UTC)."""
+    if args.log:
+        return Path(args.log)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%SZ")
+    return Path(args.out) / "logs" / f"train_{stamp}.txt"
+
+
+def start_train_log(path: Path) -> None:
+    """Tee stdout and stderr into ``path`` until process exit."""
+    global _log_handle, _log_restore, _log_atexit
+    stop_train_log()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle = path.open("a", encoding="utf-8", buffering=1)
+    _log_handle = handle
+    _log_restore = (sys.stdout, sys.stderr)
+    sys.stdout = _Tee(sys.stdout, handle)
+    sys.stderr = _Tee(sys.stderr, handle)
+    if not _log_atexit:
+        atexit.register(stop_train_log)
+        _log_atexit = True
+
+
+def stop_train_log() -> None:
+    global _log_handle, _log_restore
+    if _log_handle is None:
+        return
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except Exception:
+            pass
+    if _log_restore is not None:
+        sys.stdout, sys.stderr = _log_restore
+    try:
+        _log_handle.close()
+    except Exception:
+        pass
+    _log_handle = None
+    _log_restore = None
 
 
 def log(msg: str) -> None:
@@ -953,6 +1032,11 @@ def export_all(nets, report, out: Path, device: str) -> dict:
 def main(argv: list[str] | None = None) -> dict:
     args = parse_args(argv)
     apply_defaults(args)
+    log_path = resolve_train_log(args)
+    args.log_file = str(log_path)
+    start_train_log(log_path)
+    started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    log(f"log file {log_path} timezone=UTC started={started}")
     device = pick_device(args.device)
     random.seed(args.seed)
     torch.manual_seed(args.seed)
@@ -1084,6 +1168,7 @@ def main(argv: list[str] | None = None) -> dict:
             "entropy": args.entropy,
             "entropy_end": args.entropy_end,
             "sample_every": args.sample_every,
+            "log_file": args.log_file,
             "frozen_place_ceiling": args.frozen_place_ceiling,
             "ticks": args.ticks,
             "hidden": args.hidden,

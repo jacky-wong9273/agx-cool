@@ -6,6 +6,7 @@ import copy
 import hashlib
 import json
 import random
+import sys
 import re
 import tempfile
 import unittest
@@ -41,8 +42,11 @@ from tank.v8.train import (
     parse_args,
     render_leaderboard,
     render_round_md,
+    resolve_train_log,
     round_sample,
     save_checkpoint,
+    start_train_log,
+    stop_train_log,
     scheduled_entropy,
     scheduled_lr,
     scripted_plans,
@@ -566,6 +570,14 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertEqual(full.entropy, 0.01)
         self.assertEqual(full.entropy_end, 0.001)
         self.assertEqual(full.sample_every, 20)
+        self.assertIsNone(full.log)
+        stamped = resolve_train_log(full)
+        self.assertEqual(stamped.parent, Path(full.out) / "logs")
+        self.assertTrue(stamped.name.startswith("train_"))
+        self.assertTrue(stamped.name.endswith("Z.txt"))
+        custom = parse_args(["--full", "--log", "/tmp/v8-train.txt"])
+        apply_defaults(custom)
+        self.assertEqual(resolve_train_log(custom), Path("/tmp/v8-train.txt"))
         narrow = parse_args(["--full", "--hidden", "128"])
         apply_defaults(narrow)
         self.assertEqual(narrow.hidden, 128)
@@ -622,6 +634,19 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertAlmostEqual(scheduled_entropy(1000, 1000, 0.01, 0.001), 0.001)
         self.assertAlmostEqual(scheduled_entropy(1, 2, 0.01, 0.001), 0.01)
         self.assertAlmostEqual(scheduled_entropy(2, 2, 0.01, 0.001), 0.001)
+
+    def test_console_log_tees_stdout_and_stderr(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "logs" / "train.txt"
+            start_train_log(path)
+            try:
+                print("round 1/2 start", flush=True)
+                print("PARITY FAIL", file=sys.stderr, flush=True)
+            finally:
+                stop_train_log()
+            text = path.read_text()
+        self.assertIn("round 1/2 start", text)
+        self.assertIn("PARITY FAIL", text)
 
     def test_round_sample_is_a_short_readable_dump(self):
         args = parse_args(["--full", "--sample-every", "20"])

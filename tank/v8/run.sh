@@ -6,7 +6,9 @@
 # tables) keeps the best checkpoint. Adam peaks at 3e-4 (5-round linear
 # warmup when the cap is longer), then cosines to 3e-5. Entropy anneals
 # from 0.01 to 0.001. Every 20 rounds, write a readable sample under
-# exports/samples/. Stop after 50 rounds with no better mean place.
+# exports/samples/. The console is also appended to
+# exports/logs/train_YYYYMMDD_HHMMSSZ.txt (UTC). Stop after 50 rounds
+# with no better mean place.
 # The export loads that checkpoint.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
