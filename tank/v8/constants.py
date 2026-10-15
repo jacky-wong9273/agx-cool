@@ -103,6 +103,11 @@ PLACE_RANK = (9.0, 3.0, -3.0, -9.0)
 # Full rounds that anneal the warm star coefficient, wave size, breadcrumb,
 # net bomb mask, and teacher-table seating into the full-phase values.
 BRIDGE_ROUNDS = 200
+# Critic targets are return / scale. The 0.01 value head starts at about
+# 0.04 output std, which is noise unless the targets are of order 1. v8.2
+# returns are about five times larger than rank returns, hence two scales.
+VALUE_SCALE = 50.0
+VALUE_SCALE_RANK = 10.0
 
 # Feature scales (denominators)
 FEAT_KILLS = 10.0

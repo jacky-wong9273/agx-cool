@@ -20,7 +20,8 @@ A lost life is not subtracted again there; the taken-out curve covers it.
 CUDA when it is present (batch-1 forwards, PPO update). CPU smoke otherwise,
 unless ``--full``.
 
-PPO regresses the critic on return / ``--value-scale`` (50), splits each epoch
+PPO regresses the critic on return / ``--value-scale`` (10 under rank, 50
+under the v8.2 modes, so the targets are the same size), splits each epoch
 into ``--minibatches`` (2), and stops a net's round early past 1.5 x
 ``--target-kl`` (0.02). See docs/tank/v8/TRAINING.md.
 
@@ -101,6 +102,8 @@ from tank.v8.constants import (
     STAR_WARMUP_PER_WAVE,
     STAR_WARMUP_ROUNDS,
     STARS_PER_WAVE,
+    VALUE_SCALE,
+    VALUE_SCALE_RANK,
 )
 from tank.v8.export_js import write_module
 from tank.v8.features import encode_obs, feature_dim, feature_names
@@ -223,8 +226,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument(
         "--value-scale",
         type=float,
-        default=50.0,
-        help="critic targets are return / this; the reward itself is unchanged. 1 restores raw-return targets",
+        default=None,
+        help=(
+            "critic targets are return / this; the reward itself is unchanged. "
+            "Default 10 for --reward rank, 50 otherwise. 1 restores raw-return targets"
+        ),
     )
     p.add_argument("--entropy", type=float, default=0.01, help="entropy bonus on round 1")
     p.add_argument("--entropy-end", type=float, default=0.001, help="entropy bonus on the last round of the cap")
@@ -410,6 +416,8 @@ def apply_defaults(args: argparse.Namespace) -> None:
         raise SystemExit(f"--star-warmup-wave must be >= 1, got {args.star_warmup_wave}")
     if not (args.star_warmup_center >= 0 and math.isfinite(args.star_warmup_center)):
         raise SystemExit(f"--star-warmup-center must be a finite number >= 0, got {args.star_warmup_center}")
+    if args.value_scale is None:
+        args.value_scale = VALUE_SCALE_RANK if args.reward == "rank" else VALUE_SCALE
     if not (args.value_scale > 0 and math.isfinite(args.value_scale)):
         raise SystemExit(f"--value-scale must be a positive finite number, got {args.value_scale}")
     for flag in REMOVED_FLAGS:

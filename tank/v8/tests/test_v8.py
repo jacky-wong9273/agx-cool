@@ -1358,9 +1358,15 @@ class ReviewOpusTests(unittest.TestCase):
     def test_new_defaults(self):
         full = parse_args(["--full"])
         apply_defaults(full)
-        self.assertEqual(full.value_scale, 50.0)
+        self.assertEqual(full.value_scale, 10.0)
         self.assertEqual(full.minibatches, 2)
         self.assertEqual(full.target_kl, 0.02)
+        v82 = parse_args(["--full", "--reward", "default"])
+        apply_defaults(v82)
+        self.assertEqual(v82.value_scale, 50.0)
+        pinned = parse_args(["--full", "--value-scale", "50"])
+        apply_defaults(pinned)
+        self.assertEqual(pinned.value_scale, 50.0)
         with self.assertRaises(SystemExit):
             bad = parse_args(["--full", "--value-scale", "0"])
             apply_defaults(bad)
