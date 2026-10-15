@@ -21,6 +21,7 @@ from tank.v8.constants import (
     CELL_UNITS,
     CLOAK_TIME,
     FIRE_CD_MAX,
+    FORFEIT_RATE,
     HEAD4,
     HEAD8,
     IDLE_NEAR,
@@ -55,11 +56,14 @@ from tank.v8.constants import (
     SUPPLY_PHASE,
 )
 from tank.v8.reward import (
+    forfeit_penalty,
+    official_rules,
     place_bonus,
     shared_place_bonus,
     shares_ties,
     taken_out_penalty,
     uses_dense,
+    uses_forfeit,
     uses_shaping,
     uses_taken_out,
     window_center,
@@ -68,6 +72,10 @@ from tank.v8.reward import (
 )
 
 REWARD_TERMS = ("dense", "taken_out", "place", "idle", "star_denied")
+# The same reward split finer for the per-seat log: dense is stars + kills
+# + hp_lost + center. Both splits sum to the reward the seat was paid.
+PART_TERMS = ("stars", "kills", "hp_lost", "taken_out", "place", "idle", "star_denied", "center")
+RULES = ("v8.2", "official")
 
 
 def official_score(kills: int, stars: int, lives: int) -> int:
@@ -161,6 +169,11 @@ class Tank:
     dealt_win: int = 0
     denied_win: int = 0
     idle_windows: int = 0
+    # Official standings inputs: every rival hit, absorbed or not, and the
+    # tick the last life was lost.
+    damage_dealt: int = 0
+    elim_tick: int | None = None
+    alive_ticks: int = 0
     events: list = field(default_factory=list)
     greeted: bool = False
 
@@ -197,6 +210,8 @@ class Match:
         star_coef: float = 2.0,
         stars_per_wave: int = 1,
         center_coef: float = 0.0,
+        forfeit_rate: float = FORFEIT_RATE,
+        rules: str | None = None,
     ):
         self.seed = seed
         self.max_ticks = max_ticks
@@ -209,8 +224,17 @@ class Match:
         self.star_coef = float(star_coef)
         self.stars_per_wave = max(1, int(stars_per_wave))
         self.center_coef = float(center_coef)
+        self.forfeit_rate = float(forfeit_rate)
         self.shaping = uses_shaping(reward_mode)
+        self.forfeit = uses_forfeit(reward_mode)
+        if rules is None:
+            rules = "official" if official_rules(reward_mode) else "v8.2"
+        if rules not in RULES:
+            raise ValueError(f"rules {rules!r} not in {RULES}")
+        self.rules = rules
+        self.official = rules == "official"
         self.terms = [{k: 0.0 for k in REWARD_TERMS} for _ in range(4)]
+        self.parts = [{k: 0.0 for k in PART_TERMS} for _ in range(4)]
         self.size = size
         self.rng = random.Random(seed)
         rows = load_map(map_name, seed, size)
@@ -272,6 +296,14 @@ class Match:
         cx, cy = self.size // 2, self.size // 2
         x, y = tank.cell
         return abs(x - cx) + abs(y - cy)
+
+    def _center_potential_dist(self, tank: Tank) -> int:
+        """Rank-mode breadcrumb distance. A dead seat counts at its spawn, where it will return."""
+        if tank.alive:
+            return self._center_dist(tank)
+        cx, cy = self.size // 2, self.size // 2
+        sx, sy = SPAWN_CELLS[spawn_index(tank.seat)]
+        return abs(sx - cx) + abs(sy - cy)
 
     def in_bounds(self, x: int, y: int) -> bool:
         return 0 <= x < self.size and 0 <= y < self.size
@@ -476,6 +508,9 @@ class Match:
         self._collect()
         self._decrement()
         self._respawn_due()
+        for t in self.tanks:
+            if t.alive:
+                t.alive_ticks += 1
         if self.shaping:
             self._track_engagement()
         rewards = self._rewards()
@@ -484,7 +519,9 @@ class Match:
         return rewards, done
 
     def _spawn_scheduled(self) -> None:
-        if self.tick > 0 and self.tick % STAR_PERIOD == 0:
+        if self.official:
+            self._spawn_stars_official()
+        elif self.tick > 0 and self.tick % STAR_PERIOD == 0:
             sites = list(STAR_CELLS)
             self.rng.shuffle(sites)
             spawned = 0
@@ -507,6 +544,32 @@ class Match:
                 if any(p.alive and p.cell == (x, y) for p in self.pickups):
                     continue
                 self.pickups.append(Pickup(kind, x * CELL_UNITS + CELL_UNITS // 2, y * CELL_UNITS + CELL_UNITS // 2))
+
+    def _spawn_stars_official(self) -> None:
+        """Platform rule: a star spawns only when none is live, on a free site.
+
+        A site is free when it is passable and no live tank, bomb, or pickup
+        is on it. The platform keeps one star live; the warm curriculum keeps
+        up to ``stars_per_wave`` live with the same site rule.
+        """
+        if self.tick <= 0 or self.tick % STAR_PERIOD != 0:
+            return
+        live = sum(1 for p in self.pickups if p.alive and p.kind == "star")
+        if live >= self.stars_per_wave:
+            return
+        taken = {t.cell for t in self.tanks if t.alive}
+        taken.update(b.cell for b in self.bombs if b.alive)
+        taken.update(p.cell for p in self.pickups if p.alive)
+        sites = list(STAR_CELLS)
+        self.rng.shuffle(sites)
+        for x, y in sites:
+            if live >= self.stars_per_wave:
+                break
+            if not self.in_bounds(x, y) or self.tiles[y][x] not in PASSABLE or (x, y) in taken:
+                continue
+            self.pickups.append(Pickup("star", x * CELL_UNITS + CELL_UNITS // 2, y * CELL_UNITS + CELL_UNITS // 2))
+            taken.add((x, y))
+            live += 1
 
     def _execute(self) -> None:
         for t in self.tanks:
@@ -750,6 +813,8 @@ class Match:
         """
         if not tank.alive or amount <= 0:
             return
+        if shooter is not None and shooter != tank.seat:
+            self.tanks[shooter].damage_dealt += amount
         if tank.spawn_guard > 0:
             return
         left = amount
@@ -807,10 +872,15 @@ class Match:
             tank.respawn_at = self.tick + RESPAWN_DELAY
         else:
             tank.respawn_at = None
+            tank.elim_tick = self.tick
 
     def _collect(self) -> None:
         for t in self.tanks:
             if not t.alive:
+                continue
+            # Platform rule: only a stationary tank picks up. A slide is
+            # mid-move until it lands on the cell center.
+            if self.official and (t.moving or t.go_left > 0):
                 continue
             for p in self.pickups:
                 if not p.alive or p.cell != t.cell:
@@ -938,6 +1008,11 @@ class Match:
 
     def _rank_key(self, i: int) -> tuple:
         t = self.tanks[i]
+        if self.official:
+            # Platform standings: points, lives, alive hp, damage dealt, then a
+            # later elimination. A seat never eliminated sorts after every tick.
+            elim = self.max_ticks + 1 if t.elim_tick is None else t.elim_tick
+            return (-t.score(), -t.lives, -(t.hp if t.alive else 0), -t.damage_dealt, -elim)
         return (-t.score(), -t.kills, -t.stars, -t.lives, t.deaths)
 
     def _order(self) -> list[int]:
@@ -974,15 +1049,26 @@ class Match:
     def _rewards(self) -> list[float]:
         r = [0.0] * 4
         terms = self.terms
+        parts = self.parts
 
-        def add(seat: int, term: str, value: float) -> None:
+        def add(seat: int, term: str, value: float, split: dict | None = None) -> None:
             r[seat] += value
             terms[seat][term] += value
+            for part, amount in (split or {term: value}).items():
+                parts[seat][part] += amount
 
-        # Taken-out stays on the scheduled length T, not the tick an early finish happens on.
+        # Taken-out and forfeit stay on the scheduled length T, not the tick an early finish happens on.
         if uses_taken_out(self.reward_mode):
             for seat, when in self.deaths_this_tick:
                 add(seat, "taken_out", taken_out_penalty(when, self.max_ticks, self.taken_c))
+        if self.forfeit:
+            for seat, when in self.deaths_this_tick:
+                final = self.tanks[seat].lives <= 0
+                add(
+                    seat,
+                    "taken_out",
+                    forfeit_penalty(when, self.max_ticks, final, self.forfeit_rate, self.window),
+                )
         over = self._contest_over()
         close = (self.tick % self.window == 0) or over
         if close:
@@ -990,23 +1076,36 @@ class Match:
                 d_stars = t.stars - t.stars_mark
                 d_kills = t.kills - t.kills_mark
                 if uses_dense(self.reward_mode):
-                    add(t.seat, "dense", window_dense(d_stars, d_kills, t.hp_lost_win, self.star_coef))
-                    dist_now = self._center_dist(t) if t.alive else None
-                    if (
-                        self.center_coef
-                        and t.alive_win >= self.window
-                        and t.center_dist_mark is not None
-                        and dist_now is not None
-                    ):
-                        add(
-                            t.seat,
-                            "dense",
-                            window_center(t.center_dist_mark, dist_now, self.center_coef),
-                        )
+                    split = {
+                        "stars": self.star_coef * d_stars,
+                        "kills": 3.0 * d_kills,
+                        "hp_lost": -0.5 * t.hp_lost_win,
+                    }
+                    add(t.seat, "dense", window_dense(d_stars, d_kills, t.hp_lost_win, self.star_coef), split)
+                    if self.forfeit:
+                        # Potential: dead counts at the spawn, so a match sums to
+                        # coef × (spawn distance − final distance) however often it dies.
+                        dist_now = self._center_potential_dist(t)
+                        if self.center_coef and t.center_dist_mark is not None:
+                            value = window_center(t.center_dist_mark, dist_now, self.center_coef)
+                            add(t.seat, "dense", value, {"center": value})
+                    else:
+                        dist_now = self._center_dist(t) if t.alive else None
+                        if (
+                            self.center_coef
+                            and t.alive_win >= self.window
+                            and t.center_dist_mark is not None
+                            and dist_now is not None
+                        ):
+                            value = window_center(t.center_dist_mark, dist_now, self.center_coef)
+                            add(t.seat, "dense", value, {"center": value})
                     t.center_dist_mark = dist_now
                 if self.shaping:
                     if t.denied_win and self.star_denied:
-                        add(t.seat, "star_denied", -self.star_denied * t.denied_win)
+                        # Rank mode charges a wave's worth of rival stars the same
+                        # whether the wave is one site (full) or five (warm).
+                        per_star = self.star_denied / self.stars_per_wave if self.forfeit else self.star_denied
+                        add(t.seat, "star_denied", -per_star * t.denied_win)
                     if window_idle(t.alive_win, self.window, t.engaged_win, d_stars, d_kills, t.dealt_win):
                         t.idle_windows += 1
                         if self.idle_penalty:

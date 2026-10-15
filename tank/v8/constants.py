@@ -86,6 +86,24 @@ IDLE_PENALTY = 0.5  # per 50-tick window alive, unengaged, and with no star, kil
 IDLE_NEAR = 3  # Chebyshev cells to a live star or a living rival that counts as engaged
 STAR_DENIED = 0.25  # per star a rival picks up while this seat still has lives
 
+# v8.3 rank reward (``--reward rank``). Every term is in official points.
+# A death costs its life (SCORE_LIFE) plus what a live seat earns in the
+# time this seat is out of play, at FORFEIT_RATE points per 50-tick window.
+# Platform traces (OVERNIGHT_2026-10-15): winners earn 1.26 points of stars
+# and kills per window, the mean seat 0.6. See docs/tank/v8/TRAINING.md.
+FORFEIT_RATE = 1.0
+FORFEIT_RATE_MIN = 0.5
+FORFEIT_RATE_MAX = 2.0
+FORFEIT_EMA = 0.05  # per full round, after the bridge
+# A non-final death: the 30-tick respawn plus 16 cells at 3 ticks a cell from
+# a corner spawn back to (10, 10). The final death forfeits every tick left.
+FORFEIT_RESPAWN_TICKS = 78
+# Linear and zero-sum, like the platform's (3 - rank) / 3. One step is three stars.
+PLACE_RANK = (9.0, 3.0, -3.0, -9.0)
+# Full rounds that anneal the warm star coefficient, wave size, breadcrumb,
+# net bomb mask, and teacher-table seating into the full-phase values.
+BRIDGE_ROUNDS = 200
+
 # Feature scales (denominators)
 FEAT_KILLS = 10.0
 FEAT_STARS = 10.0

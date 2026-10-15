@@ -1,6 +1,19 @@
 """Jacky v8 reward.
 
-Default (training), ``--reward default``:
+Rank (training default from v8.3), ``--reward rank``. Every term is in
+official points:
+  Every W=50 ticks: +2 * Δstars + 3 * Δkills − 0.5 * hp_lost
+    − 0.25 / stars_per_wave per star a rival picked up (while this seat has lives)
+    − 0.5 if the window was idle
+  Each death at tick t: −(2 + ρ × ticks_out / W), the life plus the points a
+    live seat earns while this one is out. ticks_out is the respawn trip
+    (78) for a death with lives left and every tick left for the final one.
+  Place when the match ends: +9 / +3 / −3 / −9 on the official standings
+    (points, lives, alive hp, damage dealt, elimination tick), ties shared.
+  The warm breadcrumb is a potential: a dead seat stands at its spawn, so a
+    death returns the walk in and a respawn cannot be paid for it twice.
+
+Default (v8.2), ``--reward default``:
   Every W=50 ticks, on windows [0, W), [W, 2W), ...
     +2 * Δstars + 3 * Δkills − 0.5 * hp_lost
     − 0.25 per star a rival picked up in the window (while this seat has lives)
@@ -28,13 +41,18 @@ from __future__ import annotations
 import math
 
 from tank.v8.constants import (
+    FORFEIT_RATE,
+    FORFEIT_RESPAWN_TICKS,
     PLACE_DEFAULT,
     PLACE_JACKY,
+    PLACE_RANK,
+    REWARD_WINDOW,
+    SCORE_LIFE,
     TAKEN_OUT_C,
     TAKEN_OUT_SCALE,
 )
 
-REWARD_MODES = ("default", "locked", "place_only", "place_jacky")
+REWARD_MODES = ("rank", "default", "locked", "place_only", "place_jacky")
 
 
 def taken_out_penalty(t: float, match_ticks: float, c: float = TAKEN_OUT_C, scale: float = TAKEN_OUT_SCALE) -> float:
@@ -50,6 +68,26 @@ def taken_out_penalty(t: float, match_ticks: float, c: float = TAKEN_OUT_C, scal
     num = 1.0 - math.exp(c * (ratio - 1.0))
     den = 1.0 - math.exp(-c)
     return -float(scale) * (num / den)
+
+
+def forfeit_penalty(
+    t: float,
+    match_ticks: float,
+    final: bool,
+    rate: float = FORFEIT_RATE,
+    window: float = REWARD_WINDOW,
+    respawn_ticks: float = FORFEIT_RESPAWN_TICKS,
+) -> float:
+    """Rank-mode death: −(life + rate × ticks out of play / window).
+
+    A death with lives left is out for the respawn trip, capped at the
+    ticks left. The final death is out for every tick left, so being taken
+    out early costs the farming the seat can no longer do. ``match_ticks``
+    is the scheduled length, as for the taken-out curve.
+    """
+    left = max(0.0, float(match_ticks) - float(t))
+    out = left if final else min(float(respawn_ticks), left)
+    return -(float(SCORE_LIFE) + float(rate) * out / float(window))
 
 
 def window_dense(
@@ -104,6 +142,8 @@ def place_bonus(place_index: int, mode: str) -> float:
     """place_index 0 is 1st."""
     if mode == "place_jacky":
         table = PLACE_JACKY
+    elif mode == "rank":
+        table = PLACE_RANK
     else:
         # default, locked, and place_only share the +50/0/−40/−60 table
         table = PLACE_DEFAULT
@@ -134,17 +174,41 @@ def shared_place_bonus(order: list[int], keys: list[tuple], mode: str) -> list[f
 
 
 def shares_ties(mode: str) -> bool:
-    return mode == "default"
+    return mode in ("default", "rank")
 
 
 def uses_dense(mode: str) -> bool:
-    return mode in ("default", "locked")
+    return mode in ("default", "locked", "rank")
 
 
 def uses_taken_out(mode: str) -> bool:
+    """The v8.2 exponential curve. Rank mode prices deaths with ``forfeit_penalty``."""
     return mode in ("default", "locked")
 
 
+def uses_forfeit(mode: str) -> bool:
+    return mode == "rank"
+
+
 def uses_shaping(mode: str) -> bool:
-    """Idle and star-denied terms. Only the default mode has them."""
-    return mode == "default"
+    """Idle and star-denied terms."""
+    return mode in ("default", "rank")
+
+
+def official_rules(mode: str) -> bool:
+    """One live star, no spawn on an occupied site, stationary pickup, official standings.
+
+    Rank mode plays the platform rules. The v8.2 modes keep the v8.2
+    simulator so their runs reproduce.
+    """
+    return mode == "rank"
+
+
+def stops_clock(mode: str) -> bool:
+    """An eliminated seat's last transition stops discounting.
+
+    It makes no more decisions, so the place it is paid at match end is
+    not shrunk by γ^(ticks it spent out). Under v8.2 a seat taken out at
+    t = 300 felt its place at 0.999^900 ≈ 0.41.
+    """
+    return mode == "rank"

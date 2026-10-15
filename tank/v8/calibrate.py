@@ -4,20 +4,31 @@ The dense window charges hull points only. A lost life is taken-out, not a
 second subtraction in that window. The taken-out midpoint for c=2 is about
 −36.55; training does not retune c to force the brief's "mid ≈ −31".
 The default mode adds the idle and star-denied terms and shares tied
-place bonuses; ``locked`` is the PR #39 reward without them.
+place bonuses; ``locked`` is the PR #39 reward without them. ``rank``
+charges the death as the life plus the respawn trip at the forfeit rate.
 """
 
 from __future__ import annotations
 
 import math
 
-from tank.v8.constants import IDLE_PENALTY, MAX_HP, SCORE_LIFE, STAR_DENIED, TAKEN_OUT_SCALE
+from tank.v8.constants import (
+    FORFEIT_RATE,
+    IDLE_PENALTY,
+    MAX_HP,
+    PLACE_RANK,
+    SCORE_LIFE,
+    STAR_DENIED,
+    TAKEN_OUT_SCALE,
+)
 from tank.v8.reward import (
+    forfeit_penalty,
     place_bonus,
     shared_place_bonus,
     shares_ties,
     taken_out_penalty,
     uses_dense,
+    uses_forfeit,
     uses_taken_out,
     window_dense,
 )
@@ -111,9 +122,11 @@ def reward_report(mode: str = "default", damage: int = 3, max_ticks: int = 100) 
         places = [place_bonus(p, mode) for p in report["places"]]
     for seat in range(4):
         terms = report["terms"][seat]
-        to_term = (
-            taken_out_penalty(report["death_tick"], max_ticks) if seat == 0 and killed and uses_taken_out(mode) else 0.0
-        )
+        to_term = 0.0
+        if seat == 0 and killed and uses_taken_out(mode):
+            to_term = taken_out_penalty(report["death_tick"], max_ticks)
+        elif seat == 0 and killed and uses_forfeit(mode):
+            to_term = forfeit_penalty(report["death_tick"], max_ticks, False, FORFEIT_RATE)
         if uses_dense(mode):
             dense = window_dense(0, report["kills"][seat], snap["hp_lost"] if seat == 0 else 0)
         else:
@@ -150,7 +163,21 @@ def main() -> int:
         f"default shaping: idle −{IDLE_PENALTY:g} per idle 50-tick window (≤ −{IDLE_PENALTY * 24:g} per 1200-tick match), "
         f"star_denied −{STAR_DENIED:g} per rival star (≤ −{STAR_DENIED * 24:g}), tied places share their bonus"
     )
-    for mode, damage in (("default", 3), ("default", 1), ("locked", 3), ("place_only", 3), ("place_jacky", 3)):
+    print(
+        f"rank death over T=1200 at rate {FORFEIT_RATE:g}: with lives left "
+        f"{forfeit_penalty(600, 1200, False):.2f}; taken out at t=0 {forfeit_penalty(0, 1200, True):.2f}, "
+        f"t=300 {forfeit_penalty(300, 1200, True):.2f}, t=900 {forfeit_penalty(900, 1200, True):.2f}, "
+        f"t=T {forfeit_penalty(1200, 1200, True):.2f}; place {' / '.join(f'{v:+g}' for v in PLACE_RANK)}"
+    )
+    for mode, damage in (
+        ("rank", 3),
+        ("rank", 1),
+        ("default", 3),
+        ("default", 1),
+        ("locked", 3),
+        ("place_only", 3),
+        ("place_jacky", 3),
+    ):
         report = reward_report(mode=mode, damage=damage)
         acc = report["accounted"]
         label = "kill" if damage >= MAX_HP else "chip"
