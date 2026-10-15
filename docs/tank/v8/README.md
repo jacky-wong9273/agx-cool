@@ -12,6 +12,8 @@ From the repo root, on the 4060 box:
 bash tank/v8/run.sh
 ```
 
+For the long run, pass `--full` (`bash tank/v8/run.sh --full`). Without it, a CPU-only torch silently runs the 2-round smoke. `docs/tank/v8/REVIEW_OPUS.md` has the review, what changed, and the exact start command.
+
 That installs `torch` and runs `python -m tank.v8.train`. With CUDA this is the full loop: a cap of 1000 rounds, 1200 ticks, hidden width 256, a held-league check every 5 rounds, early stop, JS export of the best checkpoint, and the parity gate. On a machine without CUDA the same command is a smoke loop (2 rounds, 100 ticks) unless you pass `--full`. The training schedule is in `docs/tank/v8/TRAINING.md`.
 
 The notebook `tank/v8/train_v8.ipynb` is the same loop, Run All from the repo root. Run All stays on the smoke loop so a CPU kernel does not start the 1000-round cap.
@@ -39,6 +41,8 @@ Cut A keeps the reward, the 1000-round cap, patience 50, and the held-league ear
 - The entropy bonus anneals linearly from `0.01` on round 1 to `0.001` on the last round of the cap.
 - Held league: every 5 training rounds, 3 greedy partitions plus 3 scripted v5/v6 tables. The log prints `scripted table i/3`. Smoke still plays one scripted table.
 - Every 20 training rounds (`--sample-every`, `0` disables) a readable dump of that round is written to `tank/v8/exports/samples/rNNNN/round.md` and `round.json`. The leaderboard cell is `1/boost P1 6 (k0 s0 L3 d0)`, with a per-match tally of kills, deaths, and own-bomb suicides. The same console lines are appended to `tank/v8/exports/logs/train_YYYYMMDD_HHMMSSZ.txt` (UTC; `--log` overrides the file). See `docs/tank/v8/TRAINING.md`.
+
+- Review changes (`docs/tank/v8/REVIEW_OPUS.md`): critic targets are return / 50 (`--value-scale`), two PPO minibatches per epoch (`--minibatches`) with a per-net KL stop (`--target-kl 0.02`), and no early stop before round 200 (`--min-rounds`). Each free net's loadout pick is credited with the match return minus a pre-choice baseline. Scripted held tables simulate only their own match. Non-finite PPO steps are dropped. Each round prints a `ppo-diag` line (KL, clip fraction, explained variance, value loss, grad norm). The reward is unchanged.
 
 These are capacity, a smaller step size later in the run, and less late policy noise. Deeper nets, recurrence, imitation of the frozen bots, and population-based training are not in this cut. A wider export changes `best.js` size, so the source-size check needs another look after a real export. That check is outside this change.
 
@@ -128,7 +132,7 @@ The full default cap is `--rounds 1000`. Smoke stays 2 rounds × 100 ticks. `--f
 
 This is a held-league checkpoint, the same idea as keeping the best policy in an RL run. It does not stop on a PPO loss number. Every `--eval-every` rounds (default 5) the trainer rebuilds `Random(seed + 10007)` and plays a fixed greedy league: the same partition rounds used at the end of training (`--eval-rounds`, 3 when not smoking, 1 when smoking) plus `--scripted-tables` scripted tables against frozen v5 and v6 (default 3; smoke's default is 1). The three full-run tables are `[0, v5, v6, 1]`, `[1, v5, v6, 2]`, and `[2, v5, v6, 3]`. The log prints `scripted table i/3`. The metric is the best net's mean place, then its mean score. A lower place index wins. A tied place with a higher score wins.
 
-The first check saves a baseline. Later checks save only when the metric improves. Weights for all 10 nets go to `tank/v8/exports/checkpoints/rNNNN/` and are copied to `tank/v8/exports/checkpoints/best/`. Each file is that net's `state_dict`. Adam moments are not stored. If the best round is unchanged for `--patience` rounds (default 50), training stops. The count is in training rounds, measured at the checks, from the round that last improved.
+The first check saves a baseline. Later checks save only when the metric improves. Weights for all 10 nets go to `tank/v8/exports/checkpoints/rNNNN/` and are copied to `tank/v8/exports/checkpoints/best/`. Each file is that net's `state_dict`. Adam moments are not stored. If the best round is unchanged for `--patience` rounds (default 50), training stops, but never before `--min-rounds` (default 200; `0` restores the old rule). The count is in training rounds, measured at the checks, from the round that last improved.
 
 `--skip-eval` skips both the periodic checks and the final league, so nothing is checkpointed. `--eval-every 0` turns off only the periodic checks.
 
@@ -136,7 +140,7 @@ Before the final eval and the JS export, the run loads `checkpoints/best` when i
 
 `--frozen-place-ceiling` is optional and off by default. Place index 0 is first. If the best net's mean place on matches that include v5 or v6 stays worse than the ceiling (a larger index) for `patience` rounds, training stops and the log names `frozen_place`. A missing vs-frozen sample does not start or clear that streak. Ceiling `1.0` means the best net must average 2nd or better on those tables. The league place metric can still be improving when this fires; it is a separate stop for a policy that never holds up against the frozen bots.
 
-`summary.json` records `rounds_cap`, `rounds_ran`, `best_round`, `stop_reason` (`rounds`, `patience`, `frozen_place`, or `patience+frozen_place`), `patience`, `eval_every`, `eval_rounds`, `scripted_tables`, and `frozen_place_ceiling`. The field `rounds` is the cap.
+`summary.json` records `rounds_cap`, `rounds_ran`, `best_round`, `stop_reason` (`rounds`, `patience`, `frozen_place`, or `patience+frozen_place`), `patience`, `min_rounds`, `value_scale`, `minibatches`, `target_kl`, `eval_every`, `eval_rounds`, `scripted_tables`, and `frozen_place_ceiling`. The field `rounds` is the cap.
 
 ## Network and actions
 
@@ -210,7 +214,7 @@ The encoder reads the observation fields above. Partial observability is the riv
 
 ## Simulator
 
-`tank/v8/sim.py` steps one match. The trainer runs three matches lockstep and batches the policy forward on CUDA when it is present. Movement, shots, and the rule bots stay in Python / Node. That is the honest 4060 split: the MLP and PPO update are the GPU part; the tick loop is not a CUDA kernel.
+`tank/v8/sim.py` steps one match. The trainer runs three matches lockstep. Each net's forward runs on CUDA when it is present, one decision at a time, because the ten nets sit in different matches. Movement, shots, and the rule bots stay in Python / Node. That is the honest 4060 split: the MLP and PPO update are the GPU part; the tick loop is not a CUDA kernel.
 
 Trace-backed (see `docs/tank/v8/data_manifest.json`, blobs on `main`):
 
@@ -242,9 +246,11 @@ Parity gate, fail the process on a miss:
 
 ## What a 4060 run costs
 
-Policy width 256 and feature width 348 are small next to the tick loop. CUDA speeds the batched forward and the PPO update. The three matches, and the Node processes for v5 and v6, stay on CPU.
+Policy width 256 and feature width 348 are small next to the tick loop. Rollout forwards are batch 1 per decision; there is no cross-net policy batch. Each decision makes one device-to-host copy. CUDA mainly speeds the PPO update.
 
-The full cap is 1000 rounds × 1200 ticks × 3 matches. That cap is the maximum, not the length a run is expected to use. A held check every 5 rounds plays `--eval-rounds` greedy partitions (3 in the full setting) and 3 scripted tables. Each of those calls still simulates 3 matches; only the first match of a scripted partition is recorded as the v5/v6 table. Those checks can take longer than the training rounds they sit between. Patience 50 ends the run once a check shows no better mean place for 50 rounds, which is the check at round 55 if the baseline at round 5 never improves. Smoke is still 2 rounds × 100 ticks, one greedy round, and one scripted table, and with the default `eval_every` of 5 it does not run a periodic check.
+Measured on the review sandbox (4 CPU cores, no GPU, torch 2.14.1+cpu), one 1200-tick training round including PPO takes about 2.1 s, and one full held check takes 9.3 s. A 1000-round cap with 200 held checks is therefore about 66 minutes of CPU time, assuming matches keep their untrained length. The CUDA path was not measured. The three matches, and the Node processes for v5 and v6, stay on CPU.
+
+The full cap is 1000 rounds × 1200 ticks × 3 matches. That cap is the maximum, not the length a run is expected to use. A held check every 5 rounds plays `--eval-rounds` greedy partitions (3 in the full setting) and 3 scripted tables. A greedy partition simulates 3 matches. A scripted table simulates only its own match. Patience 50 ends the run once a check shows no better mean place for 50 rounds, but `--min-rounds 200` keeps it running to at least round 200 even if the baseline at round 5 never improves. Smoke is still 2 rounds × 100 ticks, one greedy round, and one scripted table, and with the default `eval_every` of 5 it does not run a periodic check.
 
 On this CPU sandbox (no CUDA, torch 2.14) an earlier 2×100 smoke at width 128, before this checkpoint loop, took 0.35s and 0.33s for the two training rounds. Feature parity was 0. Forward parity was 1.1e-16. The best smoke net was `net_03` (cloak). Its parameter hash is `2544bdb078c75da5e5cfe234c8b5f97a132b6f757e68500f4366bec5ea2f9a30`. The exported file hashed to `1e13d54094413d51276fea08cb25020695512da9d841c27f02b68c2e2cb4fcf8` and was about 1.36 MiB. Those digests are that width-128 smoke, not a 1200-tick run and not the width-256 default. A 1200-tick round is about twelve times the tick count before the frozen bots' pathfinding is counted, so a full round is seconds of CPU simulation, and one held check is many such rounds. The 4060 runs that same tick loop on CPU and moves the MLP and the PPO update onto CUDA. The network is width 256 on a 348-vector, so the GPU share is still the small part of the wall clock.
 

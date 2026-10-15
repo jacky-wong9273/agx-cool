@@ -8,8 +8,10 @@
 # from 0.01 to 0.001. Every 20 rounds, write a readable sample under
 # exports/samples/. The console is also appended to
 # exports/logs/train_YYYYMMDD_HHMMSSZ.txt (UTC). Stop after 50 rounds
-# with no better mean place.
+# with no better mean place, never before round 200 (--min-rounds).
+# Critic targets are return/50, 2 PPO minibatches, KL stop 0.02.
 # The export loads that checkpoint.
+# Full run: bash tank/v8/run.sh --full   (see docs/tank/v8/REVIEW_OPUS.md)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"

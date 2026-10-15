@@ -1,0 +1,166 @@
+# Tank v8 review (Opus)
+
+Review of branch `cursor/tank-v8-nn-sim` at `c99e62e` (PR #33), done before Jacky's full run at 14:30 HKT. The changes in this PR sit on top of that branch. The reward definition, the match rules, the league layout, the 1000-round cap, patience 50, width 256, the LR and entropy schedules, and the export/NaN/parity gates are unchanged.
+
+## Start the full run
+
+From the repo root on the 4060 box:
+
+```bash
+bash tank/v8/run.sh --full
+```
+
+`--full` matters. Without it, `run.sh` only runs the full loop when `torch.cuda.is_available()` is true. A CPU-only torch wheel would silently turn the slot into a 2-round smoke. With `--full` the run is the full loop on CUDA when it is present, and on CPU otherwise.
+
+The first log line now also prints `value_scale=50 min_rounds=200 minibatches=2 target_kl=0.02`. Watch the `ppo-diag` line under each round (see [Reading `ppo-diag`](#reading-ppo-diag)). If the first `round 1/1000 end` on CUDA is slower than about 4 s, restart with `--device cpu`: on this 4-core sandbox CPU a 1200-tick round takes 2.1 s, and the CUDA rollout path was not measured here.
+
+To reproduce PR #33's learner exactly (old behaviour on every changed knob):
+
+```bash
+bash tank/v8/run.sh --full --value-scale 1 --minibatches 1 --target-kl 0 --min-rounds 0
+```
+
+The loadout-credit fix and the scripted-table speedup have no switch: the first fixes a bug, and the second gives identical results.
+
+## What changed and why
+
+| # | Change | Default | Status | Revert |
+| --- | --- | --- | --- | --- |
+| 1 | Critic targets are return / 50 | `--value-scale 50` | Recommended, measured | `--value-scale 1` |
+| 2 | Two shuffled minibatches per PPO epoch | `--minibatches 2` | Optional, measured on 8 rounds | `--minibatches 1` |
+| 3 | Per-net approx-KL stop | `--target-kl 0.02` | Optional guard for #2 | `--target-kl 0` |
+| 4 | Loadout credit is the match return minus a pre-choice baseline | always | Bug fix, unit-tested | none |
+| 5 | No early stop before round 200 | `--min-rounds 200` | Recommended | `--min-rounds 0` |
+| 6 | Scripted held tables simulate only the recorded match | always | Speedup, identical report | none |
+| 7 | One device-to-host copy per decision | always | Speedup | none |
+| 8 | Drop a PPO step whose loss or grad norm is non-finite | always | Safety | none |
+| 9 | `ppo-diag` log line and new `summary.json` fields | always | Diagnostics | none |
+
+### 1. Critic target scale (the most important fix)
+
+Problem: returns are tens of points (place +50…−60, taken-out up to −50 per death) and the critic regressed raw returns with a shared trunk. One 1200-tick rollout with untrained nets (`/tmp/gradsplit.py` in the review session, seed 20261015) measured the gradient of each loss separately:
+
+| Net | Raw-return value-loss grad norm | Policy grad norm | Value-loss grad norm at scale 50 |
+| ---: | ---: | ---: | ---: |
+| 0 | 3.69 | 0.21 | 0.04 |
+| 2 | 26.95 | 0.22 | 0.34 |
+| 3 | 35.45 | 0.27 | 0.68 |
+| 7 | 30.48 | 0.31 | 0.60 |
+
+With raw returns, the value loss was 15–130 times the policy gradient in the shared trunk. After the global 0.5 clip, the trunk was trained almost only for the critic. Adam rescales magnitudes, but not the direction, so the clip does not rescue the policy signal.
+
+Eight fixed-LR rounds at full length (`--lr 3e-4 --lr-end 3e-4 --entropy-end 0.01 --warmup 0 --skip-eval --ticks 1200`), mean over the 10 nets:
+
+| Round | `--value-scale 1` KL / clipfrac / grad norm / EV | `--value-scale 50` KL / clipfrac / grad norm / EV |
+| ---: | --- | --- |
+| 1 | 0.0007 / 0.000 / 21.2 / 0.000 | 0.0018 / 0.003 / 1.00 / 0.005 |
+| 4 | 0.0020 / 0.008 / 43.4 / 0.000 | 0.0011 / 0.001 / 0.82 / −0.006 |
+| 8 | 0.0144 / 0.237 / 66.7 / 0.012 | 0.0029 / 0.012 / 1.01 / 0.000 |
+
+With raw returns, the pre-clip grad norm grows from 21 to 67, and KL and clip fraction climb every round. The critic explains essentially nothing (EV is explained variance). The policy moves because the trunk moves under the critic, not because of the policy gradient. With scale 50, both losses are O(1) and the step is stable.
+
+This is not a reward change. Every reward term is divided by the same positive constant only inside `gae` and the value target. The reward the sim emits, `calibrate.py`, the place table, and the logged scores are unchanged. Advantages are normalized per batch either way, so the policy objective is unchanged up to critic quality.
+
+### 2–3. Minibatches and the KL guard (optional)
+
+PR #33 did 4 full-batch steps per net per round. Each net plays one match per round (12 seats, 3 tables), which is about 160–260 decisions. Even with #1 in place, the policy moved only KL ≈ 0.002 per round with almost no clipping, below PPO's usual operating range of 0.01–0.02. Over 1000 rounds that is 4000 small steps per net.
+
+Same 8-round setup, all with `--value-scale 50`:
+
+| `--minibatches` | Mean KL, rounds 1–8 | Mean clipfrac, round 8 | Round time (CPU) |
+| ---: | --- | ---: | ---: |
+| 1 | 0.0011–0.0029 | 0.012 | 1.8–2.0 s |
+| 2 | 0.0038–0.0126 | 0.216 | about 2.0 s |
+| 4 | 0.0112–0.0165 | 0.277 | 2.2–2.3 s |
+
+The default is 2. Four minibatches already clipped 20–28% of samples at the 3e-4 peak. `--target-kl 0.02` stops a net's remaining steps for that round once its minibatch approx-KL passes 0.03. In these runs it never fired (`kl_stop=0`), so it is a guard against a bad round, not a regime limiter. The held-league checkpoint is the backstop: a late instability cannot replace the best snapshot that ships.
+
+With every new default (#1–#5), the same 8 rounds gave mean KL 0.004–0.008, clip fraction 0.03–0.12, grad norm about 1, `nonfinite=0`, and `kl_stop=0`. Mean EV went from 0.005 to 0.125 (max 0.51) by round 8. A round took 2.1 s at 1200 ticks.
+
+This is the least-verified change: 8 rounds, not a long run. `--minibatches 1 --target-kl 0` turns it off.
+
+### 4. Loadout credit (bug)
+
+The six free nets sample a loadout once per match. PR #33 trained that pick with `adv_t[i]`, the normalized GAE advantage of the first decision. Two problems:
+
+- The first decision's features already contain the chosen skill one-hot, so its baseline `V(s0)` is conditioned on the pick. With a good critic the advantage averages to zero for every loadout, so it cancels exactly the signal the loadout head needs.
+- GAE with λ = 0.95 per decision covers about the first 20 decisions (about 100 ticks). It does not cover the match the loadout is played for.
+
+Now the advantage is the Monte Carlo return of the whole match, minus the critic on the pre-choice features (skill one-hot empty). Both are in critic units. The baseline does not depend on the action, so it is unbiased. It is fitted to the same return through a `0.5 × (V_pre − G)²` term. Unit test: `test_loadout_advantage_is_match_return_minus_pre_choice_value`. Exported JS is unaffected (the value head is not exported into a decision).
+
+### 5. Early-stop floor
+
+The held metric is the best of 10 nets' mean place over 3–5 deterministic matches. That is quantized (steps of 1/3 for nets 4–9) and biased upward by taking the best of 10 noisy estimates. A lucky early check could hold the best key for 10 checks and end the run at round 55. On the CPU timings below that is about 6 minutes of a 1000-round slot. `--min-rounds 200` still tracks patience and the frozen-ceiling streak from round 1. It only refuses to stop before round 200. The cost is about 20 minutes of CPU time at most.
+
+### 6–7. Throughput
+
+Profiled on the sandbox CPU (4 cores, torch 2.14.1+cpu, Node 22) with one uncontended 1200-tick training round:
+
+| Piece | PR #33 | This PR |
+| --- | ---: | ---: |
+| Training rollout, 1200 ticks, 2080 decisions (A/B, same seed) | 2.14 s | 1.80–1.94 s |
+| Training round incl. PPO | about 2.3 s | about 2.1 s |
+| Held check (3 partitions + 3 scripted tables) | 16.7 s | 9.3 s |
+| Projected 1000 rounds incl. 200 held checks (CPU) | about 94 min | about 66 min |
+
+The projection assumes matches keep their untrained length. As nets learn, matches can end earlier or last longer. Most of the per-decision cost was `torch.distributions` construction and per-head syncs around a 20 µs MLP. The Node v5/v6 RPC was about 2 ms per frozen decision, a small share of the total.
+
+- Scripted tables: each of the 3 scripted tables used to simulate a full 3-table round and record only the first match. Now it plays only that table. Its match seed is the first draw of `Random(seed)`, the same as under `forced_order`. The held report before and after was compared with `json ==` at 1200 ticks and came out identical. `test_scripted_table_alone_matches_forced_partition` locks that equivalence.
+- `sample_heads` now does one forward, one `torch.cat`, and one `.cpu()`, then masks and samples on CPU without distribution argument validation. On CUDA that is one sync per decision instead of about 12 (`isfinite`, `item`, and `log_prob` per head). On CPU the sampling ops and RNG stream are the same, and the A/B above produced the same 2080 decisions.
+
+The PR #33 docs said the trainer "stacks decisions into one CUDA policy batch". It did not. `play_round` built an unused `grouped` dict and ran batch-1 forwards. The dead code is removed and the docs now say what happens. Truly batching across nets needs stacked weights (`torch.func` or `bmm`) because each net sits in a different match. That is deferred.
+
+Thread count was checked: `torch.set_num_threads(1)` versus 4 measured 22.3 µs versus 21.5 µs per forward, and 0.986 versus 0.99 ms per decision. No change was made there. Two training processes on 4 cores did slow each other down to about 14 ms per decision, so run one job per box.
+
+### 8–9. Safety and diagnostics
+
+A NaN or Inf loss or grad norm now skips that step (`nonfinite` counts it) instead of poisoning Adam's moments and the weights for the rest of the run. The export's NaN to `wait` gate is untouched. Each round now prints:
+
+```text
+  ppo-diag mean/max  kl=0.0065/0.0114 clipfrac=0.0801/0.2000 ev=0.1253/0.5141 v_loss=0.0562/0.1146 gnorm=0.8863/1.7860 H=3.9574/4.0819 kl_stop=0 nonfinite=0
+```
+
+`summary.json` adds `value_scale`, `minibatches`, `target_kl`, and `min_rounds`.
+
+#### Reading `ppo-diag`
+
+- `kl` is the KL between the policy that collected the round and the one after the update, over every transition. Sustained values above about 0.03 mean the steps are too big. Values near 0 mean the policy is not moving.
+- `clipfrac` is the share of samples outside the 0.2 clip. Sustained values above 0.3 mean the steps are too big.
+- `ev` is the critic's explained variance before the update. It should rise above 0 over the first tens of rounds. If it stays negative, the critic is not learning.
+- `gnorm` is the pre-clip gradient norm. It was about 1 here. Values in the tens mean the value scale is wrong (that was PR #33).
+- `kl_stop` and `nonfinite` should normally be 0.
+
+## Flagged, not changed
+
+### Reward (locked)
+
+1. **Seat index decides place in most early matches.** `places()` breaks a full tie (score, kills, stars, lives, deaths) by lower seat index. In 120 early 1200-tick matches (the 5 eight-round runs above), 73 (61%) had at least one place decided only by seat index. The tied seats' place bonuses differed by 33 points on average. Seats are shuffled every round, so this is pure noise in the largest reward term and is uncorrelated with behaviour. In smoke, all four seats can sit at `6 (k0 s0 L3 d0)` and still receive +50 / 0 / −40 / −60 by seat. Suggested fix for Jacky: average the place bonus over tied seats (a 4-way tie is −12.5 each). It is a reward change, so it is not made here. If the platform itself breaks ties by seat, that should be confirmed first.
+2. **Passive play is an attractor.** Survival keeps 6 points, a kill is +3 in the window, and a death costs up to −50 taken-out plus place. Early boards are mostly `k0` with own-bomb suicides. Combined with point 1, "sit still and avoid bombs" is a strong local optimum. Watch the `kills=` tally in the round lines. If it stays near 0 after round 200, the reward, not the learner, is the limit.
+3. **The dense term is small next to the sparse terms.** +2 per star and +3 per kill per window, against a place spread of 110 and −50 per early death. In practice the signal is sparse and credit relies on the critic, which is why #1 and #4 matter.
+4. The taken-out midpoint is −36.55 for c = 2, not the brief's −31. This was already documented in the README.
+
+### League and eval
+
+- Each net gets exactly one match per round (about 200 decisions, one place outcome) per PPO update. That is high variance. More partitions per round would help, but it multiplies round time and changes what patience counts. Deferred.
+- Net-only tables are zero-sum, and the mean place of nets there is fixed at 1.5. The held metric rewards one net dominating the others rather than the league beating v5/v6. The vs-v5/v6 place is printed in `summary.json`. Consider making it the selection metric with more scripted tables. Not changed: the metric is Jacky's.
+- The held league is 12 fixed matches (seeded maps included), so checkpoint selection can overfit to those seeds.
+- LR and entropy schedules span the 1000-round cap. If patience stops the run at round 250, LR is still about 2.6e-4 and entropy about 0.0078. The anneal only completes if the run goes long.
+- There is no resume. A crash means restarting from round 1, although `checkpoints/best` survives. Deferred: optimizer state plus a round counter in a `last/` checkpoint.
+
+## Rejected or deferred
+
+| Idea | Decision | Why |
+| --- | --- | --- |
+| Change γ 0.999, λ 0.95, clip 0.2, 4 epochs | Kept | No evidence against them once #1 was fixed. λ is per decision (about 5 ticks), so the GAE horizon is about 100 ticks, and γ per tick gives about 1000 ticks. That is sensible for 1200-tick matches. |
+| Width above 256 | Rejected | 256 exports as 3,570,620 bytes (3.41 MiB) of JS. 512 is about 9.6 MiB, past the 4 MiB cap. |
+| Recurrent trunk, IL from v5/v6, PBT | Deferred | Agree with the AD. Too large to verify before 14:30. |
+| Batched multi-net forward or a CPU mirror for acting | Deferred | Not measurable here (no GPU). #7 already removes most CUDA syncs. |
+| `torch.set_num_threads(1)` | Rejected | Measured no gain (above). |
+| Average tied place bonuses, or any reward edit | Not done | Reward is locked. Flagged as reward point 1. |
+| Larger default `--minibatches` (4) | Rejected for default | Clip fraction was 0.2–0.28 at the peak LR. 2 is the middle ground. |
+
+## Verification
+
+- `python3 -m unittest tank.v8.tests.test_v8` passes 47 tests: the 41 existing ones plus 6 new ones in `ReviewOpusTests`. Those cover the new defaults, value-scale linearity, the min-rounds floor, the non-finite step drop with diag fields, the loadout advantage, and scripted-table equivalence. Run 12 times in a row: all passed. One earlier run, during editing, reported an error that did not reproduce.
+- `bash tank/v8/run.sh` (CPU smoke, 2 × 100 ticks) exits 0. Rounds took 0.44 s and 0.42 s. Parity: `feature=0.000e+00 forward=1.700e-16`. `best.js` is 3,570,620 bytes.
+- `python3 -m tank.v8.train --full --rounds 15 --ticks 300 --eval-every 5 --patience 5 --min-rounds 0` exits 0. Held checks ran at rounds 5, 10, and 15. The run checkpointed, restored `checkpoints/best`, exported, and passed parity (forward 3.3e-16). The same command with the default `--min-rounds 200` records `min_rounds=200` and `stop_reason=rounds` in `summary.json`.

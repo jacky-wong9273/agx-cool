@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import math
 import random
 import sys
 import re
@@ -40,12 +41,20 @@ from tank.v8.parity import check_features, check_forward, run_js
 from tank.v8.reward import place_bonus, taken_out_penalty, uses_dense, uses_taken_out, window_dense
 from tank.v8.sim import CELL_UNITS as SIM_CELL, Match, Pickup, Shell, official_score
 from tank.v8.train import (
+    TR,
     FrozenPool,
     apply_defaults,
+    forced_order,
+    format_ppo_diag,
+    gae,
     load_checkpoint,
+    loadout_advantages,
+    mc_returns,
     metric_improved,
     next_stop,
     parse_args,
+    play_round,
+    ppo_update,
     render_leaderboard,
     render_round_md,
     resolve_train_log,
@@ -1095,6 +1104,124 @@ class TrainScheduleTests(unittest.TestCase):
         for left, right in zip(nets, mutated):
             for pa, pb in zip(left.parameters(), right.parameters()):
                 self.assertTrue(torch.equal(pa, pb))
+
+
+def _tr(reward: float, value: float = 0.0, done: bool = False) -> TR:
+    return TR(
+        feat=[0.0] * feature_dim(),
+        mask_move=[1, 1, 1, 1, 1],
+        mask_aim=[1] * 8,
+        mask_fire=[1, 1],
+        mask_util=[1, 1, 1],
+        move=0,
+        aim=0,
+        fire=0,
+        util=0,
+        logp=0.0,
+        value=value,
+        reward=reward,
+        gamma_next=0.999,
+        done=done,
+    )
+
+
+class ReviewOpusTests(unittest.TestCase):
+    def test_new_defaults(self):
+        full = parse_args(["--full"])
+        apply_defaults(full)
+        self.assertEqual(full.value_scale, 50.0)
+        self.assertEqual(full.min_rounds, 200)
+        self.assertEqual(full.minibatches, 2)
+        self.assertEqual(full.target_kl, 0.02)
+        with self.assertRaises(SystemExit):
+            bad = parse_args(["--full", "--value-scale", "0"])
+            apply_defaults(bad)
+
+    def test_value_scale_divides_rewards_only(self):
+        trs = [_tr(2.0), _tr(-1.5), _tr(50.0, done=True)]
+        adv1, ret1 = gae(trs, 0.95, 1.0)
+        adv50, ret50 = gae(trs, 0.95, 50.0)
+        for a, b in zip(adv1, adv50):
+            self.assertAlmostEqual(a / 50.0, b, places=12)
+        for a, b in zip(ret1, ret50):
+            self.assertAlmostEqual(a / 50.0, b, places=12)
+        self.assertEqual([t.reward for t in trs], [2.0, -1.5, 50.0])
+
+    def test_min_rounds_blocks_early_stop(self):
+        reason, poor, _note = next_stop(60, 10, 50, None, 2.0, 1.0, 200)
+        self.assertIsNone(reason)
+        self.assertEqual(poor, 60)
+        reason, _poor, _note = next_stop(195, 10, 50, poor, 2.0, 1.0, 200)
+        self.assertIsNone(reason)
+        reason, _poor, _note = next_stop(200, 10, 50, poor, 2.0, 1.0, 200)
+        self.assertEqual(reason, "patience+frozen_place")
+        reason, _poor, _note = next_stop(200, 10, 50, None, 2.0, None, 200)
+        self.assertEqual(reason, "patience")
+        reason, _poor, _note = next_stop(60, 10, 50, None, 2.0, None, 0)
+        self.assertEqual(reason, "patience")
+
+    def test_nonfinite_ppo_step_is_dropped(self):
+        torch.manual_seed(0)
+        net = DecisionNet(feature_dim(), 16)
+        opt = torch.optim.Adam(net.parameters(), lr=1e-3)
+        before = [p.detach().clone() for p in net.parameters()]
+        args = parse_args(["--full"])
+        apply_defaults(args)
+        info = ppo_update(net, opt, [_tr(float("nan")), _tr(1.0, done=True)], args, "cpu", entropy=0.01)
+        self.assertTrue(info.get("skipped"))
+        self.assertEqual(info["nonfinite"], args.epochs)
+        for pa, pb in zip(before, net.parameters()):
+            self.assertTrue(torch.equal(pa, pb))
+        ok = ppo_update(net, opt, [_tr(1.0), _tr(-1.0), _tr(2.0, done=True)], args, "cpu", entropy=0.01)
+        self.assertEqual(ok["nonfinite"], 0)
+        for key in ("loss", "kl", "clipfrac", "ev", "v_loss", "gnorm", "entropy"):
+            self.assertTrue(math.isfinite(ok[key]), key)
+        line = format_ppo_diag([ok, {"skipped": 1}])
+        self.assertIn("kl=", line)
+        self.assertIn("nonfinite=0", line)
+
+    def test_loadout_advantage_is_match_return_minus_pre_choice_value(self):
+        first = _tr(1.0)
+        first.loadout_feat = [0.0] * feature_dim()
+        first.loadout_index = 2
+        first.loadout_logp = math.log(0.25)
+        first.loadout_value = 0.5
+        first.value = 9.0
+        trs = [first, _tr(-2.0), _tr(50.0, done=True)]
+        g = mc_returns(trs, 50.0)
+        expected0 = (1.0 + 0.999 * (-2.0 + 0.999 * 50.0)) / 50.0
+        self.assertAlmostEqual(g[0], expected0, places=12)
+        self.assertAlmostEqual(g[2], 1.0, places=12)
+        adv = loadout_advantages(trs, 50.0)
+        self.assertEqual(list(adv), [0])
+        self.assertAlmostEqual(adv[0], expected0 - 0.5, places=12)
+        # V(s0) = 9 is not the baseline.
+        self.assertNotAlmostEqual(adv[0], expected0 - 9.0)
+        torch.manual_seed(0)
+        net = DecisionNet(feature_dim(), 16)
+        opt = torch.optim.Adam(net.parameters(), lr=1e-3)
+        args = parse_args(["--full"])
+        apply_defaults(args)
+        info = ppo_update(net, opt, trs, args, "cpu", entropy=0.01)
+        self.assertEqual(info["nonfinite"], 0)
+        self.assertGreater(info["steps"], 0)
+
+    def test_scripted_table_alone_matches_forced_partition(self):
+        args = parse_args(["--full", "--ticks", "40", "--skip-frozen"])
+        apply_defaults(args)
+        torch.manual_seed(1)
+        nets = [DecisionNet(feature_dim(), 16) for _ in range(10)]
+        bots, seed = scripted_plans(args)[1]
+        rest = [b for b in range(12) if b not in bots]
+        random.Random(3).shuffle(rest)
+        _t, old = play_round(nets, None, forced_order(bots + rest, seed), args, "cpu", greedy=True)
+        _t, new = play_round(nets, None, random.Random(seed), args, "cpu", greedy=True, groups=[list(bots)])
+        self.assertEqual(len(new), 1)
+        self.assertEqual(old[0]["bots"], new[0]["bots"])
+        self.assertEqual(old[0]["match_seed"], new[0]["match_seed"])
+        self.assertEqual(old[0]["places"], new[0]["places"])
+        self.assertEqual(old[0]["scores"], new[0]["scores"])
+        self.assertEqual(old[0]["seats"], new[0]["seats"])
 
 
 if __name__ == "__main__":
