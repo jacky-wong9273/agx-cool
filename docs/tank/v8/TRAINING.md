@@ -37,6 +37,7 @@ PPO is factored across move, aim, fire, and util. The loadout head is trained on
 | `--eval-rounds` | 3 | 1 | Greedy partitions inside each held league. |
 | `--scripted-tables` | 3 | 1 | v5/v6 tables inside each held league. |
 | `--seed` | 20261015 | 20261015 | |
+| `--sample-every` | 20 | 20 | Readable dump of that training round. `0` disables. |
 
 `--full` and `--smoke` select the round and tick defaults. Passing `--rounds`, `--ticks`, `--hidden`, or `--scripted-tables` overrides that default. CPU with no flags is smoke.
 
@@ -77,6 +78,19 @@ The three full-run tables are `[0, v5, v6, 1]`, `[1, v5, v6, 2]`, and `[2, v5, v
 The first check saves all 10 nets under `tank/v8/exports/checkpoints/rNNNN/` and `checkpoints/best/`. Later checks save only when the metric improves. If the best round is unchanged for `--patience` rounds (50), training stops. Before the final eval and the JS export, the run loads `checkpoints/best` when it exists.
 
 `--skip-eval` skips periodic checks and the final league. A smoke run is shorter than `eval_every`, so it does not checkpoint and exports the last weights.
+
+## Round samples
+
+Jacky reads these by hand and sends them back for strategy notes. They are not a score.
+
+Every `--sample-every` training rounds (default 20) the trainer writes that round under `tank/v8/exports/samples/rNNNN/`:
+
+- `round.md` — the page to read. Three matches, each seat's bot, loadout, place, official points, kills, stars, lives, deaths, and ending hp. Then a short highlight list: kills, deaths, and the first 8 star pickups.
+- `round.json` — the same facts, plus the training seed, the three-match partition, each match seed, the PPO line (`skip` when a net had fewer than two transitions), and the round's learning rate and entropy.
+
+`P1` is first. The directory is under `tank/v8/exports/`, which is gitignored. `--sample-every 0` writes nothing. A smoke run of 2 rounds does not hit the default of 20, so it does not write a sample unless you pass `--sample-every 1`.
+
+The log line is `sample round N wrote <path>`. The dump is one round's three matches. It does not keep a tick trace. Hits that do not kill are omitted. Star pickups after the first 8 are omitted, and the markdown says so.
 
 ## Source budget
 

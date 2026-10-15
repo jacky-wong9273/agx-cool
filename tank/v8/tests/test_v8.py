@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import json
 import random
 import re
 import tempfile
@@ -39,10 +40,13 @@ from tank.v8.train import (
     next_stop,
     parse_args,
     render_leaderboard,
+    render_round_md,
+    round_sample,
     save_checkpoint,
     scheduled_entropy,
     scheduled_lr,
     scripted_plans,
+    write_round_sample,
 )
 
 
@@ -561,6 +565,7 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertEqual(full.warmup, 5)
         self.assertEqual(full.entropy, 0.01)
         self.assertEqual(full.entropy_end, 0.001)
+        self.assertEqual(full.sample_every, 20)
         narrow = parse_args(["--full", "--hidden", "128"])
         apply_defaults(narrow)
         self.assertEqual(narrow.hidden, 128)
@@ -617,6 +622,65 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertAlmostEqual(scheduled_entropy(1000, 1000, 0.01, 0.001), 0.001)
         self.assertAlmostEqual(scheduled_entropy(1, 2, 0.01, 0.001), 0.01)
         self.assertAlmostEqual(scheduled_entropy(2, 2, 0.01, 0.001), 0.001)
+
+    def test_round_sample_is_a_short_readable_dump(self):
+        args = parse_args(["--full", "--sample-every", "20"])
+        apply_defaults(args)
+        stats = [
+            {
+                "bots": [4, 10, 2, 1],
+                "places": [1, 0, 3, 2],
+                "scores": [6, 8, 4, 6],
+                "loadouts": ["boost", "shield", "pierce", "boost"],
+                "match_seed": 99,
+                "tick": 1200,
+                "stars_truncated": True,
+                "seats": [
+                    {
+                        "seat": 0,
+                        "bot": 4,
+                        "who": "net 4 free",
+                        "loadout": "boost",
+                        "place": 2,
+                        "score": 6,
+                        "kills": 0,
+                        "stars": 1,
+                        "lives": 3,
+                        "deaths": 0,
+                        "hp": 2,
+                        "alive": True,
+                    }
+                ],
+                "highlights": [
+                    {"tick": 50, "type": "star", "seat": 0, "bot": 4},
+                    {"tick": 80, "type": "kill", "killer": 1, "victim": 2, "killer_bot": 10, "victim_bot": 2},
+                    {"tick": 80, "type": "died", "seat": 2, "bot": 2, "lives": 2},
+                ],
+            }
+        ]
+        losses = [{"loss": 1.234, "n": 10}] + [{"skipped": 1}] * 9
+        doc = round_sample(20, stats, losses, 3e-4, 0.0091, args)
+        text = render_round_md(doc)
+        self.assertIn("Round 20 / 1000", text)
+        self.assertIn("4 net 4 free", text)
+        self.assertIn("P2", text)
+        self.assertIn("0:1.234", text)
+        self.assertIn("1:skip", text)
+        self.assertIn("t80 kill bot 10", text)
+        self.assertIn("later star pickups omitted", text)
+        self.assertEqual(doc["partition"], [[4, 10, 2, 1]])
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = write_round_sample(Path(tmp), doc)
+            saved = json.loads((dest / "round.json").read_text())
+            self.assertEqual(saved["seed"], args.seed)
+            self.assertIn("P2", (dest / "round.md").read_text())
+        match = Match(seed=1, map_name="iron", max_ticks=10)
+        match.tick = 4
+        match.hurt(match.tanks[0], 3, 1)
+        kinds = [row["type"] for row in match.highlights]
+        self.assertEqual(kinds, ["died", "kill"])
+        match.hurt(match.tanks[2], 1, 1)
+        self.assertEqual([row["type"] for row in match.highlights], ["died", "kill"])
 
     def test_patience_and_frozen_ceiling(self):
         reason, poor, _note = next_stop(10, 10, 50, None, 2.0, None)

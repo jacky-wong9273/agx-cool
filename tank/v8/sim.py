@@ -181,6 +181,9 @@ class Match:
         self.bombs: list[Bomb] = []
         self.pickups: list[Pickup] = []
         self.deaths_this_tick: list[tuple[int, int]] = []
+        self.highlights: list[dict] = []
+        self.star_notes = 0
+        self.stars_truncated = False
         skills = loadouts or ["shield"] * 4
         self.tanks = [self._make_tank(s, skills[s]) for s in range(4)]
         self._supply = self._choose_supply_sites()
@@ -370,6 +373,17 @@ class Match:
             "hp": t.hp,
             "effects": self._effects(t),
         }
+
+    def _note(self, item: dict) -> None:
+        """Bounded highlights for a human sample. Hits are not recorded."""
+        if item.get("type") == "star":
+            if self.star_notes >= 8:
+                self.stars_truncated = True
+                return
+            self.star_notes += 1
+        row = dict(item)
+        row["tick"] = int(self.tick)
+        self.highlights.append(row)
 
     def seats_to_act(self) -> list[int]:
         return [t.seat for t in self.tanks if t.alive and not t.queue and t.go_left <= 0]
@@ -686,10 +700,12 @@ class Match:
         tank.pierce = 0
         tank.bomb_active = False
         tank.events.append(["died", tank.lives, 0])
+        self._note({"type": "died", "seat": tank.seat, "lives": tank.lives})
         if shooter is not None and shooter != tank.seat:
             killer = self.tanks[shooter]
             killer.kills += 1
             killer.events.append(["kill", tank.seat, 0])
+            self._note({"type": "kill", "killer": shooter, "victim": tank.seat})
         self.deaths_this_tick.append((tank.seat, self.tick))
         if tank.lives > 0:
             tank.respawn_at = self.tick + RESPAWN_DELAY
@@ -705,6 +721,7 @@ class Match:
                     continue
                 if p.kind == "star":
                     t.stars += 1
+                    self._note({"type": "star", "seat": t.seat})
                 elif p.kind == "repair":
                     t.hp = min(MAX_HP, t.hp + 1)
                 elif p.kind == "ammo":

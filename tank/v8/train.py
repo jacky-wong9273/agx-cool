@@ -83,6 +83,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     p.add_argument("--patience", type=int, default=50, help="stop after this many rounds with no better held place")
     p.add_argument(
+        "--sample-every",
+        type=int,
+        default=20,
+        help="write a readable dump of that training round; 0 disables",
+    )
+    p.add_argument(
         "--frozen-place-ceiling",
         type=float,
         default=None,
@@ -293,6 +299,18 @@ def sample_heads(net: DecisionNet, feat: list, mask: dict, device: str, greedy: 
     return actions, logp, value, True
 
 
+def bot_who(bot: int) -> str:
+    if bot == V5:
+        return "v5"
+    if bot == V6:
+        return "v6"
+    if bot < 4:
+        return f"net {bot} locked"
+    if bot < N_NETS:
+        return f"net {bot} free"
+    return f"bot {bot}"
+
+
 def skill_for(bot: int) -> str | None:
     if bot < 4:
         return LOADOUTS[bot]
@@ -455,15 +473,166 @@ def play_round(nets, pool, rng, args, device, greedy: bool) -> tuple[dict, list]
                         traj[rt.bot][-1].done = True
     stats = []
     for match, seats in zip(matches, runtimes):
+        bots = [rt.bot for rt in seats]
+        places = match.places()
+        seat_rows = []
+        for seat, bot in enumerate(bots):
+            tank = match.tanks[seat]
+            seat_rows.append(
+                {
+                    "seat": seat,
+                    "bot": bot,
+                    "who": bot_who(bot),
+                    "loadout": tank.skill,
+                    "place": int(places[seat]) + 1,
+                    "score": int(tank.score()),
+                    "kills": int(tank.kills),
+                    "stars": int(tank.stars),
+                    "lives": int(tank.lives),
+                    "deaths": int(tank.deaths),
+                    "hp": int(tank.hp),
+                    "alive": bool(tank.alive),
+                }
+            )
+        highlights = []
+        for item in match.highlights:
+            row = dict(item)
+            for key, dest in (("seat", "bot"), ("killer", "killer_bot"), ("victim", "victim_bot")):
+                seat = row.get(key)
+                if isinstance(seat, int) and 0 <= seat < len(bots):
+                    row[dest] = bots[seat]
+            highlights.append(row)
         stats.append(
             {
-                "bots": [rt.bot for rt in seats],
-                "places": match.places(),
+                "bots": bots,
+                "places": places,
                 "scores": [t.score() for t in match.tanks],
                 "loadouts": [t.skill for t in match.tanks],
+                "match_seed": match.seed,
+                "tick": match.tick,
+                "seats": seat_rows,
+                "highlights": highlights,
+                "stars_truncated": bool(match.stars_truncated),
             }
         )
     return traj, stats
+
+
+def ppo_rows(losses: list[dict]) -> list[dict]:
+    rows = []
+    for i in range(N_NETS):
+        info = losses[i] if i < len(losses) else {"skipped": 1}
+        if not info or info.get("skipped") or "loss" not in info:
+            rows.append({"net": i, "skipped": True})
+        else:
+            rows.append({"net": i, "loss": float(info["loss"]), "n": int(info.get("n") or 0)})
+    return rows
+
+
+def round_sample(round_no: int, stats: list, losses: list[dict], lr: float, entropy: float, args) -> dict:
+    """One training round, three matches. No per-tick trace."""
+    matches = []
+    for i, st in enumerate(stats, start=1):
+        matches.append(
+            {
+                "match": i,
+                "match_seed": st.get("match_seed"),
+                "tick": st.get("tick"),
+                "bots": st["bots"],
+                "seats": st.get("seats") or [],
+                "highlights": st.get("highlights") or [],
+                "stars_truncated": bool(st.get("stars_truncated")),
+            }
+        )
+    return {
+        "round": round_no,
+        "rounds_cap": args.rounds,
+        "seed": args.seed,
+        "map": args.map,
+        "ticks": args.ticks,
+        "reward": args.reward,
+        "hidden": args.hidden,
+        "lr": lr,
+        "entropy": entropy,
+        "partition": [st["bots"] for st in stats],
+        "ppo": ppo_rows(losses),
+        "matches": matches,
+        "note": "Human sample of one training round. P1 is first. Score is official points.",
+    }
+
+
+def _fmt_lr(value: float) -> str:
+    return f"{float(value):.3e}"
+
+
+def render_round_md(doc: dict) -> str:
+    ppo = []
+    for row in doc["ppo"]:
+        if row.get("skipped"):
+            ppo.append(f"{row['net']}:skip")
+        else:
+            ppo.append(f"{row['net']}:{float(row['loss']):.3f}")
+    lines = [
+        f"# Round {doc['round']} / {doc['rounds_cap']}",
+        "",
+        (
+            f"Seed {doc['seed']}. Map {doc['map']}. Ticks {doc['ticks']}. "
+            f"Reward {doc['reward']}. Hidden {doc['hidden']}. "
+            f"lr {_fmt_lr(doc['lr'])}. entropy {float(doc['entropy']):.4f}."
+        ),
+        "",
+        "Partition: " + " / ".join(" ".join(str(b) for b in group) for group in doc["partition"]),
+        "",
+        "PPO: " + " ".join(ppo),
+        "",
+        "P1 is first. Score is official points (3×kills + 2×stars + 2×lives).",
+        "",
+    ]
+    for match in doc["matches"]:
+        lines.append(f"## Match {match['match']}  seed {match.get('match_seed')}  ended tick {match.get('tick')}")
+        lines.append("")
+        lines.append("| Seat | Bot | Loadout | Place | Score | Kills | Stars | Lives | Deaths | HP | Alive |")
+        lines.append("| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |")
+        for seat in match["seats"]:
+            lines.append(
+                "| {seat} | {bot} {who} | {loadout} | P{place} | {score} | {kills} | {stars} | {lives} | {deaths} | {hp} | {alive} |".format(
+                    **seat
+                )
+            )
+        lines.append("")
+        highlights = match.get("highlights") or []
+        if not highlights:
+            lines.append("Highlights: none recorded.")
+        else:
+            lines.append("Highlights:")
+            for item in highlights:
+                kind = item.get("type")
+                if kind == "kill":
+                    lines.append(
+                        f"- t{item.get('tick')} kill bot {item.get('killer_bot')} (seat {item.get('killer')}) "
+                        f"→ bot {item.get('victim_bot')} (seat {item.get('victim')})"
+                    )
+                elif kind == "died":
+                    lines.append(
+                        f"- t{item.get('tick')} died bot {item.get('bot')} (seat {item.get('seat')}) "
+                        f"lives left {item.get('lives')}"
+                    )
+                elif kind == "star":
+                    lines.append(f"- t{item.get('tick')} star bot {item.get('bot')} (seat {item.get('seat')})")
+                else:
+                    lines.append(f"- t{item.get('tick')} {kind}")
+        if match.get("stars_truncated"):
+            lines.append("- later star pickups omitted (kept the first 8)")
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def write_round_sample(out: Path, doc: dict) -> Path:
+    dest = out / "samples" / f"r{int(doc['round']):04d}"
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / "round.json").write_text(json.dumps(doc, indent=2) + "\n")
+    (dest / "round.md").write_text(render_round_md(doc))
+    return dest
 
 
 def gae(trs: list[TR], lam: float) -> tuple[list[float], list[float]]:
@@ -800,6 +969,7 @@ def main(argv: list[str] | None = None) -> dict:
         f"eval_rounds={args.eval_rounds} scripted_tables={args.scripted_tables} "
         f"lr={args.lr:.3e} lr_end={args.lr_end:.3e} warmup={args.warmup} "
         f"entropy={args.entropy:.4f} entropy_end={args.entropy_end:.4f} "
+        f"sample_every={args.sample_every} "
         f"frozen_place_ceiling={args.frozen_place_ceiling}"
     )
     train_t0 = time.perf_counter()
@@ -826,6 +996,11 @@ def main(argv: list[str] | None = None) -> dict:
                 f"lr={lr_now:.3e}  entropy={ent_now:.4f}"
             )
             log(render_leaderboard(stats, loss_rows))
+            if args.sample_every > 0 and rounds_ran % args.sample_every == 0:
+                sample_path = write_round_sample(
+                    out, round_sample(rounds_ran, stats, loss_rows, lr_now, ent_now, args)
+                )
+                log(f"sample round {rounds_ran} wrote {sample_path}")
             if args.skip_eval or args.eval_every <= 0 or rounds_ran % args.eval_every != 0:
                 continue
             log(f"held round {rounds_ran} start")
@@ -908,6 +1083,7 @@ def main(argv: list[str] | None = None) -> dict:
             "warmup": args.warmup,
             "entropy": args.entropy,
             "entropy_end": args.entropy_end,
+            "sample_every": args.sample_every,
             "frozen_place_ceiling": args.frozen_place_ceiling,
             "ticks": args.ticks,
             "hidden": args.hidden,
