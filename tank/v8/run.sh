@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Jacky's one command for tank v8.
 # CPU, no flags: smoke (2 rounds x 100 ticks).
-# CUDA, or --full: 8 rounds x 1200 ticks, league eval, v5/v6 tables, JS export.
+# CUDA, or --full: up to 1000 rounds x 1200 ticks. Every 10 rounds a held
+# league keeps the best checkpoint. Stop after 50 rounds with no better
+# mean place. The export loads that checkpoint.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"

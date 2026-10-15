@@ -31,7 +31,16 @@ from tank.v8.model import DecisionNet, weights_sha256
 from tank.v8.parity import check_features, check_forward, run_js
 from tank.v8.reward import place_bonus, taken_out_penalty, uses_dense, uses_taken_out, window_dense
 from tank.v8.sim import CELL_UNITS as SIM_CELL, Match, Pickup, Shell, official_score
-from tank.v8.train import FrozenPool
+from tank.v8.train import (
+    FrozenPool,
+    apply_defaults,
+    load_checkpoint,
+    metric_improved,
+    next_stop,
+    parse_args,
+    render_leaderboard,
+    save_checkpoint,
+)
 
 
 def _step(match: Match, decisions: dict | None = None):
@@ -530,6 +539,87 @@ def _rich_obs() -> dict:
             ["kill", 2, 0],
         ],
     }
+
+
+class TrainScheduleTests(unittest.TestCase):
+    def test_full_default_is_1000_and_smoke_stays_2x100(self):
+        full = parse_args(["--full"])
+        apply_defaults(full)
+        self.assertFalse(full.smoke)
+        self.assertEqual(full.rounds, 1000)
+        self.assertEqual(full.ticks, 1200)
+        self.assertEqual(full.patience, 50)
+        self.assertEqual(full.eval_every, 10)
+        self.assertIsNone(full.frozen_place_ceiling)
+        smoke = parse_args(["--smoke"])
+        apply_defaults(smoke)
+        self.assertTrue(smoke.smoke)
+        self.assertEqual(smoke.rounds, 2)
+        self.assertEqual(smoke.ticks, 100)
+
+    def test_leaderboard_lists_seats_and_marks_skipped_nets(self):
+        stats = [
+            {
+                "bots": [0, 10, 4, 11],
+                "places": [1, 0, 3, 2],
+                "scores": [6, 8, 4, 6],
+                "loadouts": ["shield", "shield", "cloak", "shield"],
+            }
+        ]
+        losses = [{"loss": 1.234, "n": 10}] + [{"skipped": 1}] * 9
+        text = render_leaderboard(stats, losses)
+        self.assertIn("0/shield P2 6", text)
+        self.assertIn("10/shield P1 8", text)
+        self.assertIn("4/cloak P4 4", text)
+        self.assertIn("11/shield P3 6", text)
+        self.assertIn("0:1.234", text)
+        self.assertIn("1:skip", text)
+        self.assertIn("9:skip", text)
+        self.assertTrue(metric_improved((1.0, -4.0, 3), None))
+        self.assertTrue(metric_improved((1.0, -5.0, 1), (1.0, -4.0, 0)))
+        self.assertFalse(metric_improved((2.0, -9.0, 0), (1.5, -4.0, 2)))
+
+    def test_patience_and_frozen_ceiling(self):
+        reason, poor, _note = next_stop(10, 10, 50, None, 2.0, None)
+        self.assertIsNone(reason)
+        reason, poor, _note = next_stop(60, 10, 50, poor, 2.0, None)
+        self.assertEqual(reason, "patience")
+        reason, poor, _note = next_stop(10, 10, 50, None, 2.0, 1.0)
+        self.assertIsNone(reason)
+        self.assertEqual(poor, 10)
+        reason, poor, note = next_stop(60, 60, 50, poor, 2.4, 1.0)
+        self.assertEqual(reason, "frozen_place")
+        self.assertIn("worse than ceiling", note)
+        reason, poor, _note = next_stop(70, 70, 50, poor, 0.5, 1.0)
+        self.assertIsNone(reason)
+        self.assertIsNone(poor)
+        reason, poor, note = next_stop(20, 20, 50, 10, None, 1.0)
+        self.assertIsNone(reason)
+        self.assertEqual(poor, 10)
+        self.assertIn("unavailable", note)
+        reason, _poor, _note = next_stop(60, 10, 50, 10, 2.0, 1.0)
+        self.assertEqual(reason, "patience+frozen_place")
+
+    def test_checkpoint_roundtrip(self):
+        torch.manual_seed(0)
+        nets = [DecisionNet(4, 4) for _ in range(10)]
+        mutated = [DecisionNet(4, 4) for _ in range(10)]
+        report = {
+            str(i): {"mean_place": 2.0, "mean_score": 1.0, "vs_v5_v6_mean_place": None} for i in range(10)
+        }
+        report["3"]["mean_place"] = 0.5
+        report["3"]["mean_score"] = 9.0
+        with tempfile.TemporaryDirectory() as tmp:
+            snap = save_checkpoint(nets, Path(tmp), 12, report)
+            self.assertTrue((snap / "net_09.pt").exists())
+            meta = load_checkpoint(mutated, Path(tmp) / "checkpoints" / "best", "cpu")
+        self.assertEqual(meta["round"], 12)
+        self.assertEqual(meta["best_net"], 3)
+        self.assertEqual(meta["mean_place"], 0.5)
+        self.assertEqual(meta["mean_score"], 9.0)
+        for left, right in zip(nets, mutated):
+            for pa, pb in zip(left.parameters(), right.parameters()):
+                self.assertTrue(torch.equal(pa, pb))
 
 
 if __name__ == "__main__":
