@@ -1,0 +1,122 @@
+{
+  "id": "c8445cbf-772a-4e2e-a21d-b2ec53b8409b",
+  "game_id": "poker",
+  "participants": [
+    {
+      "seat": 0,
+      "team": 0,
+      "role": 0,
+      "display_name": "\u6211\u5362\u672c\u4f1f\u7528\u4e8c\u5341\u5757\u8d62\u5230\u4e94\u767e\u4e07\u4e0d\u662f\u95ee\u9898",
+      "is_mine": false
+    },
+    {
+      "seat": 1,
+      "team": 1,
+      "role": 0,
+      "display_name": "Chenle Qin",
+      "is_mine": false
+    },
+    {
+      "seat": 2,
+      "team": 2,
+      "role": 0,
+      "display_name": "murmur",
+      "is_mine": false
+    },
+    {
+      "seat": 3,
+      "team": 3,
+      "role": 0,
+      "display_name": "mike young",
+      "is_mine": false
+    },
+    {
+      "seat": 4,
+      "team": 4,
+      "role": 0,
+      "display_name": "Kenny && DSH",
+      "is_mine": false
+    },
+    {
+      "seat": 5,
+      "team": 5,
+      "role": 0,
+      "display_name": "Jacky Wong",
+      "is_mine": true
+    }
+  ],
+  "competition_id": "b70f410e-2e0b-5136-8883-2e81f340cb7e",
+  "mode": "ranked",
+  "status": "succeeded",
+  "trigger": "tournament",
+  "rated": true,
+  "replay_state": "available",
+  "replay_availability": "available",
+  "created_at": "2026-10-15T02:10:00.672086+00:00",
+  "started_at": "2026-10-15T02:10:04.800456+00:00",
+  "finished_at": "2026-10-15T02:10:33.982730+00:00",
+  "error": null,
+  "result": {
+    "net": [
+      220,
+      8828,
+      -6713,
+      -20765,
+      -950,
+      19380
+    ],
+    "hands": 240,
+    "ranks": [
+      2,
+      1,
+      4,
+      5,
+      3,
+      0
+    ],
+    "steps": 1587,
+    "teams": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "faults": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "reason": "duplicate_complete",
+    "scores": [
+      9.167,
+      367.833,
+      -279.708,
+      -865.208,
+      -39.583,
+      807.5
+    ],
+    "winner": 5,
+    "rotations": 6,
+    "base_hands": 40,
+    "seating_id": "williams-private-relabel-v1",
+    "event_count": 3385,
+    "frame_count": 33291,
+    "recording_id": "rsi-poker.recording-24.v2",
+    "runner_version": "rsi-quickjs-2",
+    "broadcast_ticks": 33290000,
+    "simulation_version": "rsi-poker-4.0"
+  },
+  "training_seats": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ]
+}

@@ -15,6 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-15 | 8 jobs, H1-v7 v7 `72dbc29446d3`, 02:00–03:10Z | `traces/2026-10-15_h1v7_*_training.jsonl`, `traces/2026-10-15_h1v7_72dbc29446d3_submission.json` | H1-v7 feedback tip vs the H1-v6 gates |
 | 2026-10-15 | 8 jobs, H1-v6 v6 `3ae5c6f3b970`, 00:10–01:20Z | `traces/2026-10-15_h1v6_*_training.jsonl` (PR #29) | H1-v6 gate miss; H1-v7 learn `LEARN_H1v6_3ae5c6f3b970.md` |
 | 2026-10-15 | 79 jobs, H1-v4 v5 `4a0008f6fca3`, 10:00–23:00Z | `traces/2026-10-15_overnight_*_training.jsonl`, `traces/2026-10-15_overnight_jobs.jsonl` | Overnight H1-v4 sample; H1-v5.1 read. Full table in `OVERNIGHT_2026-10-15.md` |
 | 2026-10-14 | `eb595415-af4f-4c33-a89b-7ad59835fad4` (H1-v4 v5, own seat 0) | `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_training.jsonl`, `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_replay.json` | H1-v4 feedback tip vs T30 and H1-v3; H1-v5 learn `LEARN_H1v4_eb595415.md` |
@@ -25,6 +26,45 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-15 — H1-v7 feedback tip (agx version 7, git `main` not updated)
+
+- **Why:** Jacky go on H1-v7 after Expert re-smoke PASS and the AD hard-block PASS on `f8cb1d2` (PR #31). H1-v6 missed fold-to-open at 684/712 (96.1%), and the miss was HJ 194/197 (98.5%) and UTG 216/219 (98.6%). Score at least 8 ranked matches on the H1-v6 gates, with fold-to-open watched on HJ and UTG faces.
+- **What changed:** Posted `poker/runscript.js` only, the bytes of `f8cb1d2099521ca3164639eab5e4fba05af89ee9`, **17,947** bytes, sha256 `72dbc29446d32fcdffcca97c4c1db96dc636a9c6a6901914c202ec81a213457f`. The file was not edited for this tip. `tank/` was not posted. Git `main` was not updated. One admission POST only. Notes: `H1-v7 feedback tip from f8cb1d2 (PR #31; Expert re-smoke PASS + AD hard-block PASS; HJ LATE_3BET + tighter UTG; git main not updated)`.
+- **Live tip:** version **7**, `request_id` `d26d3f46-4488-52f3-a478-3fa194935a76`, `code_hash` `72dbc29446d32fcdffcca97c4c1db96dc636a9c6a6901914c202ec81a213457f` (`72dbc29446d3`), `version_id` `29912f81-e049-433c-aa0b-6b9315c0c7af`, `created_at` `2026-10-15T01:59:12.153427+00:00`. POST **202** `admission_checking` (`x-request-id` `7281f3ffa9aa4ed4ba6c555712db7f2e`, `source_sha256` matches the file). Status GET `passed` (`x-request-id` `f8084d292f184f5aa00e11939a351a5a`). Confirm POST **201** (`x-request-id` `e0307a4520b34d3aa8f4695b49051eb7`), entry `active`, `effective` `next_round`. `GET /me/competitions/.../versions` shows version 7 current (`x-request-id` `242dca77aefc40efaad7df7b26c66978`). The 02:00Z round was already version 7. The eight matches are 02:00Z through 03:10Z. Every training header `source_hash` and `version_id` match version 7.
+- **How the columns are counted:** same as the H1-v6 tip. mbb/hand is `result.scores[seat]`. Place is `ranks[seat] + 1`. VPIP is hands with a preflop decision where we call, raise, or all-in, over hands with a preflop decision. Fold-to-open is the first preflop action when exactly one raise or all-in is already in and `toCall > 0`. A sized SB open is an SB `raise` (not `allin`) while we are BB. A 3-bet is our preflop `raise` facing exactly one aggressor. No later decision in that hand is uncontested; a later view with a call and no reraise is a call; a later raise or all-in is a 4-bet. Faults are decision rows with `fault: true`. An even-count median is the mean of the two middle values.
+- **Data-driven results:** 8 matches, 1,920 hands, 1,958 decisions, 1,870 hands with a preflop decision. Faults **0/1958** (engine `faults` 0 on every seat). Place counts 2 / 0 / 0 / 4 / 0 / 2, median **4**. mbb/hand mean **+11.7**, median **−84.375** (the two middle matches are −118.75 and −50.0). The mean is the two wins at +807.5 and +777.0 against `7b2b907e` at −864.583 (place 6, net −20750). **7/8** are above T30 (−363.542); the miss is that same match. VPIP **151/1870 (8.07%)**. Fold-to-open **690/728 (94.8%)**. By opener: UTG **223/229 (97.4%)**, HJ **182/194 (93.8%)**, CO **166/174 (95.4%)**, BTN **94/100 (94.0%)**, SB **25/31 (80.6%)**. BB fold to a sized SB open **25/31 (80.6%)**. Sized 3-bets **19**: uncontested **13**, called **6**, 4-bet **0** (fold-through **68.4%**, 4-bet rate **0%**). Sizes were 600–900. `LATE_3BET` stays on.
+- **HJ and UTG faces:** HJ fold-to-open fell from 98.5% to **93.8%**. The five sized 3-bets versus an HJ open were the medium band (SB 99, 99, TT, AQs; BB AQo), to 660–900: four uncontested, one called. BTN/SB/BB folded no medium-band min-open from HJ. The one medium BTN fold versus HJ was a shove to 10,000 (`toCall` 10,000, legal fold/call/allin), which the stack-cap guard folds. UTG fold-to-open is **97.4%**, still above 95%. HJ versus UTG was 49 folds and 1 all-in. HJ was not dealt a medium-band hand against a sized UTG open, so the new HJ-versus-UTG 3-bet had no spot. BB, CO, and SB folded the medium band to UTG, which is the chart (only HJ 3-bets that band versus UTG).
+- **Rating:** versions series **1878.75** after the 01:50Z version-6 match (game 108) to **1847.82** after the 03:10Z match (game 116). Board snapshot rank **26**, win rate 18%.
+
+| UTC | Job | Seat | Place | mbb/hand | VPIP | Fold-to-open | BB vs sized SB | 3-bets win/call/4bet | Faults |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 02:00 | `cbb76a79-6680-4897-9c3b-e7c4447b7d1a` | 1 | 6/6 | −230.0 | 7.6% (18/238) | 110/116 (94.8%) | 2/5 | 3/1/0 | 0 |
+| 02:10 | `c8445cbf-772a-4e2e-a21d-b2ec53b8409b` | 5 | 1/6 | 807.5 | 7.9% (18/229) | 70/75 (93.3%) | 3/3 | 2/1/0 | 0 |
+| 02:20 | `77c41b1e-68d7-4093-b868-1c46221cbabd` | 4 | 4/6 | −118.75 | 7.5% (18/240) | 76/79 (96.2%) | 6/6 | 1/0/0 | 0 |
+| 02:30 | `3eb00e2c-be86-4e63-978d-bee81e3f9b8d` | 2 | 4/6 | −21.5 | 10.4% (23/222) | 54/56 (96.4%) | 1/1 | 0/0/0 | 0 |
+| 02:40 | `957586a2-1aad-4ac4-9850-82eb9151f555` | 5 | 4/6 | −50.0 | 10.1% (24/238) | 94/101 (93.1%) | 1/2 | 4/0/0 | 0 |
+| 02:50 | `81255275-a0b4-41f6-b54a-a0843db633c6` | 2 | 1/6 | 777.0 | 8.5% (20/234) | 86/91 (94.5%) | 3/3 | 0/1/0 | 0 |
+| 03:00 | `7b2b907e-f82b-464b-8b66-38a54ba3dd9b` | 5 | 6/6 | −864.583 | 8.7% (20/229) | 82/87 (94.3%) | 4/5 | 3/0/0 | 0 |
+| 03:10 | `5b4ac1bd-8a90-4570-bedc-931945719298` | 1 | 4/6 | −206.25 | 4.2% (10/240) | 118/123 (95.9%) | 5/6 | 0/3/0 | 0 |
+
+| Gate | Bar | Result | Call |
+| --- | --- | --- | --- |
+| Faults | 0 | **0/1958** | PASS |
+| Fold-to-open | ≤ 95% | **690/728 (94.8%)** | PASS |
+| HJ faces | v7 intent, same 95% bar | **182/194 (93.8%)** | under 95% (v6 was 98.5%) |
+| UTG faces | v7 intent, same 95% bar | **223/229 (97.4%)** | still above 95% (v6 was 98.6%); no HJ medium spot vs a sized UTG open |
+| VPIP | ≥ 6.5% | **8.07%** (151/1870) | PASS |
+| BB fold to a sized SB open | ≤ 90% | **25/31 (80.6%)** | PASS |
+| 3-bet uncontested | ≥ 45% | **13/19 (68.4%)** | PASS |
+| 4-bet against our 3-bet | ≤ 20% (above 25% → `LATE_3BET = false`) | **0/19 (0%)** | PASS; keep `LATE_3BET` |
+| mbb/hand median | ≥ −60 | **−84.375** | MISS |
+| Place median | ≤ 4 | **4** | PASS |
+| Above T30 (−363.542) | ≥ 80% of matches | **7/8** | PASS |
+
+  Versus the H1-v6 eight (PR #29): fold-to-open **96.1% → 94.8%**, HJ **98.5% → 93.8%**, UTG **98.6% → 97.4%**, VPIP **8.91% → 8.07%**, BB fold to a sized SB open **80.6% → 80.6%**, 3-bet fold-through **75% → 68.4%**, 4-bet **0/16 → 0/19**, mbb median **−1.8125 → −84.375**, place median **3 → 4**, T30 **8/8 → 7/8**.
+- **Gate:** **MISS.** Median mbb/hand is −84.375, below −60. Fold-to-open clears 95%, and the HJ face clears it. The UTG face does not. The 4-bet rate does not call for turning `LATE_3BET` off. Not a `main` ship. Git `main` was not updated. `tank/` was not posted. Version 7 stays the live tip.
+- **Traces:** `docs/poker/traces/2026-10-15_h1v7_<jobId>_{training.jsonl,job.json}` and receipt `docs/poker/traces/2026-10-15_h1v7_72dbc29446d3_submission.json`.
 
 ### 2026-10-15 — H1-v7 HJ 3-bet and tighter UTG (dev, PR #31, prep)
 

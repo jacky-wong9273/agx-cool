@@ -7,6 +7,12 @@ Retired as the sole log. Append shipping entries to the competition report:
 
 The v0 template bootstrap entry is in both reports. Models: [tank/MODEL.md](tank/MODEL.md), [poker/MODEL.md](poker/MODEL.md).
 
+## 2026-10-15 — poker H1-v7 tip (agx version 7)
+
+Posted poker only from `f8cb1d2` (PR #31; Expert re-smoke PASS + AD hard-block PASS). Nothing on `main`. `tank/` was not posted.
+
+- Version **7**, `code_hash` `72dbc29446d32fcdffcca97c4c1db96dc636a9c6a6901914c202ec81a213457f`, `version_id` `29912f81-e049-433c-aa0b-6b9315c0c7af`, `request_id` `d26d3f46-4488-52f3-a478-3fa194935a76`. POST 202 `7281f3ffa9aa4ed4ba6c555712db7f2e`, status passed `f8084d292f184f5aa00e11939a351a5a`, POST 201 `e0307a4520b34d3aa8f4695b49051eb7`.
+- Eight matches 02:00Z–03:10Z. Fold-to-open **690/728 (94.8%)**, HJ faces **93.8%**, UTG faces **97.4%**. Median mbb **−84.375**. **Gate MISS** on median mbb (bar ≥ −60). Not a `main` ship. Log: [poker/REPORT.md](poker/REPORT.md).
 
 ## 2026-10-15 08:00 HKT runscripts (PR #26 into `dev`)
 
