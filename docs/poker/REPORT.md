@@ -26,7 +26,7 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
-### 2026-10-15 — H1-v7 HJ 3-bet and tighter UTG (dev, prep)
+### 2026-10-15 — H1-v7 HJ 3-bet and tighter UTG (dev, PR #31, prep)
 
 - **Why:** H1-v6 (agx version 6, `3ae5c6f3b970`, SHA `3c5a8fb`) played eight ranked matches after the quota reset (PR #29). Fold-to-open is **684/712 (96.1%)**, above the 95% bar. Split by opener: **UTG 216/219 (98.6%)**, **HJ 194/197 (98.5%)**, CO **146/156 (93.6%)**, BTN **103/109 (94.5%)**, SB **25/31 (80.6%)**. CO and BTN already clear 95% because `LATE_3BET` 3-bets those opens. BTN/SB/BB folded every HJ open (58/58, 36/36, 46/46). The other gates pass, including 4-bet against our 3-bet **0/16**, so `LATE_3BET` stays on. This is not a `main` ship and not an agx.cool submit. Tip v6 stays live until Expert re-smoke PASS and Jacky go.
 - **What changed:** `poker/runscript.js` is H1-v7. `LATE_3BET` includes HJ on the same medium band as CO/BTN/SB (77–JJ, AQ, AJs+, KQs), to `clamp(3 × openTo)`, with the same guards: exactly one preflop raise, zero preflop callers, min-open only, fold at ~80% of our stack or at `maxRaiseTo`, never an allin. BTN/SB/BB 3-bet that band versus an HJ open. HJ 3-bets that band versus the single uncalled min-open in front of it. UTG and unlabeled open only JJ and AQ; QQ+/AK still jam (JJ+, AQ+, AKs). 77–TT, AJs, and KQs fold from UTG and are not 3-bet from UTG. Late opens, SB steal, the heads-up c-bet, the blocker mix, `BTN_WIDE`, and BB versus SB are unchanged. `poker/sim/smoke.js` asserts the new spots. `tank/` untouched.
