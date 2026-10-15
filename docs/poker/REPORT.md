@@ -15,7 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
-| 2026-10-15 | `cbb76a79`, `c8445cbf`, `77c41b1e`, `3eb00e2c`, `957586a2`, `81255275`, `7b2b907e`, `5b4ac1bd` (H1-v7 tip v7, 8 matches) | PR #34 `traces/2026-10-15_h1v7_*` | Expert re-score `LEARN_H1v7_8matches.md` |
+| 2026-10-15 | `cbb76a79`, `c8445cbf`, `77c41b1e`, `3eb00e2c`, `957586a2`, `81255275`, `7b2b907e`, `5b4ac1bd` (H1-v7 tip v7, 8 matches) | PR #34 `traces/2026-10-15_h1v7_*` | Expert recount `LEARN_H1v7_8matches.md`; H1-v8 locked for AD |
 | 2026-10-14 | `eb595415-af4f-4c33-a89b-7ad59835fad4` (H1-v4 v5, own seat 0) | `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_training.jsonl`, `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_replay.json` | H1-v4 feedback tip vs T30 and H1-v3; H1-v5 learn `LEARN_H1v4_eb595415.md` |
 | 2026-10-14 | `191812ca-e626-4dbc-bc34-4a3b3d5bb53f` (H1-v3 v4, own seat 4) | `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_training.jsonl`, `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_replay.json` | H1-v3 feedback tip vs T30 |
 | 2026-10-14 | `52c90d1c`, `359a1699`, `bfa5d3c7` | not exported in this commit; learn note `LEARN_H1v2_v3traces.md` | H1-v3 learn from tip v3 H1-v2 pool |
@@ -27,9 +27,10 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ### 2026-10-15 — H1-v7 Expert re-score, eight version-7 matches (docs only)
 
-- **Why:** Expert re-score of tip v7 (agx version 7, SHA `f8cb1d2`) on the eight PR #34 matches. Call: HOLD `main`. Keep tip v7 live. `LATE_3BET` stays on. Next cut is H1-v8 after a bleed dig — do not kill the HJ extend. No chart change in this commit.
-- **What changed:** Added `docs/poker/LEARN_H1v7_8matches.md`. Runscript unchanged. No agx.cool submit. Git `main` unchanged.
-- **Data-driven results:** As stated in the learn note: faults **0/1958**; fold-to-open **690/728 (94.8%)** PASS; UTG faces **223/229 (97.4%)** MISS; mbb median **−84.375** MISS; place median **4** PASS; **7/8** above T30. Mean mbb **+11.7**.
+- **Why:** Expert re-score and bleed recount of tip v7 (agx version 7, SHA `f8cb1d2`, hash `72dbc29446d3`) on the eight PR #34 matches. Call in `docs/poker/LEARN_H1v7_8matches.md`: GATE MISS (median mbb). Keep tip v7 live. Keep `LATE_3BET`. No `main`.
+- **What changed:** `docs/poker/LEARN_H1v7_8matches.md` is the Expert recount (per-match table, 19 sized 3-bets, bleed). Runscript unchanged. No agx.cool submit. Git `main` unchanged.
+- **Data-driven results:** As stated in the learn note: faults **0/1958**; fold-to-open **690/728 (94.8%)** PASS; UTG faces **223/229 (97.4%)** still above 95%; mbb median **−84.375** MISS; place median **4**; **7/8** above T30. Mean **+11.7**. HJ medium vs a sized UTG open never fired (49 folds + 1 AKo allin).
+- **Next:** Expert locked H1-v8 for AD: BB+SB same medium `LATE_3BET` band vs a sized UTG min-open, base `f8cb1d2`. Keep tip v7 and `LATE_3BET`. No `main`. No runscript in this PR.
 - **Traces:** PR #34 jobs `cbb76a79`, `c8445cbf`, `77c41b1e`, `3eb00e2c`, `957586a2`, `81255275`, `7b2b907e`, `5b4ac1bd` (`docs/poker/traces/2026-10-15_h1v7_*`, docs commit `dff989f`). Learn: `docs/poker/LEARN_H1v7_8matches.md`.
 
 ### 2026-10-14 — H1-v5 hotfix: blocker 3bet requires no preflop caller (`dev` only)
