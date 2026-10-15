@@ -37,8 +37,9 @@ There is no resume. If the process dies, the per-net top files and `checkpoints/
 | Star denied | −0.25 per rival star | −0.25 / stars_per_wave per rival star | A 5-site warm wave charged 5× the full-phase cost. |
 | Stars in the simulator | a wave every 50 ticks whether or not a star is live; up to 5 stacked, spawning under parked tanks; picked up while moving | one live star, on a free site only, picked up while stationary | Platform traces never show more than 1 live star. |
 | Standings | score, kills, stars, lives, deaths | score, lives, alive hp, damage dealt, elimination tick | That is the platform's order. |
-| Warm to full | one switch at round 51: star +8 → +2, wave 5 → 1, center off, bombs on, teachers mixed | a 200-round linear bridge | v8.2's mean net return fell from −20 to −144 at the switch. |
+| Warm to full | one switch at round 51: star +8 → +2, wave 5 → 1, center off, bombs on, teachers mixed | a 200-round linear bridge | v8.2's mean net return fell from −20 to −123 at the switch, with 3.5 own-bomb suicides a match. |
 | Forfeit rate ρ | none | 1.0 through warm and the bridge, then an EMA of the league's points per live window, clamped to [0.5, 2] | The price of time out of play follows what a live seat actually earns. |
+| Critic value scale | return / 50 | return / 10 | Rank returns are about a fifth of v8.2's. At /50 the critic's explained variance stayed between −0.3 and −1.05 for 300 rounds. |
 | Log | per-net means | every seat, every term, every round | So Jacky can read the reward a round actually paid. |
 
 Each row is explained below. The evidence is the 157 platform matches in the overnight traces and a 300-round A/B of both rewards on this branch.
@@ -106,8 +107,8 @@ What that says:
 
 - Warm rounds: the mean net return is +3.8 to +20 of dense and −20 in total. There were 538 kills and deaths and 0 suicides over 50 rounds.
 - Full rounds 50–60: taken-out is −49.5 to −73.6, place −26 to −37.5, dense −0.9 to −2.3, and the total −85 to −118. There are 1–3 own-bomb suicides per match.
-- The A/B below shows the same switch. The mean net return goes from −20 on warm rounds to −144 on full rounds 1–100, and the full rounds have 3.4 own-bomb suicides per match.
-- The critic is fit on warm returns. At round 51 it suddenly sees returns 7× larger and of a different composition, so its advantages there are mostly error.
+- The A/B below shows the same switch. The mean net return goes from −20.4 on warm rounds to −122.8 on full rounds 1–100. Own-bomb suicides go from 0 to 3.5 a match on full rounds 1–25.
+- The critic is fit on warm returns. At round 51 it suddenly sees returns 6× larger and of a different composition, so its advantages there are mostly error.
 
 **Advantage normalisation.** Each net's advantages are normalized over its one match per round. That makes the reward's absolute scale irrelevant, but its composition is what the policy follows. Under v8.2, a match's return varies mostly with the death count and the place, which spread by tens of points. A star (+2) is a few percent of that spread. After normalisation, a star's advantage is noise, and what is left is "do not die". The cheapest way not to die is not to move. That is the passive, non-farming net seen at round 100. Bombs make it worse. They were masked for 50 rounds, so at round 51 a near-uniform util head bombs itself, each suicide costs about −40, and the gradient learns to do nothing.
 
@@ -174,7 +175,7 @@ Warm waves fill 5 sites, so rivals pick up to 5 stars per wave. A flat −0.25 p
 
 Rank mode plays the platform's rules, so the stars the reward pays are the stars the game has:
 
-- **One live star.** A star spawns at the 50-tick check only when fewer than `stars_per_wave` are live: 1 in the full game, up to 5 on warm rounds. It spawns only on a free site, one with no live tank, bomb, or pickup on it. v8.2 spawned a star every 50 ticks on any site without a pickup, so stars stacked up to 5 and appeared under tanks parked on the sites. That is how v5 farmed 19–23 stars in training against 9.59 for platform winners.
+- **One live star.** A star spawns at the 50-tick check only when fewer than `stars_per_wave` are live: 1 in the full game, up to 5 on warm rounds. It spawns only on a free site, one with no live tank, bomb, or pickup on it. v8.2 spawned a star every 50 ticks on any site without a pickup, so stars stacked up to 5 and appeared under tanks parked on the sites. That is how v5 farmed 19–23 stars a match in the PR #40 training run, against 9.59 for platform winners.
 - **Stationary pickup.** A tank picks up only when it is not moving. A slide through a star does not take it.
 - **Official standings,** as in [Place](#place). `damage dealt` counts every hit on a rival, shield absorbs included. The platform only says "total damage dealt".
 
@@ -210,6 +211,67 @@ measured = 50 × Σ (2 × stars + 3 × kills) / Σ live ticks     over all 12 se
 ```
 
 `--forfeit-ema` is the 0.05. Its half-life is about 14 rounds. As the league gets better at farming, a tick out of play is worth more, and the price of a death follows it. The floor 0.5 sits near the platform's mean seat (0.60), so a league that stops farming does not make deaths free. The ceiling 2.0 keeps a farm-heavy table from making one death worth a whole place. The value used each round is on the round's start line, and the measured rate and the next value are printed after the round.
+
+The floor binds early. In the A/B below (rank, value scale 10), the league measured 0.67 points per live window during the bridge and 0.47 over the 200 rounds after it, because the eight young nets farm almost nothing. ρ reached the floor 43 rounds after the bridge and averaged 0.54 over the 200 rounds after it. At 0.5 a mid-match death costs −2.78 and an elimination at `t = 300` costs −11. That elimination still costs four times a mid-match death (5.6 times at ρ = 1). The gap comes from `ticks_out`, which ρ only scales. ρ rises when the league farms more. Holding ρ at 1.0 (`--forfeit-ema 0`) made the nets more cautious and also more passive, so the EMA stays the default (see the A/B).
+
+## Critic value scale
+
+PPO fits the critic to `return / --value-scale`. The value head starts at std 0.01, so its untrained output varies by about 0.04 across states (see [Weight initialization](#weight-initialization)). v8.2 returns run from about −20 to −150, so at `/50` the targets are of order 1 and that starting noise is small. Rank returns are about a fifth as large (net means of −8 to −22 a match on full rounds, against −98 to −123 under v8.2). At `/50` the targets shrink to about 0.2–0.4. The critic's starting noise is then a large share of the target spread. The value loss, which is an MSE on those targets, is about eight times smaller, so the critic learns more slowly against the normalized policy loss.
+
+The 300-round A/B shows it. On warm round 1, rank at `/50` had a critic explained variance of −0.61. The rollouts of that round are identical at `/10`, and there it is −0.02; v8.2 at `/50` is also −0.02 on its own round 1. Rank at `/50` then stayed between −0.3 and −1.05 for the whole run. A negative explained variance means the critic adds noise to every advantage. At `/10` the critic averages −0.14 over the bridge, −0.04 over the next 100 rounds, and +0.09 to +0.13 over full rounds 201–300, and the nets play better (A/B below). `--reward rank` therefore defaults to `--value-scale 10`, which puts its targets in the same range as v8.2's at 50. The critic does not take over the trunk the way Review 1 found at raw returns. On round 1 the mean gradient norm is 2.8 at `/10`, against 1.0 for rank at `/50` and 2.0 for v8.2 at `/50`. The v8.2 modes keep 50. The init itself is unchanged.
+
+## A/B: 300 full rounds on each reward
+
+There were four runs: CPU, seed 20261015, 50 warm rounds then `--rounds 300`, held check every 20 rounds, and `OMP_NUM_THREADS=2` so two could share the sandbox. The rank arms use `--bridge 100`, which leaves 200 rounds of the full game. There is one seed per arm, so a few points either way is noise.
+
+```bash
+# v8.2, on 952d907. This branch with --reward default plays the same rounds bit for bit:
+# 2 warm + 2 full rounds give identical boards, rewards, PPO lines, and weight hash 9d16465f52da104e.
+python3 -m tank.v8.train --full --rounds 300 --device cpu --sample-every 100 --out /tmp/ab/base
+python3 -m tank.v8.train --full --rounds 300 --bridge 100 --value-scale 50 --device cpu --sample-every 100 --out /tmp/ab/rank
+python3 -m tank.v8.train --full --rounds 300 --bridge 100 --device cpu --sample-every 100 --out /tmp/ab/rank_vs10
+python3 -m tank.v8.train --full --rounds 300 --bridge 100 --forfeit-ema 0 --device cpu --sample-every 100 --out /tmp/ab/rank_vs10_rho1
+```
+
+Nets 0–7, mean per net per match, from the boards and `reward-terms` lines of each log. "Eliminated" is the share of net seats with no lives left at the end. Suicides are own-bomb deaths per match, all seats. EV is the critic's explained variance.
+
+| Arm | Full rounds | Score | Kills | Stars | Deaths | Eliminated | Suicides | Idle windows | EV | Return |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| v8.2 | 1–100 | 3.38 | 0.53 | 0.24 | 2.35 | 57.8% | 2.82 | 10.6 | +0.33 | −122.8 |
+| v8.2 | 101–200 | 4.38 | 0.55 | 0.22 | 1.85 | 42.8% | 1.32 | 11.7 | +0.17 | −105.6 |
+| v8.2 | 201–300 | 5.23 | 0.80 | 0.12 | 1.69 | 36.0% | 0.28 | 11.8 | +0.06 | −97.8 |
+| rank, `/50` | 1–100 (bridge) | 5.26 | 0.47 | 0.69 | 1.76 | 41.2% | 2.11 | 9.4 | −0.73 | −12.2 |
+| rank, `/50` | 101–200 | 2.68 | 0.43 | 0.06 | 2.36 | 64.4% | 2.88 | 10.6 | −0.83 | −22.4 |
+| rank, `/50` | 201–300 | 3.98 | 0.55 | 0.06 | 1.90 | 45.8% | 1.61 | 11.7 | −0.41 | −18.8 |
+| **rank, `/10`** | 1–100 (bridge) | 6.53 | 0.65 | 1.01 | 1.73 | 34.9% | 1.46 | 8.3 | −0.14 | −8.1 |
+| **rank, `/10`** | 101–200 | 4.38 | 0.67 | 0.10 | 1.91 | 41.5% | 0.87 | 10.7 | −0.04 | −18.5 |
+| **rank, `/10`** | 201–300 | 4.79 | 0.90 | 0.08 | 2.03 | 50.5% | 1.06 | 9.5 | +0.09 | −17.5 |
+| rank, `/10`, ρ = 1 | 101–200 | 4.14 | 0.52 | 0.08 | 1.78 | 37.4% | 0.90 | 11.4 | −0.01 | −20.9 |
+| rank, `/10`, ρ = 1 | 201–300 | 4.41 | 0.39 | 0.03 | 1.42 | 27.4% | 0.73 | 13.6 | +0.13 | −19.7 |
+
+Warm rounds 1–50 are the same game in every arm: nets at 8.3–8.7 points, 0.5 kills, and 1 star a match, with no suicides (bombs are masked).
+
+What it shows:
+
+1. **The cliff is gone.** Under v8.2 the mean net return goes from −20.4 on warm rounds to −122.8 on full rounds 1–100, and own-bomb suicides go from 0 to 3.5 a match on full rounds 1–25. Under rank `/10` it goes +3.6, then −8.1 over the bridge, then −18.5. Suicides rise to 1.8–1.9 a match while bombs phase in (full rounds 26–75) and settle near 1 once they are fully on.
+2. **At the same experience of the full game, rank `/10` is ahead.** v8.2's first 100 full-game rounds are full rounds 1–100. A rank arm's are 101–200, after the bridge. There, rank `/10` scores 4.38 against 3.38, kills 0.67 against 0.53, is eliminated 41.5% against 57.8%, and has 0.87 suicides against 2.82. Over the next 100 it scores 4.79 against 4.38 and kills 0.90 against 0.55.
+3. **At the same round number, v8.2 is slightly ahead on score** (5.23 against 4.79 over 201–300) and well ahead on suicides (0.28 against 1.06). By then v8.2 has had twice as many full-game rounds. This short run's cosine also spans only 300 rounds, so the rank arms play the full game at a lower learning rate (`7.7e-4` down to `1e-4`) than v8.2 did over its first 200 (`1e-3` down to `3.3e-4`). In the 10000-round run the bridge is 2% of the budget.
+4. **Value scale 50 was the problem in the first rank cut.** Same reward, same seed: `/50` falls to 2.68 points and 64% eliminated after the bridge, with a critic at −0.83. `/10` holds 4.38 and 41.5%. See [Critic value scale](#critic-value-scale).
+5. **Holding ρ at 1.0** cut deaths (1.42 against 2.03) and eliminations (27% against 50%) over rounds 201–300. It also cut kills (0.39 against 0.90), raised idle windows (13.6 against 9.5), and lowered score (4.41 against 4.79). That is the passive net Jacky is trying to train out, so the EMA stays the default. `--forfeit-ema 0` is there if a long run shows nets throwing lives away.
+6. **Nets still do not take the full-game star from v5 and v6.** In every arm the nets take 0.03–0.24 stars a match in the full game, while the teachers take 7.3–8.9. The bridge's first 25 rounds under rank `/10` had nets at 1.8 stars a match on 5-site waves, and that fades as the wave drops to one. Under rank the reward pays a star at its official value, a third of a place step and more than half a mid-match death. Under v8.2 a star was an eighteenth of one mid-match death. Contesting a single star against a farmer is what the 10000 rounds are for. 300 rounds do not show it.
+
+The held tips (6 matches a check) are too noisy to rank the arms, and the rank arms' held places use the official standings while v8.2's use its own key. For the record:
+
+| Arm | Tip net, round | H | Place | Score | Kills |
+| --- | --- | ---: | ---: | ---: | ---: |
+| v8.2 | 5, 160 | 0.233 | 1.00 | 10.3 | 1.67 |
+| rank `/50` | 4, 20 | 0.067 | 0.67 | 6.0 | 2.00 |
+| rank `/10` | 4, 60 | 0.367 | 1.33 | 12.3 | 2.33 |
+| rank `/10`, ρ = 1 | 4, 280 | 0.167 | 1.33 | 14.3 | 3.00 |
+
+Every arm's export passed parity (forward error under 3e-15). Each `best.js` is 3,515,976 to 3,517,681 bytes (3.35 MiB), under the 4 MiB cap. Every rank arm logs 13 `seat-reward` lines on each of its 350 rounds (4550 lines).
+
+## Why v8.2: the PR #40 run
 
 This is the v8.2 history. v8.3 keeps the curriculum, the seating, and the held score it introduced. The live PR #40 run is the same league and the same reward as the measurements below. Two failures in that run are why v8.2 exists.
 
@@ -247,7 +309,7 @@ The curriculum therefore pays the walk, not only the pickup. On each full 50-tic
 dense += 0.5 × (Manhattan_to_(10,10)_at_window_start − Manhattan_now)
 ```
 
-`(10, 10)` is the floored map center and the center star site. A corner spawn is 16 Manhattan cells away, so a one-way walk is `0.5 × 16 = +8`, the same as one heavy star and under a place step of 20. The term is signed. Walking back to the corner subtracts the same amount, so a shuttle does not farm it. Under v8.2 a window with a death in it pays no center term, so a respawn teleport is not charged, and the walk back in pays again. Rank mode charges it: a dead seat counts at its spawn distance, so the breadcrumb is a potential and a match sums to `0.5 × (16 − final distance)` however often the seat dies (see [Warm breadcrumb as a potential](#warm-breadcrumb-as-a-potential)). Chebyshev would have been the wrong distance: from `(2, 2)`, one step east stays at Chebyshev 8, so the first move toward center would have paid nothing. The bridge takes the coefficient from 0.5 to 0, and the full game does not use this term. `--star-warmup-center 0` turns it off and leaves the +8 star and the five sites.
+`(10, 10)` is the floored map center and the center star site. A corner spawn is 16 Manhattan cells away, so a one-way walk is `0.5 × 16 = +8`, the same as one heavy star. That is under a v8.2 place step (20) and above a rank place step (6), so under rank the walk in is worth more than one place on a warm table. The term is signed. Walking back to the corner subtracts the same amount, so a shuttle does not farm it. Under v8.2 a window with a death in it pays no center term, so a respawn teleport is not charged, and the walk back in pays again. Rank mode charges it: a dead seat counts at its spawn distance, so the breadcrumb is a potential and a match sums to `0.5 × (16 − final distance)` however often the seat dies (see [Warm breadcrumb as a potential](#warm-breadcrumb-as-a-potential)). Chebyshev would have been the wrong distance: from `(2, 2)`, one step east stays at Chebyshev 8, so the first move toward center would have paid nothing. The bridge takes the coefficient from 0.5 to 0, and the full game does not use this term. `--star-warmup-center 0` turns it off and leaves the +8 star and the five sites.
 
 ## Rounds, schedule, and checkpoints
 
@@ -257,6 +319,8 @@ One full round shuffles all 12 seats into three tables, plays the three matches 
 | --- | --- | --- |
 | Curriculum | 50 rounds, then the budget | Higher star reward, 5 stars a wave, no net bombs. Teacher table. Farmers play. |
 | Rounds | exactly `--rounds` (10000) after that | Mixed seating. Net bombs legal. No patience stop, no `--min-rounds` floor, no frozen-place stop. |
+| Bridge | the first `--bridge` (200) of those rounds | Star coef, wave, breadcrumb, net bombs, and seating move linearly from the curriculum to the full game. Held-checked like any full round. |
+| Forfeit rate | fixed at 1.0 through the bridge, then one EMA step per full round | Printed on each start line and on the `forfeit-rate` line. |
 | Learning rate | curriculum ramps to `1e-3`, then cosine to `1e-4` on full round 10000 | The ramp is the 50 curriculum rounds. |
 | Entropy bonus | `0.01` through the curriculum, then linear to `0.001` on full round 10000 | Explore while the stars are easy, quieter policy at the end of the 10k. |
 | Held league | every `--eval-every` full rounds (20) | 3 greedy partitions plus 3 scripted v5/v6 tables. |
@@ -270,7 +334,7 @@ The held score, lower better, is
 H = mean_place − 0.05 × mean_score − 0.15 × mean_kills
 ```
 
-`mean_place` is tie-shared (0 is first). A four-way tie is 1.5. `mean_score` is official points `3×kills + 2×stars + 2×lives`. `mean_kills` is the mean kills per held match. Twenty official points equal one place. Each kill also adds 0.15 place on top of the 3 points already inside the score (those 3 points are another 0.15), so one kill is about 0.30 place and six kills are about 1.8 places.
+`mean_place` is tie-shared (0 is first). A four-way tie is 1.5. Under rank the held league plays the platform rules, so places follow the official standings. `mean_score` is official points `3×kills + 2×stars + 2×lives`. `mean_kills` is the mean kills per held match. Twenty official points equal one place. Each kill also adds 0.15 place on top of the 3 points already inside the score (those 3 points are another 0.15), so one kill is about 0.30 place and six kills are about 1.8 places.
 
 That is enough to overturn the round-55 shape and not enough to overturn a real place-and-score lead:
 
@@ -334,36 +398,36 @@ Other modes:
 
 ## Reading the log
 
-Every line goes to the console and to `tank/v8/exports/logs/train_YYYYMMDD_HHMMSSZ.txt` (UTC). The first line names that file. The second line lists the settings. Check `tank v8.3`, `reward=rank star_warmup=50 rounds=10000 ticks=1200 hidden=256 early_stop=off eval_every=20 lr=1.000e-03 lr_end=1.000e-04 warmup=20 idle_penalty=0.5 star_denied=0.25 forfeit_rate=1 forfeit_ema=0.05 bridge=200`. `warmup=20` is the ramp used only when `--star-warmup 0`. With the curriculum on, those 50 rounds are the ramp.
+Every line goes to the console and to `tank/v8/exports/logs/train_YYYYMMDD_HHMMSSZ.txt` (UTC). The first line names that file. The second line lists the settings. Check `tank v8.3`, `reward=rank star_warmup=50 rounds=10000 ticks=1200 hidden=256 early_stop=off eval_every=20 lr=1.000e-03 lr_end=1.000e-04 warmup=20 idle_penalty=0.5 star_denied=0.25 forfeit_rate=1 forfeit_ema=0.05 bridge=200 value_scale=10`. `warmup=20` is the ramp used only when `--star-warmup 0`. With the curriculum on, those 50 rounds are the ramp.
 
 Curriculum rounds print `warm N/50`. Full rounds print `round N/10000`. This is a real full-phase round under rank, full round 201 of the 300-round A/B below (`--bridge 100`, so it is the second round after the bridge). The PPO line is the eight trainable nets:
 
 ```text
-round 201/300 start  lr=3.223e-04  entropy=0.0040  star_coef=2 stars_per_wave=1 center_coef=0 bench=none seating=mixed net_bomb=on forfeit_rate=0.5079
-round 201/300 end  2.49s  transitions=1852  lr=3.223e-04  entropy=0.0040
-  m1  11/shield P1 52 (k0 s23 L3 d0) | 6/shield P4 3 (k1 s0 L0 d3) | 1/boost P3 6 (k0 s0 L3 d0) | 8/pierce P2 13 (k3 s0 L2 d1)
-  m1 tally  kills=4 deaths=4 suicides=0
-  m2  0/shield P4 0 (k0 s0 L0 d3) | 3/cloak P2 10 (k2 s0 L2 d1) | 9/boost P1 15 (k3 s1 L2 d1) | 5/pierce P3 3 (k1 s0 L0 d3)
-  m2 tally  kills=6 deaths=8 suicides=2
-  m3  4/shield P3 2 (k0 s0 L1 d2) | 7/shield P2 3 (k1 s0 L0 d3) | 2/pierce P4 0 (k0 s0 L0 d3) | 10/shield P1 35 (k3 s10 L3 d0)
-  m3 tally  kills=4 deaths=8 suicides=4
-  ppo  0:-0.066 1:0.001 2:-0.130 3:0.027 4:-0.170 5:-0.256 6:-0.051 7:-0.166
-  reward-terms net-seat mean  dense=-1.88 taken_out=-7.67 place=-3.75 idle=-6.75 star_denied=-2.22 total=-22.26 idle_windows=13.5 n=8
+round 201/300 start  lr=3.223e-04  entropy=0.0040  star_coef=2 stars_per_wave=1 center_coef=0 bench=none seating=mixed net_bomb=on forfeit_rate=0.5180
+round 201/300 end  2.57s  transitions=2215  lr=3.223e-04  entropy=0.0040
+  m1  11/shield P1 52 (k0 s23 L3 d0) | 6/pierce P2 15 (k3 s0 L3 d0) | 1/boost P4 0 (k0 s0 L0 d3) | 8/pierce P3 6 (k0 s0 L3 d0)
+  m1 tally  kills=3 deaths=3 suicides=0
+  m2  0/shield P3 3 (k1 s0 L0 d3) | 3/cloak P2 5 (k1 s1 L0 d3) | 9/boost P1 19 (k5 s0 L2 d1) | 5/pierce P4 0 (k0 s0 L0 d3)
+  m2 tally  kills=7 deaths=10 suicides=3
+  m3  4/pierce P4 0 (k0 s0 L0 d3) | 7/shield P3 6 (k2 s0 L0 d3) | 2/pierce P2 8 (k2 s0 L1 d2) | 10/shield P1 58 (k2 s23 L3 d0)
+  m3 tally  kills=6 deaths=8 suicides=2
+  ppo  0:-0.044 1:0.043 2:0.101 3:-0.086 4:2.459 5:0.132 6:-0.698 7:0.059
+  reward-terms net-seat mean  dense=-0.50 taken_out=-9.42 place=-3.00 idle=-4.00 star_denied=-2.53 total=-19.45 idle_windows=8.0 n=8
   seat-reward bot who          seat  P    stars    kills  hp_lost taken_out    place     idle   denied   center    total
-  seat-reward   0 net 0 locked m2s0 P4    +0.00    +0.00    -4.50    -13.30    -9.00    -2.00    -0.25    +0.00   -29.05
-  seat-reward   1 net 1 locked m1s2 P3    +0.00    +0.00    +0.00     +0.00    -3.00   -12.00    -5.75    +0.00   -20.75
-  seat-reward   2 net 2 locked m3s2 P4    +0.00    +0.00    -5.00     -8.72    -9.00    -6.50    -2.00    +0.00   -31.22
-  seat-reward   3 net 3 locked m2s1 P2    +0.00    +6.00    -2.00     -2.79    +3.00    -7.50    -0.25    +0.00    -3.54
-  seat-reward   4 net 4 free   m3s0 P3    +0.00    +0.00    -4.50     -5.58    -3.00    -8.50    -2.50    +0.00   -24.08
-  seat-reward   5 net 5 free   m2s3 P3    +0.00    +3.00    -4.50    -12.73    -3.00    -3.00    -0.25    +0.00   -20.48
-  seat-reward   6 net 6 free   m1s1 P4    +0.00    +3.00    -5.00     -9.18    -9.00    -7.00    -5.00    +0.00   -32.18
-  seat-reward   7 net 7 free   m3s1 P2    +0.00    +3.00    -4.50     -9.04    +3.00    -7.50    -1.75    +0.00   -16.79
-  seat-reward   8 edge         m1s3 P2    +0.00    +9.00    -1.50     -2.79    +3.00    -9.00    -5.75    +0.00    -7.04
-  seat-reward   9 hunter       m2s2 P1    +2.00    +9.00    -1.50     -2.79    +9.00    -5.00    +0.00    +0.00   +10.71
-  seat-reward  10 v5           m3s3 P1   +20.00    +9.00    +0.00     +0.00    +9.00    +0.00    +0.00    +0.00   +38.00
+  seat-reward   0 net 0 locked m2s0 P3    +0.00    +3.00    -4.50    -10.31    -3.00    -5.00    +0.00    +0.00   -19.81
+  seat-reward   1 net 1 locked m1s2 P4    +0.00    +0.00    -4.50    -16.93    -9.00    -1.00    -1.25    +0.00   -32.68
+  seat-reward   2 net 2 locked m3s2 P2    +0.00    +6.00    -4.00     -5.62    +3.00    -1.50    -5.75    +0.00    -7.87
+  seat-reward   3 net 3 locked m2s1 P2    +2.00    +3.00    -5.00     -9.72    +3.00    -2.50    +0.00    +0.00    -9.22
+  seat-reward   4 net 4 free   m3s0 P4    +0.00    +0.00    -5.00    -15.28    -9.00    -2.00    -2.00    +0.00   -33.28
+  seat-reward   5 net 5 free   m2s3 P4    +0.00    +0.00    -4.50     -8.66    -9.00    -8.50    -0.25    +0.00   -30.91
+  seat-reward   6 net 6 free   m1s1 P2    +0.00    +9.00    -1.00     +0.00    +3.00   -10.00    -5.75    +0.00    -4.75
+  seat-reward   7 net 7 free   m3s1 P3    +0.00    +6.00    -4.50     -8.84    -3.00    -1.50    -5.25    +0.00   -17.09
+  seat-reward   8 edge         m1s3 P3    +0.00    +0.00    +0.00     +0.00    -3.00   -12.00    -5.75    +0.00   -20.75
+  seat-reward   9 hunter       m2s2 P1    +0.00   +15.00    -1.50     -2.81    +9.00    -5.50    -0.25    +0.00   +13.94
+  seat-reward  10 v5           m3s3 P1   +46.00    +6.00    +0.00     +0.00    +9.00    +0.00    +0.00    +0.00   +61.00
   seat-reward  11 v6           m1s0 P1   +46.00    +0.00    +0.00     +0.00    +9.00    +0.00    +0.00    +0.00   +55.00
-  ppo-diag mean/max  kl=0.0235/0.0347 clipfrac=0.3143/0.4554 ev=-0.3345/0.6481 v_loss=0.0019/0.0034 gnorm=1.1466/1.5417 H=2.2578/2.7813 kl_stop=1 nonfinite=0
-  forfeit-rate used=0.5079 league=0.4413 next=0.5045
+  ppo-diag mean/max  kl=0.0134/0.0240 clipfrac=0.1938/0.4386 ev=0.1220/0.7088 v_loss=0.0436/0.0917 gnorm=3.6043/13.8406 H=1.7980/2.4258 kl_stop=0 nonfinite=0
+  forfeit-rate used=0.5180 league=0.6162 next=0.5229
 ```
 
 `n` on the `reward-terms` line is the number of trainable-net seats in the round, so a full round prints `n=8`.
@@ -430,7 +494,7 @@ PPO is factored across move, aim, fire, and util. The loadout head is trained on
 | `--epochs` | 4 | 4 | PPO epochs per round. |
 | `--minibatches` | 2 | 2 | Shuffled minibatches per epoch. |
 | `--target-kl` | 0.02 | 0.02 | A net stops its remaining PPO steps for the round past 1.5× this approx-KL. `0` disables. |
-| `--value-scale` | 50 | 50 | Critic target is return / this. The reward is unchanged. Rank returns are about a sixth of v8.2's; the scale was left at 50 so the reward is the only thing this cut changes. |
+| `--value-scale` | 10 with `rank`, 50 otherwise | same | Critic target is return / this. The reward is unchanged. See [Critic value scale](#critic-value-scale). |
 | `--eval-every` | 20 | 20 | Held-league period, full phase only. `0` disables periodic checks. |
 | `--eval-rounds` | 3 | 1 | Greedy partitions inside each held league. |
 | `--scripted-tables` | 3 | 1 | v5/v6 tables inside each held league. |
