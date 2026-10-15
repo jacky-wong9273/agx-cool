@@ -48,6 +48,8 @@ from tank.v8.train import (
     format_ppo_diag,
     gae,
     load_checkpoint,
+    loadout_advantages,
+    mc_returns,
     metric_improved,
     next_stop,
     parse_args,
@@ -1129,6 +1131,8 @@ class ReviewOpusTests(unittest.TestCase):
         apply_defaults(full)
         self.assertEqual(full.value_scale, 50.0)
         self.assertEqual(full.min_rounds, 200)
+        self.assertEqual(full.minibatches, 2)
+        self.assertEqual(full.target_kl, 0.02)
         with self.assertRaises(SystemExit):
             bad = parse_args(["--full", "--value-scale", "0"])
             apply_defaults(bad)
@@ -1175,6 +1179,32 @@ class ReviewOpusTests(unittest.TestCase):
         line = format_ppo_diag([ok, {"skipped": 1}])
         self.assertIn("kl=", line)
         self.assertIn("nonfinite=0", line)
+
+    def test_loadout_advantage_is_match_return_minus_pre_choice_value(self):
+        first = _tr(1.0)
+        first.loadout_feat = [0.0] * feature_dim()
+        first.loadout_index = 2
+        first.loadout_logp = math.log(0.25)
+        first.loadout_value = 0.5
+        first.value = 9.0
+        trs = [first, _tr(-2.0), _tr(50.0, done=True)]
+        g = mc_returns(trs, 50.0)
+        expected0 = (1.0 + 0.999 * (-2.0 + 0.999 * 50.0)) / 50.0
+        self.assertAlmostEqual(g[0], expected0, places=12)
+        self.assertAlmostEqual(g[2], 1.0, places=12)
+        adv = loadout_advantages(trs, 50.0)
+        self.assertEqual(list(adv), [0])
+        self.assertAlmostEqual(adv[0], expected0 - 0.5, places=12)
+        # V(s0) = 9 is not the baseline.
+        self.assertNotAlmostEqual(adv[0], expected0 - 9.0)
+        torch.manual_seed(0)
+        net = DecisionNet(feature_dim(), 16)
+        opt = torch.optim.Adam(net.parameters(), lr=1e-3)
+        args = parse_args(["--full"])
+        apply_defaults(args)
+        info = ppo_update(net, opt, trs, args, "cpu", entropy=0.01)
+        self.assertEqual(info["nonfinite"], 0)
+        self.assertGreater(info["steps"], 0)
 
     def test_scripted_table_alone_matches_forced_partition(self):
         args = parse_args(["--full", "--ticks", "40", "--skip-frozen"])

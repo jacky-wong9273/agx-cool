@@ -69,6 +69,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--clip", type=float, default=0.2)
     p.add_argument("--epochs", type=int, default=4)
     p.add_argument(
+        "--minibatches",
+        type=int,
+        default=2,
+        help="shuffled minibatches per epoch; 1 is one full-batch step per epoch (the previous behaviour)",
+    )
+    p.add_argument(
+        "--target-kl",
+        type=float,
+        default=0.02,
+        help="stop a net's remaining PPO steps this round once approx-KL passes 1.5x this; 0 disables",
+    )
+    p.add_argument(
         "--value-scale",
         type=float,
         default=50.0,
@@ -341,21 +353,25 @@ class TR:
     loadout_feat: list | None = None
     loadout_index: int | None = None
     loadout_logp: float = 0.0
+    loadout_value: float = 0.0
 
 
 def _finite(x: float) -> bool:
     return math.isfinite(x)
 
 
-def sample_loadout(net: DecisionNet, feat: list, device: str) -> tuple[int, float]:
+def sample_loadout(net: DecisionNet, feat: list, device: str) -> tuple[int, float, float]:
+    """Index, log-prob, and the critic's value of the pre-choice features."""
     x = torch.tensor([feat], dtype=torch.float32, device=device)
     with torch.no_grad():
-        logits = net(x)["loadout"]
-        if not torch.isfinite(logits).all():
-            return 0, 0.0
+        out = net(x)
+        logits = out["loadout"]
+        value = float(out["value"].reshape(-1)[0].item())
+        if not torch.isfinite(logits).all() or not _finite(value):
+            return 0, 0.0, 0.0
         dist = Categorical(logits=logits)
         a = dist.sample()
-        return int(a.item()), float(dist.log_prob(a).item())
+        return int(a.item()), float(dist.log_prob(a).item()), value
 
 
 def greedy_loadout(net: DecisionNet, feat: list, device: str) -> int:
@@ -487,11 +503,11 @@ def play_round(nets, pool, rng, args, device, greedy: bool, groups: list[list[in
                 feat = encode_obs(obs)
                 if greedy:
                     idx = greedy_loadout(nets[bot], feat, device)
-                    lp = 0.0
+                    lp, v_pre = 0.0, 0.0
                 else:
-                    idx, lp = sample_loadout(nets[bot], feat, device)
+                    idx, lp, v_pre = sample_loadout(nets[bot], feat, device)
                 match.tanks[seat].skill = LOADOUTS[idx]
-                rt.loadout_once = (feat, idx, lp)
+                rt.loadout_once = (feat, idx, lp, v_pre)
             seats.append(rt)
         matches.append(match)
         runtimes.append(seats)
@@ -552,7 +568,7 @@ def play_round(nets, pool, rng, args, device, greedy: bool, groups: list[list[in
                     value=value,
                 )
                 if rt.loadout_once and not rt.used_loadout:
-                    tr.loadout_feat, tr.loadout_index, tr.loadout_logp = rt.loadout_once
+                    tr.loadout_feat, tr.loadout_index, tr.loadout_logp, tr.loadout_value = rt.loadout_once
                     rt.used_loadout = True
                 rt.open = tr
                 match.tanks[seat].queue = cmds
@@ -849,6 +865,34 @@ def gae(trs: list[TR], lam: float, value_scale: float = 1.0) -> tuple[list[float
     return advs, rets
 
 
+def mc_returns(trs: list[TR], value_scale: float = 1.0) -> list[float]:
+    """Discounted reward-to-go in critic units, reset at each ``done``. No bootstrap."""
+    out = [0.0] * len(trs)
+    inv = 1.0 / float(value_scale)
+    g = 0.0
+    for i in range(len(trs) - 1, -1, -1):
+        t = trs[i]
+        g = t.reward * inv + (0.0 if t.done else t.gamma_next * g)
+        out[i] = g
+    return out
+
+
+def loadout_advantages(trs: list[TR], value_scale: float = 1.0) -> dict[int, float]:
+    """Advantage of each once-per-match loadout pick, in critic units.
+
+    The pick's outcome is the whole match, so the target is the Monte Carlo
+    return from the first decision. The baseline is the critic on the
+    pre-choice features (skill one-hot empty). ``V(s0)`` cannot be the
+    baseline: s0 already encodes the chosen skill, so a good critic would
+    cancel exactly the signal the loadout head needs.
+    """
+    rows = [i for i, t in enumerate(trs) if t.loadout_index is not None and t.loadout_feat is not None]
+    if not rows:
+        return {}
+    g = mc_returns(trs, value_scale)
+    return {i: g[i] - float(trs[i].loadout_value) for i in rows}
+
+
 def ppo_update(net: DecisionNet, opt, trs: list[TR], args, device: str, entropy: float | None = None) -> dict:
     if len(trs) < 2:
         return {"skipped": 1}
@@ -867,11 +911,16 @@ def ppo_update(net: DecisionNet, opt, trs: list[TR], args, device: str, entropy:
     ma = torch.tensor([t.mask_aim for t in trs], dtype=torch.float32, device=device)
     mf = torch.tensor([t.mask_fire for t in trs], dtype=torch.float32, device=device)
     mu = torch.tensor([t.mask_util for t in trs], dtype=torch.float32, device=device)
-    last = None
-    diag = {}
-    nonfinite = 0
-    for epoch in range(args.epochs):
-        out = net(feat)
+    n = len(trs)
+    mb = max(1, min(int(getattr(args, "minibatches", 1)), n // 2))
+    scale = getattr(args, "value_scale", 1.0)
+    load_adv = loadout_advantages(trs, scale)
+    load_rows = sorted(load_adv)
+    load_ret = mc_returns(trs, scale) if load_rows else []
+    entropy_coef = args.entropy if entropy is None else entropy
+
+    def policy_terms(idx):
+        out = net(feat[idx])
         lp = 0
         ent = 0
         for head, act, mask in (
@@ -880,71 +929,103 @@ def ppo_update(net: DecisionNet, opt, trs: list[TR], args, device: str, entropy:
             ("fire", fr, mf),
             ("util", ut, mu),
         ):
-            hlp, hent = head_logp(out[head], mask, act)
+            hlp, hent = head_logp(out[head], mask[idx], act[idx])
             lp = lp + hlp
             ent = ent + hent
-        ratio = torch.exp(lp - old)
-        surr = ratio * adv_t
-        clipped = torch.clamp(ratio, 1.0 - args.clip, 1.0 + args.clip) * adv_t
-        entropy_coef = args.entropy if entropy is None else entropy
-        pi_loss = -torch.min(surr, clipped).mean()
-        v_loss = nn.functional.mse_loss(out["value"], ret_t)
-        loss = pi_loss + 0.5 * v_loss - entropy_coef * ent.mean()
-        if epoch == 0:
-            with torch.no_grad():
-                var_r = float(ret_t.var()) if len(trs) > 1 else 0.0
-                resid = float((ret_t - out["value"]).var()) if len(trs) > 1 else 0.0
-                diag["ev"] = 1.0 - resid / var_r if var_r > 1e-12 else 0.0
-                diag["entropy"] = float(ent.mean())
-        load_terms = []
-        for i, t in enumerate(trs):
-            if t.loadout_index is None or t.loadout_feat is None:
-                continue
-            lx = torch.tensor([t.loadout_feat], dtype=torch.float32, device=device)
-            logits = net(lx)["loadout"]
-            dist = Categorical(logits=logits)
-            choice = torch.tensor([t.loadout_index], dtype=torch.long, device=device)
-            nlp = dist.log_prob(choice)
-            lratio = torch.exp(nlp - t.loadout_logp)
-            adv = adv_t[i].detach()
-            load_terms.append(-torch.min(lratio * adv, torch.clamp(lratio, 1.0 - args.clip, 1.0 + args.clip) * adv))
-        if load_terms:
-            loss = loss + torch.stack(load_terms).mean()
-        opt.zero_grad()
-        if not torch.isfinite(loss):
-            nonfinite += 1
-            continue
-        loss.backward()
-        gnorm = nn.utils.clip_grad_norm_(net.parameters(), 0.5)
-        if not torch.isfinite(gnorm):
-            # A non-finite step would poison Adam's moments and the weights
-            # for the rest of the run; drop it instead.
+        return out, lp, ent
+
+    full = torch.arange(n, device=device)
+    diag = {}
+    with torch.no_grad():
+        out0, _lp0, ent0 = policy_terms(full)
+        var_r = float(ret_t.var())
+        resid = float((ret_t - out0["value"]).var())
+        diag["ev"] = 1.0 - resid / var_r if var_r > 1e-12 else 0.0
+        diag["entropy"] = float(ent0.mean())
+    last = None
+    nonfinite = 0
+    steps = 0
+    kl_stop = 0
+    target_kl = float(getattr(args, "target_kl", 0.0) or 0.0)
+    for _epoch in range(args.epochs):
+        if kl_stop:
+            break
+        order = torch.randperm(n, device=device) if mb > 1 else full
+        for idx in torch.chunk(order, mb):
+            out, lp, ent = policy_terms(idx)
+            log_r = lp - old[idx]
+            if target_kl > 0 and steps > 0:
+                with torch.no_grad():
+                    approx = float(((torch.exp(log_r) - 1.0) - log_r).mean())
+                if approx > 1.5 * target_kl:
+                    kl_stop = 1
+                    break
+            ratio = torch.exp(log_r)
+            a = adv_t[idx]
+            surr = ratio * a
+            clipped = torch.clamp(ratio, 1.0 - args.clip, 1.0 + args.clip) * a
+            pi_loss = -torch.min(surr, clipped).mean()
+            v_loss = nn.functional.mse_loss(out["value"], ret_t[idx])
+            loss = pi_loss + 0.5 * v_loss - entropy_coef * ent.mean()
+            load_terms = []
+            if load_rows:
+                picked = set(idx.tolist()) if mb > 1 else None
+                for i in load_rows:
+                    if picked is not None and i not in picked:
+                        continue
+                    t = trs[i]
+                    lx = torch.tensor([t.loadout_feat], dtype=torch.float32, device=device)
+                    lout = net(lx)
+                    dist = Categorical(logits=lout["loadout"])
+                    choice = torch.tensor([t.loadout_index], dtype=torch.long, device=device)
+                    nlp = dist.log_prob(choice)
+                    lratio = torch.exp(nlp - t.loadout_logp)
+                    adv = float(load_adv[i])
+                    pick = -torch.min(lratio * adv, torch.clamp(lratio, 1.0 - args.clip, 1.0 + args.clip) * adv)
+                    # Fit the pre-choice baseline to the same return.
+                    base = 0.5 * (lout["value"].reshape(-1) - float(load_ret[i])) ** 2
+                    load_terms.append(pick + base)
+            if load_terms:
+                loss = loss + torch.stack(load_terms).mean()
             opt.zero_grad()
-            nonfinite += 1
-            continue
-        opt.step()
-        last = float(loss.detach().cpu())
-        with torch.no_grad():
-            log_ratio = lp.detach() - old
-            diag["kl"] = float(((torch.exp(log_ratio) - 1.0) - log_ratio).mean())
-            diag["clipfrac"] = float(((ratio.detach() - 1.0).abs() > args.clip).float().mean())
+            if not torch.isfinite(loss):
+                nonfinite += 1
+                continue
+            loss.backward()
+            gnorm = nn.utils.clip_grad_norm_(net.parameters(), 0.5)
+            if not torch.isfinite(gnorm):
+                # A non-finite step would poison Adam's moments and the weights
+                # for the rest of the run; drop it instead.
+                opt.zero_grad()
+                nonfinite += 1
+                continue
+            opt.step()
+            steps += 1
+            last = float(loss.detach().cpu())
             diag["v_loss"] = float(v_loss.detach())
             diag["pi_loss"] = float(pi_loss.detach())
             diag["gnorm"] = float(gnorm)
     if last is None:
         return {"skipped": 1, "nonfinite": nonfinite}
-    return {"loss": last, "n": len(trs), "nonfinite": nonfinite, **diag}
+    with torch.no_grad():
+        _out1, lp1, _ent1 = policy_terms(full)
+        log_ratio = lp1 - old
+        diag["kl"] = float(((torch.exp(log_ratio) - 1.0) - log_ratio).mean())
+        diag["clipfrac"] = float(((torch.exp(log_ratio) - 1.0).abs() > args.clip).float().mean())
+    return {"loss": last, "n": n, "nonfinite": nonfinite, "steps": steps, "kl_stop": kl_stop, **diag}
 
 
 def format_ppo_diag(losses: list[dict]) -> str:
     """One line: league mean / max of approx-KL, clip fraction, explained variance, value loss, grad norm.
 
-    KL and clip fraction are from the last epoch, before its step. A KL that
-    stays near 0 means the rounds barely move the policy; above ~0.05 the
-    clip is doing most of the work.
+    KL and clip fraction compare the policy after this round's update with
+    the policy that collected the round, on every transition. A KL that stays
+    near 0 means the rounds barely move the policy; above ~0.05 the clip is
+    doing most of the work.
     """
     rows = [r for r in losses if r and "kl" in r]
     bad = sum(int(r.get("nonfinite") or 0) for r in losses if r)
+    stopped = sum(int(r.get("kl_stop") or 0) for r in losses if r)
     if not rows:
         return f"  ppo-diag none  nonfinite={bad}"
 
@@ -956,7 +1037,8 @@ def format_ppo_diag(losses: list[dict]) -> str:
 
     return (
         f"  ppo-diag mean/max  kl={stat('kl')} clipfrac={stat('clipfrac')} ev={stat('ev')} "
-        f"v_loss={stat('v_loss')} gnorm={stat('gnorm')} H={stat('entropy')} nonfinite={bad}"
+        f"v_loss={stat('v_loss')} gnorm={stat('gnorm')} H={stat('entropy')} "
+        f"kl_stop={stopped} nonfinite={bad}"
     )
 
 
@@ -1243,7 +1325,8 @@ def main(argv: list[str] | None = None) -> dict:
         f"entropy={args.entropy:.4f} entropy_end={args.entropy_end:.4f} "
         f"sample_every={args.sample_every} "
         f"frozen_place_ceiling={args.frozen_place_ceiling} "
-        f"value_scale={args.value_scale:g} min_rounds={args.min_rounds}"
+        f"value_scale={args.value_scale:g} min_rounds={args.min_rounds} "
+        f"minibatches={args.minibatches} target_kl={args.target_kl:g}"
     )
     train_t0 = time.perf_counter()
     try:
@@ -1352,6 +1435,8 @@ def main(argv: list[str] | None = None) -> dict:
             "patience": args.patience,
             "min_rounds": args.min_rounds,
             "value_scale": args.value_scale,
+            "minibatches": args.minibatches,
+            "target_kl": args.target_kl,
             "eval_every": args.eval_every,
             "eval_rounds": args.eval_rounds,
             "scripted_tables": args.scripted_tables,
