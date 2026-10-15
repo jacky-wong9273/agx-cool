@@ -1,0 +1,35 @@
+{
+  "competition_id": "b70f410e-2e0b-5136-8883-2e81f340cb7e",
+  "version": 7,
+  "code_hash": "72dbc29446d32fcdffcca97c4c1db96dc636a9c6a6901914c202ec81a213457f",
+  "code_hash_short": "72dbc29446d3",
+  "request_id": "d26d3f46-4488-52f3-a478-3fa194935a76",
+  "version_id": "29912f81-e049-433c-aa0b-6b9315c0c7af",
+  "created_at": "2026-10-15T01:59:12.153427+00:00",
+  "sha": "f8cb1d2099521ca3164639eab5e4fba05af89ee9",
+  "bytes": 17947,
+  "notes": "H1-v7 feedback tip from f8cb1d2 (PR #31; Expert re-smoke PASS + AD hard-block PASS; HJ LATE_3BET + tighter UTG; git main not updated)",
+  "entry": {
+    "state": "active",
+    "effective": "next_round"
+  },
+  "post_202_x_request_id": "7281f3ffa9aa4ed4ba6c555712db7f2e",
+  "status_passed_x_request_id": "f8084d292f184f5aa00e11939a351a5a",
+  "confirm_201_x_request_id": "e0307a4520b34d3aa8f4695b49051eb7",
+  "versions_x_request_id": "242dca77aefc40efaad7df7b26c66978",
+  "status_url": "/api/v1/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/submission-check?source_sha256=72dbc29446d32fcdffcca97c4c1db96dc636a9c6a6901914c202ec81a213457f",
+  "idempotency_key": "827ed12c-49a6-5b32-9cd3-26359f20da7b",
+  "tank_posted": false,
+  "gate": "MISS",
+  "gate_miss": "mbb median -84.375 vs >= -60",
+  "jobs": [
+    "cbb76a79-6680-4897-9c3b-e7c4447b7d1a",
+    "c8445cbf-772a-4e2e-a21d-b2ec53b8409b",
+    "77c41b1e-68d7-4093-b868-1c46221cbabd",
+    "3eb00e2c-be86-4e63-978d-bee81e3f9b8d",
+    "957586a2-1aad-4ac4-9850-82eb9151f555",
+    "81255275-a0b4-41f6-b54a-a0843db633c6",
+    "7b2b907e-f82b-464b-8b66-38a54ba3dd9b",
+    "5b4ac1bd-8a90-4570-bedc-931945719298"
+  ]
+}

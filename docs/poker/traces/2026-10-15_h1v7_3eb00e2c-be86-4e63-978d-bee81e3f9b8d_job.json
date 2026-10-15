@@ -1,0 +1,122 @@
+{
+  "id": "3eb00e2c-be86-4e63-978d-bee81e3f9b8d",
+  "game_id": "poker",
+  "participants": [
+    {
+      "seat": 0,
+      "team": 0,
+      "role": 0,
+      "display_name": "Jasmine",
+      "is_mine": false
+    },
+    {
+      "seat": 1,
+      "team": 1,
+      "role": 0,
+      "display_name": "\u6211\u5362\u672c\u4f1f\u7528\u4e8c\u5341\u5757\u8d62\u5230\u4e94\u767e\u4e07\u4e0d\u662f\u95ee\u9898",
+      "is_mine": false
+    },
+    {
+      "seat": 2,
+      "team": 2,
+      "role": 0,
+      "display_name": "Jacky Wong",
+      "is_mine": true
+    },
+    {
+      "seat": 3,
+      "team": 3,
+      "role": 0,
+      "display_name": "li xintong",
+      "is_mine": false
+    },
+    {
+      "seat": 4,
+      "team": 4,
+      "role": 0,
+      "display_name": "Yuchen CAO",
+      "is_mine": false
+    },
+    {
+      "seat": 5,
+      "team": 5,
+      "role": 0,
+      "display_name": "Aie",
+      "is_mine": false
+    }
+  ],
+  "competition_id": "b70f410e-2e0b-5136-8883-2e81f340cb7e",
+  "mode": "ranked",
+  "status": "succeeded",
+  "trigger": "tournament",
+  "rated": true,
+  "replay_state": "available",
+  "replay_availability": "available",
+  "created_at": "2026-10-15T02:30:00.650867+00:00",
+  "started_at": "2026-10-15T02:30:04.156252+00:00",
+  "finished_at": "2026-10-15T02:30:30.429492+00:00",
+  "error": null,
+  "result": {
+    "net": [
+      2833,
+      16558,
+      -516,
+      -1180,
+      -18320,
+      625
+    ],
+    "hands": 240,
+    "ranks": [
+      1,
+      0,
+      3,
+      4,
+      5,
+      2
+    ],
+    "steps": 1493,
+    "teams": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "faults": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "reason": "duplicate_complete",
+    "scores": [
+      118.042,
+      689.917,
+      -21.5,
+      -49.167,
+      -763.333,
+      26.042
+    ],
+    "winner": 1,
+    "rotations": 6,
+    "base_hands": 40,
+    "seating_id": "williams-private-relabel-v1",
+    "event_count": 3273,
+    "frame_count": 31940,
+    "recording_id": "rsi-poker.recording-24.v2",
+    "runner_version": "rsi-quickjs-2",
+    "broadcast_ticks": 31939000,
+    "simulation_version": "rsi-poker-4.0"
+  },
+  "training_seats": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ]
+}

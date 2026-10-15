@@ -1,0 +1,122 @@
+{
+  "id": "7b2b907e-f82b-464b-8b66-38a54ba3dd9b",
+  "game_id": "poker",
+  "participants": [
+    {
+      "seat": 0,
+      "team": 0,
+      "role": 0,
+      "display_name": "meadowlark",
+      "is_mine": false
+    },
+    {
+      "seat": 1,
+      "team": 1,
+      "role": 0,
+      "display_name": "Qfwfq",
+      "is_mine": false
+    },
+    {
+      "seat": 2,
+      "team": 2,
+      "role": 0,
+      "display_name": "\u6b50\u967d\u4e00\u5fc3",
+      "is_mine": false
+    },
+    {
+      "seat": 3,
+      "team": 3,
+      "role": 0,
+      "display_name": "PigTester001",
+      "is_mine": false
+    },
+    {
+      "seat": 4,
+      "team": 4,
+      "role": 0,
+      "display_name": "DLLM",
+      "is_mine": false
+    },
+    {
+      "seat": 5,
+      "team": 5,
+      "role": 0,
+      "display_name": "Jacky Wong",
+      "is_mine": true
+    }
+  ],
+  "competition_id": "b70f410e-2e0b-5136-8883-2e81f340cb7e",
+  "mode": "ranked",
+  "status": "succeeded",
+  "trigger": "tournament",
+  "rated": true,
+  "replay_state": "available",
+  "replay_availability": "available",
+  "created_at": "2026-10-15T03:00:00.588041+00:00",
+  "started_at": "2026-10-15T03:00:05.057455+00:00",
+  "finished_at": "2026-10-15T03:00:41.999197+00:00",
+  "error": null,
+  "result": {
+    "net": [
+      3872,
+      12,
+      -11738,
+      22187,
+      6417,
+      -20750
+    ],
+    "hands": 240,
+    "ranks": [
+      2,
+      3,
+      4,
+      0,
+      1,
+      5
+    ],
+    "steps": 1783,
+    "teams": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "faults": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "reason": "duplicate_complete",
+    "scores": [
+      161.333,
+      0.5,
+      -489.083,
+      924.458,
+      267.375,
+      -864.583
+    ],
+    "winner": 3,
+    "rotations": 6,
+    "base_hands": 40,
+    "seating_id": "williams-private-relabel-v1",
+    "event_count": 3682,
+    "frame_count": 34932,
+    "recording_id": "rsi-poker.recording-24.v2",
+    "runner_version": "rsi-quickjs-2",
+    "broadcast_ticks": 34931000,
+    "simulation_version": "rsi-poker-4.0"
+  },
+  "training_seats": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ]
+}
