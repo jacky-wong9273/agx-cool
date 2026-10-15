@@ -15,6 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-15 | 8 jobs, H1-v6 v6 `3ae5c6f3b970`, 00:10–01:20Z | PR #29: `traces/2026-10-15_h1v6_*_training.jsonl`, `traces/2026-10-15_h1v6_3ae5c6f3b970_submission.json` | Expert re-score `LEARN_H1v6_8matches.md`. Blobs stay on PR #29. |
 | 2026-10-14 | `eb595415-af4f-4c33-a89b-7ad59835fad4` (H1-v4 v5, own seat 0) | `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_training.jsonl`, `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_replay.json` | H1-v4 feedback tip vs T30 and H1-v3; H1-v5 learn `LEARN_H1v4_eb595415.md` |
 | 2026-10-14 | `191812ca-e626-4dbc-bc34-4a3b3d5bb53f` (H1-v3 v4, own seat 4) | `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_training.jsonl`, `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_replay.json` | H1-v3 feedback tip vs T30 |
 | 2026-10-14 | `52c90d1c`, `359a1699`, `bfa5d3c7` | not exported in this commit; learn note `LEARN_H1v2_v3traces.md` | H1-v3 learn from tip v3 H1-v2 pool |
@@ -23,6 +24,14 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-15 — H1-v6 Expert re-score, eight version-6 matches (docs only)
+
+- **Why:** Poker Game Expert re-score (2026-10-15) of the eight agx version-6 matches on PR #29. Fold-to-open is the only missed gate. The next cut is locked as H1-v7 and is not coded here.
+- **What changed:** `docs/poker/LEARN_H1v6_8matches.md`. `poker/runscript.js` is unchanged. No agx.cool submit. Git `main` is unchanged. `tank/` is unchanged. Prior reviews are indexed in `docs/poker/REVIEWS.md`.
+- **Data-driven results:** **HOLD main.** Keep tip v6 and `LATE_3BET`. Fold-to-open **684/712 (96.1%)** is the miss: UTG **216/219 (98.6%)** and HJ **194/197 (98.5%)** are **416/712 (58%)** of the faces, and `LATE_3BET` skips both. CO **146/156 (93.6%)** and BTN **103/109 (94.5%)** are already at or under 95%. PASS: faults 0, VPIP 8.91%, BB-vs-SB fold 80.6% (25/31), 3-bet fold-through 75%, 4-bet 0%, mbb median −1.8125, place median 3, 8/8 above T30 (−363.5). Versus the H1-v4 overnight sample: mbb median −83.3 → −1.8, place 4 → 3, VPIP 4.87% → 8.91%, BB fold 97.8% → 80.6%, fold-to-open 97.3% → 96.1%.
+- **Next:** H1-v7, locked in the learn: extend the `LATE_3BET` medium band to an HJ open (same 3×, no-caller, min-open, stack cap); tighten UTG to JJ+/AQ+/AKs; no flat-call yet. Tip v6 stays until a re-smoke passes and Jacky says go.
+- **Traces:** PR #29, `docs/poker/traces/2026-10-15_h1v6_*`. Learn: `docs/poker/LEARN_H1v6_8matches.md`.
 
 ### 2026-10-14 — H1-v5 hotfix: blocker 3bet requires no preflop caller (`dev` only)
 
