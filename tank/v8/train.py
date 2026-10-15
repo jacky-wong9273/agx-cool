@@ -11,12 +11,15 @@ A lost life is not subtracted again there; the taken-out curve covers it.
 
 CUDA when it is present (policy batch). CPU smoke otherwise, unless ``--full``.
 
-A full run caps at 1000 rounds of 1200 ticks. Every ``--eval-every`` rounds
-(default 5) a fixed greedy held league scores mean place, then mean score.
-That league is 3 greedy partitions plus ``--scripted-tables`` v5/v6 tables
-(default 3). The best weights are checkpointed. Training stops after
-``--patience`` rounds (default 50) with no improvement. The JS export loads
-that checkpoint.
+A full run caps at 1000 rounds of 1200 ticks at hidden width 256. Every
+``--eval-every`` rounds (default 5) a fixed greedy held league scores mean
+place, then mean score. That league is 3 greedy partitions plus
+``--scripted-tables`` v5/v6 tables (default 3). Adam's peak is ``--lr``
+(3e-4): a 5-round linear warmup when the cap is longer than that, then
+cosine decay to ``--lr-end`` (3e-5). Entropy anneals linearly from 0.01 to
+0.001 over the same cap. The best weights are checkpointed. Training stops
+after ``--patience`` rounds (default 50) with no improvement. The JS export
+loads that checkpoint.
 """
 
 from __future__ import annotations
@@ -55,13 +58,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--reward", choices=("default", "place_only", "place_jacky"), default="default")
     p.add_argument("--rounds", type=int, default=None)
     p.add_argument("--ticks", type=int, default=None)
-    p.add_argument("--hidden", type=int, default=128)
-    p.add_argument("--lr", type=float, default=3e-4)
+    p.add_argument("--hidden", type=int, default=256)
+    p.add_argument("--lr", type=float, default=3e-4, help="Adam peak learning rate")
+    p.add_argument("--lr-end", type=float, default=3e-5, help="cosine floor at the last round of the cap")
+    p.add_argument("--warmup", type=int, default=5, help="linear warmup rounds when the cap is longer than this")
     p.add_argument("--gamma", type=float, default=0.999)
     p.add_argument("--lam", type=float, default=0.95)
     p.add_argument("--clip", type=float, default=0.2)
     p.add_argument("--epochs", type=int, default=4)
-    p.add_argument("--entropy", type=float, default=0.01)
+    p.add_argument("--entropy", type=float, default=0.01, help="entropy bonus on round 1")
+    p.add_argument("--entropy-end", type=float, default=0.001, help="entropy bonus on the last round of the cap")
     p.add_argument("--window", type=int, default=50)
     p.add_argument("--taken-c", type=float, default=2.0)
     p.add_argument("--device", default="auto")
@@ -91,6 +97,47 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def log(msg: str) -> None:
     print(msg, flush=True)
+
+
+def scheduled_lr(round_no: int, rounds_cap: int, lr_start: float, lr_end: float, warmup: int) -> float:
+    """Learning rate for this 1-based round.
+
+    The Adam peak is ``lr_start``. When the cap is longer than ``warmup``,
+    rounds 1..warmup ramp linearly from ``lr_start / warmup`` up to
+    ``lr_start``, and the remaining rounds cosine-decay from that peak to
+    ``lr_end``. A shorter cap (smoke is 2) skips warmup, so round 1 is
+    ``lr_start`` and the last round is ``lr_end``.
+    """
+    cap = max(int(rounds_cap), 1)
+    warm = int(warmup)
+    if warm > 0 and cap > warm and round_no <= warm:
+        return lr_start * (round_no / warm)
+    if warm > 0 and cap > warm:
+        progress = (round_no - warm) / (cap - warm)
+    elif cap == 1:
+        progress = 1.0
+    else:
+        progress = (round_no - 1) / (cap - 1)
+    progress = min(1.0, max(0.0, progress))
+    return lr_end + 0.5 * (lr_start - lr_end) * (1.0 + math.cos(math.pi * progress))
+
+
+def scheduled_entropy(round_no: int, rounds_cap: int, start: float, end: float) -> float:
+    """Linear anneal. Round 1 is ``start``. The last round of the cap is ``end``."""
+    cap = max(int(rounds_cap), 1)
+    if cap == 1:
+        return end
+    progress = min(1.0, max(0.0, (round_no - 1) / (cap - 1)))
+    return start + (end - start) * progress
+
+
+def apply_round_schedule(opts, round_no: int, args) -> tuple[float, float]:
+    lr_now = scheduled_lr(round_no, args.rounds, args.lr, args.lr_end, args.warmup)
+    ent_now = scheduled_entropy(round_no, args.rounds, args.entropy, args.entropy_end)
+    for opt in opts:
+        for group in opt.param_groups:
+            group["lr"] = lr_now
+    return lr_now, ent_now
 
 
 def pick_device(name: str) -> str:
@@ -434,7 +481,7 @@ def gae(trs: list[TR], lam: float) -> tuple[list[float], list[float]]:
     return advs, rets
 
 
-def ppo_update(net: DecisionNet, opt, trs: list[TR], args, device: str) -> dict:
+def ppo_update(net: DecisionNet, opt, trs: list[TR], args, device: str, entropy: float | None = None) -> dict:
     if len(trs) < 2:
         return {"skipped": 1}
     advs, rets = gae(trs, args.lam)
@@ -469,7 +516,8 @@ def ppo_update(net: DecisionNet, opt, trs: list[TR], args, device: str) -> dict:
         ratio = torch.exp(lp - old)
         surr = ratio * adv_t
         clipped = torch.clamp(ratio, 1.0 - args.clip, 1.0 + args.clip) * adv_t
-        loss = -torch.min(surr, clipped).mean() + 0.5 * nn.functional.mse_loss(out["value"], ret_t) - args.entropy * ent.mean()
+        entropy_coef = args.entropy if entropy is None else entropy
+        loss = -torch.min(surr, clipped).mean() + 0.5 * nn.functional.mse_loss(out["value"], ret_t) - entropy_coef * ent.mean()
         load_terms = []
         for i, t in enumerate(trs):
             if t.loadout_index is None or t.loadout_feat is None:
@@ -750,6 +798,8 @@ def main(argv: list[str] | None = None) -> dict:
         f"rounds={args.rounds} ticks={args.ticks} hidden={args.hidden} features={dim} "
         f"smoke={args.smoke} patience={args.patience} eval_every={args.eval_every} "
         f"eval_rounds={args.eval_rounds} scripted_tables={args.scripted_tables} "
+        f"lr={args.lr:.3e} lr_end={args.lr_end:.3e} warmup={args.warmup} "
+        f"entropy={args.entropy:.4f} entropy_end={args.entropy_end:.4f} "
         f"frozen_place_ceiling={args.frozen_place_ceiling}"
     )
     train_t0 = time.perf_counter()
@@ -762,15 +812,19 @@ def main(argv: list[str] | None = None) -> dict:
         out = Path(args.out)
         for rnd in range(args.rounds):
             rounds_ran = rnd + 1
-            log(f"round {rounds_ran}/{args.rounds} start")
+            lr_now, ent_now = apply_round_schedule(opts, rounds_ran, args)
+            log(f"round {rounds_ran}/{args.rounds} start  lr={lr_now:.3e}  entropy={ent_now:.4f}")
             rnd_t0 = time.perf_counter()
             traj, stats = play_round(nets, pool, rng, args, device, greedy=False)
             loss_rows = []
             for i, net in enumerate(nets):
-                loss_rows.append(ppo_update(net, opts[i], traj[i], args, device))
+                loss_rows.append(ppo_update(net, opts[i], traj[i], args, device, entropy=ent_now))
             elapsed = time.perf_counter() - rnd_t0
             ntrans = sum(len(traj[i]) for i in range(N_NETS))
-            log(f"round {rounds_ran}/{args.rounds} end  {elapsed:.2f}s  transitions={ntrans}")
+            log(
+                f"round {rounds_ran}/{args.rounds} end  {elapsed:.2f}s  transitions={ntrans}  "
+                f"lr={lr_now:.3e}  entropy={ent_now:.4f}"
+            )
             log(render_leaderboard(stats, loss_rows))
             if args.skip_eval or args.eval_every <= 0 or rounds_ran % args.eval_every != 0:
                 continue
@@ -849,6 +903,11 @@ def main(argv: list[str] | None = None) -> dict:
             "eval_every": args.eval_every,
             "eval_rounds": args.eval_rounds,
             "scripted_tables": args.scripted_tables,
+            "lr": args.lr,
+            "lr_end": args.lr_end,
+            "warmup": args.warmup,
+            "entropy": args.entropy,
+            "entropy_end": args.entropy_end,
             "frozen_place_ceiling": args.frozen_place_ceiling,
             "ticks": args.ticks,
             "hidden": args.hidden,

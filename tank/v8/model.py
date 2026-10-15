@@ -15,7 +15,7 @@ from tank.v8.constants import N_AIM, N_FIRE, N_LOADOUT, N_MOVE, N_UTIL
 
 
 class DecisionNet(nn.Module):
-    def __init__(self, in_dim: int, hidden: int = 128):
+    def __init__(self, in_dim: int, hidden: int = 256):
         super().__init__()
         self.in_dim = in_dim
         self.hidden = hidden

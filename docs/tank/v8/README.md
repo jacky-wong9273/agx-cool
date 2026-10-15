@@ -12,7 +12,7 @@ From the repo root, on the 4060 box:
 bash tank/v8/run.sh
 ```
 
-That installs `torch` and runs `python -m tank.v8.train`. With CUDA this is the full loop: a cap of 1000 rounds, 1200 ticks, a held-league check every 5 rounds, early stop, JS export of the best checkpoint, and the parity gate. On a machine without CUDA the same command is a smoke loop (2 rounds, 100 ticks) unless you pass `--full`.
+That installs `torch` and runs `python -m tank.v8.train`. With CUDA this is the full loop: a cap of 1000 rounds, 1200 ticks, hidden width 256, a held-league check every 5 rounds, early stop, JS export of the best checkpoint, and the parity gate. On a machine without CUDA the same command is a smoke loop (2 rounds, 100 ticks) unless you pass `--full`. The training schedule is in `docs/tank/v8/TRAINING.md`.
 
 The notebook `tank/v8/train_v8.ipynb` is the same loop, Run All from the repo root. Run All stays on the smoke loop so a CPU kernel does not start the 1000-round cap.
 
@@ -29,6 +29,17 @@ python -m unittest tank.v8.tests.test_v8
 ```
 
 Seed is `20261015` (`--seed` overrides it).
+
+## Training strategy
+
+Cut A keeps the reward, the 1000-round cap, patience 50, and the held-league early stop. It changes three levers: trunk width, the learning rate, and the entropy bonus. Formulas, the full knob list, and the source-size budget are in `docs/tank/v8/TRAINING.md`.
+
+- Hidden width defaults to 256 (`--hidden` still overrides). A random-init export of that width is about 3.4 MiB of JS. Width 512 is about 9.6 MiB, past a 4 MiB source budget.
+- Adam's peak stays `3e-4`. On a full run the first 5 rounds ramp linearly up to that peak, then cosine decay reaches `3e-5` on round 1000. Smoke's cap is 2, so it skips warmup: round 1 is `3e-4` and round 2 is `3e-5`. Each round logs `lr=` and `entropy=`.
+- The entropy bonus anneals linearly from `0.01` on round 1 to `0.001` on the last round of the cap.
+- Held league: every 5 training rounds, 3 greedy partitions plus 3 scripted v5/v6 tables. The log prints `scripted table i/3`. Smoke still plays one scripted table.
+
+These are capacity, a smaller step size later in the run, and less late policy noise. Deeper nets, recurrence, imitation of the frozen bots, and population-based training are not in this cut. A wider export changes `best.js` size, so the source-size check needs another look after a real export. That check is outside this change.
 
 ## Reward
 
@@ -125,7 +136,7 @@ Before the final eval and the JS export, the run loads `checkpoints/best` when i
 
 ## Network and actions
 
-Trunk: two ReLU layers, width 128 by default. Factored categorical heads:
+Trunk: two ReLU layers, width 256 by default (`--hidden`). Factored categorical heads:
 
 | Head | Values |
 | --- | --- |
@@ -227,11 +238,11 @@ Parity gate, fail the process on a miss:
 
 ## What a 4060 run costs
 
-Policy width 128 and feature width 348 are small next to the tick loop. CUDA speeds the batched forward and the PPO update. The three matches, and the Node processes for v5 and v6, stay on CPU.
+Policy width 256 and feature width 348 are small next to the tick loop. CUDA speeds the batched forward and the PPO update. The three matches, and the Node processes for v5 and v6, stay on CPU.
 
 The full cap is 1000 rounds × 1200 ticks × 3 matches. That cap is the maximum, not the length a run is expected to use. A held check every 5 rounds plays `--eval-rounds` greedy partitions (3 in the full setting) and 3 scripted tables. Each of those calls still simulates 3 matches; only the first match of a scripted partition is recorded as the v5/v6 table. Those checks can take longer than the training rounds they sit between. Patience 50 ends the run once a check shows no better mean place for 50 rounds, which is the check at round 55 if the baseline at round 5 never improves. Smoke is still 2 rounds × 100 ticks, one greedy round, and one scripted table, and with the default `eval_every` of 5 it does not run a periodic check.
 
-On this CPU sandbox (no CUDA, torch 2.14) an earlier 2×100 smoke, before this checkpoint loop, took 0.35s and 0.33s for the two training rounds. Feature parity was 0. Forward parity was 1.1e-16. The best smoke net was `net_03` (cloak). Its parameter hash is `2544bdb078c75da5e5cfe234c8b5f97a132b6f757e68500f4366bec5ea2f9a30`. The exported file `tank/v8/exports/best.js` hashes to `1e13d54094413d51276fea08cb25020695512da9d841c27f02b68c2e2cb4fcf8`. Those digests are that 2×100 smoke, not a 1200-tick run. A 1200-tick round is about twelve times the tick count before the frozen bots' pathfinding is counted, so a full round is seconds of CPU simulation, and one held check is many such rounds. The 4060 runs that same tick loop on CPU and moves the MLP and the PPO update onto CUDA. The network is width 128 on a 348-vector, so the GPU share is the small part of the wall clock.
+On this CPU sandbox (no CUDA, torch 2.14) an earlier 2×100 smoke at width 128, before this checkpoint loop, took 0.35s and 0.33s for the two training rounds. Feature parity was 0. Forward parity was 1.1e-16. The best smoke net was `net_03` (cloak). Its parameter hash is `2544bdb078c75da5e5cfe234c8b5f97a132b6f757e68500f4366bec5ea2f9a30`. The exported file hashed to `1e13d54094413d51276fea08cb25020695512da9d841c27f02b68c2e2cb4fcf8` and was about 1.36 MiB. Those digests are that width-128 smoke, not a 1200-tick run and not the width-256 default. A 1200-tick round is about twelve times the tick count before the frozen bots' pathfinding is counted, so a full round is seconds of CPU simulation, and one held check is many such rounds. The 4060 runs that same tick loop on CPU and moves the MLP and the PPO update onto CUDA. The network is width 256 on a 348-vector, so the GPU share is still the small part of the wall clock.
 
 ## Assumptions still open
 
@@ -259,5 +270,5 @@ Tagged `ASSUME` in `tank/v8/constants.py`. They are implemented and tested, and 
 - Seed `20261015`
 - Weights hash procedure above; the run writes the digests
 - Holdout parity and league eval against v5 and v6, printed in `summary.json`
-- Per-round leaderboard, held-league early stop (`patience` 50, `eval_every` 5, 3 scripted tables), and best-checkpoint export
+- Per-round leaderboard, held-league early stop (`patience` 50, `eval_every` 5, 3 scripted tables), width 256, cosine learning rate, entropy anneal, and best-checkpoint export (`docs/tank/v8/TRAINING.md`)
 - AGX drop-in: `tank/v8/exports/best.js` and `net_00.js` … `net_09.js`, weights inline, legal commands only

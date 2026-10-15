@@ -1,0 +1,97 @@
+# Tank v8 training strategy
+
+This is the schedule behind `python -m tank.v8.train` and `bash tank/v8/run.sh`. The reward, the non-finite `wait` gate, and `tank/runscript.js` are unchanged. Nothing here is tipped.
+
+## Cut A
+
+Three levers, on top of the held-league early stop already in this branch:
+
+| Lever | Default | What it does |
+| --- | --- | --- |
+| `--hidden` | 256 | Wider trunk. `--hidden 128` is the previous width. |
+| Adam + cosine | peak `3e-4`, floor `3e-5` | Large steps early, small steps by the end of the cap. |
+| `--entropy` | `0.01` → `0.001` | Explore early. The late policy that gets checkpointed is less noisy. |
+
+Deferred, not in this cut: a deeper trunk, a recurrent policy, imitation of frozen v5/v6, and population-based training.
+
+## Knobs
+
+PPO is factored across move, aim, fire, and util. The loadout head is trained once per match for the six free nets. Illegal logits are −1e9. γ = 0.999 per tick inside a decision interval. GAE λ = 0.95. Clip 0.2. Four epochs per round. Value loss weight 0.5. Gradient clip 0.5. The place bonus lands on the final tick.
+
+| Flag | Full default | Smoke default | Role |
+| --- | --- | --- | --- |
+| `--rounds` | 1000 cap | 2 | Training rounds. Early stop can end sooner. |
+| `--ticks` | 1200 | 100 | Match length. |
+| `--hidden` | 256 | 256 | Trunk width. |
+| `--lr` | `3e-4` | `3e-4` | Adam peak. |
+| `--lr-end` | `3e-5` | `3e-5` | Learning rate on the last round of the cap. |
+| `--warmup` | 5 | skipped (cap is 2) | Linear ramp up to `--lr` when the cap is longer than this. |
+| `--entropy` | 0.01 | 0.01 | Entropy bonus on round 1. |
+| `--entropy-end` | 0.001 | 0.001 | Entropy bonus on the last round of the cap. |
+| `--gamma` | 0.999 | 0.999 | Per-tick discount. |
+| `--lam` | 0.95 | 0.95 | GAE λ. |
+| `--clip` | 0.2 | 0.2 | PPO clip. |
+| `--epochs` | 4 | 4 | PPO epochs per round. |
+| `--patience` | 50 | 50 | Rounds without a better held place. |
+| `--eval-every` | 5 | 5 | Held-league period. `0` disables periodic checks. |
+| `--eval-rounds` | 3 | 1 | Greedy partitions inside each held league. |
+| `--scripted-tables` | 3 | 1 | v5/v6 tables inside each held league. |
+| `--seed` | 20261015 | 20261015 | |
+
+`--full` and `--smoke` select the round and tick defaults. Passing `--rounds`, `--ticks`, `--hidden`, or `--scripted-tables` overrides that default. CPU with no flags is smoke.
+
+## Learning rate
+
+Adam is constructed at `--lr` (`3e-4`). Each round overwrites the param-group rate before the PPO update and prints it on the round start and end lines (`lr=`).
+
+Let the round index `t` run from 1 to the cap `C`, peak `η`, floor `η_min`, warmup `W`.
+
+When `C > W` (the full cap, `W = 5`):
+
+- For `t ≤ W`, `η_t = η · t / W`. Round 1 is `η/5` (`6e-5`). Round 5 is `η` (`3e-4`).
+- For `t > W`, progress `p = (t − W) / (C − W)` and `η_t = η_min + ½ (η − η_min) (1 + cos(π p))`. Round `C` is `η_min` (`3e-5`).
+
+When `C ≤ W` (smoke, `C = 2`), warmup is skipped:
+
+- `p = (t − 1) / (C − 1)`
+- Round 1 is `η` (`3e-4`). Round `C` is `η_min` (`3e-5`).
+
+`--warmup 0` is pure cosine on any cap: round 1 is `3e-4`, the last round is `3e-5`.
+
+## Entropy
+
+Linear over the same cap, independent of the learning-rate warmup:
+
+```text
+bonus(t) = 0.01 + (0.001 − 0.01) · (t − 1) / (C − 1)
+```
+
+Round 1 is 0.01. The last round of the cap is 0.001. Smoke therefore uses 0.01 then 0.001. The round log prints `entropy=`.
+
+## Held loop
+
+Every `--eval-every` rounds (default 5) the trainer rebuilds `Random(seed + 10007)` and plays a fixed greedy league: `--eval-rounds` shuffled partitions (3 on a full run, 1 on smoke) plus the scripted tables. The metric is the best net's mean place, then its mean score. A lower place index wins. A tied place with a higher score wins.
+
+The three full-run tables are `[0, v5, v6, 1]`, `[1, v5, v6, 2]`, and `[2, v5, v6, 3]`. The log prints `scripted table i/3`. Smoke's one table is `[0, v5, v6, 4]` and prints `scripted table i/1`. Each call still simulates three matches. Only the first match of a scripted partition is recorded.
+
+The first check saves all 10 nets under `tank/v8/exports/checkpoints/rNNNN/` and `checkpoints/best/`. Later checks save only when the metric improves. If the best round is unchanged for `--patience` rounds (50), training stops. Before the final eval and the JS export, the run loads `checkpoints/best` when it exists.
+
+`--skip-eval` skips periodic checks and the final league. A smoke run is shorter than `eval_every`, so it does not checkpoint and exports the last weights.
+
+## Source budget
+
+AGX takes one JS file with the weights inlined. The export is `json.dumps` of the float lists plus `tank/v8/js_policy.js`, not a packed binary. Measured on an untrained net (the digit count is the same order after training):
+
+| Width | Parameters | JS size |
+| --- | ---: | ---: |
+| 128 | 64,151 | 1.36 MiB |
+| 256 | 161,047 | 3.41 MiB |
+| 512 | 453,143 | 9.58 MiB |
+
+Parameters are `H² + 373H + 23` at feature width 348 (two hidden layers, six heads). A 4 MiB source budget fits width 256 and does not fit width 512. An earlier note of about 1.9 MiB for width 256 does not match this JSON encoding. A width-256 smoke export of `best.js` was 3,570,371 bytes (3.40 MiB). Width 256 is still the one under 4 MiB.
+
+Changing the width changes `best.js`. The source-size check has to be run again on a real export. That re-check is not part of this change.
+
+## Why these three
+
+The held league already decides which checkpoint ships, so the late PPO updates should not thrash it. A wider trunk is the capacity gain that still lands in one file. Cosine decay keeps the early search at `3e-4` and the late updates near `3e-5`. The entropy anneal does the same for action noise: the bonus is there while the league is still moving, and it is an order of magnitude smaller on the last round. The warmup exists so a 1000-round run does not take a full-size step on round 1; smoke is too short for that ramp, so its first round stays at the peak.

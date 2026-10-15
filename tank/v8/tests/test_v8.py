@@ -40,6 +40,8 @@ from tank.v8.train import (
     parse_args,
     render_leaderboard,
     save_checkpoint,
+    scheduled_entropy,
+    scheduled_lr,
     scripted_plans,
 )
 
@@ -553,6 +555,15 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertEqual(full.eval_every, 5)
         self.assertEqual(full.eval_rounds, 3)
         self.assertEqual(full.scripted_tables, 3)
+        self.assertEqual(full.hidden, 256)
+        self.assertEqual(full.lr, 3e-4)
+        self.assertEqual(full.lr_end, 3e-5)
+        self.assertEqual(full.warmup, 5)
+        self.assertEqual(full.entropy, 0.01)
+        self.assertEqual(full.entropy_end, 0.001)
+        narrow = parse_args(["--full", "--hidden", "128"])
+        apply_defaults(narrow)
+        self.assertEqual(narrow.hidden, 128)
         self.assertIsNone(full.frozen_place_ceiling)
         plans = scripted_plans(full)
         self.assertEqual(len(plans), 3)
@@ -591,6 +602,21 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertTrue(metric_improved((1.0, -4.0, 3), None))
         self.assertTrue(metric_improved((1.0, -5.0, 1), (1.0, -4.0, 0)))
         self.assertFalse(metric_improved((2.0, -9.0, 0), (1.5, -4.0, 2)))
+
+    def test_lr_cosine_and_entropy_anneal_over_the_cap(self):
+        self.assertAlmostEqual(scheduled_lr(1, 2, 3e-4, 3e-5, 5), 3e-4)
+        self.assertAlmostEqual(scheduled_lr(2, 2, 3e-4, 3e-5, 5), 3e-5)
+        self.assertAlmostEqual(scheduled_lr(1, 1000, 3e-4, 3e-5, 5), 3e-4 / 5)
+        self.assertAlmostEqual(scheduled_lr(5, 1000, 3e-4, 3e-5, 5), 3e-4)
+        self.assertAlmostEqual(scheduled_lr(1000, 1000, 3e-4, 3e-5, 5), 3e-5)
+        self.assertAlmostEqual(scheduled_lr(1, 1000, 3e-4, 3e-5, 0), 3e-4)
+        self.assertAlmostEqual(scheduled_lr(1000, 1000, 3e-4, 3e-5, 0), 3e-5)
+        self.assertGreater(scheduled_lr(500, 1000, 3e-4, 3e-5, 5), 3e-5)
+        self.assertLess(scheduled_lr(500, 1000, 3e-4, 3e-5, 5), 3e-4)
+        self.assertAlmostEqual(scheduled_entropy(1, 1000, 0.01, 0.001), 0.01)
+        self.assertAlmostEqual(scheduled_entropy(1000, 1000, 0.01, 0.001), 0.001)
+        self.assertAlmostEqual(scheduled_entropy(1, 2, 0.01, 0.001), 0.01)
+        self.assertAlmostEqual(scheduled_entropy(2, 2, 0.01, 0.001), 0.001)
 
     def test_patience_and_frozen_ceiling(self):
         reason, poor, _note = next_stop(10, 10, 50, None, 2.0, None)
