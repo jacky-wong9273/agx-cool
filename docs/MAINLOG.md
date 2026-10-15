@@ -8,6 +8,14 @@ Retired as the sole log. Append shipping entries to the competition report:
 The v0 template bootstrap entry is in both reports. Models: [tank/MODEL.md](tank/MODEL.md), [poker/MODEL.md](poker/MODEL.md).
 
 
+## 2026-10-15 — tank v6 posted (agx version 6)
+
+Tank only. Poker was not posted. Nothing on `main`.
+
+SHA `3c5a8fb880395a6585b9bbd3fec49919831a62a6`, blob `11fd023abc580c6b5b2f3596857c3ea98fdc1484`, 29,980 bytes. agx version **6**, code_hash `5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d` (`5ad16ec5f35e`), `version_id` `a743cb80-e494-4660-a290-f732931ac435`, `request_id` `55a73780-190c-5936-8897-c95c2974a80b`, created `2026-10-15T00:03:56.168057+00:00`. Admit `x-request-id` `8b4d4dcab27a4f5c946e7407521daab0` (202), status `b3a55f2fc34d400f88dfabf1a1b363c2` (passed), confirm `af248660f2aa4381997b653bd1f8db77` (201).
+
+Eight ranked matches, 00:05Z–00:40Z. Stars median 8.5, place median 1.5, wins 4/8, faults 0, fire in every match, ticks at 1 hp median 152.5. Deaths/match 2.125 and ring 1 hp off-star deaths 15/17 (88%) miss their bars. Stars stay above 5, so D5 stays. Detail: [tank/REPORT.md](tank/REPORT.md). Traces: `docs/tank/traces/2026-10-15_v6_*`.
+
 ## 2026-10-15 08:00 HKT runscripts (PR #26 into `dev`)
 
 No agx.cool submit from this branch (deploy agents post the SHA). Nothing on `main`.

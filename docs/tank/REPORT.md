@@ -15,6 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-10-15 | v6 `5ad16ec5f35e` | eight ranked rounds 00:05–00:40Z (`f73461f9`, `f24b2e11`, `cd4d3fb0`, `f8ae1fde`, `827c76af`, `a24d0e70`, `e5d2aa23`, `cbfb5e5d`) | `traces/2026-10-15_v6_*` | Live D1–D5 gates. Stars and place pass; deaths and ring off-star deaths miss. D5 stays. |
 | 2026-10-15 | v3–v5 overnight | 157 jobs, 10:00–23:00Z (`20c1914c` × 135, `21f256bd` × 21, `4feadae1` × 1) | `traces/2026-10-15_overnight_*_training.jsonl`, `traces/2026-10-15_overnight_jobs.jsonl` | Live star-farm vs cloak; PR #24 low-hp read. Full table in `OVERNIGHT_2026-10-15.md` |
 | 2026-10-14 | v3 `4feadae11754` | `085e7fd3-c0d6-497e-8003-548378fc88cc` | `traces/2026-10-14_v3_4feadae11754_085e7fd3-c0d6-497e-8003-548378fc88cc_*` | Version 3 gate miss, seat 2: stars 1, early death tick 352, faults 0/271 |
 | 2026-10-14 | v3 `4feadae11754` | `7b9315ca-b560-4108-8d83-b0b52cb243b8` | `traces/2026-10-14_v3_4feadae11754_7b9315ca-b560-4108-8d83-b0b52cb243b8_*` | Version 3 gate miss, seat 2: stars 1, early deaths 0, wait-only 86%, idle t596–1200 at `[4,17]`, faults 0/467 |
@@ -24,6 +25,63 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live on `main` under `traces/` (the version-3 ship commit). This `dev` cut cites them and does not re-post. Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-15 — v6 D1–D5 live tip (agx version 6, SHA `3c5a8fb`)
+
+- **Why:** Overnight version 5 (n=135) dies 1.94 times a match, and 174/297 deaths (59%) are at 1 hp inside Chebyshev 3 off a star cell. D5 holds a covered cell in that no-star window instead of the D3 ring cell. The live test is the PR #26 gate list, judged on the first 8 ranked matches after the post.
+- **What changed:** Posted `tank/runscript.js` only, bytes of `3c5a8fb880395a6585b9bbd3fec49919831a62a6` (blob `11fd023abc580c6b5b2f3596857c3ea98fdc1484`, 29,980 bytes, sha256 `5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d`). The file was not edited for this tip. Poker was not posted. Git `main` was not updated. One admission POST, then one confirm POST. Notes: `v6 D1-D5 low-hp cover from 3c5a8fb (PR #26; tank only; not main)`.
+- **Live tip:** agx version **6**, `request_id` `55a73780-190c-5936-8897-c95c2974a80b`, `code_hash` `5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d` (`5ad16ec5f35e`), `version_id` `a743cb80-e494-4660-a290-f732931ac435`, `created_at` `2026-10-15T00:03:56.168057+00:00`. POST **202** `admission_checking` (`x-request-id` `8b4d4dcab27a4f5c946e7407521daab0`; `source_sha256` matches the file). Status GET `passed` (`x-request-id` `b3a55f2fc34d400f88dfabf1a1b363c2`). Confirm POST **201** (`x-request-id` `af248660f2aa4381997b653bd1f8db77`), entry `active`, `effective` `next_round`. `GET /me/competitions` shows tank `current_version` 6. All eight training headers carry this `version_id` and `source_hash`.
+- **Data-driven results:** Eight ranked rounds, 00:05Z through 00:40Z. Points are the final replay score (`3·kills + 2·stars + 2·lives left`). Ticks at 1 hp count alive simulation ticks with `hp == 1`. A ring off-star death is `hp == 1` before the kill, Chebyshev ≤ 3 from the floored center, and the cell is not one of the five star sites. Place is `ranks[seat] + 1`. Faults are decision `fault: true` plus `result.faults[seat]`. Fire is a `fire` command in the training action. Hit rate is replay hits divided by replay shots.
+
+  | Round | Job | Seat | Place | Points | Stars | Kills | Deaths | 1 hp ticks | Ring 1 hp off-star | Hit | Wait | Longest idle | Faults | Fires |
+  | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+  | 00:05 | `f73461f9` | 1 | 1 | 55 | 18 | 5 | 1 | 60 | 1/1 | 40.0% | 30.7% | 27 | 0 | 34 |
+  | 00:10 | `f24b2e11` | 2 | 1 | 36 | 13 | 2 | 1 | 51 | 1/1 | 36.7% | 35.0% | 33 | 0 | 50 |
+  | 00:15 | `cd4d3fb0` | 2 | 1 | 26 | 9 | 2 | 2 | 163 | 1/2 | 20.5% | 14.4% | 12 | 0 | 49 |
+  | 00:20 | `f8ae1fde` | 3 | 4 | 7 | 2 | 1 | 3 | 98 | 2/3 | 22.2% | 0.8% | 8 | 0 | 37 |
+  | 00:25 | `827c76af` | 2 | 2 | 25 | 8 | 3 | 3 | 338 | 3/3 | 41.7% | 31.3% | 33 | 0 | 40 |
+  | 00:30 | `a24d0e70` | 0 | 3 | 14 | 4 | 2 | 3 | 142 | 3/3 | 34.1% | 9.5% | 14 | 0 | 42 |
+  | 00:35 | `e5d2aa23` | 1 | 3 | 10 | 5 | 0 | 3 | 289 | 3/3 | 40.7% | 22.5% | 32 | 0 | 27 |
+  | 00:40 | `cbfb5e5d` | 2 | 1 | 36 | 10 | 4 | 1 | 356 | 1/1 | 28.2% | 21.8% | 31 | 0 | 40 |
+
+  Deaths, all 17 at 1 hp. The two that are outside the off-star ring bucket are `cd4d3fb0` tick 134 cell `[4, 8]` (Chebyshev 6) and `f8ae1fde` tick 619 cell `[10, 10]` (center star site).
+
+  | Round | Tick | Cell | Killer | Loadout |
+  | --- | ---: | --- | --- | --- |
+  | 00:05 | 228 | `[11, 10]` | li xintong | boost |
+  | 00:10 | 462 | `[8, 9]` | Oliver James | shield |
+  | 00:15 | 134 | `[4, 8]` | Joe Lo | boost |
+  | 00:15 | 289 | `[8, 10]` | Joe Lo | boost |
+  | 00:20 | 110 | `[10, 9]` | Oliver James | shield |
+  | 00:20 | 411 | `[11, 11]` | tommy_b | boost |
+  | 00:20 | 619 | `[10, 10]` | tommy_b | boost |
+  | 00:25 | 115 | `[9, 9]` | 小刘鸭 | shield |
+  | 00:25 | 330 | `[9, 9]` | 小刘鸭 | shield |
+  | 00:25 | 995 | `[9, 8]` | 小刘鸭 | shield |
+  | 00:30 | 196 | `[9, 11]` | COMP7607 Classroom Demo | shield |
+  | 00:30 | 385 | `[12, 10]` | PigTester001 | shield |
+  | 00:30 | 565 | `[13, 8]` | PigTester001 | shield |
+  | 00:35 | 257 | `[12, 8]` | 小刘鸭 | shield |
+  | 00:35 | 386 | `[8, 7]` | 小刘鸭 | shield |
+  | 00:35 | 652 | `[11, 13]` | Bunz | shield |
+  | 00:40 | 111 | `[10, 9]` | probablyjoe | pierce |
+
+  D1–D5 on these eight logs: 41 decisions at 1 hp with the shield down facing a hot center star, 3 of them standing on that star and 4 moving closer. Shield-down close-line windows 135, and the next cell broke the line in 101; 4 deaths landed within 8 ticks of a shield drop. Repair pickups 12, and 0 of them while we were strictly nearest to a live star. D5's window (1 hp, shield down and on cooldown, no live star, a rival in sight) covers 687 ticks, 311 of them (45%) already on a covered cell.
+
+  | Gate | Bar | Result | Call |
+  | --- | --- | --- | --- |
+  | Faults | 0 | 0 decisions, 0 outcome | PASS |
+  | Fire | > 0 every match | 27, 34, 37, 40, 40, 42, 49, 50 | PASS |
+  | Deaths / match | ≤ 1.80 | **2.125** (17/8) | MISS |
+  | 1 hp ring deaths off a star | ≤ 50% of deaths | **15/17 = 88.2%** | MISS |
+  | Ticks at 1 hp | median ≤ 420 | 51, 60, 98, 142, 163, 289, 338, 356 → **152.5** | PASS |
+  | Stars | median ≥ 6; drop D5 below 5 | 2, 4, 5, 8, 9, 10, 13, 18 → **8.5** | PASS; D5 stays |
+  | Place | median ≤ 2 | 1, 1, 1, 1, 2, 3, 3, 4 → **1.5** | PASS |
+  | Wins | ≥ 40% | **4/8 = 50%** | PASS |
+
+  Points median is 25.5 (7, 10, 14, 25, 26, 36, 36, 55). Pooled hit rate is 98/302 = 32.5%. Longest idle is 33. Version 5's overnight reference was deaths 1.94, ring off-star 59%, 1 hp ticks median 488, stars median 6, place median 2, wins 40%. On this sample the star and place bars move the right way, and the time spent at 1 hp is shorter (median 152.5 ticks against 488). The deaths that still happen are the same bucket D5 was built to shrink: 15 of 17.
+- **Gate call:** **MISS.** Faults, fire, 1 hp-tick median, stars, place, and wins pass. Deaths per match and the ring off-star share miss. Stars median is 8.5, above 5, so D5 stays. This is not a second post.
+- **Traces:** `traces/2026-10-15_v6_<jobId>_{training.jsonl,replay.json,job.json}` and receipt `traces/2026-10-15_v6_5ad16ec5f35e_submission.json`.
 
 ### 2026-10-15 — v6 (D1–D5) for the 08:00 HKT round (dev, PR #26)
 

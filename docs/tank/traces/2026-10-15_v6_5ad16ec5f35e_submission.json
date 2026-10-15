@@ -1,0 +1,1007 @@
+{
+  "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+  "git_sha": "3c5a8fb880395a6585b9bbd3fec49919831a62a6",
+  "git_blob": "11fd023abc580c6b5b2f3596857c3ea98fdc1484",
+  "source_bytes": 29980,
+  "source_sha256": "5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d",
+  "notes": "v6 D1-D5 low-hp cover from 3c5a8fb (PR #26; tank only; not main)",
+  "version": 6,
+  "code_hash": "5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d",
+  "code_hash_short": "5ad16ec5f35e",
+  "version_id": "a743cb80-e494-4660-a290-f732931ac435",
+  "created_at": "2026-10-15T00:03:56.168057+00:00",
+  "request_id": "55a73780-190c-5936-8897-c95c2974a80b",
+  "admit": {
+    "http": 202,
+    "x_request_id": "8b4d4dcab27a4f5c946e7407521daab0",
+    "at": "2026-10-15T00:03:15Z"
+  },
+  "status": {
+    "state": "passed",
+    "x_request_id": "b3a55f2fc34d400f88dfabf1a1b363c2",
+    "at": "2026-10-15T00:03:32Z"
+  },
+  "confirm": {
+    "http": 201,
+    "x_request_id": "af248660f2aa4381997b653bd1f8db77",
+    "at": "2026-10-15T00:03:56Z"
+  },
+  "entry": {
+    "state": "active",
+    "effective": "next_round"
+  },
+  "poker_posted": false,
+  "main_updated": false,
+  "jobs": [
+    {
+      "job_id": "f73461f9-2e2e-4477-b6e1-a821450c3080",
+      "created_at": "2026-10-15T00:05:00.570344+00:00",
+      "seat": 1,
+      "place": 1,
+      "points": 55,
+      "stars": 18,
+      "kills": 5,
+      "deaths": 1,
+      "lives_left": 2,
+      "score_check": 55,
+      "hp1_ticks": 60,
+      "alive_ticks": 1171,
+      "time_at_1hp": 0.05123825789923143,
+      "ring_1hp_offstar_deaths": 1,
+      "on_star_deaths": 0,
+      "hit_rate": 0.4,
+      "shots": 30,
+      "hits": 12,
+      "wait_pct": 0.30742049469964666,
+      "longest_idle": 27,
+      "faults_outcome": 0,
+      "faults_decisions": 0,
+      "fire_commands": 34,
+      "killed_by": [
+        {
+          "tick": 228,
+          "cell": [
+            11,
+            10
+          ],
+          "killer": 2,
+          "killer_name": "li xintong",
+          "killer_loadout": "boost",
+          "hp_before": 1,
+          "on_star_cell": false,
+          "in_ring": true,
+          "ring_1hp_offstar": true,
+          "x": 11.5,
+          "y": 10.5
+        }
+      ],
+      "d1": {
+        "low_hp_ticks_shield_down": 84,
+        "hot_center_star_decisions": 2,
+        "hot_center_star_ticks": 4,
+        "on_hot_star_cell_decisions": 0,
+        "moved_closer_decisions": 0,
+        "possible_lead_exception_decisions": 1
+      },
+      "d2": {
+        "shield_down_liner_windows": 16,
+        "windows_with_go": 14,
+        "windows_next_cell_broke_line": 11,
+        "shield_drop_decision_ticks": [
+          83,
+          195,
+          340,
+          466,
+          609,
+          727
+        ],
+        "deaths_within_8t_of_drop": []
+      },
+      "d4": {
+        "repairs": 5,
+        "repairs_hp_before": [
+          2,
+          1,
+          1,
+          2,
+          3
+        ],
+        "repairs_while_strictly_nearest_star": 0
+      },
+      "d5": {
+        "low_nostar_rival_ticks": 31,
+        "on_covered_cell_ticks": 7,
+        "covered_share": 0.22580645161290322
+      },
+      "version_id": "a743cb80-e494-4660-a290-f732931ac435",
+      "source_hash": "5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d",
+      "files": {
+        "training": "2026-10-15_v6_f73461f9-2e2e-4477-b6e1-a821450c3080_training.jsonl",
+        "replay": "2026-10-15_v6_f73461f9-2e2e-4477-b6e1-a821450c3080_replay.json",
+        "job": "2026-10-15_v6_f73461f9-2e2e-4477-b6e1-a821450c3080_job.json"
+      }
+    },
+    {
+      "job_id": "f24b2e11-d879-40da-8c35-f3c9d65cb29e",
+      "created_at": "2026-10-15T00:10:00.643802+00:00",
+      "seat": 2,
+      "place": 1,
+      "points": 36,
+      "stars": 13,
+      "kills": 2,
+      "deaths": 1,
+      "lives_left": 2,
+      "score_check": 36,
+      "hp1_ticks": 51,
+      "alive_ticks": 1171,
+      "time_at_1hp": 0.04355251921434671,
+      "ring_1hp_offstar_deaths": 1,
+      "on_star_deaths": 0,
+      "hit_rate": 0.3673469387755102,
+      "shots": 49,
+      "hits": 18,
+      "wait_pct": 0.349862258953168,
+      "longest_idle": 33,
+      "faults_outcome": 0,
+      "faults_decisions": 0,
+      "fire_commands": 50,
+      "killed_by": [
+        {
+          "tick": 462,
+          "cell": [
+            8,
+            9
+          ],
+          "killer": 0,
+          "killer_name": "Oliver James",
+          "killer_loadout": "shield",
+          "hp_before": 1,
+          "on_star_cell": false,
+          "in_ring": true,
+          "ring_1hp_offstar": true,
+          "x": 8.1667,
+          "y": 9.5
+        }
+      ],
+      "d1": {
+        "low_hp_ticks_shield_down": 50,
+        "hot_center_star_decisions": 4,
+        "hot_center_star_ticks": 44,
+        "on_hot_star_cell_decisions": 0,
+        "moved_closer_decisions": 0,
+        "possible_lead_exception_decisions": 0
+      },
+      "d2": {
+        "shield_down_liner_windows": 28,
+        "windows_with_go": 25,
+        "windows_next_cell_broke_line": 19,
+        "shield_drop_decision_ticks": [
+          93,
+          221,
+          328,
+          459,
+          571,
+          732,
+          941,
+          1137
+        ],
+        "deaths_within_8t_of_drop": [
+          {
+            "death_tick": 462,
+            "drop_ticks": [
+              459
+            ],
+            "cell": [
+              8,
+              9
+            ],
+            "killer": 0
+          }
+        ]
+      },
+      "d4": {
+        "repairs": 3,
+        "repairs_hp_before": [
+          2,
+          1,
+          2
+        ],
+        "repairs_while_strictly_nearest_star": 0
+      },
+      "d5": {
+        "low_nostar_rival_ticks": 6,
+        "on_covered_cell_ticks": 0,
+        "covered_share": 0.0
+      },
+      "version_id": "a743cb80-e494-4660-a290-f732931ac435",
+      "source_hash": "5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d",
+      "files": {
+        "training": "2026-10-15_v6_f24b2e11-d879-40da-8c35-f3c9d65cb29e_training.jsonl",
+        "replay": "2026-10-15_v6_f24b2e11-d879-40da-8c35-f3c9d65cb29e_replay.json",
+        "job": "2026-10-15_v6_f24b2e11-d879-40da-8c35-f3c9d65cb29e_job.json"
+      }
+    },
+    {
+      "job_id": "cd4d3fb0-139d-4a3f-9aa8-c32ebb1f9f62",
+      "created_at": "2026-10-15T00:15:00.656443+00:00",
+      "seat": 2,
+      "place": 1,
+      "points": 26,
+      "stars": 9,
+      "kills": 2,
+      "deaths": 2,
+      "lives_left": 1,
+      "score_check": 26,
+      "hp1_ticks": 163,
+      "alive_ticks": 605,
+      "time_at_1hp": 0.2694214876033058,
+      "ring_1hp_offstar_deaths": 1,
+      "on_star_deaths": 0,
+      "hit_rate": 0.20454545454545456,
+      "shots": 44,
+      "hits": 9,
+      "wait_pct": 0.14444444444444443,
+      "longest_idle": 12,
+      "faults_outcome": 0,
+      "faults_decisions": 0,
+      "fire_commands": 49,
+      "killed_by": [
+        {
+          "tick": 134,
+          "cell": [
+            4,
+            8
+          ],
+          "killer": 3,
+          "killer_name": "Joe Lo",
+          "killer_loadout": "boost",
+          "hp_before": 1,
+          "on_star_cell": false,
+          "in_ring": false,
+          "ring_1hp_offstar": false,
+          "x": 4.5,
+          "y": 8.5
+        },
+        {
+          "tick": 289,
+          "cell": [
+            8,
+            10
+          ],
+          "killer": 3,
+          "killer_name": "Joe Lo",
+          "killer_loadout": "boost",
+          "hp_before": 1,
+          "on_star_cell": false,
+          "in_ring": true,
+          "ring_1hp_offstar": true,
+          "x": 8.5,
+          "y": 10.5
+        }
+      ],
+      "d1": {
+        "low_hp_ticks_shield_down": 186,
+        "hot_center_star_decisions": 5,
+        "hot_center_star_ticks": 15,
+        "on_hot_star_cell_decisions": 1,
+        "moved_closer_decisions": 1,
+        "possible_lead_exception_decisions": 0
+      },
+      "d2": {
+        "shield_down_liner_windows": 13,
+        "windows_with_go": 11,
+        "windows_next_cell_broke_line": 11,
+        "shield_drop_decision_ticks": [
+          58,
+          250,
+          399,
+          523,
+          645
+        ],
+        "deaths_within_8t_of_drop": []
+      },
+      "d4": {
+        "repairs": 1,
+        "repairs_hp_before": [
+          3
+        ],
+        "repairs_while_strictly_nearest_star": 0
+      },
+      "d5": {
+        "low_nostar_rival_ticks": 146,
+        "on_covered_cell_ticks": 42,
+        "covered_share": 0.2876712328767123
+      },
+      "version_id": "a743cb80-e494-4660-a290-f732931ac435",
+      "source_hash": "5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d",
+      "files": {
+        "training": "2026-10-15_v6_cd4d3fb0-139d-4a3f-9aa8-c32ebb1f9f62_training.jsonl",
+        "replay": "2026-10-15_v6_cd4d3fb0-139d-4a3f-9aa8-c32ebb1f9f62_replay.json",
+        "job": "2026-10-15_v6_cd4d3fb0-139d-4a3f-9aa8-c32ebb1f9f62_job.json"
+      }
+    },
+    {
+      "job_id": "f8ae1fde-13e7-44b7-8e19-a4752451ca22",
+      "created_at": "2026-10-15T00:20:00.622129+00:00",
+      "seat": 3,
+      "place": 4,
+      "points": 7,
+      "stars": 2,
+      "kills": 1,
+      "deaths": 3,
+      "lives_left": 0,
+      "score_check": 7,
+      "hp1_ticks": 98,
+      "alive_ticks": 559,
+      "time_at_1hp": 0.17531305903398928,
+      "ring_1hp_offstar_deaths": 2,
+      "on_star_deaths": 1,
+      "hit_rate": 0.2222222222222222,
+      "shots": 36,
+      "hits": 8,
+      "wait_pct": 0.008,
+      "longest_idle": 8,
+      "faults_outcome": 0,
+      "faults_decisions": 0,
+      "fire_commands": 37,
+      "killed_by": [
+        {
+          "tick": 110,
+          "cell": [
+            10,
+            9
+          ],
+          "killer": 2,
+          "killer_name": "Oliver James",
+          "killer_loadout": "shield",
+          "hp_before": 1,
+          "on_star_cell": false,
+          "in_ring": true,
+          "ring_1hp_offstar": true,
+          "x": 10.5,
+          "y": 9.1667
+        },
+        {
+          "tick": 411,
+          "cell": [
+            11,
+            11
+          ],
+          "killer": 1,
+          "killer_name": "tommy_b",
+          "killer_loadout": "boost",
+          "hp_before": 1,
+          "on_star_cell": false,
+          "in_ring": true,
+          "ring_1hp_offstar": true,
+          "x": 11.5,
+          "y": 11.5
+        },
+        {
+          "tick": 619,
+          "cell": [
+            10,
+            10
+          ],
+          "killer": 1,
+          "killer_name": "tommy_b",
+          "killer_loadout": "boost",
+          "hp_before": 1,
+          "on_star_cell": true,
+          "in_ring": true,
+          "ring_1hp_offstar": false,
+          "x": 10.5,
+          "y": 10.5
+        }
+      ],
+      "d1": {
+        "low_hp_ticks_shield_down": 105,
+        "hot_center_star_decisions": 3,
+        "hot_center_star_ticks": 36,
+        "on_hot_star_cell_decisions": 0,
+        "moved_closer_decisions": 0,
+        "possible_lead_exception_decisions": 0
+      },
+      "d2": {
+        "shield_down_liner_windows": 18,
+        "windows_with_go": 17,
+        "windows_next_cell_broke_line": 13,
+        "shield_drop_decision_ticks": [
+          63,
+          212,
+          340,
+          490,
+          618
+        ],
+        "deaths_within_8t_of_drop": [
+          {
+            "death_tick": 619,
+            "drop_ticks": [
+              618
+            ],
+            "cell": [
+              10,
+              10
+            ],
+            "killer": 1
+          }
+        ]
+      },
+      "d4": {
+        "repairs": 2,
+        "repairs_hp_before": [
+          2,
+          1
+        ],
+        "repairs_while_strictly_nearest_star": 0
+      },
+      "d5": {
+        "low_nostar_rival_ticks": 45,
+        "on_covered_cell_ticks": 38,
+        "covered_share": 0.8444444444444444
+      },
+      "version_id": "a743cb80-e494-4660-a290-f732931ac435",
+      "source_hash": "5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d",
+      "files": {
+        "training": "2026-10-15_v6_f8ae1fde-13e7-44b7-8e19-a4752451ca22_training.jsonl",
+        "replay": "2026-10-15_v6_f8ae1fde-13e7-44b7-8e19-a4752451ca22_replay.json",
+        "job": "2026-10-15_v6_f8ae1fde-13e7-44b7-8e19-a4752451ca22_job.json"
+      }
+    },
+    {
+      "job_id": "827c76af-0450-4909-a3dc-e548073280f4",
+      "created_at": "2026-10-15T00:25:00.588458+00:00",
+      "seat": 2,
+      "place": 2,
+      "points": 25,
+      "stars": 8,
+      "kills": 3,
+      "deaths": 3,
+      "lives_left": 0,
+      "score_check": 25,
+      "hp1_ticks": 338,
+      "alive_ticks": 935,
+      "time_at_1hp": 0.36149732620320857,
+      "ring_1hp_offstar_deaths": 3,
+      "on_star_deaths": 0,
+      "hit_rate": 0.4166666666666667,
+      "shots": 36,
+      "hits": 15,
+      "wait_pct": 0.31275720164609055,
+      "longest_idle": 33,
+      "faults_outcome": 0,
+      "faults_decisions": 0,
+      "fire_commands": 40,
+      "killed_by": [
+        {
+          "tick": 115,
+          "cell": [
+            9,
+            9
+          ],
+          "killer": 1,
+          "killer_name": "\u5c0f\u5218\u9e2d",
+          "killer_loadout": "shield",
+          "hp_before": 1,
+          "on_star_cell": false,
+          "in_ring": true,
+          "ring_1hp_offstar": true,
+          "x": 9.5,
+          "y": 9.5
+        },
+        {
+          "tick": 330,
+          "cell": [
+            9,
+            9
+          ],
+          "killer": 1,
+          "killer_name": "\u5c0f\u5218\u9e2d",
+          "killer_loadout": "shield",
+          "hp_before": 1,
+          "on_star_cell": false,
+          "in_ring": true,
+          "ring_1hp_offstar": true,
+          "x": 9.5,
+          "y": 9.5
+        },
+        {
+          "tick": 995,
+          "cell": [
+            9,
+            8
+          ],
+          "killer": 1,
+          "killer_name": "\u5c0f\u5218\u9e2d",
+          "killer_loadout": "shield",
+          "hp_before": 1,
+          "on_star_cell": false,
+          "in_ring": true,
+          "ring_1hp_offstar": true,
+          "x": 9.5,
+          "y": 8.5
+        }
+      ],
+      "d1": {
+        "low_hp_ticks_shield_down": 283,
+        "hot_center_star_decisions": 4,
+        "hot_center_star_ticks": 11,
+        "on_hot_star_cell_decisions": 0,
+        "moved_closer_decisions": 0,
+        "possible_lead_exception_decisions": 0
+      },
+      "d2": {
+        "shield_down_liner_windows": 11,
+        "windows_with_go": 10,
+        "windows_next_cell_broke_line": 7,
+        "shield_drop_decision_ticks": [
+          89,
+          217,
+          327,
+          469,
+          599,
+          713,
+          834,
+          993
+        ],
+        "deaths_within_8t_of_drop": [
+          {
+            "death_tick": 330,
+            "drop_ticks": [
+              327
+            ],
+            "cell": [
+              9,
+              9
+            ],
+            "killer": 1
+          },
+          {
+            "death_tick": 995,
+            "drop_ticks": [
+              993
+            ],
+            "cell": [
+              9,
+              8
+            ],
+            "killer": 1
+          }
+        ]
+      },
+      "d4": {
+        "repairs": 1,
+        "repairs_hp_before": [
+          1
+        ],
+        "repairs_while_strictly_nearest_star": 0
+      },
+      "d5": {
+        "low_nostar_rival_ticks": 113,
+        "on_covered_cell_ticks": 40,
+        "covered_share": 0.35398230088495575
+      },
+      "version_id": "a743cb80-e494-4660-a290-f732931ac435",
+      "source_hash": "5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d",
+      "files": {
+        "training": "2026-10-15_v6_827c76af-0450-4909-a3dc-e548073280f4_training.jsonl",
+        "replay": "2026-10-15_v6_827c76af-0450-4909-a3dc-e548073280f4_replay.json",
+        "job": "2026-10-15_v6_827c76af-0450-4909-a3dc-e548073280f4_job.json"
+      }
+    },
+    {
+      "job_id": "a24d0e70-1373-49ec-82d2-69d5e25f41aa",
+      "created_at": "2026-10-15T00:30:00.675915+00:00",
+      "seat": 0,
+      "place": 3,
+      "points": 14,
+      "stars": 4,
+      "kills": 2,
+      "deaths": 3,
+      "lives_left": 0,
+      "score_check": 14,
+      "hp1_ticks": 142,
+      "alive_ticks": 505,
+      "time_at_1hp": 0.2811881188118812,
+      "ring_1hp_offstar_deaths": 3,
+      "on_star_deaths": 0,
+      "hit_rate": 0.34146341463414637,
+      "shots": 41,
+      "hits": 14,
+      "wait_pct": 0.09523809523809523,
+      "longest_idle": 14,
+      "faults_outcome": 0,
+      "faults_decisions": 0,
+      "fire_commands": 42,
+      "killed_by": [
+        {
+          "tick": 196,
+          "cell": [
+            9,
+            11
+          ],
+          "killer": 2,
+          "killer_name": "COMP7607 Classroom Demo",
+          "killer_loadout": "shield",
+          "hp_before": 1,
+          "on_star_cell": false,
+          "in_ring": true,
+          "ring_1hp_offstar": true,
+          "x": 9.5,
+          "y": 11.5
+        },
+        {
+          "tick": 385,
+          "cell": [
+            12,
+            10
+          ],
+          "killer": 1,
+          "killer_name": "PigTester001",
+          "killer_loadout": "shield",
+          "hp_before": 1,
+          "on_star_cell": false,
+          "in_ring": true,
+          "ring_1hp_offstar": true,
+          "x": 12.8333,
+          "y": 10.5
+        },
+        {
+          "tick": 565,
+          "cell": [
+            13,
+            8
+          ],
+          "killer": 1,
+          "killer_name": "PigTester001",
+          "killer_loadout": "shield",
+          "hp_before": 1,
+          "on_star_cell": false,
+          "in_ring": true,
+          "ring_1hp_offstar": true,
+          "x": 13.5,
+          "y": 8.5
+        }
+      ],
+      "d1": {
+        "low_hp_ticks_shield_down": 181,
+        "hot_center_star_decisions": 10,
+        "hot_center_star_ticks": 28,
+        "on_hot_star_cell_decisions": 0,
+        "moved_closer_decisions": 0,
+        "possible_lead_exception_decisions": 0
+      },
+      "d2": {
+        "shield_down_liner_windows": 20,
+        "windows_with_go": 19,
+        "windows_next_cell_broke_line": 17,
+        "shield_drop_decision_ticks": [
+          67,
+          187,
+          325,
+          486
+        ],
+        "deaths_within_8t_of_drop": []
+      },
+      "d4": {
+        "repairs": 0,
+        "repairs_hp_before": [],
+        "repairs_while_strictly_nearest_star": 0
+      },
+      "d5": {
+        "low_nostar_rival_ticks": 127,
+        "on_covered_cell_ticks": 65,
+        "covered_share": 0.5118110236220472
+      },
+      "version_id": "a743cb80-e494-4660-a290-f732931ac435",
+      "source_hash": "5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d",
+      "files": {
+        "training": "2026-10-15_v6_a24d0e70-1373-49ec-82d2-69d5e25f41aa_training.jsonl",
+        "replay": "2026-10-15_v6_a24d0e70-1373-49ec-82d2-69d5e25f41aa_replay.json",
+        "job": "2026-10-15_v6_a24d0e70-1373-49ec-82d2-69d5e25f41aa_job.json"
+      }
+    },
+    {
+      "job_id": "e5d2aa23-a2ca-4926-a8ae-2ac90062570d",
+      "created_at": "2026-10-15T00:35:00.584064+00:00",
+      "seat": 1,
+      "place": 3,
+      "points": 10,
+      "stars": 5,
+      "kills": 0,
+      "deaths": 3,
+      "lives_left": 0,
+      "score_check": 10,
+      "hp1_ticks": 289,
+      "alive_ticks": 592,
+      "time_at_1hp": 0.48817567567567566,
+      "ring_1hp_offstar_deaths": 3,
+      "on_star_deaths": 0,
+      "hit_rate": 0.4074074074074074,
+      "shots": 27,
+      "hits": 11,
+      "wait_pct": 0.225,
+      "longest_idle": 32,
+      "faults_outcome": 0,
+      "faults_decisions": 0,
+      "fire_commands": 27,
+      "killed_by": [
+        {
+          "tick": 257,
+          "cell": [
+            12,
+            8
+          ],
+          "killer": 0,
+          "killer_name": "\u5c0f\u5218\u9e2d",
+          "killer_loadout": "shield",
+          "hp_before": 1,
+          "on_star_cell": false,
+          "in_ring": true,
+          "ring_1hp_offstar": true,
+          "x": 12.8333,
+          "y": 8.5
+        },
+        {
+          "tick": 386,
+          "cell": [
+            8,
+            7
+          ],
+          "killer": 0,
+          "killer_name": "\u5c0f\u5218\u9e2d",
+          "killer_loadout": "shield",
+          "hp_before": 1,
+          "on_star_cell": false,
+          "in_ring": true,
+          "ring_1hp_offstar": true,
+          "x": 8.5,
+          "y": 7.5
+        },
+        {
+          "tick": 652,
+          "cell": [
+            11,
+            13
+          ],
+          "killer": 3,
+          "killer_name": "Bunz",
+          "killer_loadout": "shield",
+          "hp_before": 1,
+          "on_star_cell": false,
+          "in_ring": true,
+          "ring_1hp_offstar": true,
+          "x": 11.5,
+          "y": 13.1667
+        }
+      ],
+      "d1": {
+        "low_hp_ticks_shield_down": 283,
+        "hot_center_star_decisions": 7,
+        "hot_center_star_ticks": 22,
+        "on_hot_star_cell_decisions": 1,
+        "moved_closer_decisions": 0,
+        "possible_lead_exception_decisions": 0
+      },
+      "d2": {
+        "shield_down_liner_windows": 15,
+        "windows_with_go": 14,
+        "windows_next_cell_broke_line": 9,
+        "shield_drop_decision_ticks": [
+          88,
+          224,
+          345,
+          456,
+          596
+        ],
+        "deaths_within_8t_of_drop": []
+      },
+      "d4": {
+        "repairs": 0,
+        "repairs_hp_before": [],
+        "repairs_while_strictly_nearest_star": 0
+      },
+      "d5": {
+        "low_nostar_rival_ticks": 104,
+        "on_covered_cell_ticks": 58,
+        "covered_share": 0.5576923076923077
+      },
+      "version_id": "a743cb80-e494-4660-a290-f732931ac435",
+      "source_hash": "5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d",
+      "files": {
+        "training": "2026-10-15_v6_e5d2aa23-a2ca-4926-a8ae-2ac90062570d_training.jsonl",
+        "replay": "2026-10-15_v6_e5d2aa23-a2ca-4926-a8ae-2ac90062570d_replay.json",
+        "job": "2026-10-15_v6_e5d2aa23-a2ca-4926-a8ae-2ac90062570d_job.json"
+      }
+    },
+    {
+      "job_id": "cbfb5e5d-1001-4c32-bc70-1ba09c6e3e38",
+      "created_at": "2026-10-15T00:40:00.739878+00:00",
+      "seat": 2,
+      "place": 1,
+      "points": 36,
+      "stars": 10,
+      "kills": 4,
+      "deaths": 1,
+      "lives_left": 2,
+      "score_check": 36,
+      "hp1_ticks": 356,
+      "alive_ticks": 712,
+      "time_at_1hp": 0.5,
+      "ring_1hp_offstar_deaths": 1,
+      "on_star_deaths": 0,
+      "hit_rate": 0.28205128205128205,
+      "shots": 39,
+      "hits": 11,
+      "wait_pct": 0.2175925925925926,
+      "longest_idle": 31,
+      "faults_outcome": 0,
+      "faults_decisions": 0,
+      "fire_commands": 40,
+      "killed_by": [
+        {
+          "tick": 111,
+          "cell": [
+            10,
+            9
+          ],
+          "killer": 0,
+          "killer_name": "probablyjoe",
+          "killer_loadout": "pierce",
+          "hp_before": 1,
+          "on_star_cell": false,
+          "in_ring": true,
+          "ring_1hp_offstar": true,
+          "x": 10.5,
+          "y": 9.5
+        }
+      ],
+      "d1": {
+        "low_hp_ticks_shield_down": 282,
+        "hot_center_star_decisions": 6,
+        "hot_center_star_ticks": 19,
+        "on_hot_star_cell_decisions": 1,
+        "moved_closer_decisions": 3,
+        "possible_lead_exception_decisions": 2
+      },
+      "d2": {
+        "shield_down_liner_windows": 14,
+        "windows_with_go": 14,
+        "windows_next_cell_broke_line": 14,
+        "shield_drop_decision_ticks": [
+          71,
+          207,
+          345,
+          474,
+          595,
+          718
+        ],
+        "deaths_within_8t_of_drop": []
+      },
+      "d4": {
+        "repairs": 0,
+        "repairs_hp_before": [],
+        "repairs_while_strictly_nearest_star": 0
+      },
+      "d5": {
+        "low_nostar_rival_ticks": 115,
+        "on_covered_cell_ticks": 61,
+        "covered_share": 0.5304347826086957
+      },
+      "version_id": "a743cb80-e494-4660-a290-f732931ac435",
+      "source_hash": "5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d",
+      "files": {
+        "training": "2026-10-15_v6_cbfb5e5d-1001-4c32-bc70-1ba09c6e3e38_training.jsonl",
+        "replay": "2026-10-15_v6_cbfb5e5d-1001-4c32-bc70-1ba09c6e3e38_replay.json",
+        "job": "2026-10-15_v6_cbfb5e5d-1001-4c32-bc70-1ba09c6e3e38_job.json"
+      }
+    }
+  ],
+  "rollup": {
+    "n": 8,
+    "points": [
+      55,
+      36,
+      26,
+      7,
+      25,
+      14,
+      10,
+      36
+    ],
+    "points_median": 25.5,
+    "stars": [
+      18,
+      13,
+      9,
+      2,
+      8,
+      4,
+      5,
+      10
+    ],
+    "stars_median": 8.5,
+    "deaths": [
+      1,
+      1,
+      2,
+      3,
+      3,
+      3,
+      3,
+      1
+    ],
+    "deaths_mean": 2.125,
+    "time_at_1hp": [
+      0.05123825789923143,
+      0.04355251921434671,
+      0.2694214876033058,
+      0.17531305903398928,
+      0.36149732620320857,
+      0.2811881188118812,
+      0.48817567567567566,
+      0.5
+    ],
+    "time_at_1hp_median": 0.27530480320759354,
+    "time_at_1hp_mean": 0.27129830555520484,
+    "time_at_1hp_pooled": 0.23952,
+    "hp1_ticks": [
+      60,
+      51,
+      163,
+      98,
+      338,
+      142,
+      289,
+      356
+    ],
+    "alive_ticks": 6250,
+    "faults": 0,
+    "fire_commands": [
+      34,
+      50,
+      49,
+      37,
+      40,
+      42,
+      27,
+      40
+    ],
+    "fire_every_match": true,
+    "places": [
+      1,
+      1,
+      1,
+      4,
+      2,
+      3,
+      3,
+      1
+    ],
+    "place_median": 1.5,
+    "wins": 4,
+    "win_rate": 0.5,
+    "hp1_ticks_median": 152.5,
+    "deaths_total": 17,
+    "ring_1hp_offstar_deaths": 15,
+    "ring_1hp_offstar_share": 0.8823529411764706,
+    "gates": {
+      "faults_0": true,
+      "fire_every_match": true,
+      "deaths_per_match_le_1_80": false,
+      "ring_1hp_offstar_le_50": false,
+      "hp1_ticks_median_le_420": true,
+      "stars_median_ge_6": true,
+      "stars_below_5_revert": false,
+      "place_median_le_2": true,
+      "wins_ge_40": true
+    }
+  },
+  "pooled_hit_rate": 0.32450331125827814,
+  "shots": 302,
+  "hits": 98,
+  "d5_window_ticks": 687,
+  "d5_cover_ticks": 311,
+  "repairs": 12,
+  "gate_call": "MISS on deaths/match and ring 1hp off-star share. PASS on faults, fire, 1hp-tick median, stars, place, wins. Stars median 8.5, so D5 stays."
+}
