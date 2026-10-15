@@ -12,7 +12,7 @@ From the repo root, on the 4060 box:
 bash tank/v8/run.sh --full
 ```
 
-That installs `torch` and runs `python -m tank.v8.train --full`: 20 star-curriculum rounds, then exactly 10000 rounds of 1200 ticks at hidden width 256, with no early stop. The curriculum pays +8 per star, fills all five star sites, benches v5 and v6, and pays a signed dense bonus of 0.5 per Manhattan cell closed toward the map center `(10, 10)`. That center term is Jacky's v8.1 lesson: under the 5×5 tile view a corner spawn cannot see the center, so the star term never fires until the walk inward is paid. It is off for the 10000. A held league runs every 20 full rounds. Each of the eight nets keeps its own best 3 weight files. `best.js` is the single file with the lowest checkpoint score. The run ends with the JS export of that file and the parity gate. Always pass `--full`: without it, a CPU-only torch silently runs the 2-round, 100-tick smoke (`bash tank/v8/run.sh` with no flags is that smoke). How to read the log, the reward, and every knob are in `docs/tank/v8/TRAINING.md`. Why this cut exists, on top of the PR #40 reward, is in `docs/tank/v8/REVIEW_OPUS.md` (Review 4).
+That installs `torch` and runs `python -m tank.v8.train --full`: 20 star-curriculum rounds, then exactly 10000 rounds of 1200 ticks at hidden width 256, with no early stop. The curriculum pays +8 per star, fills all five star sites, and pays a signed dense bonus of 0.5 per Manhattan cell closed toward the map center `(10, 10)`. Farmers are not benched. Warm and full rounds put edge, hunter, v5, and v6 on one table and the eight nets on the other two. That center term is Jacky's v8.1 lesson: under the 5×5 tile view a corner spawn cannot see the center, so the star term never fires until the walk inward is paid. It is off for the 10000. A held league runs every 20 full rounds. Each of the eight nets keeps its own best 3 weight files. `best.js` is the single file with the lowest checkpoint score. The run ends with the JS export of that file and the parity gate. Always pass `--full`: without it, a CPU-only torch silently runs the 2-round, 100-tick smoke (`bash tank/v8/run.sh` with no flags is that smoke). How to read the log, the reward, and every knob are in `docs/tank/v8/TRAINING.md`. Why this cut exists, on top of the PR #40 reward, is in `docs/tank/v8/REVIEW_OPUS.md` (Review 4).
 
 The notebook `tank/v8/train_v8.ipynb` is the same full run. Run All from the repo root trains the 20 + 10000 budget. Set `SMOKE = True` in its train cell for a 2-round check. Jacky is watching the PR #40 1000-round run separately. This cut does not resume it.
 
@@ -47,7 +47,7 @@ These are capacity, a smaller step size later in the run, and less late policy n
 
 ## Reward
 
-Default training reward for the 10000 full rounds, match length `T` (1200 in a full run, 100 in smoke). The 20 curriculum rounds use the same terms with the dense star coefficient at +8, five stars a wave, v5/v6 benched, and `+0.5` per Manhattan cell closed toward `(10, 10)` (signed, so a trip back out cancels it). That center term is the v8.1 lesson in `docs/tank/v8/TRAINING.md`. It is off after the curriculum:
+Default training reward for the 10000 full rounds, match length `T` (1200 in a full run, 100 in smoke). The 20 curriculum rounds use the same terms with the dense star coefficient at +8, five stars a wave, and `+0.5` per Manhattan cell closed toward `(10, 10)` (signed, so a trip back out cancels it). Farmers play on the teacher table. That center term is the v8.1 lesson in `docs/tank/v8/TRAINING.md`. It is off after the curriculum:
 
 **Dense**, every `W = 50` ticks, on the windows that close at ticks 50, 100, … and on the tick the match ends if that tick is not already a window boundary:
 
@@ -102,7 +102,7 @@ Ablations, `--reward`:
 
 ## League
 
-Twelve seats. Each round shuffles them into three matches of four.
+Twelve seats. Warm and full rounds put the four teachers on one table and the eight nets on the other two. Held-league greedy rounds still shuffle all twelve.
 
 | Slot | Who | Loadout |
 | --- | --- | --- |
@@ -113,7 +113,7 @@ Twelve seats. Each round shuffles them into three matches of four.
 | 10 | frozen `tank/v8/frozen/v5.js` | shield (agx version 5 star-farm) |
 | 11 | frozen `tank/v8/frozen/v6.js` | shield (agx version 6 low-hp D1–D5) |
 
-Seats 8 and 9 replaced the two extra free nets. They are deterministic, they do not path to stars, and they are not tip candidates. The live PR #40 run showed why: frozen v5 and v6 vacuum the stars (v5 at 19–23 stars, about 40 points) while a kill-taking net scores 12–18, and the nets pay star-denied without ever getting the +2. Two more free nets in that vacuum do not teach contact. Edge clears the ring and shoots. Hunter chases the current leader. v5 and v6 stay, so the full phase still has the farmers to beat. During the 20 curriculum rounds v5 and v6 are benched and these two teachers stay in.
+Seats 8 and 9 replaced the two extra free nets. They are deterministic, they do not path to stars, and they are not tip candidates. The live PR #40 run showed why: frozen v5 and v6 vacuum the stars (v5 at 19–23 stars, about 40 points) while a kill-taking net scores 12–18, and the nets pay star-denied without ever getting the +2. Two more free nets in that vacuum do not teach contact. Edge clears the ring and shoots. Hunter chases the current leader. v5 and v6 stay. Warm and full rounds seat all four teachers together, so the two net tables have no farmer and no edge teacher. Farmers are not benched.
 
 Slot 10 is blob `847ca076f91201ce2d027fda0edeefc7f5dca1af` from commit `a8f39f54b89b13abf9d84cfbb7949ffca04092fa`. Slot 11 is blob `11fd023abc580c6b5b2f3596857c3ea98fdc1484` from commit `3c5a8fb880395a6585b9bbd3fec49919831a62a6`. File hashes and the check commands are in `docs/tank/v8/frozen.md`. `tank/runscript.js` on this branch is not those files and is not modified. Edge and hunter are new files in this cut, not copies of a tipped blob.
 
@@ -135,7 +135,7 @@ round 1/10000 end  2.1s  transitions=221  lr=1.000e-03  entropy=0.0100
   ppo  0:1.234 1:skip 2:0.812 3:0.440 4:0.220 5:skip 6:0.105 7:0.331
 ```
 
-Seats 8 and 9 appear on the board as pierce and boost. They do not appear on the PPO line. Curriculum rounds use the prefix `warm N/20` and log `star_coef=8 stars_per_wave=5 center_coef=0.5 bench=v5,v6`.
+Seats 8 and 9 appear on the board as pierce and boost. They do not appear on the PPO line. Curriculum rounds use the prefix `warm N/20` and log `star_coef=8 stars_per_wave=5 center_coef=0.5 bench=none`.
 
 After training, the post-train eval prints `eval round i/n` and `scripted table i/3` (smoke prints one scripted table, `i/1`). Export prints `export net i/8`. Parity prints `parity start` and `parity done feature=… forward=…`.
 

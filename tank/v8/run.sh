@@ -5,8 +5,10 @@
 # ticks at hidden 256, on CUDA when present and on CPU otherwise. There is
 # no early stop. Without --full a CPU-only torch runs the 2-round x 100-tick
 # smoke and skips the curriculum.
-# The curriculum benches v5/v6, spawns all 5 star sites, and pays +8 per star
-# so the nets can learn the star signal the PR #40 farmers were vacuuming.
+# The curriculum spawns all 5 star sites and pays +8 per star so the nets
+# can learn the star signal the PR #40 farmers were vacuuming. Farmers are
+# not benched. Warm and full rounds put edge, hunter, v5, and v6 on one
+# table and the eight nets on the other two.
 # It also pays +0.5 per Manhattan cell closed toward (10, 10). That is the
 # v8.1 lesson: a corner 5x5 view does not show the center, so the star term
 # never fires until the walk inward is paid. The term is signed (a trip back

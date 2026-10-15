@@ -19,7 +19,7 @@ The star-farm file's opening comment still says "v6 shield star-farm". That sent
 
 ## v8.2 teachers (seats 8 and 9)
 
-These two replaced free nets 8 and 9. The PR #40 run is why: v5 and v6 vacuum the stars, and two more free nets in that same vacuum do not learn to take a star or to fight. Edge and hunter are deterministic (`Math.random` is not in either file), they do not path to a star or any other pickup, and they are benched nowhere. During the 20-round curriculum v5 and v6 wait; these two stay in.
+These two replaced free nets 8 and 9. The PR #40 run is why: v5 and v6 vacuum the stars, and two more free nets in that same vacuum do not learn to take a star or to fight. Edge and hunter are deterministic (`Math.random` is not in either file), they do not path to a star or any other pickup, and they are not benched. Warm and full rounds seat edge, hunter, v5, and v6 together. The other two tables are nets only.
 
 | Seat | Path | Role | Loadout |
 | --- | --- | --- | --- |

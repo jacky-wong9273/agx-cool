@@ -21,12 +21,14 @@ into ``--minibatches`` (2), and stops a net's round early past 1.5 x
 
 ``--full`` plays 20 star-curriculum rounds, then exactly ``--rounds`` (10000)
 rounds of 1200 ticks at hidden width 256. There is no early stop. The
-curriculum benches v5 and v6, spawns every star site, pays +8 per star,
-and adds a signed dense bonus for each Manhattan cell closed toward the
-map center. That center term is the v8.1 lesson: a corner seat's 5×5 tile
-view does not show the center, so the star term never fires until the walk
-inward is paid. The 10000 full rounds use the normal reward and the full
-league, with the center term off. Every
+curriculum spawns every star site, pays +8 per star, and adds a signed
+dense bonus for each Manhattan cell closed toward the map center. Farmers
+are not benched. Training tables (warm and full) put edge, hunter, v5, and
+v6 on one table and the eight nets on the other two, so the nets practice
+stars without a farmer in the match. That center term is the v8.1 lesson:
+a corner seat's 5×5 tile view does not show the center, so the star term
+never fires until the walk inward is paid. The 10000 full rounds use the
+normal reward, with the center term off, and the same seating. Every
 ``--eval-every`` full rounds (default 20) a fixed greedy held league scores
 
     mean_place - 0.05 * mean_score - 0.15 * mean_kills
@@ -102,8 +104,6 @@ TEACHERS = {
     V5: ("v5", "shield", "v5.js"),
     V6: ("v6", "shield", "v6.js"),
 }
-# Farmers benched only during the star curriculum. Edge and hunter stay.
-CURRICULUM_BENCH = (V5, V6)
 # Lower is better. One place is the unit. 20 official points, or about 7 kills
 # of score-plus-kill-term, match one place. See docs/tank/v8/TRAINING.md.
 SCORE_WEIGHT = 0.05
@@ -553,6 +553,21 @@ def skill_for(bot: int) -> str | None:
 
 
 def partition(rng: random.Random) -> list[list[int]]:
+    """Training tables for warm and full rounds.
+
+    Seats 8–11 (edge, hunter, v5, v6) share one table. Nets 0–7 fill the
+    other two. Two tables are nets only, so a star warm-up is not a match
+    against a farmer. Order inside each table is shuffled.
+    """
+    teachers = [EDGE, HUNTER, V5, V6]
+    nets = list(range(N_NETS))
+    rng.shuffle(teachers)
+    rng.shuffle(nets)
+    return [nets[0:4], nets[4:8], teachers]
+
+
+def mixed_partition(rng: random.Random) -> list[list[int]]:
+    """Held-league greedy seating: all 12 seats shuffled into three tables."""
     seats = list(range(N_BOTS))
     rng.shuffle(seats)
     return [seats[0:4], seats[4:8], seats[8:12]]
@@ -1543,7 +1558,9 @@ def held_league(nets, pool, args, device: str, prefix: str = "") -> dict:
     for i in range(n_eval):
         log(f"{head}eval round {i + 1}/{n_eval} start")
         t0 = time.perf_counter()
-        _traj, stats = play_round(nets, pool, held, args, device, greedy=True)
+        _traj, stats = play_round(
+            nets, pool, held, args, device, greedy=True, groups=mixed_partition(held)
+        )
         eval_stats.extend(stats)
         log(f"{head}eval round {i + 1}/{n_eval} end  {time.perf_counter() - t0:.2f}s")
     plans = scripted_plans(args)
@@ -1641,7 +1658,7 @@ def main(argv: list[str] | None = None) -> dict:
                     warmup_ran = phase_round
                     lr_now = args.lr * (phase_round / max(cap, 1))
                     ent_now = args.entropy
-                    bench = set(CURRICULUM_BENCH)
+                    bench = set()
                     star_coef = args.star_warmup_coef
                     stars_per_wave = args.star_warmup_wave
                     center_coef = args.star_warmup_center

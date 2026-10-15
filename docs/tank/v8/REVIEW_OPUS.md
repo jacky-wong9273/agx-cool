@@ -28,7 +28,7 @@ Two failures in the live PR #40 run, on the reward Review 2 shipped.
 
 | # | Change | Default |
 | --- | --- | --- |
-| 1 | Star curriculum before the budget. v5 and v6 benched, all 5 star sites, dense star +8. | 20 rounds, then the 10000 |
+| 1 | Star curriculum before the budget. All 5 star sites, dense star +8. Farmers are not benched. Warm and full rounds put edge, hunter, v5, and v6 on one table and the eight nets on the other two. | 20 rounds, then the 10000 |
 | 2 | v8.1 center breadcrumb, curriculum only: `+0.5` per Manhattan cell closed toward `(10, 10)`, signed, skipped on a window that contains a death. | `--star-warmup-center 0.5`, off in the full phase |
 | 3 | Held score `H = mean_place − 0.05×mean_score − 0.15×mean_kills`. No hard gate on beating v5's score. | every 20 full rounds |
 | 4 | Best 3 checkpoints per net, individually. `checkpoints/net_XX/top{1,2,3}.pt`. No shared pack, no `checkpoints/best`. `tip.json` names the one file `best.js` loads. | 8 nets |

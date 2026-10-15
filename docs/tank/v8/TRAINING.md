@@ -32,10 +32,14 @@ Total play is 20 curriculum rounds plus 10000 full rounds. The 10000 is `--round
 
 | Phase | Rounds | League | Stars | Dense star term | Center breadcrumb |
 | --- | --- | --- | --- | --- | --- |
-| Curriculum | 20 (`--star-warmup`) | v5 and v6 benched (they wait). Edge and hunter still play. | all 5 sites each wave | +8 | +0.5 per Manhattan cell closed toward (10, 10). Walking back out cancels it. |
-| Full | 10000 | all 12 seats, including v5 and v6 | 1 site per wave, as before | +2 | off |
+| Curriculum | 20 (`--star-warmup`) | Same seating as the full phase. Farmers are not benched. | all 5 sites each wave | +8 | +0.5 per Manhattan cell closed toward (10, 10). Walking back out cancels it. |
+| Full | 10000 | Two net-only tables and one table of edge, hunter, v5, and v6. | 1 site per wave, as before | +2 | off |
 
-A wave is still every 50 ticks. During the curriculum each wave fills every traced star site that is empty, so one farmer cannot take the only star. v5 and v6 are the farmers, so they are benched: their seats wait, and they do not path to the center. Edge and hunter do not path to stars, so they stay in and the nets still see contact. The +8 is four times the normal +2 and larger than one kill's dense +3, so a star the net actually touches is visible in the return. It is still under a place step (20). After round 20 the reward, the wave size, and the center term return to the PR #40 default, and v5/v6 come back. Curriculum rounds are logged `warm N/20`. They are not held-checked and they do not write a top file. A curriculum checkpoint would be whoever touched stars against idle farmers, which is not the league that ships.
+Warm and full rounds use the same seating. Seats 8–11 (edge, hunter, v5, v6) are forced onto one table. Their order on that table is shuffled. Nets 0–7 are shuffled into the other two tables. Every round is two tables with no teacher and one table that is all four teachers. A random mix of the 12 seats was putting a farmer or the edge teacher into a net's match, so the warm-up never gave the nets a clean star table. The farmers still play: they play each other, with edge and hunter, on the teacher table. They are not benched, and edge and hunter stay in the league.
+
+A wave is still every 50 ticks. During the curriculum each wave fills every traced star site that is empty, so one net cannot take the only star. The +8 is four times the normal +2 and larger than one kill's dense +3, so a star the net actually touches is visible in the return. It is still under a place step (20). After round 20 the reward and the wave size return to the PR #40 default. The seating does not change. Curriculum rounds are logged `warm N/20` with `bench=none`. They are not held-checked and they do not write a top file. A curriculum checkpoint would be whoever touched stars in the warm-up league, which is not the league that ships.
+
+Held-league greedy rounds are separate. They still shuffle all 12 seats into three tables. The three scripted v5/v6 tables are unchanged.
 
 ### v8.1 lesson: the center breadcrumb
 
@@ -53,11 +57,11 @@ dense += 0.5 × (Manhattan_to_(10,10)_at_window_start − Manhattan_now)
 
 ## Rounds, schedule, and checkpoints
 
-One full round shuffles the 12 seats into three 4-seat matches, plays them lockstep for up to 1200 ticks, and runs one PPO update per trainable net.
+One full round seats the eight nets on two tables and the four teachers on the third, plays the three matches lockstep for up to 1200 ticks, and runs one PPO update per trainable net.
 
 | Piece | Full run | What it does |
 | --- | --- | --- |
-| Curriculum | 20 rounds, then the budget | Higher star reward, 5 stars a wave, v5/v6 benched. |
+| Curriculum | 20 rounds, then the budget | Higher star reward, 5 stars a wave. Same teacher-table seating as the 10000. Farmers play. |
 | Rounds | exactly `--rounds` (10000) after that | No patience stop, no `--min-rounds` floor, no frozen-place stop. |
 | Learning rate | curriculum ramps to `1e-3`, then cosine to `1e-4` on full round 10000 | The ramp is the 20 curriculum rounds. |
 | Entropy bonus | `0.01` through the curriculum, then linear to `0.001` on full round 10000 | Explore while the stars are easy, quieter policy at the end of the 10k. |
@@ -97,7 +101,7 @@ The first full check (round 20) always fills top1. Later checks log `since_best=
 
 ## Reward
 
-The default (`--reward default`) is the PR #39 reward plus two small shaping terms and tie-shared place. Every term below is the full-phase reward, per seat. `T` is the scheduled match length (1200, or 100 in smoke). The 20 curriculum rounds are the exception: the dense star coefficient is +8 instead of +2, every wave fills all five star sites, v5 and v6 are benched, and the [center breadcrumb](#v81-lesson-the-center-breadcrumb) is on. Idle, star-denied, taken-out, and place stay as in this table. After the curriculum the table is the reward for all 10000 rounds, and the center term is off.
+The default (`--reward default`) is the PR #39 reward plus two small shaping terms and tie-shared place. Every term below is the full-phase reward, per seat. `T` is the scheduled match length (1200, or 100 in smoke). The 20 curriculum rounds are the exception: the dense star coefficient is +8 instead of +2, every wave fills all five star sites, and the [center breadcrumb](#v81-lesson-the-center-breadcrumb) is on. Farmers are not benched. Idle, star-denied, taken-out, and place stay as in this table. After the curriculum the table is the reward for all 10000 rounds, and the center term is off.
 
 | Term | When | Value |
 | --- | --- | --- |
@@ -149,11 +153,11 @@ round 1/10000 end  2.26s  transitions=2311  lr=1.000e-03  entropy=0.0100
 
 That `reward-terms` line is the measurement quoted in [Why v8.2](#why-v82-the-pr-40-run). On that older 10-net run `n=10`. v8.2's `n` is the number of trainable-net seats in the round, so a full round prints `n=8`.
 
-- `warm N/20 start` is a curriculum round: `star_coef=8`, `stars_per_wave=5`, `center_coef=0.5`, `bench=v5,v6`. Round 1 of the curriculum is `lr=5.000e-05`. Round 20 is `lr=1.000e-03`. Entropy stays `0.0100`. These rounds are not held-checked. `center_coef` is the v8.1 breadcrumb and is `0` on every full round.
+- `warm N/20 start` is a curriculum round: `star_coef=8`, `stars_per_wave=5`, `center_coef=0.5`, `bench=none`. Round 1 of the curriculum is `lr=5.000e-05`. Round 20 is `lr=1.000e-03`. Entropy stays `0.0100`. These rounds are not held-checked. `center_coef` is the v8.1 breadcrumb and is `0` on every full round. `bench=none` on warm and full: v5 and v6 play on the teacher table.
 - `round N/10000 end` gives the wall time of that full round. On the review sandbox a 1200-tick round is about 2.1 s. Multiply by 10020 and add about 500 held checks at about 9.5 s each for the whole cut.
 - Each `mN` cell is `bot/loadout Pplace score (k kills, s stars, L lives, d deaths)`. Bots 0–3 are locked nets, 4–7 are free nets, 8 is the edge teacher (pierce), 9 is the hunter (boost), 10 is v5, 11 is v6. `P1` is first by the official order (score, kills, stars, lives, fewer deaths, seat index). The reward shares a full tie; the printed `P` does not.
 - `mN tally` sums kills, deaths, and own-bomb suicides. `deaths == suicides` with `kills=0` means the nets are killing themselves with their own bombs. That should fall over the first hundred full rounds.
-- `reward-terms` is the mean undiscounted return per net seat this round, split by term, and the mean number of idle windows (out of 24). Taken-out and place should dominate. If `idle` ever rivals `place`, or `idle_windows` stays near 24, lower `--idle-penalty`. If `star_denied` sits near −5 on a full round, v5 is farming every star at the nets' tables. During the curriculum that line should move: v5 and v6 are benched, and a star the net picks up pays +8.
+- `reward-terms` is the mean undiscounted return per net seat this round, split by term, and the mean number of idle windows (out of 24). Taken-out and place should dominate. If `idle` ever rivals `place`, or `idle_windows` stays near 24, lower `--idle-penalty`. The two net tables have no v5, so `star_denied` there is other nets taking stars, not the farmer. During the curriculum a star the net picks up pays +8.
 - `ppo-diag` is the update. `kl` above about 0.03 or `clipfrac` above 0.3 for long stretches means the steps are too big. `ev` (explained variance of the critic) starts near 0 (−0.06 to +0.02 over the first 10 rounds) and should climb above 0 over the first tens of rounds. If it sits well below 0, the critic is adding noise to the advantages. `gnorm` is the pre-clip norm of the last PPO step, before the 0.5 clip. Over the first 10 rounds it is 1.7–6.2 mean and up to 18 max. Under the old init it was 0.5–1.3 mean over rounds 1–5. The He trunk's activations are about five times larger, and they scale the head-weight gradients. A mean that climbs into the tens and stays there points at the value scale. `kl_stop` and `nonfinite` should be 0 on the full run. Smoke is the exception: its cap is 2, which is shorter than the warmup of 20, so smoke round 1 steps at the peak `1e-3` and can print `kl_stop` above 0. The full run's first step is `5e-5`.
 
 Every 20 full rounds the held league prints progress and one result line. The first check is full round 20. Curriculum rounds do not print this:

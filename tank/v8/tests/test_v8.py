@@ -56,7 +56,8 @@ from tank.v8.train import (
     TR,
     FrozenPool,
     apply_defaults,
-    forced_order,
+    mixed_partition,
+    partition,
     format_ppo_diag,
     gae,
     load_checkpoint,
@@ -1366,7 +1367,8 @@ class ReviewOpusTests(unittest.TestCase):
         bots, seed = scripted_plans(args)[1]
         rest = [b for b in range(12) if b not in bots]
         random.Random(3).shuffle(rest)
-        _t, old = play_round(nets, None, forced_order(bots + rest, seed), args, "cpu", greedy=True)
+        groups = [list(bots), rest[:4], rest[4:]]
+        _t, old = play_round(nets, None, random.Random(seed), args, "cpu", greedy=True, groups=groups)
         _t, new = play_round(nets, None, random.Random(seed), args, "cpu", greedy=True, groups=[list(bots)])
         self.assertEqual(len(new), 1)
         self.assertEqual(old[0]["bots"], new[0]["bots"])
@@ -1375,7 +1377,34 @@ class ReviewOpusTests(unittest.TestCase):
         self.assertEqual(old[0]["scores"], new[0]["scores"])
         self.assertEqual(old[0]["seats"], new[0]["seats"])
 
-    def test_star_curriculum_benches_v5_v6_and_keeps_the_edge_teacher(self):
+    def test_partition_is_two_net_tables_and_one_teacher_table(self):
+        teachers = {8, 9, 10, 11}
+        nets = set(range(8))
+        seen_teacher_order = set()
+        for seed in range(40):
+            tables = partition(random.Random(seed))
+            self.assertEqual(len(tables), 3)
+            self.assertTrue(all(len(table) == 4 for table in tables))
+            kinds = []
+            for table in tables:
+                seats = set(table)
+                if seats == teachers:
+                    kinds.append("teachers")
+                    seen_teacher_order.add(tuple(table))
+                elif seats <= nets:
+                    kinds.append("nets")
+                else:
+                    kinds.append("mixed")
+            self.assertEqual(sorted(kinds), ["nets", "nets", "teachers"])
+            self.assertEqual(sorted(seat for table in tables for seat in table), list(range(12)))
+        self.assertGreater(len(seen_teacher_order), 1)
+        # Held greedy rounds keep the old mixed shuffle.
+        mixed = mixed_partition(random.Random(0))
+        self.assertEqual(len(mixed), 3)
+        self.assertEqual(sorted(seat for table in mixed for seat in table), list(range(12)))
+        self.assertTrue(any(set(table) & teachers and set(table) & nets for table in mixed))
+
+    def test_teacher_table_plays_farmers_instead_of_benching_them(self):
         class Pool:
             def __init__(self):
                 self.acted = []
@@ -1396,6 +1425,7 @@ class ReviewOpusTests(unittest.TestCase):
         torch.manual_seed(0)
         nets = [DecisionNet(feature_dim(), 8) for _ in range(8)]
         pool = Pool()
+        teacher_table = next(table for table in partition(random.Random(2)) if set(table) == {8, 9, 10, 11})
         _traj, stats = play_round(
             nets,
             pool,
@@ -1403,15 +1433,14 @@ class ReviewOpusTests(unittest.TestCase):
             args,
             "cpu",
             False,
-            groups=[[0, 8, 10, 1]],
-            bench={10, 11},
+            groups=[teacher_table],
             star_coef=8.0,
             stars_per_wave=5,
         )
-        self.assertIn(8, pool.acted)
-        self.assertNotIn(10, pool.acted)
-        self.assertNotIn(10, pool.reset_bots)
-        self.assertEqual(stats[0]["bots"], [0, 8, 10, 1])
+        for bot in (8, 9, 10, 11):
+            self.assertIn(bot, pool.acted)
+            self.assertIn(bot, pool.reset_bots)
+        self.assertEqual(set(stats[0]["bots"]), {8, 9, 10, 11})
 
 
 def _center(cell):
