@@ -41,7 +41,7 @@ import torch.nn as nn
 from torch.distributions import Categorical
 
 from tank.v8.actions import commands_from_heads, fallback_act, masks, sanitize_commands
-from tank.v8.constants import DEFAULT_SEED, LOADOUTS, N_BOTS, N_NETS
+from tank.v8.constants import DEFAULT_SEED, LOADOUTS, N_AIM, N_BOTS, N_FIRE, N_MOVE, N_NETS, N_UTIL
 from tank.v8.export_js import write_module
 from tank.v8.features import encode_obs, feature_dim, feature_names
 from tank.v8.model import DecisionNet, export_state, head_logp, masked_logits, weights_sha256
@@ -68,6 +68,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--lam", type=float, default=0.95)
     p.add_argument("--clip", type=float, default=0.2)
     p.add_argument("--epochs", type=int, default=4)
+    p.add_argument(
+        "--value-scale",
+        type=float,
+        default=50.0,
+        help="critic targets are return / this; the reward itself is unchanged. 1 restores raw-return targets",
+    )
     p.add_argument("--entropy", type=float, default=0.01, help="entropy bonus on round 1")
     p.add_argument("--entropy-end", type=float, default=0.001, help="entropy bonus on the last round of the cap")
     p.add_argument("--window", type=int, default=50)
@@ -84,6 +90,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="v5/v6 scripted tables inside each held league; default 3, smoke 1",
     )
     p.add_argument("--patience", type=int, default=50, help="stop after this many rounds with no better held place")
+    p.add_argument(
+        "--min-rounds",
+        type=int,
+        default=200,
+        help="no early stop (patience or frozen ceiling) before this round; 0 restores the old behaviour",
+    )
     p.add_argument(
         "--sample-every",
         type=int,
@@ -247,6 +259,8 @@ def apply_defaults(args: argparse.Namespace) -> None:
         args.eval_rounds = 1 if args.smoke else 3
     if args.scripted_tables is None:
         args.scripted_tables = 1 if args.smoke else 3
+    if not (args.value_scale > 0 and math.isfinite(args.value_scale)):
+        raise SystemExit(f"--value-scale must be a positive finite number, got {args.value_scale}")
 
 
 class FrozenPool:
@@ -353,26 +367,38 @@ def greedy_loadout(net: DecisionNet, feat: list, device: str) -> int:
     return int(torch.argmax(logits).item())
 
 
+_HEADS = ("move", "aim", "fire", "util")
+_HEAD_SIZES = (N_MOVE, N_AIM, N_FIRE, N_UTIL)
+
+
 def sample_heads(net: DecisionNet, feat: list, mask: dict, device: str, greedy: bool) -> tuple[dict, float, float, bool]:
+    """One forward and one device-to-host copy per decision.
+
+    Masking and sampling run on CPU tensors, so a CUDA net costs one sync
+    per decision instead of one per head operation.
+    """
     x = torch.tensor([feat], dtype=torch.float32, device=device)
     with torch.no_grad():
         out = net(x)
+        flat = torch.cat([out[h].reshape(-1) for h in _HEADS] + [out["value"].reshape(-1)]).cpu()
+    if not torch.isfinite(flat).all():
+        return {"move": 0, "aim": 0, "fire": 0, "util": 0}, 0.0, 0.0, False
     actions = {}
     logp = 0.0
-    for head in ("move", "aim", "fire", "util"):
-        logits = out[head]
-        if not torch.isfinite(logits).all():
-            return {"move": 0, "aim": 0, "fire": 0, "util": 0}, 0.0, 0.0, False
-        m = torch.tensor([mask[head]], dtype=torch.float32, device=device)
-        dist = Categorical(logits=masked_logits(logits, m))
+    start = 0
+    for head, size in zip(_HEADS, _HEAD_SIZES):
+        logits = flat[start : start + size].unsqueeze(0)
+        start += size
+        m = torch.tensor([mask[head]], dtype=torch.float32)
+        masked = masked_logits(logits, m)
+        dist = Categorical(logits=masked, validate_args=False)
         if greedy:
-            masked = masked_logits(logits, m).squeeze(0)
-            a = torch.argmax(masked).view(1)
+            a = torch.argmax(masked.squeeze(0)).view(1)
         else:
             a = dist.sample()
         actions[head] = int(a.item())
         logp += float(dist.log_prob(a).item())
-    value = float(out["value"].reshape(-1)[0].item())
+    value = float(flat[start].item())
     if not _finite(logp) or not _finite(value):
         return {"move": 0, "aim": 0, "fire": 0, "util": 0}, 0.0, 0.0, False
     return actions, logp, value, True
@@ -427,8 +453,15 @@ class SeatRT:
     used_loadout: bool = False
 
 
-def play_round(nets, pool, rng, args, device, greedy: bool) -> tuple[dict, list]:
-    groups = partition(rng)
+def play_round(nets, pool, rng, args, device, greedy: bool, groups: list[list[int]] | None = None) -> tuple[dict, list]:
+    """Play ``groups`` (default: a fresh 3-table partition from ``rng``) in lockstep.
+
+    Match seeds are drawn from ``rng`` in table order, so the first table
+    of an explicit one-table call gets the same seed as the first table of
+    the full partition.
+    """
+    if groups is None:
+        groups = partition(rng)
     matches = []
     runtimes = []
     traj = {i: [] for i in range(N_NETS)}
@@ -469,7 +502,6 @@ def play_round(nets, pool, rng, args, device, greedy: bool) -> tuple[dict, list]
 
     alive = [True] * len(matches)
     while any(alive):
-        grouped: dict[int, list] = {}
         for mi, (match, seats) in enumerate(zip(matches, runtimes)):
             if not alive[mi]:
                 continue
@@ -795,14 +827,21 @@ def write_round_sample(out: Path, doc: dict) -> Path:
     return dest
 
 
-def gae(trs: list[TR], lam: float) -> tuple[list[float], list[float]]:
+def gae(trs: list[TR], lam: float, value_scale: float = 1.0) -> tuple[list[float], list[float]]:
+    """GAE in critic units: each reward is divided by ``value_scale``.
+
+    The reward itself is unchanged. A positive constant scale leaves the
+    normalized advantages' ordering and the optimal policy unchanged; it only
+    keeps the critic's targets near unit size.
+    """
     advs = [0.0] * len(trs)
     adv = 0.0
+    inv = 1.0 / float(value_scale)
     for i in range(len(trs) - 1, -1, -1):
         t = trs[i]
         next_v = 0.0 if t.done or i + 1 >= len(trs) else trs[i + 1].value
         boot = 0.0 if t.done else t.gamma_next * next_v
-        delta = t.reward + boot - t.value
+        delta = t.reward * inv + boot - t.value
         cont = 0.0 if t.done else t.gamma_next * lam
         adv = delta + cont * adv
         advs[i] = adv
@@ -813,7 +852,7 @@ def gae(trs: list[TR], lam: float) -> tuple[list[float], list[float]]:
 def ppo_update(net: DecisionNet, opt, trs: list[TR], args, device: str, entropy: float | None = None) -> dict:
     if len(trs) < 2:
         return {"skipped": 1}
-    advs, rets = gae(trs, args.lam)
+    advs, rets = gae(trs, args.lam, getattr(args, "value_scale", 1.0))
     adv_t = torch.tensor(advs, dtype=torch.float32, device=device)
     if float(adv_t.std()) > 1e-6:
         adv_t = (adv_t - adv_t.mean()) / (adv_t.std() + 1e-8)
@@ -829,7 +868,9 @@ def ppo_update(net: DecisionNet, opt, trs: list[TR], args, device: str, entropy:
     mf = torch.tensor([t.mask_fire for t in trs], dtype=torch.float32, device=device)
     mu = torch.tensor([t.mask_util for t in trs], dtype=torch.float32, device=device)
     last = None
-    for _ in range(args.epochs):
+    diag = {}
+    nonfinite = 0
+    for epoch in range(args.epochs):
         out = net(feat)
         lp = 0
         ent = 0
@@ -846,7 +887,15 @@ def ppo_update(net: DecisionNet, opt, trs: list[TR], args, device: str, entropy:
         surr = ratio * adv_t
         clipped = torch.clamp(ratio, 1.0 - args.clip, 1.0 + args.clip) * adv_t
         entropy_coef = args.entropy if entropy is None else entropy
-        loss = -torch.min(surr, clipped).mean() + 0.5 * nn.functional.mse_loss(out["value"], ret_t) - entropy_coef * ent.mean()
+        pi_loss = -torch.min(surr, clipped).mean()
+        v_loss = nn.functional.mse_loss(out["value"], ret_t)
+        loss = pi_loss + 0.5 * v_loss - entropy_coef * ent.mean()
+        if epoch == 0:
+            with torch.no_grad():
+                var_r = float(ret_t.var()) if len(trs) > 1 else 0.0
+                resid = float((ret_t - out["value"]).var()) if len(trs) > 1 else 0.0
+                diag["ev"] = 1.0 - resid / var_r if var_r > 1e-12 else 0.0
+                diag["entropy"] = float(ent.mean())
         load_terms = []
         for i, t in enumerate(trs):
             if t.loadout_index is None or t.loadout_feat is None:
@@ -862,11 +911,53 @@ def ppo_update(net: DecisionNet, opt, trs: list[TR], args, device: str, entropy:
         if load_terms:
             loss = loss + torch.stack(load_terms).mean()
         opt.zero_grad()
+        if not torch.isfinite(loss):
+            nonfinite += 1
+            continue
         loss.backward()
-        nn.utils.clip_grad_norm_(net.parameters(), 0.5)
+        gnorm = nn.utils.clip_grad_norm_(net.parameters(), 0.5)
+        if not torch.isfinite(gnorm):
+            # A non-finite step would poison Adam's moments and the weights
+            # for the rest of the run; drop it instead.
+            opt.zero_grad()
+            nonfinite += 1
+            continue
         opt.step()
         last = float(loss.detach().cpu())
-    return {"loss": last, "n": len(trs)}
+        with torch.no_grad():
+            log_ratio = lp.detach() - old
+            diag["kl"] = float(((torch.exp(log_ratio) - 1.0) - log_ratio).mean())
+            diag["clipfrac"] = float(((ratio.detach() - 1.0).abs() > args.clip).float().mean())
+            diag["v_loss"] = float(v_loss.detach())
+            diag["pi_loss"] = float(pi_loss.detach())
+            diag["gnorm"] = float(gnorm)
+    if last is None:
+        return {"skipped": 1, "nonfinite": nonfinite}
+    return {"loss": last, "n": len(trs), "nonfinite": nonfinite, **diag}
+
+
+def format_ppo_diag(losses: list[dict]) -> str:
+    """One line: league mean / max of approx-KL, clip fraction, explained variance, value loss, grad norm.
+
+    KL and clip fraction are from the last epoch, before its step. A KL that
+    stays near 0 means the rounds barely move the policy; above ~0.05 the
+    clip is doing most of the work.
+    """
+    rows = [r for r in losses if r and "kl" in r]
+    bad = sum(int(r.get("nonfinite") or 0) for r in losses if r)
+    if not rows:
+        return f"  ppo-diag none  nonfinite={bad}"
+
+    def stat(key: str) -> str:
+        vals = [float(r[key]) for r in rows if key in r]
+        if not vals:
+            return "-"
+        return f"{sum(vals) / len(vals):.4f}/{max(vals):.4f}"
+
+    return (
+        f"  ppo-diag mean/max  kl={stat('kl')} clipfrac={stat('clipfrac')} ev={stat('ev')} "
+        f"v_loss={stat('v_loss')} gnorm={stat('gnorm')} H={stat('entropy')} nonfinite={bad}"
+    )
 
 
 def summarize_eval(stats: list) -> dict:
@@ -980,13 +1071,15 @@ def next_stop(
     poor_since: int | None,
     vs_place: float | None,
     ceiling: float | None,
+    min_rounds: int = 0,
 ) -> tuple[str | None, int | None, str | None]:
     """Decide whether this held check ends training.
 
     Place index 0 is first. A vs-frozen place above ``ceiling`` is poor.
     ``vs_place is None`` does not start, extend, or clear that streak.
     Patience is counted in training rounds from the last improvement, or
-    from the first poor vs-frozen check.
+    from the first poor vs-frozen check. Before ``min_rounds`` the streaks
+    are still tracked, but no stop is returned.
     """
     patience_hit = best_round is not None and round_no - best_round >= patience
     note = None
@@ -1005,6 +1098,9 @@ def next_stop(
             note = f"vs-frozen mean_place={vs_place:.3f} within ceiling {ceiling:g}"
     elif ceiling is not None and vs_place is None:
         note = "vs-frozen place unavailable"
+    if round_no < int(min_rounds):
+        patience_hit = False
+        frozen_hit = False
     reason = None
     if patience_hit and frozen_hit:
         reason = "patience+frozen_place"
@@ -1085,9 +1181,9 @@ def held_league(nets, pool, args, device: str, prefix: str = "") -> dict:
     for i, (bots, seed) in enumerate(plans):
         log(f"{head}scripted table {i + 1}/{n_script} start")
         t0 = time.perf_counter()
-        rest = [b for b in range(N_BOTS) if b not in bots]
-        held.shuffle(rest)
-        _traj, stats = play_round(nets, pool, forced_order(bots + rest, seed), args, device, greedy=True)
+        # Only the scripted table is recorded, so only it is simulated. Its
+        # seed is the first draw of Random(seed), as under forced_order.
+        _traj, stats = play_round(nets, pool, random.Random(seed), args, device, greedy=True, groups=[list(bots)])
         eval_stats.extend(stats[:1])
         log(f"{head}scripted table {i + 1}/{n_script} end  {time.perf_counter() - t0:.2f}s")
     return summarize_eval(eval_stats)
@@ -1146,7 +1242,8 @@ def main(argv: list[str] | None = None) -> dict:
         f"lr={args.lr:.3e} lr_end={args.lr_end:.3e} warmup={args.warmup} "
         f"entropy={args.entropy:.4f} entropy_end={args.entropy_end:.4f} "
         f"sample_every={args.sample_every} "
-        f"frozen_place_ceiling={args.frozen_place_ceiling}"
+        f"frozen_place_ceiling={args.frozen_place_ceiling} "
+        f"value_scale={args.value_scale:g} min_rounds={args.min_rounds}"
     )
     train_t0 = time.perf_counter()
     try:
@@ -1172,6 +1269,7 @@ def main(argv: list[str] | None = None) -> dict:
                 f"lr={lr_now:.3e}  entropy={ent_now:.4f}"
             )
             log(render_leaderboard(stats, loss_rows))
+            log(format_ppo_diag(loss_rows))
             if args.sample_every > 0 and rounds_ran % args.sample_every == 0:
                 sample_path = write_round_sample(
                     out, round_sample(rounds_ran, stats, loss_rows, lr_now, ent_now, args)
@@ -1204,6 +1302,7 @@ def main(argv: list[str] | None = None) -> dict:
                 frozen_poor_since,
                 frozen_vs_place(held_report, key[2]),
                 args.frozen_place_ceiling,
+                args.min_rounds,
             )
             if note:
                 log(f"held round {rounds_ran} {note}")
@@ -1211,7 +1310,7 @@ def main(argv: list[str] | None = None) -> dict:
                 stop_reason = reason
                 log(
                     f"early stop {stop_reason}  round {rounds_ran} best_round={best_round} "
-                    f"patience={args.patience}"
+                    f"patience={args.patience} min_rounds={args.min_rounds}"
                 )
                 break
         train_seconds = time.perf_counter() - train_t0
@@ -1251,6 +1350,8 @@ def main(argv: list[str] | None = None) -> dict:
             "best_round": best_round,
             "stop_reason": stop_reason,
             "patience": args.patience,
+            "min_rounds": args.min_rounds,
+            "value_scale": args.value_scale,
             "eval_every": args.eval_every,
             "eval_rounds": args.eval_rounds,
             "scripted_tables": args.scripted_tables,
