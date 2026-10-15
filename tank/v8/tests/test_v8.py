@@ -38,7 +38,7 @@ from tank.v8.constants import (
 )
 from tank.v8.export_js import render_module
 from tank.v8.features import encode_obs, feature_dim, feature_names
-from tank.v8.model import DecisionNet, weights_sha256
+from tank.v8.model import POLICY_HEAD_STD, POLICY_HEADS, VALUE_HEAD_STD, DecisionNet, init_std, weights_sha256
 from tank.v8.parity import check_features, check_forward, run_js
 from tank.v8.reward import (
     place_bonus,
@@ -1410,6 +1410,71 @@ class FullBudgetRewardTests(unittest.TestCase):
             meta = json.loads((dest / "meta.json").read_text())
             self.assertEqual(meta["round"], 10)
             self.assertTrue((dest / "net_09.pt").exists())
+
+
+class InitTests(unittest.TestCase):
+    def _net(self, seed: int = 20261015, hidden: int = 256) -> DecisionNet:
+        torch.manual_seed(seed)
+        return DecisionNet(feature_dim(), hidden)
+
+    def test_every_linear_layer_is_covered(self):
+        net = self._net()
+        linears = {name for name, mod in net.named_modules() if isinstance(mod, torch.nn.Linear)}
+        self.assertEqual(linears, {"fc1", "fc2", *POLICY_HEADS, "value"})
+        self.assertEqual(set(net.state_dict()), {f"{n}.{p}" for n in linears for p in ("weight", "bias")})
+        with self.assertRaises(KeyError):
+            init_std("trunk", 8)
+
+    def test_weights_are_gaussian_at_the_documented_std_and_biases_zero(self):
+        net = self._net()
+        self.assertAlmostEqual(init_std("fc1", 348), math.sqrt(2 / 348))
+        self.assertAlmostEqual(init_std("fc2", 256), math.sqrt(2 / 256))
+        self.assertEqual(init_std("value", 256), VALUE_HEAD_STD)
+        self.assertEqual(init_std("move", 256), POLICY_HEAD_STD)
+        self.assertEqual((POLICY_HEAD_STD, VALUE_HEAD_STD), (0.01, 0.01))
+        for name in ("fc1", "fc2", *POLICY_HEADS, "value"):
+            layer = getattr(net, name)
+            w = layer.weight.detach().double().reshape(-1)
+            want = init_std(name, layer.in_features)
+            self.assertEqual(int(torch.count_nonzero(w)), w.numel(), name)
+            self.assertLess(abs(float(w.mean())), 4 * want / math.sqrt(w.numel()), name)
+            tol = 0.02 if name in ("fc1", "fc2") else 0.2
+            self.assertLess(abs(float(w.std()) / want - 1), tol, name)
+            self.assertEqual(int(torch.count_nonzero(layer.bias)), 0, name)
+        for name in ("fc1", "fc2"):
+            w = getattr(net, name).weight.detach().double().reshape(-1)
+            z = (w - w.mean()) / w.std()
+            kurtosis = float((z**4).mean())
+            self.assertGreater(kurtosis, 2.8, name)
+            self.assertLess(kurtosis, 3.2, name)
+
+    def test_trunk_keeps_scale_and_heads_start_near_uniform(self):
+        net = self._net()
+        rows = []
+        for seed in range(6):
+            match = Match(seed=seed, map_name="iron", max_ticks=5, loadouts=list(LOADOUTS))
+            match.begin()
+            rows.extend(encode_obs(match.observation(seat)) for seat in range(4))
+        x = torch.tensor(rows, dtype=torch.float32)
+        with torch.no_grad():
+            h1 = torch.relu(net.fc1(x))
+            h2 = net.trunk(x)
+            out = net(x)
+        rms = lambda t: float(t.pow(2).mean().sqrt())
+        self.assertGreater(rms(h1) / rms(x), 0.6)
+        self.assertGreater(rms(h2) / rms(h1), 0.6)
+        for name in POLICY_HEADS:
+            logits = out[name]
+            n = logits.shape[-1]
+            entropy = torch.distributions.Categorical(logits=logits).entropy()
+            self.assertGreaterEqual(float(entropy.min()), 0.99 * math.log(n), name)
+            self.assertLess(float(logits.abs().max()), 0.5, name)
+        self.assertLess(float(out["value"].std()), 0.1)
+        self.assertLess(float(out["value"].abs().max()), 0.5)
+
+    def test_same_seed_same_weights(self):
+        self.assertEqual(weights_sha256(self._net(5, 16)), weights_sha256(self._net(5, 16)))
+        self.assertNotEqual(weights_sha256(self._net(5, 16)), weights_sha256(self._net(6, 16)))
 
 
 if __name__ == "__main__":
