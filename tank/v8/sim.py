@@ -954,7 +954,7 @@ class Match:
             r[seat] += value
             terms[seat][term] += value
 
-        # Taken-out stays on the scheduled length T, not the early-stop tick.
+        # Taken-out stays on the scheduled length T, not the tick an early finish happens on.
         if uses_taken_out(self.reward_mode):
             for seat, when in self.deaths_this_tick:
                 add(seat, "taken_out", taken_out_penalty(when, self.max_ticks, self.taken_c))
