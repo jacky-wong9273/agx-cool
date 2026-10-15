@@ -12,9 +12,11 @@ A lost life is not subtracted again there; the taken-out curve covers it.
 CUDA when it is present (policy batch). CPU smoke otherwise, unless ``--full``.
 
 A full run caps at 1000 rounds of 1200 ticks. Every ``--eval-every`` rounds
-(default 10) a fixed greedy held league scores mean place, then mean score.
-The best weights are checkpointed. Training stops after ``--patience`` rounds
-(default 50) with no improvement. The JS export loads that checkpoint.
+(default 5) a fixed greedy held league scores mean place, then mean score.
+That league is 3 greedy partitions plus ``--scripted-tables`` v5/v6 tables
+(default 3). The best weights are checkpointed. Training stops after
+``--patience`` rounds (default 50) with no improvement. The JS export loads
+that checkpoint.
 """
 
 from __future__ import annotations
@@ -66,7 +68,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--map", choices=("arena", "iron"), default="arena")
     p.add_argument("--out", default=str(ROOT / "tank" / "v8" / "exports"))
     p.add_argument("--eval-rounds", type=int, default=None)
-    p.add_argument("--eval-every", type=int, default=10, help="held-league period in rounds; 0 disables it")
+    p.add_argument("--eval-every", type=int, default=5, help="held-league period in rounds; 0 disables it")
+    p.add_argument(
+        "--scripted-tables",
+        type=int,
+        default=None,
+        help="v5/v6 scripted tables inside each held league; default 3, smoke 1",
+    )
     p.add_argument("--patience", type=int, default=50, help="stop after this many rounds with no better held place")
     p.add_argument(
         "--frozen-place-ceiling",
@@ -105,6 +113,8 @@ def apply_defaults(args: argparse.Namespace) -> None:
         args.ticks = 100 if args.smoke else 1200
     if args.eval_rounds is None:
         args.eval_rounds = 1 if args.smoke else 3
+    if args.scripted_tables is None:
+        args.scripted_tables = 1 if args.smoke else 3
 
 
 class FrozenPool:
@@ -648,6 +658,24 @@ def load_checkpoint(nets, path: Path, device: str) -> dict:
     return meta
 
 
+def scripted_plans(args) -> list[tuple[list[int], int]]:
+    """Recorded match and match-seed for each v5/v6 scripted table.
+
+    A full run plays the first ``--scripted-tables`` seats of the old
+    ten-table loop: ``[i, v5, v6, (i+1) % 10]``. Smoke's single default
+    table stays ``[0, v5, v6, 4]``.
+    """
+    n = max(0, int(args.scripted_tables))
+    if args.smoke and n == 1:
+        return [([0, V5, V6, 4], args.seed + 5000)]
+    plans = []
+    for i in range(n):
+        seat = i % N_NETS
+        other = (seat + 1) % N_NETS
+        plans.append(([seat, V5, V6, other], args.seed + 5000 + i))
+    return plans
+
+
 def held_league(nets, pool, args, device: str, prefix: str = "") -> dict:
     """Fixed greedy partitions plus scripted tables against v5 and v6.
 
@@ -664,17 +692,11 @@ def held_league(nets, pool, args, device: str, prefix: str = "") -> dict:
         _traj, stats = play_round(nets, pool, held, args, device, greedy=True)
         eval_stats.extend(stats)
         log(f"{head}eval round {i + 1}/{n_eval} end  {time.perf_counter() - t0:.2f}s")
-    n_script = 1 if args.smoke else N_NETS
-    for i in range(n_script):
+    plans = scripted_plans(args)
+    n_script = len(plans)
+    for i, (bots, seed) in enumerate(plans):
         log(f"{head}scripted table {i + 1}/{n_script} start")
         t0 = time.perf_counter()
-        if args.smoke:
-            bots = [0, V5, V6, 4]
-            seed = args.seed + 5000
-        else:
-            others = (i + 1) % N_NETS
-            bots = [i, V5, V6, others]
-            seed = args.seed + 5000 + i
         rest = [b for b in range(N_BOTS) if b not in bots]
         held.shuffle(rest)
         _traj, stats = play_round(nets, pool, forced_order(bots + rest, seed), args, device, greedy=True)
@@ -727,6 +749,7 @@ def main(argv: list[str] | None = None) -> dict:
         f"tank v8 seed={args.seed} device={device} reward={args.reward} "
         f"rounds={args.rounds} ticks={args.ticks} hidden={args.hidden} features={dim} "
         f"smoke={args.smoke} patience={args.patience} eval_every={args.eval_every} "
+        f"eval_rounds={args.eval_rounds} scripted_tables={args.scripted_tables} "
         f"frozen_place_ceiling={args.frozen_place_ceiling}"
     )
     train_t0 = time.perf_counter()
@@ -824,6 +847,8 @@ def main(argv: list[str] | None = None) -> dict:
             "stop_reason": stop_reason,
             "patience": args.patience,
             "eval_every": args.eval_every,
+            "eval_rounds": args.eval_rounds,
+            "scripted_tables": args.scripted_tables,
             "frozen_place_ceiling": args.frozen_place_ceiling,
             "ticks": args.ticks,
             "hidden": args.hidden,

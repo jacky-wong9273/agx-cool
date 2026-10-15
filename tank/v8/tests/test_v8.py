@@ -40,6 +40,7 @@ from tank.v8.train import (
     parse_args,
     render_leaderboard,
     save_checkpoint,
+    scripted_plans,
 )
 
 
@@ -549,13 +550,25 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertEqual(full.rounds, 1000)
         self.assertEqual(full.ticks, 1200)
         self.assertEqual(full.patience, 50)
-        self.assertEqual(full.eval_every, 10)
+        self.assertEqual(full.eval_every, 5)
+        self.assertEqual(full.eval_rounds, 3)
+        self.assertEqual(full.scripted_tables, 3)
         self.assertIsNone(full.frozen_place_ceiling)
+        plans = scripted_plans(full)
+        self.assertEqual(len(plans), 3)
+        self.assertEqual([bots for bots, _seed in plans], [[0, 10, 11, 1], [1, 10, 11, 2], [2, 10, 11, 3]])
         smoke = parse_args(["--smoke"])
         apply_defaults(smoke)
         self.assertTrue(smoke.smoke)
         self.assertEqual(smoke.rounds, 2)
         self.assertEqual(smoke.ticks, 100)
+        self.assertEqual(smoke.eval_every, 5)
+        self.assertEqual(smoke.scripted_tables, 1)
+        self.assertEqual(scripted_plans(smoke), [([0, 10, 11, 4], smoke.seed + 5000)])
+        wide = parse_args(["--full", "--scripted-tables", "10"])
+        apply_defaults(wide)
+        self.assertEqual(wide.scripted_tables, 10)
+        self.assertEqual(scripted_plans(wide)[9][0], [9, 10, 11, 0])
 
     def test_leaderboard_lists_seats_and_marks_skipped_nets(self):
         stats = [
