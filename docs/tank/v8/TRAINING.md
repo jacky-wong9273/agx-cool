@@ -16,7 +16,7 @@ Deferred, not in this cut: a deeper trunk, a recurrent policy, imitation of froz
 
 ## Knobs
 
-PPO is factored across move, aim, fire, and util. The loadout head is trained once per match for the six free nets. Illegal logits are −1e9. γ = 0.999 per tick inside a decision interval. GAE λ = 0.95. Clip 0.2. Four epochs per round. Value loss weight 0.5. Gradient clip 0.5. The place bonus lands on the final tick.
+PPO is factored across move, aim, fire, and util. The loadout head is trained once per match for the six free nets. Illegal logits are −1e9. γ = 0.999 per tick inside a decision interval. GAE λ = 0.95. Clip 0.2. Four epochs per round. Value loss weight 0.5. Gradient clip 0.5. The place bonus lands on the tick the match ends.
 
 | Flag | Full default | Smoke default | Role |
 | --- | --- | --- | --- |
@@ -111,6 +111,26 @@ That is expected. It is not a missing kill credit.
 - `shooter is None` is not a production path. That death is marked `unattributed`. It does not count as a suicide.
 
 Each match log line is followed by `mN tally  kills=.. deaths=.. suicides=..`. The line adds `FLAG deaths>kills+suicides` when some death was neither a rival kill nor an own-bomb suicide. A 0-kill wipeout whose tally is `deaths == suicides` is the early-net pathology: the net sat on its own bomb. The same board string and tally are written into `round.md` and `round.json`.
+
+## Match end
+
+A match ends when fewer than two seats still have lives, or when the tick cap is reached. One seat left is the sole survivor. Zero seats left is a same-tick wipe. Either way that tick finalizes the scoreboard: the open dense window closes, and the place bonus is paid, the same as on tick `T`.
+
+Taken-out still uses `t/T` with the scheduled cap (`T` is 1200 in a full run and 100 in smoke). An early finish does not rescale those deaths onto the shorter match. A seat that is dead this tick but still has lives left is respawning, and the match continues. Two seats with lives left is still a match.
+
+## Arena and features
+
+Training maps are 21×21. The characters are exactly `. g w s b m`, in that order in the feature one-hot.
+
+- `.` and `g` are passable. `w` blocks hulls, does not block shells, and does not block line of sight. `s`, `b`, and `m` are solid. Out of bounds is steel, and so is any other character.
+- The border is steel. `IRON_RING_21` and `generate_arena` are both 4-fold symmetric. The generator is not the official Arena RNG.
+- Spawns are `(2, 2)` and its three clockwise rotations, `(18, 2)`, `(18, 18)`, `(2, 18)`. Seat `s` uses index `(s+2) % 4`. The tank stands on the cell center, so the coordinates are `(2.5, 2.5)` and the matching rotations.
+- Star sites are the floored center `(10, 10)` plus the axial ring of 3: `(10, 7)`, `(13, 10)`, `(10, 13)`, `(7, 10)`. One live star per wave.
+- The 5×5 tile block is 150 floats, one-hot in the charset order above. Width stays 348: tick 1, loadout 4, self 25, rivals 39, pickups 48, shells 42, bombs 16, tiles 150, board 16, events 7.
+
+The JS encoder used to leave an unknown tile on the mound channel. It now uses steel, matching `encode_obs`.
+
+Shield absorbs up to 2 hits and that absorb is not hull `hp_lost`. Boost moves at 1/2 cell per tick. A pierce shell keeps going through brick, mound, and tanks, including a point-blank shot; steel stops it. Cloak hides a tank past Chebyshev 1 and drops when that tank fires. Cloak, boost, and pierce last 30 ticks, the same family as the measured shield, and that duration is still an assumption. The reward lock is unchanged: dense `+2×Δstars + 3×Δkills − 0.5×hp_lost` every 50 ticks, taken-out with `c = 2`, and place `+50 / 0 / −40 / −60`.
 
 ## Console log
 

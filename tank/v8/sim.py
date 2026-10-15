@@ -392,8 +392,21 @@ class Match:
 
     # --- tick --------------------------------------------------------------
 
-    def begin(self) -> list[int]:
+    def seats_with_lives(self) -> int:
+        return sum(1 for t in self.tanks if t.lives > 0)
+
+    def _contest_over(self) -> bool:
+        """Tick cap, a sole survivor, or a same-tick wipe.
+
+        Fewer than two seats with lives means the scoreboard is final.
+        A seat that is dead this tick but still has lives to respawn counts.
+        """
         if self.tick >= self.max_ticks:
+            return True
+        return self.seats_with_lives() <= 1
+
+    def begin(self) -> list[int]:
+        if self.finished or self.tick >= self.max_ticks:
             return []
         self.tick += 1
         self.deaths_this_tick = []
@@ -401,6 +414,8 @@ class Match:
         return self.seats_to_act()
 
     def finish(self, decisions: dict | None = None) -> tuple[list[float], bool]:
+        if self.finished:
+            return [0.0, 0.0, 0.0, 0.0], True
         decisions = decisions or {}
         for seat in self.seats_to_act():
             cmds = decisions.get(seat) or [{"type": "wait"}]
@@ -411,7 +426,7 @@ class Match:
         self._decrement()
         self._respawn_due()
         rewards = self._rewards()
-        done = self.tick >= self.max_ticks
+        done = self._contest_over()
         self.finished = done
         return rewards, done
 
@@ -530,8 +545,19 @@ class Match:
         if not self.in_bounds(nx, ny):
             return
         if self.solid(nx, ny):
+            # Pierce keeps going through one brick or mound, including a
+            # point-blank shot. Steel stops the shot and no shell is spawned.
+            if t.pierce > 0 and self.tiles[ny][nx] in ("b", "m"):
+                self._damage_tile(nx, ny)
+                farx, fary = nx + dx, ny + dy
+                if self.in_bounds(farx, fary) and not self.solid(farx, fary):
+                    self._spawn_shell(t, farx, fary)
+                return
             self._damage_tile(nx, ny)
             return
+        self._spawn_shell(t, nx, ny)
+
+    def _spawn_shell(self, t: Tank, nx: int, ny: int) -> None:
         shell = Shell(
             ux=nx * CELL_UNITS + CELL_UNITS // 2,
             uy=ny * CELL_UNITS + CELL_UNITS // 2,
@@ -847,10 +873,12 @@ class Match:
 
     def _rewards(self) -> list[float]:
         r = [0.0] * 4
+        # Taken-out stays on the scheduled length T, not the early-stop tick.
         if uses_taken_out(self.reward_mode):
             for seat, when in self.deaths_this_tick:
                 r[seat] += taken_out_penalty(when, self.max_ticks, self.taken_c)
-        close = (self.tick % self.window == 0) or (self.tick == self.max_ticks)
+        over = self._contest_over()
+        close = (self.tick % self.window == 0) or over
         if close:
             if uses_dense(self.reward_mode):
                 for t in self.tanks:
@@ -859,7 +887,7 @@ class Match:
                 t.stars_mark = t.stars
                 t.kills_mark = t.kills
                 t.hp_lost_win = 0.0
-        if self.tick == self.max_ticks:
+        if over:
             for seat, place in enumerate(self.places()):
                 r[seat] += place_bonus(place, self.reward_mode)
         return r

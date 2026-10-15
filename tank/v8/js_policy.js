@@ -133,8 +133,9 @@ function encodeObs(obs) {
         var x = cx + dx, y = cy + dy;
         var ch = "s";
         if (y >= 0 && y < rows.length && x >= 0 && x < rows[y].length) ch = rows[y].charAt(x);
-        var idx = 5;
-        for (var ti = 0; ti < TILES.length; ti++) if (TILES[ti] === ch) idx = ti;
+        var idx = 3;
+        for (var ti = 0; ti < TILES.length; ti++) if (TILES[ti] === "s") idx = ti;
+        for (var tj = 0; tj < TILES.length; tj++) if (TILES[tj] === ch) idx = tj;
         for (ti = 0; ti < TILES.length; ti++) v.push(ti === idx ? 1 : 0);
       }
     }

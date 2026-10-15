@@ -46,7 +46,7 @@ These are capacity, a smaller step size later in the run, and less late policy n
 
 Default training reward, match length `T` (1200 in a full run, 100 in smoke):
 
-**Dense**, every `W = 50` ticks, on the windows that close at ticks 50, 100, … and on the final tick if the match length is not a multiple of 50:
+**Dense**, every `W = 50` ticks, on the windows that close at ticks 50, 100, … and on the tick the match ends if that tick is not already a window boundary:
 
 ```text
 +2 × Δstars + 3 × Δkills − 0.5 × hp_lost
@@ -62,7 +62,7 @@ Default training reward, match length `T` (1200 in a full run, 100 in smoke):
 
 `t = 0` is −50. `t = T` is 0. At `t = T/2` the closed form is about **−36.55**. An earlier note said the middle was about −31. That figure does not match `c = 2` (`c ≈ 1` would). Training keeps `c = 2` and the closed form.
 
-**Place**, on the final tick only, by the official score `3×kills + 2×stars + 2×lives`:
+**Place**, on the tick the match ends, by the official score `3×kills + 2×stars + 2×lives`. The match ends when fewer than two seats still have lives (one survivor, or a same-tick wipe) or when tick `T` is reached. Taken-out still divides by the scheduled `T`, not by the early-stop tick:
 
 | Place | Default | `place_jacky` ablation |
 | --- | ---: | ---: |
@@ -106,14 +106,17 @@ Locked nets ignore the loadout head. Free nets see a feature vector with the ski
 
 ## Training log
 
-Every line is flushed. A round prints when it starts and when PPO finishes, then a compact board. `P1` is first place. The score on each seat is the official points `3×kills + 2×stars + 2×lives`. A net with fewer than two transitions is `skip` on the PPO line. The block below is the line shape.
+Every line is flushed. A round prints when it starts and when PPO finishes, then a compact board. `P1` is first place. The score on each seat is the official points `3×kills + 2×stars + 2×lives`, followed by `(k kills, s stars, L lives, d deaths)`. The next line is that match's kill / death / suicide tally. A net with fewer than two transitions is `skip` on the PPO line. The block below is the line shape.
 
 ```text
 round 1/2 start
 round 1/2 end  0.35s  transitions=221
-  m1  0/shield P2 6 | 10/shield P1 8 | 4/cloak P4 4 | 11/shield P3 6
-  m2  1/boost P1 8 | 2/pierce P3 4 | 5/shield P2 6 | 6/pierce P4 2
-  m3  3/cloak P1 9 | 7/boost P2 6 | 8/shield P3 4 | 9/cloak P4 2
+  m1  0/shield P2 6 (k0 s0 L3 d0) | 10/shield P1 8 (k0 s1 L3 d0) | 4/cloak P4 4 (k0 s2 L0 d3) | 11/shield P3 6 (k0 s0 L3 d0)
+  m1 tally  kills=0 deaths=3 suicides=3
+  m2  1/boost P1 8 (k0 s1 L3 d0) | 2/pierce P3 4 (k0 s2 L0 d3) | 5/shield P2 6 (k0 s0 L3 d0) | 6/pierce P4 2 (k0 s1 L0 d3)
+  m2 tally  kills=0 deaths=6 suicides=6
+  m3  3/cloak P1 9 (k1 s0 L3 d0) | 7/boost P2 6 (k0 s0 L3 d0) | 8/shield P3 4 (k0 s2 L0 d3) | 9/cloak P4 2 (k0 s1 L0 d3)
+  m3 tally  kills=1 deaths=6 suicides=5
   ppo  0:1.234 1:skip 2:0.812 3:0.440 4:0.220 5:skip 6:0.105 7:0.331 8:0.290 9:0.180
 ```
 
@@ -148,7 +151,7 @@ Trunk: two ReLU layers, width 256 by default (`--hidden`). Factored categorical 
 | loadout | shield, boost, pierce, cloak (free nets, once per match) |
 | value | critic |
 
-Illegal logits are set to −1e9. Training samples. Export is greedy argmax. Log probability is the sum of the four decision heads. PPO, γ = 0.999 per tick inside a decision interval, λ = 0.95, clip 0.2. The place bonus lands on the final tick, inside whichever decision interval covers that tick.
+Illegal logits are set to −1e9. Training samples. Export is greedy argmax. Log probability is the sum of the four decision heads. PPO, γ = 0.999 per tick inside a decision interval, λ = 0.95, clip 0.2. The place bonus lands on the tick the match ends, inside whichever decision interval covers that tick.
 
 Commands are `go`, `turn` (`left`/`right`), `aim` (`dir` 0..7), `fire`, `skill`, `bomb`, `wait`. At most 16. A plan that would step onto steel, brick, mound, water, a rival, or a bomb becomes `wait`. An empty plan becomes one `wait`.
 
@@ -211,7 +214,7 @@ The encoder reads the observation fields above. Partial observability is the riv
 
 Trace-backed (see `docs/tank/v8/data_manifest.json`, blobs on `main`):
 
-- Map 21, 1200 ticks, 3 lives, hp 3, ammo 4, fire cooldown 5, reload 12, skill cooldown 120
+- Map 21×21, tiles exactly `. g w s b m`, tick cap 1200 (the match also ends when fewer than two seats still have lives), 3 lives, hp 3, each hit removes 1 hull hp, ammo 4, fire cooldown 5, reload 12, skill cooldown 120
 - Normal speed 1/3 cell per tick, boost 1/2, stored as 2 and 3 cell-sixths
 - Shells move one Chebyshev cell per tick and deal 1 hull damage
 - Shield 30 ticks, shield hp 2, absorb 1, and that absorb is not hull `hp_lost`
@@ -219,7 +222,7 @@ Trace-backed (see `docs/tank/v8/data_manifest.json`, blobs on `main`):
 - Stars at tick % 50 == 0, one live star, one of the five sites (center plus the axial ring)
 - Supplies at tick % 150 == 75, ammo then repair, and a kind does not respawn while that kind is still on the map
 - Repair pickup is +1 hp
-- Score field is `3k + 2s + 2L`
+- Score field is `2×lives + 3×kills + 2×stars`. Three lives and an empty board is 6. A kill is +3 for the shooter. A star is +2. Zero lives is taken out
 - Spawns: seat `s` uses index `(s+2)%4` of `(2.5,2.5), (18.5,2.5), (18.5,18.5), (2.5,18.5)`; hull `(index+1)%4`; turret `hull*2+1`
 - No spawn guard on the opening spawn, only after a death
 - Decision observations are the start of the tick, which is the end of the previous tick (a skill cast this tick is already counted down once on the next decision)
@@ -252,7 +255,7 @@ Tagged `ASSUME` in `tank/v8/constants.py`. They are implemented and tested, and 
 - Cloak, boost, and pierce last 30 ticks, the same family as the measured shield
 - Bomb cooldown is 40; fuse starts at 20 (the place-tick observation in the v3 trace read 19 after the end-of-tick decrement)
 - An ammo crate fills the rack to 4. The traces did not separate a crate from the +1 reload tick
-- Pierce shells damage brick and mound and keep going, including through tanks; steel stops them
+- Pierce shells damage brick and mound and keep going, including a point-blank shot and including through tanks; steel stops them
 - Ricochet is a 180° reverse, at most 2 bounces, then the shell dies
 - Spawn guard is damage immunity
 - Own shells do not hit the owner; own bombs do
@@ -271,5 +274,6 @@ Tagged `ASSUME` in `tank/v8/constants.py`. They are implemented and tested, and 
 - Seed `20261015`
 - Weights hash procedure above; the run writes the digests
 - Holdout parity and league eval against v5 and v6, printed in `summary.json`
-- Per-round leaderboard with kills, stars, lives, and deaths on each seat, plus an own-bomb suicide tally (`FLAG` if a death has no killer and no suicide). Held-league early stop (`patience` 50, `eval_every` 5, 3 scripted tables), width 256, cosine learning rate, entropy anneal, and best-checkpoint export (`docs/tank/v8/TRAINING.md`)
+- Per-round leaderboard with kills, stars, lives, and deaths on each seat, plus an own-bomb suicide tally (`FLAG` if a death has no killer and no suicide). A match ends at the tick cap or when fewer than two seats still have lives. Held-league early stop (`patience` 50, `eval_every` 5, 3 scripted tables), width 256, cosine learning rate, entropy anneal, and best-checkpoint export (`docs/tank/v8/TRAINING.md`)
+- Arena 21×21, tiles `. g w s b m`, the five star sites, the four spawns, 4-fold symmetry, and the 348-float encoder (`docs/tank/v8/TRAINING.md`)
 - AGX drop-in: `tank/v8/exports/best.js` and `net_00.js` … `net_09.js`, weights inline, legal commands only

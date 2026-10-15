@@ -8,8 +8,10 @@ Default (training):
   A lost life is not an extra dense subtraction: the taken-out curve
   is the only death / life term. Official 2×lives still affects place
   via the score, and is not also charged inside the window.
-  Each death at tick t adds the taken-out curve.
-  Place at the end: +50 / 0 / −40 / −60.
+  Each death at tick t adds the taken-out curve. t/T uses the
+  scheduled match length, including when the match ends early.
+  Place when the match ends (sole survivor, same-tick wipe, or tick T):
+  +50 / 0 / −40 / −60.
 
 Ablations:
   place_only  — place table only (no windows, no taken-out)

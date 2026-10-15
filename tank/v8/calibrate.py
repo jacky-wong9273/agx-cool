@@ -36,7 +36,7 @@ def simulate_hull_hit(mode: str = "default", death_tick: int = 10, max_ticks: in
     match = Match(seed=1, map_name="iron", max_ticks=max_ticks, reward_mode=mode, window=50)
     totals = [0.0, 0.0, 0.0, 0.0]
     snapshot = None
-    while match.tick < match.max_ticks:
+    while match.tick < match.max_ticks and not match.finished:
         match.begin()
         if match.tick == death_tick and snapshot is None:
             match.hurt(match.tanks[0], damage, shooter=1)
@@ -48,9 +48,11 @@ def simulate_hull_hit(mode: str = "default", death_tick: int = 10, max_ticks: in
                 "hp": victim.hp,
                 "killer_kills": match.tanks[1].kills,
             }
-        rewards, _done = match.finish({})
+        rewards, done = match.finish({})
         for i, value in enumerate(rewards):
             totals[i] += value
+        if done:
+            break
     if snapshot is None:
         raise AssertionError("hit tick was never reached")
     return {
