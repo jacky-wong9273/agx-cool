@@ -10,6 +10,8 @@
 # checkpoints/best and must pass the JS parity gate.
 # Reward: dense + taken-out + tie-shared place, plus -0.5 per idle 50-tick
 # window and -0.25 per star a rival picks up (--reward locked is PR #39).
+# Weights start Gaussian: He-normal trunk, N(0, 0.01^2) policy and value heads,
+# zero biases.
 # Adam peaks at 3e-4 (5-round warmup), cosines to 3e-5 on round 1000.
 # Entropy 0.01 -> 0.001. Critic targets are return/50, 2 PPO minibatches,
 # KL stop 0.02. Every 20 rounds a sample goes to exports/samples/. The

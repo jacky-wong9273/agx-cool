@@ -35,7 +35,7 @@ Seed is `20261015` (`--seed` overrides it).
 
 A run trains every one of its `--rounds` (1000 on `--full`). There is no patience stop, no minimum-round floor, and no frozen-place stop; those flags were removed. The held league picks which checkpoint ships. Trunk width, the learning rate, and the entropy bonus are below. Formulas, the full knob list, and the source-size budget are in `docs/tank/v8/TRAINING.md`.
 
-- Hidden width defaults to 256 (`--hidden` still overrides). A random-init export of that width is about 3.4 MiB of JS. Width 512 is about 9.6 MiB, past a 4 MiB source budget.
+- Hidden width defaults to 256 (`--hidden` still overrides). A random-init export of that width is about 3.35 MiB of JS. Width 512 is about 9.4 MiB, past a 4 MiB source budget.
 - Adam's peak stays `3e-4`. On a full run the first 5 rounds ramp linearly up to that peak, then cosine decay reaches `3e-5` on round 1000. Smoke's cap is 2, so it skips warmup: round 1 is `3e-4` and round 2 is `3e-5`. Each round logs `lr=` and `entropy=`.
 - The entropy bonus anneals linearly from `0.01` on round 1 to `0.001` on the last round. Both anneals now always finish.
 - Held league: every 5 training rounds, 3 greedy partitions plus 3 scripted v5/v6 tables. The log prints `scripted table i/3`. Smoke still plays one scripted table. `checkpoints/best` is saved on improvement and `checkpoints/last` on every check.
@@ -149,7 +149,7 @@ Before the final eval and the JS export, the run loads `checkpoints/best` if thi
 
 ## Network and actions
 
-Trunk: two ReLU layers, width 256 by default (`--hidden`). Factored categorical heads:
+Trunk: two ReLU layers, width 256 by default (`--hidden`). Every weight matrix starts Gaussian, and every bias starts at 0. The trunk uses He normal `N(0, 2/fan_in)`, and the six output heads use `N(0, 0.01²)`, so the policy starts near uniform and the critic near constant. Std values and the audit are in `docs/tank/v8/TRAINING.md` (Weight initialization). Factored categorical heads:
 
 | Head | Values |
 | --- | --- |

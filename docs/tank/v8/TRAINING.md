@@ -59,17 +59,19 @@ The default (`--reward default`) is the PR #39 reward plus two small shaping ter
 
 A window is idle only when all of these hold: the seat was alive on every tick of the window, it never came within 3 cells (Chebyshev) of a live star or a living rival, and it picked up no star, took no kill, and dealt no hull damage. A window with a death or a respawn in it is never idle; the death already pays taken-out. The short last window of a match that ends early is never idle. Firing at walls does not clear it.
 
-Magnitudes, measured on the first 10 full-length rounds (untrained nets, seed 20261015, mean per net seat per match):
+Magnitudes, measured on the first 10 full-length rounds (`--full --rounds 10`, untrained nets with the [Gaussian init](#weight-initialization), seed 20261015, mean per net seat per match):
 
 | Term | Mean | Range over rounds 1–10 | Ceiling per match |
 | --- | ---: | ---: | ---: |
-| taken-out | −80 | −65 to −91 | −150 (three deaths at t = 0) |
-| place | −25 | −20 to −25 | −60 |
-| idle | −6.5 | −5.3 to −7.8 | −12 (24 windows) |
-| star denied | −2.9 | −0.8 to −3.6 | −6 (24 stars) |
-| dense | −2.5 | −1.3 to −3.8 | |
+| taken-out | −79.5 | −71 to −91 | −150 (three deaths at t = 0) |
+| place | −24 | −20 to −25 | −60 |
+| idle | −6.5 | −5.5 to −7.7 | −12 (24 windows) |
+| star denied | −2.7 | −1.0 to −3.4 | −6 (24 stars) |
+| dense | −2.6 | −1.7 to −3.6 | |
 
-Both shaping terms stay under one tenth of the return and well under the smallest place step (20 points, 3rd to 4th). A seat that survives the whole match while camping is still far ahead of one that dies: in round 10, net 0 camped for 20 idle windows and finished at −16, while net 2 in the same match died twice and finished at −139. Idle can nudge survivors toward stars and rivals. It cannot make dying worth it.
+Under PyTorch's old uniform init, the same 10 rounds gave −80, −25, −6.5, −2.9, and −2.5, so the init change did not move the reward scale.
+
+Both shaping terms stay under one tenth of the return and well under the smallest place step (20 points, 3rd to 4th). A seat that survives while idling is still far ahead of one that dies. In round 10, net 7 was idle for 14 windows, died once, and finished at −15. Net 1 in the same match died three times and finished at −169. Idle can nudge survivors toward stars and rivals. It cannot make dying worth it.
 
 Other modes:
 
@@ -87,19 +89,19 @@ One training round prints this block. This one is round 10 of the 10-round measu
 
 ```text
 round 10/10 start  lr=3.000e-05  entropy=0.0010
-round 10/10 end  2.11s  transitions=2189  lr=3.000e-05  entropy=0.0010
-  m1  2/pierce P3 2 (k0 s0 L1 d2) | 0/shield P2 6 (k0 s0 L3 d0) | 8/boost P4 0 (k0 s0 L0 d3) | 11/shield P1 52 (k2 s20 L3 d0)
-  m1 tally  kills=2 deaths=5 suicides=3
-  ppo  0:-0.009 1:0.047 2:0.120 3:0.173 4:2.412 5:-0.021 6:-0.393 7:0.019 8:-0.004 9:-0.056
-  reward-terms net-seat mean  dense=-2.35 taken_out=-80.80 place=-25.00 idle=-6.10 star_denied=-2.88 total=-117.13 idle_windows=12.2 n=10
-  ppo-diag mean/max  kl=0.0001/0.0001 clipfrac=0.0000/0.0000 ev=0.0582/0.2725 v_loss=0.0823/0.2343 gnorm=1.6863/6.2831 H=4.0147/4.1852 kl_stop=0 nonfinite=0
+round 10/10 end  2.26s  transitions=2311  lr=3.000e-05  entropy=0.0010
+  m1  2/pierce P3 0 (k0 s0 L0 d3) | 0/shield P4 0 (k0 s0 L0 d3) | 8/cloak P2 3 (k1 s0 L0 d3) | 11/shield P1 54 (k4 s18 L3 d0)
+  m1 tally  kills=5 deaths=9 suicides=4
+  ppo  0:-0.044 1:0.002 2:0.096 3:-0.018 4:0.019 5:0.187 6:-0.166 7:-0.485 8:0.669 9:0.489
+  reward-terms net-seat mean  dense=-2.25 taken_out=-75.92 place=-25.00 idle=-6.30 star_denied=-3.10 total=-112.57 idle_windows=12.6 n=10
+  ppo-diag mean/max  kl=0.0001/0.0003 clipfrac=0.0000/0.0000 ev=-0.0269/0.1797 v_loss=0.0668/0.2091 gnorm=3.8233/13.0119 H=4.0193/4.1341 kl_stop=0 nonfinite=0
 ```
 
 - `round N/1000 end` gives the wall time of that round. Multiply by 1000 and add about 200 held checks for the run time.
 - Each `mN` cell is `bot/loadout Pplace score (k kills, s stars, L lives, d deaths)`. Bots 0–9 are nets, 10 is v5, 11 is v6. `P1` is first by the official order (score, kills, stars, lives, fewer deaths, seat index). The reward shares a full tie; the printed `P` does not.
 - `mN tally` sums kills, deaths, and own-bomb suicides. `deaths == suicides` with `kills=0` means the nets are killing themselves with their own bombs. That should fall over the first hundred rounds.
 - `reward-terms` is the mean undiscounted return per net seat this round, split by term, and the mean number of idle windows (out of 24). Taken-out and place should dominate. If `idle` ever rivals `place`, or `idle_windows` stays near 24, lower `--idle-penalty`. If `star_denied` sits near −5, v5 is farming every star at the nets' tables.
-- `ppo-diag` is the update. `kl` above about 0.03 or `clipfrac` above 0.3 for long stretches means the steps are too big. `ev` (explained variance of the critic) should climb above 0 over the first tens of rounds. `gnorm` in the tens means the value scale is wrong. `kl_stop` and `nonfinite` should be 0.
+- `ppo-diag` is the update. `kl` above about 0.03 or `clipfrac` above 0.3 for long stretches means the steps are too big. `ev` (explained variance of the critic) starts near 0 (−0.06 to +0.02 over the first 10 rounds) and should climb above 0 over the first tens of rounds. If it sits well below 0, the critic is adding noise to the advantages. `gnorm` is the pre-clip norm of the last PPO step, before the 0.5 clip. Over the first 10 rounds it is 1.7–6.2 mean and up to 18 max. Under the old init it was 0.5–1.3 mean over rounds 1–5. The He trunk's activations are about five times larger, and they scale the head-weight gradients. A mean that climbs into the tens and stays there points at the value scale. `kl_stop` and `nonfinite` should be 0.
 
 Every 5 rounds the held league prints progress and one result line:
 
@@ -158,6 +160,49 @@ Round `t` runs from 1 to the cap `C`, peak `η`, floor `η_min`, warmup `W`.
 - `--warmup 0` is pure cosine on any cap.
 
 The entropy bonus is `0.01 + (0.001 − 0.01) · (t − 1)/(C − 1)`. Both schedules use `C = --rounds`, and the run now always reaches `C`.
+
+## Weight initialization
+
+`DecisionNet` (`tank/v8/model.py`) draws every weight matrix from a zero-mean Gaussian when it is built, and sets every bias to 0. No weight matrix starts at zero. The std depends on the layer:
+
+| Layer | Shape at width 256 | Weight std | Measured std (seed 20261015) | Why |
+| --- | --- | --- | --- | --- |
+| `fc1` | 256 × 348 | `sqrt(2/348)` = 0.0758 | 0.0760 | He (Kaiming) normal. Feeds a ReLU. |
+| `fc2` | 256 × 256 | `sqrt(2/256)` = 0.0884 | 0.0880 | He normal. Feeds a ReLU. |
+| `move`, `aim`, `fire`, `util`, `loadout` | 5, 8, 2, 3, 4 × 256 | 0.01 | 0.0094–0.0105 | Small policy head, so every head starts near uniform. |
+| `value` | 1 × 256 | 0.01 | 0.0104 (256 draws) | Small critic head, so the untrained critic is close to constant. |
+| every bias | | 0 | 0 | |
+
+`fan_in` is the layer's input width. fc1 always reads 348 features. fc2 reads the trunk width, so a run with `--hidden H` uses `sqrt(2/H)` there. The six output heads use 0.01 at any width (`POLICY_HEAD_STD` and `VALUE_HEAD_STD`). The rule is the function `init_std` in `model.py`. The training seed is set before the ten nets are built, so the same `--seed` gives the same starting weights. There is no flag for the init.
+
+Audit before this change: no weight matrix or layer was zero-initialized, but none was Gaussian. Every layer used PyTorch's default `nn.Linear` init, uniform on `±1/sqrt(fan_in)` for weights and biases. Its variance is `1/(3·fan_in)`, a sixth of He's `2/fan_in`, so the ReLU trunk shrank its input. On 2400 real observations (feature RMS 0.399), the old init gave hidden RMS 0.167 after fc1 and 0.073 after fc2. The new init gives 0.388 and 0.383. Nothing else in `train.py` writes weights; its only `zero_` call is `opt.zero_grad()`.
+
+The 0.01 policy heads are the usual PPO choice. Early rollouts explore all actions evenly, and the first updates are not pulled by an arbitrary starting preference. Zero head weights would block the first policy gradient into the trunk, because that gradient goes through the head weights. On the same observations, the largest |logit| is under 0.17, and every head's entropy is within 0.1% of uniform:
+
+| Head | Initial entropy | Uniform `ln n` |
+| --- | ---: | ---: |
+| move | 1.6085 | 1.6094 |
+| aim | 2.0782 | 2.0794 |
+| fire | 0.6916 | 0.6931 |
+| util | 1.0977 | 1.0986 |
+| loadout | 1.3859 | 1.3863 |
+
+The value head is small for a different reason. A first pass used LeCun normal, `sqrt(1/256)` = 0.0625. The untrained critic then put out std 0.2–0.3 across states. After `--value-scale 50` that is about 10–15 return points, plus an offset of up to +1.19 (+59 points) at some seeds. GAE puts that noise into every advantage. On the first 10 full-length rounds, explained variance started at −0.59 and was still −0.22 at round 10. On round 1 the value-loss gradient in the trunk was also 8.4 times the policy gradient (0.95 against 0.11). That is the critic-dominated trunk Review 1 fixed with `--value-scale 50`. At 0.01, the critic starts at std 0.04 (about 2 points), and `ev` stays between −0.06 and +0.02 over the first 10 rounds. The trunk's value-to-policy gradient ratio is 1.4 (0.16 against 0.12), close to the old init's 1.5.
+
+The init only decides where training starts. `load_checkpoint`, `load_state`, the float64 copy that the parity gate builds, and the JS export all use saved weights and replace the init, so checkpoints and exports from earlier runs load unchanged. A new run at the same seed starts from different weights than a run before this change.
+
+`InitTests` in `tank/v8/tests/test_v8.py` pins this down:
+
+- every `nn.Linear` is covered, and no weight entry is 0;
+- each weight std is within 2% (fc1, fc2) or 20% (heads, value) of the table;
+- fc1 and fc2 have Gaussian kurtosis 3 ± 0.2, against 1.8 for a uniform;
+- every bias is 0;
+- the trunk keeps more than 0.6 of its RMS through each layer;
+- every head's initial entropy is at least 0.99 `ln n`;
+- the untrained critic's output std is under 0.1;
+- the same seed gives the same weight hash.
+
+Under the old default init, the std and trunk-scale checks fail.
 
 ## Round samples
 
@@ -235,11 +280,11 @@ AGX takes one JS file with the weights inlined. The export is `json.dumps` of th
 
 | Width | Parameters | JS size |
 | --- | ---: | ---: |
-| 128 | 64,151 | 1.36 MiB |
-| 256 | 161,047 | 3.41 MiB |
-| 512 | 453,143 | 9.58 MiB |
+| 128 | 64,151 | 1.34 MiB |
+| 256 | 161,047 | 3.35 MiB |
+| 512 | 453,143 | 9.43 MiB |
 
-Parameters are `H² + 373H + 23` at feature width 348 (two hidden layers, six heads). A 4 MiB source budget fits width 256 and does not fit width 512. An earlier note of about 1.9 MiB for width 256 does not match this JSON encoding. A width-256 smoke export of `best.js` on this branch is 3,570,725 bytes (3.41 MiB). Width 256 is still the one under 4 MiB. The reward change does not touch the network or the export.
+Parameters are `H² + 373H + 23` at feature width 348 (two hidden layers, six heads). A 4 MiB source budget fits width 256 and does not fit width 512. An earlier note of about 1.9 MiB for width 256 does not match this JSON encoding. A width-256 smoke export of `best.js` on this branch is 3,521,523 bytes (3.36 MiB). Width 256 is still the one under 4 MiB. The Gaussian init leaves the parameter count alone. At the same seed, the untrained width-256 export is 58,365 bytes smaller than under PyTorch's uniform init (3,571,131 bytes). About 53 KB of that is fc1 and fc2: the larger He std puts more weights at |w| ≥ 0.1, and those print one leading zero shorter. About 9 KB is the zero biases, which print as `0.0`.
 
 Changing the width changes `best.js`, and the source-size check has to be run again on a real export.
 

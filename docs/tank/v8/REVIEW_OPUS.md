@@ -1,6 +1,31 @@
 # Tank v8 review (Opus)
 
-Two reviews. Review 2 comes first: it follows Jacky's full CUDA run on PR #39 and removes early stopping, adds the reward changes, and gives the start command. Review 1 is the PR #39 review. Where they disagree, Review 2 wins.
+Three reviews, newest first. Review 3 is the Gaussian weight init. Review 2 follows Jacky's full CUDA run on PR #39: it removes early stopping, adds the reward changes, and gives the start command. Review 1 is the PR #39 review. Where they disagree, the newer review wins. The start command is unchanged: `bash tank/v8/run.sh --full`.
+
+# Review 3: Gaussian weight init
+
+Jacky asked for Gaussian weight init with a sensible std (Kaiming or Xavier scaled), a small std on the policy output, and no all-zero weights. He also asked for an audit of every zero-initialized weight or layer. Biases at 0 are fine.
+
+Audit: nothing was zero-initialized, and nothing was Gaussian either. Every `nn.Linear` used PyTorch's default, uniform on `±1/sqrt(fan_in)` for weights and biases. That is a sixth of He's variance for a ReLU layer, and the trunk shrank its input: hidden RMS 0.167 after fc1 and 0.073 after fc2, against feature RMS 0.399. `train.py` builds the nets right after `torch.manual_seed` and writes no weights itself; its only `zero_` is `opt.zero_grad()`. Checkpoint loads, the parity gate's float64 copy, and the export all overwrite the init with saved weights.
+
+| Layer | Init | Std at width 256 |
+| --- | --- | ---: |
+| fc1, fc2 | He normal `sqrt(2/fan_in)` | 0.0758, 0.0884 |
+| move, aim, fire, util, loadout | `N(0, 0.01²)` | 0.01 |
+| value | `N(0, 0.01²)` | 0.01 |
+| biases | 0 | |
+
+Hidden RMS is now 0.388 and 0.383, and every policy head starts within 0.1% of uniform entropy.
+
+The value head departs from the Kaiming/Xavier example, on measurement. With LeCun normal (`sqrt(1/256)` = 0.0625), the untrained critic added about 10–15 return points of noise per state to every GAE advantage. Explained variance was −0.59 on round 1 and −0.22 on round 10. The value-loss gradient in the trunk was 8.4 times the policy gradient, the Review 1 problem coming back. At 0.01, `ev` stays at −0.06 to +0.02, and the trunk ratio is 1.4, against 1.5 under the old init. Details are in `docs/tank/v8/TRAINING.md` (Weight initialization).
+
+Not done: orthogonal init (the request was Gaussian, and the Gaussian trunk already holds its scale), and an init flag (nothing to tune yet).
+
+## Verification (Review 3)
+
+- `python3 -m unittest tank.v8.tests.test_v8` passes 59 tests. The new `InitTests` cover every `nn.Linear`, the std per layer, Gaussian kurtosis on fc1/fc2, zero biases, no zero weight entries, the trunk scale, near-uniform initial heads, a near-constant initial critic, and seed reproducibility. They fail under the old uniform init and under a LeCun value head.
+- `bash tank/v8/run.sh` (CPU smoke) exits 0, with parity `feature=0 forward=1.9e-16`. `best.js` is 3,521,523 bytes (3.36 MiB), under 4 MiB. The untrained width-256 export shrank by 58,365 bytes because more He-scaled weights print one leading zero shorter and zero biases print as `0.0`.
+- `python3 -m tank.v8.train --full --rounds 10 --sample-every 10` exits 0, with forward parity 4.4e-16. Rounds take 1.95–2.44 s. KL peaks at 0.014, clip fraction at 0.24, and `kl_stop` and `nonfinite` stay 0. Reward-term means match Review 2's within their round-to-round range. `gnorm` is 1.7–6.2 mean, up from about 1, because the larger trunk activations scale the head gradients. TRAINING.md's `ppo-diag` notes are updated to match.
 
 # Review 2: full budget and reward shaping
 
@@ -225,7 +250,7 @@ A NaN or Inf loss or grad norm now skips that step (`nonfinite` counts it) inste
 - `kl` is the KL between the policy that collected the round and the one after the update, over every transition. Sustained values above about 0.03 mean the steps are too big. Values near 0 mean the policy is not moving.
 - `clipfrac` is the share of samples outside the 0.2 clip. Sustained values above 0.3 mean the steps are too big.
 - `ev` is the critic's explained variance before the update. It should rise above 0 over the first tens of rounds. If it stays negative, the critic is not learning.
-- `gnorm` is the pre-clip gradient norm. It was about 1 here. Values in the tens mean the value scale is wrong (that was PR #33).
+- `gnorm` is the pre-clip gradient norm. It was about 1 here. Values in the tens mean the value scale is wrong (that was PR #33). Since the Gaussian init (Review 3), a mean of 2–6 on early rounds is normal.
 - `kl_stop` and `nonfinite` should normally be 0.
 
 ## Flagged, not changed
