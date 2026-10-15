@@ -1,4 +1,7 @@
-// Poker H1-v5.1 smoke: AD hard checks from the PLAN_v5 review.
+// Poker smoke: H1-v5.1 AD hard checks, H1-v7 HJ/UTG checks, H1-v8 BB/SB vs UTG.
+// H1-v8: SB and BB 3-bet the medium band (77–JJ, AQ, AJs+, KQs) to 3× a single
+// uncalled UTG min-open. BTN does not. A caller still blocks the line. HJ vs UTG
+// stays on the H1-v7 path. Base runscript is jam-parity only (418d984).
 // Usage: node poker/sim/smoke.js <runscript> <base runscript (418d984)> [training.jsonl ...]
 'use strict';
 const fs = require('fs');
@@ -219,11 +222,17 @@ const isBlockerCombo = c => {
       }
     }
   }
-  check(flops > 0 && missing === 0, 'recorded flop views all carry preflop-tagged actions', `${flops} flop views, ${missing} without history`);
+  if (traces.length) {
+    check(flops > 0 && missing === 0, 'recorded flop views all carry preflop-tagged actions', `${flops} flop views, ${missing} without history`);
+  } else {
+    console.log('INFO no training.jsonl passed; recorded-flop history check skipped');
+  }
   console.log(`INFO recorded flop views: c-bet fires ${fires}, target below minRaiseTo ${belowMin}/${fires}`);
 }
 
 // 6. H1-v7: HJ joins LATE_3BET; UTG opens and 3-bets only JJ+, AQ+, AKs.
+//    H1-v8: SB and BB use that same medium band versus a sized UTG min-open.
+//    BTN and CO still do not. A caller still blocks every medium 3-bet.
 {
   const rank = c => RANKS.indexOf(c[0]) + 2;
   const parts = c => {
@@ -277,7 +286,49 @@ const isBlockerCombo = c => {
     check(n === MED.length && bad === 0, `${pos} medium band 3-bets a single HJ min-open to 3×`, `${n}/${MED.length}`);
   }
 
+  for (const pos of ['SB', 'BB']) {
+    let n = 0, bad = 0;
+    for (const c of MED) {
+      const toCall = 220 - (pos === 'SB' ? 50 : 100);
+      const v = view({pos, cards: c, pot: 370, toCall, min: 340, bet: pos === 'SB' ? 50 : 100,
+        stack: pos === 'SB' ? 9950 : 9900,
+        legal: ['fold', 'call', 'raise', 'allin'], actions: openFrom('UTG', 220)});
+      const out = hero(v);
+      if (out.type === 'raise' && out.to === 660) n++;
+      else bad++;
+    }
+    check(n === MED.length && bad === 0, `${pos} medium band 3-bets a single UTG min-open to 3×`, `${n}/${MED.length}`);
+  }
+
+  for (const pos of ['CO', 'BTN']) {
+    let n = 0;
+    for (const c of MED) {
+      const v = view({pos, cards: c, pot: 370, toCall: 220, min: 340,
+        legal: ['fold', 'call', 'raise', 'allin'], actions: openFrom('UTG', 220)});
+      const out = hero(v);
+      if (out.type === 'raise' || out.type === 'allin') n++;
+    }
+    check(n === 0, `${pos} medium band does not LATE_3BET a single UTG min-open`, `${n} raises`);
+  }
+
+  const bbExtras = [['2c', '2d'], ['Ac', '9d'], ['Kc', 'Jd'], ['Ac', 'Td'], ['Kd', 'Qc']];
+  let extraUtg = 0, extraSb = 0;
+  for (const c of bbExtras) {
+    const vsUtg = hero(view({pos: 'BB', cards: c, pot: 370, toCall: 120, min: 340, bet: 100, stack: 9900,
+      legal: ['fold', 'call', 'raise', 'allin'], actions: openFrom('UTG', 220)}));
+    if (vsUtg.type === 'raise' || vsUtg.type === 'allin') extraUtg++;
+    const vsSb = hero(view({pos: 'BB', cards: c, pot: 370, toCall: 120, min: 340, bet: 100, stack: 9900,
+      legal: ['fold', 'call', 'raise', 'allin'], actions: openFrom('SB', 220)}));
+    if (vsSb.type === 'raise' && vsSb.to === 660) extraSb++;
+  }
+  check(extraUtg === 0 && extraSb === bbExtras.length, 'BB vs SB extras stay versus SB and do not extend to a UTG open', `${extraSb}/${bbExtras.length} vs SB, ${extraUtg} vs UTG`);
+
+  const bbCap = hero(view({pos: 'BB', cards: ['Tc', 'Td'], pot: 350, toCall: 120, min: 340, bet: 100, stack: 700, max: 800,
+    legal: ['fold', 'call', 'raise', 'allin'], actions: openFrom('UTG', 220)}));
+  check(bbCap.type === 'fold', 'BB 3-bet versus UTG at 80%+ of our chips folds', JSON.stringify(bbCap));
+
   // Caller in the pot: large sample, blocker seats and LATE_3BET seats, 0 raises.
+  // The UTG-open-plus-caller pattern covers the H1-v8 SB/BB medium band.
   let callerSpots = 0, callerRaises = 0;
   const callerPatterns = [
     () => [A('UTG', 'raise', 220), A('HJ', 'call', 220)],
