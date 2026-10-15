@@ -14,9 +14,25 @@ Three levers, on top of the held-league early stop already in this branch:
 
 Deferred, not in this cut: a deeper trunk, a recurrent policy, imitation of frozen v5/v6, and population-based training.
 
+## Review changes
+
+The review in `docs/tank/v8/REVIEW_OPUS.md` adds these on top of Cut A. The reward is unchanged.
+
+| Lever | Default | What it does | Previous behaviour |
+| --- | --- | --- | --- |
+| `--value-scale` | 50 | The critic regresses return / 50. Raw returns made the value-loss gradient 15–130× the policy gradient in the shared trunk. | `--value-scale 1` |
+| `--minibatches` | 2 | Two shuffled minibatches per epoch, so 8 steps per net per round. | `--minibatches 1` |
+| `--target-kl` | 0.02 | A net stops its remaining steps for the round once minibatch approx-KL passes 0.03. | `--target-kl 0` |
+| `--min-rounds` | 200 | Patience and the frozen ceiling cannot stop the run before this round. Their streaks still count from round 1. | `--min-rounds 0` |
+| loadout credit | always | A free net's loadout pick is credited with the match's Monte Carlo return minus the critic on the pre-choice features. | none (bug fix) |
+| scripted tables | always | Each scripted held table simulates only its own match. Same seed, same report. | none (speedup) |
+| non-finite guard | always | A PPO step with a non-finite loss or grad norm is skipped and counted. | none |
+
+Each round prints a `ppo-diag` line after the leaderboard. See "Reading `ppo-diag`" in the review.
+
 ## Knobs
 
-PPO is factored across move, aim, fire, and util. The loadout head is trained once per match for the six free nets. Illegal logits are −1e9. γ = 0.999 per tick inside a decision interval. GAE λ = 0.95. Clip 0.2. Four epochs per round. Value loss weight 0.5. Gradient clip 0.5. The place bonus lands on the tick the match ends.
+PPO is factored across move, aim, fire, and util. The loadout head is trained once per match for the six free nets. Its advantage is the match's discounted Monte Carlo return minus the value head on the pre-choice features, and that baseline is fitted to the same return. Illegal logits are −1e9. γ = 0.999 per tick inside a decision interval. GAE λ = 0.95 per decision. Clip 0.2. Four epochs per round, each split into `--minibatches` shuffled minibatches, with advantages normalized over the whole round. Value loss weight 0.5 on targets divided by `--value-scale`. Gradient clip 0.5. A step with a non-finite loss or grad norm is dropped. The place bonus lands on the tick the match ends.
 
 | Flag | Full default | Smoke default | Role |
 | --- | --- | --- | --- |
@@ -32,7 +48,11 @@ PPO is factored across move, aim, fire, and util. The loadout head is trained on
 | `--lam` | 0.95 | 0.95 | GAE λ. |
 | `--clip` | 0.2 | 0.2 | PPO clip. |
 | `--epochs` | 4 | 4 | PPO epochs per round. |
+| `--minibatches` | 2 | 2 | Shuffled minibatches per epoch. `1` is one full-batch step. |
+| `--target-kl` | 0.02 | 0.02 | Per-net early stop at 1.5× this approx-KL. `0` disables it. |
+| `--value-scale` | 50 | 50 | Critic target is return / this. The reward is unchanged. |
 | `--patience` | 50 | 50 | Rounds without a better held place. |
+| `--min-rounds` | 200 | 200 | No early stop before this round. `0` disables the floor. |
 | `--eval-every` | 5 | 5 | Held-league period. `0` disables periodic checks. |
 | `--eval-rounds` | 3 | 1 | Greedy partitions inside each held league. |
 | `--scripted-tables` | 3 | 1 | v5/v6 tables inside each held league. |
@@ -74,9 +94,9 @@ Round 1 is 0.01. The last round of the cap is 0.001. Smoke therefore uses 0.01 t
 
 Every `--eval-every` rounds (default 5) the trainer rebuilds `Random(seed + 10007)` and plays a fixed greedy league: `--eval-rounds` shuffled partitions (3 on a full run, 1 on smoke) plus the scripted tables. The metric is the best net's mean place, then its mean score. A lower place index wins. A tied place with a higher score wins.
 
-The three full-run tables are `[0, v5, v6, 1]`, `[1, v5, v6, 2]`, and `[2, v5, v6, 3]`. The log prints `scripted table i/3`. Smoke's one table is `[0, v5, v6, 4]` and prints `scripted table i/1`. Each call still simulates three matches. Only the first match of a scripted partition is recorded.
+The three full-run tables are `[0, v5, v6, 1]`, `[1, v5, v6, 2]`, and `[2, v5, v6, 3]`. The log prints `scripted table i/3`. Smoke's one table is `[0, v5, v6, 4]` and prints `scripted table i/1`. Each scripted table simulates only its own match, with the seed it had as the first table of a forced partition, so the report is the same as when all three matches were played. A full-length held check takes 9.3 s on the sandbox CPU, down from 16.7 s.
 
-The first check saves all 10 nets under `tank/v8/exports/checkpoints/rNNNN/` and `checkpoints/best/`. Later checks save only when the metric improves. If the best round is unchanged for `--patience` rounds (50), training stops. Before the final eval and the JS export, the run loads `checkpoints/best` when it exists.
+The first check saves all 10 nets under `tank/v8/exports/checkpoints/rNNNN/` and `checkpoints/best/`. Later checks save only when the metric improves. If the best round is unchanged for `--patience` rounds (50), training stops, but never before `--min-rounds` (200). A lucky early check therefore cannot end a 1000-round slot at round 55. Before the final eval and the JS export, the run loads `checkpoints/best` when it exists.
 
 `--skip-eval` skips periodic checks and the final league. A smoke run is shorter than `eval_every`, so it does not checkpoint and exports the last weights.
 

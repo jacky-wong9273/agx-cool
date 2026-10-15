@@ -9,7 +9,13 @@ A lost life is not subtracted again there; the taken-out curve covers it.
     python -m tank.v8.train
     bash tank/v8/run.sh
 
-CUDA when it is present (policy batch). CPU smoke otherwise, unless ``--full``.
+CUDA when it is present (batch-1 forwards, PPO update). CPU smoke otherwise,
+unless ``--full``.
+
+PPO regresses the critic on return / ``--value-scale`` (50), splits each epoch
+into ``--minibatches`` (2), and stops a net's round early past 1.5 x
+``--target-kl`` (0.02). Early stop never fires before ``--min-rounds`` (200).
+See docs/tank/v8/REVIEW_OPUS.md.
 
 A full run caps at 1000 rounds of 1200 ticks at hidden width 256. Every
 ``--eval-every`` rounds (default 5) a fixed greedy held league scores mean
