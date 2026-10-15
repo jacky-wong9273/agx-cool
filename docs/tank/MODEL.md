@@ -19,7 +19,7 @@ Shipping runscript: `tank/runscript.js` · branch policy: develop on `dev`, ship
 - **Fire and shield casts:** v6 hit table and cast list, plus the early cast when a rival is already within 4. `spawn_guard` rivals are skipped by line checks.
 - **Speech:** one string, ≤ 40 characters, `v7:<tag>` and optional `+E0`. Tags: `D2` `D4` `D1` `D5` `R1` `E0` `star` `ammo` `D3` `dodge` `escape` `hunter` `unstick` `hold`.
 - **Entrypoint:** official kit `act(o)` → `onIdle`. `LOADOUT = 'shield'`. Per-match state resets on `o.first` and when the tick goes backwards.
-- **Safety:** `onIdle` body in `try/catch` (`caught` must stay 0). 14-command cap. `go` stays off solid, water, rivals, and bombs.
+- **Safety:** `onIdle` body in `try/catch` (`caught` must stay 0). 14-command cap. `go` stays off solid, water, rivals, and bombs. Local smoke on the eight v6 training logs: 1,717 calls, invalid 0, thrown 0, caught 0. Mirror faults 0, longest idle 34.
 - **Live gates (after ≥ 8 matches):** faults 0; fire every match; deaths ≤ 1.80; 1 hp ring off-star deaths ≤ 50%; time at 1 hp ≤ 18% of alive ticks; stars median ≥ 6 (ring exit too wide if under 5); place median ≤ 2; wins ≥ 40%.
 
 ## Model history

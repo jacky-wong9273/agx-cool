@@ -138,4 +138,4 @@ Judge only after **≥ 8 live matches**. These bars are the v6 misses plus the s
 
 ## 6. Local check
 
-`node tank/sim/smoke.js tank/runscript.js <v6 training jsonl…>` replays the eight PR #27 training logs. The pass line is 0 invalid and 0 thrown. Numbers go in `docs/tank/REPORT.md` after that run. The local engine is not a placement claim; `PLAN_v6.md` §6 records how it under-produces stars and over-produces deaths relative to live v5.
+`node tank/sim/smoke.js tank/runscript.js` on the eight PR #27 training logs (`2026-10-15_v6_*_training.jsonl`): **SMOKE PASSED**. 1,717 calls, invalid 0, thrown 0, caught 0, fire in 288 decisions, p99 1.532 ms, source 38,272 bytes. Mirror ×4: faults 0, longest idle 34, every seat fires (min 19), 112 stars in 8 matches. The local engine is not a placement claim; `PLAN_v6.md` §6 at `3c5a8fb` records how it under-produces stars and over-produces deaths relative to live v5.

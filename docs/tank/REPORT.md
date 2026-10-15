@@ -38,7 +38,7 @@ Raw exports live on `main` under `traces/` (the version-3 ship commit). This `de
   - At 1 hp with the shield down and on cooldown, a rival within 3, or a shield/boost rival within 5, leaves the ring (kit within 10, star or no star, then cover at distance 4–5). Shield/boost is inferred from effects, because rival observations have no loadout field.
   - Ticks 0–120 with the shield down do not fire. A ready shield casts before a step that would newly enter 4 cells of a rival.
   - Speech is one tag, `v7:` plus the hull id, at most 40 characters. `+E0` marks a withheld early shot.
-- **Data-driven results:** No new ranked matches. Not on `main`, not sent to agx.cool. v6 above is the evidence for the change, not a score for v7. Tip stays held. Local smoke is recorded in the next line of this entry once `node tank/sim/smoke.js` has been run on the eight PR #27 training logs.
+- **Data-driven results:** No new ranked matches. Not on `main`, not sent to agx.cool. v6 above is the evidence for the change, not a score for v7. Tip stays held. Local smoke (`node tank/sim/smoke.js` on the eight PR #27 `2026-10-15_v6_*_training.jsonl` files): **SMOKE PASSED**. 1,717 calls, invalid **0**, thrown **0**, caught **0**, fire in 288 decisions, p99 1.532 ms, source 38,272 bytes. Mirror ×4: faults **0**, longest idle **34**, every seat fires (min 19), 112 stars in 8 matches. That is a legality check, not a live gate.
 - **Traces:** PR #27 `docs/tank/traces/2026-10-15_v6_<jobId>_{training.jsonl,replay.json,job.json}` and `docs/tank/traces/2026-10-15_v6_5ad16ec5f35e_submission.json`. PR #28 `docs/tank/analysis/2026-10-15_v7_leads.md` at `efe1fb5`. This branch does not re-copy those blobs.
 
 ### 2026-10-14 — H1.0.z cloak Ambush (`dev` only, tip-v4 candidate)
