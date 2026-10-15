@@ -19,24 +19,26 @@ PPO regresses the critic on return / ``--value-scale`` (50), splits each epoch
 into ``--minibatches`` (2), and stops a net's round early past 1.5 x
 ``--target-kl`` (0.02). See docs/tank/v8/TRAINING.md.
 
-``--full`` plays 20 star-curriculum rounds, then exactly ``--rounds`` (10000)
+``--full`` plays 50 star-curriculum rounds, then exactly ``--rounds`` (10000)
 rounds of 1200 ticks at hidden width 256. There is no early stop. The
 curriculum spawns every star site, pays +8 per star, and adds a signed
-dense bonus for each Manhattan cell closed toward the map center. Farmers
-are not benched. Training tables (warm and full) put edge, hunter, v5, and
-v6 on one table and the eight nets on the other two, so the nets practice
-stars without a farmer in the match. That center term is the v8.1 lesson:
-a corner seat's 5×5 tile view does not show the center, so the star term
-never fires until the walk inward is paid. The 10000 full rounds use the
-normal reward, with the center term off, and the same seating. Every
-``--eval-every`` full rounds (default 20) a fixed greedy held league scores
+dense bonus for each Manhattan cell closed toward the map center. Those
+50 rounds are the linear learning-rate warmup. Farmers are not benched.
+Warm tables put edge, hunter, v5, and v6 on one table and the eight nets
+on the other two, and trainable nets cannot place a bomb. Full rounds
+shuffle all 12 seats, so the teachers sit with the nets. That center term
+is the v8.1 lesson: a corner seat's 5×5 tile view does not show the center,
+so the star term never fires until the walk inward is paid. The 10000 full
+rounds use the normal reward, with the center term off, and bombs legal
+again. Every ``--eval-every`` full rounds (default 20) a fixed greedy held
+league scores
 
     mean_place - 0.05 * mean_score - 0.15 * mean_kills
 
 Place is tie-shared. Each net keeps its own best 3 weight files under
 ``checkpoints/net_XX/top{1,2,3}.pt``. Those files are that net only, not a
 shared pack of every net. ``best.js`` loads the single top1 with the best
-score (``checkpoints/tip.json``). Adam peaks at ``--lr`` (1e-3). The 20
+score (``checkpoints/tip.json``). Adam peaks at ``--lr`` (1e-3). The 50
 curriculum rounds are the linear warmup. The 10000 then cosine-decay to
 ``--lr-end`` (1e-4). Entropy stays 0.01 through the curriculum and anneals
 to 0.001 across the 10000.
@@ -553,11 +555,11 @@ def skill_for(bot: int) -> str | None:
 
 
 def partition(rng: random.Random) -> list[list[int]]:
-    """Training tables for warm and full rounds.
+    """Warm-round tables.
 
     Seats 8–11 (edge, hunter, v5, v6) share one table. Nets 0–7 fill the
-    other two. Two tables are nets only, so a star warm-up is not a match
-    against a farmer. Order inside each table is shuffled.
+    other two, so a star warm-up is not a match against a farmer. Order
+    inside each table is shuffled. Full rounds use ``mixed_partition``.
     """
     teachers = [EDGE, HUNTER, V5, V6]
     nets = list(range(N_NETS))
@@ -567,10 +569,37 @@ def partition(rng: random.Random) -> list[list[int]]:
 
 
 def mixed_partition(rng: random.Random) -> list[list[int]]:
-    """Held-league greedy seating: all 12 seats shuffled into three tables."""
+    """Shuffle all 12 seats into three tables of four.
+
+    Full training rounds and held-league greedy rounds use this, so
+    edge, hunter, v5, and v6 sit at tables with nets.
+    """
     seats = list(range(N_BOTS))
     rng.shuffle(seats)
     return [seats[0:4], seats[4:8], seats[8:12]]
+
+
+def training_groups(phase: str, rng: random.Random) -> list[list[int]]:
+    """Warm keeps the teacher table. Full mixes teachers in with the nets."""
+    if phase == "warm":
+        return partition(rng)
+    return mixed_partition(rng)
+
+
+def apply_net_bomb_mask(mask: dict, forbid: bool) -> dict:
+    """Hard-illegal bomb for a trainable net. Teachers are not passed here.
+
+    ``util`` is none, skill, bomb. Index 2 is bomb. A copy is returned so
+    the stored PPO mask matches the commands that were emitted.
+    """
+    if not forbid:
+        return mask
+    out = dict(mask)
+    util = list(mask["util"])
+    if len(util) >= 3:
+        util[2] = 0
+    out["util"] = util
+    return out
 
 
 def forced_order(order: list[int], seed: int) -> random.Random:
@@ -607,8 +636,12 @@ def play_round(
     star_coef: float = STAR_COEF,
     stars_per_wave: int = STARS_PER_WAVE,
     center_coef: float = 0.0,
+    forbid_net_bomb: bool = False,
 ) -> tuple[dict, list]:
-    """Play ``groups`` (default: a fresh 3-table partition from ``rng``) in lockstep.
+    """Play ``groups`` (default: warm seating from ``partition``) in lockstep.
+
+    The training loop passes ``training_groups``: warm uses ``partition``,
+    full uses ``mixed_partition``.
 
     Match seeds are drawn from ``rng`` in table order, so the first table
     of an explicit one-table call gets the same seed as the first table of
@@ -690,14 +723,21 @@ def play_round(
                     match.tanks[seat].queue = cmds
                     continue
                 feat = encode_obs(obs)
-                mask = masks(obs)
+                mask = apply_net_bomb_mask(masks(obs), forbid_net_bomb and rt.bot < N_NETS)
                 actions, logp, value, ok = sample_heads(nets[rt.bot], feat, mask, device, greedy)
                 if not ok:
                     cmds = fallback_act()["commands"]
                     actions = {"move": 0, "aim": int(obs["me"].get("turret") or 0) % 8, "fire": 0, "util": 0}
                     logp, value = 0.0, 0.0
                 else:
-                    cmds = commands_from_heads(obs, actions["move"], actions["aim"], actions["fire"], actions["util"])
+                    cmds = commands_from_heads(
+                        obs,
+                        actions["move"],
+                        actions["aim"],
+                        actions["fire"],
+                        actions["util"],
+                        legal=mask,
+                    )
                 tr = TR(
                     feat=feat,
                     mask_move=mask["move"],
@@ -1662,6 +1702,7 @@ def main(argv: list[str] | None = None) -> dict:
                     star_coef = args.star_warmup_coef
                     stars_per_wave = args.star_warmup_wave
                     center_coef = args.star_warmup_center
+                    forbid_net_bomb = True
                     label = f"warm {phase_round}/{cap}"
                 else:
                     rounds_ran = phase_round
@@ -1672,6 +1713,7 @@ def main(argv: list[str] | None = None) -> dict:
                     star_coef = STAR_COEF
                     stars_per_wave = STARS_PER_WAVE
                     center_coef = 0.0
+                    forbid_net_bomb = False
                     label = f"round {phase_round}/{cap}"
                 for opt in opts:
                     for group in opt.param_groups:
@@ -1680,7 +1722,9 @@ def main(argv: list[str] | None = None) -> dict:
                     f"{label} start  lr={lr_now:.3e}  entropy={ent_now:.4f}  "
                     f"star_coef={star_coef:g} stars_per_wave={stars_per_wave} "
                     f"center_coef={center_coef:g} "
-                    f"bench={','.join(TEACHERS[b][0] for b in sorted(bench)) or 'none'}"
+                    f"bench={','.join(TEACHERS[b][0] for b in sorted(bench)) or 'none'} "
+                    f"seating={'teacher-table' if phase == 'warm' else 'mixed'} "
+                    f"net_bomb={'off' if forbid_net_bomb else 'on'}"
                 )
                 rnd_t0 = time.perf_counter()
                 traj, stats = play_round(
@@ -1690,10 +1734,12 @@ def main(argv: list[str] | None = None) -> dict:
                     args,
                     device,
                     greedy=False,
+                    groups=training_groups(phase, rng),
                     bench=bench,
                     star_coef=star_coef,
                     stars_per_wave=stars_per_wave,
                     center_coef=center_coef,
+                    forbid_net_bomb=forbid_net_bomb,
                 )
                 loss_rows = []
                 for i, net in enumerate(nets):

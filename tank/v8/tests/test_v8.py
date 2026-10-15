@@ -56,8 +56,10 @@ from tank.v8.train import (
     TR,
     FrozenPool,
     apply_defaults,
+    apply_net_bomb_mask,
     mixed_partition,
     partition,
+    training_groups,
     format_ppo_diag,
     gae,
     load_checkpoint,
@@ -672,6 +674,46 @@ class FeatureTests(unittest.TestCase):
         odd["map"] = ["".join(row) for row in rows]
         self.assertEqual(_tile_hot(encode_obs(odd), 0, 0), _one_hot("s"))
 
+    def test_documented_input_groups_sum_to_encode_obs(self):
+        """TRAINING.md purpose groups are contiguous and cover encode_obs."""
+        text = Path(__file__).resolve().parents[3].joinpath("docs/tank/v8/TRAINING.md").read_text(encoding="utf-8")
+        section = text.split("## Net inputs", 1)[1].split("\n## ", 1)[0]
+        rows = []
+        for line in section.splitlines():
+            if not line.startswith("| ") or line.startswith("| Range") or line.startswith("| ---"):
+                continue
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            start_s, end_s = re.split(r"[–-]", cells[0])
+            start, end = int(start_s), int(end_s)
+            rows.append((start, end, cells[1]))
+        self.assertGreaterEqual(len(rows), 2)
+        self.assertEqual(rows[0][0], 0)
+        for prev, nxt in zip(rows, rows[1:]):
+            self.assertEqual(prev[1] + 1, nxt[0])
+        names = feature_names()
+        self.assertEqual(rows[-1][1] + 1, len(names))
+        families = {
+            "Clock": ("tick",),
+            "Loadout": ("loadout_",),
+            "Own": ("me_", "center_"),
+            "Rivals": ("rival",),
+            "Pickups": ("pick",),
+            "Shells": ("shell",),
+            "Bombs": ("bomb",),
+            "Map": ("tile_",),
+            "Scoreboard": ("board",),
+            "Events": ("ev_",),
+        }
+        for start, end, purpose in rows:
+            key = next(name for name in families if purpose.startswith(name))
+            prefixes = families[key]
+            self.assertTrue(all(names[i].startswith(prefixes) for i in range(start, end + 1)))
+        match = Match(seed=1, map_name="iron", max_ticks=5)
+        match.begin()
+        encoded = encode_obs(match.observation(0))
+        self.assertEqual(len(encoded), len(names))
+        self.assertEqual(len(encoded), feature_dim())
+
     def test_js_feature_and_forward_parity(self):
         match = Match(seed=4, map_name="iron", max_ticks=20, loadouts=list(LOADOUTS))
         _step(match, {0: [{"type": "skill"}], 1: [{"type": "bomb"}]})
@@ -953,12 +995,15 @@ def _rich_obs() -> dict:
 
 
 class TrainScheduleTests(unittest.TestCase):
-    def test_full_default_is_10000_after_a_20_round_star_warmup(self):
+    def test_full_default_is_10000_after_a_50_round_star_warmup(self):
         full = parse_args(["--full"])
         apply_defaults(full)
         self.assertFalse(full.smoke)
         self.assertEqual(full.rounds, 10_000)
-        self.assertEqual(full.star_warmup, 20)
+        self.assertEqual(full.star_warmup, 50)
+        # Curriculum LR is peak * t / 50. --warmup stays 20 for --star-warmup 0.
+        self.assertAlmostEqual(full.lr * (1 / full.star_warmup), 2e-5)
+        self.assertAlmostEqual(full.lr * (full.star_warmup / full.star_warmup), full.lr)
         self.assertEqual(full.star_warmup_coef, 8.0)
         self.assertEqual(full.star_warmup_wave, 5)
         self.assertEqual(full.star_warmup_center, 0.5)
@@ -1398,11 +1443,118 @@ class ReviewOpusTests(unittest.TestCase):
             self.assertEqual(sorted(kinds), ["nets", "nets", "teachers"])
             self.assertEqual(sorted(seat for table in tables for seat in table), list(range(12)))
         self.assertGreater(len(seen_teacher_order), 1)
-        # Held greedy rounds keep the old mixed shuffle.
-        mixed = mixed_partition(random.Random(0))
-        self.assertEqual(len(mixed), 3)
-        self.assertEqual(sorted(seat for table in mixed for seat in table), list(range(12)))
-        self.assertTrue(any(set(table) & teachers and set(table) & nets for table in mixed))
+
+    def test_full_training_mixes_teachers_with_nets(self):
+        teachers = {8, 9, 10, 11}
+        nets = set(range(8))
+        mixed_seeds = 0
+        for seed in range(80):
+            warm = training_groups("warm", random.Random(seed))
+            self.assertEqual(warm, partition(random.Random(seed)))
+            full = training_groups("full", random.Random(seed))
+            self.assertEqual(full, mixed_partition(random.Random(seed)))
+            self.assertEqual(len(full), 3)
+            self.assertTrue(all(len(table) == 4 for table in full))
+            self.assertEqual(sorted(seat for table in full for seat in table), list(range(12)))
+            if any(set(table) & teachers and set(table) & nets for table in full):
+                mixed_seeds += 1
+        # Isolating all four teachers in one slice of a 12-shuffle is 1/165.
+        self.assertGreaterEqual(mixed_seeds, 70)
+
+    def test_warm_bomb_mask_blocks_net_bombs_and_not_teachers(self):
+        match = Match(seed=0, map_name="iron", max_ticks=5)
+        match.begin()
+        obs = match.observation(0)
+        legal = masks(obs)
+        self.assertEqual(legal["util"][2], 1)
+        masked = apply_net_bomb_mask(legal, True)
+        self.assertEqual(masked["util"][2], 0)
+        self.assertEqual(legal["util"][2], 1)
+        self.assertIs(apply_net_bomb_mask(legal, False), legal)
+        turret = int(obs["me"]["turret"])
+        blocked = commands_from_heads(obs, 0, turret, 0, 2, legal=masked)
+        self.assertFalse(any(cmd["type"] == "bomb" for cmd in blocked))
+        allowed = commands_from_heads(obs, 0, turret, 0, 2, legal=legal)
+        self.assertTrue(any(cmd["type"] == "bomb" for cmd in allowed))
+
+        import tank.v8.train as train_mod
+
+        args = parse_args(["--smoke", "--ticks", "2", "--skip-frozen"])
+        apply_defaults(args)
+        torch.manual_seed(0)
+        nets = [DecisionNet(feature_dim(), 8) for _ in range(8)]
+        seen_masks = []
+        bomb_cmds = []
+        orig_sample = train_mod.sample_heads
+        orig_cmds = train_mod.commands_from_heads
+
+        def fake_sample(net, feat, mask, device, greedy):
+            seen_masks.append(list(mask["util"]))
+            return {"move": 0, "aim": 0, "fire": 0, "util": 2}, 0.0, 0.0, True
+
+        def wrap_cmds(obs, move, aim, fire, util, legal=None):
+            cmds = orig_cmds(obs, move, aim, fire, util, legal=legal)
+            bomb_cmds.append(any(cmd.get("type") == "bomb" for cmd in cmds))
+            return cmds
+
+        class Pool:
+            def __init__(self):
+                self.acted = []
+
+            def reset(self, bot):
+                return None
+
+            def act(self, bot, obs):
+                self.acted.append(bot)
+                return {"commands": [{"type": "bomb"}]}
+
+            def close(self):
+                return None
+
+        teacher_bombs = []
+        orig_san = train_mod.sanitize_commands
+
+        def wrap_san(commands, obs=None):
+            out = orig_san(commands, obs)
+            teacher_bombs.append(any(cmd.get("type") == "bomb" for cmd in out))
+            return out
+
+        pool = Pool()
+        train_mod.sample_heads = fake_sample
+        train_mod.commands_from_heads = wrap_cmds
+        train_mod.sanitize_commands = wrap_san
+        try:
+            play_round(
+                nets,
+                None,
+                random.Random(0),
+                args,
+                "cpu",
+                False,
+                groups=[[0, 1, 2, 3]],
+                forbid_net_bomb=True,
+            )
+            play_round(
+                nets,
+                pool,
+                random.Random(1),
+                args,
+                "cpu",
+                False,
+                groups=[[8, 9, 10, 11]],
+                forbid_net_bomb=True,
+            )
+        finally:
+            train_mod.sample_heads = orig_sample
+            train_mod.commands_from_heads = orig_cmds
+            train_mod.sanitize_commands = orig_san
+        self.assertTrue(seen_masks)
+        self.assertTrue(all(util[2] == 0 for util in seen_masks))
+        self.assertTrue(bomb_cmds)
+        self.assertFalse(any(bomb_cmds))
+        self.assertEqual(sorted(set(pool.acted)), [8, 9, 10, 11])
+        self.assertTrue(teacher_bombs)
+        self.assertTrue(any(teacher_bombs))
 
     def test_teacher_table_plays_farmers_instead_of_benching_them(self):
         class Pool:

@@ -12,7 +12,7 @@ Jacky is watching the PR #40 1000-round run separately. This cut does not resume
 bash tank/v8/run.sh --full
 ```
 
-That is 20 star-curriculum rounds, then exactly 10000 rounds × 1200 ticks at width 256. There is no early stop. The second log line must include `tank v8.2`, `star_warmup=20 rounds=10000`, `eval_every=20`, `lr=1.000e-03 lr_end=1.000e-04`, `star_warmup_coef=8 star_warmup_wave=5 star_warmup_center=0.5`. Do not add `--patience`, `--min-rounds`, or `--frozen-place-ceiling`.
+That is 50 star-curriculum rounds, then exactly 10000 rounds × 1200 ticks at width 256. There is no early stop. The second log line must include `tank v8.2`, `star_warmup=50 rounds=10000`, `eval_every=20`, `lr=1.000e-03 lr_end=1.000e-04`, `star_warmup_coef=8 star_warmup_wave=5 star_warmup_center=0.5`. Do not add `--patience`, `--min-rounds`, or `--frozen-place-ceiling`. Warm rounds log `seating=teacher-table net_bomb=off`. Full rounds log `seating=mixed net_bomb=on`.
 
 ## Why
 
@@ -28,12 +28,12 @@ Two failures in the live PR #40 run, on the reward Review 2 shipped.
 
 | # | Change | Default |
 | --- | --- | --- |
-| 1 | Star curriculum before the budget. All 5 star sites, dense star +8. Farmers are not benched. Warm and full rounds put edge, hunter, v5, and v6 on one table and the eight nets on the other two. | 20 rounds, then the 10000 |
+| 1 | Star curriculum before the budget. All 5 star sites, dense star +8. Farmers are not benched. Warm rounds put edge, hunter, v5, and v6 on one table. Full rounds shuffle all 12 seats so those teachers sit with the nets. Nets 0–7 cannot place a bomb during the curriculum. | 50 rounds, then the 10000 |
 | 2 | v8.1 center breadcrumb, curriculum only: `+0.5` per Manhattan cell closed toward `(10, 10)`, signed, skipped on a window that contains a death. | `--star-warmup-center 0.5`, off in the full phase |
 | 3 | Held score `H = mean_place − 0.05×mean_score − 0.15×mean_kills`. No hard gate on beating v5's score. | every 20 full rounds |
 | 4 | Best 3 checkpoints per net, individually. `checkpoints/net_XX/top{1,2,3}.pt`. No shared pack, no `checkpoints/best`. `tip.json` names the one file `best.js` loads. | 8 nets |
 | 5 | Seats 8 and 9 are scripted teachers: edge (pierce, clear the ring) and hunter (boost, chase the leader). Not star farmers, not tip candidates. v5 and v6 stay at 10 and 11. | league stays 12 |
-| 6 | Adam peak `1e-3`, floor `1e-4` (10×, the same ratio as `3e-4` → `3e-5`). The 20 curriculum rounds are the linear warmup. Entropy stays `0.01` through the curriculum, then anneals to `0.001` across the 10000. | |
+| 6 | Adam peak `1e-3`, floor `1e-4` (10×, the same ratio as `3e-4` → `3e-5`). The 50 curriculum rounds are the linear warmup (round 1 is `2e-5`, round 50 is `1e-3`). `--warmup` stays 20 and applies only when `--star-warmup 0`. Entropy stays `0.01` through the curriculum, then anneals to `0.001` across the 10000. | |
 
 Unchanged from PR #40: the full-phase reward (idle, star-denied, tie-shared place), Gaussian init, width 256, the 4 MiB cap, value scale 50, two minibatches, target KL 0.02, and the export / NaN / parity gates.
 
@@ -41,7 +41,9 @@ A gate that required beating v5 on score was rejected. v5 at 20 stars is about 4
 
 The center term is signed on purpose. A bonus that only paid for moving inward would be farmed by walking out and back. A one-way trip from a corner is +8, equal to one curriculum star, and the walk back subtracts it. The star pickup does not subtract. The 10000 does not include the term, so the league that ships is still the PR #40 reward.
 
-Time: the PR #40 CUDA run was 2592 s over 105 rounds with a check every 5 (about 24.7 s a round, checks included). This cut checks every 20 rounds and plays 10020 rounds. On the review sandbox that is about 2.1 s a round and 9.5 s a check, about 7 hours. Read `round 1/10000 end`. If that CUDA line is well above 5 s, `--device cpu` is likely faster on that box. Smoke skips the curriculum. Its first step is the peak `1e-3`, so a smoke log can show `kl_stop` above 0. The full run's first step is `5e-5`.
+Time: the PR #40 CUDA run was 2592 s over 105 rounds with a check every 5 (about 24.7 s a round, checks included). This cut checks every 20 rounds and plays 10050 rounds. On the review sandbox that is about 2.1 s a round and 9.5 s a check, about 7 hours. Read `round 1/10000 end`. If that CUDA line is well above 5 s, `--device cpu` is likely faster on that box. Smoke skips the curriculum. Its first step is the peak `1e-3`, so a smoke log can show `kl_stop` above 0. The full run's first step is `2e-5`.
+
+This is the warm-50 + no-warm-bomb revise of v8.2. Twenty curriculum rounds was too short, and nets were dying on their own bombs before the walk and the stars could teach anything. The teacher-only table stays for the warm-up, so the nets get clean star practice. Main rounds mix seats 8–11 in with the nets. They were only fighting each other when that table was used for the full phase too.
 
 # Review 3: Gaussian weight init
 

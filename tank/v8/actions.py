@@ -97,9 +97,16 @@ def masks(obs: dict) -> dict[str, list[int]]:
     return {"move": move, "aim": aim, "fire": fire, "util": util}
 
 
-def commands_from_heads(obs: dict, move: int, aim: int, fire: int, util: int) -> list[dict]:
+def commands_from_heads(
+    obs: dict,
+    move: int,
+    aim: int,
+    fire: int,
+    util: int,
+    legal: dict | None = None,
+) -> list[dict]:
     me = obs["me"]
-    legal = masks(obs)
+    legal = legal if legal is not None else masks(obs)
     if not (0 <= int(move) < N_MOVE) or not legal["move"][int(move)]:
         move = 0
     if not (0 <= int(aim) < N_AIM):

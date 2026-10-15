@@ -104,9 +104,9 @@ BOT_HUNTER = 9
 BOT_V5 = 10
 BOT_V6 = 11
 
-# v8.2 budget. --full is 20 star-curriculum rounds, then this many full rounds.
+# v8.2 budget. --full is 50 star-curriculum rounds, then this many full rounds.
 FULL_ROUNDS = 10_000
-STAR_WARMUP_ROUNDS = 20
+STAR_WARMUP_ROUNDS = 50
 # Dense star coefficient. The full run keeps +2. The curriculum uses +8 so
 # one star is a louder training signal than one kill (+3) without reaching
 # a place step (20).
