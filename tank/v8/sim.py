@@ -117,6 +117,8 @@ class Tank:
     lives: int = LIVES
     kills: int = 0
     deaths: int = 0
+    # Own-bomb deaths. A rival shooter is a kill, not a suicide.
+    suicides: int = 0
     stars: int = 0
     moving: bool = False
     bomb_cd: int = 0
@@ -700,12 +702,23 @@ class Match:
         tank.pierce = 0
         tank.bomb_active = False
         tank.events.append(["died", tank.lives, 0])
-        self._note({"type": "died", "seat": tank.seat, "lives": tank.lives})
+        # Kill credit only for a rival shooter. Own shells never resolve
+        # against the owner, so shooter == victim is an own bomb. shooter
+        # is None only from tests; production callers pass a seat.
+        note = {"type": "died", "seat": tank.seat, "lives": tank.lives}
         if shooter is not None and shooter != tank.seat:
             killer = self.tanks[shooter]
             killer.kills += 1
             killer.events.append(["kill", tank.seat, 0])
+            self._note(note)
             self._note({"type": "kill", "killer": shooter, "victim": tank.seat})
+        elif shooter == tank.seat:
+            tank.suicides += 1
+            note["cause"] = "own_bomb"
+            self._note(note)
+        else:
+            note["cause"] = "unattributed"
+            self._note(note)
         self.deaths_this_tick.append((tank.seat, self.tick))
         if tank.lives > 0:
             tank.respawn_at = self.tick + RESPAWN_DELAY

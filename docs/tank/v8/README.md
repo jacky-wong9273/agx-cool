@@ -38,7 +38,7 @@ Cut A keeps the reward, the 1000-round cap, patience 50, and the held-league ear
 - Adam's peak stays `3e-4`. On a full run the first 5 rounds ramp linearly up to that peak, then cosine decay reaches `3e-5` on round 1000. Smoke's cap is 2, so it skips warmup: round 1 is `3e-4` and round 2 is `3e-5`. Each round logs `lr=` and `entropy=`.
 - The entropy bonus anneals linearly from `0.01` on round 1 to `0.001` on the last round of the cap.
 - Held league: every 5 training rounds, 3 greedy partitions plus 3 scripted v5/v6 tables. The log prints `scripted table i/3`. Smoke still plays one scripted table.
-- Every 20 training rounds (`--sample-every`, `0` disables) a readable dump of that round is written to `tank/v8/exports/samples/rNNNN/round.md` and `round.json`. The same console lines are appended to `tank/v8/exports/logs/train_YYYYMMDD_HHMMSSZ.txt` (UTC; `--log` overrides the file). See `docs/tank/v8/TRAINING.md`.
+- Every 20 training rounds (`--sample-every`, `0` disables) a readable dump of that round is written to `tank/v8/exports/samples/rNNNN/round.md` and `round.json`. The leaderboard cell is `1/boost P1 6 (k0 s0 L3 d0)`, with a per-match tally of kills, deaths, and own-bomb suicides. The same console lines are appended to `tank/v8/exports/logs/train_YYYYMMDD_HHMMSSZ.txt` (UTC; `--log` overrides the file). See `docs/tank/v8/TRAINING.md`.
 
 These are capacity, a smaller step size later in the run, and less late policy noise. Deeper nets, recurrence, imitation of the frozen bots, and population-based training are not in this cut. A wider export changes `best.js` size, so the source-size check needs another look after a real export. That check is outside this change.
 
@@ -271,5 +271,5 @@ Tagged `ASSUME` in `tank/v8/constants.py`. They are implemented and tested, and 
 - Seed `20261015`
 - Weights hash procedure above; the run writes the digests
 - Holdout parity and league eval against v5 and v6, printed in `summary.json`
-- Per-round leaderboard, held-league early stop (`patience` 50, `eval_every` 5, 3 scripted tables), width 256, cosine learning rate, entropy anneal, and best-checkpoint export (`docs/tank/v8/TRAINING.md`)
+- Per-round leaderboard with kills, stars, lives, and deaths on each seat, plus an own-bomb suicide tally (`FLAG` if a death has no killer and no suicide). Held-league early stop (`patience` 50, `eval_every` 5, 3 scripted tables), width 256, cosine learning rate, entropy anneal, and best-checkpoint export (`docs/tank/v8/TRAINING.md`)
 - AGX drop-in: `tank/v8/exports/best.js` and `net_00.js` … `net_09.js`, weights inline, legal commands only

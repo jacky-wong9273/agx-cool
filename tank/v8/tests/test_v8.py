@@ -232,6 +232,37 @@ class SimTests(unittest.TestCase):
         self.assertEqual(rival.hp_lost_win, 1)
         self.assertEqual(rival.lives, 3)
 
+    def test_rival_shell_kill_credits_the_shooter(self):
+        match = Match(seed=0, map_name="iron", max_ticks=5)
+        killer = match.tanks[0]
+        victim = match.tanks[1]
+        victim.hp = 1
+        match._resolve_shell(Shell(victim.ux, victim.uy, 0, killer.seat, "std"))
+        self.assertEqual(victim.lives, 2)
+        self.assertEqual(victim.deaths, 1)
+        self.assertEqual(victim.suicides, 0)
+        self.assertEqual(killer.kills, 1)
+        self.assertEqual(killer.suicides, 0)
+        self.assertEqual(sum(t.kills for t in match.tanks), 1)
+        self.assertEqual([row["type"] for row in match.highlights], ["died", "kill"])
+
+    def test_own_bomb_death_is_a_suicide_with_no_kill_credit(self):
+        match = Match(seed=0, map_name="iron", max_ticks=40)
+        tank = match.tanks[0]
+        tank.hp = 1
+        _step(match, {0: [{"type": "bomb"}]})
+        while tank.lives == 3 and match.tick < 40:
+            _step(match)
+        self.assertEqual(tank.lives, 2)
+        self.assertEqual(tank.deaths, 1)
+        self.assertEqual(tank.suicides, 1)
+        self.assertEqual(sum(t.kills for t in match.tanks), 0)
+        self.assertEqual(sum(t.suicides for t in match.tanks), 1)
+        died = [row for row in match.highlights if row["type"] == "died"]
+        self.assertEqual(len(died), 1)
+        self.assertEqual(died[0]["cause"], "own_bomb")
+        self.assertFalse(any(row["type"] == "kill" for row in match.highlights))
+
     def test_own_bomb_damages_hull_without_taking_the_life(self):
         match = Match(seed=0, map_name="iron", max_ticks=40)
         _step(match, {0: [{"type": "bomb"}]})
@@ -605,17 +636,81 @@ class TrainScheduleTests(unittest.TestCase):
                 "places": [1, 0, 3, 2],
                 "scores": [6, 8, 4, 6],
                 "loadouts": ["shield", "shield", "cloak", "shield"],
+                "seats": [
+                    {
+                        "bot": 0,
+                        "loadout": "shield",
+                        "place": 2,
+                        "score": 6,
+                        "kills": 0,
+                        "stars": 0,
+                        "lives": 3,
+                        "deaths": 0,
+                        "suicides": 0,
+                    },
+                    {
+                        "bot": 10,
+                        "loadout": "shield",
+                        "place": 1,
+                        "score": 8,
+                        "kills": 0,
+                        "stars": 1,
+                        "lives": 3,
+                        "deaths": 0,
+                        "suicides": 0,
+                    },
+                    {
+                        "bot": 4,
+                        "loadout": "cloak",
+                        "place": 4,
+                        "score": 4,
+                        "kills": 0,
+                        "stars": 2,
+                        "lives": 0,
+                        "deaths": 3,
+                        "suicides": 3,
+                    },
+                    {
+                        "bot": 11,
+                        "loadout": "shield",
+                        "place": 3,
+                        "score": 6,
+                        "kills": 0,
+                        "stars": 0,
+                        "lives": 3,
+                        "deaths": 0,
+                        "suicides": 0,
+                    },
+                ],
             }
         ]
         losses = [{"loss": 1.234, "n": 10}] + [{"skipped": 1}] * 9
         text = render_leaderboard(stats, losses)
-        self.assertIn("0/shield P2 6", text)
-        self.assertIn("10/shield P1 8", text)
-        self.assertIn("4/cloak P4 4", text)
-        self.assertIn("11/shield P3 6", text)
+        self.assertIn("0/shield P2 6 (k0 s0 L3 d0)", text)
+        self.assertIn("10/shield P1 8 (k0 s1 L3 d0)", text)
+        self.assertIn("4/cloak P4 4 (k0 s2 L0 d3)", text)
+        self.assertIn("11/shield P3 6 (k0 s0 L3 d0)", text)
+        self.assertIn("m1 tally  kills=0 deaths=3 suicides=3", text)
+        self.assertNotIn("FLAG", text)
         self.assertIn("0:1.234", text)
         self.assertIn("1:skip", text)
         self.assertIn("9:skip", text)
+        wiped = {
+            "bots": [1, 4, 8, 3],
+            "places": [0, 2, 1, 3],
+            "scores": [6, 0, 6, 0],
+            "loadouts": ["boost", "pierce", "pierce", "cloak"],
+            "seats": [
+                {"bot": 1, "loadout": "boost", "place": 1, "score": 6, "kills": 0, "stars": 0, "lives": 3, "deaths": 0, "suicides": 0},
+                {"bot": 4, "loadout": "pierce", "place": 3, "score": 0, "kills": 0, "stars": 0, "lives": 0, "deaths": 3, "suicides": 0},
+                {"bot": 8, "loadout": "pierce", "place": 2, "score": 6, "kills": 0, "stars": 0, "lives": 3, "deaths": 0, "suicides": 0},
+                {"bot": 3, "loadout": "cloak", "place": 4, "score": 0, "kills": 0, "stars": 0, "lives": 0, "deaths": 3, "suicides": 0},
+            ],
+        }
+        flagged = render_leaderboard([wiped], losses)
+        self.assertIn("1/boost P1 6 (k0 s0 L3 d0)", flagged)
+        self.assertIn("4/pierce P3 0 (k0 s0 L0 d3)", flagged)
+        self.assertIn("FLAG deaths>kills+suicides", flagged)
         self.assertTrue(metric_improved((1.0, -4.0, 3), None))
         self.assertTrue(metric_improved((1.0, -5.0, 1), (1.0, -4.0, 0)))
         self.assertFalse(metric_improved((2.0, -9.0, 0), (1.5, -4.0, 2)))
@@ -672,6 +767,7 @@ class TrainScheduleTests(unittest.TestCase):
                         "stars": 1,
                         "lives": 3,
                         "deaths": 0,
+                        "suicides": 0,
                         "hp": 2,
                         "alive": True,
                     }
@@ -693,6 +789,9 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertIn("1:skip", text)
         self.assertIn("t80 kill bot 10", text)
         self.assertIn("later star pickups omitted", text)
+        self.assertIn("4/boost P2 6 (k0 s1 L3 d0)", text)
+        self.assertIn("m1 tally  kills=0 deaths=0 suicides=0", text)
+        self.assertEqual(doc["matches"][0]["tally"]["flag"], False)
         self.assertEqual(doc["partition"], [[4, 10, 2, 1]])
         with tempfile.TemporaryDirectory() as tmp:
             dest = write_round_sample(Path(tmp), doc)

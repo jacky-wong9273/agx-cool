@@ -569,6 +569,7 @@ def play_round(nets, pool, rng, args, device, greedy: bool) -> tuple[dict, list]
                     "stars": int(tank.stars),
                     "lives": int(tank.lives),
                     "deaths": int(tank.deaths),
+                    "suicides": int(tank.suicides),
                     "hp": int(tank.hp),
                     "alive": bool(tank.alive),
                 }
@@ -608,17 +609,72 @@ def ppo_rows(losses: list[dict]) -> list[dict]:
     return rows
 
 
+def format_seat_cell(bot, loadout, place, score, kills, stars, lives, deaths) -> str:
+    """One board cell. ``place`` is already 1-based (P1 is first)."""
+    return (
+        f"{int(bot)}/{loadout} P{int(place)} {_fmt_score(score)} "
+        f"(k{int(kills)} s{int(stars)} L{int(lives)} d{int(deaths)})"
+    )
+
+
+def match_tally(seats: list) -> dict:
+    """Sum of credited kills, deaths, and own-bomb suicides.
+
+    ``flag`` is set when a death has neither a rival kill nor a suicide.
+    That is an unattributed death. Production paths do not produce it.
+    """
+    kills = sum(int(row.get("kills") or 0) for row in seats)
+    deaths = sum(int(row.get("deaths") or 0) for row in seats)
+    suicides = sum(int(row.get("suicides") or 0) for row in seats)
+    return {
+        "kills": kills,
+        "deaths": deaths,
+        "suicides": suicides,
+        "flag": deaths > kills + suicides,
+    }
+
+
+def format_tally(match_no: int, tally: dict) -> str:
+    line = (
+        f"  m{int(match_no)} tally  kills={int(tally['kills'])} "
+        f"deaths={int(tally['deaths'])} suicides={int(tally['suicides'])}"
+    )
+    if tally.get("flag"):
+        line += "  FLAG deaths>kills+suicides"
+    return line
+
+
+def board_line(seats: list) -> str:
+    cells = [
+        format_seat_cell(
+            row.get("bot"),
+            row.get("loadout"),
+            row.get("place"),
+            row.get("score"),
+            row.get("kills") or 0,
+            row.get("stars") or 0,
+            row.get("lives") or 0,
+            row.get("deaths") or 0,
+        )
+        for row in seats
+    ]
+    return " | ".join(cells)
+
+
 def round_sample(round_no: int, stats: list, losses: list[dict], lr: float, entropy: float, args) -> dict:
     """One training round, three matches. No per-tick trace."""
     matches = []
     for i, st in enumerate(stats, start=1):
+        seats = st.get("seats") or []
         matches.append(
             {
                 "match": i,
                 "match_seed": st.get("match_seed"),
                 "tick": st.get("tick"),
                 "bots": st["bots"],
-                "seats": st.get("seats") or [],
+                "seats": seats,
+                "board": board_line(seats),
+                "tally": match_tally(seats),
                 "highlights": st.get("highlights") or [],
                 "stars_truncated": bool(st.get("stars_truncated")),
             }
@@ -665,17 +721,40 @@ def render_round_md(doc: dict) -> str:
         "PPO: " + " ".join(ppo),
         "",
         "P1 is first. Score is official points (3×kills + 2×stars + 2×lives).",
+        "A seat cell is `bot/loadout Pplace score (k kills, s stars, L lives, d deaths)`.",
         "",
     ]
     for match in doc["matches"]:
         lines.append(f"## Match {match['match']}  seed {match.get('match_seed')}  ended tick {match.get('tick')}")
         lines.append("")
-        lines.append("| Seat | Bot | Loadout | Place | Score | Kills | Stars | Lives | Deaths | HP | Alive |")
-        lines.append("| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |")
+        board = match.get("board")
+        if board:
+            lines.append(board)
+            lines.append("")
+        tally = match.get("tally")
+        if tally:
+            lines.append(format_tally(match["match"], tally).strip())
+            lines.append("")
+        lines.append(
+            "| Seat | Bot | Loadout | Place | Score | Kills | Stars | Lives | Deaths | Suicides | HP | Alive |"
+        )
+        lines.append("| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |")
         for seat in match["seats"]:
             lines.append(
-                "| {seat} | {bot} {who} | {loadout} | P{place} | {score} | {kills} | {stars} | {lives} | {deaths} | {hp} | {alive} |".format(
-                    **seat
+                "| {seat} | {bot} {who} | {loadout} | P{place} | {score} | {kills} | {stars} | {lives} | {deaths} | {suicides} | {hp} | {alive} |".format(
+                    seat=seat.get("seat"),
+                    bot=seat.get("bot"),
+                    who=seat.get("who"),
+                    loadout=seat.get("loadout"),
+                    place=seat.get("place"),
+                    score=seat.get("score"),
+                    kills=int(seat.get("kills") or 0),
+                    stars=int(seat.get("stars") or 0),
+                    lives=int(seat.get("lives") or 0),
+                    deaths=int(seat.get("deaths") or 0),
+                    suicides=int(seat.get("suicides") or 0),
+                    hp=seat.get("hp"),
+                    alive=seat.get("alive"),
                 )
             )
         lines.append("")
@@ -692,9 +771,11 @@ def render_round_md(doc: dict) -> str:
                         f"→ bot {item.get('victim_bot')} (seat {item.get('victim')})"
                     )
                 elif kind == "died":
+                    cause = item.get("cause")
+                    extra = f" ({cause})" if cause else ""
                     lines.append(
                         f"- t{item.get('tick')} died bot {item.get('bot')} (seat {item.get('seat')}) "
-                        f"lives left {item.get('lives')}"
+                        f"lives left {item.get('lives')}{extra}"
                     )
                 elif kind == "star":
                     lines.append(f"- t{item.get('tick')} star bot {item.get('bot')} (seat {item.get('seat')})")
@@ -838,9 +919,20 @@ def _fmt_score(score) -> str:
 
 
 def render_leaderboard(stats: list, losses: list[dict]) -> str:
-    """Three matches, then one PPO-loss line. Place is shown 1-based (P1 is first)."""
+    """Three matches, then one PPO-loss line. Place is shown 1-based (P1 is first).
+
+    When the match recorded seats, each cell is
+    ``bot/loadout Pplace score (kK sS LL dD)`` and the next line is the
+    kill / death / suicide tally. ``FLAG`` means a death was neither a
+    rival kill nor an own-bomb suicide.
+    """
     lines = []
     for mi, st in enumerate(stats, start=1):
+        recorded = st.get("seats") or []
+        if recorded:
+            lines.append(f"  m{mi}  " + board_line(recorded))
+            lines.append(format_tally(mi, match_tally(recorded)))
+            continue
         seats = []
         for bot, place, score, loadout in zip(st["bots"], st["places"], st["scores"], st["loadouts"]):
             seats.append(f"{int(bot)}/{loadout} P{int(place) + 1} {_fmt_score(score)}")
