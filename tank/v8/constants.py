@@ -75,12 +75,16 @@ SPAWNS = ((2.5, 2.5), (18.5, 2.5), (18.5, 18.5), (2.5, 18.5))
 # Star sites: floored center (10, 10) plus axial ring 3. TRACE + MODEL.md.
 STAR_CELLS = ((10, 10), (10, 7), (13, 10), (10, 13), (7, 10))
 
-# Reward lock (Jacky). Dense window does not include lives.
+# Reward (Jacky). Dense window does not include lives.
 REWARD_WINDOW = 50
 TAKEN_OUT_SCALE = 50.0
 TAKEN_OUT_C = 2.0
 PLACE_DEFAULT = (50.0, 0.0, -40.0, -60.0)  # 1st .. 4th
 PLACE_JACKY = (100.0, -20.0, -80.0, -100.0)
+# Default-mode shaping on top of the PR #39 lock. See docs/tank/v8/REVIEW_OPUS.md.
+IDLE_PENALTY = 0.5  # per 50-tick window alive, unengaged, and with no star, kill, or hit dealt
+IDLE_NEAR = 3  # Chebyshev cells to a live star or a living rival that counts as engaged
+STAR_DENIED = 0.25  # per star a rival picks up while this seat still has lives
 
 # Feature scales (denominators)
 FEAT_KILLS = 10.0

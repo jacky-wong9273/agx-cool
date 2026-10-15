@@ -23,6 +23,8 @@ from tank.v8.constants import (
     FIRE_CD_MAX,
     HEAD4,
     HEAD8,
+    IDLE_NEAR,
+    IDLE_PENALTY,
     LIVES,
     MAP_SIZE,
     MAX_AMMO,
@@ -47,11 +49,24 @@ from tank.v8.constants import (
     SPEED_BOOST,
     SPEED_NORMAL,
     STAR_CELLS,
+    STAR_DENIED,
     STAR_PERIOD,
     SUPPLY_PERIOD,
     SUPPLY_PHASE,
 )
-from tank.v8.reward import place_bonus, taken_out_penalty, uses_dense, uses_taken_out, window_dense
+from tank.v8.reward import (
+    place_bonus,
+    shared_place_bonus,
+    shares_ties,
+    taken_out_penalty,
+    uses_dense,
+    uses_shaping,
+    uses_taken_out,
+    window_dense,
+    window_idle,
+)
+
+REWARD_TERMS = ("dense", "taken_out", "place", "idle", "star_denied")
 
 
 def official_score(kills: int, stars: int, lives: int) -> int:
@@ -137,6 +152,12 @@ class Tank:
     hp_lost_win: float = 0.0
     stars_mark: int = 0
     kills_mark: int = 0
+    # Per-window idle and star-denied trackers, reset when the window closes.
+    alive_win: int = 0
+    engaged_win: bool = False
+    dealt_win: int = 0
+    denied_win: int = 0
+    idle_windows: int = 0
     events: list = field(default_factory=list)
     greeted: bool = False
 
@@ -167,12 +188,20 @@ class Match:
         taken_c: float = 2.0,
         loadouts: list[str] | None = None,
         size: int = MAP_SIZE,
+        idle_penalty: float = IDLE_PENALTY,
+        star_denied: float = STAR_DENIED,
+        idle_near: int = IDLE_NEAR,
     ):
         self.seed = seed
         self.max_ticks = max_ticks
         self.reward_mode = reward_mode
         self.window = window
         self.taken_c = taken_c
+        self.idle_penalty = float(idle_penalty)
+        self.star_denied = float(star_denied)
+        self.idle_near = int(idle_near)
+        self.shaping = uses_shaping(reward_mode)
+        self.terms = [{k: 0.0 for k in REWARD_TERMS} for _ in range(4)]
         self.size = size
         self.rng = random.Random(seed)
         rows = load_map(map_name, seed, size)
@@ -425,6 +454,8 @@ class Match:
         self._collect()
         self._decrement()
         self._respawn_due()
+        if self.shaping:
+            self._track_engagement()
         rewards = self._rewards()
         done = self._contest_over()
         self.finished = done
@@ -709,6 +740,7 @@ class Match:
         tank.events.append(["hit_taken", dealt, -1 if shooter is None else shooter])
         if shooter is not None and shooter != tank.seat:
             self.tanks[shooter].events.append(["hit_dealt", dealt, tank.seat])
+            self.tanks[shooter].dealt_win += dealt
         if tank.hp <= 0:
             self._die(tank, shooter)
 
@@ -761,6 +793,9 @@ class Match:
                 if p.kind == "star":
                     t.stars += 1
                     self._note({"type": "star", "seat": t.seat})
+                    for other in self.tanks:
+                        if other.seat != t.seat and other.lives > 0:
+                            other.denied_win += 1
                 elif p.kind == "repair":
                     t.hp = min(MAX_HP, t.hp + 1)
                 elif p.kind == "ammo":
@@ -854,42 +889,100 @@ class Match:
         t.respawn_at = None
         t.events.append(["respawn", t.cell[0], t.cell[1]])
 
+    def _track_engagement(self) -> None:
+        """End-of-tick state: count alive ticks and mark contact for the idle term."""
+        near = self.idle_near
+        stars = [p.cell for p in self.pickups if p.alive and p.kind == "star"]
+        for t in self.tanks:
+            if not t.alive:
+                continue
+            t.alive_win += 1
+            if t.engaged_win:
+                continue
+            cx, cy = t.cell
+            for sx, sy in stars:
+                if max(abs(sx - cx), abs(sy - cy)) <= near:
+                    t.engaged_win = True
+                    break
+            if t.engaged_win:
+                continue
+            for o in self.tanks:
+                if o.seat != t.seat and o.alive and max(abs(o.cell[0] - cx), abs(o.cell[1] - cy)) <= near:
+                    t.engaged_win = True
+                    break
+
+    def _rank_key(self, i: int) -> tuple:
+        t = self.tanks[i]
+        return (-t.score(), -t.kills, -t.stars, -t.lives, t.deaths)
+
+    def _order(self) -> list[int]:
+        return sorted(range(4), key=lambda i: self._rank_key(i) + (i,))
+
     def places(self) -> list[int]:
-        order = sorted(
-            range(4),
-            key=lambda i: (
-                -self.tanks[i].score(),
-                -self.tanks[i].kills,
-                -self.tanks[i].stars,
-                -self.tanks[i].lives,
-                self.tanks[i].deaths,
-                i,
-            ),
-        )
+        """Official-style place, 0 is first. A full tie falls to the lower seat index."""
         place = [0] * 4
-        for rank, i in enumerate(order):
+        for rank, i in enumerate(self._order()):
             place[i] = rank
         return place
 
+    def shared_places(self) -> list[float]:
+        """Place with full ties sharing the mean rank, e.g. a 4-way tie is 1.5 each."""
+        order = self._order()
+        keys = [self._rank_key(i) for i in range(4)]
+        out = [0.0] * 4
+        rank = 0
+        while rank < 4:
+            end = rank + 1
+            while end < 4 and keys[order[end]] == keys[order[rank]]:
+                end += 1
+            mean = (rank + end - 1) / 2.0
+            for r in range(rank, end):
+                out[order[r]] = mean
+            rank = end
+        return out
+
+    def place_rewards(self) -> list[float]:
+        if shares_ties(self.reward_mode):
+            return shared_place_bonus(self._order(), [self._rank_key(i) for i in range(4)], self.reward_mode)
+        return [place_bonus(p, self.reward_mode) for p in self.places()]
+
     def _rewards(self) -> list[float]:
         r = [0.0] * 4
+        terms = self.terms
+
+        def add(seat: int, term: str, value: float) -> None:
+            r[seat] += value
+            terms[seat][term] += value
+
         # Taken-out stays on the scheduled length T, not the early-stop tick.
         if uses_taken_out(self.reward_mode):
             for seat, when in self.deaths_this_tick:
-                r[seat] += taken_out_penalty(when, self.max_ticks, self.taken_c)
+                add(seat, "taken_out", taken_out_penalty(when, self.max_ticks, self.taken_c))
         over = self._contest_over()
         close = (self.tick % self.window == 0) or over
         if close:
-            if uses_dense(self.reward_mode):
-                for t in self.tanks:
-                    r[t.seat] += window_dense(t.stars - t.stars_mark, t.kills - t.kills_mark, t.hp_lost_win)
             for t in self.tanks:
+                d_stars = t.stars - t.stars_mark
+                d_kills = t.kills - t.kills_mark
+                if uses_dense(self.reward_mode):
+                    add(t.seat, "dense", window_dense(d_stars, d_kills, t.hp_lost_win))
+                if self.shaping:
+                    if t.denied_win and self.star_denied:
+                        add(t.seat, "star_denied", -self.star_denied * t.denied_win)
+                    if window_idle(t.alive_win, self.window, t.engaged_win, d_stars, d_kills, t.dealt_win):
+                        t.idle_windows += 1
+                        if self.idle_penalty:
+                            add(t.seat, "idle", -self.idle_penalty)
                 t.stars_mark = t.stars
                 t.kills_mark = t.kills
                 t.hp_lost_win = 0.0
+                t.alive_win = 0
+                t.engaged_win = False
+                t.dealt_win = 0
+                t.denied_win = 0
         if over:
-            for seat, place in enumerate(self.places()):
-                r[seat] += place_bonus(place, self.reward_mode)
+            for seat, bonus in enumerate(self.place_rewards()):
+                add(seat, "place", bonus)
         return r
 
 

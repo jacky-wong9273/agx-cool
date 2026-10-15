@@ -3,15 +3,25 @@
 The dense window charges hull points only. A lost life is taken-out, not a
 second subtraction in that window. The taken-out midpoint for c=2 is about
 −36.55; training does not retune c to force the brief's "mid ≈ −31".
+The default mode adds the idle and star-denied terms and shares tied
+place bonuses; ``locked`` is the PR #39 reward without them.
 """
 
 from __future__ import annotations
 
 import math
 
-from tank.v8.constants import MAX_HP, SCORE_LIFE
-from tank.v8.reward import place_bonus, taken_out_penalty, uses_dense, uses_taken_out, window_dense
-from tank.v8.sim import Match
+from tank.v8.constants import IDLE_PENALTY, MAX_HP, SCORE_LIFE, STAR_DENIED, TAKEN_OUT_SCALE
+from tank.v8.reward import (
+    place_bonus,
+    shared_place_bonus,
+    shares_ties,
+    taken_out_penalty,
+    uses_dense,
+    uses_taken_out,
+    window_dense,
+)
+from tank.v8.sim import REWARD_TERMS, Match
 
 
 def taken_out_anchors(match_ticks: float = 1200.0) -> dict:
@@ -61,12 +71,17 @@ def simulate_hull_hit(mode: str = "default", death_tick: int = 10, max_ticks: in
         "max_ticks": max_ticks,
         "damage": damage,
         "totals": totals,
+        "terms": [dict(row) for row in match.terms],
         "places": match.places(),
+        "place_rewards": match.place_rewards(),
+        "keys": [match._rank_key(i) for i in range(4)],
+        "order": match._order(),
         "snapshot": snapshot,
         "scores": [t.score() for t in match.tanks],
         "lives": [t.lives for t in match.tanks],
         "kills": [t.kills for t in match.tanks],
         "stars": [t.stars for t in match.tanks],
+        "idle_windows": [t.idle_windows for t in match.tanks],
         "hp_lost_after_window": [t.hp_lost_win for t in match.tanks],
     }
 
@@ -90,55 +105,59 @@ def reward_report(mode: str = "default", damage: int = 3, max_ticks: int = 100) 
     if report["kills"] != [0, 1 if killed else 0, 0, 0]:
         raise AssertionError(f"unexpected kills {report['kills']}")
 
-    to_term = taken_out_penalty(report["death_tick"], max_ticks) if killed and uses_taken_out(mode) else 0.0
-    dense = window_dense(0, 0, snap["hp_lost"]) if uses_dense(mode) else 0.0
-    place = place_bonus(report["places"][0], mode)
-    accounted = to_term + dense + place
-    gap = report["totals"][0] - accounted
-    if abs(gap) > 1e-8:
-        raise AssertionError(
-            f"seat 0 reward {report['totals'][0]} != taken-out {to_term} + dense {dense} + place {place} "
-            f"(gap {gap}). A lost life is not an extra dense subtraction; "
-            f"charging {SCORE_LIFE} life-points as well would land near {accounted - SCORE_LIFE}."
-        )
-    if killed and uses_dense(mode) and abs(gap + SCORE_LIFE) < 1e-6:
-        raise AssertionError("dense term subtracted official life points on top of hull damage")
-
+    if shares_ties(mode):
+        places = shared_place_bonus(report["order"], report["keys"], mode)
+    else:
+        places = [place_bonus(p, mode) for p in report["places"]]
     for seat in range(4):
-        expected = place_bonus(report["places"][seat], mode)
-        if seat == 0:
-            expected += to_term + dense
-        elif seat == 1 and uses_dense(mode):
-            expected += window_dense(0, report["kills"][1], 0)
-        if not math.isclose(report["totals"][seat], expected, abs_tol=1e-8):
-            raise AssertionError(
-                f"seat {seat} reward {report['totals'][seat]} != {expected} "
-                f"places={report['places']} totals={report['totals']}"
-            )
-    report["accounted"] = {
-        "taken_out": to_term,
-        "dense": dense,
-        "place": place,
-        "total": accounted,
-        "life_points_not_applied": SCORE_LIFE,
-    }
+        terms = report["terms"][seat]
+        to_term = (
+            taken_out_penalty(report["death_tick"], max_ticks) if seat == 0 and killed and uses_taken_out(mode) else 0.0
+        )
+        if uses_dense(mode):
+            dense = window_dense(0, report["kills"][seat], snap["hp_lost"] if seat == 0 else 0)
+        else:
+            dense = 0.0
+        expected = {"taken_out": to_term, "dense": dense, "place": places[seat]}
+        for key, value in expected.items():
+            if not math.isclose(terms[key], value, abs_tol=1e-8):
+                raise AssertionError(
+                    f"seat {seat} {key} {terms[key]} != {value}. A lost life is not an extra dense "
+                    f"subtraction; charging {SCORE_LIFE} life-points would move it by {SCORE_LIFE}."
+                )
+        if terms["star_denied"] != 0.0:
+            raise AssertionError(f"seat {seat} star_denied {terms['star_denied']} with no star picked up")
+        if not math.isclose(terms["idle"], -IDLE_PENALTY * report["idle_windows"][seat], abs_tol=1e-8):
+            raise AssertionError(f"seat {seat} idle {terms['idle']} != {report['idle_windows'][seat]} windows")
+        if not math.isclose(report["totals"][seat], sum(terms[k] for k in REWARD_TERMS), abs_tol=1e-8):
+            raise AssertionError(f"seat {seat} reward {report['totals'][seat]} != sum of terms {terms}")
+
+    acc = {k: report["terms"][0][k] for k in REWARD_TERMS}
+    acc["total"] = sum(acc[k] for k in REWARD_TERMS)
+    acc["life_points_not_applied"] = SCORE_LIFE
+    report["accounted"] = acc
     return report
 
 
 def main() -> int:
     anchors = taken_out_anchors()
     print(
-        f"taken-out c=2 scale=50 over T=1200: "
+        f"taken-out c=2 scale={TAKEN_OUT_SCALE:g} over T=1200: "
         f"t=0 {anchors['t0']:.2f}, t=T/2 {anchors['mid']:.4f}, t=T {anchors['tT']:.2f} "
         f"(brief mid ≈ −31 is not used)"
     )
-    for mode, damage in (("default", 3), ("default", 1), ("place_only", 3), ("place_jacky", 3)):
+    print(
+        f"default shaping: idle −{IDLE_PENALTY:g} per idle 50-tick window (≤ −{IDLE_PENALTY * 24:g} per 1200-tick match), "
+        f"star_denied −{STAR_DENIED:g} per rival star (≤ −{STAR_DENIED * 24:g}), tied places share their bonus"
+    )
+    for mode, damage in (("default", 3), ("default", 1), ("locked", 3), ("place_only", 3), ("place_jacky", 3)):
         report = reward_report(mode=mode, damage=damage)
         acc = report["accounted"]
         label = "kill" if damage >= MAX_HP else "chip"
         print(
             f"{mode:12} {label:4} seat0={report['totals'][0]:9.4f} "
-            f"= taken-out {acc['taken_out']:.4f} + dense {acc['dense']:.2f} + place {acc['place']:.0f} "
+            f"= taken-out {acc['taken_out']:.4f} + dense {acc['dense']:.2f} + place {acc['place']:.2f} "
+            f"+ idle {acc['idle']:.2f} + star_denied {acc['star_denied']:.2f} "
             f"hp_lost={report['snapshot']['hp_lost']} lives_after_hit={report['snapshot']['lives']}"
         )
     print("dense −0.5×hp_lost is hull only. Lost lives are taken-out, not a second dense term.")
