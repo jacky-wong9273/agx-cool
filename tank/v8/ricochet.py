@@ -13,10 +13,10 @@ X = (x + dx, y) and Y = (x, y + dy) the two side cells:
   A steel, both sides open          reverse, stay in this cell (convex corner)
   both sides solid, steel among A/X/Y  reverse, stay in this cell
   A brick or mound                  stop on A
-  both sides brick/mound, A open    stop, no tile struck (one trace case; ASSUME)
+  both sides brick/mound, A open    stop, each side loses 1 (``squeeze_sides``)
 
 A pierce shell breaks through the first brick or mound it would stop on,
-destroying it, and flies on from that cell. ``tank.v8.replay_check``
+destroying it, and flies on from that cell. A squeeze is not a break-through. ``tank.v8.replay_check``
 replays every shell of a platform replay through this step.
 docs/tank/v8/TRAINING.md has the sources and counts.
 """
@@ -76,6 +76,19 @@ def step(rows, x: int, y: int, direc: int, bounces: int, cap: int = MAX_BOUNCES)
     if a_solid and y_solid and not x_solid:
         return x + dx, y, DIR8[(dx, -dy)], bounces + 1, BOUNCE, None
     return x, y, DIR8[(-dx, -dy)], bounces + 1, BOUNCE, None
+
+
+def squeeze_sides(rows, x: int, y: int, direc: int) -> list[tuple[int, int]]:
+    """X and Y when a diagonal from (x, y) stops between two breakable sides, else [].
+
+    The replays damage both sides then. With steel among A, X, Y no
+    breakable side is damaged, at the bounce cap too.
+    """
+    dx, dy = HEAD8[direc]
+    if not (dx and dy) or tile_of(rows, x + dx, y + dy) in SOLID:
+        return []
+    sides = [(x + dx, y), (x, y + dy)]
+    return sides if all(tile_of(rows, sx, sy) in BREAKABLE for sx, sy in sides) else []
 
 
 def opened(rows, x: int, y: int) -> list[str]:

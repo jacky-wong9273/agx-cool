@@ -2330,7 +2330,7 @@ class ShellRuleTests(unittest.TestCase):
             # Both sides solid with steel among them: reverse in place.
             ([".b.", "..s", "..."], ne, 0, (1, 1, 5, 1, R.BOUNCE, None)),
             (["sss", "..s", "..."], ne, 0, (1, 1, 5, 1, R.BOUNCE, None)),
-            # Both sides brick, diagonal open: gone, no tile struck.
+            # Both sides brick, diagonal open: gone, no tile struck (squeeze_sides damages both).
             ([".b.", "..b", "..."], ne, 0, (1, 1, ne, 0, R.STOP, None)),
             # One solid side deflects nothing.
             (["...", "..s", "..."], ne, 0, (2, 0, ne, 0, R.FLY, None)),
@@ -2477,6 +2477,31 @@ class ShellRuleTests(unittest.TestCase):
             self.assertEqual(rival.hp, MAX_HP, second)
             self.assertEqual(match.shells, [], second)
 
+    def test_a_squeeze_between_two_breakables_takes_one_off_each(self):
+        from tank.v8 import ricochet as R
+
+        # Replays 58ceb87b t463 and ee749840 t6: a diagonal between two brick
+        # sides stops, and both lose 1. With steel on a side neither is hurt.
+        self.assertEqual(R.squeeze_sides([".b.", "..b", "..."], 1, 1, 1), [(2, 1), (1, 0)])
+        self.assertEqual(R.squeeze_sides([".bw", "..m", "..."], 1, 1, 1), [(2, 1), (1, 0)])
+        self.assertEqual(R.squeeze_sides([".s.", "..b", "..."], 1, 1, 1), [])
+        self.assertEqual(R.squeeze_sides([".bb", "..b", "..."], 1, 1, 1), [])
+        self.assertEqual(R.squeeze_sides([".b.", ".bb", "..."], 1, 1, 0), [])
+        for rules, left in (("platform", (1, ".", 0)), ("v8.2", (2, "m", 1))):
+            match = _open_match(shell_rules=rules)
+            shooter = match.tanks[0]
+            _put(shooter, 10, 10)
+            _set_tile(match, 12, 9, "b")
+            _set_tile(match, 11, 8, "m")
+            _set_tile(match, 12, 8, "w")
+            shooter.turret = 1
+            _step(match, {0: [{"type": "fire"}]})
+            for _ in range(3):
+                _step(match)
+            self.assertEqual((match.hp_grid[9][12], match.tiles[8][11], match.hp_grid[8][11]), left, rules)
+            self.assertEqual(match.shells, [], rules)
+            self.assertEqual((shooter.hp, shooter.wasted), (MAX_HP, 1), rules)
+
     def test_platform_shells_have_no_range(self):
         # Replays 58ceb87b and ee749840: four shells flew 25 to 32 cells.
         # On an open arena a diagonal ends at the third steel contact.
@@ -2618,8 +2643,14 @@ class PlatformReplayTests(unittest.TestCase):
         self.assertEqual(c["ricochet_pierce"], 1)
         self.assertEqual(c["hit_pierce_damage2"], 1)
         self.assertEqual(c["pierce_blocked_b"], 2)
-        self.assertEqual(c["terrain_match_damage1"], 47)
-        self.assertEqual(self._check("58ceb87b-24ec-4b04-9d61-94549681742a")["counts"]["terrain_match_damage1"], 45)
+        # 47 struck blocks and the two sides of one squeeze; every terrain event is predicted.
+        self.assertEqual((c["terrain_match_damage1"], c["squeeze"]), (49, 1))
+        first = self._check("58ceb87b-24ec-4b04-9d61-94549681742a")["counts"]
+        self.assertEqual((first["terrain_match_damage1"], first["squeeze"]), (47, 1))
+        for counts in (c, first):
+            events = sum(v for k, v in counts.items() if k.startswith(("terrain_damaged_", "terrain_destroyed_")))
+            self.assertEqual(events, counts["terrain_match_damage1"] + counts.get("terrain_match_damage2", 0))
+            self.assertNotIn("squeeze_mismatch", counts)
 
     def test_the_tip_wasted_its_shells_and_the_guard_masks_every_self_hit(self):
         for job, want in self.REPLAYS.items():

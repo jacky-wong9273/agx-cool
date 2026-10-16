@@ -815,6 +815,9 @@ class Match:
                     self._place_shell(s, sx, sy)
                     return
                 self._damage_tile(sx, sy)
+            else:
+                for sx, sy in ricochet.squeeze_sides(self.tiles, cx, cy, s.direc):
+                    self._damage_tile(sx, sy)
             s.alive = False
             return
         s.direc = direc

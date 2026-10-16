@@ -1,6 +1,6 @@
 """Check the simulator's platform shell rules against an agx.cool replay.
 
-    python -m tank.v8.replay_check docs/tank/traces/*_replay.json
+    python3 -m tank.v8.replay_check docs/tank/traces/*_replay.json
 
 A replay (``GET /api/v1/jobs/{id}/replay.json``) carries the authority
 state every tick: every shell with its cell center, heading, ``bounces``
@@ -196,6 +196,11 @@ def check(replay: dict) -> dict:
                     mismatches.append({"tick": t, "shell": sid, "why": "blocked", "tile": tile, "kind": kind, "want": want, "A_X_Y": tiles})
                 elif tile in BREAKABLE and want.get("struck") is not None:
                     _terrain(c, mismatches, state, hp, want["struck"], tile, 1, t, sid)
+                elif tile in BREAKABLE:
+                    sides = ricochet.squeeze_sides(view, cell[0], cell[1], direc)
+                    c["squeeze" if sides else "squeeze_mismatch"] += 1
+                    for side in sides:
+                        _terrain(c, mismatches, state, hp, side, ricochet.tile_of(view, *side), 1, t, sid)
                 continue
             if got is None:
                 continue
