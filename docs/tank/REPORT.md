@@ -24,6 +24,16 @@ Raw exports live on `main` under `traces/` (the version-3 ship commit). This `de
 
 ## Change + results log (newest first)
 
+### 2026-10-16 — v8.2 test tip HOLD (`net_00.js` prepared, no POST)
+
+- **Why:** Tip tank v8.2 bot 0 on the TEST account only, competition `4e549814-238e-529f-a048-6dc71fadd109`. Source is code `952d907` plus result commit `e5a1f8d`. `tip.json` names net 5 at round 9640, which is `best.js`. Jacky asked for bot 0. AD is hard-blocking the tip file before any submit.
+- **What changed:** `tank/runscript.js` is a byte copy of `tank/v8/v8.2-exports/net_00.js`. Loadout `shield`. `function act(o)` is present. `best.js` was left out of the runscript. Poker is untouched. No submission was sent. The main key was unused.
+- **Weight identity:** Every parameter in `net_00.js` matches `checkpoints/net_00/top1.pt` (round **7820**, max abs diff 0). The round-10000 last snapshot `checkpoints/last/net_00.pt` is a different state (max abs diff 0.143 on `fc1.weight`). `export_all` runs after each net is reloaded from its own top1, so this JS file is net 0’s kept top1, round 7820. `best.js` matches `net_05.js` and `checkpoints/net_05/top1.pt` (round 9640).
+- **File:** 3487409 bytes, sha256 `473ffe6d7de32f25180367c0ddf9404c0361b8b21b4d2467e7b7e0572f04662e`. Weights sha256 in `net_00.weights.json` is `2283d0455b41a3ac1b9006ab7204902ec2ee7186e7bdd8bc9a7088ddd3a7966b`.
+- **Test key:** Secret env `agx_cool_test_api_key` is set (43 chars) and differs from `agx_cool_api_key`. `AGX_COOL_TEST_API_KEY` is unset on this machine. `GET /api/v1/me/competitions/4e549814-238e-529f-a048-6dc71fadd109/versions` with the test key returned 200. Test-account tank version is still **1**, `code_hash_short` `f3cc65aa0dbb`, notes `v7 17b0d91`.
+- **Data-driven results:** No new version, no `code_hash_short` for this file, no entry `next_round`. Waiting for an AD HARD-BLOCK PASS that names this file with the round above. A pass that treats `net_00.js` as round-10000 last weights is about a different checkpoint.
+- **Traces:** `tank/v8/v8.2-exports/checkpoints/net_00/top1.json`, `checkpoints/last/meta.json`.
+
 ### 2026-10-14 — H1.0.z cloak Ambush (`dev` only, tip-v4 candidate)
 
 - **Why:** Expert locked Ambush v4 after the version-3 shield tip missed. Roll-up of the four `2026-10-14_v3_4feadae11754_*` matches: kill-gate **3/4** (version 2 was **1/4**), stars **1, 1, 4, 2 median 1.5** (bar was ≥ 3), faults **0**, wait **~71%**, grass **≤ 2.2%**. `7b9315ca` still had 3 lives and spent ticks 596–1200 waiting on open `[4, 17]`. `8f76e226` tick 121 fired while cloak was ready and the hull was at 1 hp. H1.0.x range-4 naked abort plus critical waits produced that miss. Jacky’s override drops shield. The platform axis is Ambusher (grass and cloak); `tank/baselines/ambusher.js` is the in-repo pattern. The live rules panel supplies the star ring, stationary pickups, arena symmetry, fire reveal, and the supply orbit. H1.1 stays parked.
