@@ -14,7 +14,8 @@ For every change that affects this competition (especially each `main` push that
 ## Trace history index
 
 | Date | Tip | Job / match ids | Files | Used for |
-| --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- |
+| 2026-10-16 | test v2 `2e509701829d` | admission `73cc1bce-974e-50da-b699-7ca9e76d2749` | `traces/2026-10-16_test_v2_2e509701829d_submission.json` | TEST-account glance tip of v8.2 `best.js` (net 5 @ round 9640). Entry active, effective next_round. |
 | 2026-10-14 | v3 `4feadae11754` | `085e7fd3-c0d6-497e-8003-548378fc88cc` | `traces/2026-10-14_v3_4feadae11754_085e7fd3-c0d6-497e-8003-548378fc88cc_*` | Version 3 gate miss, seat 2: stars 1, early death tick 352, faults 0/271 |
 | 2026-10-14 | v3 `4feadae11754` | `7b9315ca-b560-4108-8d83-b0b52cb243b8` | `traces/2026-10-14_v3_4feadae11754_7b9315ca-b560-4108-8d83-b0b52cb243b8_*` | Version 3 gate miss, seat 2: stars 1, early deaths 0, wait-only 86%, idle t596–1200 at `[4,17]`, faults 0/467 |
 | 2026-10-14 | v3 `4feadae11754` | `f7e29dc2-1f48-4379-be89-ddd3736ac237` | `traces/2026-10-14_v3_4feadae11754_f7e29dc2-1f48-4379-be89-ddd3736ac237_*` | Version 3 gate miss, seat 0: stars 4, early death tick 384, faults 0/246 |
@@ -24,13 +25,12 @@ Raw exports live on `main` under `traces/` (the version-3 ship commit). This `de
 
 ## Change + results log (newest first)
 
-### 2026-10-16 — v8.2 glance tip HOLD (`best.js` / net 5 @ round 9640, no POST)
+### 2026-10-16 — v8.2 glance tip on the TEST account (agx version 2)
 
-- **Why:** Jacky set this glance tip to `tip.json`'s best export. That file is net 5, rank 1, round 9640, weights `net_05/top1.pt`, checkpoint score −1.9667. Competition `4e549814-238e-529f-a048-6dc71fadd109`, TEST account only. Code `952d907`, result commit `e5a1f8d`. AD hard-block on `best.js` comes before any submit. An earlier prepared copy of `net_00.js` (net 0 top1 at round 7820) was withdrawn and was never posted.
-- **What changed:** `tank/runscript.js` is a byte copy of `tank/v8/v8.2-exports/best.js`. That file is identical to `net_05.js`. Every parameter matches `checkpoints/net_05/top1.pt` (max abs diff 0). Loadout `shield`. `function act(o)` is present. Poker is untouched. The main key was unused. No POST.
-- **File:** 3488475 bytes, sha256 `2e509701829d66febd1656030c1eafd9cff029724718f69e2195f9bb6bdb57e2`.
-- **Data-driven results:** No new version, no `code_hash_short` for this file, no entry `next_round`. Waiting for an AD HARD-BLOCK PASS on `best.js`. The test-key submit happens after that pass.
-- **Traces:** `tank/v8/v8.2-exports/checkpoints/tip.json`, `checkpoints/net_05/top1.json`.
+- **Why:** Jacky set this glance tip to `tip.json`'s best export after AD HARD-BLOCK PASS on `best.js`. That file is net 5, rank 1, round 9640, weights `net_05/top1.pt`. Competition `4e549814-238e-529f-a048-6dc71fadd109`. Code `952d907`, result commit `e5a1f8d`, hold commit `6f30c68`. The key was `agx_cool_test_api_key`. The main key was unused. Poker was not posted.
+- **What changed:** `tank/runscript.js` is a byte copy of `tank/v8/v8.2-exports/best.js`, identical to `net_05.js`, matching `checkpoints/net_05/top1.pt` (max abs diff 0). Loadout `shield`. File sha256 `2e509701829d66febd1656030c1eafd9cff029724718f69e2195f9bb6bdb57e2` (3,488,475 bytes).
+- **Data-driven results:** POST **202** `checking` (`request_id` `73cc1bce-974e-50da-b699-7ca9e76d2749`, `x-request-id` `32f5c987543e4627bbc1c53dbb0dab5b`, `source_sha256` matches the file, `status_url` `/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submission-check?source_sha256=2e509701829d66febd1656030c1eafd9cff029724718f69e2195f9bb6bdb57e2`). Status GET **passed** (`x-request-id` `0f704f65a38f483b84d68014e008e339`). Confirm POST **201** (`x-request-id` `c59b31f2e17c4035b30f72b98c7a4452`) at `2026-10-16T02:18:40.811802+00:00`: version **2**, `code_hash` `2e509701829d66febd1656030c1eafd9cff029724718f69e2195f9bb6bdb57e2`, `code_hash_short` `2e509701829d`, entry `state` **active**, `auto_match` true, `effective` **next_round**. `GET /me/competitions` (`x-request-id` `263dee576fec40f5a16fe4b8842645cd`) shows tank `current_version` 2 with that short hash. `next_round` starts `2026-10-16T02:20:00+00:00` and ends `2026-10-16T02:25:00+00:00` (300s, UTC). The round already in progress (`55aabd5c-502e-40ea-bf47-77d504e56f2e`, job `e2cc8d8e-0af6-47ac-8993-41e9c5840e20`) still carries version 1. `GET /me/competitions/{id}/versions` (`x-request-id` `a2cb77415c1142daad6f532da5576341`) lists version 2 with the glance-tip notes. Poker `current_version` is null. Match score for version 2 is not in yet.
+- **Traces:** `traces/2026-10-16_test_v2_2e509701829d_submission.json`. Checkpoints: `tank/v8/v8.2-exports/checkpoints/tip.json`, `checkpoints/net_05/top1.json`.
 
 ### 2026-10-14 — H1.0.z cloak Ambush (`dev` only, tip-v4 candidate)
 

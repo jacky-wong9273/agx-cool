@@ -1,0 +1,38 @@
+{
+  "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+  "account": "test",
+  "version": 2,
+  "code_hash": "2e509701829d66febd1656030c1eafd9cff029724718f69e2195f9bb6bdb57e2",
+  "code_hash_short": "2e509701829d",
+  "source_file": "tank/v8/v8.2-exports/best.js",
+  "net": 5,
+  "round": 9640,
+  "weights": "net_05/top1.pt",
+  "code_sha": "952d907e6c26ddb246d4c9aaa2e63cef813d71d2",
+  "result_sha": "e5a1f8db9dc2c53d1c979e48f4b9906e9018bd8a",
+  "hold_sha": "6f30c684de7be094b6fd7c54e95c16f0bb554918",
+  "notes": "v8.2 glance tip best.js net_05 r9640 hold 6f30c68 code 952d907 TEST",
+  "created_at": "2026-10-16T02:18:40.811802+00:00",
+  "entry": {
+    "state": "active",
+    "auto_match": true,
+    "effective": "next_round",
+    "role": null
+  },
+  "next_round": {
+    "start_at": "2026-10-16T02:20:00+00:00",
+    "end_at": "2026-10-16T02:25:00+00:00",
+    "interval_seconds": 300,
+    "timezone": "UTC"
+  },
+  "admission": {
+    "status": "passed",
+    "request_id": "73cc1bce-974e-50da-b699-7ca9e76d2749",
+    "post_x_request_id": "32f5c987543e4627bbc1c53dbb0dab5b",
+    "passed_x_request_id": "0f704f65a38f483b84d68014e008e339",
+    "confirm_x_request_id": "c59b31f2e17c4035b30f72b98c7a4452",
+    "versions_x_request_id": "a2cb77415c1142daad6f532da5576341",
+    "me_competitions_x_request_id": "263dee576fec40f5a16fe4b8842645cd",
+    "status_url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submission-check?source_sha256=2e509701829d66febd1656030c1eafd9cff029724718f69e2195f9bb6bdb57e2"
+  }
+}
