@@ -284,34 +284,63 @@ function finiteArr(a) {
   return true;
 }
 
-function linear(x, w, shape, b) {
+// Every weight and bias is checked once, when the layer is first used, and
+// copied into a typed array as float32 (Math.fround recovers the exact
+// float32 from a shortest float32 decimal). A broken shape or a non-finite
+// value makes the layer null, and a null layer makes forwardNet return null.
+function prepLayer(name) {
+  var w = WEIGHTS[name + ".weight"], shape = WEIGHTS[name + ".weight_shape"], b = WEIGHTS[name + ".bias"];
   if (!shape || shape.length !== 2) return null;
   var rows = shape[0], cols = shape[1];
   if (!finiteNum(rows) || !finiteNum(cols) || (rows | 0) !== rows || (cols | 0) !== cols || rows < 1 || cols < 1) return null;
-  if (!x || x.length !== cols || !w || !b || b.length !== rows || w.length !== rows * cols) return null;
+  if (!w || !b || b.length !== rows || w.length !== rows * cols) return null;
+  var W = new Float64Array(rows * cols), B = new Float64Array(rows);
+  for (var i = 0; i < W.length; i++) {
+    var v = w[i];
+    if (!finiteNum(v)) return null;
+    W[i] = Math.fround(v);
+  }
+  for (i = 0; i < rows; i++) {
+    v = b[i];
+    if (!finiteNum(v)) return null;
+    B[i] = Math.fround(v);
+  }
+  return { rows: rows, cols: cols, w: W, b: B };
+}
+
+var LAYER_NAMES = ["fc1", "fc2", "move", "aim", "fire", "util", "loadout", "value"];
+var LAYERS = null;
+
+function layers() {
+  if (LAYERS === null) {
+    var out = {};
+    for (var i = 0; i < LAYER_NAMES.length; i++) out[LAYER_NAMES[i]] = prepLayer(LAYER_NAMES[i]);
+    LAYERS = out;
+  }
+  return LAYERS;
+}
+
+function linear(x, L) {
+  if (!L || !x || x.length !== L.cols) return null;
+  var rows = L.rows, cols = L.cols, w = L.w, b = L.b;
   var y = new Array(rows);
-  for (var i = 0; i < rows; i++) {
+  for (var i = 0, base = 0; i < rows; i++, base += cols) {
     var s = b[i];
-    if (!finiteNum(s)) return null;
-    var base = i * cols;
-    for (var j = 0; j < cols; j++) {
-      var wv = w[base + j], xv = x[j];
-      if (!finiteNum(wv) || !finiteNum(xv)) return null;
-      s += wv * xv;
-    }
-    if (!finiteNum(s)) return null;
+    for (var j = 0; j < cols; j++) s += w[base + j] * x[j];
+    // s - s is NaN for NaN and for either infinity.
+    if (s - s !== 0) return null;
     y[i] = s;
   }
   return y;
 }
 
 function relu(x) {
-  // `v > 0 ? v : 0` turns NaN and -Infinity into 0 and hides a broken trunk.
+  // `v > 0 ? v : 0` alone turns NaN and -Infinity into 0 and hides a broken trunk.
   if (!x) return null;
   var y = new Array(x.length);
   for (var i = 0; i < x.length; i++) {
     var v = x[i];
-    if (!finiteNum(v)) return null;
+    if (v - v !== 0) return null;
     y[i] = v > 0 ? v : 0;
   }
   return y;
@@ -319,17 +348,14 @@ function relu(x) {
 
 function forwardNet(x) {
   if (!finiteArr(x)) return null;
-  var h1 = relu(linear(x, WEIGHTS["fc1.weight"], WEIGHTS["fc1.weight_shape"], WEIGHTS["fc1.bias"]));
-  if (!finiteArr(h1)) return null;
-  var h2 = relu(linear(h1, WEIGHTS["fc2.weight"], WEIGHTS["fc2.weight_shape"], WEIGHTS["fc2.bias"]));
-  if (!finiteArr(h2)) return null;
-  var move = linear(h2, WEIGHTS["move.weight"], WEIGHTS["move.weight_shape"], WEIGHTS["move.bias"]);
-  var aim = linear(h2, WEIGHTS["aim.weight"], WEIGHTS["aim.weight_shape"], WEIGHTS["aim.bias"]);
-  var fire = linear(h2, WEIGHTS["fire.weight"], WEIGHTS["fire.weight_shape"], WEIGHTS["fire.bias"]);
-  var util = linear(h2, WEIGHTS["util.weight"], WEIGHTS["util.weight_shape"], WEIGHTS["util.bias"]);
-  var loadout = linear(h2, WEIGHTS["loadout.weight"], WEIGHTS["loadout.weight_shape"], WEIGHTS["loadout.bias"]);
-  var valueV = linear(h2, WEIGHTS["value.weight"], WEIGHTS["value.weight_shape"], WEIGHTS["value.bias"]);
-  if (!finiteArr(move) || !finiteArr(aim) || !finiteArr(fire) || !finiteArr(util) || !finiteArr(loadout) || !valueV || !finiteNum(valueV[0])) return null;
+  var L = layers();
+  var h1 = relu(linear(x, L.fc1));
+  if (!h1) return null;
+  var h2 = relu(linear(h1, L.fc2));
+  if (!h2) return null;
+  var move = linear(h2, L.move), aim = linear(h2, L.aim), fire = linear(h2, L.fire);
+  var util = linear(h2, L.util), loadout = linear(h2, L.loadout), valueV = linear(h2, L.value);
+  if (!move || !aim || !fire || !util || !loadout || !valueV) return null;
   return {
     move: move,
     aim: aim,

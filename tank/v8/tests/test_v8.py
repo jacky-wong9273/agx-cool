@@ -1862,30 +1862,36 @@ class InitTests(unittest.TestCase):
             init_std("trunk", 8)
 
     def test_weights_are_gaussian_at_the_documented_std_and_biases_zero(self):
-        net = self._net()
         self.assertAlmostEqual(init_std("fc1", 348), math.sqrt(2 / 348))
         self.assertAlmostEqual(init_std("fc2", 256), math.sqrt(2 / 256))
+        self.assertAlmostEqual(init_std("fc2", 128), math.sqrt(2 / 128))
         self.assertEqual(init_std("value", 256), VALUE_HEAD_STD)
         self.assertEqual(init_std("move", 256), POLICY_HEAD_STD)
+        self.assertEqual(init_std("move", 128), POLICY_HEAD_STD)
         self.assertEqual((POLICY_HEAD_STD, VALUE_HEAD_STD), (0.01, 0.01))
-        for name in ("fc1", "fc2", *POLICY_HEADS, "value"):
-            layer = getattr(net, name)
-            w = layer.weight.detach().double().reshape(-1)
-            want = init_std(name, layer.in_features)
-            self.assertEqual(int(torch.count_nonzero(w)), w.numel(), name)
-            self.assertLess(abs(float(w.mean())), 4 * want / math.sqrt(w.numel()), name)
-            tol = 0.02 if name in ("fc1", "fc2") else 0.2
-            self.assertLess(abs(float(w.std()) / want - 1), tol, name)
-            self.assertEqual(int(torch.count_nonzero(layer.bias)), 0, name)
-        for name in ("fc1", "fc2"):
-            w = getattr(net, name).weight.detach().double().reshape(-1)
-            z = (w - w.mean()) / w.std()
-            kurtosis = float((z**4).mean())
-            self.assertGreater(kurtosis, 2.8, name)
-            self.assertLess(kurtosis, 3.2, name)
+        for hidden in (256, 128):
+            net = self._net(hidden=hidden)
+            for name in ("fc1", "fc2", *POLICY_HEADS, "value"):
+                layer = getattr(net, name)
+                w = layer.weight.detach().double().reshape(-1)
+                want = init_std(name, layer.in_features)
+                self.assertEqual(int(torch.count_nonzero(w)), w.numel(), (hidden, name))
+                self.assertLess(abs(float(w.mean())), 4 * want / math.sqrt(w.numel()), (hidden, name))
+                tol = 0.02 if name in ("fc1", "fc2") else 0.2
+                self.assertLess(abs(float(w.std()) / want - 1), tol, (hidden, name))
+                self.assertEqual(int(torch.count_nonzero(layer.bias)), 0, (hidden, name))
+            for name in ("fc1", "fc2"):
+                w = getattr(net, name).weight.detach().double().reshape(-1)
+                z = (w - w.mean()) / w.std()
+                kurtosis = float((z**4).mean())
+                self.assertGreater(kurtosis, 2.8, (hidden, name))
+                self.assertLess(kurtosis, 3.2, (hidden, name))
 
     def test_trunk_keeps_scale_and_heads_start_near_uniform(self):
-        net = self._net()
+        for hidden in (256, 128):
+            self._trunk_and_heads(self._net(hidden=hidden))
+
+    def _trunk_and_heads(self, net):
         rows = []
         for seed in range(6):
             match = Match(seed=seed, map_name="iron", max_ticks=5, loadouts=list(LOADOUTS))
@@ -2476,6 +2482,61 @@ class ShellRuleTests(unittest.TestCase):
             _step(quiet)
         self.assertEqual(quiet.tanks[0].wasted, 1)
         self.assertEqual(quiet.terms[0]["wasted"], 0.0)
+
+
+class RuntimeTests(unittest.TestCase):
+    """v8.4 export: typed-array forward, shortest float32 weights."""
+
+    def test_compact_weights_are_the_exact_float32_parameters(self):
+        from tank.v8.export_js import float32_decimal, to_float32
+
+        torch.manual_seed(5)
+        net = DecisionNet(feature_dim(), 24)
+        full = render_module(net, "boost", compact=False)
+        compact = render_module(net, "boost")
+        self.assertLess(len(compact), 0.7 * len(full))
+        body = re.search(r'"fc1.weight": \[([^\]]*)\]', compact).group(1).split(",")
+        want = net.fc1.weight.detach().reshape(-1).tolist()
+        self.assertEqual(len(body), len(want))
+        self.assertTrue(all(to_float32(float(text)) == value for text, value in zip(body, want)))
+        for v in (0.0, -0.0, 1e-30, 3.4e38, to_float32(0.1), to_float32(-0.0123456789)):
+            v = to_float32(v)
+            self.assertEqual(to_float32(float(float32_decimal(v))), v)
+            self.assertEqual(math.copysign(1.0, to_float32(float(float32_decimal(v)))), math.copysign(1.0, v))
+        self.assertEqual(float32_decimal(float("nan")), "NaN")
+        self.assertEqual(float32_decimal(float("-inf")), "-Infinity")
+        gen = random.Random(2)
+        vectors = [[gen.uniform(-1, 1) for _ in range(feature_dim())] for _ in range(3)]
+        rows = [{"kind": "forward", "x": vec} for vec in vectors]
+        with tempfile.TemporaryDirectory() as tmp:
+            a = run_js(full, rows, Path(tmp) / "full")
+            b = run_js(compact, rows, Path(tmp) / "compact")
+        self.assertEqual(a, b)
+
+    def test_a_nan_weight_loads_and_waits(self):
+        torch.manual_seed(0)
+        net = DecisionNet(feature_dim(), 8)
+        with torch.no_grad():
+            net.fc2.weight[1, 2] = float("nan")
+        match = Match(seed=1, map_name="iron", max_ticks=5)
+        match.begin()
+        obs = match.observation(0)
+        obs["first"] = True
+        with tempfile.TemporaryDirectory() as tmp:
+            got = run_js(render_module(net, "pierce"), [{"kind": "act", "obs": obs}], Path(tmp))[0]
+        self.assertEqual(got["commands"], [{"type": "wait"}])
+        self.assertNotIn("loadout", got)
+
+    def test_width_128_forward_parity(self):
+        torch.manual_seed(20261015)
+        net = DecisionNet(feature_dim(), 128)
+        match = Match(seed=3, map_name="arena", max_ticks=5, reward_mode="rank")
+        match.begin()
+        gen = random.Random(9)
+        vectors = [[gen.uniform(-1, 1) for _ in range(feature_dim())] for _ in range(3)]
+        vectors.append(encode_obs(match.observation(0)))
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertLessEqual(check_forward(net, vectors, Path(tmp)), 1e-5)
 
 
 if __name__ == "__main__":
