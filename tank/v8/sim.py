@@ -4,6 +4,12 @@ Physics that the v3 replay measured (movement sixths, shell cells, shield
 timing, score) live here. Branchy rules run per match; the trainer stacks
 decisions into one CUDA (or CPU) policy batch. See docs/tank/v8/README.md
 for the calibration notes and the assumptions list.
+
+``engine="platform"`` is the agx.cool executor, call cadence, vision,
+observation schema, and combat details measured on 32 platform replays and
+28 training.jsonl files (``python3 -m tank.v8.platform_check``). The
+"Simulator parity" table in docs/tank/v8/TRAINING.md lists each rule and
+its count. ``engine="v8.2"`` keeps the v8.2/v8.3 simulator.
 """
 
 from __future__ import annotations
@@ -15,11 +21,14 @@ from tank.v8.arena import SPAWN_CELLS, load_map, orbit, tile_hp_grid
 from tank.v8.constants import (
     BOMB_CD,
     BOMB_DAMAGE,
+    BOMB_DAMAGE_V82,
     BOMB_FUSE,
     BOMB_RADIUS,
     BOOST_TIME,
+    BOOST_TIME_V82,
     CELL_UNITS,
     CLOAK_TIME,
+    CLOAK_TIME_V82,
     FIRE_CD_MAX,
     FORFEIT_RATE,
     HEAD4,
@@ -32,10 +41,13 @@ from tank.v8.constants import (
     MAX_BOUNCES,
     MAX_HP,
     MAX_TICKS,
+    MIN_ACT_GAP,
     PASSABLE,
     PIERCE_DAMAGE,
     PIERCE_TIME,
+    PIERCE_TIME_V82,
     RELOAD_TICKS,
+    REPAIR_HP,
     RESPAWN_DELAY,
     REVEAL_TICKS,
     SCORE_KILL,
@@ -45,6 +57,7 @@ from tank.v8.constants import (
     SHELL_RANGE,
     SHIELD_HP,
     SHIELD_TIME,
+    SKILL_CD,
     SKILL_CD_MAX,
     SOLID,
     SPAWN_GUARD_TIME,
@@ -55,6 +68,7 @@ from tank.v8.constants import (
     STAR_PERIOD,
     SUPPLY_PERIOD,
     SUPPLY_PHASE,
+    VISION_RANGE,
 )
 from tank.v8.reward import (
     forfeit_penalty,
@@ -82,14 +96,54 @@ RULES = ("v8.2", "official")
 # through their owner. platform: the rsi-tank-3.1 rules page plus the trace
 # geometry in tank/v8/ricochet.py.
 SHELL_RULES = ("v8.2", "platform")
+# platform: the measured executor, cadence, vision and schema (module docstring).
+ENGINES = ("v8.2", "platform")
+HULL_COMMANDS = ("go", "turn", "wait")
+TURRET_COMMANDS = ("aim", "fire", "skill", "bomb")
+SKILLS = ("shield", "boost", "pierce", "cloak", "repair")
 
 
 def official_score(kills: int, stars: int, lives: int) -> int:
     return SCORE_KILL * kills + SCORE_STAR * stars + SCORE_LIFE * lives
 
 
-def spawn_index(seat: int) -> int:
-    return (seat + 2) % 4
+def spawn_index(seat: int, shift: int = 2) -> int:
+    """Spawn of a seat. v8.2 fixes shift 2 (the v3 roster).
+
+    TRACE: on the platform every one of 32 rosters is a rotation,
+    spawn = (seat + k) % 4, with k drawn per match.
+    """
+    return (seat + shift) % 4
+
+
+def segment_meets_box(ax: int, ay: int, bx: int, by: int, x0: int, y0: int, x1: int, y1: int) -> bool:
+    """Exact test: does segment a-b touch the closed box [x0, x1] x [y0, y1]? Integer inputs."""
+    if max(min(ax, bx), x0) > min(max(ax, bx), x1) or max(min(ay, by), y0) > min(max(ay, by), y1):
+        return False
+    dx, dy = bx - ax, by - ay
+    sides = [dx * (cy - ay) - dy * (cx - ax) for cx, cy in ((x0, y0), (x1, y0), (x0, y1), (x1, y1))]
+    return not (all(s > 0 for s in sides) or all(s < 0 for s in sides))
+
+
+def line_of_sight(tiles, a: tuple[int, int], b: tuple[int, int]) -> bool:
+    """Platform vision line: the segment between the two cell centers.
+
+    Blocked when it touches any steel, brick or mound cell (closed box) other
+    than the two end cells. Water, grass and tanks do not block. TRACE: with
+    the range and grass/cloak rules, 11,830 of 11,830 rival sightings.
+    """
+    ax, ay = 2 * a[0] + 1, 2 * a[1] + 1
+    bx, by = 2 * b[0] + 1, 2 * b[1] + 1
+    size = len(tiles)
+    for y in range(min(a[1], b[1]), max(a[1], b[1]) + 1):
+        for x in range(min(a[0], b[0]), max(a[0], b[0]) + 1):
+            if (x, y) == a or (x, y) == b:
+                continue
+            if 0 <= y < size and 0 <= x < len(tiles[y]) and tiles[y][x] not in SOLID:
+                continue
+            if segment_meets_box(ax, ay, bx, by, 2 * x, 2 * y, 2 * x + 2, 2 * y + 2):
+                return False
+    return True
 
 
 @dataclass
@@ -192,6 +246,21 @@ class Tank:
     alive_ticks: int = 0
     events: list = field(default_factory=list)
     greeted: bool = False
+    # Platform engine. ``cell`` is the destination while moving, like the
+    # observation's ``me.cell``. A move's speed is fixed when it starts.
+    platform: bool = False
+    move_dir: int = 0
+    move_speed: int = SPEED_NORMAL
+    last_call: int = -999
+    # Position and cells at the start of the tick, before this tick's slide.
+    tick_ux: int = 0
+    tick_uy: int = 0
+    tick_cell: tuple | None = None
+    tick_origin: tuple | None = None
+    map_version: int = -1
+    # Rival seats whose hits this tick took the hull to 0 or found it there.
+    killers: set = field(default_factory=set)
+    death_cause: str = "shell"
 
     @property
     def x(self) -> float:
@@ -202,8 +271,48 @@ class Tank:
         return self.uy / CELL_UNITS
 
     @property
-    def cell(self) -> tuple[int, int]:
+    def dest_cell(self) -> tuple[int, int]:
+        if self.go_left > 0:
+            dx, dy = HEAD4[self.move_dir]
+            return ((self.ux + dx * self.go_left) // CELL_UNITS, (self.uy + dy * self.go_left) // CELL_UNITS)
         return (self.ux // CELL_UNITS, self.uy // CELL_UNITS)
+
+    @property
+    def cell(self) -> tuple[int, int]:
+        if self.platform:
+            return self.dest_cell
+        return (self.ux // CELL_UNITS, self.uy // CELL_UNITS)
+
+    @property
+    def pos_cell(self) -> tuple[int, int]:
+        """The cell holding the hull center. On a cell boundary, the cell being entered."""
+        if self.go_left > 0:
+            dx, dy = HEAD4[self.move_dir]
+            unit = 2 * CELL_UNITS
+            return ((2 * self.ux + dx) // unit, (2 * self.uy + dy) // unit)
+        return (self.ux // CELL_UNITS, self.uy // CELL_UNITS)
+
+    @property
+    def origin_cell(self) -> tuple[int, int]:
+        """The cell a move in progress started from, else the tank's cell."""
+        if self.go_left > 0:
+            dx, dy = HEAD4[self.move_dir]
+            cx, cy = self.dest_cell
+            return (cx - dx, cy - dy)
+        return self.dest_cell
+
+    def occupied(self) -> tuple:
+        """Cells that block a rival's go: both ends of a move in progress."""
+        if self.go_left > 0:
+            return (self.dest_cell, self.origin_cell)
+        return (self.dest_cell,)
+
+    def covers(self, x: int, y: int, ux: int | None = None, uy: int | None = None) -> bool:
+        """The hull center is strictly inside cell (x, y). A hull on a boundary is in neither cell."""
+        ux = self.ux if ux is None else ux
+        uy = self.uy if uy is None else uy
+        half = CELL_UNITS // 2
+        return 2 * abs(ux - (x * CELL_UNITS + half)) < CELL_UNITS and 2 * abs(uy - (y * CELL_UNITS + half)) < CELL_UNITS
 
     def score(self) -> int:
         return official_score(self.kills, self.stars, self.lives)
@@ -230,6 +339,8 @@ class Match:
         rules: str | None = None,
         shell_rules: str | None = None,
         wasted_shot: float = 0.0,
+        engine: str | None = None,
+        map_rows: list[str] | None = None,
     ):
         self.seed = seed
         self.max_ticks = max_ticks
@@ -257,14 +368,25 @@ class Match:
             raise ValueError(f"shell_rules {shell_rules!r} not in {SHELL_RULES}")
         self.shell_rules = shell_rules
         self.platform_shells = shell_rules == "platform"
+        if engine is None:
+            engine = "platform" if self.platform_shells else "v8.2"
+        if engine not in ENGINES:
+            raise ValueError(f"engine {engine!r} not in {ENGINES}")
+        if engine == "platform" and not self.platform_shells:
+            raise ValueError("the platform engine plays the platform shell rules")
+        self.engine = engine
+        self.platform = engine == "platform"
         self.wasted_shot = float(wasted_shot)
         self.terms = [{k: 0.0 for k in REWARD_TERMS} for _ in range(4)]
         self.parts = [{k: 0.0 for k in PART_TERMS} for _ in range(4)]
-        self.size = size
         self.rng = random.Random(seed)
-        rows = load_map(map_name, seed, size)
+        rows = list(map_rows) if map_rows is not None else load_map(map_name, seed, size)
+        self.size = len(rows)
         self.tiles = [list(row) for row in rows]
         self.hp_grid = tile_hp_grid(rows)
+        # Bumped by every tile hit; the platform sends ``map`` on the next call.
+        self.terrain_version = 0
+        self._los_cache: dict = {}
         self.tick = 0
         self.shells: list[Shell] = []
         self.bombs: list[Bomb] = []
@@ -273,6 +395,8 @@ class Match:
         self.highlights: list[dict] = []
         self.star_notes = 0
         self.stars_truncated = False
+        self._acting: list[int] | None = None
+        self.spawn_shift = self.rng.randrange(4) if self.platform else 2
         skills = loadouts or ["shield"] * 4
         self.tanks = [self._make_tank(s, skills[s]) for s in range(4)]
         for tank in self.tanks:
@@ -280,17 +404,22 @@ class Match:
         self._supply = self._choose_supply_sites()
         self.finished = False
 
+    def spawn_of(self, seat: int) -> int:
+        return spawn_index(seat, self.spawn_shift)
+
     def _make_tank(self, seat: int, skill: str) -> Tank:
-        si = spawn_index(seat)
+        si = self.spawn_of(seat)
         cell = SPAWN_CELLS[si]
         hull = (si + 1) % 4
+        known = SKILLS if self.platform else ("shield", "boost", "pierce", "cloak")
         return Tank(
             seat=seat,
             ux=cell[0] * CELL_UNITS + CELL_UNITS // 2,
             uy=cell[1] * CELL_UNITS + CELL_UNITS // 2,
             hull=hull,
             turret=(hull * 2 + 1) % 8,
-            skill=skill if skill in ("shield", "boost", "pierce", "cloak") else "shield",
+            skill=skill if skill in known else "shield",
+            platform=self.platform,
         )
 
     def _choose_supply_sites(self) -> dict[str, list[tuple[int, int]]]:
@@ -327,7 +456,7 @@ class Match:
         if tank.alive:
             return self._center_dist(tank)
         cx, cy = self.size // 2, self.size // 2
-        sx, sy = SPAWN_CELLS[spawn_index(tank.seat)]
+        sx, sy = SPAWN_CELLS[self.spawn_of(tank.seat)]
         return abs(sx - cx) + abs(sy - cy)
 
     def in_bounds(self, x: int, y: int) -> bool:
@@ -338,18 +467,28 @@ class Match:
             return True
         return self.tiles[y][x] in SOLID
 
-    def enterable(self, x: int, y: int, ignore: int = -1) -> bool:
-        if not self.in_bounds(x, y):
-            return False
-        if self.tiles[y][x] not in PASSABLE:
-            return False
+    def go_block(self, x: int, y: int, ignore: int = -1) -> str | None:
+        """Why a go into (x, y) is rejected, or None.
+
+        TRACE (platform): 143 of 143 ``blocked_tank`` rejections are a
+        stationary rival's cell or either end of a rival's move; rivals
+        crossed live bomb cells 14 times, so bombs do not block.
+        """
+        if not self.in_bounds(x, y) or self.tiles[y][x] not in PASSABLE:
+            return "blocked_terrain"
         for t in self.tanks:
-            if t.alive and t.seat != ignore and t.cell == (x, y):
-                return False
-        for b in self.bombs:
-            if b.alive and b.cell == (x, y):
-                return False
-        return True
+            if not t.alive or t.seat == ignore:
+                continue
+            if (x, y) in (t.occupied() if self.platform else (t.cell,)):
+                return "blocked_tank"
+        if not self.platform:
+            for b in self.bombs:
+                if b.alive and b.cell == (x, y):
+                    return "blocked_bomb"
+        return None
+
+    def enterable(self, x: int, y: int, ignore: int = -1) -> bool:
+        return self.go_block(x, y, ignore) is None
 
     def los(self, a: tuple[int, int], b: tuple[int, int]) -> bool:
         ax, ay = a
@@ -371,9 +510,23 @@ class Match:
                 return False
         return True
 
+    def sees_cell(self, a: tuple[int, int], b: tuple[int, int]) -> bool:
+        """Platform range and line of sight between two cells."""
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        if dx * dx + dy * dy > VISION_RANGE * VISION_RANGE:
+            return False
+        key = (a, b) if a <= b else (b, a)
+        hit = self._los_cache.get(key)
+        if hit is None or hit[0] != self.terrain_version:
+            hit = (self.terrain_version, line_of_sight(self.tiles, a, b))
+            self._los_cache[key] = hit
+        return hit[1]
+
     def can_see(self, viewer: Tank, target: Tank) -> bool:
         if not viewer.alive or not target.alive or viewer.seat == target.seat:
             return False
+        if self.platform:
+            return self._can_see_platform(viewer, target)
         if not self.los(viewer.cell, target.cell):
             return False
         cheb = max(abs(viewer.cell[0] - target.cell[0]), abs(viewer.cell[1] - target.cell[1]))
@@ -384,6 +537,40 @@ class Match:
         if on_grass and not recent and cheb > 1:
             return False
         return True
+
+    def _can_see_platform(self, viewer: Tank, target: Tank) -> bool:
+        """DOCS + TRACE: within 8 cells (Euclidean), the cell-center line clear.
+
+        Grass hides a rival more than one cell away unless it fired within
+        the last 5 ticks; a cloaked rival is hidden more than one cell away.
+        The observation at tick T is the state after T - 1, so "within 5" is
+        a shot at T - 6 or later. Cells use ``pos_cell``.
+        """
+        a, b = viewer.pos_cell, target.pos_cell
+        if not self.sees_cell(a, b):
+            return False
+        if max(abs(a[0] - b[0]), abs(a[1] - b[1])) <= 1:
+            return True
+        if target.cloak > 0:
+            return False
+        recent = self.tick - target.fired_at <= REVEAL_TICKS + 1
+        return recent or self.tiles[b[1]][b[0]] != "g"
+
+    def _sees_shell(self, viewer: Tank, s: "Shell") -> bool:
+        """TRACE: own shells always; others within range and sight. 3,917 of 3,917."""
+        if s.owner == viewer.seat:
+            return True
+        return viewer.alive and self.sees_cell(viewer.pos_cell, (s.ux // CELL_UNITS, s.uy // CELL_UNITS))
+
+    def _sees_bomb(self, viewer: Tank, b: "Bomb") -> bool:
+        """TRACE: rival bombs within range and sight and not on grass, 463 of 463.
+
+        Own bombs are shown (ASSUME: no own bomb in the traced seats).
+        """
+        if b.owner == viewer.seat:
+            return True
+        x, y = b.cell
+        return viewer.alive and self.tiles[y][x] != "g" and self.sees_cell(viewer.pos_cell, (x, y))
 
     def map_rows(self) -> list[str]:
         return ["".join(row) for row in self.tiles]
@@ -401,34 +588,42 @@ class Match:
             rivals.append(self._rival_blob(other))
         first = not me.greeted
         events = [list(e) for e in me.events]
+        send_map = not self.platform or first or me.map_version != self.terrain_version
         if consume:
             me.greeted = True
             me.events = []
+            me.map_version = self.terrain_version
         center = [self.size / 2.0, self.size / 2.0]
-        return {
+        shells = [s for s in self.shells if s.alive and (not self.platform or self._sees_shell(me, s))]
+        bombs = [b for b in self.bombs if b.alive and (not self.platform or self._sees_bomb(me, b))]
+        blob = self._me_blob(me)
+        if self.platform and first:
+            # TRACE: 28 of 28 first observations carry skill null; the loadout is the reply.
+            blob["skill"] = None
+        obs = {
             "tick": self.tick,
             "first": first,
             "size": self.size,
             "center": center,
-            "me": self._me_blob(me),
+            "me": blob,
             "rivals": rivals,
             "board": [
                 [t.seat, t.score(), t.lives, 1 if t.alive else 0] for t in self.tanks
             ],
-            "shells": [
-                [s.ux / CELL_UNITS, s.uy / CELL_UNITS, s.direc, s.owner]
-                for s in self.shells
-                if s.alive
-            ],
+            "shells": [[s.ux / CELL_UNITS, s.uy / CELL_UNITS, s.direc, s.owner] for s in shells],
             "pickups": [
                 [p.kind, p.ux / CELL_UNITS, p.uy / CELL_UNITS] for p in self.pickups if p.alive
             ],
-            "bombs": [
-                [b.ux / CELL_UNITS, b.uy / CELL_UNITS, b.fuse, b.owner] for b in self.bombs if b.alive
-            ],
-            "map": self.map_rows(),
+            "bombs": [[b.ux / CELL_UNITS, b.uy / CELL_UNITS, b.fuse, b.owner] for b in bombs],
             "events": events,
         }
+        rows = self.map_rows()
+        if send_map:
+            obs["map"] = rows
+        # Not a platform key: the map the kit has cached (game.map). Python
+        # encoders read it when ``map`` is absent; FrozenPool strips it.
+        obs["_map"] = rows
+        return obs
 
     def _effects(self, t: Tank) -> dict:
         ef = {}
@@ -496,6 +691,18 @@ class Match:
         self.highlights.append(row)
 
     def seats_to_act(self) -> list[int]:
+        """Seats the platform calls this tick.
+
+        platform (DOCS + TRACE, 4,853 of 4,853 calls): the queue is empty and
+        the last call was at least 2 ticks ago, mid-move included. v8.2:
+        the queue is empty and the tank is not moving.
+        """
+        if self.platform:
+            return [
+                t.seat
+                for t in self.tanks
+                if t.alive and not t.queue and self.tick - t.last_call >= MIN_ACT_GAP
+            ]
         return [t.seat for t in self.tanks if t.alive and not t.queue and t.go_left <= 0]
 
     # --- tick --------------------------------------------------------------
@@ -519,19 +726,37 @@ class Match:
         self.tick += 1
         self.deaths_this_tick = []
         self._spawn_scheduled()
-        return self.seats_to_act()
+        acting = self.seats_to_act()
+        for seat in acting:
+            self.tanks[seat].last_call = self.tick
+        self._acting = acting
+        return list(acting)
 
     def finish(self, decisions: dict | None = None) -> tuple[list[float], bool]:
+        """Run the tick. Seats called by ``begin`` take ``decisions`` or a queue already set, else wait."""
         if self.finished:
             return [0.0, 0.0, 0.0, 0.0], True
         decisions = decisions or {}
-        for seat in self.seats_to_act():
-            cmds = decisions.get(seat) or [{"type": "wait"}]
-            self.tanks[seat].queue = [dict(c) for c in cmds]
+        acting = self._acting if self._acting is not None else self.seats_to_act()
+        self._acting = None
+        for seat in acting:
+            tank = self.tanks[seat]
+            cmds = decisions.get(seat)
+            if cmds:
+                tank.queue = [dict(c) for c in cmds]
+            elif not tank.queue:
+                tank.queue = [{"type": "wait"}]
+        if self.platform:
+            for t in self.tanks:
+                t.tick_ux, t.tick_uy = t.ux, t.uy
+                t.tick_cell = t.pos_cell
+                t.tick_origin = t.origin_cell
         self._execute()
         self._move_shells()
         self._collect()
         self._decrement()
+        if self.platform:
+            self._resolve_deaths()
         self._respawn_due()
         for t in self.tanks:
             if t.alive:
@@ -597,6 +822,15 @@ class Match:
             live += 1
 
     def _execute(self) -> None:
+        if self.platform:
+            for t in self.tanks:
+                if not t.alive:
+                    t.queue.clear()
+                    t.go_left = 0
+                    t.moving = False
+                    continue
+                self._execute_platform(t)
+            return
         for t in self.tanks:
             if not t.alive:
                 t.queue.clear()
@@ -645,23 +879,101 @@ class Match:
         else:
             self._reject(t)
 
-    def _reject(self, t: Tank) -> None:
-        t.events.append(["rejected", 0, 0])
+    def _execute_platform(self, t: Tank) -> None:
+        """One tick of the platform executor for one tank.
+
+        DOCS: at most one hull command (go/turn/wait) and one turret command
+        (aim/fire/skill/bomb) per tick, in queue order; a turret command at
+        the head still runs while moving. TRACE (4,853 calls, 19,835 ticks,
+        0 mismatches): a move in progress slides first and holds the hull;
+        the queue then runs from the head until a command finds its slot
+        taken; a rejected go still uses the hull. DOCS: while boosted a
+        turn does not use the hull.
+        """
+        hull_used = False
+        turret_used = False
+        if t.go_left > 0:
+            self._slide(t)
+            hull_used = True
+        while t.queue:
+            cmd = t.queue[0]
+            typ = cmd.get("type") if isinstance(cmd, dict) else None
+            if typ in HULL_COMMANDS:
+                if hull_used:
+                    break
+                t.queue.pop(0)
+                hull_used = self._hull_command(t, cmd)
+            elif typ in TURRET_COMMANDS:
+                if turret_used:
+                    break
+                t.queue.pop(0)
+                turret_used = True
+                self._turret_command(t, cmd)
+            else:
+                t.queue.pop(0)
+                self._reject(t, str(typ), "invalid")
+        if t.go_left <= 0:
+            t.moving = False
+
+    def _turret_command(self, t: Tank, cmd: dict) -> None:
+        typ = cmd.get("type")
+        if typ == "aim":
+            d = cmd.get("dir")
+            if isinstance(d, int) and not isinstance(d, bool) and 0 <= d <= 7:
+                t.turret = d
+            else:
+                self._reject(t, "aim", "invalid")
+        elif typ == "fire":
+            self._fire(t)
+        elif typ == "skill":
+            self._skill(t)
+        else:
+            self._place_bomb(t)
+
+    def _hull_command(self, t: Tank, cmd: dict) -> bool:
+        """Run go / turn / wait. Returns whether the hull is used this tick."""
+        typ = cmd.get("type")
+        if typ == "go":
+            self._start_go(t)
+            return True
+        if typ == "turn":
+            side = cmd.get("side")
+            if side == "left":
+                t.hull = (t.hull + 3) % 4
+            elif side == "right":
+                t.hull = (t.hull + 1) % 4
+            else:
+                self._reject(t, "turn", "invalid")
+                return True
+            return not t.boost > 0
+        return True
+
+    def _reject(self, t: Tank, command: str = "", reason: str = "") -> None:
+        """Platform event shape ``["rejected", command, reason]`` (TRACE, 60 of 60)."""
+        t.events.append(["rejected", command, reason])
 
     def _start_go(self, t: Tank) -> None:
         dx, dy = HEAD4[t.hull]
         nx, ny = t.cell[0] + dx, t.cell[1] + dy
-        if not self.enterable(nx, ny, ignore=t.seat):
-            self._reject(t)
+        why = self.go_block(nx, ny, ignore=t.seat)
+        if why is not None:
+            self._reject(t, "go", why)
             t.moving = False
             return
+        t.move_dir = t.hull
+        # TRACE: 22,579 moves; a move keeps the speed it started with.
+        t.move_speed = SPEED_BOOST if t.boost > 0 else SPEED_NORMAL
         t.go_left = CELL_UNITS
         t.moving = True
         self._slide(t)
 
     def _slide(self, t: Tank) -> None:
-        dx, dy = HEAD4[t.hull]
-        step = SPEED_BOOST if t.boost > 0 else SPEED_NORMAL
+        if self.platform:
+            dx, dy = HEAD4[t.move_dir]
+            step = t.move_speed
+        else:
+            dx, dy = HEAD4[t.hull]
+            step = SPEED_BOOST if t.boost > 0 else SPEED_NORMAL
         step = min(step, t.go_left)
         t.ux += dx * step
         t.uy += dy * step
@@ -676,12 +988,14 @@ class Match:
             t.moving = True
 
     def _fire(self, t: Tank) -> None:
-        if t.ammo < 1 or t.fire_cd > 0:
-            self._reject(t)
+        if t.fire_cd > 0:
+            # ASSUME the cooldown is checked first (one no_ammo in 370 fire rejections).
+            self._reject(t, "fire", "fire_cooldown")
             return
-        t.ammo -= 1
-        t.fire_cd = FIRE_CD_MAX
-        t.reload = RELOAD_TICKS
+        if t.ammo < 1:
+            self._reject(t, "fire", "no_ammo")
+            return
+        self.spend_round(t)
         t.fired_at = self.tick
         t.cloak = 0
         t.shots += 1
@@ -709,16 +1023,27 @@ class Match:
             return
         self._spawn_shell(t, nx, ny)
 
+    def spend_round(self, t: Tank) -> None:
+        t.ammo -= 1
+        t.fire_cd = FIRE_CD_MAX
+        if not self.platform or t.reload == 0:
+            # TRACE (104,122 tank-ticks): a shot does not restart a running reload.
+            t.reload = RELOAD_TICKS
+
     def _fire_platform(self, t: Tank) -> None:
         """The shell leaves the shooter's cell and flies its first cell on the fire tick.
 
         That is the v8.2 adjacent spawn's timing, but the first cell runs the
         ricochet step: a diagonal shot into a steel corner reverses inside
         the shooter's cell and hits it. Pierce is the next shell only.
+
+        Platform engine: the shell starts from ``pos_cell`` at the start of
+        the tick (TRACE: 4,742 of 4,742 shots) and takes its first step with
+        the other shells, after every tank has run its commands.
         """
         kind = "pierce" if t.pierce > 0 else "std"
         t.pierce = 0
-        cx, cy = t.cell
+        cx, cy = t.tick_cell if self.platform and t.tick_cell is not None else t.cell
         shell = Shell(
             ux=cx * CELL_UNITS + CELL_UNITS // 2,
             uy=cy * CELL_UNITS + CELL_UNITS // 2,
@@ -727,6 +1052,9 @@ class Match:
             kind=kind,
         )
         self.shells.append(shell)
+        if self.platform:
+            shell.fresh = False
+            return
         self._advance_platform(shell)
         self._resolve_shell(shell)
         self._account(shell)
@@ -755,9 +1083,30 @@ class Match:
 
     def _skill(self, t: Tank) -> None:
         if t.skill_cd > 0:
-            self._reject(t)
+            self._reject(t, "skill", "skill_cooldown")
+            return
+        if self.platform:
+            self._skill_platform(t)
             return
         t.skill_cd = SKILL_CD_MAX
+        if t.skill == "shield":
+            t.shield = SHIELD_TIME
+            t.shield_hp = SHIELD_HP
+        elif t.skill == "cloak":
+            t.cloak = CLOAK_TIME_V82
+        elif t.skill == "boost":
+            t.boost = BOOST_TIME_V82
+        elif t.skill == "pierce":
+            t.pierce = PIERCE_TIME_V82
+        else:
+            self._reject(t)
+
+    def _skill_platform(self, t: Tank) -> None:
+        """DOCS durations and cooldowns per skill (constants.SKILL_CD)."""
+        if t.skill not in SKILL_CD:
+            self._reject(t, "skill", "invalid")
+            return
+        t.skill_cd = SKILL_CD[t.skill]
         if t.skill == "shield":
             t.shield = SHIELD_TIME
             t.shield_hp = SHIELD_HP
@@ -768,11 +1117,22 @@ class Match:
         elif t.skill == "pierce":
             t.pierce = PIERCE_TIME
         else:
-            self._reject(t)
+            t.hp = min(MAX_HP, t.hp + REPAIR_HP)
 
     def _place_bomb(self, t: Tank) -> None:
-        if t.bomb_cd > 0 or t.bomb_active:
-            self._reject(t)
+        if t.bomb_active:
+            self._reject(t, "bomb", "bomb_active")
+            return
+        if t.bomb_cd > 0:
+            # ASSUME the reason name; no bomb cooldown rejection in the traces.
+            self._reject(t, "bomb", "bomb_cooldown")
+            return
+        if self.platform:
+            # TRACE: 115 of 115 bombs sit on a cell center: the tank's cell, or
+            # while moving the cell the move started from (55 of 55).
+            x, y = t.tick_origin if t.tick_origin is not None else t.origin_cell
+            t.bomb_active = True
+            self.bombs.append(Bomb(x * CELL_UNITS + CELL_UNITS // 2, y * CELL_UNITS + CELL_UNITS // 2, BOMB_FUSE, t.seat))
             return
         if any(b.alive and b.cell == t.cell for b in self.bombs):
             self._reject(t)
@@ -790,12 +1150,13 @@ class Match:
             if not self.platform_shells and s.flown >= SHELL_RANGE:
                 s.alive = False
                 continue
+            start = (s.ux // CELL_UNITS, s.uy // CELL_UNITS)
             if self.platform_shells:
                 self._advance_platform(s)
             else:
                 self._advance_shell(s)
             if s.alive:
-                self._resolve_shell(s)
+                self._resolve_shell(s, start)
         self._clash()
         for s in self.shells:
             self._account(s)
@@ -816,7 +1177,17 @@ class Match:
                     return
                 self._damage_tile(sx, sy)
             else:
-                for sx, sy in ricochet.squeeze_sides(self.tiles, cx, cy, s.direc):
+                sides = ricochet.squeeze_sides(self.tiles, cx, cy, s.direc)
+                if self.platform and s.kind == "pierce" and not s.pierced and sides:
+                    # TRACE (replay cf343b16 t39, the one pierce squeeze): both
+                    # sides take the break-through and the shell flies on.
+                    for sx, sy in sides:
+                        self._damage_tile(sx, sy, PIERCE_DAMAGE)
+                    s.pierced = True
+                    dx, dy = HEAD8[s.direc]
+                    self._place_shell(s, cx + dx, cy + dy)
+                    return
+                for sx, sy in sides:
                     self._damage_tile(sx, sy)
             s.alive = False
             return
@@ -872,12 +1243,23 @@ class Match:
         tile = self.tiles[y][x]
         if tile not in ("b", "m"):
             return
+        self.terrain_version += 1
         self.hp_grid[y][x] -= amount
         if self.hp_grid[y][x] <= 0:
             self.tiles[y][x] = "."
             self.hp_grid[y][x] = 0
 
-    def _resolve_shell(self, s: Shell) -> None:
+    def _shell_meets(self, t: Tank, cell: tuple[int, int], start: tuple[int, int] | None) -> bool:
+        """Platform engine: the hull center is strictly inside the shell's cell, or they swapped cells.
+
+        TRACE: 974 of 974 shell hits and none of 47,532 shell steps that
+        passed a tank. A hull on a cell boundary (boost) is in neither cell.
+        """
+        if t.covers(*cell):
+            return True
+        return start is not None and start != cell and t.covers(*start) and t.covers(*cell, t.tick_ux, t.tick_uy)
+
+    def _resolve_shell(self, s: Shell, start: tuple[int, int] | None = None) -> None:
         """Hit a tank in the shell's cell.
 
         v8.2: own shells pass through their owner and pierce passes through
@@ -898,7 +1280,10 @@ class Match:
                 continue
             if t.seat == s.owner and not (platform and s.bounces > 0):
                 continue
-            if t.cell != cell:
+            if self.platform:
+                if not self._shell_meets(t, cell, start):
+                    continue
+            elif t.cell != cell:
                 continue
             s.hit.add(t.seat)
             if t.seat == s.owner:
@@ -950,14 +1335,31 @@ class Match:
         dealt = min(tank.hp, left)
         tank.hp -= dealt
         tank.hp_lost_win += dealt
-        tank.events.append(["hit_taken", dealt, -1 if shooter is None else shooter])
-        if shooter is not None and shooter != tank.seat:
-            self.tanks[shooter].events.append(["hit_dealt", dealt, tank.seat])
-            self.tanks[shooter].dealt_win += dealt
+        if dealt > 0:
+            tank.events.append(["hit_taken", dealt, -1 if shooter is None else shooter])
+            if shooter is not None and shooter != tank.seat:
+                self.tanks[shooter].events.append(["hit_dealt", dealt, tank.seat])
+                self.tanks[shooter].dealt_win += dealt
         if tank.hp <= 0:
+            if self.platform:
+                # TRACE: every rival that hits on the killing tick is credited
+                # (3 two-killer kills, one of them on a tank already at 0);
+                # an own shell or bomb credits nobody (16 kills).
+                if shooter is not None and shooter != tank.seat:
+                    tank.killers.add(shooter)
+                tank.death_cause = cause
+                return
             self._die(tank, shooter, cause)
 
-    def _die(self, tank: Tank, shooter: int | None, cause: str = "shell") -> None:
+    def _resolve_deaths(self) -> None:
+        for tank in self.tanks:
+            if not tank.alive or tank.hp > 0:
+                continue
+            killers = sorted(tank.killers)
+            tank.killers = set()
+            self._die(tank, killers[0] if killers else tank.seat, tank.death_cause, killers)
+
+    def _die(self, tank: Tank, shooter: int | None, cause: str = "shell", killers: list[int] | None = None) -> None:
         tank.alive = False
         tank.hp = 0
         tank.moving = False
@@ -972,17 +1374,20 @@ class Match:
         tank.boost = 0
         tank.pierce = 0
         tank.bomb_active = False
-        tank.events.append(["died", tank.lives, 0])
+        tank.events.append(["died", tank.lives])
         # Kill credit only for a rival shooter. shooter == victim is an own
         # bomb, or under platform shell rules an own shell that bounced back.
         # shooter is None only from tests; production callers pass a seat.
         note = {"type": "died", "seat": tank.seat, "lives": tank.lives}
-        if shooter is not None and shooter != tank.seat:
-            killer = self.tanks[shooter]
-            killer.kills += 1
-            killer.events.append(["kill", tank.seat, 0])
+        if killers is None:
+            killers = [shooter] if shooter is not None and shooter != tank.seat else []
+        if killers:
             self._note(note)
-            self._note({"type": "kill", "killer": shooter, "victim": tank.seat})
+            for seat in killers:
+                killer = self.tanks[seat]
+                killer.kills += 1
+                killer.events.append(["kill", tank.seat])
+                self._note({"type": "kill", "killer": seat, "victim": tank.seat})
         elif shooter == tank.seat:
             tank.suicides += 1
             note["cause"] = "own_bomb" if cause == "bomb" else "own_shell"
@@ -999,7 +1404,7 @@ class Match:
 
     def _collect(self) -> None:
         for t in self.tanks:
-            if not t.alive:
+            if not t.alive or t.hp <= 0:
                 continue
             # Platform rule: only a stationary tank picks up. A slide is
             # mid-move until it lands on the cell center.
@@ -1017,30 +1422,24 @@ class Match:
                 elif p.kind == "repair":
                     t.hp = min(MAX_HP, t.hp + 1)
                 elif p.kind == "ammo":
-                    # ASSUME: crate fills the rack. Repair's +1 hp is the measured step.
+                    # TRACE: a crate sets 4 rounds (52 of 52 pickups at full ammo
+                    # included) and, on the platform, clears the reload timer.
                     t.ammo = MAX_AMMO
-                t.events.append(["pickup", 1 if p.kind == "star" else 0, 0])
-                # Keep a readable kind on the event as well as the kit's (type, a, b) shape.
-                t.events[-1] = ["pickup", p.kind, 0]
+                    if self.platform:
+                        t.reload = 0
+                # TRACE: ``["pickup", kind]``, 97 of 97.
+                t.events.append(["pickup", p.kind])
                 p.alive = False
         self.pickups = [p for p in self.pickups if p.alive]
 
     def _decrement(self) -> None:
         for t in self.tanks:
             if not t.alive:
+                # TRACE: the skill cooldown keeps counting while dead (220 respawns).
+                if self.platform and t.skill_cd > 0:
+                    t.skill_cd -= 1
                 continue
-            for name in ("fire_cd", "skill_cd", "bomb_cd", "shield", "cloak", "boost", "spawn_guard", "pierce"):
-                val = getattr(t, name)
-                if val > 0:
-                    setattr(t, name, val - 1)
-            if t.shield == 0:
-                t.shield_hp = 0
-            if t.reload > 0:
-                t.reload -= 1
-                if t.reload == 0 and t.ammo < MAX_AMMO:
-                    t.ammo += 1
-                    if t.ammo < MAX_AMMO:
-                        t.reload = RELOAD_TICKS
+            self.tick_timers(t)
         for b in self.bombs:
             if not b.alive:
                 continue
@@ -1049,26 +1448,56 @@ class Match:
                 self._explode(b)
         self.bombs = [b for b in self.bombs if b.alive]
 
-    def _explode(self, bomb: Bomb) -> None:
-        bomb.alive = False
-        owner = self.tanks[bomb.owner]
-        owner.bomb_active = False
-        owner.bomb_cd = BOMB_CD
-        ox, oy = bomb.cell
+    @staticmethod
+    def tick_timers(t: Tank) -> None:
+        """End-of-tick countdowns of a live tank, and one round per 12 ticks of reload."""
+        for name in ("fire_cd", "skill_cd", "bomb_cd", "shield", "cloak", "boost", "spawn_guard", "pierce"):
+            val = getattr(t, name)
+            if val > 0:
+                setattr(t, name, val - 1)
+        if t.shield == 0:
+            t.shield_hp = 0
+        if t.reload > 0:
+            t.reload -= 1
+            if t.reload == 0 and t.ammo < MAX_AMMO:
+                t.ammo += 1
+                if t.ammo < MAX_AMMO:
+                    t.reload = RELOAD_TICKS
+
+    def blast(self, cell: tuple[int, int]) -> tuple[list, list]:
+        """Cross of reach 2: (cells hit, solid tiles struck).
+
+        DOCS + TRACE (115 explosions): steel, brick and mounds stop the arm
+        and are not in it; brick and mounds take 1; water does not stop it.
+        """
+        ox, oy = cell
         cells = [(ox, oy)]
+        struck = []
         for dx, dy in HEAD4:
             for dist in range(1, BOMB_RADIUS + 1):
                 x, y = ox + dx * dist, oy + dy * dist
                 if not self.in_bounds(x, y):
                     break
-                tile = self.tiles[y][x]
-                if tile in SOLID:
-                    self._damage_tile(x, y)
+                if self.tiles[y][x] in SOLID:
+                    struck.append((x, y))
                     break
                 cells.append((x, y))
+        return cells, struck
+
+    def _explode(self, bomb: Bomb) -> None:
+        bomb.alive = False
+        owner = self.tanks[bomb.owner]
+        owner.bomb_active = False
+        owner.bomb_cd = BOMB_CD
+        cells, struck = self.blast(bomb.cell)
+        for x, y in struck:
+            self._damage_tile(x, y)
+        # platform TRACE: 420 of 420 tank-explosion pairs hit exactly the tanks
+        # whose cell (the destination while moving) is in the cross.
+        damage = BOMB_DAMAGE if self.platform else BOMB_DAMAGE_V82
         for t in self.tanks:
             if t.alive and t.cell in cells:
-                self.hurt(t, BOMB_DAMAGE, bomb.owner, cause="bomb")
+                self.hurt(t, damage, bomb.owner, cause="bomb")
 
     def _respawn_due(self) -> None:
         for t in self.tanks:
@@ -1076,7 +1505,7 @@ class Match:
                 self._revive(t)
 
     def _revive(self, t: Tank) -> None:
-        si = spawn_index(t.seat)
+        si = self.spawn_of(t.seat)
         cell = SPAWN_CELLS[si]
         # If the spawn is occupied, wait one more tick.
         if not self.enterable(cell[0], cell[1], ignore=t.seat):
@@ -1090,7 +1519,8 @@ class Match:
         t.ammo = MAX_AMMO
         t.fire_cd = 0
         t.reload = 0
-        t.skill_cd = 0
+        if not self.platform:
+            t.skill_cd = 0
         t.shield = 0
         t.shield_hp = 0
         t.cloak = 0
