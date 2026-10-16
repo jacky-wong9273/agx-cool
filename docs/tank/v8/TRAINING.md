@@ -376,7 +376,7 @@ QuickJS, 313 recorded calls, on this branch's head:
 | **128 → 128 saturated** | 64,151 | 0.748 MiB | 30 ms | 0.99 ms | 7.5 ms | 2.00 s | **2.99 s** | yes, 70% spare |
 | CPU smoke `best.js`, 128 → 128 | 64,151 | 794,203 bytes (0.757 MiB) | 31 ms | 0.75 ms | 7.4 ms | 1.54 s | 2.31 s | yes |
 
-The `best.js` row is a 1-warm, 2-full-round CPU run on the platform engine (`--star-warmup 1 --rounds 2 --eval-every 0 --device cpu`). Its parity was 0 on the features and 2.8e-16 on the forward pass.
+The `best.js` row is a 1-warm, 2-full-round CPU run on the platform engine (`OMP_NUM_THREADS=1 python3 -m tank.v8.train --full --star-warmup 1 --rounds 2 --eval-every 0 --device cpu`). It ships `net_05` (weights `95e4ba178535d3ff…`, file sha256 `fb12d18910f3…`), and its parity was 0 on the features and 2.8e-16 on the forward pass. torch's CPU thread count changes the PPO sums, so without `OMP_NUM_THREADS=1` the same command gives other weights (794,269 bytes, 2.34 s with load, on 4 threads).
 
 Headroom for a full 1200-tick match, at the default trunk:
 

@@ -14,12 +14,15 @@ v8.3 changes the training reward to `--reward rank` and adds a 200-round warm-to
 
 v8.4 keeps the rank reward and fixes what the live tip did on rsi-tank-3.1:
 
-- The simulator plays the platform's shells (`--shell-rules platform`). It matches both 2026-10-16 TEST replays on every shell tick (`python3 -m tank.v8.replay_check`). Only a diagonal shell that meets steel reflects, at most twice, and a reflected shell can hit its owner. A straight shell stops on steel. Brick and mounds never reflect: they absorb the shell and lose 1. Pierce is the next shell only, at 2 damage, and it destroys the one block it breaks through.
+- The simulator plays the platform's game (`--engine platform`, `--map platform`). The executor, call cadence, vision, shell flight and hits, reload, skills, bombs, kill credit, spawns, observation schema, and maps are fitted rule by rule to 32 platform matches in `docs/tank/traces/` (the tip's two TEST matches of 2026-10-16 plus 13 TEST and 17 MAIN jobs of the same day). `python3 -m tank.v8.platform_check` and `python3 -m tank.v8.replay_check` report no mismatch on any of them.
+- Shells: only a diagonal shell that meets steel reflects, twice at most, and the third steel contact ends it. A reflected shell can hit its owner. A straight shell stops on steel. Brick and mounds never reflect: they absorb the shell and lose 1, so a brick breaks on its second hit. Pierce is the next shell only, at 2 damage, and it destroys the one block it breaks through.
+- Bombs deal 2 damage to every tank in the blast, the owner included, as the rules page says. The suicide bomb is a real platform rule and stays.
 - Fire is masked when the shot is a steel dud or can bounce back onto the shooter (`--fire-guard`). The same guard is in the exported JS.
 - Each shell that touches no rival costs 0.05 (`--wasted-shot`).
-- The trunk is 348 → 256 → 128 (125,207 parameters). "256 channels" is fc1, the 256 units on the 348 input features. fc2 drops from 256 to 128, and the JS forward pass skips zero inputs. On the 313 calls the tip answered in the TEST traces, a random-init `best.js` (1.454 MiB) projects to 2.6 s of the 10 s seat CPU budget, 3.9 s with the 1.5× load headroom, and at most 5.2 s for any trained weights of that shape. The shipped tip projects to 41.8 s. `python3 -m tank.v8.budget` measures any export.
+- The trunk is 348 → 128 → 128 (64,151 parameters, 40% of v8.3's 161,047). "384" was the 348 input features; no layer is 384 wide. The JS forward pass skips zero inputs. On the 313 calls the tip answered in the TEST traces, a CPU smoke `best.js` (794,203 bytes) projects to 2.31 s of the 10 s seat CPU budget with the 1.5× load headroom, and any trained weights of that shape to at most 2.99 s. The shipped tip projects to 63 s. `python3 -m tank.v8.budget` measures any export.
+- `tank/v8/viewer/index.html` replays an AGX Cool match and its simulator shadow side by side on a canvas (`python3 -m http.server -d tank/v8/viewer 8000`).
 
-The rules review, the formulas, the why for each change, and the A/B are in `docs/tank/v8/TRAINING.md`. The [Reward](#reward) section below is the v8.2 reward, still available as `--reward default`.
+The rules review, the parity table, the formulas, the why for each change, and the A/B are in `docs/tank/v8/TRAINING.md`. The [Reward](#reward) section below is the v8.2 reward, still available as `--reward default`.
 
 ## One command
 
@@ -29,14 +32,14 @@ From the repo root, on the 4060 box:
 bash tank/v8/run.sh --full
 ```
 
-That installs `torch` and `quickjs` and runs `python3 -m tank.v8.train --full`: 50 star-curriculum rounds, then exactly 10000 rounds of 1200 ticks on the 348 → 256 → 128 trunk, with no early stop. The curriculum pays +8 per star, fills all five star sites, and pays a signed dense bonus of 0.5 per Manhattan cell closed toward the map center `(10, 10)`. Farmers are not benched. Warm rounds put edge, hunter, v5, and v6 on one table and the eight nets on the other two, and those nets cannot place a bomb. Full rounds shuffle all 12 seats so the teachers sit with the nets, and bombs are legal again. That center term is Jacky's v8.1 lesson: under the 5×5 tile view a corner spawn cannot see the center, so the star term never fires until the walk inward is paid. It is off for the 10000. A held league runs every 20 full rounds. Each of the eight nets keeps its own best 3 weight files. `best.js` is the single file with the lowest checkpoint score. The run ends with the JS export of that file and the parity gate. Always pass `--full`: without it, a CPU-only torch silently runs the 2-round, 100-tick smoke (`bash tank/v8/run.sh` with no flags is that smoke). How to read the log, the reward, the 348 inputs, and every knob are in `docs/tank/v8/TRAINING.md`. Why this cut exists, on top of the PR #40 reward, is in `docs/tank/v8/REVIEW_OPUS.md` (Review 4).
+That installs `torch` and `quickjs` and runs `python3 -m tank.v8.train --full`: 50 star-curriculum rounds, then exactly 10000 rounds of 1200 ticks on the 348 → 128 → 128 trunk, on the platform engine and the 32 recorded maps, with no early stop. The curriculum pays +8 per star, fills all five star sites, and pays a signed dense bonus of 0.5 per Manhattan cell closed toward the map center `(10, 10)`. Farmers are not benched. Warm rounds put edge, hunter, v5, and v6 on one table and the eight nets on the other two, and those nets cannot place a bomb. Full rounds shuffle all 12 seats so the teachers sit with the nets, and bombs are legal again. That center term is Jacky's v8.1 lesson: under the 5×5 tile view a corner spawn cannot see the center, so the star term never fires until the walk inward is paid. It is off for the 10000. A held league runs every 20 full rounds. Each of the eight nets keeps its own best 3 weight files. `best.js` is the single file with the lowest checkpoint score. The run ends with the JS export of that file and the parity gate. Always pass `--full`: without it, a CPU-only torch silently runs the 2-round, 100-tick smoke (`bash tank/v8/run.sh` with no flags is that smoke). How to read the log, the reward, the 348 inputs, and every knob are in `docs/tank/v8/TRAINING.md`. Why this cut exists, on top of the PR #40 reward, is in `docs/tank/v8/REVIEW_OPUS.md` (Review 4).
 
 The notebook `tank/v8/train_v8.ipynb` is the same full run. Run All from the repo root trains the 50 + 10000 budget. Set `SMOKE = True` in its train cell for a 2-round check. Jacky is watching the PR #40 1000-round run separately. This cut does not resume it.
 
 Useful flags:
 
 ```bash
-bash tank/v8/run.sh --full                 # 50 curriculum + 10000 x 1200 (first 200 are the bridge), rank reward, v8.4 shells
+bash tank/v8/run.sh --full                 # 50 curriculum + 10000 x 1200 (first 200 are the bridge), rank reward, platform engine
 bash tank/v8/run.sh --full --device cpu    # same run, forced onto the CPU
 bash tank/v8/run.sh --full --shell-rules v8.2 --fire-guard off --wasted-shot 0 --hidden 256  # v8.3 exactly
 python3 -m tank.v8.budget --module tank/v8/exports/best.js  # seat CPU budget of an export
@@ -47,7 +50,10 @@ bash tank/v8/run.sh --full --idle-penalty 0 --star-denied 0   # default reward w
 bash tank/v8/run.sh --reward place_only    # ablation
 bash tank/v8/run.sh --reward place_jacky   # ablation
 python3 -m tank.v8.calibrate               # reward numbers, no training
-python3 -m tank.v8.replay_check docs/tank/traces/*_replay.json  # platform shells vs the TEST replays
+python3 -m tank.v8.platform_check docs/tank/traces  # platform engine vs 32 replays and 28 training files
+python3 -m tank.v8.replay_check docs/tank/traces    # every shell step vs the 32 replays
+python3 -m tank.v8.viewer_export pair docs/tank/traces/<...>_replay.json  # a replay and its shadow for the viewer
+python3 -m http.server -d tank/v8/viewer 8000       # the viewer, at http://localhost:8000/
 python3 -m unittest tank.v8.tests.test_v8
 ```
 
@@ -57,7 +63,7 @@ Seed is `20261015` (`--seed` overrides it).
 
 A run trains 50 curriculum rounds and then every one of its `--rounds` (10000 on `--full`). There is no patience stop, no minimum-round floor, and no frozen-place stop; those flags were removed. The held league picks which file ships, one net at a time. Trunk width, the learning rate, and the entropy bonus are below. Formulas, the full knob list, and the source-size budget are in `docs/tank/v8/TRAINING.md`.
 
-- The trunk defaults to 348 → 256 → 128 (`--hidden 256,128`). `--hidden 256` is the v8.3 square trunk, 348 → 256 → 256. A random-init export is 1.454 MiB of JS at 256 → 128 and 1.86 MiB at 256 → 256. The binding limit is the 10 CPU seconds per seat, not the 4 MiB source (`docs/tank/v8/TRAINING.md`, v8.4 size cut).
+- The trunk defaults to 348 → 128 → 128 (`--hidden 128`). `--hidden 256` is the v8.3 square trunk, 348 → 256 → 256, and `--hidden H1,H2` any other. A random-init export is 0.755 MiB of JS at 128 → 128 and 1.867 MiB at 256 → 256. The binding limit is the 10 CPU seconds per seat, not the 4 MiB source (`docs/tank/v8/TRAINING.md`, v8.4 size cut).
 - Adam's peak is `1e-3`. The 50 curriculum rounds ramp linearly up to that peak (round 1 is `2e-5`, round 50 is `1e-3`). The 10000 then cosine-decays to `1e-4`. The floor is 10× under the peak, the same ratio as the old `3e-4` to `3e-5`. `--warmup` stays 20 and is the ramp only when `--star-warmup 0`. Smoke's cap is 2, so it skips warmup: round 1 is `1e-3` and round 2 is `1e-4`. Each round logs `lr=` and `entropy=`.
 - Entropy stays `0.01` through the curriculum, then anneals linearly to `0.001` on full round 10000. Both anneals finish because the run always reaches that round.
 - Held league: every 20 full rounds, 3 greedy partitions plus 3 scripted v5/v6 tables. The log prints `scripted table i/3`. Smoke still plays one scripted table. Each net writes its own `checkpoints/net_XX/top{1,2,3}.pt`. `checkpoints/last` is the current weights, one file per net, refreshed on every check.
@@ -65,7 +71,7 @@ A run trains 50 curriculum rounds and then every one of its `--rounds` (10000 on
 
 - Review changes (`docs/tank/v8/REVIEW_OPUS.md`): critic targets are return / 50 (`--value-scale`; the v8.3 rank reward uses 10 because its returns are about a fifth as large), two PPO minibatches per epoch (`--minibatches`) with a per-net KL stop (`--target-kl 0.02`), and (Review 2) no early stop at all. Each free net's loadout pick is credited with the match return minus a pre-choice baseline. Scripted held tables simulate only their own match. Non-finite PPO steps are dropped. Each round prints a `ppo-diag` line (KL, clip fraction, explained variance, value loss, grad norm) and a `reward-terms` line (mean return per net seat by reward term). Review 2 adds the idle and star-denied terms and tie-shared place to the default reward. Review 4 is this cut: the star curriculum (including the v8.1 center breadcrumb), the H checkpoint score, per-net top 3, the edge and hunter teachers, and the `1e-3` schedule.
 
-These are capacity, a smaller step size later in the run, and less late policy noise. Deeper nets, recurrence, imitation of the frozen bots, and population-based training are not in this cut. A wider export changes `best.js` size, so the source-size check needs another look after a real export. That check is outside this change.
+These are capacity, a smaller step size later in the run, and less late policy noise. Deeper nets, recurrence, imitation of the frozen bots, and population-based training are not in this cut. A wider export changes `best.js` size and CPU, so run `python3 -m tank.v8.budget --module` on the real export before shipping it.
 
 ## Reward
 
@@ -195,11 +201,11 @@ There is no `checkpoints/best` directory and no `rNNNN` pack of every net. A fil
 
 Before the final eval and the JS export, the run loads each net from its own `checkpoints/net_XX/top1.pt` when this run wrote a tip. Those eight files can come from different rounds. `best.js` is the stored tip net, not whoever wins the mixed re-eval. A smoke run is shorter than `eval_every`, so it exports the last training weights and says so.
 
-`summary.json` records `cut` (`v8.2`), `star_warmup`, `star_warmup_ran`, `rounds_cap`, `rounds_ran`, `best_round`, `rounds_since_best`, `stop_reason` (always `rounds`), `early_stop` (false), `checkpoint_formula`, `tip`, `reward`, `idle_penalty`, `star_denied`, `last_checkpoint`, `value_scale`, `minibatches`, `target_kl`, `eval_every`, `eval_rounds`, and `scripted_tables`. The field `rounds` is the full-phase budget.
+`summary.json` records `cut` (`v8.4`), `engine`, `map`, `shell_rules`, `fire_guard`, `wasted_shot`, `star_warmup`, `star_warmup_ran`, `rounds_cap`, `rounds_ran`, `best_round`, `rounds_since_best`, `stop_reason` (always `rounds`), `early_stop` (false), `checkpoint_formula`, `tip`, `reward`, `idle_penalty`, `star_denied`, `last_checkpoint`, `value_scale`, `minibatches`, `target_kl`, `eval_every`, `eval_rounds`, and `scripted_tables`. The field `rounds` is the full-phase budget.
 
 ## Network and actions
 
-Trunk: two ReLU layers, 256 then 128 units by default (`--hidden 256,128`). Every weight matrix starts Gaussian, and every bias starts at 0. The trunk uses He normal `N(0, 2/fan_in)`, and the six output heads use `N(0, 0.01²)`, so the policy starts near uniform and the critic near constant. Std values and the audit are in `docs/tank/v8/TRAINING.md` (Weight initialization). Factored categorical heads:
+Trunk: two ReLU layers, 128 then 128 units by default (`--hidden 128`). Every weight matrix starts Gaussian, and every bias starts at 0. The trunk uses He normal `N(0, 2/fan_in)`, and the six output heads use `N(0, 0.01²)`, so the policy starts near uniform and the critic near constant. Std values and the audit are in `docs/tank/v8/TRAINING.md` (Weight initialization). Factored categorical heads:
 
 | Head | Values |
 | --- | --- |
@@ -212,7 +218,7 @@ Trunk: two ReLU layers, 256 then 128 units by default (`--hidden 256,128`). Ever
 
 Illegal logits are set to −1e9. Training samples, in the order move, aim, fire, util, so the fire mask can depend on the move and aim. Export is greedy argmax in the same order. Log probability is the sum of the four decision heads under the masks that were applied. PPO, γ = 0.999 per tick inside a decision interval, λ = 0.95, clip 0.2. The place bonus lands on the tick the match ends, inside whichever decision interval covers that tick.
 
-Commands are `go`, `turn` (`left`/`right`), `aim` (`dir` 0..7), `fire`, `skill`, `bomb`, `wait`. At most 16. A plan that would step onto steel, brick, mound, water, a rival, or a bomb becomes `wait`. An empty plan becomes one `wait`.
+Commands are `go`, `turn` (`left`/`right`), `aim` (`dir` 0..7), `fire`, `skill`, `bomb`, `wait`. At most 16. A move the mask forbids becomes `wait`: onto steel, brick, mound, or water, onto a rival's cell, or onto either end of a rival's move (on the v8.2 engine, a rival's destination or a bomb). An empty plan becomes one `wait`.
 
 ### `act(o)` and `onIdle`
 
@@ -237,7 +243,7 @@ Frozen v5 and v6 do not hand-write `act`. Their entry is `act(o) = TankKit.step(
 | `first` | true only on that seat's first consumed observation of the match. Respawn does not set it again |
 | `size` | 21 |
 | `center` | `[x, y]` |
-| `map` | 21 strings, row `y`, characters `. g w s b m`. The kit caches this between calls |
+| `map` | 21 strings, row `y`, characters `. g w s b m`. On the platform engine, as on the platform, only on the first call and on the next call after terrain changes. The kit and the exported net cache it between calls |
 | `me` | `seat`, `x`, `y`, `cell` `[x, y]`, `moving`, `hull` 0..3, `turret` 0..7, `hp`, `ammo`, `fireCd`, `reload`, `skill`, `skillCd`, `effects` (`shield`, `cloak`, `boost`, `spawn_guard`, `pierce`, ticks left), `shieldHp`, `pierce`, `bombCd`, `bombActive`, `lives`, `score`, `kills`, `deaths`, `stars` |
 | `rivals` | visible seats only, nearest not yet sorted: `seat`, `x`, `y`, `cell`, `moving`, `hull`, `turret`, `hp`, `effects` |
 | `board` | four rows `[seat, score, lives, alive]` with `alive` 0 or 1 |
@@ -246,7 +252,7 @@ Frozen v5 and v6 do not hand-write `act`. Their entry is `act(o) = TankKit.step(
 | `bombs` | `[x, y, fuse, owner]` |
 | `events` | `[type, a, b]`, consumed on read. `hit_taken` (`a` hull points removed, `b` shooter or −1), `hit_dealt` (`a` hull points, `b` victim), `pickup` (`a` kind), `died` (`a` lives left), `respawn` (`a`, `b` cell), `kill` (`a` victim), `rejected`. A shield absorb that removes no hull writes no hit event |
 
-Rivals are filtered with the visibility rule before this object is built: line of sight (water does not block; a diagonal is blocked when both side cells are solid), grass hides past Chebyshev 1 unless the target fired within 5 ticks, cloak hides past Chebyshev 1. The map itself is always present.
+Rivals are filtered with the visibility rule before this object is built: line of sight (water does not block; a diagonal is blocked when both side cells are solid), grass hides past Chebyshev 1 unless the target fired within 5 ticks, cloak hides past Chebyshev 1. The platform engine also limits sight to 8 cells (Euclidean), shows rival shells and bombs only in range and sight, and sends `me.skill` as null on the first call, all as traced. The v8.2 engine sends `map` on every call and has no range limit.
 
 ## Features
 
@@ -273,26 +279,28 @@ The encoder reads the observation fields above. Partial observability is the riv
 
 Trace-backed (see `docs/tank/v8/data_manifest.json`, blobs on `main`):
 
-- Map 21×21, tiles exactly `. g w s b m`, tick cap 1200 (the match also ends when fewer than two seats still have lives), 3 lives, hp 3, each hit removes 1 hull hp, ammo 4, fire cooldown 5, reload 12, skill cooldown 120
+- Map 21×21, tiles exactly `. g w s b m`, tick cap 1200 (the match also ends when fewer than two seats still have lives), 3 lives, hp 3, ammo 4, fire cooldown 5, reload 12 (on the platform engine a shot does not restart a running reload)
+- Skill cooldowns on the platform engine: shield 120, boost 100, pierce 110, cloak 140, repair 150, counting while dead; skill durations shield 30, boost 40, cloak 40, pierce 60. The v8.2 engine keeps 120 and 30 for every skill
 - Normal speed 1/3 cell per tick, boost 1/2, stored as 2 and 3 cell-sixths
-- Shells move one Chebyshev cell per tick and deal 1 hull damage
-- Shield 30 ticks, shield hp 2, absorb 1, and that absorb is not hull `hp_lost`
+- Shells move one Chebyshev cell per tick and deal 1 hull damage, 2 for a pierce shell on the platform engine
+- Shield 30 ticks, absorbs 2 damage, and that absorb is not hull `hp_lost`
+- Bombs: fuse 20, cross of reach 2, 2 damage to every tank in it including the owner (1 on the v8.2 engine), cooldown 40
 - Spawn guard 20, first observation after respawn reads 19; respawn delay 30
-- Stars at tick % 50 == 0, one live star in the full league, one of the five sites (center plus the axial ring). The 20-round curriculum fills every empty site
+- Stars at tick % 50 == 0, one live star in the full league, one of the five sites (center plus the axial ring). The 50-round curriculum fills every empty site
 - Supplies at tick % 150 == 75, ammo then repair, and a kind does not respawn while that kind is still on the map
 - Repair pickup is +1 hp
 - Score field is `2×lives + 3×kills + 2×stars`. Three lives and an empty board is 6. A kill is +3 for the shooter. A star is +2. Zero lives is taken out
-- Spawns: seat `s` uses index `(s+2)%4` of `(2.5,2.5), (18.5,2.5), (18.5,18.5), (2.5,18.5)`; hull `(index+1)%4`; turret `hull*2+1`
+- Spawns: seat `s` uses index `(s+k)%4` of `(2.5,2.5), (18.5,2.5), (18.5,18.5), (2.5,18.5)`, with `k` drawn per match on the platform engine and 2 on the v8.2 engine; hull `(index+1)%4`; turret `hull*2+1`
 - No spawn guard on the opening spawn, only after a death
 - Decision observations are the start of the tick, which is the end of the previous tick (a skill cast this tick is already counted down once on the next decision)
 
-`IRON_RING_21` is the static map from replay `8f76e226` (铁环-21). It is 4-fold symmetric, and so is `generate_arena(seed)`. The official Arena RNG is not in this repo, so a generated map will not match a live seed cell for cell. Calibrate movement and combat on `iron`. `python3 -m tank.v8.calibrate` prints the reward split. `python3 -m unittest tank.v8.tests.test_v8` checks speeds, the illegal `go`, the star wave, reload, respawn, the platform shells against the TEST replays, the seat CPU budget, and the JS parity.
+`--map platform`, the default on the platform engine, draws one of the 32 maps recorded in the platform replays (`tank/v8/platform_maps.json`), transposed half the time. `IRON_RING_21` is the static map from replay `8f76e226` (铁环-21). It is 4-fold symmetric, and so is `generate_arena(seed)`, the `--map arena` generator. The official Arena RNG is not in this repo, so a generated map will not match a live seed cell for cell, and the generator places no interior steel. `python3 -m tank.v8.calibrate` prints the reward split. `python3 -m unittest tank.v8.tests.test_v8` checks speeds, the illegal `go`, the star wave, reload, respawn, the platform engine and shells against the 32 replays, the seat CPU budget, and the JS parity.
 
 ## Weights hash
 
-After a run, `tank/v8/exports/summary.json` lists each net. The hash is SHA-256 over `state_dict` order of the parameter name (UTF-8) followed by the little-endian float32 bytes of that tensor. The same function is `tank.v8.model.weights_sha256`. A smoke hash and a full-run hash differ; both use this procedure. The JS file embeds the same float32 values as JSON, so the forward pass can be checked without loading a sidecar at match time.
+After a run, `tank/v8/exports/summary.json` lists each net. The hash is SHA-256 over `state_dict` order of the parameter name (UTF-8) followed by the little-endian float32 bytes of that tensor. The same function is `tank.v8.model.weights_sha256`. A smoke hash and a full-run hash differ; both use this procedure. The JS file embeds the same float32 values, each as the shortest decimal that parses back to it, so the forward pass can be checked without loading a sidecar at match time.
 
-On its first call, `act` builds every layer into a `Float64Array` and checks its shape and that every weight is finite. After that it checks only each pre-activation, hidden unit, and logit. A NaN or an infinity in `fc1` / `fc2` (including a bias of NaN or −Infinity) and a layer shape that does not match its weight, bias, and input all return `{commands:[{type:'wait'}]}` before any aim or move is decoded. ReLU does not map those values to 0. After that, each linear layer multiplies only the nonzero entries of its input. A skipped term is `w × 0` with a finite `w`, so the sums and the actions are the dense ones. Loading the default 256 → 128 file takes about 14 ms on Node and 60 ms on QuickJS, and the first call about 40 ms on Node (layer setup). Later calls are about 0.55 ms on Node, about 2 ms with `--jitless`, and 1.25 ms on QuickJS (`python3 -m tank.v8.budget`).
+On its first call, `act` builds every layer into a `Float64Array` and checks its shape and that every weight is finite. After that it checks only each pre-activation, hidden unit, and logit. A NaN or an infinity in `fc1` / `fc2` (including a bias of NaN or −Infinity) and a layer shape that does not match its weight, bias, and input all return `{commands:[{type:'wait'}]}` before any aim or move is decoded. ReLU does not map those values to 0. After that, each linear layer multiplies only the nonzero entries of its input. A skipped term is `w × 0` with a finite `w`, so the sums and the actions are the dense ones. Loading the default 128 → 128 file takes about 9 ms on Node and 35 ms on QuickJS. The slowest call, the first, which builds the layers, is about 7.4 ms on QuickJS and under 30 ms on Node. Later calls average about 0.46 ms on Node, 1.1 ms with `--jitless`, and 0.75 ms on QuickJS (`python3 -m tank.v8.budget`, 313 recorded platform calls).
 
 Parity gate, fail the process on a miss:
 
@@ -301,27 +309,27 @@ Parity gate, fail the process on a miss:
 
 ## What a 4060 run costs
 
-The 348 → 256 → 128 policy is small next to the tick loop. Rollout forwards are batch 1 per decision; there is no cross-net policy batch. Each decision makes one device-to-host copy. CUDA mainly speeds the PPO update.
+The 348 → 128 → 128 policy is small next to the tick loop. Rollout forwards are batch 1 per decision; there is no cross-net policy batch. Each decision makes one device-to-host copy. CUDA mainly speeds the PPO update.
 
-Measured on the review sandbox (4 CPU cores, no GPU, torch 2.14.1+cpu), one 1200-tick training round including PPO takes about 2 s (1.8 to 2.0 s over three v8.4 rounds), and one full held check takes about 12 s. This cut plays 10050 rounds and 500 held checks, about 7 hours of that CPU time, assuming matches keep their untrained length. The three matches, and the Node processes for the four teachers, stay on CPU.
+Measured on the review sandbox (4 CPU cores, no GPU, torch 2.14.1+cpu), one 1200-tick training round on the platform engine including PPO takes about 2.5 s (2.49 to 2.65 s over three v8.4 rounds), and one full held check takes about 6.5 s. This cut plays 10050 rounds and 500 held checks, about 8 hours of that CPU time, assuming matches keep their untrained length. The three matches, and the Node processes for the four teachers, stay on CPU.
 
 A full run is 50 curriculum rounds plus 10000 rounds, each 1200 ticks × 3 matches, and it always runs all of them. A held check every 20 full rounds plays `--eval-rounds` greedy partitions (3 in the full setting) and 3 scripted tables. A greedy partition simulates 3 matches. A scripted table simulates only its own match. The PR #40 CUDA run measured 2592 s for 105 rounds with a check every 5 rounds (24.7 s a round, checks included). This cut checks every 20 rounds, so that blend does not transfer. Read `round 1/10000 end`. If that CUDA round is well above 5 s, `bash tank/v8/run.sh --full --device cpu` is likely faster on that box. Smoke is still 2 rounds × 100 ticks, one greedy round, and one scripted table, and with the default `eval_every` of 20 it does not run a periodic check.
 
-On this CPU sandbox (no CUDA, torch 2.14) the v8.4 2×100 smoke on the 348 → 256 → 128 trunk took 0.36 s and 0.40 s for the two training rounds. Feature parity was 0. Forward parity was 2.5e-16. The best smoke net was `net_05` (pierce). Its parameter hash is `fdd0a8c9c0d8a7c22735a75d3311669de82f42bc09536dff481a43c7db939485`. The exported `best.js` hashed to `bfc3c09651b2a9546515ef83f51c6dcbdad8957caaf4ef41e6840c7247669512` and was 1,527,971 bytes (1.457 MiB). `python3 -m tank.v8.budget --module` on it gives 1.26 ms a call on QuickJS, 2.62 s of the 10 s seat budget, and 3.93 s with load. Those digests are that smoke, not a 1200-tick run. A 1200-tick round is about twelve times the tick count before the frozen bots' pathfinding is counted, so a full round is seconds of CPU simulation, and one held check is many such rounds. The 4060 runs that same tick loop on CPU and moves the MLP and the PPO update onto CUDA. The network is 256 → 128 on a 348-vector, so the GPU share is still the small part of the wall clock.
+On this CPU sandbox (no CUDA, torch 2.14) a v8.4 run of 1 curriculum round and 2 full 1200-tick rounds on the platform engine (`OMP_NUM_THREADS=1 python3 -m tank.v8.train --full --star-warmup 1 --rounds 2 --eval-every 0 --device cpu`) took 2.42 s and 2.64 s for the two full rounds. Feature parity was 0. Forward parity was 2.8e-16. The best net was `net_05` (shield). Its parameter hash is `95e4ba178535d3ff6e8438a09c9f1c4243c3152880cd7324f4620a08767848bc`. The exported `best.js` hashed to `fb12d18910f320a46c77b7c5e071442bdd795d9c9cc769fb6d3ba228c03a2651` and was 794,203 bytes (0.757 MiB). `python3 -m tank.v8.budget --module` on it gives 0.75 ms a call on QuickJS, 1.54 s of the 10 s seat budget, and 2.31 s with load. Those digests need `OMP_NUM_THREADS=1`; another thread count changes the PPO sums and the weights. They are that short run, not a 10000-round one. The 4060 runs the same tick loop on CPU and moves the MLP and the PPO update onto CUDA. The network is 128 → 128 on a 348-vector, so the GPU share is the small part of the wall clock.
 
 ## Assumptions still open
 
-Tagged `ASSUME` in `tank/v8/constants.py`. They are implemented and tested, and they are not an AD lock:
+v8.4 replaced most of the old `ASSUME` list with platform rules, each with its source in `tank/v8/constants.py` (DOCS for the rules page, TRACE for the replays) and in `docs/tank/v8/TRAINING.md` (Simulator parity):
 
-- Cloak, boost, and pierce last 30 ticks, the same family as the measured shield
-- Bomb cooldown is 40; fuse starts at 20 (the place-tick observation in the v3 trace read 19 after the end-of-tick decrement)
-- An ammo crate fills the rack to 4. The traces did not separate a crate from the +1 reload tick
-- Platform shells (v8.4 default) are checked against both 2026-10-16 TEST replays, not assumed: 1701 shell steps, 216 blocks, and 99 terrain events with no mismatch (`python3 -m tank.v8.replay_check`, `docs/tank/v8/TRAINING.md`). The open case is a pierce shell squeezed between two brick or mound sides, which no replay has; the simulator treats it as a normal shell, which stops there and takes 1 off each side
-- v8.2 shells (`--shell-rules v8.2`): pierce shells damage brick and mound and keep going, including a point-blank shot and including through tanks, and steel stops them; brick and mounds reverse a shell, at most 2 bounces; own shells do not hit the owner; shells expire after 24 cells. The replays contradict each of these, so they are kept only to reproduce v8.3
-- Spawn guard is damage immunity
-- Own bombs hit the owner
-- One star per wave in the full league. The 20-round curriculum fills all five sites
-- The local arena generator is symmetric and seeded, and it is not the official Arena RNG
+- Skill durations (40 / 40 / 60), per-skill cooldowns, bomb cooldown 40, bomb damage 2 to the owner too, and spawn-guard immunity (12 of 12 traced hits on a guarded tank absorbed) are now DOCS and TRACE.
+- Platform shells are checked against all 32 replays, not assumed: 21,823 shell steps, 2,333 blocks, and 1,263 terrain events with no mismatch (`python3 -m tank.v8.replay_check docs/tank/traces`). That includes the one pierce shell squeezed between two breakable sides (`cf343b16` tick 39), which destroyed both and flew on.
+- v8.2 shells and the v8.2 engine (`--shell-rules v8.2`) are kept only to reproduce v8.3. The replays contradict each of their shell rules: pierce through tanks, brick and mounds reversing a shell, own shells passing their owner, a 24-cell range.
+
+Still open, implemented and tested but not pinned by a trace (the full list is UNVERIFIED in `docs/tank/v8/TRAINING.md`):
+
+- Supply waves: the ammo and repair sites and timing are the v3 model. The viewer's shadow takes pickups from the replay instead of predicting them
+- A boosted turn does not use the hull (the page says so; no trace separates it)
+- The local arena generator is symmetric and seeded, and it is not the official Arena RNG. Only `--map arena` uses it
 
 ## PA checklist
 
@@ -334,7 +342,7 @@ Tagged `ASSUME` in `tank/v8/constants.py`. They are implemented and tested, and 
 - Seed `20261015`
 - Weights hash procedure above; the run writes the digests
 - Holdout parity and league eval against v5 and v6, printed in `summary.json`
-- Per-round leaderboard with kills, stars, lives, and deaths on each seat, plus an own-bomb suicide tally (`FLAG` if a death has no killer and no suicide). A match ends at the tick cap or when fewer than two seats still have lives. v8.2 budget: 50 star-curriculum rounds, then 10000 full rounds, no early stop, held league every 20 full rounds, each net's own top 3, `tip.json` for `best.js`, width 256, learning rate `1e-3` to `1e-4`, entropy anneal (`docs/tank/v8/TRAINING.md`)
+- Per-round leaderboard with kills, stars, lives, and deaths on each seat, plus an own-bomb suicide tally (`FLAG` if a death has no killer and no suicide). A match ends at the tick cap or when fewer than two seats still have lives. v8.2 budget: 50 star-curriculum rounds, then 10000 full rounds, no early stop, held league every 20 full rounds, each net's own top 3, `tip.json` for `best.js`, width 256 (v8.4: 128), learning rate `1e-3` to `1e-4`, entropy anneal (`docs/tank/v8/TRAINING.md`)
 - Arena 21×21, tiles `. g w s b m`, the five star sites, the four spawns, 4-fold symmetry, and the 348-float encoder (`docs/tank/v8/TRAINING.md`)
 - AGX drop-in: `tank/v8/exports/best.js` and `net_00.js` … `net_07.js`, weights inline, legal commands only
-- v8.4: platform shell rules checked against the TEST replays, the fire guard in Python and JS, the wasted-shot term, the 348 → 256 → 128 trunk with the zero-skipping JS forward pass, and `python3 -m tank.v8.budget` against the seat CPU, init, per-call, and source limits on the recorded platform calls (`docs/tank/v8/TRAINING.md`)
+- v8.4: the platform engine and maps checked against 32 platform replays and 28 training files (`platform_check`, `replay_check`), the fire guard in Python and JS, the wasted-shot term, the 348 → 128 → 128 trunk with the zero-skipping JS forward pass, `python3 -m tank.v8.budget` against the seat CPU, init, per-call, and source limits on the recorded platform calls, and the side-by-side viewer `tank/v8/viewer/index.html` (`docs/tank/v8/TRAINING.md`)
