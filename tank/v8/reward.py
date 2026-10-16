@@ -8,10 +8,18 @@ official points:
   Each death at tick t: −(2 + ρ × ticks_out / W), the life plus the points a
     live seat earns while this one is out. ticks_out is the respawn trip
     (78) for a death with lives left and every tick left for the final one.
-  Place when the match ends: +9 / +3 / −3 / −9 on the official standings
-    (points, lives, alive hp, damage dealt, elimination tick), ties shared.
-  The warm breadcrumb is a potential: a dead seat stands at its spawn, so a
+  Place when the match ends: +9 / +3 / −3 / −9. v8.5 (``--place-key
+    points``) ranks on official points alone and seats tied on points
+    share, so a hull chip in a 6-point tie moves nothing. v8.4
+    (``standings``) ranks on the official standings (points, lives, alive
+    hp, damage dealt, elimination tick), full ties shared. Logs and the
+    held league always use the official standings.
+  The breadcrumb is a potential: a dead seat stands at its spawn, so a
     death returns the walk in and a respawn cannot be paid for it twice.
+    v8.5 (``--breadcrumb star``) pays each tick for the shortest open path
+    to the nearest live star, else the nearest star site, and keeps
+    ``--breadcrumb-full`` after the bridge. v8.4 (``center``) pays each
+    window for Manhattan cells to (10, 10) and ends at 0.
 
 Default (v8.2), ``--reward default``:
   Every W=50 ticks, on windows [0, W), [W, 2W), ...
@@ -53,6 +61,10 @@ from tank.v8.constants import (
 )
 
 REWARD_MODES = ("rank", "default", "locked", "place_only", "place_jacky")
+# Breadcrumb target: the v8.5 star path or the v8.4 Manhattan center.
+BREADCRUMBS = ("star", "center")
+# Place-reward ranking: v8.5 points only, or the mode's standings key.
+PLACE_KEYS = ("points", "standings")
 
 
 def taken_out_penalty(t: float, match_ticks: float, c: float = TAKEN_OUT_C, scale: float = TAKEN_OUT_SCALE) -> float:
@@ -104,14 +116,14 @@ def window_dense(
 
 
 def window_center(dist_before: float, dist_after: float, coef: float = 0.0) -> float:
-    """Signed dense breadcrumb toward the map center. Added inside the dense term.
+    """Signed dense breadcrumb toward the target. Added inside the dense term.
 
-    ``dist_*`` is Manhattan distance in cells to the floored center. The
-    result is positive when the seat ended the window closer than it
-    started. A trip out and back sums to zero, so pacing the edge does not
-    farm it. ``coef`` is 0 outside the star curriculum (v8.1 lesson: the
-    5×5 tile view from a corner does not show the center, so the heavy
-    star term never fires until something pays for the walk in).
+    ``dist_*`` is cells to the target: the star path (v8.5) or Manhattan
+    to the floored center (v8.4). The result is positive when the seat
+    ended closer than it started. A trip out and back sums to zero, so
+    pacing does not farm it. v8.1 lesson: the 5×5 tile view from a corner
+    does not show the center, so the star term never fires until
+    something pays for the walk in.
     """
     if not coef:
         return 0.0
@@ -171,6 +183,19 @@ def shared_place_bonus(order: list[int], keys: list[tuple], mode: str) -> list[f
             out[order[r]] = share
         rank = end
     return out
+
+
+def points_place_bonus(scores: list[int], mode: str) -> list[float]:
+    """Place bonus per seat on official points alone, seats tied on points sharing.
+
+    Four seats on 6 share (+9 +3 −3 −9) / 4 = 0 on the rank table. Under
+    the official standings their hull points order them, +9 for the
+    fullest hull down to −9 for the most chipped; here a chip is worth
+    only its dense −0.5.
+    """
+    keys = [(-int(s),) for s in scores]
+    order = sorted(range(len(scores)), key=lambda i: keys[i] + (i,))
+    return shared_place_bonus(order, keys, mode)
 
 
 def shares_ties(mode: str) -> bool:

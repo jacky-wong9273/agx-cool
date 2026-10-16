@@ -1,6 +1,198 @@
-# Tank v8.4 training
+# Tank v8.5 training
 
-This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.4 cut. v8.4 is stacked on v8.3 (`cursor/tank-v8-3-rank-reward-402d`, `6b14f13`) and keeps the v8.3 rank reward. Its main change is that the simulator now plays the game AGX Cool plays. The v8.3 simulator differed from the platform in 19 of the 23 engine rules in [the rule table](#rule-by-rule) and in its shell flight, and the live TEST tip (v8.2 `best.js`, `net_05` at r9640, hash `2e509701829d`) showed the cost: it shot itself off steel, fired most of its shells into walls, and ran out of seat CPU.
+This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.5 cut. v8.5 is stacked on v8.4 (`cursor/tank-v8-4-sim-parity-467b`, `646242d`). The game, simulator, maps, features, trunk, export, and seat budget are all v8.4's. Two reward terms change. Both target the failure Jacky reported in the v8.4 run: the nets do not contest the star.
+
+- **Star-path breadcrumb** (`--breadcrumb star`). The walk is paid along the shortest open path to the nearest live star, or to the nearest star site when no star is live. It is paid on every tick the distance changes, and it stays on at 0.1 a cell after the bridge. v8.4 paid Manhattan cells toward (10, 10) when each window closed, and switched it off after the bridge.
+- **Place on points** (`--place-key points`). The place reward ranks on official points alone, and seats tied on points share the bonus. In a points tie, hull hp and damage dealt no longer move the reward. The logs, round samples, and held league still use the official standings.
+
+`--breadcrumb center --breadcrumb-full 0 --place-key standings` trains v8.4 exactly. See [What v8.5 changes, and why](#what-v85-changes-and-why) and [the A/B](#ab-v84-against-v85-300-full-rounds).
+
+In that 300-round A/B on two seeds, the v8.5 nets took about three times v8.4's stars after the bridge, and the held league preferred v8.5 on both seeds. That is still about 1% of what v5 and v6 take. Neither cut's tip takes stars at a v5/v6 table: 0.00–0.07 a match. [Next](#next-a-path-input-and-stars-in-the-tip-choice) lists the two changes I would make after this.
+
+## What v8.5 changes, and why
+
+### The v8.4 run at round 2836
+
+Jacky stopped the v8.4 run (PR #51, `646242d`) at full round 2836 of 10000 and said that round was typical:
+
+- nets 0–7 took 0 stars, while v5 and v6 took about 23 a match each;
+- the nets were idle in about 18.5 of 24 windows;
+- at the table with no farmer, the live star sat untaken for all 1200 ticks;
+- four of the free nets had settled on `shield`;
+- the tip net very rarely takes even one star against v5 and v6.
+
+His direction: contest the star first, because kills and lives are easier to teach, and farming stars is critical. Two parts of the v8.4 reward pushed the other way.
+
+1. **The breadcrumb pointed the wrong way and then stopped.** v8.4 paid each Manhattan cell closed toward (10, 10) when a window closed, and only during warm rounds and the bridge. On the 32 platform maps, in both orientations (256 spawn and map pairs), a walker that only takes Manhattan-closer steps dead-ends from 208 spawns. A wall is in the way, and the way around starts with a step that the breadcrumb charges. After the bridge nothing paid the walk at all. From a corner, the 5×5 tile view shows neither the star nor the way around.
+2. **The place term punished contact in a points tie.** Most net tables at round 2836 ended with every seat on 6 points: three lives and nothing scored. The official standings then sort by alive hp and damage dealt. With two seats untouched and two chipped, the untouched pair shares 1st and 2nd (+6 each) and the chipped pair shares 3rd and 4th (−6). One chip taken is a 12-point swing, six stars, against 0.5 for an idle window. Staying hidden paid better than going to the star.
+
+### The changes
+
+| Piece | v8.4 | v8.5 | Why |
+| --- | --- | --- | --- |
+| Breadcrumb target (`--breadcrumb`) | `center`: Manhattan cells to (10, 10) | `star`: walking cells, over the current terrain, to the nearest live star, else the nearest star site | Along a shortest path every step closes exactly one cell, so a greedy walker never dead-ends (0 of 256 spawns). The target is the star the seat can take, not the middle of the map. |
+| Breadcrumb timing | at each window close | on each tick the distance changes | The pay lands inside the decision that made the step, not up to 49 ticks later mixed with the rest of the window. |
+| Breadcrumb after the bridge (`--breadcrumb-full`) | 0.5 → 0 over the bridge, then off | 0.5 → 0.1 over the bridge, then 0.1 for the whole run | The single full-game star is where the walk matters most. At 0.1 a walk in pays +1.3 to +1.7, under one star (+2). |
+| Place key (`--place-key`) | official standings: points, lives, alive hp, damage dealt, elimination tick | official points alone; seats tied on points share the mean bonus of the places they cover | A chip in a points tie now costs only its dense −0.5. Four seats on 6 points share 0. |
+
+Nothing else changes: engine, maps, shells, fire guard, wasted shot, trunk, the 348 features, the JS export and its parity, the seat-CPU budget, forfeit, idle, star denied, the held-league formula, and checkpoints. The second log line reads `tank v8.5 … breadcrumb=star breadcrumb_full=0.1 place_key=points`, and `summary.json` records `cut: v8.5` with `breadcrumb`, `breadcrumb_full`, and `place_key`.
+
+### The star-path breadcrumb
+
+`d` is the walking distance in cells: a 4-connected breadth-first search over open and grass tiles, from the seat's cell to the nearest target. The seat's cell is the destination cell while moving, like the observation's `me.cell`.
+
+- **Targets.** The live stars. When none is live, every passable star site (the center and the axial ring at 3), since the next star spawns on one of them. A site under a tank still counts, so the seat that picks up a star stays at `d = 0` and is not charged for the pickup.
+- **What blocks.** Steel, water, brick, and mounds. Tanks, bombs, and pickups do not. When a brick or mound breaks, the field is rebuilt on that tick.
+- **Cap.** A cell with no open path counts `PATH_FAR` (42). That never happens on the platform maps: in both orientations every star site is reachable from every spawn (1,280 pairs). On the generated `arena` maps, 16 of 256 spawns have no open path.
+- **Death.** A dead seat counts at its spawn, as in v8.4's rank breadcrumb. A death returns the walk, and a respawn is not paid for it again.
+- **Payment.** On every tick, `coef × (d_before − d_after)`, logged in the `center` column. A seat's match sums to `coef × (d_start − d_end)`, whatever the route, deaths, or target changes. `StarContestTests.test_star_path_is_a_potential_under_random_play` checks this on platform maps under random play: deaths, broken walls, and stars spawned and taken.
+- **Target switches.** When a star spawns, the target becomes that star. When a rival takes it, the target falls back to the sites. Those jumps pay or charge the difference. They are not caused by the seat, but they telescope with everything else, so they add noise and no bias.
+- **Distances.** A platform spawn is 13–17 walking cells from the nearest site (13.5 on average). Manhattan is 13. In 56 of the 256 pairs the walk is longer, by up to 31%. A walk in pays +6.5 to +8.5 on warm rounds (0.5 a cell) and +1.3 to +1.7 in the full game (0.1).
+- **Discount.** Each tick pays the plain difference rather than `γ·Φ(after) − Φ(before)`. With γ = 0.999 per tick, that adds a pull of `(1 − γ) × coef × d` per tick toward the star: 0.0015 a tick at `d = 15` and coef 0.1, at most about 1.8 over a match spent far away. It points the same way as the breadcrumb.
+
+The coefficient follows the bridge. It is 0.5 on warm rounds, `0.5 × (1 − p) + 0.1 × p` on bridge round `p`, and 0.1 from full round 201 on. `--star-warmup-center` is the warm value, `--breadcrumb-full` the full one.
+
+### Place on points, ties shared
+
+The place term is still `+9 / +3 / −3 / −9`, zero-sum, paid once at match end. v8.5 ranks seats by official points (`3 × kills + 2 × stars + 2 × lives`) and nothing else. Seats tied on points split the bonuses of the places they cover.
+
+| Points | v8.5 place reward | v8.4, with the hp and damage tiebreak |
+| --- | --- | --- |
+| 6, 6, 6, 6, seat 1 chipped by seat 0 | 0, 0, 0, 0 | +9, −9, 0, 0 |
+| 8, 6, 6, 6 | +9, −3, −3, −3 | +9, then the 6s ordered by hp and damage |
+| 8, 8, 6, 2 | +6, +6, −3, −9 | the 8s ordered by lives, hp, and damage |
+
+Lives still count through points (2 a life), and a death still pays its forfeit. What leaves the reward is alive hp, damage dealt, and elimination time. Those were the tiebreaks that turned a chip into a place. Under either key a star lifts a seat out of a tie. Under v8.5 a chip taken on the way to it does not drop the seat back.
+
+The printed `P`, the round samples, the held league's tie-shared `mean_place`, H, and the tip choice all stay on the official standings. Those measure the game as the platform scores it. The reward is the only part that changed.
+
+### A/B: v8.4 against v8.5, 300 full rounds
+
+Two seeds on this CPU sandbox, each 50 curriculum rounds and then 300 full rounds with a 100-round bridge, held checks every 20 rounds:
+
+```bash
+C="--full --star-warmup 50 --rounds 300 --bridge 100 --eval-every 20 --device cpu --sample-every 0"
+python3 -m tank.v8.train $C --breadcrumb center --breadcrumb-full 0 --place-key standings  # v8.4
+python3 -m tank.v8.train $C                                                                # v8.5
+python3 -m tank.v8.train $C --breadcrumb-full 0.25                                         # seed 7 only
+```
+
+Seed 20261015 (the default) ran at `OMP_NUM_THREADS=2`, and `--seed 7` at 1. `--rounds 300` squeezes the lr (1e-3 → 1e-4) and entropy (0.01 → 0.001) schedules into 300 rounds, 33 times faster than the 10000-round run, and the bridge is 100 rounds, not 200. So this A/B shows the direction over the first few hundred rounds. It does not forecast round 2836. A full round averaged 2.14–2.52 s per arm. The spread follows how many transitions the nets play, not the path search: on seed 20261015, v8.4 averaged 2.35 s and v8.5 2.29 s.
+
+Nets 0–7, per seat per match, over full rounds 201–300 (after the bridge). A farmer table is one with v5 or v6 seated:
+
+| Seed | Arm | Stars | Stars, no farmer | Stars, farmer table | Seats with a star | Deaths | Eliminated | Idle windows | Score | Kills |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20261015 | v8.4 | 0.06 | 0.08 | 0.04 | 4.1% | 1.25 | 23.8% | 13.7 | 6.12 | 0.83 |
+| 20261015 | v8.5 | 0.16 | 0.22 | 0.09 | 11.4% | 1.70 | 39.4% | 10.8 | 4.82 | 0.63 |
+| 7 | v8.4 | 0.06 | 0.10 | 0.02 | 5.1% | 1.02 | 23.9% | 14.3 | 4.75 | 0.23 |
+| 7 | v8.5 | 0.20 | 0.31 | 0.11 | 12.9% | 0.84 | 16.2% | 14.1 | 5.68 | 0.32 |
+| 7 | v8.5, `--breadcrumb-full 0.25` | 0.23 | 0.35 | 0.11 | 15.0% | 1.74 | 42.2% | 10.4 | 4.77 | 0.60 |
+
+v5 and v6 took 18.6–20.1 stars a seat over the same rounds in every arm.
+
+Net stars a seat, by 50 full rounds (rounds 1–100 are the bridge):
+
+| Rounds | 20261015 v8.4 | 20261015 v8.5 | 7 v8.4 | 7 v8.5 | 7 v8.5, 0.25 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| warm 1–50 | 1.51 | 1.76 | 1.53 | 1.57 | 1.57 |
+| 1–50 | 1.94 | 2.23 | 2.44 | 2.48 | 2.48 |
+| 51–100 | 0.36 | 0.72 | 0.39 | 0.66 | 0.66 |
+| 101–150 | 0.08 | 0.27 | 0.10 | 0.17 | 0.23 |
+| 151–200 | 0.04 | 0.20 | 0.09 | 0.28 | 0.21 |
+| 201–250 | 0.04 | 0.21 | 0.07 | 0.20 | 0.20 |
+| 251–300 | 0.07 | 0.10 | 0.05 | 0.21 | 0.26 |
+
+Held league after the bridge (the 10 checks at rounds 120–300; the check's best net each time; H is lower-better), and the tip each run exported:
+
+| Seed | Arm | Mean H | Place | Score | Kills | Tip | Tip H |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: |
+| 20261015 | v8.4 | 0.771 | 1.19 | 6.86 | 0.49 | net_07, round 160 | 0.167 |
+| 20261015 | v8.5 | 0.728 | 1.24 | 7.90 | 0.75 | net_06, round 40 | 0.133 |
+| 7 | v8.4 | 0.920 | 1.30 | 6.50 | 0.37 | net_04, round 300 | 0.400 |
+| 7 | v8.5 | 0.696 | 1.40 | 9.95 | 1.35 | net_04, round 60 | −0.133 |
+| 7 | v8.5, 0.25 | 0.902 | 1.29 | 6.68 | 0.39 | net_04, round 300 | 0.267 |
+
+Each tip then played 60 greedy `[tip, v5, v6, tip]` tables in full-game settings, on the same 60 match seeds for every arm (120 tip seats; place is the tie-shared official place, 0 = 1st):
+
+| Seed | Arm | Stars | Seats with a star | Score | Kills | Deaths | Place |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20261015 | v8.4 | 0.07 | 6.7% | 6.24 | 0.61 | 0.87 | 2.42 |
+| 20261015 | v8.5 | 0.04 | 4.2% | 6.60 | 0.80 | 0.94 | 2.36 |
+| 7 | v8.4 | 0.05 | 4.2% | 6.22 | 1.07 | 1.55 | 2.44 |
+| 7 | v8.5 | 0.00 | 0.0% | 7.06 | 0.41 | 0.08 | 2.38 |
+| 7 | v8.5, 0.25 | 0.00 | 0.0% | 6.59 | 0.56 | 0.54 | 2.35 |
+
+v5 and v6 took 10.8–11.4 stars each a match at those tables.
+
+What this says:
+
+- **The nets contest the star more in training, on both seeds.** Over rounds 201–300 v8.5 took 2.7 and 3.3 times v8.4's stars, and a star went to 11–13% of seats against 4–5%. At farmer tables it took 0.09 and 0.11 against 0.04 and 0.02. The gap opens in the second half of the bridge. There v8.5 kept 0.66–0.72 stars a seat, and v8.4 fell to 0.36–0.39.
+- **Deaths are not a consistent cost.** On seed 20261015 v8.5 died more (1.70 against 1.25; 39% eliminated against 24%) and scored less. On seed 7 it died less (0.84 against 1.02) and scored more.
+- **The held league prefers v8.5 on both seeds** (mean H 0.728 against 0.771, and 0.696 against 0.920). The gain comes from score and kills. Mean place was slightly worse on both.
+- **It does not fix the problem Jacky reported.** 0.16–0.20 stars a seat is still about 1% of a farmer's take. On seed 20261015 v8.5's stars fell from 0.21 to 0.10 over the last 100 rounds: the slide back to hiding is slower, not gone. Every tip, v8.5's included, takes 0.00–0.07 stars at a v5/v6 table. The tip choice has no star term beyond the 2 points a star adds to score, and a seat that hides keeps its 6 points from lives. Both v8.5 tips came from the bridge. Seed 7's tip died 0.08 times a match at the farmer tables and took no stars.
+- **0.25 after the bridge is not better than 0.1.** On seed 7 it took about the same stars (0.23 against 0.20) with twice the deaths and a worse H. The default stays 0.1.
+
+### Next: a path input, and stars in the tip choice
+
+v8.5 pays the walk but leaves the net to find it with the inputs it already has: the 5×5 tile view and the star's relative offset. The A/B shows more nets heading for the star and still very few taking it. The input I would add next is the reward's own path field:
+
+- the first step of the shortest open path to the nearest live star (else star site), as four one-hot inputs (N, E, S, W; all zero on the target);
+- the walking distance divided by 20, one input.
+
+That is 348 → 353 features and 640 more parameters at 128 wide. The JS would run one 441-cell breadth-first search per call, which `python3 -m tank.v8.budget` has to measure against the seat CPU budget before a run. The feature vector changes, so it is a fresh run, and the features need the same JS parity check as the others.
+
+The second change is the tip choice. H is `mean_place − 0.05 × mean_score − 0.15 × mean_kills`, and a star only enters through its 2 points of score. In this A/B the chosen tips take 0.00–0.07 stars at a v5/v6 table. A star term in H, for example `− 0.1 × stars at the v5/v6 tables`, would stop the tip being whichever net hid best.
+
+v8.5 includes neither, so the two reward changes can be read on their own first.
+
+## Start the run
+
+From the repo root on the 4060 box:
+
+```bash
+bash tank/v8/run.sh --full
+```
+
+That plays 50 star-curriculum rounds and then exactly 10000 rounds of 1200 ticks on the 348 → 128 → 128 trunk, on the platform engine and the 32 recorded maps, with the fire guard on, the wasted-shot charge at 0.05, the star-path breadcrumb, and the place reward on points. The first 200 of the 10000 are the [warm-to-full bridge](#warm-to-full-the-bridge). There is no early stop. Held checks run every 20 full rounds. Each net keeps its own best 3 weight files, and `best.js` is the single best of those files.
+
+The second log line must read `tank v8.5 … reward=rank engine=platform map=platform shell_rules=platform fire_guard=on wasted_shot=0.05 … hidden=128 features=348 … breadcrumb=star breadcrumb_full=0.1 place_key=points`. This is a fresh start, not a resume. v8.4 weights have the same shape and would load, but there is no resume flag, and the v8.4 nets at round 2836 had settled into hiding. v8.3 weights, and those of the earlier 256 → 128 v8.4 cut, have a different trunk and do not load. `run.sh` installs `tank/v8/requirements.txt`, which pins `quickjs==1.19.4` for the budget check. Before shipping a file, check it against the seat budget:
+
+```bash
+python3 -m tank.v8.budget --module tank/v8/exports/best.js
+```
+
+It must print `ok` and exit 0. A CPU smoke export of this trunk prints `platform 1.54 s, seat 2.31 s of 10 … ok`.
+
+To train v8.4 exactly on this branch:
+
+```bash
+bash tank/v8/run.sh --full --breadcrumb center --breadcrumb-full 0 --place-key standings
+```
+
+On the v8.4 CPU smoke (`OMP_NUM_THREADS=1 python3 -m tank.v8.train --full --star-warmup 1 --rounds 2 --eval-every 0 --device cpu`), those three flags reproduce v8.4 bit for bit: net_05 `95e4ba178535d3ff…`, `best.js` `fb12d18910f3…`, 794,203 bytes. The same command without them is the v8.5 smoke: net_05 `6b8d2edb5078d1c9…`, `best.js` `e718c0ba8d8c…`, 794,564 bytes. Its two full rounds took 2.48 s and 2.71 s, the same as v8.4's 2.50 s and 2.71 s. The per-tick path costs nothing measurable.
+
+To train v8.3 exactly on this branch:
+
+```bash
+bash tank/v8/run.sh --full --shell-rules v8.2 --fire-guard off --wasted-shot 0 --hidden 256 \
+  --breadcrumb center --breadcrumb-full 0 --place-key standings
+```
+
+`--shell-rules v8.2` selects `--engine v8.2` and `--map arena`, the v8.3 simulator and map generator. Its observations carry a private `_engine` key, so the features and move mask keep the v8.3 encoding there: 30-tick skill scales, and a bomb blocks a `go`. The export writes `const ENGINE`, so the JS does the same. This was checked against `6b14f13` (seed 20261015, `--star-warmup 2 --rounds 2 --eval-every 0 --device cpu`, `OMP_NUM_THREADS=1`):
+
+- those flags give the v8.3 rank run's eight weight hashes (net 0 `607e005308ad25ce`);
+- `--reward default --hidden 256` gives the v8.2-reward run's eight (net 0 `c12b70b8dff6f94e`). The v8.2 modes default to `--breadcrumb center --breadcrumb-full 0 --place-key standings` already.
+
+Pass `--full` every time. Without it, `run.sh` only runs the long loop when `torch.cuda.is_available()` is true, so a CPU-only torch wheel silently turns the slot into a 2-round smoke. Smoke skips the curriculum.
+
+Time budget: on the review sandbox a 1200-tick round on the platform engine takes about 2.5 s (2.49 to 2.65 s over three rounds), and a held check about 6.5 s. 10050 rounds plus 500 checks is about 8 hours. If `round 1/10000 end` on CUDA is well above 5 s, `bash tank/v8/run.sh --full --device cpu` is likely the faster run on that box. Rollouts are batch-1 forwards, so the GPU mostly helps the PPO update.
+
+There is no resume. If the process dies, the per-net top files and `checkpoints/last` still hold weights, but a restart begins again at the curriculum.
+
+## v8.4: the brief, point by point
+
+v8.4 is stacked on v8.3 (`cursor/tank-v8-3-rank-reward-402d`, `6b14f13`) and keeps the v8.3 rank reward. Its main change is that the simulator now plays the game AGX Cool plays. The v8.3 simulator differed from the platform in 19 of the 23 engine rules in [the rule table](#rule-by-rule) and in its shell flight, and the live TEST tip (v8.2 `best.js`, `net_05` at r9640, hash `2e509701829d`) showed the cost: it shot itself off steel, fired most of its shells into walls, and ran out of seat CPU.
 
 The evidence is 32 platform matches in `docs/tank/traces/`:
 
@@ -24,41 +216,6 @@ What v8.4 does about each point of Jacky's brief:
 6. **Visual inspector.** `tank/v8/viewer/index.html` replays an AGX Cool match, its simulator shadow, or a simulator match on a canvas, side by side and frame by frame. See [Visual inspector](#visual-inspector).
 
 `--engine v8.2 --shell-rules v8.2 --fire-guard off --wasted-shot 0 --hidden 256` trains v8.3 exactly; `--shell-rules v8.2` selects the v8.2 engine on its own. From [What v8.3 changes](#what-v83-changes-and-why) on, this page is the v8.3 guide, updated where v8.4 changes a default.
-
-## Start the run
-
-From the repo root on the 4060 box:
-
-```bash
-bash tank/v8/run.sh --full
-```
-
-That plays 50 star-curriculum rounds and then exactly 10000 rounds of 1200 ticks on the 348 → 128 → 128 trunk, on the platform engine and the 32 recorded maps, with the fire guard on and the wasted-shot charge at 0.05. The first 200 of the 10000 are the [warm-to-full bridge](#warm-to-full-the-bridge). There is no early stop. Held checks run every 20 full rounds. Each net keeps its own best 3 weight files, and `best.js` is the single best of those files.
-
-The second log line must read `tank v8.4 … reward=rank engine=platform map=platform shell_rules=platform fire_guard=on wasted_shot=0.05 … hidden=128 features=348`. This is a fresh start, not a resume: v8.3 weights, and those of the earlier 256 → 128 v8.4 cut, have a different trunk and do not load. `run.sh` installs `tank/v8/requirements.txt`, which pins `quickjs==1.19.4` for the budget check. Before shipping a file, check it against the seat budget:
-
-```bash
-python3 -m tank.v8.budget --module tank/v8/exports/best.js
-```
-
-It must print `ok` and exit 0. A CPU smoke export of this trunk prints `platform 1.54 s, seat 2.31 s of 10 … ok`.
-
-To train v8.3 exactly on this branch:
-
-```bash
-bash tank/v8/run.sh --full --shell-rules v8.2 --fire-guard off --wasted-shot 0 --hidden 256
-```
-
-`--shell-rules v8.2` selects `--engine v8.2` and `--map arena`, the v8.3 simulator and map generator. Its observations carry a private `_engine` key, so the features and move mask keep the v8.3 encoding there: 30-tick skill scales, and a bomb blocks a `go`. The export writes `const ENGINE`, so the JS does the same. This was checked against `6b14f13` on this branch's head (seed 20261015, `--star-warmup 2 --rounds 2 --eval-every 0 --device cpu`, `OMP_NUM_THREADS=1`):
-
-- those flags give the v8.3 rank run's eight weight hashes (net 0 `607e005308ad25ce`);
-- `--reward default --hidden 256` gives the v8.2-reward run's eight (net 0 `c12b70b8dff6f94e`).
-
-Pass `--full` every time. Without it, `run.sh` only runs the long loop when `torch.cuda.is_available()` is true, so a CPU-only torch wheel silently turns the slot into a 2-round smoke. Smoke skips the curriculum.
-
-Time budget: on the review sandbox a 1200-tick round on the platform engine takes about 2.5 s (2.49 to 2.65 s over three rounds), and a held check about 6.5 s. 10050 rounds plus 500 checks is about 8 hours. If `round 1/10000 end` on CUDA is well above 5 s, `bash tank/v8/run.sh --full --device cpu` is likely the faster run on that box. Rollouts are batch-1 forwards, so the GPU mostly helps the PPO update.
-
-There is no resume. If the process dies, the per-net top files and `checkpoints/last` still hold weights, but a restart begins again at the curriculum.
 
 ## What v8.4 changes, and why
 
@@ -569,10 +726,10 @@ What that says:
 | Kills | each window close | `+3 × Δkills` |
 | hp_lost | each window close | `−0.5 × hull hp lost` (shield absorbs excluded) |
 | Taken out | each death at tick `t` | `−(2 + ρ × ticks_out / 50)`. `ticks_out = min(78, T − t)` while lives are left, and `T − t` for the final death |
-| Place | match end | `+9 / +3 / −3 / −9` on the official standings, full ties share the mean |
+| Place | match end | `+9 / +3 / −3 / −9` on official points, seats tied on points share the mean (v8.5, `--place-key points`). v8.4: on the official standings, full ties shared |
 | Idle | each idle window | `−0.5` (`--idle-penalty`), the same idle test as v8.2 |
 | Star denied | each window close | `−0.25 / stars_per_wave` per star a rival picked up while this seat had lives (`--star-denied`) |
-| Center | each window close, warm and bridge only | `coef × (d_start − d_end)`, Manhattan distance to `(10, 10)`, a dead seat counted at its spawn (16) |
+| Center (the breadcrumb) | each tick the distance changes, every phase | `coef × (d_before − d_after)`, `d` the walking cells to the nearest live star, else star site, a dead seat counted at its spawn. Coef 0.5 warm, 0.5 → 0.1 over the bridge, then 0.1 (v8.5, `--breadcrumb star`). v8.4: each window close, warm and bridge only, Manhattan distance to `(10, 10)` |
 
 The log prints these as the `taken_out` term (the forfeit) and `dense` (stars + kills + hp_lost + center), so the v8.2 term names still line up.
 
@@ -596,7 +753,9 @@ A mid-match death is now 1.8 stars, not 18. Being taken out at `t = 300` is 10 s
 
 ### Place
 
-`+9 / +3 / −3 / −9` is linear, like the platform's per-match rating, and zero-sum, so it does not shift every return negative. One step is 6 points: 3 stars or 2 kills. The platform's adjacent gaps are 15.85, 8.0, and 3.55 points. A step under the typical gap pays the rank without outweighing the points that earn it. Ties are on the official key `(points, lives, alive hp, damage dealt, elimination tick)`. A seat that is never eliminated sorts after every elimination tick. Full ties share the mean of the places they cover.
+`+9 / +3 / −3 / −9` is linear, like the platform's per-match rating, and zero-sum, so it does not shift every return negative. One step is 6 points: 3 stars or 2 kills. The platform's adjacent gaps are 15.85, 8.0, and 3.55 points. A step under the typical gap pays the rank without outweighing the points that earn it.
+
+v8.5 ranks the reward on points alone, and seats tied on points share the mean of the places they cover (see [Place on points](#place-on-points-ties-shared)). v8.3 and v8.4 ranked it on the official key `(points, lives, alive hp, damage dealt, elimination tick)`, where a seat that is never eliminated sorts after every elimination tick and only full ties share. The printed `P` and the held league keep that official key under every cut.
 
 ### The clock stops at elimination
 
@@ -604,7 +763,9 @@ PPO here sums `γ^k × r` over the ticks between two decisions (γ = 0.999 per t
 
 ### Warm breadcrumb as a potential
 
-v8.1's center breadcrumb pays the walk inward, which matters because a corner's 5×5 view does not show the center. Rank mode makes it a potential: each window pays `coef × (d_start − d_end)`, and a dead seat stands at its spawn distance (16). A death therefore returns the walk, and a match sums to `coef × (16 − final distance)` however often the seat dies. At the warm coefficient 0.5 the most a match can pay is +8, one warm star. The bridge takes the coefficient to 0.
+v8.1's center breadcrumb pays the walk inward, which matters because a corner's 5×5 view does not show the center. Rank mode makes it a potential: each window pays `coef × (d_start − d_end)`, and a dead seat stands at its spawn distance (16). A death therefore returns the walk, and a match sums to `coef × (16 − final distance)` however often the seat dies. At the warm coefficient 0.5 the most a match can pay is +8, one warm star. In v8.4 the bridge takes the coefficient to 0.
+
+v8.5 keeps the potential and the dead-at-spawn rule. It changes the distance to the walking path to the nearest live star, pays it per tick, and keeps it at 0.1 after the bridge (see [The star-path breadcrumb](#the-star-path-breadcrumb)).
 
 ### Star denied per wave
 
@@ -625,13 +786,15 @@ Rank mode plays the platform's rules, so the stars the reward pays are the stars
 
 v8.2 switched five things at once at round 51: the star term (+8 → +2), the wave (5 → 1), the breadcrumb (on → off), net bombs (off → on), and the seating (teacher table → mixed). v8.3 anneals all five across the first `--bridge` full rounds (200 by default with `--reward rank` and a curriculum, 0 otherwise). Full round `r` is `p = (r − 1) / B` of the way to the full game:
 
-| Full round | p | Star coef | Stars per wave | Center coef | Net bomb | Seating |
-| --- | ---: | ---: | ---: | ---: | --- | --- |
-| 1 | 0 | 8 | 5 | 0.5 | off | teacher table |
-| 51 | 0.25 | 6.5 | 4 | 0.375 | legal on 25% of net seats | mixed on 25% of rounds |
-| 101 | 0.5 | 5 | 3 | 0.25 | 50% | 50% |
-| 151 | 0.75 | 3.5 | 2 | 0.125 | 75% | 75% |
-| 201 and on | 1 | 2 | 1 | 0 | on | mixed |
+| Full round | p | Star coef | Stars per wave | Center coef, v8.5 | Center coef, v8.4 | Net bomb | Seating |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| 1 | 0 | 8 | 5 | 0.5 | 0.5 | off | teacher table |
+| 51 | 0.25 | 6.5 | 4 | 0.4 | 0.375 | legal on 25% of net seats | mixed on 25% of rounds |
+| 101 | 0.5 | 5 | 3 | 0.3 | 0.25 | 50% | 50% |
+| 151 | 0.75 | 3.5 | 2 | 0.2 | 0.125 | 75% | 75% |
+| 201 and on | 1 | 2 | 1 | 0.1 | 0 | on | mixed |
+
+The center coefficient is `0.5 × (1 − p) + f × p`, with `f` the `--breadcrumb-full` value: 0.1 under v8.5, 0 under v8.4.
 
 - Full round 1 is exactly the warm round-50 game, and round `B + 1` is exactly the full game.
 - The wave is `5 − 4p` rounded half up, stepping to 4, 3, 2, and 1 at full rounds 27, 77, 127, and 177.
@@ -725,9 +888,9 @@ Total play is 50 curriculum rounds plus 10000 full rounds. The 10000 is `--round
 
 | Phase | Rounds | League | Stars | Dense star term | Center breadcrumb | Net bombs |
 | --- | --- | --- | --- | --- | --- | --- |
-| Curriculum | 50 (`--star-warmup`) | Two net-only tables and one table of edge, hunter, v5, and v6. Farmers play. | up to 5 live each wave | +8 | +0.5 per Manhattan cell closed toward (10, 10). Walking back out cancels it. | off for nets 0–7 |
-| Bridge | full rounds 1–200 (`--bridge`) | Teacher table, mixed on a growing share of rounds | 5 → 1 | +8 → +2 | 0.5 → 0 | legal on a growing share of net seats |
-| Full | full rounds 201–10000 | All 12 seats shuffled into three tables, so the teachers sit with nets. | 1 live star | +2 | off | on |
+| Curriculum | 50 (`--star-warmup`) | Two net-only tables and one table of edge, hunter, v5, and v6. Farmers play. | up to 5 live each wave | +8 | +0.5 per cell closed on the walking path to the nearest live star (v8.4: Manhattan to (10, 10)). Walking back out cancels it. | off for nets 0–7 |
+| Bridge | full rounds 1–200 (`--bridge`) | Teacher table, mixed on a growing share of rounds | 5 → 1 | +8 → +2 | 0.5 → 0.1 (v8.4: → 0) | legal on a growing share of net seats |
+| Full | full rounds 201–10000 | All 12 seats shuffled into three tables, so the teachers sit with nets. | 1 live star | +2 | 0.1 a cell (v8.4: off) | on |
 
 Warm rounds keep the teacher table. Seats 8–11 (edge, hunter, v5, v6) share one table, order shuffled. Nets 0–7 fill the other two. A random mix of the 12 seats was putting a farmer or the edge teacher into a net's match, so the warm-up never gave the nets a clean star table. The farmers still play: they play each other, with edge and hunter, on that table. They are not benched.
 
@@ -749,7 +912,9 @@ The curriculum therefore pays the walk, not only the pickup. On each full 50-tic
 dense += 0.5 × (Manhattan_to_(10,10)_at_window_start − Manhattan_now)
 ```
 
-`(10, 10)` is the floored map center and the center star site. A corner spawn is 16 Manhattan cells away, so a one-way walk is `0.5 × 16 = +8`, the same as one heavy star. That is under a v8.2 place step (20) and above a rank place step (6), so under rank the walk in is worth more than one place on a warm table. The term is signed. Walking back to the corner subtracts the same amount, so a shuttle does not farm it. Under v8.2 a window with a death in it pays no center term, so a respawn teleport is not charged, and the walk back in pays again. Rank mode charges it: a dead seat counts at its spawn distance, so the breadcrumb is a potential and a match sums to `0.5 × (16 − final distance)` however often the seat dies (see [Warm breadcrumb as a potential](#warm-breadcrumb-as-a-potential)). Chebyshev would have been the wrong distance: from `(2, 2)`, one step east stays at Chebyshev 8, so the first move toward center would have paid nothing. The bridge takes the coefficient from 0.5 to 0, and the full game does not use this term. `--star-warmup-center 0` turns it off and leaves the +8 star and the five sites.
+`(10, 10)` is the floored map center and the center star site. A corner spawn is 16 Manhattan cells away, so a one-way walk is `0.5 × 16 = +8`, the same as one heavy star. That is under a v8.2 place step (20) and above a rank place step (6), so under rank the walk in is worth more than one place on a warm table. The term is signed. Walking back to the corner subtracts the same amount, so a shuttle does not farm it. Under v8.2 a window with a death in it pays no center term, so a respawn teleport is not charged, and the walk back in pays again. Rank mode charges it: a dead seat counts at its spawn distance, so the breadcrumb is a potential and a match sums to `0.5 × (16 − final distance)` however often the seat dies (see [Warm breadcrumb as a potential](#warm-breadcrumb-as-a-potential)). Chebyshev would have been the wrong distance: from `(2, 2)`, one step east stays at Chebyshev 8, so the first move toward center would have paid nothing. In v8.4 the bridge takes the coefficient from 0.5 to 0, and the full game does not use this term. `--star-warmup-center 0` turns it off and leaves the +8 star and the five sites.
+
+Manhattan was the wrong distance too, which the v8.4 run showed. From 208 of the 256 platform spawns, a Manhattan-greedy walk to (10, 10) reaches a cell where every closer step is a wall. v8.5's `--breadcrumb star` uses the walking distance on the current terrain, toward the nearest live star rather than the center, and keeps 0.1 of it for the whole run (see [The star-path breadcrumb](#the-star-path-breadcrumb)).
 
 ## Rounds, schedule, and checkpoints
 
@@ -838,7 +1003,13 @@ Other modes:
 
 ## Reading the log
 
-Every line goes to the console and to `tank/v8/exports/logs/train_YYYYMMDD_HHMMSSZ.txt` (UTC). The first line names that file. The second line lists the settings. Check `tank v8.4`, `reward=rank engine=platform map=platform shell_rules=platform fire_guard=on wasted_shot=0.05 star_warmup=50 rounds=10000 ticks=1200 hidden=128 features=348 smoke=False early_stop=off eval_every=20`, and further on `lr=1.000e-03 lr_end=1.000e-04 warmup=20 … idle_penalty=0.5 star_denied=0.25 forfeit_rate=1 forfeit_ema=0.05 bridge=200 value_scale=10`.
+Every line goes to the console and to `tank/v8/exports/logs/train_YYYYMMDD_HHMMSSZ.txt` (UTC). The first line names that file. The second line lists the settings. Check `tank v8.5`, `reward=rank engine=platform map=platform shell_rules=platform fire_guard=on wasted_shot=0.05 star_warmup=50 rounds=10000 ticks=1200 hidden=128 features=348 smoke=False early_stop=off eval_every=20`, and further on `lr=1.000e-03 lr_end=1.000e-04 warmup=20 … star_warmup_center=0.5 breadcrumb=star breadcrumb_full=0.1 place_key=points … idle_penalty=0.5 star_denied=0.25 forfeit_rate=1 forfeit_ema=0.05 bridge=200 value_scale=10`.
+
+Under v8.5 the full-game start line reads `center_coef=0.1`, not 0. In `seat-reward`, `center` is the star-path breadcrumb, and `place` is paid on points, so `P` (official standings) and the `place` column can disagree on a points tie. Four seats on 6 points print P1 to P4 and `+0.00` each. To check that the nets contest the star, watch three things after the bridge:
+
+- the `s` count in the board cells of tables with no v5 or v6 (bots 10 and 11);
+- `idle_windows` on `reward-terms`;
+- whether the nets' `center` is positive. A seat that ends nearer the star than it spawned is positive.
 
 The round below is from the v8.3 A/B, on the v8.2 engine, so it has no `wasted` column. A v8.4 round adds `wasted=` to `reward-terms` with `shots=`, `wasted_shots=`, and `self_hits=` (means per net seat), and a `wasted` column before `total` in `seat-reward`. Full round 1 of a v8.4 CPU run (1 warm round first, untrained nets) reads:
 
@@ -892,7 +1063,7 @@ round 201/300 end  2.57s  transitions=2215  lr=3.223e-04  entropy=0.0040
   - `stars`, `kills`, and `hp_lost` are the dense parts;
   - `taken_out` is the forfeit under rank and the taken-out curve under v8.2;
   - `place`, `idle`, and `denied` (star denied) are as named;
-  - `center` is the warm breadcrumb, 0 once the bridge is over.
+  - `center` is the breadcrumb. Under v8.5 it is the star path at 0.1 a cell after the bridge. Under v8.4 it is the warm Manhattan breadcrumb, 0 once the bridge is over.
 
   `total` is the sum. For a net it is exactly what that net's PPO transitions receive, summed at γ = 1 (`RankRewardTests.test_logged_seat_totals_equal_the_reward_fed_to_ppo` checks this for rank and for v8.2). Teachers take no PPO step, but their lines show what the same reward would have paid them, so the nets' returns can be read against the farmers'. The block costs 13 lines per round.
 - `forfeit-rate` (rank only) prints the ρ the round `used`, the `league` rate it measured (points from stars and kills per live 50 ticks over all 12 seats), and the ρ the `next` round will use. During warm and the bridge `next` equals `used`.
@@ -911,7 +1082,7 @@ The end of the run prints `training done  warmup_ran=50/50  rounds_ran=10000/100
 
 `best.js` is the tip net, the rank-1 file with the lowest H. The final held league is played after each net has been restored from its own `top1.pt`, so those eight files can come from different rounds. That league is written into `summary.json`. It does not pick a different file for `best.js`.
 
-`tank/v8/exports/summary.json` records `cut` (`v8.4`), `engine`, `map`, `shell_rules`, `fire_guard`, `wasted_shot`, `star_warmup_ran`, `rounds_ran`, `best_round`, `rounds_since_best`, `stop_reason` (always `rounds`), `early_stop` (false), `reward`, `idle_penalty`, `star_denied`, `forfeit_rate` (the starting ρ), `forfeit_ema`, `forfeit_rate_final`, `bridge`, `checkpoint_formula`, `tip`, `last_checkpoint`, the schedule, the final held report per net, the export hashes, and both parity numbers.
+`tank/v8/exports/summary.json` records `cut` (`v8.5`), `breadcrumb`, `breadcrumb_full`, `place_key`, `engine`, `map`, `shell_rules`, `fire_guard`, `wasted_shot`, `star_warmup_ran`, `rounds_ran`, `best_round`, `rounds_since_best`, `stop_reason` (always `rounds`), `early_stop` (false), `reward`, `idle_penalty`, `star_denied`, `forfeit_rate` (the starting ρ), `forfeit_ema`, `forfeit_rate_final`, `bridge`, `checkpoint_formula`, `tip`, `last_checkpoint`, the schedule, the final held report per net, the export hashes, and both parity numbers.
 
 ## Knobs
 
@@ -922,7 +1093,10 @@ PPO is factored across move, aim, fire, and util. The loadout head is trained on
 | `--star-warmup` | 50 | 0 | Curriculum rounds before `--rounds`. `0` skips them. |
 | `--star-warmup-coef` | 8 | 8 | Dense star coefficient during the curriculum. |
 | `--star-warmup-wave` | 5 | 5 | Star sites filled each curriculum wave. |
-| `--star-warmup-center` | 0.5 | 0.5 | Manhattan-cell breadcrumb during the curriculum. The full phase passes 0. `0` disables. |
+| `--star-warmup-center` | 0.5 | 0.5 | Breadcrumb per cell during the curriculum, on the `--breadcrumb` distance. `0` disables. |
+| `--breadcrumb` | `star` with `rank`, else `center` | same | `star`: walking cells on the current terrain to the nearest live star, else star site, paid each tick (v8.5). `center`: Manhattan cells to (10, 10), paid each window (v8.4). |
+| `--breadcrumb-full` | 0.1 with `rank`, else 0 | same | Breadcrumb per cell after the bridge; the bridge anneals from `--star-warmup-center` to it. `0` is v8.4. Must be finite and ≥ 0. |
+| `--place-key` | `points` with `rank`, else `standings` | same | `points`: the place reward ranks on official points, seats tied on points share (v8.5). `standings`: the mode's own standings (v8.4). Logs and the held league use the standings either way. |
 | `--rounds` | 10000 | 2 | Full-phase rounds after the curriculum. The run trains all of them. |
 | `--ticks` | 1200 | 100 | Match length. |
 | `--hidden` | `128` | `128` | Trunk widths fc1,fc2 on the 348 features; one width is a square trunk. `128` is 64,151 parameters (0.76 MiB, worst case 2.99 s of the 10 s with load). `256` is v8.3 (1.84 MiB, worst case 8.2 s). Check any other trunk with `python3 -m tank.v8.budget --hidden H1,H2`. |

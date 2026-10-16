@@ -22,6 +22,13 @@ v8.4 keeps the rank reward and fixes what the live tip did on rsi-tank-3.1:
 - The trunk is 348 → 128 → 128 (64,151 parameters, 40% of v8.3's 161,047). "384" was the 348 input features; no layer is 384 wide. The JS forward pass skips zero inputs. On the 313 calls the tip answered in the TEST traces, a CPU smoke `best.js` (794,203 bytes) projects to 2.31 s of the 10 s seat CPU budget with the 1.5× load headroom, and any trained weights of that shape to at most 2.99 s. The shipped tip projects to 63 s. `python3 -m tank.v8.budget` measures any export.
 - `tank/v8/viewer/index.html` replays an AGX Cool match and its simulator shadow side by side on a canvas (`python3 -m http.server -d tank/v8/viewer 8000`).
 
+v8.5 keeps v8.4's game and changes two reward terms. In the v8.4 run at round 2836 the nets took no stars, idled most windows, and lost every star to v5 and v6.
+
+- The breadcrumb (`--breadcrumb star`) pays each cell closed on the shortest open path, on the current terrain, to the nearest live star, else the nearest star site. It is paid on the tick the distance changes, and it stays on at 0.1 a cell after the bridge (`--breadcrumb-full`). v8.4's Manhattan breadcrumb to (10, 10) dead-ends from 208 of the 256 platform spawns; the path never does.
+- The place reward (`--place-key points`) ranks on official points alone, and seats tied on points share. A hull chip in a 6-point tie no longer swings 12 points of place. The printed `P`, round samples, and the held league keep the official standings.
+- `--breadcrumb center --breadcrumb-full 0 --place-key standings` is v8.4 bit for bit.
+- In a 300-round A/B on two seeds, the v8.5 nets took about three times v8.4's stars after the bridge (0.16 and 0.20 a seat against 0.06), and the held league preferred v8.5 on both seeds. Both cuts' tips still take 0.00–0.07 stars a match at a v5/v6 table, where each farmer takes about 11.
+
 The rules review, the parity table, the formulas, the why for each change, and the A/B are in `docs/tank/v8/TRAINING.md`. The [Reward](#reward) section below is the v8.2 reward, still available as `--reward default`.
 
 ## One command
@@ -32,16 +39,18 @@ From the repo root, on the 4060 box:
 bash tank/v8/run.sh --full
 ```
 
-That installs `torch` and `quickjs` and runs `python3 -m tank.v8.train --full`: 50 star-curriculum rounds, then exactly 10000 rounds of 1200 ticks on the 348 → 128 → 128 trunk, on the platform engine and the 32 recorded maps, with no early stop. The curriculum pays +8 per star, fills all five star sites, and pays a signed dense bonus of 0.5 per Manhattan cell closed toward the map center `(10, 10)`. Farmers are not benched. Warm rounds put edge, hunter, v5, and v6 on one table and the eight nets on the other two, and those nets cannot place a bomb. Full rounds shuffle all 12 seats so the teachers sit with the nets, and bombs are legal again. That center term is Jacky's v8.1 lesson: under the 5×5 tile view a corner spawn cannot see the center, so the star term never fires until the walk inward is paid. It is off for the 10000. A held league runs every 20 full rounds. Each of the eight nets keeps its own best 3 weight files. `best.js` is the single file with the lowest checkpoint score. The run ends with the JS export of that file and the parity gate. Always pass `--full`: without it, a CPU-only torch silently runs the 2-round, 100-tick smoke (`bash tank/v8/run.sh` with no flags is that smoke). How to read the log, the reward, the 348 inputs, and every knob are in `docs/tank/v8/TRAINING.md`. Why this cut exists, on top of the PR #40 reward, is in `docs/tank/v8/REVIEW_OPUS.md` (Review 4).
+That installs `torch` and `quickjs` and runs `python3 -m tank.v8.train --full`: 50 star-curriculum rounds, then exactly 10000 rounds of 1200 ticks on the 348 → 128 → 128 trunk, on the platform engine and the 32 recorded maps, with no early stop. The curriculum pays +8 per star, fills all five star sites, and pays a signed dense bonus of 0.5 per cell closed on the walking path to the nearest live star. Farmers are not benched. Warm rounds put edge, hunter, v5, and v6 on one table and the eight nets on the other two, and those nets cannot place a bomb. Full rounds shuffle all 12 seats so the teachers sit with the nets, and bombs are legal again. That breadcrumb is Jacky's v8.1 lesson: under the 5×5 tile view a corner spawn cannot see the center, so the star term never fires until the walk inward is paid. The bridge takes it to 0.1 a cell, where it stays for the 10000 (v8.4 turned it off). A held league runs every 20 full rounds. Each of the eight nets keeps its own best 3 weight files. `best.js` is the single file with the lowest checkpoint score. The run ends with the JS export of that file and the parity gate. Always pass `--full`: without it, a CPU-only torch silently runs the 2-round, 100-tick smoke (`bash tank/v8/run.sh` with no flags is that smoke). How to read the log, the reward, the 348 inputs, and every knob are in `docs/tank/v8/TRAINING.md`. Why this cut exists, on top of the PR #40 reward, is in `docs/tank/v8/REVIEW_OPUS.md` (Review 4).
 
 The notebook `tank/v8/train_v8.ipynb` is the same full run. Run All from the repo root trains the 50 + 10000 budget. Set `SMOKE = True` in its train cell for a 2-round check. Jacky is watching the PR #40 1000-round run separately. This cut does not resume it.
 
 Useful flags:
 
 ```bash
-bash tank/v8/run.sh --full                 # 50 curriculum + 10000 x 1200 (first 200 are the bridge), rank reward, platform engine
+bash tank/v8/run.sh --full                 # v8.5: 50 curriculum + 10000 x 1200 (first 200 are the bridge), rank reward, platform engine
 bash tank/v8/run.sh --full --device cpu    # same run, forced onto the CPU
-bash tank/v8/run.sh --full --shell-rules v8.2 --fire-guard off --wasted-shot 0 --hidden 256  # v8.3 exactly
+bash tank/v8/run.sh --full --breadcrumb center --breadcrumb-full 0 --place-key standings  # v8.4 exactly
+bash tank/v8/run.sh --full --shell-rules v8.2 --fire-guard off --wasted-shot 0 --hidden 256 \
+  --breadcrumb center --breadcrumb-full 0 --place-key standings  # v8.3 exactly
 python3 -m tank.v8.budget --module tank/v8/exports/best.js  # seat CPU budget of an export
 bash tank/v8/run.sh --full --reward default --hidden 256  # the v8.2 reward and simulator, as trained on 952d907
 bash tank/v8/run.sh --full --forfeit-ema 0 # rank reward with the forfeit rate held at --forfeit-rate (1.0)
@@ -201,7 +210,7 @@ There is no `checkpoints/best` directory and no `rNNNN` pack of every net. A fil
 
 Before the final eval and the JS export, the run loads each net from its own `checkpoints/net_XX/top1.pt` when this run wrote a tip. Those eight files can come from different rounds. `best.js` is the stored tip net, not whoever wins the mixed re-eval. A smoke run is shorter than `eval_every`, so it exports the last training weights and says so.
 
-`summary.json` records `cut` (`v8.4`), `engine`, `map`, `shell_rules`, `fire_guard`, `wasted_shot`, `star_warmup`, `star_warmup_ran`, `rounds_cap`, `rounds_ran`, `best_round`, `rounds_since_best`, `stop_reason` (always `rounds`), `early_stop` (false), `checkpoint_formula`, `tip`, `reward`, `idle_penalty`, `star_denied`, `last_checkpoint`, `value_scale`, `minibatches`, `target_kl`, `eval_every`, `eval_rounds`, and `scripted_tables`. The field `rounds` is the full-phase budget.
+`summary.json` records `cut` (`v8.5`), `breadcrumb`, `breadcrumb_full`, `place_key`, `engine`, `map`, `shell_rules`, `fire_guard`, `wasted_shot`, `star_warmup`, `star_warmup_ran`, `rounds_cap`, `rounds_ran`, `best_round`, `rounds_since_best`, `stop_reason` (always `rounds`), `early_stop` (false), `checkpoint_formula`, `tip`, `reward`, `idle_penalty`, `star_denied`, `last_checkpoint`, `value_scale`, `minibatches`, `target_kl`, `eval_every`, `eval_rounds`, and `scripted_tables`. The field `rounds` is the full-phase budget.
 
 ## Network and actions
 
@@ -346,3 +355,4 @@ Still open, implemented and tested but not pinned by a trace (the full list is U
 - Arena 21×21, tiles `. g w s b m`, the five star sites, the four spawns, 4-fold symmetry, and the 348-float encoder (`docs/tank/v8/TRAINING.md`)
 - AGX drop-in: `tank/v8/exports/best.js` and `net_00.js` … `net_07.js`, weights inline, legal commands only
 - v8.4: the platform engine and maps checked against 32 platform replays and 28 training files (`platform_check`, `replay_check`), the fire guard in Python and JS, the wasted-shot term, the 348 → 128 → 128 trunk with the zero-skipping JS forward pass, `python3 -m tank.v8.budget` against the seat CPU, init, per-call, and source limits on the recorded platform calls, and the side-by-side viewer `tank/v8/viewer/index.html` (`docs/tank/v8/TRAINING.md`)
+- v8.5: the star-path breadcrumb (no dead end on any of the 256 platform spawns, a potential under random play with deaths, broken walls, and pickups) and the points-only place reward, ties shared, with the official standings kept for logs and the held league (`StarContestTests`)

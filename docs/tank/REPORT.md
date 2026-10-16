@@ -27,6 +27,18 @@ Raw exports for version 3 live on `main` under `traces/` (the version-3 ship com
 
 ## Change + results log (newest first)
 
+### 2026-10-16 — tank v8.5 star-path breadcrumb and points-only place (training branch only, not tipped)
+
+- **Why:** Jacky stopped the v8.4 run at full round 2836 and said that round was typical. Nets 0–7 took 0 stars, v5 and v6 took about 23 each, the nets idled about 18.5 of 24 windows, and the tip very rarely takes even one star against v5 and v6. His direction: contest the star first, since farming stars is critical. Two v8.4 reward terms pushed against it. The Manhattan breadcrumb to (10, 10) dead-ends from 208 of the 256 platform spawns and was off after the bridge. The place term's hp and damage tiebreak made one chip in a 6-point tie a 12-point swing.
+- **What changed:** `tank/v8` only. `--breadcrumb star` pays `coef × (d_before − d_after)` on every tick, with `d` the walking distance on the current terrain to the nearest live star, else star site. `--breadcrumb-full 0.1` keeps it on after the bridge (0.5 → 0.1). `--place-key points` ranks the place reward on official points alone, with ties shared. The printed `P` and the held league keep the official standings. `--breadcrumb center --breadcrumb-full 0 --place-key standings` reproduces the v8.4 smoke bit for bit, and the v8.3 replay hashes still hold. `tank/runscript.js` is untouched.
+- **Data-driven results:** A 300-round A/B on the CPU sandbox, two seeds, with the lr and entropy schedules squeezed into 300 rounds.
+  - **Training tables.** Over full rounds 201–300, v8.5 nets took 0.16 and 0.20 stars a seat against v8.4's 0.06 and 0.06. A star went to 11–13% of seats against 4–5%, and the farmer-table stars were 0.09 and 0.11 against 0.04 and 0.02. Deaths went up on one seed (1.70 against 1.25) and down on the other (0.84 against 1.02).
+  - **Held league.** Mean H after the bridge was 0.728 against 0.771, and 0.696 against 0.920.
+  - **Tips.** On 60 greedy `[tip, v5, v6, tip]` tables, every tip took 0.00–0.07 stars a match, v8.5's included, while v5 and v6 took about 11 each.
+  - **Breadcrumb at 0.25 after the bridge.** About the same stars, twice the deaths, and a worse H, so the default stays 0.1.
+  - **Reading.** The direction is right, and the size is about 1% of a farmer's take. The next steps proposed are a path input (first step and distance, 348 → 353 features) and a star term in the tip choice.
+- **Traces:** No new platform traces. The A/B logs were sandbox-only. Commands, every table, and the reading are in `docs/tank/v8/TRAINING.md` (What v8.5 changes, and why).
+
 ### 2026-10-16 — tank v8.4 simulator parity with the platform (training branch only, not tipped)
 
 - **Why:** The training simulator was not the game AGX Cool plays. Of the 23 engine rules in the v8.4 parity table, v8.3 matched 4 (tick, move into a wall, loadout, score); it also had every shell rule wrong, and its map generator never placed interior steel. Jacky's brief asked for sim == competition, the ricochet and sand rules checked against traces, the suicide-bomb path audited, busy-nothing fixed, and the trunk halved.

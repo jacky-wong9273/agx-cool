@@ -1,4 +1,15 @@
-"""Self-play league, v8.4. Eight from-scratch nets, two scripted teachers, frozen v5/v6, PPO.
+"""Self-play league, v8.5. Eight from-scratch nets, two scripted teachers, frozen v5/v6, PPO.
+
+v8.5 is the v8.4 game with two reward changes that push the nets onto the
+star. The breadcrumb (``--breadcrumb star``) is a potential on the
+shortest open path, on the current terrain, from the seat to the nearest
+live star, else the nearest star site, paid on every tick the distance
+changes. It anneals from 0.5 a cell to ``--breadcrumb-full`` (0.1) over
+the bridge and stays on. The place reward (``--place-key points``) ranks
+on official points alone, seats tied on points sharing, so a hull chip in
+a points tie no longer costs a place. Logs, samples and the held league
+keep the official standings. ``--breadcrumb center --breadcrumb-full 0
+--place-key standings`` replays v8.4.
 
 v8.4 keeps the v8.3 rank reward and plays it on the platform engine
 (``--engine platform``) and the 32 recorded AGX maps (``--map platform``):
@@ -10,8 +21,9 @@ absorb. The fire head is drawn after move and aim, and ``--fire-guard``
 masks a shot that is a steel dud or can bounce back onto the shooter's
 cell or its move cell. ``--wasted-shot`` (0.05) charges each shell that
 ends without touching a rival tank or shell. ``--shell-rules v8.2
---fire-guard off --wasted-shot 0 --hidden 256`` replays v8.3 (the v8.2
-engine and the generated maps).
+--fire-guard off --wasted-shot 0 --hidden 256 --breadcrumb center
+--breadcrumb-full 0 --place-key standings`` replays v8.3 (the v8.2 engine
+and the generated maps).
 
 Default reward (v8.3, ``--reward rank``) is official points: +2 per star,
 +3 per kill, −0.5 per hull point, and each death −(2 + ρ × ticks out / 50),
@@ -44,15 +56,15 @@ v8.3 was ``--hidden 256``, 256 -> 256, and ``python3 -m tank.v8.budget``
 measures both against the seat CPU budget).
 There is no early stop. The
 curriculum spawns every star site, pays +8 per star, and adds a signed
-dense bonus for each Manhattan cell closed toward the map center. Those
+dense breadcrumb, 0.5 for each cell closed toward the star. Those
 50 rounds are the linear learning-rate warmup. Farmers are not benched.
 Warm tables put edge, hunter, v5, and v6 on one table and the eight nets
 on the other two, and trainable nets cannot place a bomb. Full rounds
 shuffle all 12 seats, so the teachers sit with the nets. That center term
 is the v8.1 lesson: a corner seat's 5×5 tile view does not show the center,
 so the star term never fires until the walk inward is paid. The 10000 full
-rounds use the normal reward, with the center term off, and bombs legal
-again. Under ``--reward rank`` the first ``--bridge`` (200) full rounds
+rounds use the normal reward, with the breadcrumb at ``--breadcrumb-full``
+(v8.4: off), and bombs legal again. Under ``--reward rank`` the first ``--bridge`` (200) full rounds
 anneal the star coefficient, wave size, breadcrumb, net bomb mask, and
 teacher-table seating from their warm values to the full ones, so full
 round 1 plays the same game as warm round 50. Every ``--eval-every`` full rounds (default 20) a fixed greedy held
@@ -94,6 +106,7 @@ from tank.v8.constants import (
     BOT_HUNTER,
     BOT_V5,
     BOT_V6,
+    BREADCRUMB_FULL,
     BRIDGE_ROUNDS,
     DEFAULT_SEED,
     FORFEIT_EMA,
@@ -139,7 +152,7 @@ from tank.v8.model import (
     weights_sha256,
 )
 from tank.v8.parity import check_features, check_forward
-from tank.v8.reward import REWARD_MODES, stops_clock
+from tank.v8.reward import BREADCRUMBS, PLACE_KEYS, REWARD_MODES, stops_clock
 from tank.v8.arena import MAP_NAMES
 from tank.v8.sim import ENGINES, PART_TERMS, REWARD_TERMS, SHELL_RULES, Match
 
@@ -268,7 +281,31 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--star-warmup-center",
         type=float,
         default=STAR_WARMUP_CENTER,
-        help="curriculum dense bonus per Manhattan cell closed toward the map center; 0 disables. The full phase stays 0",
+        help="curriculum breadcrumb per cell closed toward the --breadcrumb target; 0 disables",
+    )
+    p.add_argument(
+        "--breadcrumb",
+        choices=BREADCRUMBS,
+        default=None,
+        help=(
+            "star: shortest open path to the nearest live star, else star site, paid each tick (default for rank); "
+            "center: the v8.4 Manhattan cells to (10, 10), paid each window"
+        ),
+    )
+    p.add_argument(
+        "--breadcrumb-full",
+        type=float,
+        default=None,
+        help=f"breadcrumb per cell kept after the bridge; default {BREADCRUMB_FULL:g} for rank, else 0 (v8.4 is 0)",
+    )
+    p.add_argument(
+        "--place-key",
+        choices=PLACE_KEYS,
+        default=None,
+        help=(
+            "points: the place reward ranks on official points, ties shared (default for rank); "
+            "standings: the mode's standings (v8.4). Logs and the held league use the standings"
+        ),
     )
     p.add_argument("--gamma", type=float, default=0.999)
     p.add_argument("--lam", type=float, default=0.95)
@@ -484,6 +521,14 @@ def apply_defaults(args: argparse.Namespace) -> None:
         raise SystemExit(f"--star-warmup-wave must be >= 1, got {args.star_warmup_wave}")
     if not (args.star_warmup_center >= 0 and math.isfinite(args.star_warmup_center)):
         raise SystemExit(f"--star-warmup-center must be a finite number >= 0, got {args.star_warmup_center}")
+    if args.breadcrumb is None:
+        args.breadcrumb = "star" if args.reward == "rank" else "center"
+    if args.breadcrumb_full is None:
+        args.breadcrumb_full = BREADCRUMB_FULL if args.reward == "rank" else 0.0
+    if not (args.breadcrumb_full >= 0 and math.isfinite(args.breadcrumb_full)):
+        raise SystemExit(f"--breadcrumb-full must be a finite number >= 0, got {args.breadcrumb_full}")
+    if args.place_key is None:
+        args.place_key = "points" if args.reward == "rank" else "standings"
     if args.value_scale is None:
         args.value_scale = VALUE_SCALE_RANK if args.reward == "rank" else VALUE_SCALE
     if not (args.value_scale > 0 and math.isfinite(args.value_scale)):
@@ -753,8 +798,10 @@ def round_settings(phase: str, phase_round: int, args) -> dict:
     full round 1 plays exactly the warm round-50 game and round ``B + 1``
     is the full game. The wave steps 5, 4, 3, 2, 1. A net's match has
     bombs legal with probability ``p``, and a round is mixed with
-    probability ``p``. With no bridge, full rounds are the full game.
+    probability ``p``. With no bridge, full rounds are the full game. The
+    breadcrumb lands on ``--breadcrumb-full`` (v8.5 0.1, v8.4 0).
     """
+    crumb_full = float(getattr(args, "breadcrumb_full", 0.0) or 0.0)
     if phase == "warm":
         return {
             "star_coef": float(args.star_warmup_coef),
@@ -770,7 +817,7 @@ def round_settings(phase: str, phase_round: int, args) -> dict:
         return {
             "star_coef": STAR_COEF,
             "stars_per_wave": STARS_PER_WAVE,
-            "center_coef": 0.0,
+            "center_coef": crumb_full,
             "net_bomb_ok": 1.0,
             "mix": 1.0,
             "bridge_p": 1.0,
@@ -779,7 +826,7 @@ def round_settings(phase: str, phase_round: int, args) -> dict:
     return {
         "star_coef": float(args.star_warmup_coef) + (STAR_COEF - float(args.star_warmup_coef)) * p,
         "stars_per_wave": max(STARS_PER_WAVE, int(math.floor(wave + 0.5))),
-        "center_coef": float(args.star_warmup_center) * (1.0 - p),
+        "center_coef": float(args.star_warmup_center) * (1.0 - p) + crumb_full * p,
         "net_bomb_ok": p,
         "mix": p,
         "bridge_p": p,
@@ -905,6 +952,8 @@ def play_round(
             shell_rules=getattr(args, "shell_rules", None),
             wasted_shot=float(getattr(args, "wasted_shot", 0.0) or 0.0),
             engine=getattr(args, "engine", None),
+            breadcrumb=getattr(args, "breadcrumb", None) or "center",
+            place_key=getattr(args, "place_key", None) or "standings",
         )
         seats = []
         for seat, bot in enumerate(bots):
@@ -1179,6 +1228,9 @@ def round_sample(round_no: int, stats: list, losses: list[dict], lr: float, entr
         "engine": getattr(args, "engine", None),
         "fire_guard": bool(getattr(args, "fire_guard", False)),
         "wasted_shot": float(getattr(args, "wasted_shot", 0.0) or 0.0),
+        "breadcrumb": getattr(args, "breadcrumb", "center"),
+        "breadcrumb_full": float(getattr(args, "breadcrumb_full", 0.0) or 0.0),
+        "place_key": getattr(args, "place_key", "standings"),
         "part_terms": list(PART_TERMS),
         "hidden": hidden_text(args.hidden),
         "lr": lr,
@@ -1214,7 +1266,9 @@ def render_round_md(doc: dict) -> str:
             f"Reward {doc['reward']}. Hidden {doc['hidden']}. "
             f"lr {_fmt_lr(doc['lr'])}. entropy {float(doc['entropy']):.4f}. "
             f"Engine {doc.get('engine')}. Shells {doc.get('shell_rules')}. Fire guard {'on' if doc.get('fire_guard') else 'off'}. "
-            f"Wasted shot {float(doc.get('wasted_shot') or 0.0):g}."
+            f"Wasted shot {float(doc.get('wasted_shot') or 0.0):g}. "
+            f"Breadcrumb {doc.get('breadcrumb') or 'center'} (full {float(doc.get('breadcrumb_full') or 0.0):g}). "
+            f"Place key {doc.get('place_key') or 'standings'}."
         ),
         "",
         "Partition: " + " / ".join(" ".join(str(b) for b in group) for group in doc["partition"]),
@@ -1226,6 +1280,11 @@ def render_round_md(doc: dict) -> str:
         "P1 is first. Score is official points (3×kills + 2×stars + 2×lives).",
         "A seat cell is `bot/loadout Pplace score (k kills, s stars, L lives, d deaths)`.",
         "Reward is that seat's training return for the match (all terms, undiscounted). Ties share the place bonus.",
+        (
+            "P is the official standings. The place bonus ranks on points alone, seats tied on points sharing."
+            if doc.get("place_key") == "points"
+            else "The place bonus ranks on the same standings as P."
+        ),
         "",
     ]
     for match in doc["matches"]:
@@ -1558,7 +1617,7 @@ def format_reward_terms(stats: list) -> str:
     )
 
 
-# Per-seat log columns: (part, header). ``denied`` is star_denied, ``center`` the warm breadcrumb.
+# Per-seat log columns: (part, header). ``denied`` is star_denied, ``center`` the breadcrumb (star path under v8.5).
 SEAT_REWARD_COLUMNS = (
     ("stars", "stars"),
     ("kills", "kills"),
@@ -1993,7 +2052,7 @@ def main(argv: list[str] | None = None) -> dict:
     pool = None if args.skip_frozen else FrozenPool()
     rng = random.Random(args.seed)
     log(
-        f"tank v8.4 seed={args.seed} device={device} reward={args.reward} "
+        f"tank v8.5 seed={args.seed} device={device} reward={args.reward} "
         f"engine={args.engine} map={args.map} shell_rules={args.shell_rules} "
         f"fire_guard={'on' if args.fire_guard else 'off'} wasted_shot={args.wasted_shot:g} "
         f"star_warmup={args.star_warmup} rounds={args.rounds} ticks={args.ticks} hidden={hidden_text(args.hidden)} "
@@ -2002,7 +2061,8 @@ def main(argv: list[str] | None = None) -> dict:
         f"lr={args.lr:.3e} lr_end={args.lr_end:.3e} warmup={args.warmup} "
         f"entropy={args.entropy:.4f} entropy_end={args.entropy_end:.4f} "
         f"star_warmup_coef={args.star_warmup_coef:g} star_warmup_wave={args.star_warmup_wave} "
-        f"star_warmup_center={args.star_warmup_center:g} "
+        f"star_warmup_center={args.star_warmup_center:g} breadcrumb={args.breadcrumb} "
+        f"breadcrumb_full={args.breadcrumb_full:g} place_key={args.place_key} "
         f"sample_every={args.sample_every} "
         f"idle_penalty={args.idle_penalty:g} star_denied={args.star_denied:g} "
         f"forfeit_rate={args.forfeit_rate:g} forfeit_ema={args.forfeit_ema:g} bridge={args.bridge} "
@@ -2199,7 +2259,10 @@ def main(argv: list[str] | None = None) -> dict:
             "reward": args.reward,
             "window": args.window,
             "taken_c": args.taken_c,
-            "cut": "v8.4",
+            "cut": "v8.5",
+            "breadcrumb": args.breadcrumb,
+            "breadcrumb_full": args.breadcrumb_full,
+            "place_key": args.place_key,
             "engine": args.engine,
             "map": args.map,
             "shell_rules": args.shell_rules,

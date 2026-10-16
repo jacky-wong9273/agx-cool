@@ -15,6 +15,7 @@ its count. ``engine="v8.2"`` keeps the v8.2/v8.3 simulator.
 from __future__ import annotations
 
 import random
+from collections import deque
 from dataclasses import dataclass, field
 
 from tank.v8.arena import SPAWN_CELLS, load_map, orbit, tile_hp_grid
@@ -43,6 +44,7 @@ from tank.v8.constants import (
     MAX_TICKS,
     MIN_ACT_GAP,
     PASSABLE,
+    PATH_FAR,
     PIERCE_DAMAGE,
     PIERCE_TIME,
     PIERCE_TIME_V82,
@@ -71,9 +73,12 @@ from tank.v8.constants import (
     VISION_RANGE,
 )
 from tank.v8.reward import (
+    BREADCRUMBS,
+    PLACE_KEYS,
     forfeit_penalty,
     official_rules,
     place_bonus,
+    points_place_bonus,
     shared_place_bonus,
     shares_ties,
     taken_out_penalty,
@@ -144,6 +149,31 @@ def line_of_sight(tiles, a: tuple[int, int], b: tuple[int, int]) -> bool:
             if segment_meets_box(ax, ay, bx, by, 2 * x, 2 * y, 2 * x + 2, 2 * y + 2):
                 return False
     return True
+
+
+def path_field(tiles, sources) -> list[list[int]]:
+    """Walking cells from every cell to the nearest source, −1 where none is reachable.
+
+    4-connected over passable tiles (open and grass). Tanks, bombs, and
+    pickups do not block: the field is the terrain a tank can walk once
+    rivals move. A source that is not passable is skipped.
+    """
+    size = len(tiles)
+    dist = [[-1] * len(row) for row in tiles]
+    queue = deque()
+    for x, y in sources:
+        if 0 <= y < size and 0 <= x < len(tiles[y]) and tiles[y][x] in PASSABLE and dist[y][x] < 0:
+            dist[y][x] = 0
+            queue.append((x, y))
+    while queue:
+        x, y = queue.popleft()
+        step = dist[y][x] + 1
+        for dx, dy in HEAD4:
+            nx, ny = x + dx, y + dy
+            if 0 <= ny < size and 0 <= nx < len(tiles[ny]) and dist[ny][nx] < 0 and tiles[ny][nx] in PASSABLE:
+                dist[ny][nx] = step
+                queue.append((nx, ny))
+    return dist
 
 
 @dataclass
@@ -233,6 +263,8 @@ class Tank:
     kills_mark: int = 0
     # Manhattan cells to the floored map center at the last window boundary.
     center_dist_mark: int | None = None
+    # Star-path cells at the end of the last tick (``breadcrumb="star"``).
+    path_mark: int | None = None
     # Per-window idle and star-denied trackers, reset when the window closes.
     alive_win: int = 0
     engaged_win: bool = False
@@ -341,6 +373,8 @@ class Match:
         wasted_shot: float = 0.0,
         engine: str | None = None,
         map_rows: list[str] | None = None,
+        breadcrumb: str = "center",
+        place_key: str = "standings",
     ):
         self.seed = seed
         self.max_ticks = max_ticks
@@ -353,6 +387,13 @@ class Match:
         self.star_coef = float(star_coef)
         self.stars_per_wave = max(1, int(stars_per_wave))
         self.center_coef = float(center_coef)
+        if breadcrumb not in BREADCRUMBS:
+            raise ValueError(f"breadcrumb {breadcrumb!r} not in {BREADCRUMBS}")
+        self.breadcrumb = breadcrumb
+        self.star_path = breadcrumb == "star"
+        if place_key not in PLACE_KEYS:
+            raise ValueError(f"place_key {place_key!r} not in {PLACE_KEYS}")
+        self.place_key = place_key
         self.forfeit_rate = float(forfeit_rate)
         self.shaping = uses_shaping(reward_mode)
         self.forfeit = uses_forfeit(reward_mode)
@@ -386,6 +427,10 @@ class Match:
         self.hp_grid = tile_hp_grid(rows)
         # Bumped by every tile hit; the platform sends ``map`` on the next call.
         self.terrain_version = 0
+        # Bumped when a tile breaks open, which is the only change the star path sees.
+        self.open_version = 0
+        self._path_key: tuple | None = None
+        self._path_grid: list[list[int]] = []
         self._los_cache: dict = {}
         self.tick = 0
         self.shells: list[Shell] = []
@@ -414,6 +459,10 @@ class Match:
         self.tanks = [self._make_tank(s, skills[s]) for s in range(4)]
         for tank in self.tanks:
             tank.center_dist_mark = self._center_dist(tank)
+        if self.star_path:
+            grid = self._star_path_grid()
+            for tank in self.tanks:
+                tank.path_mark = self._star_path_dist(tank, grid)
         self._supply = self._choose_supply_sites()
         self.finished = False
 
@@ -471,6 +520,35 @@ class Match:
         cx, cy = self.size // 2, self.size // 2
         sx, sy = SPAWN_CELLS[self.spawn_of(tank.seat)]
         return abs(sx - cx) + abs(sy - cy)
+
+    def star_path_targets(self) -> tuple:
+        """The live stars, else every passable star site, where the next star can spawn.
+
+        A site under a tank still counts, so a seat that picks up a star
+        keeps its distance 0 instead of being charged for the pickup.
+        """
+        stars = sorted({p.cell for p in self.pickups if p.alive and p.kind == "star"})
+        if stars:
+            return tuple(stars)
+        return tuple((x, y) for x, y in STAR_CELLS if self.in_bounds(x, y) and self.tiles[y][x] in PASSABLE)
+
+    def _star_path_grid(self) -> list[list[int]]:
+        key = (self.open_version, self.star_path_targets())
+        if key != self._path_key:
+            self._path_key = key
+            self._path_grid = path_field(self.tiles, key[1])
+        return self._path_grid
+
+    def _star_path_dist(self, tank: Tank, grid: list[list[int]] | None = None) -> int:
+        """v8.5 breadcrumb distance: walking cells to the nearest target, capped at ``PATH_FAR``.
+
+        A dead seat counts at its spawn, where it will return, as the v8.4
+        rank breadcrumb does.
+        """
+        grid = self._star_path_grid() if grid is None else grid
+        x, y = tank.cell if tank.alive else SPAWN_CELLS[self.spawn_of(tank.seat)]
+        d = grid[y][x] if 0 <= y < len(grid) and 0 <= x < len(grid[y]) else -1
+        return PATH_FAR if d < 0 else min(d, PATH_FAR)
 
     def in_bounds(self, x: int, y: int) -> bool:
         return 0 <= x < self.size and 0 <= y < self.size
@@ -1402,6 +1480,7 @@ class Match:
         if self.hp_grid[y][x] <= 0:
             self.tiles[y][x] = "."
             self.hp_grid[y][x] = 0
+            self.open_version += 1
 
     def _shell_meets(
         self, t: Tank, cell: tuple[int, int], start: tuple[int, int] | None, direc: int | None = None, box: bool = True, half: bool = True
@@ -1793,9 +1872,33 @@ class Match:
         return out
 
     def place_rewards(self) -> list[float]:
+        """The place term paid at match end. ``places`` and ``shared_places`` stay the standings."""
+        if self.place_key == "points":
+            return points_place_bonus([t.score() for t in self.tanks], self.reward_mode)
         if shares_ties(self.reward_mode):
             return shared_place_bonus(self._order(), [self._rank_key(i) for i in range(4)], self.reward_mode)
         return [place_bonus(p, self.reward_mode) for p in self.places()]
+
+    def _center_window(self, t: Tank, add) -> None:
+        """The v8.4 breadcrumb, paid when a window closes: Manhattan cells to the center."""
+        if self.forfeit:
+            # Potential: dead counts at the spawn, so a match sums to
+            # coef × (spawn distance − final distance) however often it dies.
+            dist_now = self._center_potential_dist(t)
+            if self.center_coef and t.center_dist_mark is not None:
+                value = window_center(t.center_dist_mark, dist_now, self.center_coef)
+                add(t.seat, "dense", value, {"center": value})
+        else:
+            dist_now = self._center_dist(t) if t.alive else None
+            if (
+                self.center_coef
+                and t.alive_win >= self.window
+                and t.center_dist_mark is not None
+                and dist_now is not None
+            ):
+                value = window_center(t.center_dist_mark, dist_now, self.center_coef)
+                add(t.seat, "dense", value, {"center": value})
+        t.center_dist_mark = dist_now
 
     def _rewards(self) -> list[float]:
         r = [0.0] * 4
@@ -1820,6 +1923,16 @@ class Match:
                     "taken_out",
                     forfeit_penalty(when, self.max_ticks, final, self.forfeit_rate, self.window),
                 )
+        if self.star_path and self.center_coef and uses_dense(self.reward_mode):
+            # Paid on the tick the distance changes, so a match sums to
+            # coef × (start distance − end distance) whatever the route.
+            grid = self._star_path_grid()
+            for t in self.tanks:
+                dist_now = self._star_path_dist(t, grid)
+                if t.path_mark is not None and dist_now != t.path_mark:
+                    value = window_center(t.path_mark, dist_now, self.center_coef)
+                    add(t.seat, "dense", value, {"center": value})
+                t.path_mark = dist_now
         over = self._contest_over()
         close = (self.tick % self.window == 0) or over
         if close:
@@ -1833,24 +1946,8 @@ class Match:
                         "hp_lost": -0.5 * t.hp_lost_win,
                     }
                     add(t.seat, "dense", window_dense(d_stars, d_kills, t.hp_lost_win, self.star_coef), split)
-                    if self.forfeit:
-                        # Potential: dead counts at the spawn, so a match sums to
-                        # coef × (spawn distance − final distance) however often it dies.
-                        dist_now = self._center_potential_dist(t)
-                        if self.center_coef and t.center_dist_mark is not None:
-                            value = window_center(t.center_dist_mark, dist_now, self.center_coef)
-                            add(t.seat, "dense", value, {"center": value})
-                    else:
-                        dist_now = self._center_dist(t) if t.alive else None
-                        if (
-                            self.center_coef
-                            and t.alive_win >= self.window
-                            and t.center_dist_mark is not None
-                            and dist_now is not None
-                        ):
-                            value = window_center(t.center_dist_mark, dist_now, self.center_coef)
-                            add(t.seat, "dense", value, {"center": value})
-                    t.center_dist_mark = dist_now
+                    if not self.star_path:
+                        self._center_window(t, add)
                 if self.shaping:
                     if t.denied_win and self.star_denied:
                         # Rank mode charges a wave's worth of rival stars the same

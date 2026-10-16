@@ -189,11 +189,19 @@ STAR_COEF = 2.0
 STAR_WARMUP_COEF = 8.0
 STARS_PER_WAVE = 1
 STAR_WARMUP_PER_WAVE = 5  # every traced star site, not one pickup a farmer can take
-# Curriculum-only dense breadcrumb, per Manhattan cell closed toward the
-# floored map center (10, 10). Full phase stays 0. See TRAINING.md.
+# Curriculum dense breadcrumb, per cell closed toward the target: v8.5
+# walks the shortest open path to the nearest live star (``--breadcrumb
+# star``), v8.4 the Manhattan cells to (10, 10). See TRAINING.md.
 # 16 cells from a corner spawn is +8, the same as one heavy star, and a
-# trip back out cancels it. A place step is 20.
+# trip back out cancels it.
 STAR_WARMUP_CENTER = 0.5
+# v8.5 (``--breadcrumb-full``): the star-path breadcrumb kept after the
+# bridge, per cell (v8.4 annealed it to 0). A 16-cell walk is +1.6, under
+# one star, and a potential pays nothing for pacing.
+BREADCRUMB_FULL = 0.1
+# Star-path distance cap. A cell with no open path to any target counts
+# this far, so a broken wall that opens one pays at most the cap.
+PATH_FAR = 2 * MAP_SIZE
 
 # Heads
 N_MOVE = 5  # wait, face N, E, S, W

@@ -32,6 +32,8 @@ from tank.v8.constants import (
     MAX_AMMO,
     MAX_BOUNCES,
     MAX_HP,
+    PASSABLE,
+    PATH_FAR,
     PIERCE_TIME,
     PLACE_DEFAULT,
     PLACE_JACKY,
@@ -63,6 +65,7 @@ from tank.v8.reward import (
     forfeit_penalty,
     official_rules,
     place_bonus,
+    points_place_bonus,
     shared_place_bonus,
     stops_clock,
     taken_out_penalty,
@@ -74,7 +77,17 @@ from tank.v8.reward import (
     window_dense,
     window_idle,
 )
-from tank.v8.sim import CELL_UNITS as SIM_CELL, PART_TERMS, REWARD_TERMS, Match, Pickup, Shell, official_score
+from tank.v8.sim import (
+    CELL_UNITS as SIM_CELL,
+    PART_TERMS,
+    REWARD_TERMS,
+    Match,
+    Pickup,
+    Shell,
+    official_score,
+    path_field,
+    rollout,
+)
 from tank.v8.train import (
     TR,
     FrozenPool,
@@ -2258,19 +2271,29 @@ class RankRewardTests(unittest.TestCase):
         mid = round_settings("full", 101, args)
         self.assertAlmostEqual(mid["star_coef"], 5.0)
         self.assertEqual(mid["stars_per_wave"], 3)
-        self.assertAlmostEqual(mid["center_coef"], 0.25)
+        # v8.5: the breadcrumb lands on --breadcrumb-full (0.1), not 0.
+        self.assertAlmostEqual(mid["center_coef"], 0.3)
         self.assertAlmostEqual(mid["net_bomb_ok"], 0.5)
-        full = {"star_coef": 2.0, "stars_per_wave": 1, "center_coef": 0.0, "net_bomb_ok": 1.0, "mix": 1.0, "bridge_p": 1.0}
+        full = {"star_coef": 2.0, "stars_per_wave": 1, "center_coef": 0.1, "net_bomb_ok": 1.0, "mix": 1.0, "bridge_p": 1.0}
         self.assertEqual(round_settings("full", 201, args), full)
+        self.assertEqual(round_settings("full", 9000, args), full)
         steps = [round_settings("full", r, args) for r in range(1, 202)]
         for a, b in zip(steps, steps[1:]):
             self.assertLessEqual(abs(a["star_coef"] - b["star_coef"]), 6 / 200 + 1e-12)
-            self.assertLessEqual(abs(a["center_coef"] - b["center_coef"]), 0.5 / 200 + 1e-12)
+            self.assertLessEqual(abs(a["center_coef"] - b["center_coef"]), 0.4 / 200 + 1e-12)
             self.assertLessEqual(abs(a["stars_per_wave"] - b["stars_per_wave"]), 1)
         self.assertEqual(sorted({s["stars_per_wave"] for s in steps}), [1, 2, 3, 4, 5])
+        v84 = parse_args(["--full", "--breadcrumb", "center", "--breadcrumb-full", "0", "--place-key", "standings"])
+        apply_defaults(v84)
+        self.assertEqual(round_settings("full", 101, v84)["center_coef"], 0.5 * (1.0 - 0.5))
+        for r in range(1, 202):
+            p = (r - 1) / 200
+            self.assertEqual(round_settings("full", r, v84)["center_coef"], 0.5 * (1.0 - p))
+        full_v84 = dict(full, center_coef=0.0)
+        self.assertEqual(round_settings("full", 201, v84), full_v84)
         legacy = parse_args(["--full", "--reward", "default"])
         apply_defaults(legacy)
-        self.assertEqual(round_settings("full", 1, legacy), full)
+        self.assertEqual(round_settings("full", 1, legacy), full_v84)
         for seed in range(20):
             self.assertEqual(pick_seating("full", random.Random(seed), 1.0), ("mixed", mixed_partition(random.Random(seed))))
             self.assertEqual(pick_seating("full", random.Random(seed), 0.0), ("teacher-table", partition(random.Random(seed))))
@@ -2323,8 +2346,14 @@ class RankRewardTests(unittest.TestCase):
         self.assertIn(
             "| Seat | Bot | stars | kills | hp_lost | taken_out | place | idle | denied | center | wasted | Total |", sample
         )
-        self.assertEqual((summary["cut"], summary["reward"], summary["bridge"]), ("v8.4", "rank", 2))
+        self.assertEqual((summary["cut"], summary["reward"], summary["bridge"]), ("v8.5", "rank", 2))
         self.assertEqual((summary["shell_rules"], summary["fire_guard"], summary["wasted_shot"]), ("platform", True, 0.05))
+        self.assertEqual((summary["breadcrumb"], summary["breadcrumb_full"], summary["place_key"]), ("star", 0.1, "points"))
+        self.assertIn("breadcrumb=star breadcrumb_full=0.1 place_key=points", text)
+        self.assertIn("Breadcrumb star (full 0.1). Place key points.", sample)
+        self.assertIn("P is the official standings. The place bonus ranks on points alone", sample)
+        self.assertIn("round 3/3 start  lr=", text)
+        self.assertRegex(text, r"round 3/3 start .*center_coef=0\.1 ")
 
 
 def _open_match(**kw) -> Match:
@@ -3466,6 +3495,238 @@ class BudgetTests(unittest.TestCase):
             self.assertGreater(f, 1.5)
             self.assertLess(f, 6.0)
         self.assertLess(max(factors), PLATFORM_QUICKJS_FACTOR * 1.6)
+
+
+def _rearm_star_path(match: Match) -> None:
+    """After a test edits tiles or teleports tanks, restart the breadcrumb from here."""
+    match.open_version += 1
+    grid = match._star_path_grid()
+    for tank in match.tanks:
+        tank.path_mark = match._star_path_dist(tank, grid)
+
+
+def _greedy_walk(rows, start, dist) -> int | None:
+    """Steps a walker takes always stepping to a neighbour with a smaller ``dist``. None when stuck."""
+    cur, steps = start, 0
+    while dist(cur) > 0:
+        nxt = None
+        for dx, dy in HEAD4:
+            cell = (cur[0] + dx, cur[1] + dy)
+            d = dist(cell)
+            if rows[cell[1]][cell[0]] in PASSABLE and d is not None and d < dist(cur):
+                nxt = cell
+                break
+        if nxt is None:
+            return None
+        cur, steps = nxt, steps + 1
+    return steps
+
+
+class StarContestTests(unittest.TestCase):
+    """v8.5: the star-path breadcrumb and the points-only place reward."""
+
+    def test_path_breadcrumb_has_no_dead_end_on_the_platform_maps(self):
+        """A Manhattan walk to (10, 10) sticks from 208 of 256 spawns. Every path step closes a cell."""
+        from tank.v8.arena import platform_maps, transpose
+
+        maps = [m for rows in platform_maps() for m in (list(rows), transpose(list(rows)))]
+        stuck_manhattan = 0
+        detours = 0
+        for rows in maps:
+            sites = [c for c in STAR_CELLS if rows[c[1]][c[0]] in PASSABLE]
+            field = path_field(rows, sites)
+            for x, y in sites:
+                self.assertTrue(all(path_field(rows, [(x, y)])[sy][sx] >= 0 for sx, sy in SPAWN_CELLS))
+            for sx, sy in SPAWN_CELLS:
+                d = field[sy][sx]
+                self.assertGreater(d, 0)
+                self.assertLessEqual(d, PATH_FAR)
+                self.assertEqual(_greedy_walk(rows, (sx, sy), lambda c: field[c[1]][c[0]] if field[c[1]][c[0]] >= 0 else None), d)
+                if _greedy_walk(rows, (sx, sy), lambda c: abs(c[0] - 10) + abs(c[1] - 10)) is None:
+                    stuck_manhattan += 1
+                if d > min(abs(sx - x) + abs(sy - y) for x, y in sites):
+                    detours += 1
+        self.assertEqual(len(maps) * len(SPAWN_CELLS), 256)
+        self.assertEqual(stuck_manhattan, 208)
+        self.assertEqual(detours, 56)
+
+    def test_path_field_walks_open_tiles_only(self):
+        rows = ["sssss", "s...s", "s.s.s", "s.w.s", "sssss"]
+        field = path_field(rows, [(1, 1)])
+        self.assertEqual(field[3][3], 4)
+        self.assertEqual(field[2][2], -1)
+        self.assertEqual(field[3][2], -1)
+        self.assertEqual(path_field(rows, [(2, 2)]), [[-1] * 5 for _ in range(5)])
+        self.assertEqual(path_field(["s.gs"], [(1, 0)])[0], [-1, 0, 1, -1])
+
+    def test_star_path_pays_the_detour_not_the_manhattan_step(self):
+        """In a pocket the step toward the star is away from it on foot."""
+        m = _open_match(max_ticks=30, reward_mode="rank", breadcrumb="star", center_coef=0.5)
+        for x in range(7, 14):
+            _set_tile(m, x, 4, "s")
+        for y in range(4, 7):
+            _set_tile(m, 7, y, "s")
+            _set_tile(m, 13, y, "s")
+        m.pickups.append(Pickup("star", *_center((10, 2))))
+        seat = 0
+        _put(m.tanks[seat], 10, 6)
+        _rearm_star_path(m)
+        self.assertEqual(m.star_path_targets(), ((10, 2),))
+        self.assertEqual(m._star_path_dist(m.tanks[seat]), 14)
+        moves = {3: (10, 5), 6: (10, 7)}
+        paid = {}
+        while not m.finished:
+            m.begin()
+            if m.tick in moves:
+                _put(m.tanks[seat], *moves[m.tick])
+            rewards, _done = m.finish({})
+            if m.tick in moves:
+                paid[m.tick] = rewards[seat]
+        # Manhattan to the star 4 → 3 → 5. On foot 14 → 15 → 13, paid on the tick it changes.
+        self.assertEqual(paid, {3: -0.5, 6: 1.0})
+        self.assertEqual(m.parts[seat]["center"], 0.5 * (14 - 13))
+        self.assertEqual(m.parts[1]["center"], 0.0)
+
+    def test_star_path_targets_the_live_star_and_a_pickup_is_not_charged(self):
+        m = _open_match(max_ticks=40, reward_mode="rank", breadcrumb="star", center_coef=0.5)
+        seat = 0
+        _put(m.tanks[seat], 10, 9)
+        _rearm_star_path(m)
+        self.assertEqual(m.star_path_targets(), tuple(STAR_CELLS))
+        self.assertEqual(m._star_path_dist(m.tanks[seat]), 1)
+        m.pickups.append(Pickup("star", *_center((10, 7))))
+        _rearm_star_path(m)
+        # The live star, not the empty center site one cell away.
+        self.assertEqual(m.star_path_targets(), ((10, 7),))
+        self.assertEqual(m._star_path_dist(m.tanks[seat]), 2)
+
+        def walk(match):
+            if match.tick == 5:
+                _put(match.tanks[seat], 10, 8)
+            elif match.tick == 10:
+                _put(match.tanks[seat], 10, 7)
+
+        _run(m, walk)
+        self.assertEqual(m.tanks[seat].stars, 1)
+        self.assertEqual(m.star_path_targets(), tuple(STAR_CELLS))
+        self.assertEqual(m._star_path_dist(m.tanks[seat]), 0)
+        self.assertEqual(m.parts[seat]["center"], 1.0)
+        self.assertEqual(m.parts[seat]["stars"], 2.0)
+
+    def test_star_path_is_a_potential_under_random_play(self):
+        """Deaths, broken walls, spawned and taken stars: each seat's breadcrumb is coef × (first − last)."""
+        moved = deaths = opened = stars = 0
+        for seed in range(3):
+            gen = random.Random(seed)
+            m = Match(
+                seed=seed,
+                map_name="platform",
+                max_ticks=600,
+                reward_mode="rank",
+                breadcrumb="star",
+                center_coef=0.5,
+                stars_per_wave=5,
+                loadouts=["pierce"] * 4,
+            )
+            first = [t.path_mark for t in m.tanks]
+
+            def act(_seat, obs):
+                legal = masks(obs)
+                pick = lambda xs: gen.choice([i for i, ok in enumerate(xs) if ok])
+                return commands_from_heads(obs, pick(legal["move"]), pick(legal["aim"]), pick(legal["fire"]), 0, legal)
+
+            rollout(m, act)
+            for t in m.tanks:
+                last = m._star_path_dist(t)
+                self.assertAlmostEqual(m.parts[t.seat]["center"], 0.5 * (first[t.seat] - last), places=9)
+                moved += abs(m.parts[t.seat]["center"]) > 0
+                deaths += t.deaths
+                stars += t.stars
+            opened += m.open_version
+        self.assertGreater(moved, 0)
+        self.assertGreater(deaths, 0)
+        self.assertGreater(opened, 0)
+        self.assertGreater(stars, 0)
+
+    def test_star_path_is_off_at_coef_zero_and_under_the_v84_breadcrumb(self):
+        def walk(match):
+            if match.tick == 5:
+                _put(match.tanks[0], 10, 9)
+
+        off = _open_match(max_ticks=50, reward_mode="rank", breadcrumb="star", center_coef=0.0)
+        _rearm_star_path(off)
+        _run(off, walk)
+        self.assertEqual(off.parts[0]["center"], 0.0)
+        # v8.4: Manhattan (1, 1) → (10, 9) is 18 → 1, paid when the window closes.
+        v84 = _open_match(max_ticks=50, reward_mode="rank", breadcrumb="center", center_coef=0.5)
+        v84.tanks[0].center_dist_mark = v84._center_dist(v84.tanks[0])
+        _run(v84, walk)
+        self.assertEqual(v84.parts[0]["center"], 0.5 * (18 - 1))
+        with self.assertRaises(ValueError):
+            Match(seed=0, map_name="iron", breadcrumb="manhattan")
+        with self.assertRaises(ValueError):
+            Match(seed=0, map_name="iron", place_key="hp")
+
+    def test_points_place_shares_every_points_tie(self):
+        self.assertEqual(points_place_bonus([6, 6, 6, 6], "rank"), [0.0] * 4)
+        self.assertEqual(points_place_bonus([8, 6, 6, 6], "rank"), [9.0, -3.0, -3.0, -3.0])
+        self.assertEqual(points_place_bonus([6, 8, 2, 8], "rank"), [-3.0, 6.0, -9.0, 6.0])
+        self.assertEqual(points_place_bonus([0, 3, 9, 4], "rank"), [-9.0, -3.0, 9.0, 3.0])
+        self.assertAlmostEqual(sum(points_place_bonus([5, 5, 1, 0], "rank")), 0.0)
+
+    def test_a_hull_chip_in_a_points_tie_moves_no_place_reward(self):
+        """Four seats on 6 points. The official standings still rank the chip and the hit; the reward does not."""
+        out = {}
+        for key in ("points", "standings"):
+            m = _open_match(max_ticks=30, reward_mode="rank", place_key=key)
+
+            def chip(match):
+                if match.tick == 5:
+                    match.hurt(match.tanks[1], 1, 0)
+
+            _run(m, chip)
+            self.assertEqual([t.score() for t in m.tanks], [6, 6, 6, 6])
+            self.assertEqual(m.tanks[1].hp, MAX_HP - 1)
+            out[key] = m
+        self.assertEqual([out["points"].parts[s]["place"] for s in range(4)], [0.0, 0.0, 0.0, 0.0])
+        self.assertEqual([out["standings"].parts[s]["place"] for s in range(4)], [9.0, -9.0, 0.0, 0.0])
+        for key in ("points", "standings"):
+            # Logs and the held league read the official standings either way.
+            self.assertEqual(out[key].places(), [0, 3, 1, 2])
+            self.assertEqual(out[key].shared_places(), [0.0, 3.0, 1.5, 1.5])
+
+    def test_v85_defaults_and_the_v84_replay_flags(self):
+        args = parse_args(["--full"])
+        apply_defaults(args)
+        self.assertEqual((args.breadcrumb, args.breadcrumb_full, args.place_key), ("star", 0.1, "points"))
+        legacy = parse_args(["--full", "--reward", "default"])
+        apply_defaults(legacy)
+        self.assertEqual((legacy.breadcrumb, legacy.breadcrumb_full, legacy.place_key), ("center", 0.0, "standings"))
+        v84 = parse_args(["--full", "--breadcrumb", "center", "--breadcrumb-full", "0", "--place-key", "standings"])
+        apply_defaults(v84)
+        self.assertEqual((v84.breadcrumb, v84.breadcrumb_full, v84.place_key), ("center", 0.0, "standings"))
+        for flags in (["--breadcrumb-full", "-0.1"], ["--breadcrumb-full", "nan"], ["--breadcrumb", "bfs"], ["--place-key", "hp"]):
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                apply_defaults(parse_args(["--full", *flags]))
+
+    def test_play_round_passes_the_v85_reward_to_every_match(self):
+        args = parse_args(["--smoke", "--ticks", "60", "--skip-frozen"])
+        apply_defaults(args)
+        torch.manual_seed(0)
+        nets = [DecisionNet(feature_dim(), 8) for _ in range(8)]
+        seen = []
+        original = Match.__init__
+
+        def spy(self, *a, **kw):
+            original(self, *a, **kw)
+            seen.append((self.breadcrumb, self.place_key, self.center_coef))
+
+        Match.__init__ = spy
+        try:
+            play_round(nets, None, random.Random(0), args, "cpu", False, groups=[[0, 1, 2, 3]], center_coef=0.1)
+        finally:
+            Match.__init__ = original
+        self.assertEqual(seen, [("star", "points", 0.1)])
 
 
 if __name__ == "__main__":
