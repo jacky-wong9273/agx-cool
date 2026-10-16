@@ -8,6 +8,12 @@ Heads
 
 Hard blocks: no go onto solid, water, a rival, or a bomb; no aim outside
 0..7; queue length ≤ 16; empty plans become a single wait.
+
+Fire guard (v8.4, ``guarded_fire``): fire is also illegal when the shot is
+stopped by steel on its first cell, or when its path on the current map,
+after at least one bounce, enters the shooter's cell or the cell the
+chosen move heads to. It depends on the move and aim, so the trainer
+draws fire after them.
 """
 
 from __future__ import annotations
@@ -15,6 +21,7 @@ from __future__ import annotations
 import math
 
 from tank.v8.constants import HEAD4, MAX_COMMANDS, N_AIM, N_FIRE, N_MOVE, N_UTIL, PASSABLE
+from tank.v8.ricochet import fire_hazard
 
 WAIT = {"type": "wait"}
 
@@ -97,6 +104,22 @@ def masks(obs: dict) -> dict[str, list[int]]:
     return {"move": move, "aim": aim, "fire": fire, "util": util}
 
 
+def guarded_fire(obs: dict, move: int, aim: int, fire: list[int] | None = None) -> list[int]:
+    """The fire mask for this move and aim. ``fire`` is the ammo / cooldown mask."""
+    out = list(fire if fire is not None else masks(obs)["fire"])
+    rows = _rows(obs)
+    if not out[1] or rows is None:
+        return out
+    cx, cy = _cell_of_me(obs)
+    foot = [(cx, cy)]
+    if 1 <= int(move) <= 4:
+        dx, dy = HEAD4[int(move) - 1]
+        foot.append((cx + dx, cy + dy))
+    if fire_hazard(rows, (cx, cy), int(aim) % 8, foot):
+        out[1] = 0
+    return out
+
+
 def commands_from_heads(
     obs: dict,
     move: int,
@@ -104,6 +127,7 @@ def commands_from_heads(
     fire: int,
     util: int,
     legal: dict | None = None,
+    fire_guard: bool = False,
 ) -> list[dict]:
     me = obs["me"]
     legal = legal if legal is not None else masks(obs)
@@ -111,6 +135,8 @@ def commands_from_heads(
         move = 0
     if not (0 <= int(aim) < N_AIM):
         aim = int(me.get("turret") or 0) % 8
+    if fire_guard:
+        legal = dict(legal, fire=guarded_fire(obs, move, aim, legal["fire"]))
     if not (0 <= int(fire) < N_FIRE) or not legal["fire"][int(fire)]:
         fire = 0
     if not (0 <= int(util) < N_UTIL) or not legal["util"][int(util)]:

@@ -1,4 +1,13 @@
-"""Self-play league, v8.3. Eight from-scratch nets, two scripted teachers, frozen v5/v6, PPO.
+"""Self-play league, v8.4. Eight from-scratch nets, two scripted teachers, frozen v5/v6, PPO.
+
+v8.4 keeps the v8.3 rank reward and plays it on the platform shell rules
+(``--shell-rules platform``): diagonal shells bounce off steel and can hit
+their owner, straight shells stop on steel, brick and mounds absorb. The
+fire head is drawn after move and aim, and ``--fire-guard`` masks a shot
+that is a steel dud or can bounce back onto the shooter's cell or its move
+cell. ``--wasted-shot`` (0.05) charges each shell that ends without
+touching a rival tank or shell. ``--shell-rules v8.2 --fire-guard off
+--wasted-shot 0 --hidden 256`` replays v8.3.
 
 Default reward (v8.3, ``--reward rank``) is official points: +2 per star,
 +3 per kill, −0.5 per hull point, and each death −(2 + ρ × ticks out / 50),
@@ -65,13 +74,14 @@ import sys
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 
 import torch
 import torch.nn as nn
 from torch.distributions import Categorical
 
-from tank.v8.actions import commands_from_heads, fallback_act, masks, sanitize_commands
+from tank.v8.actions import commands_from_heads, fallback_act, guarded_fire, masks, sanitize_commands
 from tank.v8.constants import (
     BOT_EDGE,
     BOT_HUNTER,
@@ -104,13 +114,14 @@ from tank.v8.constants import (
     STARS_PER_WAVE,
     VALUE_SCALE,
     VALUE_SCALE_RANK,
+    WASTED_SHOT,
 )
 from tank.v8.export_js import write_module
 from tank.v8.features import encode_obs, feature_dim, feature_names
 from tank.v8.model import DecisionNet, export_state, head_logp, masked_logits, weights_sha256
 from tank.v8.parity import check_features, check_forward
 from tank.v8.reward import REWARD_MODES, stops_clock
-from tank.v8.sim import PART_TERMS, REWARD_TERMS, Match
+from tank.v8.sim import PART_TERMS, REWARD_TERMS, SHELL_RULES, Match
 
 ROOT = Path(__file__).resolve().parents[2]
 FROZEN = Path(__file__).resolve().parent / "frozen"
@@ -171,6 +182,24 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=int,
         default=None,
         help="full rounds that anneal the warm settings into the full ones; default 200 for rank with a warm-up, else 0",
+    )
+    p.add_argument(
+        "--shell-rules",
+        choices=SHELL_RULES,
+        default=None,
+        help="platform: steel ricochet and own-shell self-hits (default for rank); v8.2: the v8.2 shells (default otherwise)",
+    )
+    p.add_argument(
+        "--fire-guard",
+        choices=("on", "off"),
+        default=None,
+        help="mask fire that is a steel dud or can bounce back onto the shooter; default on with platform shells",
+    )
+    p.add_argument(
+        "--wasted-shot",
+        type=float,
+        default=None,
+        help="charge per shell that ends without touching a rival tank or shell; default 0.05 for rank, else 0",
     )
     p.add_argument("--rounds", type=int, default=None)
     p.add_argument("--ticks", type=int, default=None)
@@ -440,6 +469,18 @@ def apply_defaults(args: argparse.Namespace) -> None:
         args.bridge = BRIDGE_ROUNDS if args.reward == "rank" and args.star_warmup > 0 else 0
     if args.bridge < 0:
         raise SystemExit(f"--bridge must be >= 0, got {args.bridge}")
+    if args.shell_rules is None:
+        args.shell_rules = "platform" if args.reward == "rank" else "v8.2"
+    if args.fire_guard is None:
+        args.fire_guard = args.shell_rules == "platform"
+    elif not isinstance(args.fire_guard, bool):
+        args.fire_guard = args.fire_guard == "on"
+    if args.wasted_shot is None:
+        args.wasted_shot = WASTED_SHOT if args.reward == "rank" else 0.0
+    if not (args.wasted_shot >= 0 and math.isfinite(args.wasted_shot)):
+        raise SystemExit(f"--wasted-shot must be a finite number >= 0, got {args.wasted_shot}")
+    if args.hidden < 1:
+        raise SystemExit(f"--hidden must be >= 1, got {args.hidden}")
 
 
 class FrozenPool:
@@ -554,11 +595,18 @@ _HEADS = ("move", "aim", "fire", "util")
 _HEAD_SIZES = (N_MOVE, N_AIM, N_FIRE, N_UTIL)
 
 
-def sample_heads(net: DecisionNet, feat: list, mask: dict, device: str, greedy: bool) -> tuple[dict, float, float, bool]:
+def sample_heads(
+    net: DecisionNet, feat: list, mask: dict, device: str, greedy: bool, fire_mask=None
+) -> tuple[dict, float, float, bool]:
     """One forward and one device-to-host copy per decision.
 
     Masking and sampling run on CPU tensors, so a CUDA net costs one sync
     per decision instead of one per head operation.
+
+    Heads are drawn in order move, aim, fire, util. ``fire_mask(move, aim)``,
+    when given, replaces ``mask["fire"]`` after move and aim are drawn. The
+    fire logits do not see them; only the legal set does. Storing that
+    mask with the transition keeps the PPO log-prob exact.
     """
     x = torch.tensor([feat], dtype=torch.float32, device=device)
     with torch.no_grad():
@@ -572,7 +620,10 @@ def sample_heads(net: DecisionNet, feat: list, mask: dict, device: str, greedy: 
     for head, size in zip(_HEADS, _HEAD_SIZES):
         logits = flat[start : start + size].unsqueeze(0)
         start += size
-        m = torch.tensor([mask[head]], dtype=torch.float32)
+        legal = mask[head]
+        if head == "fire" and fire_mask is not None:
+            legal = fire_mask(actions["move"], actions["aim"])
+        m = torch.tensor([legal], dtype=torch.float32)
         masked = masked_logits(logits, m)
         dist = Categorical(logits=masked, validate_args=False)
         if greedy:
@@ -783,6 +834,7 @@ def play_round(
         groups = partition(rng)
     bench = set(bench or ())
     clock_stops = stops_clock(args.reward)
+    fire_guard = bool(getattr(args, "fire_guard", False))
     matches = []
     runtimes = []
     traj = {i: [] for i in range(N_NETS)}
@@ -804,6 +856,8 @@ def play_round(
             stars_per_wave=stars_per_wave,
             center_coef=center_coef,
             forfeit_rate=forfeit_rate,
+            shell_rules=getattr(args, "shell_rules", None),
+            wasted_shot=float(getattr(args, "wasted_shot", 0.0) or 0.0),
         )
         seats = []
         for seat, bot in enumerate(bots):
@@ -863,12 +917,15 @@ def play_round(
                     continue
                 feat = encode_obs(obs)
                 mask = apply_net_bomb_mask(masks(obs), rt.no_bomb)
-                actions, logp, value, ok = sample_heads(nets[rt.bot], feat, mask, device, greedy)
+                guard = partial(guarded_fire, obs, fire=mask["fire"]) if fire_guard else None
+                actions, logp, value, ok = sample_heads(nets[rt.bot], feat, mask, device, greedy, fire_mask=guard)
                 if not ok:
                     cmds = fallback_act()["commands"]
                     actions = {"move": 0, "aim": int(obs["me"].get("turret") or 0) % 8, "fire": 0, "util": 0}
                     logp, value = 0.0, 0.0
-                else:
+                if guard is not None:
+                    mask = dict(mask, fire=guard(actions["move"], actions["aim"]))
+                if ok:
                     cmds = commands_from_heads(
                         obs,
                         actions["move"],
@@ -944,6 +1001,9 @@ def play_round(
                     "lives": int(tank.lives),
                     "deaths": int(tank.deaths),
                     "suicides": int(tank.suicides),
+                    "shots": int(tank.shots),
+                    "wasted_shots": int(tank.wasted),
+                    "self_hits": int(tank.self_hits),
                     "hp": int(tank.hp),
                     "alive": bool(tank.alive),
                     "idle_windows": int(tank.idle_windows),
@@ -1068,6 +1128,9 @@ def round_sample(round_no: int, stats: list, losses: list[dict], lr: float, entr
         "reward": args.reward,
         "idle_penalty": getattr(args, "idle_penalty", IDLE_PENALTY),
         "star_denied": getattr(args, "star_denied", STAR_DENIED),
+        "shell_rules": getattr(args, "shell_rules", None),
+        "fire_guard": bool(getattr(args, "fire_guard", False)),
+        "wasted_shot": float(getattr(args, "wasted_shot", 0.0) or 0.0),
         "part_terms": list(PART_TERMS),
         "hidden": args.hidden,
         "lr": lr,
@@ -1101,7 +1164,9 @@ def render_round_md(doc: dict) -> str:
         (
             f"Seed {doc['seed']}. Map {doc['map']}. Ticks {doc['ticks']}. "
             f"Reward {doc['reward']}. Hidden {doc['hidden']}. "
-            f"lr {_fmt_lr(doc['lr'])}. entropy {float(doc['entropy']):.4f}."
+            f"lr {_fmt_lr(doc['lr'])}. entropy {float(doc['entropy']):.4f}. "
+            f"Shells {doc.get('shell_rules')}. Fire guard {'on' if doc.get('fire_guard') else 'off'}. "
+            f"Wasted shot {float(doc.get('wasted_shot') or 0.0):g}."
         ),
         "",
         "Partition: " + " / ".join(" ".join(str(b) for b in group) for group in doc["partition"]),
@@ -1127,16 +1192,17 @@ def render_round_md(doc: dict) -> str:
             lines.append(format_tally(match["match"], tally).strip())
             lines.append("")
         lines.append(
-            "| Seat | Bot | Loadout | Place | Score | Kills | Stars | Lives | Deaths | Suicides | HP | Alive "
-            "| Idle windows | Reward |"
+            "| Seat | Bot | Loadout | Place | Score | Kills | Stars | Lives | Deaths | Suicides | Shots | Wasted "
+            "| Self hits | HP | Alive | Idle windows | Reward |"
         )
         lines.append(
-            "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |"
+            "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- "
+            "| ---: | ---: |"
         )
         for seat in match["seats"]:
             lines.append(
                 "| {seat} | {bot} {who} | {loadout} | P{place} | {score} | {kills} | {stars} | {lives} | {deaths} "
-                "| {suicides} | {hp} | {alive} | {idle} | {reward:.2f} |".format(
+                "| {suicides} | {shots} | {wasted} | {self_hits} | {hp} | {alive} | {idle} | {reward:.2f} |".format(
                     seat=seat.get("seat"),
                     bot=seat.get("bot"),
                     who=seat.get("who"),
@@ -1148,6 +1214,9 @@ def render_round_md(doc: dict) -> str:
                     lives=int(seat.get("lives") or 0),
                     deaths=int(seat.get("deaths") or 0),
                     suicides=int(seat.get("suicides") or 0),
+                    shots=int(seat.get("shots") or 0),
+                    wasted=int(seat.get("wasted_shots") or 0),
+                    self_hits=int(seat.get("self_hits") or 0),
                     hp=seat.get("hp"),
                     alive=seat.get("alive"),
                     idle=int(seat.get("idle_windows") or 0),
@@ -1411,6 +1480,8 @@ def reward_term_means(stats: list) -> dict:
     out = {k: sum(float((row.get("terms") or {}).get(k, 0.0)) for row in rows) / n for k in REWARD_TERMS}
     out["total"] = sum(out[k] for k in REWARD_TERMS)
     out["idle_windows"] = sum(int(row.get("idle_windows") or 0) for row in rows) / n
+    for key in ("shots", "wasted_shots", "self_hits"):
+        out[key] = sum(int(row.get(key) or 0) for row in rows) / n
     out["n"] = n
     return out
 
@@ -1419,7 +1490,11 @@ def format_reward_terms_doc(means: dict) -> str:
     if not means:
         return "Reward terms: none."
     parts = ", ".join(f"{k} {means[k]:+.2f}" for k in REWARD_TERMS)
-    return f"Reward terms, mean per network seat: {parts}, total {means['total']:+.2f}, idle windows {means['idle_windows']:.1f}."
+    return (
+        f"Reward terms, mean per network seat: {parts}, total {means['total']:+.2f}, "
+        f"idle windows {means['idle_windows']:.1f}, shots {means.get('shots', 0.0):.1f}, "
+        f"wasted {means.get('wasted_shots', 0.0):.1f}, self hits {means.get('self_hits', 0.0):.2f}."
+    )
 
 
 def format_reward_terms(stats: list) -> str:
@@ -1430,7 +1505,8 @@ def format_reward_terms(stats: list) -> str:
     parts = " ".join(f"{k}={means[k]:+.2f}" for k in REWARD_TERMS)
     return (
         f"  reward-terms net-seat mean  {parts} total={means['total']:+.2f} "
-        f"idle_windows={means['idle_windows']:.1f} n={means['n']}"
+        f"idle_windows={means['idle_windows']:.1f} shots={means['shots']:.1f} "
+        f"wasted_shots={means['wasted_shots']:.1f} self_hits={means['self_hits']:.2f} n={means['n']}"
     )
 
 
@@ -1444,6 +1520,7 @@ SEAT_REWARD_COLUMNS = (
     ("idle", "idle"),
     ("star_denied", "denied"),
     ("center", "center"),
+    ("wasted", "wasted"),
 )
 
 
@@ -1817,7 +1894,7 @@ def held_league(nets, pool, args, device: str, prefix: str = "") -> dict:
     return summarize_eval(eval_stats)
 
 
-def export_all(nets, report, out: Path, device: str, best_net: int | None = None) -> dict:
+def export_all(nets, report, out: Path, device: str, best_net: int | None = None, fire_guard: bool = False) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     hashes = {}
     chosen = {}
@@ -1833,7 +1910,7 @@ def export_all(nets, report, out: Path, device: str, best_net: int | None = None
             feat = [0.0] * feature_dim()
             loadout = LOADOUTS[greedy_loadout(net, feat, device)]
         chosen[str(i)] = loadout
-        write_module(out / f"net_{i:02d}.js", net, loadout)
+        write_module(out / f"net_{i:02d}.js", net, loadout, fire_guard=fire_guard)
         hashes[str(i)] = weights_sha256(net)
         (out / f"net_{i:02d}.weights.json").write_text(
             json.dumps({"loadout": loadout, "sha256": hashes[str(i)], "state": export_state(net)})
@@ -1866,7 +1943,9 @@ def main(argv: list[str] | None = None) -> dict:
     pool = None if args.skip_frozen else FrozenPool()
     rng = random.Random(args.seed)
     log(
-        f"tank v8.3 seed={args.seed} device={device} reward={args.reward} "
+        f"tank v8.4 seed={args.seed} device={device} reward={args.reward} "
+        f"shell_rules={args.shell_rules} fire_guard={'on' if args.fire_guard else 'off'} "
+        f"wasted_shot={args.wasted_shot:g} "
         f"star_warmup={args.star_warmup} rounds={args.rounds} ticks={args.ticks} hidden={args.hidden} "
         f"features={dim} smoke={args.smoke} early_stop=off eval_every={args.eval_every} "
         f"eval_rounds={args.eval_rounds} scripted_tables={args.scripted_tables} "
@@ -2034,7 +2113,9 @@ def main(argv: list[str] | None = None) -> dict:
         report = {}
         if not args.skip_eval:
             report = held_league(nets, pool, args, device, prefix="")
-        exported = export_all(nets, report, out, device, best_net=tip.get("net") if tip else None)
+        exported = export_all(
+            nets, report, out, device, best_net=tip.get("net") if tip else None, fire_guard=args.fire_guard
+        )
         # Holdout features: real observations + uniform noise in [-1, 1].
         log("parity start")
         probe = Match(seed=args.seed, map_name="iron", max_ticks=30, reward_mode=args.reward)
@@ -2055,7 +2136,10 @@ def main(argv: list[str] | None = None) -> dict:
             "reward": args.reward,
             "window": args.window,
             "taken_c": args.taken_c,
-            "cut": "v8.3",
+            "cut": "v8.4",
+            "shell_rules": args.shell_rules,
+            "fire_guard": args.fire_guard,
+            "wasted_shot": args.wasted_shot,
             "forfeit_rate": args.forfeit_rate,
             "forfeit_ema": args.forfeit_ema,
             "forfeit_rate_final": forfeit_rate,

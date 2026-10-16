@@ -12,6 +12,7 @@ var LIVES = 3, BOMB_CD = 40, SHIELD_TIME = 30, SHIELD_HP = 2, CLOAK_TIME = 30;
 var BOOST_TIME = 30, GUARD_TIME = 20, PIERCE_TIME = 30, BOMB_FUSE = 20;
 var FEAT_KILLS = 10, FEAT_STARS = 10, FEAT_SCORE = 60;
 var RIVAL_SLOTS = 3, PICKUP_SLOTS = 8, SHELL_SLOTS = 6, BOMB_SLOTS = 4, MAP_R = 2;
+var MAX_BOUNCES = 2, SHELL_RANGE = 24;
 
 function effectOf(effects, key) {
   if (!effects) return 0;
@@ -207,6 +208,72 @@ function legalMasks(obs) {
   return { move: move, aim: aim, fire: fire, util: util };
 }
 
+// tank/v8/ricochet.py, one cell of shell flight on static terrain.
+function tileOf(rows, x, y) {
+  if (!rows || y < 0 || x < 0 || y >= rows.length) return "s";
+  var row = rows[y];
+  if (typeof row !== "string" || x >= row.length) return "s";
+  return row.charAt(x);
+}
+
+function solidTile(ch) {
+  return ch === "s" || ch === "b" || ch === "m";
+}
+
+function dirOf(dx, dy) {
+  for (var i = 0; i < 8; i++) if (HEAD8[i][0] === dx && HEAD8[i][1] === dy) return i;
+  return 0;
+}
+
+// [x, y, dir, bounces, outcome, struckX, struckY]. outcome 0 fly, 1 bounce,
+// 2 stop. struck is only set on a stop that hit a tile.
+function shellStep(rows, x, y, d, b) {
+  var dx = HEAD8[d][0], dy = HEAD8[d][1];
+  var ax = x + dx, ay = y + dy;
+  var a = tileOf(rows, ax, ay), aSolid = solidTile(a);
+  if (dx === 0 || dy === 0) {
+    if (aSolid) return [x, y, d, b, 2, ax, ay];
+    return [ax, ay, d, b, 0];
+  }
+  var xt = tileOf(rows, x + dx, y), yt = tileOf(rows, x, y + dy);
+  var xSolid = solidTile(xt), ySolid = solidTile(yt);
+  if (!aSolid && !(xSolid && ySolid)) return [ax, ay, d, b, 0];
+  var steel = aSolid ? a === "s" : (xt === "s" || yt === "s");
+  if (!steel || b >= MAX_BOUNCES) return aSolid ? [x, y, d, b, 2, ax, ay] : [x, y, d, b, 2];
+  if (aSolid && xSolid && !ySolid) return [x, y + dy, dirOf(-dx, dy), b + 1, 1];
+  if (aSolid && ySolid && !xSolid) return [x + dx, y, dirOf(dx, -dy), b + 1, 1];
+  return [x, y, dirOf(-dx, -dy), b + 1, 1];
+}
+
+function fireHazard(rows, cx, cy, d, foot) {
+  var first = shellStep(rows, cx, cy, d, 0);
+  if (first[4] === 2 && first.length > 5 && tileOf(rows, first[5], first[6]) === "s") return true;
+  var x = cx, y = cy, b = 0;
+  for (var k = 0; k < SHELL_RANGE; k++) {
+    var st = shellStep(rows, x, y, d, b);
+    if (st[4] === 2) break;
+    x = st[0]; y = st[1]; d = st[2]; b = st[3];
+    if (b > 0) {
+      for (var i = 0; i < foot.length; i++) if (foot[i][0] === x && foot[i][1] === y) return true;
+    }
+  }
+  return false;
+}
+
+function guardOn() {
+  return typeof FIRE_GUARD !== "undefined" && FIRE_GUARD === true;
+}
+
+// actions.guarded_fire: no fire when the shot is a dud on steel or its path,
+// after a bounce, enters this cell or the cell this move heads to.
+function guardedFire(obs, move, aim, fire) {
+  if (!fire[1] || !obs.map) return fire;
+  var c = cellOf(obs);
+  var foot = [c];
+  if (move >= 1 && move <= 4) foot.push([c[0] + HEAD4[move - 1][0], c[1] + HEAD4[move - 1][1]]);
+  return fireHazard(obs.map, c[0], c[1], ((aim % 8) + 8) % 8, foot) ? [1, 0] : fire;
+}
+
 function turnCommands(hull, face) {
   var cmds = [];
   var h = ((hull % 4) + 4) % 4;
@@ -224,6 +291,7 @@ function commandsFromHeads(obs, move, aim, fire, util) {
   move |= 0; aim |= 0; fire |= 0; util |= 0;
   if (move < 0 || move > 4 || !legal.move[move]) move = 0;
   if (aim < 0 || aim > 7) aim = (+me.turret || 0) % 8;
+  if (guardOn()) legal.fire = guardedFire(obs, move, aim, legal.fire);
   if (fire < 0 || fire > 1 || !legal.fire[fire]) fire = 0;
   if (util < 0 || util > 2 || !legal.util[util]) util = 0;
   var cmds = [];
@@ -389,7 +457,9 @@ function act(o) {
     var mask = legalMasks(obs);
     var move = argmaxMasked(logits.move, mask.move);
     var aim = argmaxMasked(logits.aim, mask.aim);
-    var fire = argmaxMasked(logits.fire, mask.fire);
+    if (move < 0 || aim < 0) return { commands: [{ type: "wait" }], speech: [] };
+    var fireMask = guardOn() ? guardedFire(obs, move, aim, mask.fire) : mask.fire;
+    var fire = argmaxMasked(logits.fire, fireMask);
     var util = argmaxMasked(logits.util, mask.util);
     if (move < 0 || aim < 0 || fire < 0 || util < 0) return { commands: [{ type: "wait" }], speech: [] };
     var commands = commandsFromHeads(obs, move, aim, fire, util);

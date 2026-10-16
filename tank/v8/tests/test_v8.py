@@ -1512,7 +1512,7 @@ class ReviewOpusTests(unittest.TestCase):
         orig_sample = train_mod.sample_heads
         orig_cmds = train_mod.commands_from_heads
 
-        def fake_sample(net, feat, mask, device, greedy):
+        def fake_sample(net, feat, mask, device, greedy, fire_mask=None):
             seen_masks.append(list(mask["util"]))
             return {"move": 0, "aim": 0, "fire": 0, "util": 2}, 0.0, 0.0, True
 
@@ -2120,7 +2120,7 @@ class RankRewardTests(unittest.TestCase):
         torch.manual_seed(0)
         nets = [DecisionNet(feature_dim(), 8) for _ in range(8)]
 
-        def fake_sample(net, feat, mask, device, greedy):
+        def fake_sample(net, feat, mask, device, greedy, fire_mask=None):
             return {"move": 0, "aim": 0, "fire": 0, "util": 2 if net is nets[0] else 0}, 0.0, 0.0, True
 
         def last_transition(mode, ticks):
@@ -2176,7 +2176,8 @@ class RankRewardTests(unittest.TestCase):
                     self.assertAlmostEqual(sum(row["terms"].values()), row["reward"], places=9)
                     cells = logged[bot]
                     self.assertAlmostEqual(float(cells[-1]), row["reward"], delta=0.005)
-                    for value, part in zip(cells[-9:-1], ("stars", "kills", "hp_lost", "taken_out", "place", "idle", "star_denied", "center")):
+                    names = ("stars", "kills", "hp_lost", "taken_out", "place", "idle", "star_denied", "center", "wasted")
+                    for value, part in zip(cells[-10:-1], names):
                         self.assertAlmostEqual(float(value), row["parts"][part], delta=0.005)
                     if bot < 8:
                         fed = sum(tr.reward for tr in traj[bot])
@@ -2256,8 +2257,11 @@ class RankRewardTests(unittest.TestCase):
         self.assertIn("bridge=1/2 p=0.000", text)
         self.assertIn("bridge=2/2 p=0.500", text)
         self.assertNotIn("bridge=3/2", text)
-        self.assertIn("| Seat | Bot | stars | kills | hp_lost | taken_out | place | idle | denied | center | Total |", sample)
-        self.assertEqual((summary["cut"], summary["reward"], summary["bridge"]), ("v8.3", "rank", 2))
+        self.assertIn(
+            "| Seat | Bot | stars | kills | hp_lost | taken_out | place | idle | denied | center | wasted | Total |", sample
+        )
+        self.assertEqual((summary["cut"], summary["reward"], summary["bridge"]), ("v8.4", "rank", 2))
+        self.assertEqual((summary["shell_rules"], summary["fire_guard"], summary["wasted_shot"]), ("platform", True, 0.05))
 
 
 def _open_match(**kw) -> Match:
@@ -2482,6 +2486,216 @@ class ShellRuleTests(unittest.TestCase):
             _step(quiet)
         self.assertEqual(quiet.tanks[0].wasted, 1)
         self.assertEqual(quiet.terms[0]["wasted"], 0.0)
+
+
+def _guard_obs(steel: list[tuple[int, int]], at=(10, 10), turret: int = 0) -> dict:
+    match = _open_match(reward_mode="rank")
+    shooter = match.tanks[0]
+    _put(shooter, *at)
+    shooter.turret = turret
+    for x, y in steel:
+        _set_tile(match, x, y, "s")
+    match.begin()
+    return match.observation(0)
+
+
+def _random_obs(gen: random.Random) -> dict:
+    match = _open_match(reward_mode="rank")
+    density = gen.choice((0.1, 0.25, 0.4))
+    for y in range(1, 20):
+        for x in range(1, 20):
+            if gen.random() < density:
+                _set_tile(match, x, y, gen.choice("sssbmwg"))
+    x, y = gen.randrange(1, 20), gen.randrange(1, 20)
+    _set_tile(match, x, y, ".")
+    _put(match.tanks[0], x, y)
+    match.tanks[0].turret = gen.randrange(8)
+    match.tanks[0].hull = gen.randrange(4)
+    match.begin()
+    return match.observation(0)
+
+
+class FireGuardTests(unittest.TestCase):
+    """v8.4 fire guard: no steel dud, no shot whose bounce comes back to this cell or the move's cell."""
+
+    def test_guard_blocks_duds_and_bounce_backs_only(self):
+        from tank.v8.actions import guarded_fire
+
+        corner = _guard_obs([(11, 9)])
+        self.assertEqual(guarded_fire(corner, 0, 1), [1, 0])
+        self.assertEqual(guarded_fire(corner, 0, 2), [1, 1])
+        # From the centre a diagonal runs into the map corner, reverses, and
+        # comes back in 19 ticks; one row lower it mirrors twice and misses.
+        self.assertEqual(guarded_fire(corner, 0, 3), [1, 0])
+        self.assertEqual(guarded_fire(_guard_obs([], at=(10, 12)), 0, 3), [1, 1])
+        dud = _guard_obs([(11, 10)])
+        self.assertEqual(guarded_fire(dud, 0, 2), [1, 0])
+        far = _guard_obs([(14, 10)])
+        self.assertEqual(guarded_fire(far, 0, 2), [1, 1])
+        far_corner = _guard_obs([(12, 8)])
+        self.assertEqual(guarded_fire(far_corner, 0, 1), [1, 0])
+        brick = _guard_obs([])
+        brick["map"] = [row[:11] + "b" + row[12:] if i == 10 else row for i, row in enumerate(brick["map"])]
+        self.assertEqual(guarded_fire(brick, 0, 2), [1, 1])
+        # Steel at (9, 9) and (9, 10): a north-west shot mirrors into (10, 9),
+        # the cell a move north heads to, and never re-enters (10, 10).
+        mirror = _guard_obs([(9, 9), (9, 10)])
+        self.assertEqual(guarded_fire(mirror, 0, 7), [1, 1])
+        self.assertEqual(guarded_fire(mirror, 1, 7), [1, 0])
+        self.assertEqual(guarded_fire(mirror, 3, 7), [1, 1])
+        cooling = _guard_obs([])
+        cooling["me"]["fireCd"] = 3
+        self.assertEqual(guarded_fire(cooling, 0, 2), [1, 0])
+        self.assertEqual(guarded_fire(dict(corner, map=None), 0, 1), [1, 1])
+        turret = int(corner["me"]["turret"])
+        self.assertNotIn({"type": "fire"}, commands_from_heads(corner, 0, 1, 1, 0, fire_guard=True))
+        self.assertIn({"type": "fire"}, commands_from_heads(corner, 0, 1, 1, 0))
+        self.assertIn({"type": "fire"}, commands_from_heads(corner, 0, 2, 1, 0, fire_guard=True))
+        self.assertEqual(turret, 0)
+
+    def test_js_guard_step_and_commands_match_python(self):
+        from tank.v8 import ricochet as R
+        from tank.v8.actions import guarded_fire
+
+        gen = random.Random(20261016)
+        obs_list = [_random_obs(gen) for _ in range(40)]
+        obs_list += [_guard_obs([(11, 9)]), _guard_obs([(9, 9), (9, 10)]), _guard_obs([(11, 10)])]
+        rows, want = [], []
+        for obs in obs_list:
+            for move in range(5):
+                for aim in range(8):
+                    rows.append({"kind": "guard", "obs": obs, "move": move, "aim": aim})
+                    want.append(guarded_fire(obs, move, aim))
+        steps, step_want = [], []
+        for obs in obs_list[:20]:
+            for _ in range(10):
+                x, y, d, b = gen.randrange(21), gen.randrange(21), gen.randrange(8), gen.randrange(3)
+                steps.append({"kind": "step", "rows": obs["map"], "x": x, "y": y, "d": d, "b": b})
+                nx, ny, nd, nb, out, struck = R.step(obs["map"], x, y, d, b)
+                code = {R.FLY: 0, R.BOUNCE: 1, R.STOP: 2}[out]
+                step_want.append([nx, ny, nd, nb, code] + (list(struck) if struck else []))
+        cmd_rows, cmd_want = [], []
+        for obs in obs_list:
+            for _ in range(6):
+                heads = (gen.randrange(5), gen.randrange(8), gen.randrange(2), gen.randrange(3))
+                cmd_rows.append({"kind": "commands", "obs": obs, "move": heads[0], "aim": heads[1], "fire": heads[2], "util": heads[3]})
+                cmd_want.append(commands_from_heads(obs, *heads, fire_guard=True))
+        torch.manual_seed(0)
+        src = render_module(DecisionNet(feature_dim(), 4), "shield", fire_guard=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            got = run_js(src, rows + steps + cmd_rows, Path(tmp))
+        self.assertEqual(got[: len(rows)], want)
+        self.assertEqual(got[len(rows) : len(rows) + len(steps)], step_want)
+        self.assertEqual(got[len(rows) + len(steps) :], cmd_want)
+        self.assertGreater(sum(1 for w in want if w == [1, 0]), 20)
+        self.assertGreater(sum(1 for w in want if w == [1, 1]), 200)
+
+    def test_js_act_does_not_fire_into_a_bounce_back(self):
+        torch.manual_seed(1)
+        net = DecisionNet(feature_dim(), 8)
+        with torch.no_grad():
+            net.aim.bias.zero_()
+            net.aim.bias[1] = 50.0
+            net.fire.bias.copy_(torch.tensor([0.0, 50.0]))
+        obs = _guard_obs([(11, 9)])
+        with tempfile.TemporaryDirectory() as tmp:
+            on = run_js(render_module(net, "shield", fire_guard=True), [{"kind": "act", "obs": obs}], Path(tmp) / "on")[0]
+            off = run_js(render_module(net, "shield"), [{"kind": "act", "obs": obs}], Path(tmp) / "off")[0]
+        self.assertIn({"type": "aim", "dir": 1}, on["commands"])
+        self.assertNotIn({"type": "fire"}, on["commands"])
+        self.assertIn({"type": "fire"}, off["commands"])
+
+    def test_fire_is_drawn_after_move_and_aim_and_the_stored_mask_is_exact(self):
+        from tank.v8.model import head_logp
+        from tank.v8.train import sample_heads
+
+        torch.manual_seed(2)
+        net = DecisionNet(feature_dim(), 8)
+        with torch.no_grad():
+            net.fire.bias.copy_(torch.tensor([0.0, 3.0]))
+        obs = _guard_obs([(11, 9)])
+        feat = encode_obs(obs)
+        seen = []
+
+        def never(move, aim):
+            seen.append((move, aim))
+            return [1, 0]
+
+        for _ in range(30):
+            actions, logp, _value, ok = sample_heads(net, feat, masks(obs), "cpu", False, fire_mask=never)
+            self.assertTrue(ok)
+            self.assertEqual(actions["fire"], 0)
+            self.assertEqual(seen[-1], (actions["move"], actions["aim"]))
+            stored = dict(masks(obs), fire=[1, 0])
+            with torch.no_grad():
+                out = net(torch.tensor([feat], dtype=torch.float32))
+                want = sum(
+                    float(head_logp(out[h], torch.tensor([stored[h]], dtype=torch.float32), torch.tensor([actions[h]]))[0])
+                    for h in ("move", "aim", "fire", "util")
+                )
+            self.assertAlmostEqual(logp, want, places=5)
+        fired = [sample_heads(net, feat, masks(obs), "cpu", False)[0]["fire"] for _ in range(30)]
+        self.assertGreater(sum(fired), 15)
+
+        import tank.v8.train as train_mod
+
+        args = parse_args(["--smoke", "--ticks", "120", "--skip-frozen"])
+        apply_defaults(args)
+        self.assertTrue(args.fire_guard)
+        nets = [DecisionNet(feature_dim(), 8) for _ in range(8)]
+        for n in nets:
+            with torch.no_grad():
+                n.fire.bias.copy_(torch.tensor([0.0, 3.0]))
+        calls = []
+        orig_guard = train_mod.guarded_fire
+
+        def spy(obs, move, aim, fire=None):
+            out = orig_guard(obs, move, aim, fire)
+            calls.append((move, aim, out))
+            return out
+
+        train_mod.guarded_fire = spy
+        try:
+            traj, _stats = play_round(nets, None, random.Random(3), args, "cpu", False, groups=[[0, 1, 2, 3]])
+        finally:
+            train_mod.guarded_fire = orig_guard
+        trs = [tr for i in range(4) for tr in traj[i]]
+        self.assertTrue(trs)
+        self.assertTrue(calls)
+        self.assertTrue(any(out == [1, 0] for _m, _a, out in calls))
+        for tr in trs:
+            if tr.mask_fire[1] == 0:
+                self.assertEqual(tr.fire, 0)
+        for i in range(4):
+            for tr in traj[i]:
+                with torch.no_grad():
+                    out = nets[i](torch.tensor([tr.feat], dtype=torch.float32))
+                total = 0.0
+                for head, act, mask in (
+                    ("move", tr.move, tr.mask_move),
+                    ("aim", tr.aim, tr.mask_aim),
+                    ("fire", tr.fire, tr.mask_fire),
+                    ("util", tr.util, tr.mask_util),
+                ):
+                    lp, _ = head_logp(out[head], torch.tensor([mask], dtype=torch.float32), torch.tensor([act]))
+                    total += float(lp[0])
+                self.assertAlmostEqual(total, tr.logp, places=4)
+
+    def test_flags_default_by_reward_and_reproduce_v83(self):
+        rank = parse_args(["--full"])
+        apply_defaults(rank)
+        self.assertEqual((rank.shell_rules, rank.fire_guard, rank.wasted_shot), ("platform", True, 0.05))
+        legacy = parse_args(["--full", "--reward", "default"])
+        apply_defaults(legacy)
+        self.assertEqual((legacy.shell_rules, legacy.fire_guard, legacy.wasted_shot), ("v8.2", False, 0.0))
+        v83 = parse_args(["--full", "--shell-rules", "v8.2", "--fire-guard", "off", "--wasted-shot", "0", "--hidden", "256"])
+        apply_defaults(v83)
+        self.assertEqual((v83.shell_rules, v83.fire_guard, v83.wasted_shot, v83.hidden), ("v8.2", False, 0.0, 256))
+        on = parse_args(["--full", "--shell-rules", "v8.2", "--fire-guard", "on"])
+        apply_defaults(on)
+        self.assertTrue(on.fire_guard)
+        with self.assertRaises(SystemExit):
+            apply_defaults(parse_args(["--full", "--wasted-shot", "-1"]))
 
 
 class RuntimeTests(unittest.TestCase):
