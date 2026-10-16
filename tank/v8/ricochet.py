@@ -16,7 +16,8 @@ X = (x + dx, y) and Y = (x, y + dy) the two side cells:
   both sides brick/mound, A open    stop, each side loses 1 (``squeeze_sides``)
 
 A pierce shell breaks through the first brick or mound it would stop on,
-destroying it, and flies on from that cell. A squeeze is not a break-through. ``tank.v8.replay_check``
+destroying it, and flies on from that cell. In a squeeze it breaks through
+both sides and flies on to A (replay cf343b16 tick 39). ``tank.v8.replay_check``
 replays every shell of a platform replay through this step.
 docs/tank/v8/TRAINING.md has the sources and counts.
 """
@@ -103,19 +104,29 @@ def trace(rows, x: int, y: int, direc: int, steps: int = GUARD_STEPS, cap: int =
 
     The first entry is the fire tick. The list ends when the shell stops or
     after ``steps`` ticks. A ``pierce`` shell breaks through the first brick
-    or mound it would stop on. Tanks, shells, and other tile damage are not
-    modelled.
+    or mound it would stop on, or both sides of a squeeze. Tanks, shells,
+    and other tile damage are not modelled.
     """
     out = []
     b = 0
     for _ in range(steps):
+        sx, sy, sd = x, y, direc
         x, y, direc, b, outcome, struck = step(rows, x, y, direc, b, cap)
         if outcome == STOP:
-            if not (pierce and struck is not None and tile_of(rows, *struck) in BREAKABLE):
+            if not pierce:
                 break
+            if struck is not None and tile_of(rows, *struck) in BREAKABLE:
+                rows = opened(rows, *struck)
+                x, y = struck
+            else:
+                sides = [] if struck is not None else squeeze_sides(rows, sx, sy, sd)
+                if not sides:
+                    break
+                for side in sides:
+                    rows = opened(rows, *side)
+                dx, dy = HEAD8[sd]
+                x, y = sx + dx, sy + dy
             pierce = False
-            rows = opened(rows, *struck)
-            x, y = struck
         out.append((x, y, b))
     return out
 

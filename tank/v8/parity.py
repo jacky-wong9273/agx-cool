@@ -71,11 +71,20 @@ def max_abs(a, b) -> float:
     return max(abs(float(x) - float(y)) for x, y in zip(a, b, strict=True))
 
 
+def kit_view(obs: dict) -> dict:
+    """``obs`` as ``act`` hands it to encodeObs: the cached map in ``map``, no ``_map``."""
+    out = {k: v for k, v in obs.items() if k != "_map"}
+    rows = obs.get("map") or obs.get("_map")
+    if rows:
+        out["map"] = rows
+    return out
+
+
 def check_features(obs_list: list[dict], tmp: Path) -> float:
     """JS encodeObs vs features.encode_obs. A tiny WEIGHTS stub is enough."""
     stub = DecisionNet(feature_dim(), 4)
     src = render_module(stub, "shield")
-    rows = [{"kind": "feat", "obs": obs} for obs in obs_list]
+    rows = [{"kind": "feat", "obs": kit_view(obs)} for obs in obs_list]
     got = run_js(src, rows, tmp)
     worst = 0.0
     for obs, js in zip(obs_list, got):

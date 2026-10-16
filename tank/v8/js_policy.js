@@ -8,8 +8,9 @@ var LOADOUT_NAMES = ["shield", "boost", "pierce", "cloak"];
 var TILES = [".", "g", "w", "s", "b", "m"];
 var EVENT_KINDS = ["hit_taken", "hit_dealt", "pickup", "died", "respawn", "kill", "rejected"];
 var MAX_TICKS = 1200, MAX_HP = 3, MAX_AMMO = 4, FIRE_CD = 5, SKILL_CD = 120, RELOAD = 12;
-var LIVES = 3, BOMB_CD = 40, SHIELD_TIME = 30, SHIELD_HP = 2, CLOAK_TIME = 30;
-var BOOST_TIME = 30, GUARD_TIME = 20, PIERCE_TIME = 30, BOMB_FUSE = 20;
+var LIVES = 3, BOMB_CD = 40, SHIELD_TIME = 30, SHIELD_HP = 2, CLOAK_TIME = 40;
+var BOOST_TIME = 40, GUARD_TIME = 20, PIERCE_TIME = 60, BOMB_FUSE = 20;
+var CELL_UNITS = 6, SPEED_NORMAL = 2, SPEED_BOOST = 3;
 var FEAT_KILLS = 10, FEAT_STARS = 10, FEAT_SCORE = 60;
 var RIVAL_SLOTS = 3, PICKUP_SLOTS = 8, SHELL_SLOTS = 6, BOMB_SLOTS = 4, MAP_R = 2;
 var MAX_BOUNCES = 2, GUARD_STEPS = 63;
@@ -173,6 +174,7 @@ function cellOf(obs) {
   return [Math.floor(+me.x), Math.floor(+me.y)];
 }
 
+// actions.blocked_cell: a rival holds its cell and, mid-move, the cell it left.
 function blockedCell(obs, x, y) {
   var rows = obs.map;
   var size = +obs.size || (rows ? rows.length : 0);
@@ -182,15 +184,14 @@ function blockedCell(obs, x, y) {
   if (ch !== "." && ch !== "g") return true;
   var rivals = obs.rivals || [];
   for (var i = 0; i < rivals.length; i++) {
-    var rc = rivals[i].cell || [Math.floor(+rivals[i].x), Math.floor(+rivals[i].y)];
-    if ((rc[0] | 0) === x && (rc[1] | 0) === y) return true;
-  }
-  var bombs = obs.bombs || [];
-  for (i = 0; i < bombs.length; i++) {
-    var b = bombs[i];
-    var bx = b.length === undefined ? +b.x : +b[0];
-    var by = b.length === undefined ? +b.y : +b[1];
-    if (Math.floor(bx) === x && Math.floor(by) === y) return true;
+    var r = rivals[i];
+    var rc = r.cell || [Math.floor(+r.x), Math.floor(+r.y)];
+    var rx = rc[0] | 0, ry = rc[1] | 0;
+    if (rx === x && ry === y) return true;
+    if (r.moving) {
+      var d = HEAD4[(((+r.hull || 0) % 4) + 4) % 4];
+      if (rx - d[0] === x && ry - d[1] === y) return true;
+    }
   }
   return false;
 }
@@ -251,7 +252,20 @@ function openedRows(rows, x, y) {
   return out;
 }
 
-// A pierce shell breaks through the first brick or mound it would stop on.
+function breakable(ch) {
+  return ch === "b" || ch === "m";
+}
+
+// ricochet.squeeze_sides: X and Y when a diagonal stops between two breakables.
+function squeezeSides(rows, x, y, d) {
+  var dx = HEAD8[d][0], dy = HEAD8[d][1];
+  if (!dx || !dy || solidTile(tileOf(rows, x + dx, y + dy))) return [];
+  if (breakable(tileOf(rows, x + dx, y)) && breakable(tileOf(rows, x, y + dy))) return [[x + dx, y], [x, y + dy]];
+  return [];
+}
+
+// A pierce shell breaks through the first brick or mound it would stop on,
+// or both sides of a squeeze.
 function fireHazard(rows, cx, cy, d, foot, pierce) {
   var first = shellStep(rows, cx, cy, d, 0);
   if (first[4] === 2 && first.length > 5 && tileOf(rows, first[5], first[6]) === "s") return true;
@@ -259,12 +273,18 @@ function fireHazard(rows, cx, cy, d, foot, pierce) {
   for (var k = 0; k < GUARD_STEPS; k++) {
     var st = shellStep(rows, x, y, d, b);
     if (st[4] === 2) {
-      if (!pierce || st.length < 6) break;
-      var hit = tileOf(rows, st[5], st[6]);
-      if (hit !== "b" && hit !== "m") break;
+      if (!pierce) break;
+      if (st.length > 5) {
+        if (!breakable(tileOf(rows, st[5], st[6]))) break;
+        rows = openedRows(rows, st[5], st[6]);
+        x = st[5]; y = st[6];
+      } else {
+        var sides = squeezeSides(rows, x, y, d);
+        if (!sides.length) break;
+        for (var s = 0; s < sides.length; s++) rows = openedRows(rows, sides[s][0], sides[s][1]);
+        x += HEAD8[d][0]; y += HEAD8[d][1];
+      }
       pierce = false;
-      rows = openedRows(rows, st[5], st[6]);
-      x = st[5]; y = st[6];
     } else {
       x = st[0]; y = st[1]; d = st[2]; b = st[3];
     }
@@ -279,23 +299,51 @@ function guardOn() {
   return typeof FIRE_GUARD !== "undefined" && FIRE_GUARD === true;
 }
 
-// actions._shot_cell: the cell holding the hull's center. Mid-move that is
-// the cell being left until halfway, not me.cell.
-function shotCell(obs) {
-  var x = obs.me.x, y = obs.me.y;
-  if (typeof x === "number" && typeof y === "number" && isFinite(x) && isFinite(y)) return [Math.floor(x), Math.floor(y)];
-  return cellOf(obs);
+function floorDiv(a, b) {
+  return Math.floor(a / b);
+}
+
+// actions._shot_cells: where the fire can leave from. The hull center's cell
+// at the fire tick (the one being entered on a boundary); fire waits a tick
+// behind an aim and one more behind a skill or bomb while a move slides on.
+function shotCells(obs, aim) {
+  var me = obs.me, dest = cellOf(obs), x = me.x, y = me.y;
+  if (!me.moving || typeof x !== "number" || typeof y !== "number" || !isFinite(x) || !isFinite(y)) return [dest];
+  var d = HEAD4[(((+me.hull || 0) % 4) + 4) % 4], dx = d[0], dy = d[1];
+  var half = CELL_UNITS / 2;
+  var left = Math.round(CELL_UNITS * Math.abs(dx ? dest[0] + 0.5 - x : dest[1] + 0.5 - y));
+  var boost = effectOf(me.effects, "boost");
+  var speed = boost > 0 ? SPEED_BOOST : SPEED_NORMAL;
+  var wait = (aim === undefined || ((aim % 8) + 8) % 8 === ((+me.turret || 0) % 8)) ? 0 : 1;
+  var out = [];
+  for (var delay = wait; delay <= wait + 1; delay++) {
+    var r = Math.max(0, left - delay * speed), cell;
+    if (r === 0) cell = dest;
+    else {
+      var ux = dest[0] * CELL_UNITS + half - dx * r, uy = dest[1] * CELL_UNITS + half - dy * r;
+      cell = [floorDiv(2 * ux + dx, 2 * CELL_UNITS), floorDiv(2 * uy + dy, 2 * CELL_UNITS)];
+    }
+    var seen = false;
+    for (var i = 0; i < out.length; i++) if (out[i][0] === cell[0] && out[i][1] === cell[1]) seen = true;
+    if (!seen) out.push(cell);
+  }
+  return out;
 }
 
 // actions.guarded_fire: no fire when the shot is a dud on steel or its path,
 // after a bounce, enters the shot's cell, this cell, or the move's cell.
 function guardedFire(obs, move, aim, fire) {
   if (!fire[1] || !obs.map) return fire;
-  var o = shotCell(obs);
+  var origins = shotCells(obs, aim);
   var c = cellOf(obs);
-  var foot = [o, c];
+  var foot = origins.slice();
+  foot.push(c);
   if (move >= 1 && move <= 4) foot.push([c[0] + HEAD4[move - 1][0], c[1] + HEAD4[move - 1][1]]);
-  return fireHazard(obs.map, o[0], o[1], ((aim % 8) + 8) % 8, foot, obs.me.pierce === true) ? [1, 0] : fire;
+  var d = ((aim % 8) + 8) % 8;
+  for (var i = 0; i < origins.length; i++) {
+    if (fireHazard(obs.map, origins[i][0], origins[i][1], d, foot, obs.me.pierce === true)) return [1, 0];
+  }
+  return fire;
 }
 
 function turnCommands(hull, face) {

@@ -136,7 +136,8 @@ from tank.v8.model import (
 )
 from tank.v8.parity import check_features, check_forward
 from tank.v8.reward import REWARD_MODES, stops_clock
-from tank.v8.sim import PART_TERMS, REWARD_TERMS, SHELL_RULES, Match
+from tank.v8.arena import MAP_NAMES
+from tank.v8.sim import ENGINES, PART_TERMS, REWARD_TERMS, SHELL_RULES, Match
 
 ROOT = Path(__file__).resolve().parents[2]
 FROZEN = Path(__file__).resolve().parent / "frozen"
@@ -203,6 +204,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         choices=SHELL_RULES,
         default=None,
         help="platform: steel ricochet and own-shell self-hits (default for rank); v8.2: the v8.2 shells (default otherwise)",
+    )
+    p.add_argument(
+        "--engine",
+        choices=ENGINES,
+        default=None,
+        help=(
+            "platform: the AGX executor, call cadence, vision, shell hits, skills and bombs as traced "
+            "(default with platform shells); v8.2: the v8.3 simulator"
+        ),
     )
     p.add_argument(
         "--fire-guard",
@@ -286,7 +296,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--window", type=int, default=50)
     p.add_argument("--taken-c", type=float, default=2.0)
     p.add_argument("--device", default="auto")
-    p.add_argument("--map", choices=("arena", "iron"), default="arena")
+    p.add_argument(
+        "--map",
+        choices=MAP_NAMES,
+        default=None,
+        help="platform: the 32 recorded AGX maps (default on the platform engine); arena: the local generator; iron: one fixed map",
+    )
     p.add_argument("--out", default=str(ROOT / "tank" / "v8" / "exports"))
     p.add_argument("--eval-rounds", type=int, default=None)
     p.add_argument("--eval-every", type=int, default=20, help="held-league period in full rounds; 0 disables it")
@@ -491,6 +506,12 @@ def apply_defaults(args: argparse.Namespace) -> None:
         raise SystemExit(f"--bridge must be >= 0, got {args.bridge}")
     if args.shell_rules is None:
         args.shell_rules = "platform" if args.reward == "rank" else "v8.2"
+    if args.engine is None:
+        args.engine = "platform" if args.shell_rules == "platform" else "v8.2"
+    if args.engine == "platform" and args.shell_rules != "platform":
+        raise SystemExit("--engine platform plays --shell-rules platform")
+    if args.map is None:
+        args.map = "platform" if args.engine == "platform" else "arena"
     if args.fire_guard is None:
         args.fire_guard = args.shell_rules == "platform"
     elif not isinstance(args.fire_guard, bool):
@@ -529,7 +550,7 @@ class FrozenPool:
         self._rpc({"op": "reset", "slot": str(bot)})
 
     def act(self, bot: int, obs: dict) -> dict:
-        res = self._rpc({"op": "act", "slot": str(bot), "obs": obs})
+        res = self._rpc({"op": "act", "slot": str(bot), "obs": {k: v for k, v in obs.items() if k != "_map"}})
         if not res.get("ok"):
             return fallback_act(bool(obs.get("first")))
         out = res.get("out") or {}
@@ -879,6 +900,7 @@ def play_round(
             forfeit_rate=forfeit_rate,
             shell_rules=getattr(args, "shell_rules", None),
             wasted_shot=float(getattr(args, "wasted_shot", 0.0) or 0.0),
+            engine=getattr(args, "engine", None),
         )
         seats = []
         for seat, bot in enumerate(bots):
@@ -1150,6 +1172,7 @@ def round_sample(round_no: int, stats: list, losses: list[dict], lr: float, entr
         "idle_penalty": getattr(args, "idle_penalty", IDLE_PENALTY),
         "star_denied": getattr(args, "star_denied", STAR_DENIED),
         "shell_rules": getattr(args, "shell_rules", None),
+        "engine": getattr(args, "engine", None),
         "fire_guard": bool(getattr(args, "fire_guard", False)),
         "wasted_shot": float(getattr(args, "wasted_shot", 0.0) or 0.0),
         "part_terms": list(PART_TERMS),
@@ -1186,7 +1209,7 @@ def render_round_md(doc: dict) -> str:
             f"Seed {doc['seed']}. Map {doc['map']}. Ticks {doc['ticks']}. "
             f"Reward {doc['reward']}. Hidden {doc['hidden']}. "
             f"lr {_fmt_lr(doc['lr'])}. entropy {float(doc['entropy']):.4f}. "
-            f"Shells {doc.get('shell_rules')}. Fire guard {'on' if doc.get('fire_guard') else 'off'}. "
+            f"Engine {doc.get('engine')}. Shells {doc.get('shell_rules')}. Fire guard {'on' if doc.get('fire_guard') else 'off'}. "
             f"Wasted shot {float(doc.get('wasted_shot') or 0.0):g}."
         ),
         "",
@@ -1965,8 +1988,8 @@ def main(argv: list[str] | None = None) -> dict:
     rng = random.Random(args.seed)
     log(
         f"tank v8.4 seed={args.seed} device={device} reward={args.reward} "
-        f"shell_rules={args.shell_rules} fire_guard={'on' if args.fire_guard else 'off'} "
-        f"wasted_shot={args.wasted_shot:g} "
+        f"engine={args.engine} map={args.map} shell_rules={args.shell_rules} "
+        f"fire_guard={'on' if args.fire_guard else 'off'} wasted_shot={args.wasted_shot:g} "
         f"star_warmup={args.star_warmup} rounds={args.rounds} ticks={args.ticks} hidden={hidden_text(args.hidden)} "
         f"features={dim} smoke={args.smoke} early_stop=off eval_every={args.eval_every} "
         f"eval_rounds={args.eval_rounds} scripted_tables={args.scripted_tables} "
@@ -2158,6 +2181,8 @@ def main(argv: list[str] | None = None) -> dict:
             "window": args.window,
             "taken_c": args.taken_c,
             "cut": "v8.4",
+            "engine": args.engine,
+            "map": args.map,
             "shell_rules": args.shell_rules,
             "fire_guard": args.fire_guard,
             "wasted_shot": args.wasted_shot,

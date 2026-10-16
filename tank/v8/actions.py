@@ -6,8 +6,10 @@ Heads
   fire  0 no, 1 fire (only if ammo and fireCd allow it)
   util  0 none, 1 skill, 2 bomb
 
-Hard blocks: no go onto solid, water, a rival, or a bomb; no aim outside
-0..7; queue length ≤ 16; empty plans become a single wait.
+Hard blocks: no go onto solid, water, or a cell a rival holds (both ends
+of a rival's move in progress, as the platform rejects it); no aim outside
+0..7; queue length ≤ 16; empty plans become a single wait. Bombs do not
+block a go on the platform (TRACE), so they are not masked.
 
 Fire guard (v8.4, ``guarded_fire``): fire is also illegal when the shot is
 stopped by steel on its first cell, or when its path on the current map,
@@ -20,7 +22,18 @@ from __future__ import annotations
 
 import math
 
-from tank.v8.constants import HEAD4, MAX_COMMANDS, N_AIM, N_FIRE, N_MOVE, N_UTIL, PASSABLE
+from tank.v8.constants import (
+    CELL_UNITS,
+    HEAD4,
+    MAX_COMMANDS,
+    N_AIM,
+    N_FIRE,
+    N_MOVE,
+    N_UTIL,
+    PASSABLE,
+    SPEED_BOOST,
+    SPEED_NORMAL,
+)
 from tank.v8.ricochet import fire_hazard
 
 WAIT = {"type": "wait"}
@@ -42,22 +55,65 @@ def _cell_of_me(obs: dict) -> tuple[int, int]:
     return int(math.floor(float(me["x"]))), int(math.floor(float(me["y"])))
 
 
-def _shot_cell(obs: dict) -> tuple[int, int]:
-    """The cell a shell leaves from: the one holding the hull's center.
+def _finite(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
-    Mid-move that is the cell being left until the hull is past halfway,
-    not ``me.cell`` (the destination). Platform traces: 411 of 427 fires
-    issued mid-move. A stationary tank's is ``me.cell``.
+
+def _shot_cells(obs: dict, aim: int | None = None) -> list[tuple[int, int]]:
+    """Cells the shell can leave from when this plan's fire runs.
+
+    The platform fires from the cell holding the hull's center at the start
+    of the fire tick, the cell being entered on a boundary (TRACE: 4,742 of
+    4,742 shots). Fire waits one tick behind an aim and one more behind a
+    skill or bomb, and a move in progress keeps sliding meanwhile, so a
+    moving tank's shot can leave from either side of the boundary. A
+    stationary tank's is ``me.cell``: the plan's go comes after the fire.
     """
     me = obs["me"]
+    dest = _cell_of_me(obs)
     x, y = me.get("x"), me.get("y")
-    if all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in (x, y)):
-        return int(math.floor(x)), int(math.floor(y))
-    return _cell_of_me(obs)
+    if not me.get("moving") or not (_finite(x) and _finite(y)):
+        return [dest]
+    dx, dy = HEAD4[int(me.get("hull") or 0) % 4]
+    half = CELL_UNITS // 2
+    left = round(CELL_UNITS * abs((dest[0] + 0.5 - x) if dx else (dest[1] + 0.5 - y)))
+    effects = me.get("effects")
+    boost = effects.get("boost", 0) if isinstance(effects, dict) else 0
+    speed = SPEED_BOOST if _finite(boost) and boost > 0 else SPEED_NORMAL
+    wait = 0 if aim is None or int(aim) % 8 == int(me.get("turret") or 0) % 8 else 1
+    out = []
+    for delay in (wait, wait + 1):
+        r = max(0, left - delay * speed)
+        if r == 0:
+            cell = dest
+        else:
+            ux = dest[0] * CELL_UNITS + half - dx * r
+            uy = dest[1] * CELL_UNITS + half - dy * r
+            cell = ((2 * ux + dx) // (2 * CELL_UNITS), (2 * uy + dy) // (2 * CELL_UNITS))
+        if cell not in out:
+            out.append(cell)
+    return out
+
+
+def _shot_cell(obs: dict) -> tuple[int, int]:
+    """The cell a fire issued with nothing ahead of it leaves from."""
+    return _shot_cells(obs)[0]
 
 
 def _rows(obs: dict):
     return obs.get("map") or obs.get("_map")
+
+
+def _rival_cells(r: dict) -> list[tuple[int, int]]:
+    """``r.cell`` (a move's destination) and, mid-move, the cell it left. TRACE: 143 of 143 blocked_tank."""
+    rc = r.get("cell")
+    if rc is None:
+        rc = [int(math.floor(float(r["x"]))), int(math.floor(float(r["y"])))]
+    cells = [(int(rc[0]), int(rc[1]))]
+    if r.get("moving"):
+        dx, dy = HEAD4[int(r.get("hull") or 0) % 4]
+        cells.append((cells[0][0] - dx, cells[0][1] - dy))
+    return cells
 
 
 def blocked_cell(obs: dict, x: int, y: int) -> bool:
@@ -71,17 +127,7 @@ def blocked_cell(obs: dict, x: int, y: int) -> bool:
     if ch not in PASSABLE:
         return True
     for r in obs.get("rivals") or []:
-        rc = r.get("cell")
-        if rc is None:
-            rc = [int(math.floor(float(r["x"]))), int(math.floor(float(r["y"])))]
-        if int(rc[0]) == x and int(rc[1]) == y:
-            return True
-    for b in obs.get("bombs") or []:
-        if isinstance(b, dict):
-            bx, by = float(b["x"]), float(b["y"])
-        else:
-            bx, by = float(b[0]), float(b[1])
-        if int(math.floor(bx)) == x and int(math.floor(by)) == y:
+        if (x, y) in _rival_cells(r):
             return True
     return False
 
@@ -124,13 +170,14 @@ def guarded_fire(obs: dict, move: int, aim: int, fire: list[int] | None = None) 
     rows = _rows(obs)
     if not out[1] or rows is None:
         return out
-    origin = _shot_cell(obs)
+    origins = _shot_cells(obs, aim)
     cx, cy = _cell_of_me(obs)
-    foot = [origin, (cx, cy)]
+    foot = origins + [(cx, cy)]
     if 1 <= int(move) <= 4:
         dx, dy = HEAD4[int(move) - 1]
         foot.append((cx + dx, cy + dy))
-    if fire_hazard(rows, origin, int(aim) % 8, foot, pierce=obs["me"].get("pierce") is True):
+    pierce = obs["me"].get("pierce") is True
+    if any(fire_hazard(rows, o, int(aim) % 8, foot, pierce=pierce) for o in origins):
         out[1] = 0
     return out
 

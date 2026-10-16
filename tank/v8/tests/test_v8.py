@@ -1042,7 +1042,9 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertEqual(full.eval_every, 20)
         self.assertEqual(full.eval_rounds, 3)
         self.assertEqual(full.scripted_tables, 3)
-        self.assertEqual(full.hidden, (256, 128))
+        self.assertEqual(full.hidden, 128)
+        self.assertEqual((full.engine, full.map, full.shell_rules), ("platform", "platform", "platform"))
+        self.assertEqual((legacy.engine, legacy.map, legacy.shell_rules), ("v8.2", "arena", "v8.2"))
         self.assertEqual(full.lr, 1e-3)
         self.assertEqual(full.lr_end, 1e-4)
         self.assertEqual(full.warmup, 20)
@@ -2050,10 +2052,10 @@ class RankRewardTests(unittest.TestCase):
 
         for mode, mid_slide in (("rank", 0), ("default", 1)):
             m = Match(seed=0, map_name="iron", max_ticks=10, reward_mode=mode)
-            tank = m.tanks[2]
+            tank = next(t for t in m.tanks if m.spawn_of(t.seat) == 0)
             self.assertEqual((tank.cell, tank.hull), ((2, 2), 1))
             m.pickups.append(Pickup("star", *_center((3, 2))))
-            _step(m, {2: [{"type": "go"}]})
+            _step(m, {tank.seat: [{"type": "go"}]})
             _step(m)
             self.assertEqual(tank.cell, (3, 2))
             self.assertTrue(tank.moving)
@@ -2542,8 +2544,11 @@ class ShellRuleTests(unittest.TestCase):
         shooter.fire_cd = 0
         shooter.turret = 6
         _step(match, {0: [{"type": "fire"}]})
+        # The platform calls a seat at most every MIN_ACT_GAP ticks.
+        _step(match)
         shooter.fire_cd = 0
-        shooter.turret = 2
+        # North: the shell reaches the wall before the window closes at 20.
+        shooter.turret = 0
         _put(rival, 15, 3)
         _step(match, {0: [{"type": "fire"}]})
         while match.tick < 20:
@@ -2700,28 +2705,36 @@ class FireGuardTests(unittest.TestCase):
         self.assertEqual(guarded_fire(mirror, 0, 7), [1, 1])
         self.assertEqual(guarded_fire(mirror, 1, 7), [1, 0])
         self.assertEqual(guarded_fire(mirror, 3, 7), [1, 1])
-        # Mid-move the shell leaves the cell holding the hull's center, not
-        # me.cell: early in a move east, the north-east shot still hits the
-        # (11, 9) corner and comes back; past halfway it leaves from (11, 10).
+        # Mid-move the shell leaves the cell holding the hull's center at the
+        # fire tick, not me.cell. A third of the way east with the turret
+        # already north-east, the fire runs this tick from (10, 10), hits the
+        # (11, 9) corner and comes back. Behind an aim it runs a tick later,
+        # past halfway, from (11, 10), and misses the corner.
         early = _moving_obs(corner, (10, 10), (11, 10), 1 / 3, 1)
         late = _moving_obs(corner, (10, 10), (11, 10), 2 / 3, 1)
+        self.assertEqual(guarded_fire(early, 0, 1), [1, 1])
+        self.assertEqual(guarded_fire(late, 0, 1), [1, 1])
+        early["me"]["turret"] = 1
         self.assertEqual(guarded_fire(early, 0, 1), [1, 0])
+        late["me"]["turret"] = 1
         self.assertEqual(guarded_fire(late, 0, 1), [1, 1])
         cooling = _guard_obs([])
         cooling["me"]["fireCd"] = 3
         self.assertEqual(guarded_fire(cooling, 0, 2), [1, 0])
-        self.assertEqual(guarded_fire(dict(corner, map=None), 0, 1), [1, 1])
+        blind = {k: v for k, v in corner.items() if k != "_map"}
+        self.assertEqual(guarded_fire(dict(blind, map=None), 0, 1), [1, 1])
         turret = int(corner["me"]["turret"])
         self.assertNotIn({"type": "fire"}, commands_from_heads(corner, 0, 1, 1, 0, fire_guard=True))
         self.assertIn({"type": "fire"}, commands_from_heads(corner, 0, 1, 1, 0))
         self.assertIn({"type": "fire"}, commands_from_heads(corner, 0, 2, 1, 0, fire_guard=True))
         self.assertEqual(turret, 0)
 
-    def test_simulator_decisions_are_stationary_so_the_shot_cell_is_me_cell(self):
+    def test_v82_decisions_are_stationary_so_the_shot_cell_is_me_cell(self):
         from tank.v8.actions import _cell_of_me, _shot_cell
 
         gen = random.Random(4)
-        match = Match(seed=4, max_ticks=300, reward_mode="rank")
+        match = Match(seed=4, max_ticks=300, reward_mode="default")
+        self.assertEqual(match.engine, "v8.2")
         seen = 0
         while not match.finished and match.tick < match.max_ticks:
             decisions = {}
@@ -2733,6 +2746,38 @@ class FireGuardTests(unittest.TestCase):
                 decisions[seat] = [gen.choice(({"type": "go"}, {"type": "turn", "side": "left"}, {"type": "fire"}))]
             match.finish(decisions)
         self.assertGreater(seen, 100)
+
+    def test_platform_calls_come_mid_move_and_every_shot_leaves_from_a_predicted_cell(self):
+        from tank.v8.actions import _shot_cells
+
+        gen = random.Random(4)
+        match = Match(seed=4, max_ticks=600, reward_mode="rank")
+        self.assertEqual(match.engine, "platform")
+        moving = fired = 0
+        pending = {}
+        while not match.finished and match.tick < match.max_ticks:
+            decisions = {}
+            for seat in match.begin():
+                obs = match.observation(seat)
+                tank = match.tanks[seat]
+                moving += bool(obs["me"]["moving"])
+                aim = gen.randrange(8)
+                plan = [{"type": "skill"}] if gen.random() < 0.3 else []
+                if aim != obs["me"]["turret"]:
+                    plan.append({"type": "aim", "dir": aim})
+                plan.append({"type": "fire"})
+                plan += [{"type": "turn", "side": gen.choice(("left", "right"))}] * gen.randrange(3) + [{"type": "go"}]
+                pending[seat] = (set(_shot_cells(obs, aim)), tank.shots)
+                decisions[seat] = plan
+            match.finish(decisions)
+            for seat, (cells, shots) in list(pending.items()):
+                tank = match.tanks[seat]
+                if tank.shots > shots:
+                    self.assertIn(tank.tick_cell, cells, (match.tick, seat))
+                    fired += 1
+                    del pending[seat]
+        self.assertGreater(moving, 100)
+        self.assertGreater(fired, 100)
 
     def test_js_guard_step_and_commands_match_python(self):
         from tank.v8 import ricochet as R
@@ -2995,19 +3040,22 @@ class BudgetTests(unittest.TestCase):
         from tank.v8.constants import HIDDEN
 
         self.assertEqual(feature_dim(), 348)
-        self.assertEqual(HIDDEN, (256, 128))
+        self.assertEqual(HIDDEN, (128, 128))
         net = DecisionNet(feature_dim())
-        self.assertEqual(net.hidden, (256, 128))
-        self.assertEqual((tuple(net.fc1.weight.shape), tuple(net.fc2.weight.shape)), ((256, 348), (128, 256)))
+        self.assertEqual(net.hidden, 128)
+        self.assertEqual((tuple(net.fc1.weight.shape), tuple(net.fc2.weight.shape)), ((128, 348), (128, 128)))
         self.assertEqual(tuple(net.move.weight.shape), (5, 128))
-        self.assertEqual(param_count(348, HIDDEN), 125_207)
+        self.assertEqual(param_count(348, HIDDEN), 64_151)
+        self.assertEqual(param_count(348, (160, 128)), 79_415)
+        self.assertEqual(param_count(348, (256, 128)), 125_207)
         self.assertEqual(param_count(348, 256), 161_047)
+        self.assertLess(param_count(348, HIDDEN), param_count(348, 256) / 2)
         for hidden in (64, 128, 256, (256, 128), (192, 96)):
             params = sum(p.numel() for p in DecisionNet(feature_dim(), hidden).parameters())
             self.assertEqual(params, param_count(feature_dim(), hidden), hidden)
         for h in (64, 128, 256):
             self.assertEqual(param_count(348, h), h * h + 373 * h + 23)
-        self.assertEqual((hidden_text(HIDDEN), hidden_text(256), hidden_text((128, 128))), ("256,128", "256", "128"))
+        self.assertEqual((hidden_text(HIDDEN), hidden_text(256), hidden_text((256, 128))), ("128", "256", "256,128"))
 
     def test_verdict_scales_every_limit_by_the_platform_factor_and_load(self):
         from tank.v8.budget import SCALE, verdict
@@ -3070,6 +3118,10 @@ class BudgetTests(unittest.TestCase):
             net = DecisionNet(feature_dim())
             if saturated:
                 saturate(net)
+            with torch.no_grad():
+                # Random heads rarely pick fire; the fire path must run.
+                net.fire.weight[1].copy_(net.fire.weight[0])
+                net.fire.bias.copy_(torch.tensor([0.0, 4.0]))
             with torch.no_grad():
                 h1 = torch.relu(net.fc1(x))
                 h2 = net.trunk(x)

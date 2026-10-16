@@ -95,7 +95,7 @@ def encode_obs(obs: dict, map_rows: list[str] | None = None) -> list[float]:
     effects = me.get("effects") or {}
     skill = me.get("skill") or ""
     center = obs.get("center") or [size / 2.0, size / 2.0]
-    rows = obs.get("map") or map_rows
+    rows = obs.get("map") or obs.get("_map") or map_rows
 
     v: list[float] = []
     v.append(float(obs.get("tick") or 0) / MAX_TICKS)
