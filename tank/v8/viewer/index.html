@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tank v8 viewer: AGX Cool replays and the simulator</title>
+<style>
+  :root {
+    --bg: #1d1a17; --panel: #27231f; --line: #3a342e; --text: #ece3d3; --dim: #a39886; --accent: #f0bf3c;
+    --bad: #e0532f; --ok: #5fae72; --s0: #d9653b; --s1: #2f8f9d; --s2: #8a6cc4; --s3: #c9a032;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 3; }
+  header .brand { font-weight: 700; letter-spacing: .02em; }
+  header .brand small { color: var(--dim); font-weight: 400; margin-left: 6px; }
+  select, button, .file { background: #332e29; color: var(--text); border: 1px solid #4a423a; border-radius: 6px; padding: 5px 9px; font: inherit; cursor: pointer; }
+  select { max-width: 520px; }
+  button:hover, .file:hover, select:hover { border-color: #6b6052; }
+  button.on { background: var(--accent); color: #241f1a; border-color: var(--accent); }
+  .file input { display: none; }
+  #status { color: var(--dim); }
+  #status.err { color: var(--bad); }
+  #drop { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(20,17,14,.85); font-size: 22px; z-index: 9; border: 3px dashed var(--accent); }
+  #drop.show { display: flex; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; padding: 14px 16px 6px; }
+  .pane { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-width: 0; }
+  .pane.diff { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad) inset; }
+  .pane h2 { margin: 0 0 2px; font-size: 14px; display: flex; gap: 8px; align-items: baseline; }
+  .pane h2 .tag { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 10px; background: #3b342d; color: var(--dim); }
+  .pane h2 .tag.platform { background: #6b4a1f; color: #ffe2a8; }
+  .pane h2 .tag.shadow, .pane h2 .tag.sim { background: #23474d; color: #bfe9ef; }
+  .pane .sub { color: var(--dim); font-size: 12px; margin-bottom: 8px; min-height: 17px; }
+  .board { width: 100%; aspect-ratio: 1 / 1; display: block; border-radius: 6px; background: #d7c7a2; }
+  .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  .card { background: #1f1c19; border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 6px; padding: 5px 7px; font-size: 12px; min-width: 0; }
+  .card.dead { opacity: .55; }
+  .card .top { display: flex; justify-content: space-between; font-weight: 700; }
+  .card .top span:last-child { color: var(--accent); }
+  .card .row { color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .pips { letter-spacing: 1px; }
+  .card .fx { color: #bfe9ef; }
+  .card .forced { color: #c7b98f; font-style: italic; }
+  .lists { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 8px; }
+  .log, .diffs { background: #1a1714; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; height: 150px; overflow: auto; }
+  .diffs { height: auto; max-height: 110px; border-color: var(--bad); color: #ffb8a3; display: none; }
+  .diffs.show { display: block; }
+  .log .t { color: var(--dim); }
+  .log .now { color: var(--text); }
+  .log .old { color: #7f7566; }
+  .log .k-hit, .log .k-kill { color: #ff9b7d; }
+  .log .k-clash { color: #ffcf6b; }
+  .log .k-ricochet { color: #e8f2f2; }
+  .log .k-rejected, .log .k-fault { color: #c79b8b; }
+  footer { position: sticky; bottom: 0; background: var(--panel); border-top: 1px solid var(--line); padding: 8px 16px 10px; z-index: 3; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .bar .tick { font: 600 14px ui-monospace, Menlo, monospace; min-width: 120px; text-align: center; }
+  #slider { flex: 1 1 320px; accent-color: var(--accent); }
+  #timeline { width: 100%; height: 26px; display: block; margin-top: 6px; border-radius: 4px; background: #1a1714; cursor: pointer; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; color: var(--dim); font-size: 12px; margin-top: 6px; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+  .empty { grid-column: 1 / -1; color: var(--dim); padding: 40px; text-align: center; border: 1px dashed var(--line); border-radius: 10px; }
+  .empty code { color: var(--text); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">tank v8 viewer <small>AGX Cool replay ↔ simulator</small></div>
+  <select id="pick" title="Traces listed in data/index.json"></select>
+  <label class="file" title="Open viewer .json.gz files or an agx.cool replay.json (two files: side by side)">Open files…<input type="file" id="files" multiple accept=".json,.gz,application/json,application/gzip"></label>
+  <button id="swap" title="Swap the panes">⇄</button>
+  <span id="status"></span>
+</header>
+<main id="panes"><div class="empty">Loading <code>data/index.json</code>…</div></main>
+<footer>
+  <div class="bar">
+    <button id="first" title="First tick (Home)">⏮</button>
+    <button id="back10" title="−10 ticks (Shift+←)">−10</button>
+    <button id="back" title="−1 tick (←)">◀</button>
+    <button id="play" title="Play / pause (Space)">▶</button>
+    <button id="fwd" title="+1 tick (→)">▶︎|</button>
+    <button id="fwd10" title="+10 ticks (Shift+→)">+10</button>
+    <button id="last" title="Last tick (End)">⏭</button>
+    <select id="speed" title="Ticks per second ([ and ])">
+      <option value="5">5 t/s</option><option value="10">10 t/s</option><option value="20" selected>20 t/s</option>
+      <option value="40">40 t/s</option><option value="80">80 t/s</option><option value="160">160 t/s</option>
+    </select>
+    <span class="tick" id="tick">tick –</span>
+    <input type="range" id="slider" min="0" max="0" value="0">
+    <button id="prevMark" title="Previous marked tick (P)">◁ mark</button>
+    <button id="nextMark" title="Next marked tick (N): differences, else clashes, hits and kills">mark ▷</button>
+    <button id="trails" class="on" title="Shell trails (T)">trails</button>
+  </div>
+  <canvas id="timeline" title="Timeline: red = shadow difference, orange = clash, pink = hit, black = kill. Click to jump."></canvas>
+  <div class="legend">
+    <span><i style="background:#d7c7a2"></i>floor</span><span><i style="background:#b0674a"></i>brick (2 hits)</span>
+    <span><i style="background:#a8845a"></i>mound (1 hit)</span><span><i style="background:#76838a"></i>steel (reflects diagonals)</span>
+    <span><i style="background:#98a860"></i>grass</span><span><i style="background:#6fa3a8"></i>water</span>
+    <span><i style="background:#f0bf3c"></i>star</span><span><i style="background:#d47f38"></i>ammo</span><span><i style="background:#5fae72"></i>repair</span>
+    <span><i style="background:#e0532f"></i>bomb</span>
+    <span>✦ ricochet · ✕ clash · ◯ hit · dashed hull = fed from the replay</span>
+  </div>
+</footer>
+<div id="drop">Drop viewer .json.gz files or agx.cool replay.json</div>
+<script>
+"use strict";
+const SEAT = ["#d9653b", "#2f8f9d", "#8a6cc4", "#c9a032"];
+const TILE = { ".": "#d7c7a2", g: "#98a860", w: "#6fa3a8", s: "#76838a", b: "#b0674a", m: "#a8845a" };
+const PICK = { star: "#f0bf3c", ammo: "#d47f38", repair: "#5fae72" };
+const BOMB = "#e0532f", DEAD = "#5a534a";
+const HEAD8 = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+const HEAD4 = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const DIR8 = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+const SPAWN = [[2, 2], [18, 2], [18, 18], [2, 18]];
+const $ = (id) => document.getElementById(id);
+
+const state = { docs: [], tick: 0, ticks: [], playing: false, speed: 20, trails: true, index: [], marks: [], last: 0, acc: 0 };
+
+// ---------- loading ----------
+async function bytesToDoc(buf, name) {
+  let bytes = new Uint8Array(buf), text;
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    text = await new Response(stream).text();
+  } else {
+    text = new TextDecoder().decode(bytes);
+  }
+  const raw = JSON.parse(text);
+  if (raw.format === "tank-v8-viewer/1") return prepare(raw);
+  if (raw.streams && raw.descriptor) return prepare(fromPlatformReplay(raw));
+  throw new Error(`${name}: neither a tank-v8-viewer/1 file nor an agx.cool replay.json`);
+}
+
+async function fetchDoc(file) {
+  const res = await fetch(`data/${file}`);
+  if (!res.ok) throw new Error(`data/${file}: HTTP ${res.status}`);
+  return bytesToDoc(await res.arrayBuffer(), file);
+}
+
+function fromPlatformReplay(doc) {
+  // Same frames as tank.v8.viewer_export.from_replay.
+  const meta = doc.streams.public_static[0].replay;
+  const rows = meta.map.tiles.slice();
+  const states = new Map();
+  for (const f of doc.streams.public_frames) if (!states.has(f.state.tick)) states.set(f.state.tick, f.state);
+  const events = new Map();
+  for (const e of doc.streams.public_events) {
+    if (!events.has(e.frame)) events.set(e.frame, []);
+    events.get(e.frame).push(e.event);
+  }
+  const frames = [...states.keys()].sort((a, b) => a - b).map((tick) => {
+    const st = states.get(tick), evs = events.get(tick) || [];
+    const terrain = [];
+    for (const e of evs) {
+      if (e.type === "terrain_destroyed") terrain.push([e.i, e.j, ".", 0]);
+      else if (e.type === "terrain_damaged") terrain.push([e.i, e.j, e.tile, e.hp]);
+    }
+    return { tick, tanks: st.tanks || [], shells: st.shells || [], bombs: st.bombs || [], pickups: st.pickups || [], events: evs.filter((e) => e.type !== "loadout"), terrain };
+  });
+  const d = doc.descriptor;
+  return {
+    format: "tank-v8-viewer/1", source: "platform", title: `AGX Cool replay ${d.job_id.slice(0, 8)}`, job_id: d.job_id,
+    size: meta.map.width || rows.length, map: rows,
+    roster: meta.roster.map((r) => ({ seat: r.seat, skill: r.skill, spawn_index: r.spawn_index })), result: d.result || {}, frames,
+  };
+}
+
+function prepare(doc) {
+  const n = doc.size || doc.map.length;
+  doc.n = n;
+  doc.byTick = new Map();
+  doc.grids = [];
+  const tiles = doc.map.map((r) => r.split(""));
+  const hp = tiles.map((r) => r.map((ch) => (ch === "b" ? 2 : ch === "m" ? 1 : 0)));
+  doc.frames.forEach((f, i) => {
+    doc.byTick.set(f.tick, i);
+    for (const [x, y, ch, h] of f.terrain || []) { tiles[y][x] = ch; hp[y][x] = h; }
+    doc.grids.push({ tiles: tiles.map((r) => r.join("")), hp: hp.map((r) => r.slice()) });
+    f.shellById = new Map((f.shells || []).map((s) => [s.id, s]));
+    f.marks = 0;
+    for (const e of f.events || []) {
+      if (e.type === "clash") f.marks |= 1;
+      else if (e.type === "hit") f.marks |= 2;
+      else if (e.type === "kill" || e.type === "died") f.marks |= 4;
+    }
+    if (f.diff && f.diff.length) f.marks |= 8;
+  });
+  return doc;
+}
+
+async function loadIndex() {
+  try {
+    const res = await fetch("data/index.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    state.index = (await res.json()).traces || [];
+  } catch (err) {
+    state.index = [];
+    setStatus(`No data/index.json (${err.message}). Serve this folder over HTTP, or open files.`, true);
+  }
+  const pick = $("pick");
+  pick.innerHTML = "";
+  const groups = new Map(), singles = [];
+  for (const e of state.index) {
+    if (e.job_id) {
+      if (!groups.has(e.job_id)) groups.set(e.job_id, []);
+      groups.get(e.job_id).push(e);
+    } else singles.push(e);
+  }
+  const options = [];
+  for (const [job, list] of groups) {
+    const plat = list.find((e) => e.source === "platform");
+    const shadows = list.filter((e) => e.source === "shadow");
+    if (plat && shadows.length) {
+      for (const sh of shadows) {
+        const t = sh.totals ? ` (diff frames ${sh.totals.diff_frames}/${sh.totals.frames}, call mismatches ${sh.totals.call_mismatch})` : "";
+        options.push({ label: `${job.slice(0, 8)}: AGX Cool | simulator shadow${sh.file.includes("_free") ? " free" : ""}${t}`, files: [plat.file, sh.file] });
+      }
+    }
+    for (const e of list) options.push({ label: e.title, files: [e.file] });
+  }
+  for (const e of singles) options.push({ label: e.title, files: [e.file] });
+  for (const [i, o] of options.entries()) {
+    const opt = document.createElement("option");
+    opt.value = String(i);
+    opt.textContent = o.label;
+    pick.appendChild(opt);
+  }
+  state.options = options;
+  if (!options.length) {
+    $("panes").innerHTML = '<div class="empty">No traces in <code>data/</code>. Write some with<br><code>python3 -m tank.v8.viewer_export pair docs/tank/traces/&lt;…&gt;_replay.json</code><br>or drop files here.</div>';
+    return;
+  }
+  const want = new URLSearchParams(location.hash.slice(1));
+  let start = 0;
+  if (want.get("files")) {
+    const files = want.get("files").split(",");
+    const found = options.findIndex((o) => o.files.join(",") === files.join(","));
+    if (found >= 0) start = found;
+  }
+  pick.value = String(start);
+  await openOption(start, want.get("tick"));
+}
+
+async function openOption(i, tick) {
+  const o = state.options[i];
+  setStatus(`Loading ${o.files.join(" + ")}…`);
+  try {
+    const docs = await Promise.all(o.files.map(fetchDoc));
+    show(docs, tick != null ? Number(tick) : null);
+    history.replaceState(null, "", `#files=${o.files.join(",")}`);
+  } catch (err) {
+    setStatus(err.message, true);
+  }
+}
+
+async function openFiles(fileList) {
+  const files = [...fileList].slice(0, 2);
+  try {
+    const docs = await Promise.all(files.map(async (f) => bytesToDoc(await f.arrayBuffer(), f.name)));
+    show(docs, null);
+  } catch (err) {
+    setStatus(err.message, true);
+  }
+}
+
+function setStatus(msg, bad) {
+  const s = $("status");
+  s.textContent = msg || "";
+  s.className = bad ? "err" : "";
+}
+
+// ---------- panes ----------
+function show(docs, tick) {
+  docs.sort((a, b) => (a.source === "platform" ? -1 : b.source === "platform" ? 1 : 0));
+  state.docs = docs;
+  const ticks = new Set();
+  for (const d of docs) for (const f of d.frames) ticks.add(f.tick);
+  state.ticks = [...ticks].sort((a, b) => a - b);
+  const slider = $("slider");
+  slider.max = String(Math.max(0, state.ticks.length - 1));
+  buildPanes();
+  buildMarks();
+  const at = tick != null ? Math.max(0, state.ticks.findIndex((t) => t >= tick)) : 0;
+  setTickIndex(at);
+  const totals = docs.map((d) => d.result && d.result.totals).find(Boolean);
+  setStatus(totals ? `shadow: ${totals.diff_frames} of ${totals.frames} frames differ, ${totals.call_mismatch} call mismatches in ${totals.calls} calls` : `${docs.length} trace${docs.length > 1 ? "s" : ""} loaded`);
+}
+
+function buildPanes() {
+  const main = $("panes");
+  main.innerHTML = "";
+  for (const doc of state.docs) {
+    const pane = document.createElement("section");
+    pane.className = "pane";
+    const label = { platform: "AGX Cool", shadow: "simulator shadow", sim: "simulator" }[doc.source] || doc.source;
+    pane.innerHTML = `
+      <h2><span class="tag ${doc.source}">${label}</span><span class="title"></span></h2>
+      <div class="sub"></div>
+      <canvas class="board"></canvas>
+      <div class="hud"></div>
+      <div class="lists"><div class="diffs"></div><div class="log"></div></div>`;
+    pane.querySelector(".title").textContent = doc.title;
+    pane.querySelector(".sub").textContent = describe(doc);
+    main.appendChild(pane);
+    doc.pane = pane;
+    doc.canvas = pane.querySelector(".board");
+    doc.hud = pane.querySelector(".hud");
+    doc.log = pane.querySelector(".log");
+    doc.diffs = pane.querySelector(".diffs");
+  }
+  resize();
+}
+
+function describe(doc) {
+  const roster = (doc.roster || []).map((r) => `seat ${r.seat} ${r.skill || "?"}${r.policy ? " " + r.policy : ""}`).join(" · ");
+  const res = doc.result || {};
+  const extra = doc.source === "shadow" ? ` · seat ${doc.seat} runs its training.jsonl commands${doc.free ? ", free-running" : ""}` : doc.engine ? ` · engine ${doc.engine}` : "";
+  const ranks = res.ranks ? ` · ranks ${res.ranks.join("/")}` : res.places ? ` · places ${res.places.join("/")}` : "";
+  return roster + extra + ranks;
+}
+
+function resize() {
+  for (const doc of state.docs) {
+    const c = doc.canvas, w = c.clientWidth, dpr = window.devicePixelRatio || 1;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(w * dpr);
+  }
+  drawTimeline();
+  render();
+}
+
+// ---------- drawing ----------
+function frameAt(doc, k) {
+  const tick = state.ticks[k];
+  let i = doc.byTick.get(tick);
+  if (i === undefined) {
+    i = -1;
+    for (const [t, j] of doc.byTick) if (t <= tick) i = Math.max(i, j);
+  }
+  return i < 0 ? null : i;
+}
+
+function render() {
+  for (const doc of state.docs) {
+    const i = frameAt(doc, state.tick);
+    if (i === null) continue;
+    drawBoard(doc, i);
+    drawHud(doc, i);
+    drawLog(doc, i);
+  }
+  const tick = state.ticks[state.tick];
+  $("tick").textContent = `tick ${tick ?? "–"} / ${state.ticks[state.ticks.length - 1] ?? "–"}`;
+  $("slider").value = String(state.tick);
+  drawTimeline();
+}
+
+function drawBoard(doc, i) {
+  const c = doc.canvas, g = c.getContext("2d"), n = doc.n, cs = c.width / n;
+  const f = doc.frames[i], grid = doc.grids[i];
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, c.width, c.height);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) drawTile(g, grid.tiles[y][x], grid.hp[y][x], x * cs, y * cs, cs, x, y);
+  const gridLine = Math.max(1, cs * 0.02);
+  g.strokeStyle = "rgba(90,70,40,.10)";
+  g.lineWidth = gridLine;
+  for (let k = 1; k < n; k++) {
+    g.beginPath(); g.moveTo(k * cs, 0); g.lineTo(k * cs, n * cs); g.stroke();
+    g.beginPath(); g.moveTo(0, k * cs); g.lineTo(n * cs, k * cs); g.stroke();
+  }
+  for (const e of f.events || []) {
+    if (e.type === "explosion") {
+      g.fillStyle = "rgba(224,83,47,.45)";
+      for (const [x, y] of e.cells || []) g.fillRect(x * cs, y * cs, cs, cs);
+    }
+    if (e.type === "terrain_destroyed" || e.type === "terrain_damaged") {
+      g.strokeStyle = "rgba(255,255,255,.9)";
+      g.lineWidth = Math.max(1.5, cs * 0.06);
+      g.strokeRect(e.i * cs + 2, e.j * cs + 2, cs - 4, cs - 4);
+    }
+  }
+  for (const p of f.pickups || []) drawPickup(g, p, cs);
+  for (const b of f.bombs || []) drawBomb(g, b, cs);
+  if (state.trails) drawTrails(g, doc, i, cs);
+  for (const s of f.shells || []) drawShell(g, s, cs);
+  for (const t of f.tanks || []) drawTank(g, t, cs);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (grid.tiles[y][x] === "g") drawGrassTop(g, x * cs, y * cs, cs);
+  drawMarkers(g, doc, i, cs);
+  doc.pane.classList.toggle("diff", !!(f.diff && f.diff.length));
+}
+
+function drawTile(g, ch, hp, px, py, cs, x, y) {
+  g.fillStyle = TILE["."];
+  g.fillRect(px, py, cs, cs);
+  if (ch === ".") return;
+  const inset = cs * 0.04;
+  if (ch === "s") {
+    g.fillStyle = TILE.s;
+    g.fillRect(px, py, cs, cs);
+    g.fillStyle = "rgba(255,255,255,.18)";
+    g.fillRect(px, py, cs, cs * 0.14);
+    g.fillRect(px, py, cs * 0.14, cs);
+    g.fillStyle = "rgba(0,0,0,.18)";
+    g.fillRect(px, py + cs * 0.86, cs, cs * 0.14);
+    g.fillRect(px + cs * 0.86, py, cs * 0.14, cs);
+    g.fillStyle = "rgba(0,0,0,.25)";
+    for (const [ax, ay] of [[0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7]]) { g.beginPath(); g.arc(px + ax * cs, py + ay * cs, cs * 0.045, 0, 7); g.fill(); }
+  } else if (ch === "b") {
+    g.fillStyle = hp <= 1 ? "#c08368" : TILE.b;
+    g.fillRect(px + inset, py + inset, cs - 2 * inset, cs - 2 * inset);
+    g.strokeStyle = "rgba(60,30,20,.45)";
+    g.lineWidth = Math.max(1, cs * 0.04);
+    for (let r = 1; r < 3; r++) { g.beginPath(); g.moveTo(px + inset, py + (r * cs) / 3); g.lineTo(px + cs - inset, py + (r * cs) / 3); g.stroke(); }
+    for (let r = 0; r < 3; r++) {
+      for (const fx of r % 2 ? [0.5] : [0.25, 0.75]) {
+        g.beginPath(); g.moveTo(px + fx * cs, py + (r * cs) / 3); g.lineTo(px + fx * cs, py + ((r + 1) * cs) / 3); g.stroke();
+      }
+    }
+    if (hp <= 1) {
+      g.strokeStyle = "rgba(40,20,10,.85)";
+      g.lineWidth = Math.max(1.2, cs * 0.05);
+      g.beginPath(); g.moveTo(px + cs * 0.2, py + cs * 0.15); g.lineTo(px + cs * 0.45, py + cs * 0.5); g.lineTo(px + cs * 0.35, py + cs * 0.85);
+      g.moveTo(px + cs * 0.45, py + cs * 0.5); g.lineTo(px + cs * 0.8, py + cs * 0.6); g.stroke();
+    }
+  } else if (ch === "m") {
+    g.fillStyle = TILE.m;
+    g.beginPath();
+    g.ellipse(px + cs / 2, py + cs * 0.58, cs * 0.46, cs * 0.38, 0, 0, 7);
+    g.fill();
+    g.fillStyle = "rgba(255,255,255,.15)";
+    g.beginPath(); g.ellipse(px + cs * 0.42, py + cs * 0.45, cs * 0.2, cs * 0.12, 0, 0, 7); g.fill();
+  } else if (ch === "w") {
+    g.fillStyle = TILE.w;
+    g.fillRect(px, py, cs, cs);
+    g.strokeStyle = "rgba(255,255,255,.35)";
+    g.lineWidth = Math.max(1, cs * 0.04);
+    for (const fy of [0.35, 0.68]) {
+      g.beginPath();
+      for (let k = 0; k <= 8; k++) { const xx = px + (k / 8) * cs, yy = py + fy * cs + Math.sin(k * 1.6 + x + y) * cs * 0.05; k ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }
+      g.stroke();
+    }
+  } else if (ch === "g") {
+    g.fillStyle = "rgba(152,168,96,.55)";
+    g.fillRect(px, py, cs, cs);
+  }
+}
+
+function drawGrassTop(g, px, py, cs) {
+  g.fillStyle = "rgba(152,168,96,.62)";
+  g.fillRect(px, py, cs, cs);
+  g.strokeStyle = "rgba(70,90,40,.55)";
+  g.lineWidth = Math.max(1, cs * 0.04);
+  for (const [ax, ay] of [[0.22, 0.75], [0.5, 0.42], [0.76, 0.78], [0.35, 0.25], [0.8, 0.3]]) {
+    g.beginPath(); g.moveTo(px + ax * cs - cs * 0.06, py + ay * cs); g.lineTo(px + ax * cs, py + ay * cs - cs * 0.14); g.lineTo(px + ax * cs + cs * 0.06, py + ay * cs); g.stroke();
+  }
+}
+
+function drawPickup(g, p, cs) {
+  const x = p.x * cs, y = p.y * cs, r = cs * 0.28;
+  g.fillStyle = PICK[p.kind] || "#fff";
+  g.strokeStyle = "rgba(60,40,20,.7)";
+  g.lineWidth = Math.max(1, cs * 0.04);
+  if (p.kind === "star") {
+    g.beginPath();
+    for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+    g.closePath(); g.fill(); g.stroke();
+  } else if (p.kind === "repair") {
+    const w = r * 0.42;
+    g.fillRect(x - w, y - r, 2 * w, 2 * r); g.fillRect(x - r, y - w, 2 * r, 2 * w);
+  } else {
+    roundRect(g, x - r * 0.8, y - r, r * 1.6, r * 2, r * 0.3); g.fill(); g.stroke();
+    g.fillStyle = "rgba(60,30,10,.8)"; g.fillRect(x - r * 0.5, y - r * 0.15, r, r * 0.3);
+  }
+}
+
+function drawBomb(g, b, cs) {
+  const x = b.x * cs, y = b.y * cs, r = cs * 0.26;
+  g.fillStyle = BOMB;
+  g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  g.strokeStyle = b.owner != null ? SEAT[b.owner] : "#fff";
+  g.lineWidth = Math.max(1.5, cs * 0.07);
+  g.stroke();
+  if (b.fuse != null) {
+    g.fillStyle = "#fff";
+    g.font = `700 ${Math.round(cs * 0.3)}px ui-sans-serif, system-ui`;
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(String(b.fuse), x, y + 1);
+  }
+}
+
+function drawTrails(g, doc, i, cs) {
+  const f = doc.frames[i];
+  for (const s of f.shells || []) {
+    if (s.id == null) continue;
+    let px = s.x, py = s.y, alpha = 0.55;
+    for (let k = 1; k <= 4 && i - k >= 0; k++) {
+      const prev = doc.frames[i - k].shellById.get(s.id);
+      if (!prev) break;
+      g.strokeStyle = `rgba(40,32,26,${alpha})`;
+      g.lineWidth = Math.max(1, cs * (0.09 - k * 0.012));
+      g.beginPath(); g.moveTo(px * cs, py * cs); g.lineTo(prev.x * cs, prev.y * cs); g.stroke();
+      px = prev.x; py = prev.y; alpha *= 0.62;
+    }
+  }
+}
+
+function drawShell(g, s, cs) {
+  const x = s.x * cs, y = s.y * cs, r = cs * 0.13;
+  g.fillStyle = s.kind === "pierce" ? "#7d4fd0" : "#2b2622";
+  g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  g.strokeStyle = s.owner != null ? SEAT[s.owner] : "#fff";
+  g.lineWidth = Math.max(1.5, cs * 0.06);
+  g.stroke();
+  const [dx, dy] = HEAD8[s.dir] || [0, 0];
+  g.strokeStyle = "rgba(43,38,34,.8)";
+  g.lineWidth = Math.max(1, cs * 0.04);
+  g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx * cs * 0.24, y + dy * cs * 0.24); g.stroke();
+  for (let k = 0; k < (s.bounces || 0); k++) {
+    g.strokeStyle = "rgba(255,255,255,.95)";
+    g.lineWidth = Math.max(1, cs * 0.035);
+    g.beginPath(); g.arc(x, y, r + cs * (0.06 + 0.05 * k), 0, 7); g.stroke();
+  }
+}
+
+function drawTank(g, t, cs) {
+  const x = t.x * cs, y = t.y * cs, r = cs * 0.36;
+  const alive = t.alive !== false;
+  const ef = t.effects || {};
+  g.save();
+  if (alive && (ef.cloak || 0) > 0) g.globalAlpha = 0.45;
+  if (alive && (ef.boost || 0) > 0) {
+    const [hx, hy] = HEAD4[t.hull] || [0, 0];
+    g.strokeStyle = "rgba(255,255,255,.7)";
+    g.lineWidth = Math.max(1, cs * 0.04);
+    for (const off of [-0.18, 0, 0.18]) {
+      g.beginPath();
+      g.moveTo(x - hx * r * 1.1 + hy * off * cs, y - hy * r * 1.1 + hx * off * cs);
+      g.lineTo(x - hx * r * 1.7 + hy * off * cs, y - hy * r * 1.7 + hx * off * cs);
+      g.stroke();
+    }
+  }
+  g.fillStyle = alive ? SEAT[t.seat] : DEAD;
+  g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  g.lineWidth = Math.max(1.5, cs * 0.07);
+  g.strokeStyle = "#ffffff";
+  if (t.forced) g.setLineDash([cs * 0.12, cs * 0.08]);
+  g.stroke();
+  g.setLineDash([]);
+  if (alive) {
+    const [hx, hy] = HEAD4[t.hull] || [0, 0];
+    g.fillStyle = "rgba(0,0,0,.28)";
+    g.beginPath(); g.arc(x + hx * r * 0.62, y + hy * r * 0.62, r * 0.2, 0, 7); g.fill();
+    const [tx, ty] = HEAD8[t.turret] || [0, 0];
+    const len = Math.hypot(tx, ty) > 1 ? 0.62 / Math.SQRT2 : 0.62;
+    g.strokeStyle = "#ffffff";
+    g.lineCap = "round";
+    g.lineWidth = Math.max(2, cs * 0.11);
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + tx * cs * len, y + ty * cs * len); g.stroke();
+    g.strokeStyle = "rgba(43,38,34,.85)";
+    g.lineWidth = Math.max(1, cs * 0.055);
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + tx * cs * len, y + ty * cs * len); g.stroke();
+    if ((ef.pierce || 0) > 0) { g.fillStyle = "#7d4fd0"; g.beginPath(); g.arc(x + tx * cs * len, y + ty * cs * len, cs * 0.08, 0, 7); g.fill(); }
+    if ((ef.shield || 0) > 0) {
+      g.strokeStyle = "rgba(160,235,255,.95)";
+      g.lineWidth = Math.max(1.5, cs * 0.06);
+      g.beginPath(); g.arc(x, y, r + cs * 0.1, 0, 7); g.stroke();
+    }
+    if ((ef.spawn_guard || 0) > 0) {
+      g.strokeStyle = "rgba(255,255,255,.6)";
+      g.setLineDash([cs * 0.05, cs * 0.06]);
+      g.lineWidth = Math.max(1, cs * 0.04);
+      g.beginPath(); g.arc(x, y, r + cs * 0.17, 0, 7); g.stroke();
+      g.setLineDash([]);
+    }
+  } else {
+    g.strokeStyle = "rgba(255,255,255,.8)";
+    g.lineWidth = Math.max(1.5, cs * 0.06);
+    g.beginPath(); g.moveTo(x - r * 0.45, y - r * 0.45); g.lineTo(x + r * 0.45, y + r * 0.45); g.moveTo(x + r * 0.45, y - r * 0.45); g.lineTo(x - r * 0.45, y + r * 0.45); g.stroke();
+  }
+  g.fillStyle = "#fff";
+  g.font = `700 ${Math.round(cs * 0.3)}px ui-sans-serif, system-ui`;
+  g.textAlign = "center"; g.textBaseline = "middle";
+  if (alive) {
+    const [hx, hy] = HEAD4[t.hull] || [0, 0];
+    g.fillText(String(t.seat), x - hx * r * 0.25, y - hy * r * 0.25 + 1);
+  }
+  g.restore();
+  if (alive && t.hp != null) {
+    for (let k = 0; k < 3; k++) {
+      g.fillStyle = k < t.hp ? "#fff" : "rgba(0,0,0,.35)";
+      g.fillRect(x - r + k * (r * 0.7), y - r - cs * 0.16, r * 0.6, cs * 0.08);
+    }
+  }
+}
+
+function burst(g, x, y, r, color, points) {
+  g.strokeStyle = color;
+  g.lineWidth = Math.max(1.5, r * 0.22);
+  g.beginPath();
+  for (let k = 0; k < points; k++) {
+    const a = (k * Math.PI * 2) / points;
+    g.moveTo(x + Math.cos(a) * r * 0.25, y + Math.sin(a) * r * 0.25);
+    g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+  }
+  g.stroke();
+}
+
+function drawMarkers(g, doc, i, cs) {
+  for (let back = 2; back >= 0; back--) {
+    const k = i - back;
+    if (k < 0) continue;
+    const f = doc.frames[k], fade = 1 - back * 0.33;
+    const prev = k > 0 ? doc.frames[k - 1] : f;
+    for (const e of f.events || []) {
+      const at = markerAt(e, f, prev);
+      if (!at) continue;
+      const [x, y] = [at[0] * cs, at[1] * cs];
+      if (e.type === "ricochet") burst(g, x, y, cs * 0.32, `rgba(255,255,255,${fade})`, 8);
+      else if (e.type === "blocked" || e.type === "shell_end") burst(g, x, y, cs * 0.24, `rgba(60,50,40,${0.8 * fade})`, 6);
+      else if (e.type === "clash") {
+        g.strokeStyle = `rgba(255,180,40,${fade})`;
+        g.lineWidth = Math.max(2, cs * 0.09);
+        const r = cs * 0.24;
+        g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke();
+      } else if (e.type === "hit") {
+        g.strokeStyle = `rgba(255,70,50,${fade})`;
+        g.lineWidth = Math.max(2, cs * 0.08);
+        g.beginPath(); g.arc(x, y, cs * (0.48 + back * 0.08), 0, 7); g.stroke();
+        if (back === 0) {
+          g.fillStyle = "#fff"; g.strokeStyle = "rgba(120,20,10,.9)"; g.lineWidth = 3;
+          g.font = `800 ${Math.round(cs * 0.34)}px ui-sans-serif, system-ui`;
+          g.textAlign = "center"; g.textBaseline = "middle";
+          const txt = `-${e.damage ?? 1}`;
+          g.strokeText(txt, x, y - cs * 0.62); g.fillText(txt, x, y - cs * 0.62);
+        }
+      } else if (e.type === "shot" && back === 0) {
+        g.fillStyle = "rgba(255,240,180,.85)";
+        g.beginPath(); g.arc(x, y, cs * 0.12, 0, 7); g.fill();
+      }
+    }
+  }
+}
+
+function markerAt(e, f, prev) {
+  const tank = (seat, frame) => (frame.tanks || []).find((t) => t.seat === seat);
+  switch (e.type) {
+    case "ricochet": case "blocked": case "clash": case "hit":
+      if (e.x != null) return [e.x, e.y];
+      if (e.type === "hit") { const t = tank(e.target, f); return t ? [t.x, t.y] : null; }
+      return null;
+    case "shell_end": {
+      if (e.x == null) return null;
+      const [dx, dy] = HEAD8[e.dir] || [0, 0];
+      return [e.x + dx * 0.5, e.y + dy * 0.5];
+    }
+    case "shot": {
+      if (e.x != null) return [e.x, e.y];
+      const t = tank(e.seat, prev);
+      return t ? [t.x, t.y] : null;
+    }
+    default: return null;
+  }
+}
+
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+
+// ---------- HUD and log ----------
+function drawHud(doc, i) {
+  const f = doc.frames[i];
+  const skills = new Map((doc.roster || []).map((r) => [r.seat, r.skill]));
+  doc.hud.innerHTML = "";
+  for (const t of f.tanks || []) {
+    const card = document.createElement("div");
+    const alive = t.alive !== false;
+    card.className = "card" + (alive ? "" : " dead");
+    card.style.setProperty("--c", SEAT[t.seat]);
+    const ef = Object.entries(t.effects || {}).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${v}`).join(" ");
+    const hearts = "♥".repeat(Math.max(0, t.hp || 0)) + "♡".repeat(Math.max(0, 3 - (t.hp || 0)));
+    const ammo = "●".repeat(Math.max(0, t.ammo || 0)) + "○".repeat(Math.max(0, 4 - (t.ammo || 0)));
+    const status = alive ? `${hearts} <span class="pips">${ammo}</span>` : t.eliminated || t.lives === 0 ? "eliminated" : `dead${t.respawn_in ? ", respawn in " + t.respawn_in : ""}`;
+    card.innerHTML = `
+      <div class="top"><span>seat ${t.seat} · ${skills.get(t.seat) || "?"}</span><span>${t.score ?? "–"}</span></div>
+      <div class="row">${status}</div>
+      <div class="row">lives ${t.lives ?? "–"} · K ${t.kills ?? 0} · ★ ${t.stars ?? 0} · D ${t.deaths ?? 0}</div>
+      <div class="row">cd fire ${t.fire_cd ?? 0} · skill ${t.skill_cd ?? 0} · reload ${t.reload ?? 0}</div>
+      <div class="row fx">${ef || "&nbsp;"}${t.forced ? ' <span class="forced">replay-fed</span>' : ""}</div>`;
+    doc.hud.appendChild(card);
+  }
+  const diffs = f.diff || [];
+  doc.diffs.classList.toggle("show", diffs.length > 0);
+  doc.diffs.textContent = diffs.length ? diffs.map((d) => `≠ ${d}`).join("\n") : "";
+  doc.diffs.style.whiteSpace = "pre-wrap";
+}
+
+function drawLog(doc, i) {
+  const out = [];
+  for (let k = i; k >= Math.max(0, i - 12); k--) {
+    const f = doc.frames[k];
+    const evs = (f.events || []).filter((e) => e.type !== "speech" || k === i);
+    if (!evs.length) continue;
+    const cls = k === i ? "now" : "old";
+    for (const e of evs) out.push(`<div class="${cls} k-${e.type}"><span class="t">${String(f.tick).padStart(4, " ")}</span> ${escapeHtml(describeEvent(e))}</div>`);
+  }
+  doc.log.innerHTML = out.join("") || '<div class="old">no events in the last 12 ticks</div>';
+}
+
+function describeEvent(e) {
+  const seat = (s) => (s == null ? "?" : `seat ${s}`);
+  const at = e.x != null ? ` at (${(+e.x).toFixed(2)}, ${(+e.y).toFixed(2)})` : "";
+  switch (e.type) {
+    case "shot": return `${seat(e.seat)} fires ${DIR8[e.dir] ?? "?"}${e.kind === "pierce" ? " (pierce)" : ""}${e.shell_id != null ? ` → shell ${e.shell_id}` : " (gone on the fire tick)"}`;
+    case "ricochet": return `shell ${e.shell_id} ricochets${at} → ${DIR8[e.dir] ?? "?"}`;
+    case "blocked": return `shell ${e.shell_id} stops${at}: ${e.tile === "bounce_limit" ? "third steel contact (bounce limit)" : { s: "steel", b: "brick", m: "mound" }[e.tile] || e.tile}`;
+    case "shell_end": return `shell ${e.shell_id} ends (the v8.2 engine logs no outcome)`;
+    case "clash": return `shells ${(e.shell_ids || []).join(" & ")} cancel${at}`;
+    case "hit": return `${e.shooter === e.target ? "self-hit: " : ""}${seat(e.shooter)} hits ${seat(e.target)} for ${e.damage ?? "?"}${e.source ? ` (${e.source})` : ""}`;
+    case "shield_block": return `${seat(e.target)} shield absorbs ${e.absorbed}`;
+    case "kill": {
+      const who = e.killers || (e.killer != null ? [e.killer] : []);
+      return who.length ? `${who.map(seat).join(" + ")} kill${who.length > 1 ? "" : "s"} ${seat(e.victim)}` : `${seat(e.victim)} dies to its own shell or bomb (no kill credit)`;
+    }
+    case "died": return `${seat(e.seat)} dies, ${e.lives} lives left`;
+    case "respawn": return `${seat(e.seat)} respawns`;
+    case "eliminated": return `${seat(e.seat)} eliminated`;
+    case "pickup": return `${seat(e.seat)} picks up ${e.kind}`;
+    case "skill": return `${seat(e.seat)} uses ${e.kind}`;
+    case "rejected": return `${seat(e.seat)} ${e.command} rejected: ${e.reason}`;
+    case "fault": return `${seat(e.seat)} act faulted${e.reason ? `: ${e.reason}` : ""}`;
+    case "speech": return `${seat(e.seat)} says “${e.text}”`;
+    case "bomb_placed": return `${seat(e.seat)} places a bomb${at}`;
+    case "explosion": return `${seat(e.owner)}'s bomb explodes${at} (${(e.cells || []).length} cells)`;
+    case "terrain_damaged": return `${{ b: "brick", m: "mound" }[e.tile] || e.tile} (${e.i}, ${e.j}) → hp ${e.hp}`;
+    case "terrain_destroyed": return `${{ b: "brick", m: "mound" }[e.tile] || e.tile} (${e.i}, ${e.j}) destroyed`;
+    default: return `${e.type} ${JSON.stringify(e)}`;
+  }
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+}
+
+// ---------- timeline and marks ----------
+function buildMarks() {
+  const marks = [];
+  state.ticks.forEach((tick, k) => {
+    let m = 0;
+    for (const doc of state.docs) {
+      const i = doc.byTick.get(tick);
+      if (i !== undefined) m |= doc.frames[i].marks;
+    }
+    marks.push(m);
+  });
+  state.marks = marks;
+}
+
+function drawTimeline() {
+  const c = $("timeline"), dpr = window.devicePixelRatio || 1;
+  c.width = Math.round(c.clientWidth * dpr);
+  c.height = Math.round(c.clientHeight * dpr);
+  const g = c.getContext("2d"), n = state.ticks.length;
+  g.clearRect(0, 0, c.width, c.height);
+  if (!n) return;
+  const w = c.width / n, h = c.height;
+  state.marks.forEach((m, k) => {
+    if (!m) return;
+    const x = k * w;
+    if (m & 8) { g.fillStyle = "#e0532f"; g.fillRect(x, 0, Math.max(1.5, w), h); return; }
+    if (m & 4) { g.fillStyle = "#0b0907"; g.fillRect(x, 0, Math.max(1.5, w), h * 0.45); }
+    if (m & 2) { g.fillStyle = "#ff8f8f"; g.fillRect(x, h * 0.45, Math.max(1, w), h * 0.25); }
+    if (m & 1) { g.fillStyle = "#f0bf3c"; g.fillRect(x, h * 0.7, Math.max(1, w), h * 0.3); }
+  });
+  g.fillStyle = "#ffffff";
+  g.fillRect(state.tick * w, 0, Math.max(2, w), h);
+}
+
+function jumpMark(step) {
+  const want = state.marks.some((m) => m & 8) ? 8 : 7;
+  for (let k = state.tick + step; k >= 0 && k < state.marks.length; k += step) {
+    if (state.marks[k] & want) { setTickIndex(k); return; }
+  }
+}
+
+// ---------- playback ----------
+function setTickIndex(k) {
+  state.tick = Math.max(0, Math.min(state.ticks.length - 1, k));
+  render();
+}
+
+function togglePlay(on) {
+  state.playing = on ?? !state.playing;
+  $("play").textContent = state.playing ? "❚❚" : "▶";
+  $("play").classList.toggle("on", state.playing);
+  state.last = performance.now();
+  state.acc = 0;
+  if (state.playing) requestAnimationFrame(loop);
+}
+
+function loop(now) {
+  if (!state.playing) return;
+  state.acc += ((now - state.last) / 1000) * state.speed;
+  state.last = now;
+  const steps = Math.floor(state.acc);
+  if (steps > 0) {
+    state.acc -= steps;
+    if (state.tick >= state.ticks.length - 1) { togglePlay(false); return; }
+    setTickIndex(state.tick + steps);
+  }
+  requestAnimationFrame(loop);
+}
+
+$("pick").addEventListener("change", (e) => openOption(Number(e.target.value)));
+$("files").addEventListener("change", (e) => openFiles(e.target.files));
+$("swap").addEventListener("click", () => { if (state.docs.length > 1) { state.docs.reverse(); buildPanes(); render(); } });
+$("first").addEventListener("click", () => setTickIndex(0));
+$("last").addEventListener("click", () => setTickIndex(state.ticks.length - 1));
+$("back").addEventListener("click", () => setTickIndex(state.tick - 1));
+$("fwd").addEventListener("click", () => setTickIndex(state.tick + 1));
+$("back10").addEventListener("click", () => setTickIndex(state.tick - 10));
+$("fwd10").addEventListener("click", () => setTickIndex(state.tick + 10));
+$("play").addEventListener("click", () => togglePlay());
+$("prevMark").addEventListener("click", () => jumpMark(-1));
+$("nextMark").addEventListener("click", () => jumpMark(1));
+$("trails").addEventListener("click", (e) => { state.trails = !state.trails; e.target.classList.toggle("on", state.trails); render(); });
+$("speed").addEventListener("change", (e) => { state.speed = Number(e.target.value); });
+$("slider").addEventListener("input", (e) => setTickIndex(Number(e.target.value)));
+$("timeline").addEventListener("click", (e) => {
+  const r = e.target.getBoundingClientRect();
+  setTickIndex(Math.floor(((e.clientX - r.left) / r.width) * state.ticks.length));
+});
+window.addEventListener("resize", resize);
+window.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT" && e.target.type !== "range") return;
+  const big = e.shiftKey ? 10 : 1;
+  if (e.key === " ") { e.preventDefault(); togglePlay(); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); setTickIndex(state.tick + big); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); setTickIndex(state.tick - big); }
+  else if (e.key === "Home") setTickIndex(0);
+  else if (e.key === "End") setTickIndex(state.ticks.length - 1);
+  else if (e.key === "n" || e.key === "N") jumpMark(1);
+  else if (e.key === "p" || e.key === "P") jumpMark(-1);
+  else if (e.key === "t" || e.key === "T") $("trails").click();
+  else if (e.key === "[" || e.key === "]") {
+    const s = $("speed"), i = s.selectedIndex + (e.key === "]" ? 1 : -1);
+    if (i >= 0 && i < s.options.length) { s.selectedIndex = i; state.speed = Number(s.value); }
+  }
+});
+let dragDepth = 0;
+window.addEventListener("dragenter", (e) => { e.preventDefault(); dragDepth++; $("drop").classList.add("show"); });
+window.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; $("drop").classList.remove("show"); } });
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("drop", (e) => { e.preventDefault(); dragDepth = 0; $("drop").classList.remove("show"); if (e.dataTransfer.files.length) openFiles(e.dataTransfer.files); });
+
+if (location.protocol === "file:") {
+  $("panes").innerHTML = '<div class="empty">Opened from disk: the browser blocks <code>data/index.json</code>.<br>Serve it with <code>python3 -m http.server -d tank/v8/viewer 8000</code> and open <code>http://localhost:8000/</code>,<br>or use <b>Open files…</b> / drop files here.</div>';
+  $("pick").style.display = "none";
+} else {
+  loadIndex();
+}
+</script>
+</body>
+</html>

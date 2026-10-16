@@ -2835,6 +2835,82 @@ class PlatformEngineTests(unittest.TestCase):
             self.assertGreater(c["move_ok"], 500, job)
 
 
+def _outcomes(frame: dict) -> list:
+    """A frame's shell and bomb events, as the viewer compares them across panes."""
+    out = []
+    for e in frame["events"]:
+        t = e["type"]
+        at = (round(float(e["x"]), 3), round(float(e["y"]), 3)) if e.get("x") is not None else None
+        if t in ("shot", "ricochet", "blocked"):
+            out.append((t, e["shell_id"], at, e.get("dir"), e.get("tile")))
+        elif t == "clash":
+            out.append((t, tuple(sorted(e["shell_ids"])), at))
+        elif t == "hit":
+            out.append((t, e.get("id"), e["target"], e["shooter"], e["damage"], e["source"], at))
+        elif t == "shield_block":
+            out.append((t, e["target"], e["absorbed"], at))
+        elif t in ("bomb_placed", "explosion"):
+            out.append((t, e["bomb_id"], at))
+        elif t == "kill":
+            out.append((t, e["victim"], tuple(e["killers"])))
+    return sorted(out, key=repr)
+
+
+class ViewerExportTests(unittest.TestCase):
+    """tank.v8.viewer_export and tank/v8/viewer/index.html."""
+
+    def test_the_shadow_matches_both_test_replays_frame_for_frame(self):
+        from tank.v8 import viewer_export as ve
+
+        for job in PlatformReplayTests.REPLAYS:
+            path = TRACES / f"2026-10-16_test_v2_2e509701829d_{job}_replay.json"
+            plat, shadow = ve.from_replay(path), ve.shadow(path)
+            totals = shadow["result"]["totals"]
+            self.assertEqual((totals["frames"], totals["diff_frames"], totals["call_mismatch"]), (len(plat["frames"]) - 1, 0, 0), job)
+            self.assertGreater(totals["calls"], 300, job)
+            for a, b in zip(plat["frames"], shadow["frames"], strict=True):
+                self.assertEqual(a["tick"], b["tick"])
+                self.assertEqual(sorted((s["id"], s["owner"], s["dir"], s.get("bounces") or 0) for s in a["shells"]), sorted((s["id"], s["owner"], s["dir"], s["bounces"]) for s in b["shells"]), (job, a["tick"]))
+                self.assertEqual(_outcomes(a), _outcomes(b), (job, a["tick"]))
+
+    def test_a_simulator_match_logs_every_shell_outcome_and_reads_back(self):
+        import gzip
+
+        from tank.v8 import viewer_export as ve
+
+        doc = ve.from_sim(3, ["random", "random", "wait", "random"], ticks=200)
+        self.assertEqual(doc["format"], ve.FORMAT)
+        self.assertEqual([f["tick"] for f in doc["frames"]], list(range(201)))
+        types = {e["type"] for f in doc["frames"] for e in f["events"]}
+        self.assertTrue({"shot", "blocked"} <= types, types)
+        self.assertNotIn("shell_end", types)
+        for before, after in zip(doc["frames"], doc["frames"][1:]):
+            launched = {s["id"] for s in before["shells"]} | {e["shell_id"] for e in after["events"] if e["type"] == "shot"}
+            gone = launched - {s["id"] for s in after["shells"]}
+            ended = {e["shell_id"] for e in after["events"] if e["type"] == "blocked"}
+            ended |= {e["id"] for e in after["events"] if e["type"] == "hit"}
+            ended |= {i for e in after["events"] if e["type"] == "clash" for i in e["shell_ids"]}
+            self.assertEqual(gone - ended, set(), after["tick"])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = ve.write(doc, "seed3", Path(tmp))
+            back = json.loads(gzip.decompress(path.read_bytes()))
+            index = json.loads((Path(tmp) / "index.json").read_text())
+        self.assertEqual(back, json.loads(json.dumps(doc)))
+        self.assertEqual([(e["file"], e["source"], e["frames"]) for e in index["traces"]], [("seed3.json.gz", "sim", 201)])
+
+    def test_the_committed_viewer_data_is_listed_and_in_the_page_format(self):
+        from tank.v8 import viewer_export as ve
+
+        page = (ve.VIEWER / "index.html").read_text()
+        self.assertIn(f'"{ve.FORMAT}"', page)
+        index = json.loads((ve.DATA / "index.json").read_text())
+        for entry in index["traces"]:
+            self.assertTrue((ve.DATA / entry["file"]).exists(), entry["file"])
+            if entry["source"] == "shadow":
+                self.assertEqual((entry["totals"]["diff_frames"], entry["totals"]["call_mismatch"]), (0, 0), entry["file"])
+        self.assertEqual(sorted(e["source"] for e in index["traces"]), ["platform", "platform", "shadow", "shadow", "sim"])
+
+
 class FireGuardTests(unittest.TestCase):
     """v8.4 fire guard: no steel dud, no shot whose bounce comes back to this cell or the move's cell."""
 
