@@ -24,6 +24,13 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
+### 2026-10-16 — poker-v9nn trainer pack (`dev` only, not a tip)
+
+- **Why:** Jacky needs a pullable 6-max self-play trainer on his own compute node. Live `rsi-poker-4.1` / `poker-4-cash` is 6-max (blinds 50/100, 10k stacks, BTN/SB/BB/UTG/HJ/CO). The unpacked pack defaulted to 4-seat tables and omitted all-in when `canRaise` was false.
+- **What changed:** Added `poker/v9nn/` (simulator, A2C trainer, export stub, tests) and `docs/poker/v9nn/README.md`. Default `--seats` is 6. `--seats 4` remains research-only. All-in is legal when chips remain, including cover jams / short all-ins / no-reopen (`legal` can be fold/call/allin with `canRaise` false, as in the `191812ca` trace). Feature width is 120 (extra `allin∈legal` bit). `poker/runscript.js` and `tank/` are unchanged. No agx submit. No `main` merge.
+- **Data-driven results:** None. This does not play a match. Self-play curves are not leaderboard scores.
+- **Traces:** No new traces. Fidelity check used the existing H1-v3 training export `docs/poker/traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_training.jsonl` (18× fold/call/allin with `canRaise: false`).
+
 ### 2026-10-14 — H1-v5 hotfix: blocker 3bet requires no preflop caller (`dev` only)
 
 Expert re-smoke of `8d70654` failed because the CO/BTN/SB blocker 3bet still fired **324/1624** when the preflop open already had a caller: `aggressiveCount` only counts raise/bet/allin, so a limp or call in `view.actions` was invisible and the ~21% mix treated open+caller like a single open. The blocker line now requires that one preflop raise and zero preflop `call` actions (limps before the open and calls after it; blind posts are not calls). Any caller folds or checks. QQ+/AK jam, opens at `to=clamp(300)`, UTG 77–88 fold, `mix < 0.21`, `toCall ≤ 3×bb`, and seats CO/BTN/SB are unchanged. Local smoke on the same 48-combo × 235-pot grid: single-open blocker **2333/11280 (20.68%)** on CO, BTN, and SB; open+caller (call before or after the raise) **0/11280** on those seats. Folds around the open stay on the mix (2333/11280). No `main`, no agx submit. `tank/` and LEARN files untouched.
