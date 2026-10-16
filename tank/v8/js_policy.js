@@ -12,6 +12,7 @@ var LIVES = 3, BOMB_CD = 40, SHIELD_TIME = 30, SHIELD_HP = 2, CLOAK_TIME = 30;
 var BOOST_TIME = 30, GUARD_TIME = 20, PIERCE_TIME = 30, BOMB_FUSE = 20;
 var FEAT_KILLS = 10, FEAT_STARS = 10, FEAT_SCORE = 60;
 var RIVAL_SLOTS = 3, PICKUP_SLOTS = 8, SHELL_SLOTS = 6, BOMB_SLOTS = 4, MAP_R = 2;
+var MAX_BOUNCES = 2, GUARD_STEPS = 63;
 
 function effectOf(effects, key) {
   if (!effects) return 0;
@@ -207,6 +208,96 @@ function legalMasks(obs) {
   return { move: move, aim: aim, fire: fire, util: util };
 }
 
+// tank/v8/ricochet.py, one cell of shell flight on static terrain.
+function tileOf(rows, x, y) {
+  if (!rows || y < 0 || x < 0 || y >= rows.length) return "s";
+  var row = rows[y];
+  if (typeof row !== "string" || x >= row.length) return "s";
+  return row.charAt(x);
+}
+
+function solidTile(ch) {
+  return ch === "s" || ch === "b" || ch === "m";
+}
+
+function dirOf(dx, dy) {
+  for (var i = 0; i < 8; i++) if (HEAD8[i][0] === dx && HEAD8[i][1] === dy) return i;
+  return 0;
+}
+
+// [x, y, dir, bounces, outcome, struckX, struckY]. outcome 0 fly, 1 bounce,
+// 2 stop. struck is only set on a stop that hit a tile.
+function shellStep(rows, x, y, d, b) {
+  var dx = HEAD8[d][0], dy = HEAD8[d][1];
+  var ax = x + dx, ay = y + dy;
+  var a = tileOf(rows, ax, ay), aSolid = solidTile(a);
+  if (dx === 0 || dy === 0) {
+    if (aSolid) return [x, y, d, b, 2, ax, ay];
+    return [ax, ay, d, b, 0];
+  }
+  var xt = tileOf(rows, x + dx, y), yt = tileOf(rows, x, y + dy);
+  var xSolid = solidTile(xt), ySolid = solidTile(yt);
+  if (!aSolid && !(xSolid && ySolid)) return [ax, ay, d, b, 0];
+  var steel = aSolid ? a === "s" : (xt === "s" || yt === "s");
+  if (!steel || b >= MAX_BOUNCES) return aSolid ? [x, y, d, b, 2, ax, ay] : [x, y, d, b, 2];
+  if (aSolid && xSolid && !ySolid) return [x, y + dy, dirOf(-dx, dy), b + 1, 1];
+  if (aSolid && ySolid && !xSolid) return [x + dx, y, dirOf(dx, -dy), b + 1, 1];
+  return [x, y, dirOf(-dx, -dy), b + 1, 1];
+}
+
+function openedRows(rows, x, y) {
+  var out = rows.slice();
+  out[y] = out[y].substring(0, x) + "." + out[y].substring(x + 1);
+  return out;
+}
+
+// A pierce shell breaks through the first brick or mound it would stop on.
+function fireHazard(rows, cx, cy, d, foot, pierce) {
+  var first = shellStep(rows, cx, cy, d, 0);
+  if (first[4] === 2 && first.length > 5 && tileOf(rows, first[5], first[6]) === "s") return true;
+  var x = cx, y = cy, b = 0;
+  for (var k = 0; k < GUARD_STEPS; k++) {
+    var st = shellStep(rows, x, y, d, b);
+    if (st[4] === 2) {
+      if (!pierce || st.length < 6) break;
+      var hit = tileOf(rows, st[5], st[6]);
+      if (hit !== "b" && hit !== "m") break;
+      pierce = false;
+      rows = openedRows(rows, st[5], st[6]);
+      x = st[5]; y = st[6];
+    } else {
+      x = st[0]; y = st[1]; d = st[2]; b = st[3];
+    }
+    if (b > 0) {
+      for (var i = 0; i < foot.length; i++) if (foot[i][0] === x && foot[i][1] === y) return true;
+    }
+  }
+  return false;
+}
+
+function guardOn() {
+  return typeof FIRE_GUARD !== "undefined" && FIRE_GUARD === true;
+}
+
+// actions._shot_cell: the cell holding the hull's center. Mid-move that is
+// the cell being left until halfway, not me.cell.
+function shotCell(obs) {
+  var x = obs.me.x, y = obs.me.y;
+  if (typeof x === "number" && typeof y === "number" && isFinite(x) && isFinite(y)) return [Math.floor(x), Math.floor(y)];
+  return cellOf(obs);
+}
+
+// actions.guarded_fire: no fire when the shot is a dud on steel or its path,
+// after a bounce, enters the shot's cell, this cell, or the move's cell.
+function guardedFire(obs, move, aim, fire) {
+  if (!fire[1] || !obs.map) return fire;
+  var o = shotCell(obs);
+  var c = cellOf(obs);
+  var foot = [o, c];
+  if (move >= 1 && move <= 4) foot.push([c[0] + HEAD4[move - 1][0], c[1] + HEAD4[move - 1][1]]);
+  return fireHazard(obs.map, o[0], o[1], ((aim % 8) + 8) % 8, foot, obs.me.pierce === true) ? [1, 0] : fire;
+}
+
 function turnCommands(hull, face) {
   var cmds = [];
   var h = ((hull % 4) + 4) % 4;
@@ -224,6 +315,7 @@ function commandsFromHeads(obs, move, aim, fire, util) {
   move |= 0; aim |= 0; fire |= 0; util |= 0;
   if (move < 0 || move > 4 || !legal.move[move]) move = 0;
   if (aim < 0 || aim > 7) aim = (+me.turret || 0) % 8;
+  if (guardOn()) legal.fire = guardedFire(obs, move, aim, legal.fire);
   if (fire < 0 || fire > 1 || !legal.fire[fire]) fire = 0;
   if (util < 0 || util > 2 || !legal.util[util]) util = 0;
   var cmds = [];
@@ -284,34 +376,70 @@ function finiteArr(a) {
   return true;
 }
 
-function linear(x, w, shape, b) {
+// Every weight and bias is checked once, when the layer is first used, and
+// copied into a typed array as float32 (Math.fround recovers the exact
+// float32 from a shortest float32 decimal). A broken shape or a non-finite
+// value makes the layer null, and a null layer makes forwardNet return null.
+function prepLayer(name) {
+  var w = WEIGHTS[name + ".weight"], shape = WEIGHTS[name + ".weight_shape"], b = WEIGHTS[name + ".bias"];
   if (!shape || shape.length !== 2) return null;
   var rows = shape[0], cols = shape[1];
   if (!finiteNum(rows) || !finiteNum(cols) || (rows | 0) !== rows || (cols | 0) !== cols || rows < 1 || cols < 1) return null;
-  if (!x || x.length !== cols || !w || !b || b.length !== rows || w.length !== rows * cols) return null;
+  if (!w || !b || b.length !== rows || w.length !== rows * cols) return null;
+  var W = new Float64Array(rows * cols), B = new Float64Array(rows);
+  for (var i = 0; i < W.length; i++) {
+    var v = w[i];
+    if (!finiteNum(v)) return null;
+    W[i] = Math.fround(v);
+  }
+  for (i = 0; i < rows; i++) {
+    v = b[i];
+    if (!finiteNum(v)) return null;
+    B[i] = Math.fround(v);
+  }
+  return { rows: rows, cols: cols, w: W, b: B, nz: new Int32Array(cols), xv: new Float64Array(cols) };
+}
+
+var LAYER_NAMES = ["fc1", "fc2", "move", "aim", "fire", "util", "loadout", "value"];
+var LAYERS = null;
+
+function layers() {
+  if (LAYERS === null) {
+    var out = {};
+    for (var i = 0; i < LAYER_NAMES.length; i++) out[LAYER_NAMES[i]] = prepLayer(LAYER_NAMES[i]);
+    LAYERS = out;
+  }
+  return LAYERS;
+}
+
+// Inputs are mostly zero (one-hot tiles, empty slots, ReLU). Skipping them
+// leaves the same terms summed in the same order, since every weight is
+// finite and w * 0 adds nothing.
+function linear(x, L) {
+  if (!L || !x || x.length !== L.cols) return null;
+  var rows = L.rows, cols = L.cols, w = L.w, b = L.b, nz = L.nz, xv = L.xv, n = 0;
+  for (var j = 0; j < cols; j++) {
+    var v = x[j];
+    if (v !== 0) { nz[n] = j; xv[n] = v; n++; }
+  }
   var y = new Array(rows);
-  for (var i = 0; i < rows; i++) {
+  for (var i = 0, base = 0; i < rows; i++, base += cols) {
     var s = b[i];
-    if (!finiteNum(s)) return null;
-    var base = i * cols;
-    for (var j = 0; j < cols; j++) {
-      var wv = w[base + j], xv = x[j];
-      if (!finiteNum(wv) || !finiteNum(xv)) return null;
-      s += wv * xv;
-    }
-    if (!finiteNum(s)) return null;
+    for (var t = 0; t < n; t++) s += w[base + nz[t]] * xv[t];
+    // s - s is NaN for NaN and for either infinity.
+    if (s - s !== 0) return null;
     y[i] = s;
   }
   return y;
 }
 
 function relu(x) {
-  // `v > 0 ? v : 0` turns NaN and -Infinity into 0 and hides a broken trunk.
+  // `v > 0 ? v : 0` alone turns NaN and -Infinity into 0 and hides a broken trunk.
   if (!x) return null;
   var y = new Array(x.length);
   for (var i = 0; i < x.length; i++) {
     var v = x[i];
-    if (!finiteNum(v)) return null;
+    if (v - v !== 0) return null;
     y[i] = v > 0 ? v : 0;
   }
   return y;
@@ -319,17 +447,14 @@ function relu(x) {
 
 function forwardNet(x) {
   if (!finiteArr(x)) return null;
-  var h1 = relu(linear(x, WEIGHTS["fc1.weight"], WEIGHTS["fc1.weight_shape"], WEIGHTS["fc1.bias"]));
-  if (!finiteArr(h1)) return null;
-  var h2 = relu(linear(h1, WEIGHTS["fc2.weight"], WEIGHTS["fc2.weight_shape"], WEIGHTS["fc2.bias"]));
-  if (!finiteArr(h2)) return null;
-  var move = linear(h2, WEIGHTS["move.weight"], WEIGHTS["move.weight_shape"], WEIGHTS["move.bias"]);
-  var aim = linear(h2, WEIGHTS["aim.weight"], WEIGHTS["aim.weight_shape"], WEIGHTS["aim.bias"]);
-  var fire = linear(h2, WEIGHTS["fire.weight"], WEIGHTS["fire.weight_shape"], WEIGHTS["fire.bias"]);
-  var util = linear(h2, WEIGHTS["util.weight"], WEIGHTS["util.weight_shape"], WEIGHTS["util.bias"]);
-  var loadout = linear(h2, WEIGHTS["loadout.weight"], WEIGHTS["loadout.weight_shape"], WEIGHTS["loadout.bias"]);
-  var valueV = linear(h2, WEIGHTS["value.weight"], WEIGHTS["value.weight_shape"], WEIGHTS["value.bias"]);
-  if (!finiteArr(move) || !finiteArr(aim) || !finiteArr(fire) || !finiteArr(util) || !finiteArr(loadout) || !valueV || !finiteNum(valueV[0])) return null;
+  var L = layers();
+  var h1 = relu(linear(x, L.fc1));
+  if (!h1) return null;
+  var h2 = relu(linear(h1, L.fc2));
+  if (!h2) return null;
+  var move = linear(h2, L.move), aim = linear(h2, L.aim), fire = linear(h2, L.fire);
+  var util = linear(h2, L.util), loadout = linear(h2, L.loadout), valueV = linear(h2, L.value);
+  if (!move || !aim || !fire || !util || !loadout || !valueV) return null;
   return {
     move: move,
     aim: aim,
@@ -363,7 +488,9 @@ function act(o) {
     var mask = legalMasks(obs);
     var move = argmaxMasked(logits.move, mask.move);
     var aim = argmaxMasked(logits.aim, mask.aim);
-    var fire = argmaxMasked(logits.fire, mask.fire);
+    if (move < 0 || aim < 0) return { commands: [{ type: "wait" }], speech: [] };
+    var fireMask = guardOn() ? guardedFire(obs, move, aim, mask.fire) : mask.fire;
+    var fire = argmaxMasked(logits.fire, fireMask);
     var util = argmaxMasked(logits.util, mask.util);
     if (move < 0 || aim < 0 || fire < 0 || util < 0) return { commands: [{ type: "wait" }], speech: [] };
     var commands = commandsFromHeads(obs, move, aim, fire, util);

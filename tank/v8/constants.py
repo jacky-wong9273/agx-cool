@@ -3,6 +3,7 @@
 Tags:
   TRACE  — read from docs/tank traces or the v3 public replay on main.
   LOCK   — AD / Jacky lock in the v8 brief.
+  DOCS   — the rsi-tank-3.1 rules page (agx.cool/docs/tank). See docs/tank/v8/TRAINING.md.
   ASSUME — not pinned by an in-repo spec. See docs/tank/v8/README.md.
 """
 
@@ -34,7 +35,12 @@ SPEED_BOOST = 3
 # TRACE
 SHELL_SPEED_CELLS = 1
 SHELL_DAMAGE = 1
-MAX_BOUNCES = 2  # ricochet, then blocked tile "bounce_limit"
+# DOCS: diagonal shells bounce off steel at most twice. TRACE: the replays of
+# jobs 58ceb87b and ee749840 end the third steel contact as blocked "bounce_limit".
+MAX_BOUNCES = 2
+# DOCS and TRACE (replay ee749840): 2 to a tank, and the one break-through
+# destroys the block. Platform shell rules only.
+PIERCE_DAMAGE = 2
 BRICK_HP = 2
 MOUND_HP = 1
 SHIELD_TIME = 30  # remain 26 with skillCd 116 ⇒ both counted down 4 from 30 and 120
@@ -55,6 +61,9 @@ CLOAK_TIME = 30
 BOOST_TIME = 30
 PIERCE_TIME = 30
 BOMB_CD = 40
+# v8.2 shell rules only. TRACE: platform shells have no range. In the replays
+# of jobs 58ceb87b and ee749840, four shells flew 25 to 32 cells and every
+# shell ended on a tile, a tank, a rival shell, or the bounce cap.
 SHELL_RANGE = 24
 
 # LOCK score used for place, not for the dense window
@@ -85,6 +94,9 @@ PLACE_JACKY = (100.0, -20.0, -80.0, -100.0)
 IDLE_PENALTY = 0.5  # per 50-tick window alive, unengaged, and with no star, kill, or hit dealt
 IDLE_NEAR = 3  # Chebyshev cells to a live star or a living rival that counts as engaged
 STAR_DENIED = 0.25  # per star a rival picks up while this seat still has lives
+# v8.4 (``--wasted-shot``): per shell that ends without touching a rival tank
+# or cancelling a rival shell. A fortieth of a star.
+WASTED_SHOT = 0.05
 
 # v8.3 rank reward (``--reward rank``). Every term is in official points.
 # A death costs its life (SCORE_LIFE) plus what a live seat earns in the
@@ -126,6 +138,26 @@ BOT_EDGE = 8
 BOT_HUNTER = 9
 BOT_V5 = 10
 BOT_V6 = 11
+
+# v8.4 trunk (fc1, fc2): 256 channels read the 348 features, then 128.
+# v8.3 was 256, 256 (161,047 parameters); this is 125,207.
+# See "v8.4 size cut" in docs/tank/v8/TRAINING.md.
+HIDDEN = (256, 128)
+
+# DOCS compute budget per seat.
+SOURCE_BYTES = 4 * 2**20  # kit included
+INIT_MS = 2000.0
+ACT_MS = 200.0  # per act callback
+SEAT_CPU_S = 10.0  # whole match, initialization included
+HEAP_BYTES = 128 * 2**20
+LOAD_FACTOR = 1.5  # "CPU time under load ... may be about 1.5 times"
+MAX_ACTS = MAX_TICKS // 2  # act is called at least 2 ticks apart
+# TRACE: job records name the runner rsi-quickjs-2. Tip 2e509701829d ran out
+# of seat CPU after 171 and 142 calls (jobs 58ceb87b, ee749840). The same calls
+# cost about 3.75 s and 3.15 s on the quickjs 1.19.4 pip package here, so the
+# platform charged about 2.65x and 3.2x that (python3 -m tank.v8.budget
+# --calibrate). The larger is the projection factor.
+PLATFORM_QUICKJS_FACTOR = 3.2
 
 # v8.2 budget. --full is 50 star-curriculum rounds, then this many full rounds.
 FULL_ROUNDS = 10_000

@@ -27,6 +27,7 @@ from tank.v8.constants import (
     LOADOUTS,
     MAP_SIZE,
     MAX_AMMO,
+    MAX_BOUNCES,
     MAX_HP,
     PLACE_DEFAULT,
     PLACE_JACKY,
@@ -35,12 +36,24 @@ from tank.v8.constants import (
     SCORE_KILL,
     SCORE_LIFE,
     SCORE_STAR,
+    SHELL_RANGE,
     STAR_CELLS,
     TILES,
 )
 from tank.v8.export_js import render_module
 from tank.v8.features import encode_obs, feature_dim, feature_names
-from tank.v8.model import POLICY_HEAD_STD, POLICY_HEADS, VALUE_HEAD_STD, DecisionNet, init_std, weights_sha256
+from tank.v8.model import (
+    POLICY_HEAD_STD,
+    POLICY_HEADS,
+    VALUE_HEAD_STD,
+    DecisionNet,
+    export_state,
+    hidden_text,
+    init_std,
+    load_state,
+    param_count,
+    weights_sha256,
+)
 from tank.v8.parity import check_features, check_forward, run_js
 from tank.v8.reward import (
     forfeit_penalty,
@@ -1029,7 +1042,7 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertEqual(full.eval_every, 20)
         self.assertEqual(full.eval_rounds, 3)
         self.assertEqual(full.scripted_tables, 3)
-        self.assertEqual(full.hidden, 256)
+        self.assertEqual(full.hidden, (256, 128))
         self.assertEqual(full.lr, 1e-3)
         self.assertEqual(full.lr_end, 1e-4)
         self.assertEqual(full.warmup, 20)
@@ -1047,6 +1060,11 @@ class TrainScheduleTests(unittest.TestCase):
         narrow = parse_args(["--full", "--hidden", "128"])
         apply_defaults(narrow)
         self.assertEqual(narrow.hidden, 128)
+        self.assertEqual(parse_args(["--hidden", "256,128"]).hidden, (256, 128))
+        self.assertEqual(parse_args(["--hidden", "256,256"]).hidden, 256)
+        for bad in ("0", "256,0", "256,128,64", "wide"):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                parse_args(["--hidden", bad])
         self.assertFalse(hasattr(full, "patience"))
         self.assertFalse(hasattr(full, "frozen_place_ceiling"))
         plans = scripted_plans(full)
@@ -1512,7 +1530,7 @@ class ReviewOpusTests(unittest.TestCase):
         orig_sample = train_mod.sample_heads
         orig_cmds = train_mod.commands_from_heads
 
-        def fake_sample(net, feat, mask, device, greedy):
+        def fake_sample(net, feat, mask, device, greedy, fire_mask=None):
             seen_masks.append(list(mask["util"]))
             return {"move": 0, "aim": 0, "fire": 0, "util": 2}, 0.0, 0.0, True
 
@@ -1849,7 +1867,7 @@ class FullBudgetRewardTests(unittest.TestCase):
 
 
 class InitTests(unittest.TestCase):
-    def _net(self, seed: int = 20261015, hidden: int = 256) -> DecisionNet:
+    def _net(self, seed: int = 20261015, hidden=256) -> DecisionNet:
         torch.manual_seed(seed)
         return DecisionNet(feature_dim(), hidden)
 
@@ -1862,30 +1880,36 @@ class InitTests(unittest.TestCase):
             init_std("trunk", 8)
 
     def test_weights_are_gaussian_at_the_documented_std_and_biases_zero(self):
-        net = self._net()
         self.assertAlmostEqual(init_std("fc1", 348), math.sqrt(2 / 348))
         self.assertAlmostEqual(init_std("fc2", 256), math.sqrt(2 / 256))
+        self.assertAlmostEqual(init_std("fc2", 128), math.sqrt(2 / 128))
         self.assertEqual(init_std("value", 256), VALUE_HEAD_STD)
         self.assertEqual(init_std("move", 256), POLICY_HEAD_STD)
+        self.assertEqual(init_std("move", 128), POLICY_HEAD_STD)
         self.assertEqual((POLICY_HEAD_STD, VALUE_HEAD_STD), (0.01, 0.01))
-        for name in ("fc1", "fc2", *POLICY_HEADS, "value"):
-            layer = getattr(net, name)
-            w = layer.weight.detach().double().reshape(-1)
-            want = init_std(name, layer.in_features)
-            self.assertEqual(int(torch.count_nonzero(w)), w.numel(), name)
-            self.assertLess(abs(float(w.mean())), 4 * want / math.sqrt(w.numel()), name)
-            tol = 0.02 if name in ("fc1", "fc2") else 0.2
-            self.assertLess(abs(float(w.std()) / want - 1), tol, name)
-            self.assertEqual(int(torch.count_nonzero(layer.bias)), 0, name)
-        for name in ("fc1", "fc2"):
-            w = getattr(net, name).weight.detach().double().reshape(-1)
-            z = (w - w.mean()) / w.std()
-            kurtosis = float((z**4).mean())
-            self.assertGreater(kurtosis, 2.8, name)
-            self.assertLess(kurtosis, 3.2, name)
+        for hidden in (256, (256, 128), 128):
+            net = self._net(hidden=hidden)
+            for name in ("fc1", "fc2", *POLICY_HEADS, "value"):
+                layer = getattr(net, name)
+                w = layer.weight.detach().double().reshape(-1)
+                want = init_std(name, layer.in_features)
+                self.assertEqual(int(torch.count_nonzero(w)), w.numel(), (hidden, name))
+                self.assertLess(abs(float(w.mean())), 4 * want / math.sqrt(w.numel()), (hidden, name))
+                tol = 0.02 if name in ("fc1", "fc2") else 0.2
+                self.assertLess(abs(float(w.std()) / want - 1), tol, (hidden, name))
+                self.assertEqual(int(torch.count_nonzero(layer.bias)), 0, (hidden, name))
+            for name in ("fc1", "fc2"):
+                w = getattr(net, name).weight.detach().double().reshape(-1)
+                z = (w - w.mean()) / w.std()
+                kurtosis = float((z**4).mean())
+                self.assertGreater(kurtosis, 2.8, (hidden, name))
+                self.assertLess(kurtosis, 3.2, (hidden, name))
 
     def test_trunk_keeps_scale_and_heads_start_near_uniform(self):
-        net = self._net()
+        for hidden in (256, (256, 128), 128):
+            self._trunk_and_heads(self._net(hidden=hidden))
+
+    def _trunk_and_heads(self, net):
         rows = []
         for seed in range(6):
             match = Match(seed=seed, map_name="iron", max_ticks=5, loadouts=list(LOADOUTS))
@@ -2114,7 +2138,7 @@ class RankRewardTests(unittest.TestCase):
         torch.manual_seed(0)
         nets = [DecisionNet(feature_dim(), 8) for _ in range(8)]
 
-        def fake_sample(net, feat, mask, device, greedy):
+        def fake_sample(net, feat, mask, device, greedy, fire_mask=None):
             return {"move": 0, "aim": 0, "fire": 0, "util": 2 if net is nets[0] else 0}, 0.0, 0.0, True
 
         def last_transition(mode, ticks):
@@ -2170,7 +2194,8 @@ class RankRewardTests(unittest.TestCase):
                     self.assertAlmostEqual(sum(row["terms"].values()), row["reward"], places=9)
                     cells = logged[bot]
                     self.assertAlmostEqual(float(cells[-1]), row["reward"], delta=0.005)
-                    for value, part in zip(cells[-9:-1], ("stars", "kills", "hp_lost", "taken_out", "place", "idle", "star_denied", "center")):
+                    names = ("stars", "kills", "hp_lost", "taken_out", "place", "idle", "star_denied", "center", "wasted")
+                    for value, part in zip(cells[-10:-1], names):
                         self.assertAlmostEqual(float(value), row["parts"][part], delta=0.005)
                     if bot < 8:
                         fed = sum(tr.reward for tr in traj[bot])
@@ -2250,8 +2275,862 @@ class RankRewardTests(unittest.TestCase):
         self.assertIn("bridge=1/2 p=0.000", text)
         self.assertIn("bridge=2/2 p=0.500", text)
         self.assertNotIn("bridge=3/2", text)
-        self.assertIn("| Seat | Bot | stars | kills | hp_lost | taken_out | place | idle | denied | center | Total |", sample)
-        self.assertEqual((summary["cut"], summary["reward"], summary["bridge"]), ("v8.3", "rank", 2))
+        self.assertIn(
+            "| Seat | Bot | stars | kills | hp_lost | taken_out | place | idle | denied | center | wasted | Total |", sample
+        )
+        self.assertEqual((summary["cut"], summary["reward"], summary["bridge"]), ("v8.4", "rank", 2))
+        self.assertEqual((summary["shell_rules"], summary["fire_guard"], summary["wasted_shot"]), ("platform", True, 0.05))
+
+
+def _open_match(**kw) -> Match:
+    """21×21 with a steel border and nothing inside. Tanks parked in the four inner corners."""
+    kw.setdefault("max_ticks", 200)
+    match = Match(seed=0, map_name="iron", **kw)
+    for y in range(match.size):
+        for x in range(match.size):
+            edge = x in (0, match.size - 1) or y in (0, match.size - 1)
+            match.tiles[y][x] = "s" if edge else "."
+            match.hp_grid[y][x] = 0
+    for tank, (x, y) in zip(match.tanks, ((1, 1), (19, 1), (19, 19), (1, 19))):
+        _put(tank, x, y)
+    return match
+
+
+def _put(tank, x: int, y: int) -> None:
+    tank.ux = x * CELL_UNITS + CELL_UNITS // 2
+    tank.uy = y * CELL_UNITS + CELL_UNITS // 2
+
+
+def _set_tile(match: Match, x: int, y: int, ch: str) -> None:
+    match.tiles[y][x] = ch
+    match.hp_grid[y][x] = {"b": 2, "m": 1}.get(ch, 0)
+
+
+class ShellRuleTests(unittest.TestCase):
+    """v8.4 platform shell rules: rules page plus the trace geometry in tank/v8/ricochet.py."""
+
+    def test_step_matches_the_trace_geometry(self):
+        from tank.v8 import ricochet as R
+
+        ne, e = 1, 2
+        cases = [
+            # (rows around (1, 1), direction, bounces) -> (x, y, dir, bounces, outcome, struck)
+            (["...", "..s", "..."], e, 0, (1, 1, e, 0, R.STOP, (2, 1))),
+            (["...", "..b", "..."], e, 0, (1, 1, e, 0, R.STOP, (2, 1))),
+            (["...", "...", "..."], e, 0, (2, 1, e, 0, R.FLY, None)),
+            (["..b", "...", "..."], ne, 0, (1, 1, ne, 0, R.STOP, (2, 0))),
+            (["..m", "...", "..."], ne, 0, (1, 1, ne, 0, R.STOP, (2, 0))),
+            # Convex steel corner: reverse, stay in the cell.
+            (["..s", "...", "..."], ne, 0, (1, 1, 5, 1, R.BOUNCE, None)),
+            # Steel ahead and east (a wall to the east): mirror x, move north.
+            (["..s", "..s", "..."], ne, 0, (1, 0, 7, 1, R.BOUNCE, None)),
+            (["..s", "..b", "..."], ne, 1, (1, 0, 7, 2, R.BOUNCE, None)),
+            # Steel ahead and north (a wall to the north): mirror y, move east.
+            ([".ss", "...", "..."], ne, 0, (2, 1, 3, 1, R.BOUNCE, None)),
+            # Both sides solid with steel among them: reverse in place.
+            ([".b.", "..s", "..."], ne, 0, (1, 1, 5, 1, R.BOUNCE, None)),
+            (["sss", "..s", "..."], ne, 0, (1, 1, 5, 1, R.BOUNCE, None)),
+            # Both sides brick, diagonal open: gone, no tile struck (squeeze_sides damages both).
+            ([".b.", "..b", "..."], ne, 0, (1, 1, ne, 0, R.STOP, None)),
+            # One solid side deflects nothing.
+            (["...", "..s", "..."], ne, 0, (2, 0, ne, 0, R.FLY, None)),
+            ([".s.", "...", "..."], ne, 0, (2, 0, ne, 0, R.FLY, None)),
+            # Third steel contact: the cap of 2 bounces.
+            (["..s", "...", "..."], ne, 2, (1, 1, ne, 2, R.STOP, (2, 0))),
+        ]
+        for rows, direc, bounces, want in cases:
+            rows = [row.ljust(3, ".") for row in rows]
+            self.assertEqual(R.step(rows, 1, 1, direc, bounces), want, (rows, direc, bounces))
+        self.assertEqual(R.tile_of(["..."], 5, 0), "s")
+        self.assertEqual(R.tile_of(["..."], 0, -1), "s")
+
+    def test_rank_plays_platform_shells_and_v82_modes_keep_v82(self):
+        self.assertEqual(Match(seed=0, map_name="iron", max_ticks=5, reward_mode="rank").shell_rules, "platform")
+        for mode in ("default", "locked", "place_only", "place_jacky"):
+            self.assertEqual(Match(seed=0, map_name="iron", max_ticks=5, reward_mode=mode).shell_rules, "v8.2")
+        self.assertEqual(
+            Match(seed=0, map_name="iron", max_ticks=5, reward_mode="rank", shell_rules="v8.2").shell_rules, "v8.2"
+        )
+        with self.assertRaises(ValueError):
+            Match(seed=0, map_name="iron", max_ticks=5, shell_rules="v9")
+
+    def test_point_blank_diagonal_into_a_steel_corner_hits_the_shooter(self):
+        for rules, hp_after in (("platform", MAX_HP - 1), ("v8.2", MAX_HP)):
+            match = _open_match(shell_rules=rules)
+            shooter = match.tanks[0]
+            _put(shooter, 10, 10)
+            _set_tile(match, 11, 9, "s")
+            shooter.turret = 1
+            _step(match, {0: [{"type": "fire"}]})
+            self.assertEqual(shooter.hp, hp_after, rules)
+            self.assertEqual(shooter.self_hits, 1 if rules == "platform" else 0, rules)
+            self.assertEqual((shooter.shots, shooter.wasted), (1, 1), rules)
+            self.assertTrue(any(e[0] == "hit_taken" for e in shooter.events) == (rules == "platform"), rules)
+        match = _open_match(shell_rules="platform")
+        shooter = match.tanks[0]
+        _put(shooter, 10, 10)
+        _set_tile(match, 11, 9, "s")
+        shooter.turret = 1
+        shooter.hp = 1
+        _step(match, {0: [{"type": "fire"}]})
+        self.assertEqual((shooter.alive, shooter.lives, shooter.suicides), (False, LIVES - 1, 1))
+        self.assertEqual(sum(t.kills for t in match.tanks), 0)
+        died = [h for h in match.highlights if h["type"] == "died"]
+        self.assertEqual(died[0]["cause"], "own_shell")
+
+    def test_steel_mirrors_diagonals_stops_straight_shots_and_brick_absorbs(self):
+        match = _open_match(shell_rules="platform")
+        shooter = match.tanks[0]
+        _put(shooter, 5, 10)
+        for y in range(1, 20):
+            _set_tile(match, 9, y, "s")
+        shooter.turret = 1
+        _step(match, {0: [{"type": "fire"}]})
+        shell = match.shells[0]
+        self.assertEqual((shell.ux // CELL_UNITS, shell.uy // CELL_UNITS), (6, 9))
+        for _ in range(3):
+            _step(match)
+        self.assertEqual((shell.ux // CELL_UNITS, shell.uy // CELL_UNITS, shell.direc, shell.bounces), (8, 6, 7, 1))
+
+        for rules in ("platform", "v8.2"):
+            match = _open_match(shell_rules=rules)
+            shooter = match.tanks[0]
+            _put(shooter, 5, 10)
+            _set_tile(match, 9, 10, "b")
+            shooter.turret = 2
+            _step(match, {0: [{"type": "fire"}]})
+            for _ in range(3):
+                _step(match)
+            self.assertEqual(match.hp_grid[10][9], 1, rules)
+            if rules == "platform":
+                self.assertEqual(match.shells, [])
+                self.assertEqual(shooter.wasted, 1)
+            else:
+                self.assertEqual(match.shells[0].direc, 6)
+                self.assertEqual(match.shells[0].bounces, 1)
+            _set_tile(match, 9, 10, "s")
+            match.shells.clear()
+            shooter.fire_cd = 0
+            _step(match, {0: [{"type": "fire"}]})
+            for _ in range(3):
+                _step(match)
+            self.assertEqual(match.shells, [], rules)
+
+    def test_platform_own_shell_hits_owner_only_after_a_bounce(self):
+        match = _open_match(shell_rules="platform")
+        owner = match.tanks[0]
+        _put(owner, 10, 10)
+        match._resolve_shell(Shell(owner.ux, owner.uy, 0, owner.seat, "std"))
+        self.assertEqual(owner.hp, MAX_HP)
+        match._resolve_shell(Shell(owner.ux, owner.uy, 0, owner.seat, "std", bounces=1))
+        self.assertEqual(owner.hp, MAX_HP - 1)
+        self.assertEqual(owner.hp_lost_win, 1)
+
+    def test_clash_needs_two_owners_on_platform(self):
+        for rules, survive in (("platform", True), ("v8.2", False)):
+            match = _open_match(shell_rules=rules)
+            a = Shell(10 * CELL_UNITS + 3, 10 * CELL_UNITS + 3, 2, 0, "std", fresh=False)
+            b = Shell(10 * CELL_UNITS + 3, 10 * CELL_UNITS + 3, 6, 0, "std", fresh=False)
+            match.shells = [a, b]
+            match._clash()
+            self.assertEqual((a.alive, b.alive), (survive, survive), rules)
+            match = _open_match(shell_rules=rules)
+            a = Shell(10 * CELL_UNITS + 3, 10 * CELL_UNITS + 3, 2, 0, "std", fresh=False)
+            b = Shell(10 * CELL_UNITS + 3, 10 * CELL_UNITS + 3, 6, 1, "std", fresh=False)
+            match.shells = [a, b]
+            match._clash()
+            self.assertEqual((a.alive, b.alive, a.scored, b.scored), (False, False, True, True), rules)
+
+    def test_platform_pierce_is_the_next_shell_two_damage_one_block(self):
+        match = _open_match(shell_rules="platform", loadouts=["pierce"] * 4)
+        shooter, rival = match.tanks[0], match.tanks[1]
+        _put(shooter, 5, 10)
+        _put(rival, 9, 10)
+        _set_tile(match, 7, 10, "b")
+        shooter.pierce = 30
+        shooter.turret = 2
+        _step(match, {0: [{"type": "fire"}]})
+        self.assertEqual(shooter.pierce, 0)
+        for _ in range(3):
+            _step(match)
+        # Replay ee749840 t194: the break-through destroys a full brick.
+        self.assertEqual((match.tiles[10][7], match.hp_grid[10][7]), (".", 0))
+        self.assertEqual(rival.hp, MAX_HP - 2)
+        self.assertEqual(shooter.wasted, 0)
+
+        # Replay ee749840 t381 and t496: after the break-through, the next
+        # block stops the shell and takes 1, as from a normal shell.
+        for second, left in (("m", (".", 0)), ("b", ("b", 1))):
+            match = _open_match(shell_rules="platform", loadouts=["pierce"] * 4)
+            shooter, rival = match.tanks[0], match.tanks[1]
+            _put(shooter, 5, 10)
+            _put(rival, 9, 10)
+            _set_tile(match, 7, 10, "m")
+            _set_tile(match, 8, 10, second)
+            shooter.pierce = 30
+            shooter.turret = 2
+            _step(match, {0: [{"type": "fire"}]})
+            for _ in range(3):
+                _step(match)
+            self.assertEqual(match.tiles[10][7], ".", second)
+            self.assertEqual((match.tiles[10][8], match.hp_grid[10][8]), left, second)
+            self.assertEqual(rival.hp, MAX_HP, second)
+            self.assertEqual(match.shells, [], second)
+
+    def test_a_squeeze_between_two_breakables_takes_one_off_each(self):
+        from tank.v8 import ricochet as R
+
+        # Replays 58ceb87b t463 and ee749840 t6: a diagonal between two brick
+        # sides stops, and both lose 1. With steel on a side neither is hurt.
+        self.assertEqual(R.squeeze_sides([".b.", "..b", "..."], 1, 1, 1), [(2, 1), (1, 0)])
+        self.assertEqual(R.squeeze_sides([".bw", "..m", "..."], 1, 1, 1), [(2, 1), (1, 0)])
+        self.assertEqual(R.squeeze_sides([".s.", "..b", "..."], 1, 1, 1), [])
+        self.assertEqual(R.squeeze_sides([".bb", "..b", "..."], 1, 1, 1), [])
+        self.assertEqual(R.squeeze_sides([".b.", ".bb", "..."], 1, 1, 0), [])
+        for rules, left in (("platform", (1, ".", 0)), ("v8.2", (2, "m", 1))):
+            match = _open_match(shell_rules=rules)
+            shooter = match.tanks[0]
+            _put(shooter, 10, 10)
+            _set_tile(match, 12, 9, "b")
+            _set_tile(match, 11, 8, "m")
+            _set_tile(match, 12, 8, "w")
+            shooter.turret = 1
+            _step(match, {0: [{"type": "fire"}]})
+            for _ in range(3):
+                _step(match)
+            self.assertEqual((match.hp_grid[9][12], match.tiles[8][11], match.hp_grid[8][11]), left, rules)
+            self.assertEqual(match.shells, [], rules)
+            self.assertEqual((shooter.hp, shooter.wasted), (MAX_HP, 1), rules)
+
+    def test_platform_shells_have_no_range(self):
+        # Replays 58ceb87b and ee749840: four shells flew 25 to 32 cells.
+        # On an open arena a diagonal ends at the third steel contact.
+        from tank.v8 import ricochet as R
+
+        match = _open_match(shell_rules="platform")
+        shooter = match.tanks[0]
+        _put(shooter, 1, 2)
+        shooter.turret = 3
+        path = {(x, y) for x, y, _ in R.trace(match.tiles, 1, 2, 3)}
+        for tank, cell in zip(match.tanks[1:], ((10, 2), (2, 10), (15, 3))):
+            self.assertNotIn(cell, path)
+            _put(tank, *cell)
+        _step(match, {0: [{"type": "fire"}]})
+        shell = match.shells[0]
+        ticks = 1
+        while shell.alive:
+            _step(match)
+            ticks += 1
+            self.assertLess(ticks, R.GUARD_STEPS)
+        self.assertEqual(shell.flown, 36)
+        self.assertGreater(shell.flown, SHELL_RANGE)
+        self.assertEqual(shell.bounces, MAX_BOUNCES)
+        self.assertEqual([t.hp for t in match.tanks], [MAX_HP] * 4)
+        # The trace lists the ticks the shell is still flying; it stops on the next.
+        self.assertEqual(len(R.trace(match.tiles, 1, 2, 3)) + 1, ticks)
+
+    def test_wasted_shot_is_charged_at_the_window_close(self):
+        match = _open_match(reward_mode="rank", wasted_shot=0.05, window=20, max_ticks=40)
+        shooter, rival = match.tanks[0], match.tanks[1]
+        _put(shooter, 5, 10)
+        _put(rival, 8, 10)
+        shooter.turret = 2
+        _step(match, {0: [{"type": "fire"}]})
+        for _ in range(3):
+            _step(match)
+        self.assertEqual(rival.hp, MAX_HP - 1)
+        shooter.fire_cd = 0
+        shooter.turret = 6
+        _step(match, {0: [{"type": "fire"}]})
+        shooter.fire_cd = 0
+        shooter.turret = 2
+        _put(rival, 15, 3)
+        _step(match, {0: [{"type": "fire"}]})
+        while match.tick < 20:
+            _step(match)
+        self.assertEqual((shooter.shots, shooter.wasted), (3, 2))
+        self.assertAlmostEqual(match.terms[0]["wasted"], -0.10)
+        self.assertAlmostEqual(match.parts[0]["wasted"], -0.10)
+        for seat in range(4):
+            self.assertAlmostEqual(sum(match.terms[seat].values()), sum(match.parts[seat].values()), places=12)
+        quiet = _open_match(reward_mode="rank", window=20, max_ticks=40)
+        quiet.tanks[0].turret = 2
+        _put(quiet.tanks[0], 5, 10)
+        _step(quiet, {0: [{"type": "fire"}]})
+        while quiet.tick < 20:
+            _step(quiet)
+        self.assertEqual(quiet.tanks[0].wasted, 1)
+        self.assertEqual(quiet.terms[0]["wasted"], 0.0)
+
+
+def _guard_obs(steel: list[tuple[int, int]], at=(10, 10), turret: int = 0) -> dict:
+    match = _open_match(reward_mode="rank")
+    shooter = match.tanks[0]
+    _put(shooter, *at)
+    shooter.turret = turret
+    for x, y in steel:
+        _set_tile(match, x, y, "s")
+    match.begin()
+    return match.observation(0)
+
+
+def _random_obs(gen: random.Random) -> dict:
+    match = _open_match(reward_mode="rank")
+    density = gen.choice((0.1, 0.25, 0.4))
+    for y in range(1, 20):
+        for x in range(1, 20):
+            if gen.random() < density:
+                _set_tile(match, x, y, gen.choice("sssbmwg"))
+    x, y = gen.randrange(1, 20), gen.randrange(1, 20)
+    _set_tile(match, x, y, ".")
+    _put(match.tanks[0], x, y)
+    match.tanks[0].turret = gen.randrange(8)
+    match.tanks[0].hull = gen.randrange(4)
+    match.begin()
+    return match.observation(0)
+
+
+def _moving_obs(obs: dict, src, dest, frac: float, hull: int) -> dict:
+    """``obs`` with the tank part way from ``src`` to ``dest``, as the platform reports it."""
+    out = copy.deepcopy(obs)
+    me = out["me"]
+    me.update(moving=True, hull=hull, cell=list(dest))
+    me["x"] = src[0] + 0.5 + (dest[0] - src[0]) * frac
+    me["y"] = src[1] + 0.5 + (dest[1] - src[1]) * frac
+    return out
+
+
+TRACES = Path(__file__).resolve().parents[3] / "docs" / "tank" / "traces"
+
+
+class PlatformReplayTests(unittest.TestCase):
+    """The TEST-account matches of 2026-10-16 at 10:25 and 10:30 HKT (tip 2e509701829d)."""
+
+    REPLAYS = {
+        "58ceb87b-24ec-4b04-9d61-94549681742a": {"seat": 0, "steps": 948, "blocked": 132, "ricochets": 48, "pierce": 0},
+        "ee749840-e787-4053-a34c-e6ad8f7d9b56": {"seat": 3, "steps": 753, "blocked": 84, "ricochets": 44, "pierce": 3},
+    }
+
+    def _check(self, job: str) -> dict:
+        from tank.v8.replay_check import check, load
+
+        return check(load(TRACES / f"2026-10-16_test_v2_2e509701829d_{job}_replay.json"))
+
+    def test_every_shell_tick_matches_the_simulator_step(self):
+        for job, want in self.REPLAYS.items():
+            out = self._check(job)
+            c = out["counts"]
+            self.assertEqual(out["mismatches"], [], job)
+            self.assertEqual((out["rules_version"], out["simulation_version"]), ("rsi-tank-3.1", "rsi-tank-3.0"))
+            self.assertEqual(c["step_match"], want["steps"], job)
+            self.assertEqual(c["blocked_match"], want["blocked"], job)
+            self.assertEqual(c.get("pierce_through", 0), want["pierce"], job)
+            # Only diagonal shells reflect, and only with steel among A, X, Y.
+            self.assertEqual(c["ricochet"], want["ricochets"], job)
+            self.assertEqual(c["ricochet_straight"], 0, job)
+            self.assertEqual(c["ricochet_steel_among_AXY"], c["ricochet"], job)
+            self.assertNotIn("blocked_s_diagonal", c, job)
+            self.assertEqual(c.get("clash_events_same_owner", 0), 0, job)
+            self.assertEqual(c.get("hit_elsewhere", 0), 0, job)
+            self.assertNotIn("vanished", c, job)
+            for hit in out["self_hits"]:
+                self.assertTrue(hit["bounces_before"] > 0 or hit["bounced_this_tick"], (job, hit))
+
+    def test_blocks_lose_one_and_a_pierce_break_through_destroys(self):
+        c = self._check("ee749840-e787-4053-a34c-e6ad8f7d9b56")["counts"]
+        self.assertEqual(c["terrain_match_damage2"], 3)
+        self.assertEqual((c["pierce_through_b_hp2"], c["pierce_through_m_hp1"]), (1, 2))
+        self.assertEqual(c["ricochet_pierce"], 1)
+        self.assertEqual(c["hit_pierce_damage2"], 1)
+        self.assertEqual(c["pierce_blocked_b"], 2)
+        # 47 struck blocks and the two sides of one squeeze; every terrain event is predicted.
+        self.assertEqual((c["terrain_match_damage1"], c["squeeze"]), (49, 1))
+        first = self._check("58ceb87b-24ec-4b04-9d61-94549681742a")["counts"]
+        self.assertEqual((first["terrain_match_damage1"], first["squeeze"]), (47, 1))
+        for counts in (c, first):
+            events = sum(v for k, v in counts.items() if k.startswith(("terrain_damaged_", "terrain_destroyed_")))
+            self.assertEqual(events, counts["terrain_match_damage1"] + counts.get("terrain_match_damage2", 0))
+            self.assertNotIn("squeeze_mismatch", counts)
+
+    def test_the_tip_wasted_its_shells_and_the_guard_masks_every_self_hit(self):
+        for job, want in self.REPLAYS.items():
+            out = self._check(job)
+            mine = out["seats"][want["seat"]]
+            self.assertLessEqual(mine.get("rival", 0), 2, job)
+            self.assertGreater(mine["self"], 0, job)
+            self.assertEqual(mine["self_masked_by_guard"], mine["self"], job)
+            for seat, v in out["seats"].items():
+                self.assertEqual(v.get("self_masked_by_guard", 0), v.get("self", 0), (job, seat))
+            forfeit = out["result"]["forfeits"] or json.loads((TRACES / f"2026-10-16_test_v2_2e509701829d_{job}_job.json").read_text())["result"]["forfeits"]
+            self.assertEqual([(f["seat"], f["reason"]) for f in forfeit], [(want["seat"], "budget_exhausted")], job)
+
+
+class FireGuardTests(unittest.TestCase):
+    """v8.4 fire guard: no steel dud, no shot whose bounce comes back to this cell or the move's cell."""
+
+    def test_guard_blocks_duds_and_bounce_backs_only(self):
+        from tank.v8.actions import guarded_fire
+
+        corner = _guard_obs([(11, 9)])
+        self.assertEqual(guarded_fire(corner, 0, 1), [1, 0])
+        self.assertEqual(guarded_fire(corner, 0, 2), [1, 1])
+        # From the centre a diagonal runs into the map corner, reverses, and
+        # comes back in 19 ticks; one row lower it mirrors twice and misses.
+        self.assertEqual(guarded_fire(corner, 0, 3), [1, 0])
+        self.assertEqual(guarded_fire(_guard_obs([], at=(10, 12)), 0, 3), [1, 1])
+        dud = _guard_obs([(11, 10)])
+        self.assertEqual(guarded_fire(dud, 0, 2), [1, 0])
+        far = _guard_obs([(14, 10)])
+        self.assertEqual(guarded_fire(far, 0, 2), [1, 1])
+        far_corner = _guard_obs([(12, 8)])
+        self.assertEqual(guarded_fire(far_corner, 0, 1), [1, 0])
+        brick = _guard_obs([])
+        brick["map"] = [row[:11] + "b" + row[12:] if i == 10 else row for i, row in enumerate(brick["map"])]
+        self.assertEqual(guarded_fire(brick, 0, 2), [1, 1])
+        # A pierce shell breaks through the brick at (11, 9), reverses off the
+        # steel corner at (12, 8), and comes back through the opened cell.
+        pierce = _guard_obs([(12, 8)])
+        pierce["map"] = [row[:11] + "b" + row[12:] if i == 9 else row for i, row in enumerate(pierce["map"])]
+        self.assertEqual(guarded_fire(pierce, 0, 1), [1, 1])
+        pierce["me"]["pierce"] = True
+        self.assertEqual(guarded_fire(pierce, 0, 1), [1, 0])
+        # Steel at (9, 9) and (9, 10): a north-west shot mirrors into (10, 9),
+        # the cell a move north heads to, and never re-enters (10, 10).
+        mirror = _guard_obs([(9, 9), (9, 10)])
+        self.assertEqual(guarded_fire(mirror, 0, 7), [1, 1])
+        self.assertEqual(guarded_fire(mirror, 1, 7), [1, 0])
+        self.assertEqual(guarded_fire(mirror, 3, 7), [1, 1])
+        # Mid-move the shell leaves the cell holding the hull's center, not
+        # me.cell: early in a move east, the north-east shot still hits the
+        # (11, 9) corner and comes back; past halfway it leaves from (11, 10).
+        early = _moving_obs(corner, (10, 10), (11, 10), 1 / 3, 1)
+        late = _moving_obs(corner, (10, 10), (11, 10), 2 / 3, 1)
+        self.assertEqual(guarded_fire(early, 0, 1), [1, 0])
+        self.assertEqual(guarded_fire(late, 0, 1), [1, 1])
+        cooling = _guard_obs([])
+        cooling["me"]["fireCd"] = 3
+        self.assertEqual(guarded_fire(cooling, 0, 2), [1, 0])
+        self.assertEqual(guarded_fire(dict(corner, map=None), 0, 1), [1, 1])
+        turret = int(corner["me"]["turret"])
+        self.assertNotIn({"type": "fire"}, commands_from_heads(corner, 0, 1, 1, 0, fire_guard=True))
+        self.assertIn({"type": "fire"}, commands_from_heads(corner, 0, 1, 1, 0))
+        self.assertIn({"type": "fire"}, commands_from_heads(corner, 0, 2, 1, 0, fire_guard=True))
+        self.assertEqual(turret, 0)
+
+    def test_simulator_decisions_are_stationary_so_the_shot_cell_is_me_cell(self):
+        from tank.v8.actions import _cell_of_me, _shot_cell
+
+        gen = random.Random(4)
+        match = Match(seed=4, max_ticks=300, reward_mode="rank")
+        seen = 0
+        while not match.finished and match.tick < match.max_ticks:
+            decisions = {}
+            for seat in match.begin():
+                obs = match.observation(seat)
+                self.assertFalse(obs["me"]["moving"])
+                self.assertEqual(_shot_cell(obs), _cell_of_me(obs))
+                seen += 1
+                decisions[seat] = [gen.choice(({"type": "go"}, {"type": "turn", "side": "left"}, {"type": "fire"}))]
+            match.finish(decisions)
+        self.assertGreater(seen, 100)
+
+    def test_js_guard_step_and_commands_match_python(self):
+        from tank.v8 import ricochet as R
+        from tank.v8.actions import guarded_fire
+
+        gen = random.Random(20261016)
+        obs_list = [_random_obs(gen) for _ in range(40)]
+        obs_list += [_guard_obs([(11, 9)]), _guard_obs([(9, 9), (9, 10)]), _guard_obs([(11, 10)])]
+        for obs in obs_list[:12]:
+            cx, cy = obs["me"]["cell"]
+            hull = gen.randrange(4)
+            dx, dy = ((0, -1), (1, 0), (0, 1), (-1, 0))[hull]
+            obs_list.append(_moving_obs(obs, (cx, cy), (cx + dx, cy + dy), gen.choice((1 / 3, 2 / 3)), hull))
+        plain = len(obs_list)
+        for obs in obs_list[:24]:
+            obs = copy.deepcopy(obs)
+            obs["me"]["pierce"] = True
+            obs_list.append(obs)
+        rows, want = [], []
+        for obs in obs_list:
+            for move in range(5):
+                for aim in range(8):
+                    rows.append({"kind": "guard", "obs": obs, "move": move, "aim": aim})
+                    want.append(guarded_fire(obs, move, aim))
+        steps, step_want = [], []
+        for obs in obs_list[:20]:
+            for _ in range(10):
+                x, y, d, b = gen.randrange(21), gen.randrange(21), gen.randrange(8), gen.randrange(3)
+                steps.append({"kind": "step", "rows": obs["map"], "x": x, "y": y, "d": d, "b": b})
+                nx, ny, nd, nb, out, struck = R.step(obs["map"], x, y, d, b)
+                code = {R.FLY: 0, R.BOUNCE: 1, R.STOP: 2}[out]
+                step_want.append([nx, ny, nd, nb, code] + (list(struck) if struck else []))
+        cmd_rows, cmd_want = [], []
+        for obs in obs_list:
+            for _ in range(6):
+                heads = (gen.randrange(5), gen.randrange(8), gen.randrange(2), gen.randrange(3))
+                cmd_rows.append({"kind": "commands", "obs": obs, "move": heads[0], "aim": heads[1], "fire": heads[2], "util": heads[3]})
+                cmd_want.append(commands_from_heads(obs, *heads, fire_guard=True))
+        torch.manual_seed(0)
+        src = render_module(DecisionNet(feature_dim(), 4), "shield", fire_guard=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            got = run_js(src, rows + steps + cmd_rows, Path(tmp))
+        self.assertEqual(got[: len(rows)], want)
+        self.assertEqual(got[len(rows) : len(rows) + len(steps)], step_want)
+        self.assertEqual(got[len(rows) + len(steps) :], cmd_want)
+        self.assertGreater(sum(1 for w in want if w == [1, 0]), 20)
+        self.assertGreater(sum(1 for w in want if w == [1, 1]), 200)
+        per_obs = 5 * 8
+        pierce_flips = sum(
+            want[i * per_obs + k] != want[(plain + i) * per_obs + k] for i in range(24) for k in range(per_obs)
+        )
+        self.assertGreater(pierce_flips, 0)
+
+    def test_js_act_does_not_fire_into_a_bounce_back(self):
+        torch.manual_seed(1)
+        net = DecisionNet(feature_dim(), 8)
+        with torch.no_grad():
+            net.aim.bias.zero_()
+            net.aim.bias[1] = 50.0
+            net.fire.bias.copy_(torch.tensor([0.0, 50.0]))
+        obs = _guard_obs([(11, 9)])
+        with tempfile.TemporaryDirectory() as tmp:
+            on = run_js(render_module(net, "shield", fire_guard=True), [{"kind": "act", "obs": obs}], Path(tmp) / "on")[0]
+            off = run_js(render_module(net, "shield"), [{"kind": "act", "obs": obs}], Path(tmp) / "off")[0]
+        self.assertIn({"type": "aim", "dir": 1}, on["commands"])
+        self.assertNotIn({"type": "fire"}, on["commands"])
+        self.assertIn({"type": "fire"}, off["commands"])
+
+    def test_fire_is_drawn_after_move_and_aim_and_the_stored_mask_is_exact(self):
+        from tank.v8.model import head_logp
+        from tank.v8.train import sample_heads
+
+        torch.manual_seed(2)
+        net = DecisionNet(feature_dim(), 8)
+        with torch.no_grad():
+            net.fire.bias.copy_(torch.tensor([0.0, 3.0]))
+        obs = _guard_obs([(11, 9)])
+        feat = encode_obs(obs)
+        seen = []
+
+        def never(move, aim):
+            seen.append((move, aim))
+            return [1, 0]
+
+        for _ in range(30):
+            actions, logp, _value, ok = sample_heads(net, feat, masks(obs), "cpu", False, fire_mask=never)
+            self.assertTrue(ok)
+            self.assertEqual(actions["fire"], 0)
+            self.assertEqual(seen[-1], (actions["move"], actions["aim"]))
+            stored = dict(masks(obs), fire=[1, 0])
+            with torch.no_grad():
+                out = net(torch.tensor([feat], dtype=torch.float32))
+                want = sum(
+                    float(head_logp(out[h], torch.tensor([stored[h]], dtype=torch.float32), torch.tensor([actions[h]]))[0])
+                    for h in ("move", "aim", "fire", "util")
+                )
+            self.assertAlmostEqual(logp, want, places=5)
+        fired = [sample_heads(net, feat, masks(obs), "cpu", False)[0]["fire"] for _ in range(30)]
+        self.assertGreater(sum(fired), 15)
+
+        import tank.v8.train as train_mod
+
+        args = parse_args(["--smoke", "--ticks", "120", "--skip-frozen"])
+        apply_defaults(args)
+        self.assertTrue(args.fire_guard)
+        nets = [DecisionNet(feature_dim(), 8) for _ in range(8)]
+        for n in nets:
+            with torch.no_grad():
+                n.fire.bias.copy_(torch.tensor([0.0, 3.0]))
+        calls = []
+        orig_guard = train_mod.guarded_fire
+
+        def spy(obs, move, aim, fire=None):
+            out = orig_guard(obs, move, aim, fire)
+            calls.append((move, aim, out))
+            return out
+
+        train_mod.guarded_fire = spy
+        try:
+            traj, _stats = play_round(nets, None, random.Random(3), args, "cpu", False, groups=[[0, 1, 2, 3]])
+        finally:
+            train_mod.guarded_fire = orig_guard
+        trs = [tr for i in range(4) for tr in traj[i]]
+        self.assertTrue(trs)
+        self.assertTrue(calls)
+        self.assertTrue(any(out == [1, 0] for _m, _a, out in calls))
+        for tr in trs:
+            if tr.mask_fire[1] == 0:
+                self.assertEqual(tr.fire, 0)
+        for i in range(4):
+            for tr in traj[i]:
+                with torch.no_grad():
+                    out = nets[i](torch.tensor([tr.feat], dtype=torch.float32))
+                total = 0.0
+                for head, act, mask in (
+                    ("move", tr.move, tr.mask_move),
+                    ("aim", tr.aim, tr.mask_aim),
+                    ("fire", tr.fire, tr.mask_fire),
+                    ("util", tr.util, tr.mask_util),
+                ):
+                    lp, _ = head_logp(out[head], torch.tensor([mask], dtype=torch.float32), torch.tensor([act]))
+                    total += float(lp[0])
+                self.assertAlmostEqual(total, tr.logp, places=4)
+
+    def test_flags_default_by_reward_and_reproduce_v83(self):
+        rank = parse_args(["--full"])
+        apply_defaults(rank)
+        self.assertEqual((rank.shell_rules, rank.fire_guard, rank.wasted_shot), ("platform", True, 0.05))
+        legacy = parse_args(["--full", "--reward", "default"])
+        apply_defaults(legacy)
+        self.assertEqual((legacy.shell_rules, legacy.fire_guard, legacy.wasted_shot), ("v8.2", False, 0.0))
+        v83 = parse_args(["--full", "--shell-rules", "v8.2", "--fire-guard", "off", "--wasted-shot", "0", "--hidden", "256"])
+        apply_defaults(v83)
+        self.assertEqual((v83.shell_rules, v83.fire_guard, v83.wasted_shot, v83.hidden), ("v8.2", False, 0.0, 256))
+        on = parse_args(["--full", "--shell-rules", "v8.2", "--fire-guard", "on"])
+        apply_defaults(on)
+        self.assertTrue(on.fire_guard)
+        with self.assertRaises(SystemExit):
+            apply_defaults(parse_args(["--full", "--wasted-shot", "-1"]))
+
+
+class RuntimeTests(unittest.TestCase):
+    """v8.4 export: typed-array forward, shortest float32 weights."""
+
+    def test_compact_weights_are_the_exact_float32_parameters(self):
+        from tank.v8.export_js import float32_decimal, to_float32
+
+        torch.manual_seed(5)
+        net = DecisionNet(feature_dim(), 24)
+        full = render_module(net, "boost", compact=False)
+        compact = render_module(net, "boost")
+        self.assertLess(len(compact), 0.7 * len(full))
+        body = re.search(r'"fc1.weight": \[([^\]]*)\]', compact).group(1).split(",")
+        want = net.fc1.weight.detach().reshape(-1).tolist()
+        self.assertEqual(len(body), len(want))
+        self.assertTrue(all(to_float32(float(text)) == value for text, value in zip(body, want)))
+        for v in (0.0, -0.0, 1e-30, 3.4e38, to_float32(0.1), to_float32(-0.0123456789)):
+            v = to_float32(v)
+            self.assertEqual(to_float32(float(float32_decimal(v))), v)
+            self.assertEqual(math.copysign(1.0, to_float32(float(float32_decimal(v)))), math.copysign(1.0, v))
+        self.assertEqual(float32_decimal(float("nan")), "NaN")
+        self.assertEqual(float32_decimal(float("-inf")), "-Infinity")
+        gen = random.Random(2)
+        vectors = [[gen.uniform(-1, 1) for _ in range(feature_dim())] for _ in range(3)]
+        rows = [{"kind": "forward", "x": vec} for vec in vectors]
+        with tempfile.TemporaryDirectory() as tmp:
+            a = run_js(full, rows, Path(tmp) / "full")
+            b = run_js(compact, rows, Path(tmp) / "compact")
+        self.assertEqual(a, b)
+
+    def test_a_nan_weight_loads_and_waits(self):
+        torch.manual_seed(0)
+        net = DecisionNet(feature_dim(), 8)
+        with torch.no_grad():
+            net.fc2.weight[1, 2] = float("nan")
+        match = Match(seed=1, map_name="iron", max_ticks=5)
+        match.begin()
+        obs = match.observation(0)
+        obs["first"] = True
+        with tempfile.TemporaryDirectory() as tmp:
+            got = run_js(render_module(net, "pierce"), [{"kind": "act", "obs": obs}], Path(tmp))[0]
+        self.assertEqual(got["commands"], [{"type": "wait"}])
+        self.assertNotIn("loadout", got)
+
+    def test_tapered_and_square_trunks_forward_parity_and_round_trip(self):
+        match = Match(seed=3, map_name="arena", max_ticks=5, reward_mode="rank")
+        match.begin()
+        gen = random.Random(9)
+        vectors = [[gen.uniform(-1, 1) for _ in range(feature_dim())] for _ in range(3)]
+        vectors.append(encode_obs(match.observation(0)))
+        for hidden, stored in (((256, 128), [256, 128]), (128, 128), ((96, 96), 96)):
+            torch.manual_seed(20261015)
+            net = DecisionNet(feature_dim(), hidden)
+            with tempfile.TemporaryDirectory() as tmp:
+                self.assertLessEqual(check_forward(net, vectors, Path(tmp)), 1e-5, hidden)
+            blobs = json.loads(json.dumps(export_state(net)))
+            self.assertEqual(blobs["hidden"], stored)
+            back = load_state(blobs)
+            self.assertEqual(back.hidden, net.hidden)
+            for name, tensor in net.state_dict().items():
+                self.assertTrue(torch.equal(back.state_dict()[name], tensor), (hidden, name))
+
+
+DENSE_LINEAR = r"""function linear(x, L) {
+  if (!L || !x || x.length !== L.cols) return null;
+  var rows = L.rows, cols = L.cols, w = L.w, b = L.b;
+  var y = new Array(rows);
+  for (var i = 0, base = 0; i < rows; i++, base += cols) {
+    var s = b[i];
+    for (var j = 0; j < cols; j++) s += w[base + j] * x[j];
+    if (s - s !== 0) return null;
+    y[i] = s;
+  }
+  return y;
+}
+"""
+TIP_REF = "origin/cursor/tank-v8-2-best-tip-hold-6e1a:tank/runscript.js"
+TIP_SHA256 = "2e509701829d66febd1656030c1eafd9cff029724718f69e2195f9bb6bdb57e2"
+
+
+def _dense_runtime(src: str) -> str:
+    out = re.sub(r"function linear\(x, L\) \{.*?\n\}\n", lambda _: DENSE_LINEAR, src, count=1, flags=re.S)
+    assert out != src
+    return out
+
+
+def _tip_source() -> str | None:
+    import subprocess
+
+    proc = subprocess.run(["git", "show", TIP_REF], cwd=TRACES.parents[2], capture_output=True)
+    if proc.returncode != 0 or hashlib.sha256(proc.stdout).hexdigest() != TIP_SHA256:
+        return None
+    return proc.stdout.decode("utf-8")
+
+
+class BudgetTests(unittest.TestCase):
+    """v8.4 size cut: the 348 -> 256 -> 128 trunk, the zero-skipping runtime, and the seat CPU projection."""
+
+    def test_default_trunk_and_parameter_count(self):
+        from tank.v8.constants import HIDDEN
+
+        self.assertEqual(feature_dim(), 348)
+        self.assertEqual(HIDDEN, (256, 128))
+        net = DecisionNet(feature_dim())
+        self.assertEqual(net.hidden, (256, 128))
+        self.assertEqual((tuple(net.fc1.weight.shape), tuple(net.fc2.weight.shape)), ((256, 348), (128, 256)))
+        self.assertEqual(tuple(net.move.weight.shape), (5, 128))
+        self.assertEqual(param_count(348, HIDDEN), 125_207)
+        self.assertEqual(param_count(348, 256), 161_047)
+        for hidden in (64, 128, 256, (256, 128), (192, 96)):
+            params = sum(p.numel() for p in DecisionNet(feature_dim(), hidden).parameters())
+            self.assertEqual(params, param_count(feature_dim(), hidden), hidden)
+        for h in (64, 128, 256):
+            self.assertEqual(param_count(348, h), h * h + 373 * h + 23)
+        self.assertEqual((hidden_text(HIDDEN), hidden_text(256), hidden_text((128, 128))), ("256,128", "256", "128"))
+
+    def test_verdict_scales_every_limit_by_the_platform_factor_and_load(self):
+        from tank.v8.budget import SCALE, verdict
+        from tank.v8.constants import LOAD_FACTOR, MAX_ACTS, PLATFORM_QUICKJS_FACTOR, SEAT_CPU_S, SOURCE_BYTES
+
+        self.assertEqual(MAX_ACTS, 600)
+        self.assertAlmostEqual(SCALE, PLATFORM_QUICKJS_FACTOR * LOAD_FACTOR)
+        self.assertEqual((PLATFORM_QUICKJS_FACTOR, LOAD_FACTOR), (3.2, 1.5))
+        ok = verdict(2**20, 50.0, 1.0, 5.0)
+        self.assertTrue(ok["ok"])
+        self.assertAlmostEqual(ok["seat_s"], (50.0 + 1.0 * 600) * SCALE / 1000.0)
+        edge_ms = SEAT_CPU_S * 1000.0 / SCALE / MAX_ACTS
+        self.assertTrue(verdict(0, 0.0, edge_ms * 0.99, 1.0)["checks"]["seat"])
+        self.assertFalse(verdict(0, 0.0, edge_ms * 1.01, 1.0)["checks"]["seat"])
+        self.assertFalse(verdict(SOURCE_BYTES + 1, 0.0, 0.0, 0.0)["checks"]["source"])
+        self.assertFalse(verdict(0, 420.0, 0.0, 0.0)["checks"]["init"])
+        self.assertFalse(verdict(0, 0.0, 0.0, 42.0)["checks"]["act"])
+        self.assertTrue(verdict(0, 0.0, 0.0, 42.0, scale=1.0)["checks"]["act"])
+
+    def test_measure_runs_a_module_and_counts_its_weights(self):
+        from tank.v8.budget import measure, observations
+
+        torch.manual_seed(0)
+        net = DecisionNet(feature_dim(), 8)
+        src = render_module(net, "shield", fire_guard=True)
+        r = measure(src, observations(6), engines=("node",), label="h8")
+        self.assertEqual(r["params"], sum(p.numel() for p in net.parameters()))
+        self.assertEqual(r["source_bytes"], len(src.encode("utf-8")))
+        self.assertEqual((r["engine"], r["calibrated"], r["obs"]), ("node", False, 6))
+        self.assertTrue(r["ok"])
+        self.assertGreater(r["engines"]["node"]["mean_act_ms"], 0.0)
+
+    def test_recorded_calls_are_the_tip_inputs_before_the_budget_ran_out(self):
+        from tank.v8.budget import recorded_observations, recorded_traces
+
+        traces = recorded_traces(TRACES)
+        self.assertEqual([t["job_id"][:8] for t in traces], ["58ceb87b", "ee749840"])
+        self.assertEqual([len(t["calls"]) for t in traces], [171, 142])
+        self.assertEqual([t["seat"] for t in traces], [0, 3])
+        self.assertEqual({t["source_hash"] for t in traces}, {TIP_SHA256})
+        self.assertEqual([(t["forfeit"]["reason"], t["forfeit"]["tick"]) for t in traces], [("budget_exhausted", 785), ("budget_exhausted", 663)])
+        self.assertEqual(len(recorded_observations(TRACES)), 313)
+
+    def test_zero_skipping_runtime_picks_the_dense_actions_and_saturation_fills_the_trunk(self):
+        from tank.v8.budget import recorded_observations, saturate
+
+        calls = recorded_observations(TRACES)
+        rows = [{"kind": "act", "obs": o} for o in calls]
+        x = []
+        seen = None
+        for o in calls:
+            seen = o.get("map") or seen
+            x.append(encode_obs(o if o.get("map") else dict(o, map=seen)))
+        x = torch.tensor(x)
+        nonzero = (x != 0).sum(1)
+        self.assertLess(float(nonzero.float().mean()), 0.25 * feature_dim())
+        self.assertLessEqual(int(nonzero.max()), 110)
+        for saturated in (False, True):
+            torch.manual_seed(20261015)
+            net = DecisionNet(feature_dim())
+            if saturated:
+                saturate(net)
+            with torch.no_grad():
+                h1 = torch.relu(net.fc1(x))
+                h2 = net.trunk(x)
+            if saturated:
+                self.assertTrue(bool((h1 > 0).all()) and bool((h2 > 0).all()))
+            else:
+                self.assertLess(float((h2 > 0).float().mean()), 0.75)
+            src = render_module(net, "shield", fire_guard=True)
+            with tempfile.TemporaryDirectory() as tmp:
+                sparse = run_js(src, rows, Path(tmp) / "sparse")
+                dense = run_js(_dense_runtime(src), rows, Path(tmp) / "dense")
+            self.assertEqual(sparse, dense, saturated)
+            self.assertTrue(any({"type": "fire"} in r["commands"] for r in sparse))
+
+    def test_tip_weights_on_this_runtime_replay_every_recorded_action(self):
+        import subprocess
+
+        from tank.v8.budget import recorded_traces
+
+        tip = _tip_source()
+        if tip is None:
+            self.skipTest(f"{TIP_REF} is not fetched")
+        dump = "const vm = require('vm'); const ctx = vm.createContext({}); vm.runInContext(require('fs').readFileSync(0, 'utf8'), ctx); process.stdout.write(vm.runInContext('JSON.stringify(WEIGHTS)', ctx));"
+        weights = json.loads(subprocess.run(["node", "-e", dump], input=tip, capture_output=True, text=True, check=True).stdout)
+        net = DecisionNet(feature_dim(), 256)
+        net.load_state_dict({k: torch.tensor(weights[k]).reshape(weights[k + "_shape"]) for k in net.state_dict()})
+        src = render_module(net, "shield")
+        self.assertLess(len(src.encode("utf-8")), 0.6 * len(tip.encode("utf-8")))
+        for trace, path in zip(recorded_traces(TRACES), sorted(TRACES.glob("*_training.jsonl"))):
+            recorded = [json.loads(line) for line in path.read_text().splitlines()]
+            want = [r["action"] for r in recorded if "step" in r and not r["fault"]]
+            with tempfile.TemporaryDirectory() as tmp:
+                got = run_js(src, [{"kind": "act", "obs": o} for o in trace["calls"]], Path(tmp))
+            self.assertEqual(got, want, trace["job_id"])
+
+    def test_calibration_reproduces_the_platform_factor(self):
+        try:
+            import quickjs  # noqa: F401
+        except ImportError:
+            self.skipTest("quickjs is not installed")
+        from tank.v8.budget import calibrate
+        from tank.v8.constants import PLATFORM_QUICKJS_FACTOR
+
+        tip = _tip_source()
+        if tip is None:
+            self.skipTest(f"{TIP_REF} is not fetched")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "tip.js"
+            path.write_text(tip)
+            rows = calibrate(path, TRACES, reps=1)
+            with self.assertRaises(SystemExit):
+                stranger = Path(tmp) / "other.js"
+                stranger.write_text(tip + "\n")
+                calibrate(stranger, TRACES, reps=1)
+        self.assertEqual([r["calls"] for r in rows], [171, 142])
+        factors = [r["factor"] for r in rows]
+        # CPU timing on a shared runner; the recorded factors are 2.65 and 3.17.
+        for f in factors:
+            self.assertGreater(f, 1.5)
+            self.assertLess(f, 6.0)
+        self.assertLess(max(factors), PLATFORM_QUICKJS_FACTOR * 1.6)
 
 
 if __name__ == "__main__":

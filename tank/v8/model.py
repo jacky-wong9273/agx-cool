@@ -1,4 +1,4 @@
-"""Factored actor-critic. One MLP trunk, independent categorical heads.
+"""Factored actor-critic. One MLP trunk, in_dim -> fc1 -> fc2, independent categorical heads.
 
 Policy gradient is PPO on
   log π = log π(move) + log π(aim) + log π(fire) + log π(util)
@@ -8,12 +8,13 @@ the six unlocked networks. Value head is the critic.
 
 from __future__ import annotations
 
+import argparse
 import math
 
 import torch
 import torch.nn as nn
 
-from tank.v8.constants import N_AIM, N_FIRE, N_LOADOUT, N_MOVE, N_UTIL
+from tank.v8.constants import HIDDEN, N_AIM, N_FIRE, N_LOADOUT, N_MOVE, N_UTIL
 
 POLICY_HEADS = ("move", "aim", "fire", "util", "loadout")
 # Small policy-logit weights start every head near uniform (PPO practice).
@@ -38,19 +39,60 @@ def init_std(name: str, fan_in: int) -> float:
     raise KeyError(name)
 
 
+def trunk_widths(hidden) -> tuple[int, int]:
+    """``(fc1, fc2)`` widths from one width (a square trunk) or a pair."""
+    if isinstance(hidden, int):
+        return hidden, hidden
+    widths = tuple(int(v) for v in hidden)
+    if len(widths) == 1:
+        return widths[0], widths[0]
+    if len(widths) != 2:
+        raise ValueError(f"a trunk is one or two widths, got {list(widths)}")
+    return widths
+
+
+def hidden_spec(hidden):
+    """One width for a square trunk (as v8.3 stored it), else ``(fc1, fc2)``."""
+    h1, h2 = trunk_widths(hidden)
+    return h1 if h1 == h2 else (h1, h2)
+
+
+def hidden_text(hidden) -> str:
+    spec = hidden_spec(hidden)
+    return str(spec) if isinstance(spec, int) else f"{spec[0]},{spec[1]}"
+
+
+def parse_hidden(text: str):
+    """``--hidden`` value: ``256`` is a square trunk, ``256,128`` is fc1 256 then fc2 128."""
+    try:
+        widths = [int(part) for part in str(text).split(",")]
+        if not 1 <= len(widths) <= 2 or min(widths) < 1:
+            raise ValueError
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"--hidden is one or two widths >= 1, like 256 or 256,128; got {text!r}") from None
+    return hidden_spec(widths)
+
+
+def param_count(in_dim: int, hidden) -> int:
+    h1, h2 = trunk_widths(hidden)
+    heads = N_MOVE + N_AIM + N_FIRE + N_UTIL + N_LOADOUT + 1
+    return h1 * (in_dim + 1) + h2 * (h1 + 1) + heads * (h2 + 1)
+
+
 class DecisionNet(nn.Module):
-    def __init__(self, in_dim: int, hidden: int = 256):
+    def __init__(self, in_dim: int, hidden=HIDDEN):
         super().__init__()
+        h1, h2 = trunk_widths(hidden)
         self.in_dim = in_dim
-        self.hidden = hidden
-        self.fc1 = nn.Linear(in_dim, hidden)
-        self.fc2 = nn.Linear(hidden, hidden)
-        self.move = nn.Linear(hidden, N_MOVE)
-        self.aim = nn.Linear(hidden, N_AIM)
-        self.fire = nn.Linear(hidden, N_FIRE)
-        self.util = nn.Linear(hidden, N_UTIL)
-        self.loadout = nn.Linear(hidden, N_LOADOUT)
-        self.value = nn.Linear(hidden, 1)
+        self.hidden = hidden_spec(hidden)
+        self.fc1 = nn.Linear(in_dim, h1)
+        self.fc2 = nn.Linear(h1, h2)
+        self.move = nn.Linear(h2, N_MOVE)
+        self.aim = nn.Linear(h2, N_AIM)
+        self.fire = nn.Linear(h2, N_FIRE)
+        self.util = nn.Linear(h2, N_UTIL)
+        self.loadout = nn.Linear(h2, N_LOADOUT)
+        self.value = nn.Linear(h2, 1)
         self.reset_parameters()
 
     def reset_parameters(self) -> None:
@@ -94,12 +136,12 @@ def export_state(net: DecisionNet) -> dict:
         blobs[name] = tensor.detach().float().cpu().reshape(-1).tolist()
         blobs[name + "_shape"] = list(tensor.shape)
     blobs["in_dim"] = net.in_dim
-    blobs["hidden"] = net.hidden
+    blobs["hidden"] = net.hidden if isinstance(net.hidden, int) else list(net.hidden)
     return blobs
 
 
 def load_state(blobs: dict, device: str = "cpu") -> DecisionNet:
-    net = DecisionNet(int(blobs["in_dim"]), int(blobs["hidden"]))
+    net = DecisionNet(int(blobs["in_dim"]), blobs["hidden"])
     state = {}
     for name, tensor in net.state_dict().items():
         vals = blobs[name]

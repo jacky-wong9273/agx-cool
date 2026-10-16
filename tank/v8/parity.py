@@ -26,6 +26,8 @@ for (const row of payload.rows) {
   else if (row.kind === "forward") out.push(sandbox.forwardNet(row.x));
   else if (row.kind === "act") out.push(sandbox.act(row.obs));
   else if (row.kind === "commands") out.push(sandbox.commandsFromHeads(row.obs, row.move, row.aim, row.fire, row.util));
+  else if (row.kind === "guard") out.push(sandbox.guardedFire(row.obs, row.move, row.aim, sandbox.legalMasks(row.obs).fire));
+  else if (row.kind === "step") out.push(sandbox.shellStep(row.rows, row.x, row.y, row.d, row.b));
 }
 process.stdout.write(JSON.stringify(out));
 """
