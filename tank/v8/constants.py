@@ -3,6 +3,7 @@
 Tags:
   TRACE  — read from docs/tank traces or the v3 public replay on main.
   LOCK   — AD / Jacky lock in the v8 brief.
+  DOCS   — the rsi-tank-3.1 rules page (agx.cool/docs/tank). See docs/tank/v8/TRAINING.md.
   ASSUME — not pinned by an in-repo spec. See docs/tank/v8/README.md.
 """
 
@@ -34,7 +35,14 @@ SPEED_BOOST = 3
 # TRACE
 SHELL_SPEED_CELLS = 1
 SHELL_DAMAGE = 1
-MAX_BOUNCES = 2  # ricochet, then blocked tile "bounce_limit"
+# DOCS: diagonal shells bounce off steel at most twice. TRACE: the replays of
+# jobs 58ceb87b and ee749840 end the third steel contact as blocked "bounce_limit".
+MAX_BOUNCES = 2
+# DOCS and TRACE (replay ee749840): 2 to a tank, and the one break-through
+# destroys the block. Platform shell rules only.
+PIERCE_DAMAGE = 2
+# DOCS "brick (2 durability), earth mound (1 durability)". TRACE: 32 replays,
+# every brick fell on its second hit and every mound on its first.
 BRICK_HP = 2
 MOUND_HP = 1
 SHIELD_TIME = 30  # remain 26 with skillCd 116 ⇒ both counted down 4 from 30 and 120
@@ -48,13 +56,34 @@ SUPPLY_PHASE = 75  # tick % 150 == 75
 REVEAL_TICKS = 5  # grass does not hide a shooter for this long (MODEL.md)
 BOMB_FUSE = 20  # end-of-tick fuse field was 19 on the place tick
 BOMB_RADIUS = 2
-BOMB_DAMAGE = 1
+# DOCS "dealing 2 damage (including to yourself)". TRACE: 115 explosions,
+# every bomb hit was 2, six of them on the bomb's owner.
+BOMB_DAMAGE = 2
+BOMB_DAMAGE_V82 = 1
+BOMB_CD = 40  # DOCS; TRACE: 41 ticks from an explosion to the next placement at the soonest
 
-# ASSUME — same family as the measured shield buff
-CLOAK_TIME = 30
-BOOST_TIME = 30
-PIERCE_TIME = 30
-BOMB_CD = 40
+# Durations count the tick the skill runs, like SHIELD_TIME. DOCS 40 / 40 / 60.
+# TRACE: boosted go starts end 40 ticks after the skill; 52 of 52 next shots
+# within 59 ticks of pierce were pierce. Cloak 39–41 all fit the vision check.
+CLOAK_TIME = 40
+BOOST_TIME = 40
+PIERCE_TIME = 60
+# v8.2 engine values, kept so --engine v8.2 replays v8.3.
+CLOAK_TIME_V82 = 30
+BOOST_TIME_V82 = 30
+PIERCE_TIME_V82 = 30
+# DOCS cooldowns. TRACE: the smallest gap between two uses of one skill by
+# one seat over 32 replays is exactly these (shield 365 gaps, boost 87,
+# pierce 42, cloak 33, repair 6).
+SKILL_CD = {"shield": 120, "boost": 100, "pierce": 110, "cloak": 140, "repair": 150}
+REPAIR_HP = 1
+
+# TRACE (replays + training.jsonl pairs). Platform engine only.
+VISION_RANGE = 8  # DOCS "within 8 cells"; Euclidean between cells, 11,830 of 11,830 rival sightings
+MIN_ACT_GAP = 2  # DOCS "at least 2 ticks apart"; 4,853 of 4,853 call ticks
+# v8.2 shell rules only. TRACE: platform shells have no range. In the replays
+# of jobs 58ceb87b and ee749840, four shells flew 25 to 32 cells and every
+# shell ended on a tile, a tank, a rival shell, or the bounce cap.
 SHELL_RANGE = 24
 
 # LOCK score used for place, not for the dense window
@@ -85,6 +114,9 @@ PLACE_JACKY = (100.0, -20.0, -80.0, -100.0)
 IDLE_PENALTY = 0.5  # per 50-tick window alive, unengaged, and with no star, kill, or hit dealt
 IDLE_NEAR = 3  # Chebyshev cells to a live star or a living rival that counts as engaged
 STAR_DENIED = 0.25  # per star a rival picks up while this seat still has lives
+# v8.4 (``--wasted-shot``): per shell that ends without touching a rival tank
+# or cancelling a rival shell. A fortieth of a star.
+WASTED_SHOT = 0.05
 
 # v8.3 rank reward (``--reward rank``). Every term is in official points.
 # A death costs its life (SCORE_LIFE) plus what a live seat earns in the
@@ -126,6 +158,26 @@ BOT_EDGE = 8
 BOT_HUNTER = 9
 BOT_V5 = 10
 BOT_V6 = 11
+
+# v8.4 trunk (fc1, fc2): 128 channels read the 348 features, then 128.
+# v8.3 was 256, 256 (161,047 parameters); this is 64,151. 160,128 is
+# 79,415, the "about 80k" half. See "v8.4 size cut" in docs/tank/v8/TRAINING.md.
+HIDDEN = (128, 128)
+
+# DOCS compute budget per seat.
+SOURCE_BYTES = 4 * 2**20  # kit included
+INIT_MS = 2000.0
+ACT_MS = 200.0  # per act callback
+SEAT_CPU_S = 10.0  # whole match, initialization included
+HEAP_BYTES = 128 * 2**20
+LOAD_FACTOR = 1.5  # "CPU time under load ... may be about 1.5 times"
+MAX_ACTS = MAX_TICKS // 2  # act is called at least 2 ticks apart
+# TRACE: job records name the runner rsi-quickjs-2. Tip 2e509701829d ran out
+# of seat CPU after 171 and 142 calls (jobs 58ceb87b, ee749840). The same calls
+# cost about 3.75 s and 3.15 s on the quickjs 1.19.4 pip package here, so the
+# platform charged about 2.65x and 3.2x that (python3 -m tank.v8.budget
+# --calibrate). The larger is the projection factor.
+PLATFORM_QUICKJS_FACTOR = 3.2
 
 # v8.2 budget. --full is 50 star-curriculum rounds, then this many full rounds.
 FULL_ROUNDS = 10_000

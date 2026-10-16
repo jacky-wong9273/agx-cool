@@ -1,15 +1,26 @@
-"""4-fold arenas and the traced 21×21 iron-ring map.
+"""4-fold arenas, the traced 21×21 iron-ring map, and the recorded platform maps.
 
-The official Arena(seed) RNG is not in this repo. Training uses a local
-generator with the same symmetry, spawns, and star sites. ``IRON_RING_21``
-is the map from the v3 replay ``8f76e226`` (static name 铁环-21) for calibration.
+The official Arena(seed) RNG is not in this repo. ``generate_arena`` is a
+local generator with the same symmetry, spawns, and star sites, but it puts
+no steel inside the border; the platform's maps average 4.4% interior steel
+and 12.6% brick (32 replays). ``map_name="platform"`` draws one of the 32
+recorded maps in ``platform_maps.json`` instead, transposed half the time
+(a transposed 4-fold map is 4-fold with the same spawn and star cells).
+``IRON_RING_21`` is the map from the v3 replay ``8f76e226`` (static name
+铁环-21) for calibration.
 """
 
 from __future__ import annotations
 
+import json
 import random
+from functools import lru_cache
+from pathlib import Path
 
 from tank.v8.constants import MAP_SIZE, STAR_CELLS
+
+PLATFORM_MAPS = Path(__file__).resolve().parent / "platform_maps.json"
+MAP_NAMES = ("arena", "iron", "platform")
 
 # y-major rows, x increases to the right. From the v3 public replay static map.
 IRON_RING_21 = (
@@ -104,6 +115,17 @@ def generate_arena(seed: int, size: int = MAP_SIZE) -> list[str]:
     return ["".join(row) for row in tiles]
 
 
+@lru_cache(maxsize=1)
+def platform_maps() -> tuple[tuple[str, ...], ...]:
+    """The recorded platform maps, in job-id order."""
+    doc = json.loads(PLATFORM_MAPS.read_text())
+    return tuple(tuple(rows) for _job, rows in sorted(doc["maps"].items()))
+
+
+def transpose(rows: list[str]) -> list[str]:
+    return ["".join(row[x] for row in rows) for x in range(len(rows[0]))]
+
+
 def load_map(name: str, seed: int, size: int = MAP_SIZE) -> list[str]:
     if name == "iron":
         if size != 21:
@@ -111,6 +133,13 @@ def load_map(name: str, seed: int, size: int = MAP_SIZE) -> list[str]:
         return list(IRON_RING_21)
     if name == "arena":
         return generate_arena(seed, size)
+    if name == "platform":
+        if size != 21:
+            raise ValueError("platform maps are 21×21")
+        # Not Random(seed): Match draws its spawn rotation first from that stream.
+        rng = random.Random(f"platform-map:{seed}")
+        rows = list(rng.choice(platform_maps()))
+        return transpose(rows) if rng.random() < 0.5 else rows
     raise ValueError(f"unknown map {name}")
 
 

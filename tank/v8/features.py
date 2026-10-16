@@ -29,9 +29,12 @@ from tank.v8.constants import (
     BOMB_CD,
     BOMB_FUSE,
     BOOST_TIME,
+    BOOST_TIME_V82,
     CLOAK_TIME,
+    CLOAK_TIME_V82,
     LIVES,
     PIERCE_TIME,
+    PIERCE_TIME_V82,
 )
 
 RIVAL_SLOTS = 3
@@ -83,9 +86,17 @@ def _cheb(ax, ay, bx, by) -> float:
     return max(abs(ax - bx), abs(ay - by))
 
 
+def effect_times(obs: dict) -> tuple[int, int, int]:
+    """Cloak, boost, and pierce scales: the platform's, or 30 each on the v8.2 engine (v8.3's encoding)."""
+    if obs.get("_engine") == "v8.2":
+        return CLOAK_TIME_V82, BOOST_TIME_V82, PIERCE_TIME_V82
+    return CLOAK_TIME, BOOST_TIME, PIERCE_TIME
+
+
 def encode_obs(obs: dict, map_rows: list[str] | None = None) -> list[float]:
     """Flat float vector. ``obs`` is a platform observation (or the same shape)."""
     size = float(obs.get("size") or MAP_SIZE)
+    cloak_time, boost_time, pierce_time = effect_times(obs)
     me = obs["me"]
     mx = float(me["x"])
     my = float(me["y"])
@@ -95,7 +106,7 @@ def encode_obs(obs: dict, map_rows: list[str] | None = None) -> list[float]:
     effects = me.get("effects") or {}
     skill = me.get("skill") or ""
     center = obs.get("center") or [size / 2.0, size / 2.0]
-    rows = obs.get("map") or map_rows
+    rows = obs.get("map") or obs.get("_map") or map_rows
 
     v: list[float] = []
     v.append(float(obs.get("tick") or 0) / MAX_TICKS)
@@ -118,10 +129,10 @@ def encode_obs(obs: dict, map_rows: list[str] | None = None) -> list[float]:
             1.0 if me.get("bombActive") else 0.0,
             _effect(effects, "shield") / SHIELD_TIME,
             float(me.get("shieldHp") or 0) / SHIELD_HP,
-            _effect(effects, "cloak") / CLOAK_TIME,
-            _effect(effects, "boost") / BOOST_TIME,
+            _effect(effects, "cloak") / cloak_time,
+            _effect(effects, "boost") / boost_time,
             _effect(effects, "spawn_guard") / SPAWN_GUARD_TIME,
-            max(_effect(effects, "pierce") / PIERCE_TIME, 1.0 if me.get("pierce") else 0.0),
+            max(_effect(effects, "pierce") / pierce_time, 1.0 if me.get("pierce") else 0.0),
             float(me.get("kills") or 0) / FEAT_KILLS,
             float(me.get("stars") or 0) / FEAT_STARS,
             float(me.get("deaths") or 0) / LIVES,
@@ -154,10 +165,10 @@ def encode_obs(obs: dict, map_rows: list[str] | None = None) -> list[float]:
                 float(r.get("hp") or 0) / MAX_HP,
                 1.0 if r.get("moving") else 0.0,
                 _effect(ef, "shield") / SHIELD_TIME,
-                _effect(ef, "cloak") / CLOAK_TIME,
-                _effect(ef, "boost") / BOOST_TIME,
+                _effect(ef, "cloak") / cloak_time,
+                _effect(ef, "boost") / boost_time,
                 _effect(ef, "spawn_guard") / SPAWN_GUARD_TIME,
-                _effect(ef, "pierce") / PIERCE_TIME,
+                _effect(ef, "pierce") / pierce_time,
                 _cheb(float(rc[0]), float(rc[1]), cx, cy) / size,
             ]
         )
