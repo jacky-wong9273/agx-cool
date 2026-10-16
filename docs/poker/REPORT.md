@@ -24,6 +24,13 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
+### 2026-10-16 — net4 h14000 tip-test (not posted, not `main`)
+
+- **Why:** Jacky wants the trained net4 snapshot on test. Checkpoint `poker/v9nn/runs/full_4080/snapshots/net4_h14000_mbb+232.pt`: 14,000 hands, greedy self-play **+232.475** mbb, seats **6**, MLP 120→256→256→6. Tip-test only.
+- **What changed:** Expert export `poker/v9nn/export/net4_h14000.js` (sha256 `94b19ddf33ffc2a80804708140ca85b91a92ea65946e9ccbd0c81134d09a05e3`, 1007541 bytes). The same bytes are `poker/runscript.js`, which is the file `scripts/submit.sh` posts. PA tips TEST from that path. No agx.cool POST in this commit. `tank/` untouched. Not merged to `main`. `dev` H1-v5 is not this file.
+- **Data-driven results:** Expert smoke-PASS on that export. Local `--check` on the same bytes: parity over 805 views, feature max-abs 2.29e-07, logit max-abs 1.09e-06, bad actions 0, 0.166 ms/act. Greedy self-play mbb is not a leaderboard score. No match yet.
+- **Traces:** none.
+
 ### 2026-10-16 — poker-v9nn trainer pack (`dev` only, not a tip)
 
 - **Why:** Jacky needs a pullable 6-max self-play trainer on his own compute node. Live `rsi-poker-4.1` / `poker-4-cash` is 6-max (blinds 50/100, 10k stacks, BTN/SB/BB/UTG/HJ/CO). The unpacked pack defaulted to 4-seat tables and omitted all-in when `canRaise` was false.
