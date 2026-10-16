@@ -1,10 +1,10 @@
 # Tank v8.4 training
 
-This is how `python -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.4 cut. v8.4 is stacked on v8.3 (`cursor/tank-v8-3-rank-reward-402d`, `6b14f13`). It keeps the v8.3 rank reward and fixes the three things Jacky saw on the live TEST tip (v8.2 `best.js`, `net_05` at r9640, hash `2e509701829d`):
+This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.4 cut. v8.4 is stacked on v8.3 (`cursor/tank-v8-3-rank-reward-402d`, `6b14f13`). It keeps the v8.3 rank reward and fixes the three things Jacky saw on the live TEST tip (v8.2 `best.js`, `net_05` at r9640, hash `2e509701829d`). The evidence is the tip's two TEST matches of 2026-10-16, 10:25 and 10:30 HKT, whose job records, training exports, and replays are in `docs/tank/traces/` (see [the replay check](#the-replay-check-2026-10-16-test-matches)).
 
-1. **Total execution budget exceeded.** rsi-tank-3.1 cut the seat CPU budget from 30 s to 10 s. A v8.3 export at width 256 measures 49 ms per `act` on Node, about 29 s of CPU for a 600-call match. v8.4 rewrites the JS forward pass and drops the width to 128: 0.75 MiB and about 2 s per match, worst engine, with the 1.5× load factor. See [v8.4 size cut](#v84-size-cut-and-the-seat-cpu-budget).
-2. **Self-destruct off steel.** On the platform, diagonal shells bounce off steel, and a bounced shell hits its owner. Brick and mounds absorb a shell. The v8.2 and v8.3 simulator had this backwards: brick and mounds reversed shells, steel killed them, and own shells passed through their owner. The nets were trained in a world where firing into steel is safe. v8.4 plays the platform rules and masks any shot that can bounce back onto the shooter. See [Shell rules](#shell-rules-platform-traces-and-the-simulator).
-3. **Busy-nothing.** The idle term is about contact and progress, so firing into walls next to a rival is never idle, and a shell cost nothing. v8.4 charges 0.05 per shell that touches no rival tank or shell. See [Bounce-safe firing](#bounce-safe-firing-the-v84-paradigm).
+1. **Total execution budget exceeded.** rsi-tank-3.1 allows 10 CPU seconds per seat for the whole match (3.0 allowed 30). In both TEST matches the tip's seat was forfeited `budget_exhausted`: after 171 calls at tick 785, and after 142 calls at tick 663. Its forward pass costs 21.6 ms a call on QuickJS here, and the platform's runner (`rsi-quickjs-2`) charged about 3.2 times that. v8.4 makes the JS forward pass skip zero inputs and narrows the second layer. The trunk is 348 → 256 → 128: "256 channels" is fc1, the 256 units that read the 348 input features. That projects 2.6 s of the 10 s for a 600-call match, 3.9 s with the page's 1.5× load headroom, and at most 5.2 s with the headroom for any trained weights of that shape. See [v8.4 size cut](#v84-size-cut-and-the-seat-cpu-budget).
+2. **Self-destruct off steel.** The replays confirm Jacky's reading on every shell of both matches. Shells reflect only when they fly diagonally into steel. A straight shell into steel stops. Brick and mounds never reflect: the shell takes 1 durability off the block and is gone. A shell that has bounced hits its owner. The v8.2 and v8.3 simulator had this backwards: brick and mounds reversed shells, steel killed them, and own shells passed through their owner. The nets were trained in a world where firing into steel is safe. v8.4 plays the platform rules, which now match the replays tick for tick. It also masks any shot that can bounce back onto the shooter, which would have stopped all 15 self-hits in the two matches. See [Shell rules](#shell-rules-platform-traces-and-the-simulator).
+3. **Busy-nothing.** In the 10:25 match the tip fired 71 shells and hit no rival. 37 of them were straight into adjacent steel. The idle term is about contact and progress, so firing into walls next to a rival is never idle, and a shell cost nothing. v8.4 masks the steel duds and charges 0.05 per shell that touches no rival tank or shell. See [Bounce-safe firing](#bounce-safe-firing-the-v84-paradigm).
 
 `--shell-rules v8.2 --fire-guard off --wasted-shot 0 --hidden 256` trains v8.3 exactly. The rest of this page from [What v8.3 changes](#what-v83-changes-and-why) on is the v8.3 guide, updated where v8.4 changes a default.
 
@@ -15,7 +15,7 @@ v8.3 is stacked on the v8.2 warm-50 revise (`952d907`, PR #41) and changes the r
 - the place bonus is linear and zero-sum on the platform's standings;
 - a 200-round bridge anneals the warm star curriculum into the full game, so round 51 is not a reward cliff.
 
-In rank mode the simulator plays the platform's star, pickup, and standings rules. The console and the log print every seat's reward by term on every round. The Gaussian init, the export, the parity gate, and the 4 MiB source cap are unchanged. `--reward default --hidden 256` is the v8.2 reward on the v8.2 simulator, bit for bit, so the run Jacky started on `952d907` can still be reproduced. Without `--hidden 256` it trains the v8.2 game at the v8.4 width. `tank/runscript.js` is not touched, and nothing here is tipped.
+In rank mode the simulator plays the platform's star, pickup, and standings rules. The console and the log print every seat's reward by term on every round. The Gaussian init, the export, the parity gate, and the 4 MiB source cap are unchanged. `--reward default --hidden 256` is the v8.2 reward on the v8.2 simulator, bit for bit, so the run Jacky started on `952d907` can still be reproduced. Without `--hidden 256` it trains the v8.2 game on the v8.4 trunk. `tank/runscript.js` is not touched, and nothing here is tipped.
 
 ## Start the run
 
@@ -25,13 +25,15 @@ From the repo root on the 4060 box:
 bash tank/v8/run.sh --full
 ```
 
-That plays 50 star-curriculum rounds and then exactly 10000 rounds of 1200 ticks at hidden width 128, on the platform shell rules with the fire guard on and the wasted-shot charge at 0.05. The first 200 of the 10000 are the [warm-to-full bridge](#warm-to-full-the-bridge). There is no early stop. Held checks run every 20 full rounds. Each net keeps its own best 3 weight files. `best.js` is the single best of those files.
+That plays 50 star-curriculum rounds and then exactly 10000 rounds of 1200 ticks on the 348 → 256 → 128 trunk, on the platform shell rules with the fire guard on and the wasted-shot charge at 0.05. The first 200 of the 10000 are the [warm-to-full bridge](#warm-to-full-the-bridge). There is no early stop. Held checks run every 20 full rounds. Each net keeps its own best 3 weight files. `best.js` is the single best of those files.
 
-The second log line must read `tank v8.4 … reward=rank shell_rules=platform fire_guard=on wasted_shot=0.05 … hidden=128 features=348`. v8.4 weights do not load into a v8.3 run, or the reverse (the width differs), so this is a fresh start, not a resume. Before shipping a file, check it against the seat budget:
+The second log line must read `tank v8.4 … reward=rank shell_rules=platform fire_guard=on wasted_shot=0.05 … hidden=256,128 features=348`. v8.4 weights do not load into a v8.3 run, or the reverse (fc2 differs), so this is a fresh start, not a resume. `run.sh` installs `tank/v8/requirements.txt`, which now pins `quickjs==1.19.4` for the budget check. Before shipping a file, check it against the seat budget:
 
 ```bash
 python3 -m tank.v8.budget --module tank/v8/exports/best.js
 ```
+
+It must print `ok` and exit 0. A CPU smoke export of this trunk (`python3 -m tank.v8.train --device cpu`) prints `platform 2.63 s, seat 3.94 s of 10 … ok`.
 
 To train v8.3 exactly on this branch:
 
@@ -39,11 +41,11 @@ To train v8.3 exactly on this branch:
 bash tank/v8/run.sh --full --shell-rules v8.2 --fire-guard off --wasted-shot 0 --hidden 256
 ```
 
-Checked against `6b14f13` (seed 20261015, `--star-warmup 2 --rounds 2 --eval-every 0 --device cpu`, `OMP_NUM_THREADS=1`): those flags give the v8.3 rank run's eight weight hashes (net 0 `607e005308ad25ce`), and `--reward default --hidden 256` gives the v8.2-reward run's eight (net 0 `c12b70b8dff6f94e`). The logs match line for line once the new shot and wasted columns are dropped.
+Checked against `6b14f13` (seed 20261015, `--star-warmup 2 --rounds 2 --eval-every 0 --device cpu`, `OMP_NUM_THREADS=1`), and again on this branch's head after the trunk change: those flags give the v8.3 rank run's eight weight hashes (net 0 `607e005308ad25ce`), and `--reward default --hidden 256` gives the v8.2-reward run's eight (net 0 `c12b70b8dff6f94e`). The logs match line for line once the new shot and wasted columns are dropped. `--hidden 256` is the square v8.3 trunk, 348 → 256 → 256.
 
 Pass `--full` every time. Without it, `run.sh` only runs the long loop when `torch.cuda.is_available()` is true, so a CPU-only torch wheel silently turns the slot into a 2-round smoke. Smoke skips the curriculum.
 
-Time budget: the PR #40 CUDA run trained for 2592 s over 105 rounds with a held check every 5 rounds, about 24.7 s a round. This cut checks every 20 rounds instead, and it plays 10050 rounds (50 + 10000). On the review sandbox a 1200-tick round is about 2.1 s and a held check about 9.5 s, which is about 7 hours for the whole cut (10050 rounds plus 500 checks). If `round 1/10000 end` on CUDA is well above 5 s, `bash tank/v8/run.sh --full --device cpu` is likely the faster run on that box. Rollouts are batch-1 forwards, so the GPU mostly helps the PPO update.
+Time budget: the PR #40 CUDA run trained for 2592 s over 105 rounds with a held check every 5 rounds, about 24.7 s a round. This cut checks every 20 rounds instead, and it plays 10050 rounds (50 + 10000). On the review sandbox a 1200-tick v8.4 round is about 2 s (1.8 to 2.0 s over three rounds) and a held check about 12 s, which is about 7 hours for the whole cut (10050 rounds plus 500 checks). If `round 1/10000 end` on CUDA is well above 5 s, `bash tank/v8/run.sh --full --device cpu` is likely the faster run on that box. Rollouts are batch-1 forwards, so the GPU mostly helps the PPO update.
 
 There is no resume. If the process dies, the per-net top files and `checkpoints/last` still hold weights, but a restart begins again at the curriculum.
 
@@ -51,11 +53,11 @@ There is no resume. If the process dies, the per-net top files and `checkpoints/
 
 | Piece | v8.3 | v8.4 | Why |
 | --- | --- | --- | --- |
-| Shells (`--shell-rules`) | `v8.2`: brick and mounds reverse a shell (up to 2 times), steel kills every shell, own shells pass through their owner, pierce lasts 30 ticks at 1 damage and passes through tanks | `platform`: diagonals bounce off steel (at most 2 times), straight shells stop on steel, brick and mounds absorb, a bounced shell hits its owner, pierce is the next shell only at 2 damage and breaks one block | The rules page and 157 platform matches. v8.3 nets never saw a steel bounce or a self-hit. |
+| Shells (`--shell-rules`) | `v8.2`: brick and mounds reverse a shell (up to 2 times), steel kills every shell, own shells pass through their owner, pierce lasts 30 ticks at 1 damage and passes through tanks, shells fly 24 cells | `platform`: diagonals bounce off steel (at most 2 times), straight shells stop on steel, brick and mounds absorb, a bounced shell hits its owner, pierce is the next shell only, at 2 damage, and destroys the one block it breaks through, no range limit | The rules page, 157 platform matches, and both TEST replays, which `replay_check.py` matches on every shell tick. v8.3 nets never saw a steel bounce or a self-hit. |
 | Fire mask (`--fire-guard`) | ammo and cooldown | also illegal: a steel dud, or a shot whose path bounces back to the shooter | The bounce is a deterministic function of the map, so a mask removes the self-hit without the net having to learn it from rare penalties. |
 | Wasted shot (`--wasted-shot`) | none | −0.05 per shell that ends without touching a rival tank or shell | Fire into walls was free, and the idle test cannot see it. |
-| Width (`--hidden`) | 256, 161,047 parameters | 128, 64,151 | Headroom under the 10 s seat budget on an engine the page does not name. |
-| JS forward | a `finiteNum` call on every weight and input, per multiply | typed arrays, checked once at load; shortest float32 text | 49 ms → 0.73 ms per `act` on Node at width 256, with the same parity. |
+| Trunk (`--hidden`) | 348 → 256 → 256, 161,047 parameters | 348 → 256 → 128, 125,207 | "256 channels" stays: fc1 keeps 256 units on the 348 features. fc2 halves, so the worst case for trained weights fits the 10 s with the 1.5× headroom. |
+| JS forward | dense multiply-adds, with a `finiteNum` call on every weight and input in the loop | typed arrays checked once at load, zero inputs skipped, shortest float32 text | 21.6 → 1.09 ms per `act` on QuickJS for the tip's own weights, with the same 313 recorded platform actions. |
 | Rank reward | | unchanged | None of the three reports points at a rank term. |
 
 `train.py` prints `tank v8.4` and the three new settings on its second line. `summary.json` records `cut: v8.4`, `shell_rules`, `fire_guard`, and `wasted_shot`. Seat rows, `round.md`, and `reward-terms` add `shots`, `wasted_shots`, and `self_hits`.
@@ -67,6 +69,7 @@ There is no resume. If the process dies, the per-net top files and `checkpoints/
 - **Rules page.** agx.cool/docs/tank is rendered on the client. Its text is the `rules_markdown` record for `rsi-tank-3.1` in the site bundle `https://agx.cool/assets/index-Bwz3KOrf.js`, record sha256 `184cc0bfa73ce9c3aae310880385b4617f5d675fcadc72ec75d090524a3b5340`. The same bundle carries an `rsi-tank-3.0` record (`3ccfe8a1cac66fc9a950c1ba4d18f0b62bbe76d39490ca348fb0233fce2fcf2d`). Its shell text is identical. Only the compute budget differs (see [the size cut](#v84-size-cut-and-the-seat-cpu-budget)).
 - **Platform JS.** The bundle has the kit, the rules text, and the tank replay viewer (`assets/CnVgEk9g.js`), which reads a `bounces` count and a `kind` for every shell in a replay frame. So the engine keeps a bounce count and a shell kind per shell. The flight code itself is not in the bundle; it runs on the server.
 - **Traces.** 157 platform matches on branch `cursor/overnight-2026-10-15-traces-5911` (`58f5003`), `docs/tank/traces/2026-10-15_overnight_*_training.jsonl`. Shell rows there are `[x, y, dir, owner]` with no bounce count, so a bounce is read from where a shell is, and which way it heads, in the next observation.
+- **Replays.** The tip's two TEST matches of 2026-10-16 (jobs `58ceb87b`, 10:25 HKT, our seat 0; `ee749840`, 10:30 HKT, our seat 3), read from the platform's job API (`/jobs/{id}`, `/jobs/{id}/training.jsonl`, `/jobs/{id}/replay.json`), are in `docs/tank/traces/2026-10-16_test_v2_2e509701829d_*`. The replays (`agent-tournament.replay.v2`) are the authority state of every tick: each shell's cell, heading, kind, and **bounce count**, the full map, and events for each shot, ricochet, block (with the tile, or `bounce_limit`), hit, clash, and terrain damage. That settles what the observations could only infer. See [the replay check](#the-replay-check-2026-10-16-test-matches).
 
 The page, verbatim:
 
@@ -82,11 +85,12 @@ The page, verbatim:
 
 | Question | Answer | Source |
 | --- | --- | --- |
-| Which tiles reflect a shell? | Steel `s` only, and the map edge, which reads as steel. Only diagonal shells reflect. | DOCS, TRACE |
-| Which absorb or break? | Brick `b` (2 durability) and mound `m` (1). The shell takes 1 durability and is gone. It never reflects. Water and grass do not stop shells. | DOCS, TRACE |
-| Does the angle matter? | There are only 8 headings, so the only angles are straight and diagonal. A straight shell into steel stops. A diagonal one bounces, and where it goes depends on which of the three cells ahead are solid (next table). | DOCS, TRACE |
-| Can an own shell hit its owner after a bounce? | Yes. 26 `hit_taken` events in the traces name our own seat as the attacker. The page does not say so either way; it only says that shells of *different* owners cancel. | TRACE |
-| Pierce against normal? | Pierce is the next shell after the skill, within 60 ticks. It deals 2 damage and can break through one brick or mound and keep flying. Whether it bounces off steel like a normal diagonal, and whether it passes through a tank, are neither stated nor in the traces. | DOCS, **UNVERIFIED** |
+| Which tiles reflect a shell? | Steel `s` only (black on the board), and the map edge, which is a steel ring. Only diagonal shells reflect. All 92 replay ricochets are diagonal with steel among the three cells ahead; none is off brick or mound alone. | DOCS, TRACE, REPLAY |
+| Which absorb or break? | Brick `b` (2 durability) and mound `m` (1), the sand-colored breakables. The shell takes 1 durability and is gone. It never reflects: all 94 replay shells that met brick or mound stopped there, and every one of the 92 normal-shell blocks lost exactly 1 durability. Water and grass do not stop shells. | DOCS, TRACE, REPLAY |
+| Does the angle matter? | There are only 8 headings, so the only angles are straight and diagonal. A straight shell into steel stops (102 of 102 in the replays). A diagonal one bounces, and where it goes depends on which of the three cells ahead are solid (next table). | DOCS, TRACE, REPLAY |
+| Can an own shell hit its owner after a bounce? | Yes, and only after a bounce. The replays have 15 self-hits: 10 by a shell that had bounced on an earlier tick and 5 point-blank, a diagonal that reversed off adjacent steel on its fire tick. No unbounced own shell ever hit its owner. Clashes are only between shells of different owners. | TRACE, REPLAY |
+| Pierce against normal? | Pierce is the next shell after the skill, within 60 ticks. It deals 2 damage to a tank and stops there. It bounces off steel like a normal diagonal and stops on steel straight on. Its one break-through destroys the block, a full brick included, and the next brick or mound stops it and takes 1. | DOCS, REPLAY (3 break-throughs, 1 ricochet, 1 hit) |
+| Is there a range limit? | No. Replay shells flew 25 to 32 cells before steel or the bounce cap stopped them. A third steel contact is blocked as `bounce_limit` (20 times). | REPLAY |
 
 ### Diagonal geometry, from the traces
 
@@ -102,9 +106,36 @@ A shell at cell `(x, y)` heading `(dx, dy)`. `A` is the diagonal cell ahead. `X 
 | steel | Y solid, X open | `dy` mirrors, the shell moves to X | 35 with Y steel, 4 with Y brick or mound |
 | steel or open | both solid, steel among A, X, Y | reverses in place | 32 |
 | open | at most one solid | flies on to A, no deflection | 267 of 268 |
-| open | both brick or mound | gone | 1 (ASSUME) |
+| open | both brick or mound | gone, and each side loses 1 durability | 1, and 2 in the replays |
 
-`tank/v8/ricochet.py` is that table. Replayed over every traced bounce, it finds the shell where it predicts on 28 of 32 single bounces of shells tracked from their fire tick, and on 189 of 291 (65%) of shells first seen mid-flight. 65% is the plain-flight visibility rate (66%), so the misses are shells out of view. The bounce cap of 2 is from the page only. The traces never show a third bounce, and caps of 2, 3, and 99 predict them identically.
+`tank/v8/ricochet.py` is that table. Replayed over every traced bounce, it finds the shell where it predicts on 28 of 32 single bounces of shells tracked from their fire tick, and on 189 of 291 (65%) of shells first seen mid-flight. 65% is the plain-flight visibility rate (66%), so the misses are shells out of view. The traces never show a third bounce. The replays do: a shell's third steel contact is blocked as `bounce_limit`, 20 times, so the cap is 2.
+
+### The replay check: 2026-10-16 TEST matches
+
+`python3 -m tank.v8.replay_check docs/tank/traces/*_replay.json` steps every shell of a replay through `ricochet.step` on the replay's own map (updated as blocks break), with the simulator's pierce break-through and block damage, and compares the result with the platform's next tick: the shell's cell, heading, and bounce count, or the event that ended it. It exits 1 on any mismatch. `PlatformReplayTests` pins the counts below.
+
+| | 10:25 HKT (`58ceb87b`) | 10:30 HKT (`ee749840`) | Total |
+| --- | ---: | ---: | ---: |
+| shell steps matched (cell, heading, bounces) | 948 | 753 | 1701 |
+| blocks matched (tile, or `bounce_limit`) | 132 | 84 | 216 |
+| ricochets, all diagonal, all with steel among A, X, Y | 48 | 44 | 92 |
+| straight shells stopped by steel | 72 | 30 | 102 |
+| shells absorbed by brick or mound | 46 | 48 | 94 |
+| third steel contact, blocked as `bounce_limit` | 14 | 6 | 20 |
+| terrain events predicted (tile and durability) | 47 of 47 | 52 of 52 | 99 of 99 |
+| hits, all in the shell's cell | 42 | 40 | 82 |
+| self-hits, all by a shell that bounced | 7 | 8 | 15 |
+| mismatches | 0 | 0 | 0 |
+
+What that settles:
+
+- **Steel reflects, sand does not.** No shell ever reflected off brick or mound, whatever the angle. A straight shell into steel stops; it never reflects. A diagonal into steel reflects as the geometry table says, on all 92.
+- **Breakables lose 1 per shell.** Each of the 92 shells that stopped on a brick or mound took exactly 1 durability off it: a brick goes 2 → 1 → gone, a mound 1 → gone. A diagonal squeezed between two breakable side cells is gone too, and both sides lose 1 (`58ceb87b` t463 and `ee749840` t6; `ricochet.squeeze_sides`). A brick or mound next to steel is never damaged by a shell that bounces off that steel (15 ricochets and 7 `bounce_limit` stops had one there).
+- **Own shells.** 10 self-hits came from a shell that had bounced on an earlier tick. The other 5 were point-blank: a diagonal fired into adjacent steel reverses inside the shooter's cell on its fire tick (`ee749840` seat 3 at t410, t504, t514, t555, t563). No shell that had not bounced hit its owner. All 43 clash events were between shells of different owners.
+- **Pierce.** 5 pierce shells, all in `ee749840`. One hit a tank for 2 damage and was gone. Two stopped straight on against steel, and one bounced off steel. There were 3 break-throughs (1 full brick, 2 mounds): the block is destroyed, a full brick included, and the shell flies on into that cell. After it, a pierce shell is a normal shell: the next brick stopped it and took 1, both times.
+- **Range.** None. 4 shells flew 25 to 32 cells, past the old 24-cell `SHELL_RANGE`. Every shell ended on a block, a hit, a clash, or the bounce cap.
+
+The job records also name the runner, `rsi-quickjs-2`, and the forfeits: our seat `budget_exhausted` at tick 785 (171 calls) and tick 663 (142 calls). See [the size cut](#v84-size-cut-and-the-seat-cpu-budget).
 
 ### Self-hits on the platform
 
@@ -127,19 +158,20 @@ The platform calls `act` while a tank is moving (16,163 of 29,407 traced decisio
 | --- | --- | --- |
 | Brick and mounds reverse a shell, up to 2 times | `sim.py` `_shell_terrain` | absorbed, the tile takes 1 (`_advance_platform`) |
 | Steel kills every shell | `_shell_terrain` | a diagonal bounces per the table (`ricochet.step`); a straight shell stops |
-| A diagonal squeeze between two solid sides kills the shell | `_advance_shell` | reverses when steel is among A, X, Y; gone only between two breakables |
+| A diagonal squeeze between two solid sides kills the shell | `_advance_shell` | reverses when steel is among A, X, Y; gone between two breakables, and both lose 1 (`ricochet.squeeze_sides`) |
 | Own shells pass through their owner | `_resolve_shell` | a shell that has bounced hits its owner; the death is noted `own_shell` and counts as a suicide |
 | Two own shells in one cell cancel | `_clash` | only shells of different owners cancel |
 | The shell spawns on the adjacent cell, and a solid adjacent cell spawns nothing | `_fire` | the shell starts in the shooter's cell and runs one step on the fire tick, so a diagonal into an adjacent steel corner reverses into the shooter (`_fire_platform`) |
-| Pierce lasts 30 ticks, 1 damage, through any number of tanks | `_fire`, `_resolve_shell` | the next shell only, 2 damage (`PIERCE_DAMAGE`), through one brick or mound; it stops on the first tank (ASSUME) |
+| Pierce lasts 30 ticks, 1 damage, through any number of tanks | `_fire`, `_resolve_shell` | the next shell only, 2 damage (`PIERCE_DAMAGE`), stops on the first tank; it breaks through one brick or mound and destroys it, a full brick included (`_advance_platform`) |
+| A shell flies at most 24 cells (`SHELL_RANGE`) | `_move_shells` | no range under platform shells; a shell ends on a block, a hit, a clash, or the bounce cap |
 
-`ShellRuleTests` pins every row against the traced geometry, plus self-hits, the clash rule, pierce, and the wasted-shot accounting.
+The last two rows and the squeeze damage were found by the replay check, after the first v8.4 commit had pierce damage a full brick by only 1 and kept the 24-cell range. `ShellRuleTests` pins every row against the traced and replayed geometry, plus self-hits, the clash rule, pierce, and the wasted-shot accounting.
 
 ### Still different from the platform
 
 Not changed in v8.4. None of these changes how a shell flies.
 
-- **Decision cadence.** `seats_to_act` (`sim.py`) asks a seat on any tick its queue is empty and it is not moving. The page says calls are at least 2 ticks apart, and 55% of traced platform decisions are mid-move. The simulator has none, so the net never trains on `moving = 1` or a fractional position. That may be part of the busy-nothing behavior on the live tip (**UNVERIFIED**: there are no platform traces of a v8 net). It is the next simulator change to make.
+- **Decision cadence.** `seats_to_act` (`sim.py`) asks a seat on any tick its queue is empty and it is not moving. The page says calls are at least 2 ticks apart, and 55% of traced platform decisions are mid-move. For the v8.2 tip in the two TEST matches it was 162 of 171 and 114 of 142 calls, mostly 5 ticks apart. The simulator has none, so the net never trains on `moving = 1` or a fractional position. That may be part of the busy-nothing behavior on the live tip (**UNVERIFIED**). It is the next simulator change to make.
 - **Commands per tick.** `_execute` runs one queued command per tick, and none while sliding. The platform runs one hull and one turret command per tick, and turret commands run while moving.
 - **Vision.** `can_see` has no range limit. The page says rivals are visible within 8 cells.
 - **Bomb damage.** `BOMB_DAMAGE = 1` (`constants.py`, tagged TRACE from an older trace). The page says 2, including to yourself. Which one is live is **UNVERIFIED**.
@@ -148,7 +180,9 @@ Not changed in v8.4. None of these changes how a shell flies.
 - **Head-on shells.** Two shells that swap cells in one tick never share a cell at the end of the tick, so `_clash` does not cancel them. What the platform does is **UNVERIFIED**.
 - Skill durations and cooldowns, simultaneous kills, and damage dealt, as in [Known simulator deviations](#known-simulator-deviations).
 
-**UNVERIFIED, all in one place:** whether pierce bounces off steel; whether pierce passes through a tank; whether a squeeze between two breakable sides damages either tile; the bounce cap of 2 (page only); shell range 24 cells (`SHELL_RANGE`, ASSUME); the JS engine; bomb damage 1 or 2; head-on swaps.
+**Settled by the replays** (were UNVERIFIED): pierce bounces off steel; pierce stops on the first tank; a squeeze between two breakable sides damages both; the bounce cap is 2; there is no shell range; the runner is QuickJS (`rsi-quickjs-2`).
+
+**UNVERIFIED, all in one place:** a pierce shell in a squeeze between two breakables (the simulator treats it as a normal shell; no replay case); bomb damage 1 or 2; head-on swaps; the decision cadence's effect on busy-nothing. The two replays are one tip on two maps, so a rule that never came up in them stays as the page and the 157 traces have it.
 
 ## Bounce-safe firing: the v8.4 paradigm
 
@@ -165,28 +199,37 @@ A self-hit is a deterministic function of the map, the shooter's cell, and the a
 - **a dud:** steel stops the shell on its first cell (straight into adjacent steel); or
 - **a bounce-back:** on the current map, after at least one bounce, the shell's path enters the cell it leaves from, the tank's cell, or the cell this decision's move heads to.
 
-The path is `ricochet.trace` over `SHELL_RANGE` (24) cells, with the 2-bounce cap, on static terrain. It ignores tanks and other shells, so it is conservative: it also blocks a shot that would hit a rival before it came back.
+The path is `ricochet.trace` over `GUARD_STEPS` (63) cells, three crossings of the map, since a platform shell has no range and ends by its third steel contact at the latest. It applies the 2-bounce cap on static terrain, and a pierce shot (`me.pierce`) breaks through the first brick or mound as on the platform. It ignores tanks and other shells, so it is conservative: it also blocks a shot that would hit a rival before it came back.
 
 The guard depends on the move and the aim. The trainer draws the heads in the order move, aim, fire, util. After move and aim are drawn, `guarded_fire(obs, move, aim)` replaces the fire mask. The fire logits do not see move and aim, only the legal set does. The transition stores the mask that was applied, so the PPO log-prob is exact: `FireGuardTests` recomputes every stored transition's log-prob from the stored masks.
 
 The exported `best.js` carries `const FIRE_GUARD = true;` and runs the same guard in JS (`shellStep`, `fireHazard`, `guardedFire` in `js_policy.js`). The guard runs after the greedy move and aim, and again in `commandsFromHeads`. The JS guard is checked against Python on 40 random maps, every move and aim, and moving tanks. Frozen v5, v6, and the teachers are not masked.
 
-Effect, on untrained width-128 nets (the same 8 rounds and seeds each way, 64 net seats, 600-tick matches, platform shells):
+Effect, on untrained 348 → 256 → 128 nets (the same 8 rounds and seeds each way, 64 net seats, 600-tick matches, platform shells):
 
 | | Shots per seat | Wasted per seat | Self-hits per seat | Own-shell or own-bomb deaths per seat |
 | --- | ---: | ---: | ---: | ---: |
-| guard off | 36.5 | 33.4 | 1.25 | 1.17 |
-| guard on | 36.0 | 31.8 | 0.06 | 0.69 |
+| guard off | 36.7 | 33.3 | 1.00 | 1.17 |
+| guard on | 35.5 | 31.7 | 0.06 | 0.80 |
 
-The guard removes 95% of self-hits and costs half a shot per match. What is left is a tank that later walks into its own returning shell. The remaining suicides are own bombs, as in v8.3.
+The guard removes 94% of self-hits and costs about one shot per match. What is left is a tank that later walks into its own returning shell. The remaining suicides are own bombs, as in v8.3.
+
+On the replays, `replay_check` runs the guard on every shot each seat fired, on the map of its fire tick. It would have masked all 15 self-hits, by any seat. For the v8.2 tip it would have masked 43 of 71 shots in the 10:25 match and 15 of 61 in the 10:30 match. The cost is the conservative part: 12 of the other seats' 65 rival hits came from shots the guard would have masked, since it ignores tanks in the path. That is the price of a mask that needs no tank prediction. A net trained under it learns to take the shots that stay legal.
 
 ### 3. Charge the wasted shell: `--wasted-shot`
 
 Each shell that ends without touching a rival tank (a hit, shield absorbs included) or cancelling a rival shell costs `--wasted-shot` (0.05 under rank, 0 otherwise). The charge is paid at the window close, as the `wasted` term. That includes duds, shells absorbed by walls, shells that fly out their range, and own-shell self-hits.
 
-This is the busy-nothing fix. The idle test (`window_idle`) asks whether a seat came within 3 cells of a star or a rival and whether it made progress. It does not look at shells at all. A seat that fires into walls next to a rival is engaged, so it is never idle. Under v8.3 a shell into a wall cost nothing. 0.05 is a fortieth of a star. An untrained net wastes about 32 shells in a 600-tick match (−1.6). A net that fires only with a line on a rival wastes a few. A shot that lands pays +3 for a kill or saves the rival's hp, so the charge cannot outweigh a real chance to hit.
+This is the busy-nothing fix. The tip's two TEST matches show it (`replay_check`, per shell, until the seat ran out of budget):
 
-"Moving into walls" is already masked. The move head's N, E, S, and W are legal only onto an open cell (not steel, brick, mound, water, a rival, or a bomb), in both `masks` and the JS `legalMasks`. The JS caches `map`, because the platform sends it only on the first call and after terrain changes. So a v8.x net cannot command a `go` into a wall, and it cannot turn toward one without moving, because each move direction is a turn plus a `go`. What looks like moving into walls on the platform is then something the simulator does not train: most likely the mid-move cadence gap above, or back-and-forth moves along a wall that no idle window catches while a rival is near. Which one it is, is **UNVERIFIED** without a replay of the tip.
+| Match | Shots | On a rival | Straight into adjacent steel (dud) | Other steel | Brick or mound | `bounce_limit` | Own hull |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10:25, seat 0 | 71 | 0 | 37 | 21 | 7 | 3 | 3 |
+| 10:30, seat 3 | 61 | 2 | 0 | 26 | 19 | 5 | 8 |
+
+One more 10:30 shell ended in a clash. The other seats in the same matches put 7 to 14 shells each on a rival. The idle test (`window_idle`) asks whether a seat came within 3 cells of a star or a rival and whether it made progress. It does not look at shells at all. A seat that fires into walls next to a rival is engaged, so it is never idle. Under v8.3 a shell into a wall cost nothing. 0.05 is a fortieth of a star. An untrained net wastes about 32 shells in a 600-tick match (−1.6). A net that fires only with a line on a rival wastes a few. A shot that lands pays +3 for a kill or saves the rival's hp, so the charge cannot outweigh a real chance to hit.
+
+"Moving into walls" is already masked. The move head's N, E, S, and W are legal only onto an open cell (not steel, brick, mound, water, a rival, or a bomb), in both `masks` and the JS `legalMasks`. The JS caches `map`, because the platform sends it only on the first call and after terrain changes. So a v8.x net cannot command a `go` into a wall, and it cannot turn toward one without moving, because each move direction is a turn plus a `go`. The TEST traces agree: every one of the tip's `go` commands moved it (163 of 163 and 114 of 114). What looks like moving into walls is the tank shuttling beside them. In the 10:25 match 119 of its 162 consecutive moves reversed the previous one, and it covered 20 cells in 780 ticks, mostly `(1, 8)` and `(1, 9)` against the west steel wall. In the 10:30 match it was 101 of 115 moves, over 7 cells. 95% and 80% of its calls came mid-move. The likely cause is the cadence gap above: the net never trained on a mid-move call, and on the platform it re-decides every 5 ticks while moving, with `me.cell` already the destination. That is **UNVERIFIED** as the cause. v8.4 does not change the cadence; the fire guard and the wasted-shot charge address the firing half.
 
 ### Rank reward: kept
 
@@ -200,38 +243,76 @@ From the same rules record:
 
 > Each strategy source 4MiB, initialization 2 seconds, each callback 200ms, JS heap 128MiB … cumulative CPU per seat 10 seconds … CPU time under load on a shared machine may be about 1.5 times its idle-machine value; strategies should leave ample headroom.
 
-`act` is called at least 2 ticks apart over 1200 ticks, so a seat gets at most 600 calls (`MAX_ACTS`). The `rsi-tank-3.0` record allowed **30** CPU seconds per seat. rsi-tank-3.1 allows 10. A v8.3 width-256 file at 49 ms a call uses about 29 s for 600 calls on an idle machine. That is all of 3.0's budget and nearly three times 3.1's. That is the "total execution budget exceeded" on the live tip (**UNVERIFIED** against the platform's own CPU accounting, which is not published per call).
+`act` is called at least 2 ticks apart over 1200 ticks, so a seat gets at most 600 calls (`MAX_ACTS`). In the two TEST matches the seats were called 141 to 479 times, so 600 is a ceiling. The `rsi-tank-3.0` record allowed **30** CPU seconds per seat. rsi-tank-3.1 allows 10.
 
-### The network: input 348, width 128
+The TEST job records show the overrun. Both name the runner `rsi-quickjs-2`, and both forfeit the tip's seat for `budget_exhausted` (category `timeout_budget`): at tick 785 after 171 calls (`58ceb87b`), and at tick 663 after 142 calls (`ee749840`). The seat was charged 10 s for init and those calls, about 58 and 70 ms a call. Every later call is a fault, and the seat waits out the match.
 
-Jacky's note said "reduce the network channel to 256 instead of 384". There is no 384 anywhere. The input is 348 features (`feature_dim()`), and the hidden width was already 256. The cut is the hidden width, 256 → 128:
+### Calibration: the platform against this machine
 
-```text
-348 → 128 → 128 → move 5, aim 8, fire 2, util 3, loadout 4, value 1
+`budget.py --calibrate` runs a module on QuickJS (the `quickjs` 1.19.4 pip package) over exactly the calls it answered in a trace, and divides the platform's 10 s by that. It refuses a file whose sha256 is not the trace's `source_hash`, and a trace whose seat did not run out of budget. The tip is on the v8.2 hold branch:
+
+```bash
+git show origin/cursor/tank-v8-2-best-tip-hold-6e1a:tank/runscript.js > /tmp/tip.js   # sha256 2e509701829d…
+python3 -m tank.v8.budget --calibrate /tmp/tip.js
 ```
 
-Parameters are `H² + 373H + 23`: 161,047 at 256, 64,151 at 128 (−60%). A forward is about that many multiply-adds. The features stay as they are, so the encoder and its parity check do not change. Thinning them would change what the net sees, and the width alone already fits with a wide margin.
+```text
+58ceb87b (2e509701829d): 171 calls to tick 785, init 85 ms, act 21.55 ms, 3.77 s here, 58.5 ms/call there: x2.65
+ee749840 (2e509701829d): 142 calls to tick 663, init 87 ms, act 21.62 ms, 3.16 s here, 70.4 ms/call there: x3.17
+PLATFORM_QUICKJS_FACTOR is 3.2
+```
+
+So the platform charged 2.7 to 3.2 times this machine's QuickJS for the same file and the same inputs. The seat ran out during the next call, so each factor is slightly high, which is the safe side. `PLATFORM_QUICKJS_FACTOR` is 3.2, the larger one. The projection is
+
+```text
+seat CPU = (init + mean act × 600) × 3.2 × 1.5
+```
+
+on QuickJS, against 10 s. The 1.5 is the page's load headroom on top of the measured factor. Init (×4.8 against 2 s) and the slowest single call (×4.8 against 200 ms) are checked the same way. The factor is two matches of one file. **UNVERIFIED** beyond that: how much the runner's load moves it.
+
+### What "256 channels" maps to: 348 → 256 → 128
+
+The input is 348 features (`feature_dim()`). There is no 384 in the net. The only layer that reads the input is fc1, and its width is the number of channels: 256 units, each a weighted sum of all 348 features. v8.3 had fc1 and fc2 both 256. v8.4 keeps fc1 at 256 and halves fc2:
+
+```text
+348 features → fc1 256, ReLU → fc2 128, ReLU → move 5, aim 8, fire 2, util 3, loadout 4, value 1
+```
+
+Parameters are `h1·(348 + 1) + h2·(h1 + 1) + 23·(h2 + 1)`: 89,344 + 32,896 + 2,967 = **125,207**. v8.3 is 161,047 (89,344 + 65,792 + 5,911). `--hidden 256,128` is the default, `--hidden 256` is the v8.3 square trunk, and `--hidden H1,H2` is any other (`model.param_count` gives its size).
+
+Why fc2 and not the input or fc1. On the platform's inputs the runtime skips zeros (next section). Then fc1's cost is 256 × the nonzero inputs, about 76 on average, and fc2's is its width × the active fc1 units. In the worst case every fc1 unit is on, and v8.3's fc2 (256 × 256) is the largest layer by far. Halving it takes the worst case from 91k to 55k multiply-adds a call. Cutting features would change what the net sees and the encoder parity, and would save little, since most of the 348 are zero on any call. Cutting fc1 would drop the 256 channels.
 
 ### Measured
 
-`python3 -m tank.v8.budget` loads a module the way the platform does, times every `act` call on 200 simulator observations in CPU milliseconds, and projects `(init + mean act × 600) × 1.5` on the slowest engine against 10 s. The engines are Node 22 with its JIT, Node `--jitless` (an interpreter), and QuickJS (the `quickjs` pip package). The page does not name its engine, so the slowest one counts. These are this sandbox's CPUs, not the platform's.
+`python3 -m tank.v8.budget` loads a module the way the platform does and times every `act` call, in CPU milliseconds, on the 313 calls the tip answered in the TEST traces (`--sim-obs N` uses simulator observations instead). It runs QuickJS, Node, and Node `--jitless`, projects on QuickJS as above, and exits 1 if any limit fails. Each trunk is timed twice. **Fresh** is the Gaussian init, about half the units on. **Saturated** sets biases that turn every fc1 and fc2 unit on for every call. Zero skipping makes that the most any trained weights of that shape can cost on these inputs. QuickJS, 313 recorded calls:
 
-| Module | Params | Source | Node act | jitless act | QuickJS act | Seat CPU, worst × 1.5 | Fits 10 s |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| v8.3 format, width 256 (the live tip's format) | 161,047 | 3.350 MiB | 48.8 ms | 66.7 ms | 21.6 ms | 60.1 s | no |
-| v8.3 format, width 128 | 64,151 | 1.342 MiB | 19.7 ms | 26.3 ms | 8.8 ms | 23.7 s | no |
-| v8.4 runtime, width 256 | 161,047 | 1.863 MiB | 0.73 ms | 5.45 ms | 5.15 ms | 4.93 s | yes |
-| **v8.4 runtime, width 128 (default)** | 64,151 | 0.751 MiB | 0.49 ms | 2.34 ms | 2.14 ms | **2.12 s** | yes |
+| Module | Params | Source | Init | Mean act | Slowest act | Platform, 600 calls (×3.2) | With load (×4.8) | Fits |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| tip `2e509701829d` as shipped (v8.2 runtime) | 161,047 | 3.327 MiB | 91 ms | 21.63 ms | 22.7 ms | 41.8 s | 62.7 s | no |
+| tip weights, v8.4 runtime without zero skipping | 161,047 | 1.835 MiB | 79 ms | 5.10 ms | 21.6 ms | 10.0 s | 15.1 s | no |
+| tip weights, v8.4 runtime | 161,047 | 1.835 MiB | 78 ms | 1.09 ms | 17.1 ms | 2.35 s | 3.52 s | yes |
+| 256 → 256 fresh, without zero skipping | 161,047 | 1.864 MiB | 78 ms | 5.13 ms | 21.8 ms | 10.1 s | 15.2 s | no |
+| 256 → 256 fresh | 161,047 | 1.865 MiB | 77 ms | 1.76 ms | 17.9 ms | 3.62 s | 5.43 s | yes |
+| 256 → 256 saturated | 161,047 | 1.834 MiB | 77 ms | 2.70 ms | 18.9 ms | 5.42 s | **8.13 s** | yes, 19% spare |
+| 256 → 128 fresh, without zero skipping | 125,207 | 1.454 MiB | 60 ms | 4.00 ms | 18.2 ms | 7.87 s | 11.8 s | no |
+| **256 → 128 fresh (default)** | 125,207 | 1.454 MiB | 60 ms | 1.25 ms | 14.0 ms | **2.59 s** | **3.88 s** | yes |
+| **256 → 128 saturated** | 125,207 | 1.439 MiB | 58 ms | 1.71 ms | 14.3 ms | 3.48 s | **5.21 s** | yes, 48% spare |
+| 128 → 128 fresh | 64,151 | 0.753 MiB | 31 ms | 0.74 ms | 7.1 ms | 1.52 s | 2.28 s | yes |
+| 128 → 128 saturated | 64,151 | 0.745 MiB | 31 ms | 0.99 ms | 7.5 ms | 1.99 s | 2.99 s | yes |
 
-Init is under 100 ms on every engine. The slowest single call is the first one (layer setup): 30 ms at width 128 and 64 ms at 256, under the 200 ms limit with the load factor. The trained smoke `best.js` at width 128 measures the same (0.754 MiB, 2.12 s).
+The slowest call is the first one, which builds the layers: 14 ms at 256 → 128, 68 ms with ×4.8, against 200 ms. Node on the default trunk is about 0.55 ms a call and `--jitless` about 2 ms (1.7 to 2.0 ms across runs). A CPU smoke `best.js` of the default trunk measures 1.457 MiB, 1.26 ms, 2.62 s, and 3.93 s with load.
 
-The runtime is the main fix. The v8.3 forward called `finiteNum` on every weight and every input inside the multiply loop, on plain JS arrays parsed from long decimal text. Even at width 128 that does not fit. The v8.4 runtime (`js_policy.js`) builds `Float64Array` layers once, on the first call, checking shapes and finiteness there. It then runs plain multiply-adds and checks only the sums (`s - s !== 0` catches NaN and ±Infinity). The weights are written as the shortest decimal that rounds back to the same float32 (`float32_decimal` in `export_js.py`), which nearly halves the file. The width cut then takes the worst-engine projection from 4.9 s to 2.1 s, so a slower engine or a busier box still has 4× headroom.
+The choice is 256 → 128. It keeps the 256 input channels. With load, fresh weights project 3.9 s of the 10 s, and any trained weights at most 5.2 s. Trained trunks are sparser than fresh ones: the tip turns on 41.7 of 256 fc1 units and 17.3 of 256 fc2 units a call, against about half for a fresh net. That is why its weights cost 1.09 ms where a fresh 256 → 256 costs 1.76 ms, so a trained 256 → 128 should land under its fresh 3.9 s. 256 → 256 also fits on this runtime, but its saturated bound is 8.1 s, with only 19% to spare. 128 → 128 has the most room (3.0 s worst), but it drops the input channels to 128.
+
+### The runtime
+
+The runtime is the main fix. Without zero skipping, no 256-wide trunk fits under load. The v8.2 and v8.3 forward called `finiteNum` on every weight and every input inside the multiply loop, on plain JS arrays parsed from long decimal text. The v8.4 runtime (`js_policy.js`) builds `Float64Array` layers once, on the first call, and checks shapes and finiteness there. Then `linear` collects the nonzero entries of its input once and multiplies only those columns. On the recorded calls the input has 76.3 of 348 nonzero on average, at most 102: one-hot tiles, empty slots, zeroed effects. After ReLU about half a fresh layer is zero, and more of a trained one. Only the sums are checked (`s - s !== 0` catches NaN and ±Infinity). Each skipped term is `w × 0 = 0` with a finite `w`, so the sums and the actions are the dense ones. The tip's weights, re-exported through this runtime, reproduce all 313 actions the platform recorded (171 and 142). Fresh and saturated nets pick identical actions with and without the skipping on every recorded call (`BudgetTests`). The weights are written as the shortest decimal that rounds back to the same float32 (`float32_decimal` in `export_js.py`), which nearly halves the file.
 
 ### Parity and init, unchanged in kind
 
-- The parity gate is unchanged: JS `encodeObs` against `encode_obs` within 1e-9, and JS `forwardNet` against a float64 PyTorch forward within 1e-5, including the loadout head. `PARITY FAIL` still exits non-zero. The compact weights are exact: every printed value parses back to the same float32 (`RuntimeTests`). The fire guard has its own parity test.
+- The parity gate is unchanged: JS `encodeObs` against `encode_obs` within 1e-9, and JS `forwardNet` against a float64 PyTorch forward within 1e-5, including the loadout head. `PARITY FAIL` still exits non-zero. The compact weights are exact: every printed value parses back to the same float32 (`RuntimeTests`). The fire guard has its own parity test. The tapered trunk passes the same gate, and its weights round-trip through `export_state` and `load_state`. `hidden` is stored as `[256, 128]`, or as one number for a square trunk, as v8.3 wrote it.
 - A NaN or infinite weight still loads, and `act` returns `wait`. A layer whose shape does not match returns `wait`.
-- The init is the same Gaussian rule at width 128: He normal in the trunk, `N(0, 0.01²)` heads, zero biases. See [Weight initialization](#weight-initialization).
+- The init is the same Gaussian rule: He normal in the trunk (`sqrt(2/348)` on fc1 and `sqrt(2/256)` on fc2), `N(0, 0.01²)` heads, zero biases. See [Weight initialization](#weight-initialization).
 
 `python3 -m tank.v8.budget --module path/to/best.js` measures any export, including the live tip, and exits 1 if any limit fails.
 
@@ -605,11 +686,11 @@ Other modes:
 - `--reward place_only` is the `+50 / 0 / −40 / −60` table only.
 - `--reward place_jacky` is `+100 / −20 / −80 / −100` only.
 
-`--idle-penalty 0` or `--star-denied 0` turns off that one term and keeps the rest of the reward, in `default` and in `rank`. `python -m tank.v8.calibrate` prints the split for a scripted kill and a scripted chip in every mode. The v8.2 numbers are unchanged: default kill −110.27, chip −14.0, locked kill −109.77. Rank adds a line of death prices at ρ = 1 and prints a kill total of −14.56 for seat 0 (forfeit −3.56, dense −1.50, place −9, idle −0.5). Its chip total is −10.50, because the chipped seat is last on alive hp under the official standings. The reasoning for each magnitude, and what was rejected, is in `docs/tank/v8/REVIEW_OPUS.md` (Review 2).
+`--idle-penalty 0` or `--star-denied 0` turns off that one term and keeps the rest of the reward, in `default` and in `rank`. `python3 -m tank.v8.calibrate` prints the split for a scripted kill and a scripted chip in every mode. The v8.2 numbers are unchanged: default kill −110.27, chip −14.0, locked kill −109.77. Rank adds a line of death prices at ρ = 1 and prints a kill total of −14.56 for seat 0 (forfeit −3.56, dense −1.50, place −9, idle −0.5). Its chip total is −10.50, because the chipped seat is last on alive hp under the official standings. The reasoning for each magnitude, and what was rejected, is in `docs/tank/v8/REVIEW_OPUS.md` (Review 2).
 
 ## Reading the log
 
-Every line goes to the console and to `tank/v8/exports/logs/train_YYYYMMDD_HHMMSSZ.txt` (UTC). The first line names that file. The second line lists the settings. Check `tank v8.4`, `reward=rank shell_rules=platform fire_guard=on wasted_shot=0.05 star_warmup=50 rounds=10000 ticks=1200 hidden=128 early_stop=off eval_every=20 lr=1.000e-03 lr_end=1.000e-04 warmup=20 idle_penalty=0.5 star_denied=0.25 forfeit_rate=1 forfeit_ema=0.05 bridge=200 value_scale=10`.
+Every line goes to the console and to `tank/v8/exports/logs/train_YYYYMMDD_HHMMSSZ.txt` (UTC). The first line names that file. The second line lists the settings. Check `tank v8.4`, `reward=rank shell_rules=platform fire_guard=on wasted_shot=0.05 star_warmup=50 rounds=10000 ticks=1200 hidden=256,128 early_stop=off eval_every=20 lr=1.000e-03 lr_end=1.000e-04 warmup=20 idle_penalty=0.5 star_denied=0.25 forfeit_rate=1 forfeit_ema=0.05 bridge=200 value_scale=10`.
 
 The round below is from the v8.3 A/B, so it has no `wasted` column. A v8.4 round adds `wasted=` to `reward-terms` with `shots=`, `wasted_shots=`, and `self_hits=` (means per net seat), and a `wasted` column before `total` in `seat-reward`. A v8.4 smoke round reads:
 
@@ -654,7 +735,7 @@ round 201/300 end  2.57s  transitions=2215  lr=3.223e-04  entropy=0.0040
 - `warm N/50 start` is a curriculum round: `star_coef=8`, `stars_per_wave=5`, `center_coef=0.5`, `bench=none`, `seating=teacher-table`, `net_bomb=off`, and under rank `forfeit_rate=1.0000`. Round 1 of the curriculum is `lr=2.000e-05`. Round 50 is `lr=1.000e-03`. Entropy stays `0.0100`. These rounds are not held-checked. `center_coef` is the v8.1 breadcrumb. `bench=none` on warm and full: v5 and v6 play. On a warm round they play on the teacher table. On a full round they sit with nets (`seating=mixed`, `net_bomb=on`).
 - A bridge round adds `bridge=r/B p=…` and prints its interpolated values, for example `round 60/300 start  … star_coef=4.46 stars_per_wave=3 center_coef=0.205 bench=none seating=mixed net_bomb=p0.590 forfeit_rate=1.0000 bridge=60/100 p=0.590`. `net_bomb=p0.590` means each net seat's match had bombs legal with probability 0.59. `seating` is what this round drew (`mixed` or `teacher-table`).
 - `forfeit_rate=` on the start line is the ρ this round's deaths are priced at.
-- `round N/10000 end` gives the wall time of that full round. On the review sandbox a 1200-tick round is about 2.1 s. Multiply by 10050 and add about 500 held checks at about 9.5 s each for the whole cut.
+- `round N/10000 end` gives the wall time of that full round. On the review sandbox a 1200-tick round is about 2 s. Multiply by 10050 and add about 500 held checks at about 12 s each for the whole cut.
 - Each `mN` cell is `bot/loadout Pplace score (k kills, s stars, L lives, d deaths)`. Bots 0–3 are locked nets, 4–7 are free nets, 8 is the edge teacher (pierce), 9 is the hunter (boost), 10 is v5, 11 is v6. `P1` is first. Under rank the order is the official standings (points, lives, alive hp, damage dealt, later elimination, then seat index). Under the v8.2 modes it is score, kills, stars, lives, fewer deaths, then seat index. The reward shares a full tie; the printed `P` does not.
 - `mN tally` sums kills, deaths, and suicides (own bombs, and under platform shells own bounced shells). `deaths == suicides` with `kills=0` means the nets are killing themselves. That should fall over the first hundred full rounds. With the fire guard on, nearly all of them are bombs.
 - `reward-terms` is the mean undiscounted return per net seat this round, split by term, and the mean number of idle windows (out of 24). Under rank `taken_out` is the forfeit, and no term should dominate the way taken-out did under v8.2. Stars, kills, and place should carry the return as the nets learn. If `idle` ever rivals `place`, or `idle_windows` stays near 24, lower `--idle-penalty`. A warm round's two net tables have no v5, so `star_denied` there is other nets taking stars. A full round mixes the farmers back in. During the curriculum a star the net picks up pays +8.
@@ -695,7 +776,7 @@ PPO is factored across move, aim, fire, and util. The loadout head is trained on
 | `--star-warmup-center` | 0.5 | 0.5 | Manhattan-cell breadcrumb during the curriculum. The full phase passes 0. `0` disables. |
 | `--rounds` | 10000 | 2 | Full-phase rounds after the curriculum. The run trains all of them. |
 | `--ticks` | 1200 | 100 | Match length. |
-| `--hidden` | 128 | 128 | Trunk width. 256 is v8.3 (1.86 MiB, about 4.9 s of the 10 s seat budget on the slowest engine). Check any other width with `python3 -m tank.v8.budget --hidden H`. |
+| `--hidden` | `256,128` | `256,128` | Trunk widths fc1,fc2. fc1 is the 256 channels on the 348 features. One width is a square trunk: `256` is v8.3 (1.86 MiB, worst case 8.1 s of the 10 s with load). Check any other trunk with `python3 -m tank.v8.budget --hidden H1,H2`. |
 | `--reward` | `rank` | `rank` | `rank`, `default` (v8.2), `locked`, `place_only`, `place_jacky`. Rank plays the platform rules; the others keep the v8.2 simulator. |
 | `--shell-rules` | `platform` with `rank`, else `v8.2` | same | `platform`: steel ricochet, brick and mounds absorb, own-shell self-hits, 2-damage pierce. `v8.2`: the v8.2 and v8.3 shells. |
 | `--fire-guard` | `on` with platform shells, else `off` | same | Masks fire that is a steel dud or can bounce back onto the shooter. Also writes `FIRE_GUARD` into the export. |
@@ -743,19 +824,19 @@ Smoke (`C = 2`, warmup 20, `C ≤ W`) skips the ramp: `p = (t − 1)/(C − 1)`.
 
 ## Weight initialization
 
-v8.4 keeps the init rule and changes only the default width, so fc2's std follows `fan_in`. `DecisionNet` (`tank/v8/model.py`) draws every weight matrix from a zero-mean Gaussian when it is built, and sets every bias to 0. No weight matrix starts at zero. At the v8.4 width 128:
+v8.4 keeps the init rule and changes only fc2's width, so each layer's std still follows its `fan_in`. `DecisionNet` (`tank/v8/model.py`) draws every weight matrix from a zero-mean Gaussian when it is built, and sets every bias to 0. No weight matrix starts at zero. On the v8.4 trunk, 348 → 256 → 128:
 
-| Layer | Shape at width 128 | Weight std | Measured std (seed 20261015) |
+| Layer | Shape | Weight std | Measured std (seed 20261015) |
 | --- | --- | --- | --- |
-| `fc1` | 128 × 348 | `sqrt(2/348)` = 0.0758 | 0.0756 |
-| `fc2` | 128 × 128 | `sqrt(2/128)` = 0.125 | 0.1251 |
-| `move`, `aim`, `fire`, `util`, `loadout` | 5, 8, 2, 3, 4 × 128 | 0.01 | 0.0095–0.0108 (0.0100 pooled) |
-| `value` | 1 × 128 | 0.01 | 0.0102 |
+| `fc1` | 256 × 348 | `sqrt(2/348)` = 0.0758 | 0.0758 |
+| `fc2` | 128 × 256 | `sqrt(2/256)` = 0.0884 | 0.0889 |
+| `move`, `aim`, `fire`, `util`, `loadout` | 5, 8, 2, 3, 4 × 128 | 0.01 | 0.0096–0.0108 (0.0100 pooled) |
+| `value` | 1 × 128 | 0.01 | 0.0097 |
 | every bias | | 0 | 0 |
 
-`InitTests` runs every check below at both widths, 256 and 128. The v8.3 table at width 256:
+`InitTests` runs every check below on 256 → 256, 256 → 128, and 128 → 128. The v8.3 table, 256 → 256:
 
-| Layer | Shape at width 256 | Weight std | Measured std (seed 20261015) | Why |
+| Layer | Shape | Weight std | Measured std (seed 20261015) | Why |
 | --- | --- | --- | --- | --- |
 | `fc1` | 256 × 348 | `sqrt(2/348)` = 0.0758 | 0.0760 | He (Kaiming) normal. Feeds a ReLU. |
 | `fc2` | 256 × 256 | `sqrt(2/256)` = 0.0884 | 0.0880 | He normal. Feeds a ReLU. |
@@ -763,7 +844,7 @@ v8.4 keeps the init rule and changes only the default width, so fc2's std follow
 | `value` | 1 × 256 | 0.01 | 0.0104 (256 draws) | Small critic head, so the untrained critic is close to constant. |
 | every bias | | 0 | 0 | |
 
-`fan_in` is the layer's input width. fc1 always reads 348 features. fc2 reads the trunk width, so a run with `--hidden H` uses `sqrt(2/H)` there. The six output heads use 0.01 at any width (`POLICY_HEAD_STD` and `VALUE_HEAD_STD`). The rule is the function `init_std` in `model.py`. The training seed is set before the eight nets are built, so the same `--seed` gives the same starting weights. There is no flag for the init.
+`fan_in` is the layer's input width. fc1 always reads 348 features. fc2 reads fc1's width, so a run with `--hidden H1,H2` uses `sqrt(2/H1)` there. The six output heads use 0.01 at any width (`POLICY_HEAD_STD` and `VALUE_HEAD_STD`). The rule is the function `init_std` in `model.py`. The training seed is set before the eight nets are built, so the same `--seed` gives the same starting weights. There is no flag for the init.
 
 Audit before this change: no weight matrix or layer was zero-initialized, but none was Gaussian. Every layer used PyTorch's default `nn.Linear` init, uniform on `±1/sqrt(fan_in)` for weights and biases. Its variance is `1/(3·fan_in)`, a sixth of He's `2/fan_in`, so the ReLU trunk shrank its input. On 2400 real observations (feature RMS 0.399), the old init gave hidden RMS 0.167 after fc1 and 0.073 after fc2. The new init gives 0.388 and 0.383. Nothing else in `train.py` writes weights; its only `zero_` call is `opt.zero_grad()`.
 
@@ -844,7 +925,7 @@ Training maps are 21×21. The characters are exactly `. g w s b m`, in that orde
 
 The JS encoder used to leave an unknown tile on the mound channel. It now uses steel, matching `encode_obs`.
 
-Shield absorbs up to 2 hits and that absorb is not hull `hp_lost`. Boost moves at 1/2 cell per tick. Under `--shell-rules platform` the skill arms the next shell only: it deals 2 damage, breaks through one brick or mound, and stops on the first tank it hits (the last part is ASSUME). Under `v8.2` a pierce shell keeps going through brick, mound, and tanks for the whole 30 ticks, including a point-blank shot, and steel stops it. Shell flight is in [Shell rules](#shell-rules-platform-traces-and-the-simulator). Cloak hides a tank past Chebyshev 1 and drops when that tank fires. Cloak, boost, and pierce last 30 ticks, the same family as the measured shield, and that duration is still an assumption (see [Known simulator deviations](#known-simulator-deviations)). The reward is in [The rank reward](#the-rank-reward) above.
+Shield absorbs up to 2 hits and that absorb is not hull `hp_lost`. Boost moves at 1/2 cell per tick. Under `--shell-rules platform` the skill arms the next shell only: it deals 2 damage, breaks through one brick or mound and destroys it, and stops on the first tank it hits (all three in the TEST replays). Under `v8.2` a pierce shell keeps going through brick, mound, and tanks for the whole 30 ticks, including a point-blank shot, and steel stops it. Shell flight is in [Shell rules](#shell-rules-platform-traces-and-the-simulator). Cloak hides a tank past Chebyshev 1 and drops when that tank fires. Cloak, boost, and pierce last 30 ticks, the same family as the measured shield, and that duration is still an assumption (see [Known simulator deviations](#known-simulator-deviations)). The reward is in [The rank reward](#the-rank-reward) above.
 
 ## Known simulator deviations
 
@@ -875,7 +956,7 @@ These differ from the platform page and are not changed by v8.3 or v8.4. None of
 
 Action masks are four 0/1 vectors beside that input. Move has 5 (wait is always legal; N/E/S/W only onto an open cell). Aim has 8, all legal. Fire has 2 (fire needs ammo and a clear cooldown; with `--fire-guard` it is also off for a steel dud or a bounce-back, given the drawn move and aim). Util has 3: none, skill when its cooldown is 0, bomb when its cooldown is 0 and no bomb is already out. Warm rounds force that bomb bit off for nets 0–7. During the bridge each net seat's match keeps it off with probability `1 − p`. Teachers are not masked that way. The stored PPO mask is the one that was applied.
 
-The trunk is 348 → 128 → 128 (v8.3: 348 → 256 → 256), then six heads: move 5, aim 8, fire 2, util 3, loadout 4 (once per match, free nets only), and a scalar value.
+The trunk is 348 → 256 → 128 (v8.3: 348 → 256 → 256), then six heads: move 5, aim 8, fire 2, util 3, loadout 4 (once per match, free nets only), and a scalar value.
 
 ## Console log
 
@@ -899,15 +980,16 @@ log file tank/v8/exports/logs/train_20261015_045200Z.txt timezone=UTC started=20
 
 AGX takes one JS file with the weights inlined. Since v8.4 the export writes each float32 weight as the shortest decimal that parses back to the same float32 (`float32_decimal` in `export_js.py`), followed by `tank/v8/js_policy.js`. It is not a packed binary. Measured on an untrained net (the digit count is the same order after training):
 
-| Width | Parameters | v8.4 JS size | v8.3 JS size (`json.dumps`) |
+| Trunk | Parameters | v8.4 JS size | v8.3 JS size (`json.dumps`) |
 | --- | ---: | ---: | ---: |
-| 128 | 64,151 | 0.751 MiB | 1.342 MiB |
-| 256 | 161,047 | 1.863 MiB | 3.350 MiB |
-| 512 | 453,143 | 5.244 MiB | 9.43 MiB |
+| 128 → 128 | 64,151 | 0.751 MiB | 1.342 MiB |
+| **256 → 128 (default)** | 125,207 | 1.454 MiB | 2.61 MiB |
+| 256 → 256 (v8.3) | 161,047 | 1.863 MiB | 3.350 MiB |
+| 512 → 512 | 453,143 | 5.244 MiB | 9.43 MiB |
 
-Parameters are `H² + 373H + 23` at feature width 348 (two hidden layers, six heads). The 4 MiB source limit is no longer the binding one. The binding limit is the 10 CPU seconds per seat, measured in [the size cut](#v84-size-cut-and-the-seat-cpu-budget). The earlier note of about 1.9 MiB for width 256 matches this encoding, not v8.3's. The v8.3 encoding was `json.dumps` of the float32 values widened to float64, which prints up to 17 digits a weight. A trained width-128 smoke `best.js` is 790,801 bytes (0.754 MiB).
+Parameters are `h1·349 + h2·(h1 + 1) + 23·(h2 + 1)` at feature width 348 (two hidden layers, six heads), `H² + 373H + 23` for a square trunk. The 4 MiB source limit is no longer the binding one. The binding limit is the 10 CPU seconds per seat, measured in [the size cut](#v84-size-cut-and-the-seat-cpu-budget). The v8.3 encoding was `json.dumps` of the float32 values widened to float64, which prints up to 17 digits a weight. The live tip is 3,488,475 bytes (3.327 MiB, the "3.49" is MB). A trained 256 → 128 smoke `best.js` is 1,527,971 bytes (1.457 MiB).
 
-Changing the width changes `best.js`. Run `python3 -m tank.v8.budget --module tank/v8/exports/best.js` on the real export before shipping it.
+Changing the trunk changes `best.js`. Run `python3 -m tank.v8.budget --module tank/v8/exports/best.js` on the real export before shipping it.
 
 ## Why this schedule
 

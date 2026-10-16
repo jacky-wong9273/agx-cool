@@ -19,10 +19,19 @@ For every change that affects this competition (especially each `main` push that
 | 2026-10-14 | v3 `4feadae11754` | `7b9315ca-b560-4108-8d83-b0b52cb243b8` | `traces/2026-10-14_v3_4feadae11754_7b9315ca-b560-4108-8d83-b0b52cb243b8_*` | Version 3 gate miss, seat 2: stars 1, early deaths 0, wait-only 86%, idle t596–1200 at `[4,17]`, faults 0/467 |
 | 2026-10-14 | v3 `4feadae11754` | `f7e29dc2-1f48-4379-be89-ddd3736ac237` | `traces/2026-10-14_v3_4feadae11754_f7e29dc2-1f48-4379-be89-ddd3736ac237_*` | Version 3 gate miss, seat 0: stars 4, early death tick 384, faults 0/246 |
 | 2026-10-14 | v3 `4feadae11754` | `8f76e226-fe63-469b-8dde-238b8a1ab63e` | `traces/2026-10-14_v3_4feadae11754_8f76e226-fe63-469b-8dde-238b8a1ab63e_*` | Version 3 gate miss, seat 2: stars 2, early deaths at 161 and 360, fire at t121 with `skillCd === 0` and `hp === 1`, faults 0/446 |
+| 2026-10-16 10:25 HKT | TEST v2 `2e509701829d` (v8.2 `best.js`) | `58ceb87b-24ec-4b04-9d61-94549681742a` | `docs/tank/traces/2026-10-16_test_v2_2e509701829d_58ceb87b-24ec-4b04-9d61-94549681742a_*` | v8.4 shell rules and seat CPU budget, seat 0: forfeited `budget_exhausted` at tick 785 after 171 calls (208 of 379 faulted), rank 4, runner `rsi-quickjs-2`. 71 shots, 0 on a rival, 37 straight into adjacent steel, 3 self-hits |
+| 2026-10-16 10:30 HKT | TEST v2 `2e509701829d` (v8.2 `best.js`) | `ee749840-e787-4053-a34c-e6ad8f7d9b56` | `docs/tank/traces/2026-10-16_test_v2_2e509701829d_ee749840-e787-4053-a34c-e6ad8f7d9b56_*` | v8.4 shell rules and seat CPU budget, seat 3: forfeited `budget_exhausted` at tick 663 after 142 calls (219 of 361 faulted), rank 4, runner `rsi-quickjs-2`. 61 shots, 2 on a rival, 26 stopped by steel, 19 absorbed by brick or mound, 8 self-hits |
 
-Raw exports live on `main` under `traces/` (the version-3 ship commit). This `dev` cut cites them and does not re-post. Summarize findings here; keep blobs in `traces/`.
+Raw exports for version 3 live on `main` under `traces/` (the version-3 ship commit). This `dev` cut cites them and does not re-post. The 2026-10-16 TEST exports are in `docs/tank/traces/` on the v8.4 branch. Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-16 — tank v8.4 bounce-safe shells and seat CPU size cut (training branch only, not tipped)
+
+- **Why:** The v8.2 TEST tip `2e509701829d` was forfeited `budget_exhausted` in both 2026-10-16 TEST matches (rsi-tank-3.1 allows 10 CPU seconds per seat). Its diagonal shots into steel reflected back onto itself, and it spent most of its shots on walls.
+- **What changed:** `tank/v8` only. The simulator plays the platform's shell rules, checked tick by tick against both replays. A fire guard blocks steel duds and shots that can bounce back onto the shooter, in training and in the exported JS. Each shell that touches no rival costs 0.05. The trunk is 348 → 256 → 128 ("256 channels" is fc1), and the JS forward pass skips zero inputs. The v8.3 rank reward is kept. `tank/runscript.js` is untouched.
+- **Data-driven results:** No trained v8.4 net yet. Measured on the 313 calls the tip answered, on QuickJS with the platform factor of 3.2: the tip as shipped projects to 41.8 s of the 10 s seat budget, and a random-init v8.4 export to 2.6 s (3.9 s with the 1.5× load headroom). Rules, measurements, and commands are in `docs/tank/v8/TRAINING.md`.
+- **Traces:** `docs/tank/traces/2026-10-16_test_v2_2e509701829d_*`.
 
 ### 2026-10-14 — H1.0.z cloak Ambush (`dev` only, tip-v4 candidate)
 

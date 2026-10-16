@@ -23,7 +23,7 @@ reward exactly. Ablations: ``place_only``, ``place_jacky``.
 Dense ``−0.5×hp_lost`` is hull damage inside the 50-tick window only.
 A lost life is not subtracted again there; the taken-out curve covers it.
 
-    python -m tank.v8.train --full
+    python3 -m tank.v8.train --full
     bash tank/v8/run.sh --full
 
 CUDA when it is present (batch-1 forwards, PPO update). CPU smoke otherwise,
