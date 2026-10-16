@@ -24,6 +24,14 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
+### 2026-10-16 — poker-v9nn net4@h14000 TEST tip (agx version 1, TEST account only)
+
+- **Why:** Put the AD-PASS net4@h14000 artifact on the agx.cool TEST account. Train is `cursor/poker-v9nn-6max-f38b` @ `9d17475`, greedy_mbb≈232.5. This is not a main ship and not the main tip account.
+- **What changed:** Posted the uploaded `net4_h14000` JS (1,007,541 B, sha256 `94b19ddf33ffc2a80804708140ca85b91a92ea65946e9ccbd0c81134d09a05e3`) via `POST /competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/submissions`. The file was copied to `poker/runscript.js` only for that POST, then the previous H1-v5 runscript was restored. Notes: `poker-v9nn net4_h14000 + SHA 9d17475 + tip-test`. Auth was `agx_cool_test_api_key` exported as `AGX_COOL_API_KEY` (distinct from the main key). `tank/` not posted. Git `main` not updated. H1 policy file not left overwritten.
+- **Live tip (TEST):** POST **202** `admission_checking` (`x-request-id` `5e6a89c3af5a4230a6475d99761d0cd6`, `source_sha256` matches, `request_id` `7821b09a-f464-5d61-9abd-69245a7f1067`). Status GET **passed** (`x-request-id` `5e094c70346840f6b1bec0415212e3a0`). Confirm POST **201** (`x-request-id` `68bd713e4c7046e3b9bce416016e1e87`). Version **1**, `code_hash` `94b19ddf33ffc2a80804708140ca85b91a92ea65946e9ccbd0c81134d09a05e3` (`94b19ddf33ff`), `created_at` `2026-10-16T04:31:19.292633+00:00`. Entry `active`, `auto_match` true, `effective` `next_round` (no round id in the response). `GET /me/competitions/.../versions` shows version 1 only, with those notes (`x-request-id` `73979a9652944523a0d81c0946099205`). Before the POST that list was empty, which is the TEST account.
+- **Data-driven results:** None. The match has not been scored.
+- **Traces:** none
+
 ### 2026-10-16 — poker-v9nn trainer pack (`dev` only, not a tip)
 
 - **Why:** Jacky needs a pullable 6-max self-play trainer on his own compute node. Live `rsi-poker-4.1` / `poker-4-cash` is 6-max (blinds 50/100, 10k stacks, BTN/SB/BB/UTG/HJ/CO). The unpacked pack defaulted to 4-seat tables and omitted all-in when `canRaise` was false.
