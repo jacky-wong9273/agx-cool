@@ -15,6 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-16 | versions 1–7, 254 own succeeded jobs, newest `2026-10-16T02:10:00Z` | `data/poker/version_*_consolidated.json` | First consolidated export |
 | 2026-10-14 | `eb595415-af4f-4c33-a89b-7ad59835fad4` (H1-v4 v5, own seat 0) | `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_training.jsonl`, `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_replay.json` | H1-v4 feedback tip vs T30 and H1-v3; H1-v5 learn `LEARN_H1v4_eb595415.md` |
 | 2026-10-14 | `191812ca-e626-4dbc-bc34-4a3b3d5bb53f` (H1-v3 v4, own seat 4) | `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_training.jsonl`, `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_replay.json` | H1-v3 feedback tip vs T30 |
 | 2026-10-14 | `52c90d1c`, `359a1699`, `bfa5d3c7` | not exported in this commit; learn note `LEARN_H1v2_v3traces.md` | H1-v3 learn from tip v3 H1-v2 pool |
@@ -23,6 +24,21 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-16 — First consolidated match export
+
+- **Why:** Jacky asked for the first full export of every own succeeded poker match. Keep the original job object and the original training objects, and put one JSON array per version under `data/poker/` only.
+- **What changed:** No runscript change. No tip and no submit. Seven files:
+  - `data/poker/version_1_21ab37b62bed_consolidated.json` — 3 matches
+  - `data/poker/version_2_e963c3bb47f8_consolidated.json` — 2 matches
+  - `data/poker/version_3_f11ce8d102c5_consolidated.json` — 5 matches
+  - `data/poker/version_4_b20e3f7faa12_consolidated.json` — 2 matches
+  - `data/poker/version_5_4a0008f6fca3_consolidated.json` — 85 matches
+  - `data/poker/version_6_3ae5c6f3b970_consolidated.json` — 11 matches
+  - `data/poker/version_7_72dbc29446d3_consolidated.json` — 146 matches
+  Each file is a JSON array of `{"job": <GET /api/v1/jobs/{id}>, "training": [<own-seat training.jsonl objects>]}`, ordered by `job.created_at`. `data/poker/` contains only these JSON files.
+- **Data-driven results:** Export inventory, not a ranked claim. 254 succeeded matches, one per own job returned by the closing list (`mine=true`, `status=succeeded`). Newest `job.created_at` is `2026-10-16T02:10:00.630107+00:00`. Versions 1–7 all have at least one match. Rounds that settle after that list are not in this snapshot.
+- **Traces:** Paths above. Job detail does not include our code hash. For 252 matches the hash is own-seat training metadata `source_hash` (schema `agent-tournament.training-export.v2`); the first 12 hex digits match `code_hash_short`. Two matches came back as schema `agent-tournament.training-export.v3`, which omits `source_hash` and `version_id`: `b2083c95-76ac-4c13-b2bd-f45de8b2f229` (created `2026-10-14T12:50:00.465619+00:00`, own seat 4) and `5dc07837-8dc5-450a-b0c8-e76791d51bb9` (created `2026-10-14T15:50:00.565869+00:00`, own seat 0). Both sit in version 5, after version 5 was created `2026-10-14T09:59:23Z` and before version 6 at `2026-10-15T00:00:42Z`. Every hashed tank and poker match agrees with that same created-at window. The v3 objects are stored unchanged in the version 5 file.
 
 ### 2026-10-14 — H1-v5 hotfix: blocker 3bet requires no preflop caller (`dev` only)
 

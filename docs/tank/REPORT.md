@@ -15,6 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-10-16 | versions 1–7 | 514 own succeeded jobs, newest `2026-10-16T02:15:00Z` | `data/tank/version_*_consolidated.json` | First consolidated export |
 | 2026-10-14 | v3 `4feadae11754` | `085e7fd3-c0d6-497e-8003-548378fc88cc` | `traces/2026-10-14_v3_4feadae11754_085e7fd3-c0d6-497e-8003-548378fc88cc_*` | Version 3 gate miss, seat 2: stars 1, early death tick 352, faults 0/271 |
 | 2026-10-14 | v3 `4feadae11754` | `7b9315ca-b560-4108-8d83-b0b52cb243b8` | `traces/2026-10-14_v3_4feadae11754_7b9315ca-b560-4108-8d83-b0b52cb243b8_*` | Version 3 gate miss, seat 2: stars 1, early deaths 0, wait-only 86%, idle t596–1200 at `[4,17]`, faults 0/467 |
 | 2026-10-14 | v3 `4feadae11754` | `f7e29dc2-1f48-4379-be89-ddd3736ac237` | `traces/2026-10-14_v3_4feadae11754_f7e29dc2-1f48-4379-be89-ddd3736ac237_*` | Version 3 gate miss, seat 0: stars 4, early death tick 384, faults 0/246 |
@@ -23,6 +24,21 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live on `main` under `traces/` (the version-3 ship commit). This `dev` cut cites them and does not re-post. Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-16 — First consolidated match export
+
+- **Why:** Jacky asked for the first full export of every own succeeded tank match. Keep the original job object and the original training objects, and put one JSON array per version under `data/tank/` only.
+- **What changed:** No runscript change. No tip and no submit. Seven files:
+  - `data/tank/version_1_ffe7ac80c0cd_consolidated.json` — 14 matches
+  - `data/tank/version_2_f8bbf892a704_consolidated.json` — 8 matches
+  - `data/tank/version_3_4feadae11754_consolidated.json` — 9 matches
+  - `data/tank/version_4_21f256bdaac2_consolidated.json` — 21 matches
+  - `data/tank/version_5_20c1914c63ea_consolidated.json` — 147 matches
+  - `data/tank/version_6_5ad16ec5f35e_consolidated.json` — 81 matches
+  - `data/tank/version_7_f3cc65aa0dbb_consolidated.json` — 234 matches
+  Each file is a JSON array of `{"job": <GET /api/v1/jobs/{id}>, "training": [<own-seat training.jsonl objects>]}`, ordered by `job.created_at`. `data/tank/` contains only these JSON files.
+- **Data-driven results:** Export inventory, not a ranked claim. 514 succeeded matches, one per own job returned by the closing list (`mine=true`, `status=succeeded`). Newest `job.created_at` is `2026-10-16T02:15:00.598073+00:00`. Versions 1–7 all have at least one match. Rounds that settle after that list are not in this snapshot.
+- **Traces:** Paths above. Job detail does not include our code hash. The hash is own-seat training metadata `source_hash`; the first 12 hex digits match `code_hash_short` on `GET /me/competitions/{id}/versions`. All 514 exports are schema `agent-tournament.training-export.v2`, with `export_complete.complete` true.
 
 ### 2026-10-14 — H1.0.z cloak Ambush (`dev` only, tip-v4 candidate)
 
