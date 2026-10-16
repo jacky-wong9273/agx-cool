@@ -1,0 +1,10 @@
+{
+  "round": 10000,
+  "kind": "last",
+  "best_net": 0,
+  "checkpoint_score": 0.2749999999999999,
+  "mean_place": 1.25,
+  "mean_score": 16.5,
+  "mean_kills": 1.0,
+  "formula": "mean_place - 0.05*mean_score - 0.15*mean_kills"
+}

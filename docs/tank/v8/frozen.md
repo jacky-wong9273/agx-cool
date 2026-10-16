@@ -1,6 +1,6 @@
 # Frozen opponents
 
-League slots 10 and 11 play the tipped scripts, copied byte for byte. This branch does not tip them again.
+League slots 10 and 11 play the tipped scripts, copied byte for byte. This branch does not tip them again. Slots 8 and 9 are new v8.2 teachers, written for this cut. They are not copies of a tipped blob and they are not tip candidates.
 
 | Slot | Path | Script | Loadout | Commit | Git blob | SHA-256 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -16,5 +16,16 @@ sha256sum tank/v8/frozen/v5.js tank/v8/frozen/v6.js
 ```
 
 The star-farm file's opening comment still says "v6 shield star-farm". That sentence is inside blob `847ca076`. The D1–D5 script at `3c5a8fb` calls `a8f39f54` agx version 5, and `95e03d8` is the numbering correction that makes the star-farm v5 and the low-hp build v6. Both loadouts are `shield`.
+
+## v8.2 teachers (seats 8 and 9)
+
+These two replaced free nets 8 and 9. The PR #40 run is why: v5 and v6 vacuum the stars, and two more free nets in that same vacuum do not learn to take a star or to fight. Edge and hunter are deterministic (`Math.random` is not in either file), they do not path to a star or any other pickup, and they are not benched. Warm rounds seat edge, hunter, v5, and v6 together so the other two tables are nets only. Full rounds shuffle all 12 seats, so those four teachers sit with the nets.
+
+| Seat | Path | Role | Loadout |
+| --- | --- | --- | --- |
+| 8 | `tank/v8/frozen/edge.js` | patrol the outer passable ring, shoot the nearest visible rival | pierce |
+| 9 | `tank/v8/frozen/hunter.js` | chase the scoreboard leader, boost to close | boost |
+
+No blob hash is pinned here. The files are source in this cut, and the unit tests lock the loadout string and the absence of `Math.random`. v5 and v6 stay the byte-for-byte copies above.
 
 Both files enter through `act(o) = TankKit.step(o, onIdle)`. The kit calls `onIdle(me, rivals, game)` and returns `{commands, speech, loadout?}`, with `loadout` only when `o.first` is true. The observation fields that `act` receives are listed in `docs/tank/v8/README.md`.

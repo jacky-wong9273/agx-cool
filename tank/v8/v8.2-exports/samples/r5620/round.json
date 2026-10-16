@@ -1,0 +1,515 @@
+{
+  "round": 5620,
+  "rounds_cap": 10000,
+  "seed": 20261015,
+  "map": "arena",
+  "ticks": 1200,
+  "reward": "default",
+  "idle_penalty": 0.5,
+  "star_denied": 0.25,
+  "hidden": 256,
+  "lr": 0.0004629634961783252,
+  "entropy": 0.004942394239423942,
+  "partition": [
+    [
+      0,
+      2,
+      3,
+      5
+    ],
+    [
+      4,
+      1,
+      6,
+      7
+    ]
+  ],
+  "reward_terms": {
+    "dense": 5.375,
+    "taken_out": -22.505618625099032,
+    "place": -12.5,
+    "idle": -4.125,
+    "star_denied": -1.875,
+    "total": -35.63061862509903,
+    "idle_windows": 8.25,
+    "n": 8
+  },
+  "ppo": [
+    {
+      "net": 0,
+      "loss": -0.0014002698007971048,
+      "n": 247
+    },
+    {
+      "net": 1,
+      "loss": -0.09101968258619308,
+      "n": 257
+    },
+    {
+      "net": 2,
+      "loss": -0.00667088245972991,
+      "n": 253
+    },
+    {
+      "net": 3,
+      "loss": -0.005099385976791382,
+      "n": 242
+    },
+    {
+      "net": 4,
+      "loss": -0.2480553686618805,
+      "n": 302
+    },
+    {
+      "net": 5,
+      "loss": 0.030360892415046692,
+      "n": 238
+    },
+    {
+      "net": 6,
+      "loss": 0.0999276265501976,
+      "n": 272
+    },
+    {
+      "net": 7,
+      "loss": -0.07394082844257355,
+      "n": 296
+    }
+  ],
+  "matches": [
+    {
+      "match": 1,
+      "match_seed": 35080217,
+      "tick": 1200,
+      "bots": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "seats": [
+        {
+          "seat": 0,
+          "bot": 0,
+          "who": "net 0 locked",
+          "loadout": "shield",
+          "place": 2,
+          "score": 14,
+          "kills": 0,
+          "stars": 5,
+          "lives": 2,
+          "deaths": 1,
+          "suicides": 0,
+          "hp": 2,
+          "alive": true,
+          "idle_windows": 1,
+          "reward": -23.176419935432534,
+          "terms": {
+            "dense": 7.5,
+            "taken_out": -28.676419935432534,
+            "place": 0.0,
+            "idle": -0.5,
+            "star_denied": -1.5
+          }
+        },
+        {
+          "seat": 1,
+          "bot": 2,
+          "who": "net 2 locked",
+          "loadout": "pierce",
+          "place": 4,
+          "score": 4,
+          "kills": 0,
+          "stars": 0,
+          "lives": 2,
+          "deaths": 1,
+          "suicides": 1,
+          "hp": 2,
+          "alive": true,
+          "idle_windows": 15,
+          "reward": -97.04521413549955,
+          "terms": {
+            "dense": -2.0,
+            "taken_out": -24.795214135499553,
+            "place": -60.0,
+            "idle": -7.5,
+            "star_denied": -2.75
+          }
+        },
+        {
+          "seat": 2,
+          "bot": 3,
+          "who": "net 3 locked",
+          "loadout": "cloak",
+          "place": 1,
+          "score": 16,
+          "kills": 0,
+          "stars": 6,
+          "lives": 2,
+          "deaths": 1,
+          "suicides": 0,
+          "hp": 1,
+          "alive": true,
+          "idle_windows": 1,
+          "reward": 25.392466805597387,
+          "terms": {
+            "dense": 9.5,
+            "taken_out": -32.35753319440261,
+            "place": 50.0,
+            "idle": -0.5,
+            "star_denied": -1.25
+          }
+        },
+        {
+          "seat": 3,
+          "bot": 5,
+          "who": "net 5 free",
+          "loadout": "shield",
+          "place": 3,
+          "score": 12,
+          "kills": 2,
+          "stars": 0,
+          "lives": 3,
+          "deaths": 0,
+          "suicides": 0,
+          "hp": 2,
+          "alive": true,
+          "idle_windows": 6,
+          "reward": -40.25,
+          "terms": {
+            "dense": 5.5,
+            "taken_out": 0.0,
+            "place": -40.0,
+            "idle": -3.0,
+            "star_denied": -2.75
+          }
+        }
+      ],
+      "board": "0/shield P2 14 (k0 s5 L2 d1) | 2/pierce P4 4 (k0 s0 L2 d1) | 3/cloak P1 16 (k0 s6 L2 d1) | 5/shield P3 12 (k2 s0 L3 d0)",
+      "tally": {
+        "kills": 2,
+        "deaths": 3,
+        "suicides": 1,
+        "flag": false
+      },
+      "highlights": [
+        {
+          "type": "star",
+          "seat": 2,
+          "tick": 209,
+          "bot": 3
+        },
+        {
+          "type": "star",
+          "seat": 2,
+          "tick": 349,
+          "bot": 3
+        },
+        {
+          "type": "star",
+          "seat": 2,
+          "tick": 350,
+          "bot": 3
+        },
+        {
+          "type": "star",
+          "seat": 2,
+          "tick": 650,
+          "bot": 3
+        },
+        {
+          "type": "died",
+          "seat": 2,
+          "lives": 2,
+          "tick": 708,
+          "bot": 3
+        },
+        {
+          "type": "kill",
+          "killer": 3,
+          "victim": 2,
+          "tick": 708,
+          "killer_bot": 5,
+          "victim_bot": 3
+        },
+        {
+          "type": "died",
+          "seat": 0,
+          "lives": 2,
+          "tick": 789,
+          "bot": 0
+        },
+        {
+          "type": "kill",
+          "killer": 3,
+          "victim": 0,
+          "tick": 789,
+          "killer_bot": 5,
+          "victim_bot": 0
+        },
+        {
+          "type": "star",
+          "seat": 2,
+          "tick": 846,
+          "bot": 3
+        },
+        {
+          "type": "died",
+          "seat": 1,
+          "lives": 2,
+          "cause": "own_bomb",
+          "tick": 864,
+          "bot": 2
+        },
+        {
+          "type": "star",
+          "seat": 2,
+          "tick": 875,
+          "bot": 3
+        },
+        {
+          "type": "star",
+          "seat": 0,
+          "tick": 969,
+          "bot": 0
+        },
+        {
+          "type": "star",
+          "seat": 0,
+          "tick": 1000,
+          "bot": 0
+        }
+      ],
+      "stars_truncated": true
+    },
+    {
+      "match": 2,
+      "match_seed": 119717102,
+      "tick": 1200,
+      "bots": [
+        4,
+        1,
+        6,
+        7
+      ],
+      "seats": [
+        {
+          "seat": 0,
+          "bot": 4,
+          "who": "net 4 free",
+          "loadout": "shield",
+          "place": 2,
+          "score": 8,
+          "kills": 0,
+          "stars": 2,
+          "lives": 2,
+          "deaths": 1,
+          "suicides": 0,
+          "hp": 3,
+          "alive": true,
+          "idle_windows": 4,
+          "reward": -30.551198738061558,
+          "terms": {
+            "dense": 2.5,
+            "taken_out": -29.301198738061558,
+            "place": 0.0,
+            "idle": -2.0,
+            "star_denied": -1.75
+          }
+        },
+        {
+          "seat": 1,
+          "bot": 1,
+          "who": "net 1 locked",
+          "loadout": "boost",
+          "place": 3,
+          "score": 7,
+          "kills": 1,
+          "stars": 0,
+          "lives": 2,
+          "deaths": 1,
+          "suicides": 0,
+          "hp": 1,
+          "alive": true,
+          "idle_windows": 21,
+          "reward": -67.94547260495435,
+          "terms": {
+            "dense": 0.5,
+            "taken_out": -15.695472604954341,
+            "place": -40.0,
+            "idle": -10.5,
+            "star_denied": -2.25
+          }
+        },
+        {
+          "seat": 2,
+          "bot": 6,
+          "who": "net 6 free",
+          "loadout": "shield",
+          "place": 1,
+          "score": 27,
+          "kills": 3,
+          "stars": 7,
+          "lives": 2,
+          "deaths": 1,
+          "suicides": 0,
+          "hp": 3,
+          "alive": true,
+          "idle_windows": 3,
+          "reward": 30.76294371522132,
+          "terms": {
+            "dense": 21.5,
+            "taken_out": -38.73705628477868,
+            "place": 50.0,
+            "idle": -1.5,
+            "star_denied": -0.5
+          }
+        },
+        {
+          "seat": 3,
+          "bot": 7,
+          "who": "net 7 free",
+          "loadout": "cloak",
+          "place": 4,
+          "score": 4,
+          "kills": 0,
+          "stars": 0,
+          "lives": 2,
+          "deaths": 1,
+          "suicides": 0,
+          "hp": 2,
+          "alive": true,
+          "idle_windows": 15,
+          "reward": -82.23205410766298,
+          "terms": {
+            "dense": -2.0,
+            "taken_out": -10.48205410766297,
+            "place": -60.0,
+            "idle": -7.5,
+            "star_denied": -2.25
+          }
+        }
+      ],
+      "board": "4/shield P2 8 (k0 s2 L2 d1) | 1/boost P3 7 (k1 s0 L2 d1) | 6/shield P1 27 (k3 s7 L2 d1) | 7/cloak P4 4 (k0 s0 L2 d1)",
+      "tally": {
+        "kills": 4,
+        "deaths": 4,
+        "suicides": 0,
+        "flag": false
+      },
+      "highlights": [
+        {
+          "type": "star",
+          "seat": 2,
+          "tick": 283,
+          "bot": 6
+        },
+        {
+          "type": "star",
+          "seat": 0,
+          "tick": 310,
+          "bot": 4
+        },
+        {
+          "type": "star",
+          "seat": 2,
+          "tick": 386,
+          "bot": 6
+        },
+        {
+          "type": "star",
+          "seat": 2,
+          "tick": 400,
+          "bot": 6
+        },
+        {
+          "type": "star",
+          "seat": 2,
+          "tick": 450,
+          "bot": 6
+        },
+        {
+          "type": "died",
+          "seat": 2,
+          "lives": 2,
+          "tick": 535,
+          "bot": 6
+        },
+        {
+          "type": "kill",
+          "killer": 1,
+          "victim": 2,
+          "tick": 535,
+          "killer_bot": 1,
+          "victim_bot": 6
+        },
+        {
+          "type": "star",
+          "seat": 2,
+          "tick": 661,
+          "bot": 6
+        },
+        {
+          "type": "star",
+          "seat": 2,
+          "tick": 701,
+          "bot": 6
+        },
+        {
+          "type": "star",
+          "seat": 0,
+          "tick": 737,
+          "bot": 4
+        },
+        {
+          "type": "died",
+          "seat": 0,
+          "lives": 2,
+          "tick": 776,
+          "bot": 4
+        },
+        {
+          "type": "kill",
+          "killer": 2,
+          "victim": 0,
+          "tick": 776,
+          "killer_bot": 6,
+          "victim_bot": 4
+        },
+        {
+          "type": "died",
+          "seat": 1,
+          "lives": 2,
+          "tick": 1010,
+          "bot": 1
+        },
+        {
+          "type": "kill",
+          "killer": 2,
+          "victim": 1,
+          "tick": 1010,
+          "killer_bot": 6,
+          "victim_bot": 1
+        },
+        {
+          "type": "died",
+          "seat": 3,
+          "lives": 2,
+          "tick": 1080,
+          "bot": 7
+        },
+        {
+          "type": "kill",
+          "killer": 2,
+          "victim": 3,
+          "tick": 1080,
+          "killer_bot": 6,
+          "victim_bot": 7
+        }
+      ],
+      "stars_truncated": true
+    }
+  ],
+  "note": "Human sample of one training round. P1 is first. Score is official points.",
+  "phase": "full"
+}

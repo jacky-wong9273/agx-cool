@@ -91,10 +91,34 @@ FEAT_KILLS = 10.0
 FEAT_STARS = 10.0
 FEAT_SCORE = 60.0
 
-# League
-N_NETS = 10
-N_LOCKED = 4  # one net per loadout, remaining 6 choose freely
-N_BOTS = 12  # 10 nets + frozen v5 + frozen v6
+# League (v8.2). 12 seats: 8 nets + two scripted teachers + frozen v5/v6.
+# Nets 0–3 are locked loadouts. Nets 4–7 choose a loadout. Seats 8 and 9
+# are the edge-clear and kill-head teachers (not tip candidates). 10 and 11
+# stay frozen v5 (star-farm) and v6 (low-hp star loop).
+N_NETS = 8
+N_LOCKED = 4
+N_FREE = 4
+N_BOTS = 12
+BOT_EDGE = 8
+BOT_HUNTER = 9
+BOT_V5 = 10
+BOT_V6 = 11
+
+# v8.2 budget. --full is 50 star-curriculum rounds, then this many full rounds.
+FULL_ROUNDS = 10_000
+STAR_WARMUP_ROUNDS = 50
+# Dense star coefficient. The full run keeps +2. The curriculum uses +8 so
+# one star is a louder training signal than one kill (+3) without reaching
+# a place step (20).
+STAR_COEF = 2.0
+STAR_WARMUP_COEF = 8.0
+STARS_PER_WAVE = 1
+STAR_WARMUP_PER_WAVE = 5  # every traced star site, not one pickup a farmer can take
+# Curriculum-only dense breadcrumb, per Manhattan cell closed toward the
+# floored map center (10, 10). Full phase stays 0. See TRAINING.md.
+# 16 cells from a corner spawn is +8, the same as one heavy star, and a
+# trip back out cancels it. A place step is 20.
+STAR_WARMUP_CENTER = 0.5
 
 # Heads
 N_MOVE = 5  # wait, face N, E, S, W

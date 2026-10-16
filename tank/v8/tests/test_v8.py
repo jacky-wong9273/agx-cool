@@ -47,6 +47,7 @@ from tank.v8.reward import (
     uses_dense,
     uses_shaping,
     uses_taken_out,
+    window_center,
     window_dense,
     window_idle,
 )
@@ -55,12 +56,16 @@ from tank.v8.train import (
     TR,
     FrozenPool,
     apply_defaults,
-    forced_order,
+    apply_net_bomb_mask,
+    mixed_partition,
+    partition,
+    training_groups,
     format_ppo_diag,
     gae,
     load_checkpoint,
     loadout_advantages,
     mc_returns,
+    checkpoint_score,
     metric_improved,
     parse_args,
     play_round,
@@ -101,7 +106,12 @@ class RewardTests(unittest.TestCase):
     def test_window_dense_has_no_life_argument(self):
         self.assertEqual(window_dense(2, 1, 4), 4 + 3 - 2)
         self.assertEqual(window_dense(0, 0, 3), -1.5)
+        self.assertEqual(window_dense(1, 0, 0), 2)
+        self.assertEqual(window_dense(1, 0, 0, star_coef=8), 8)
         self.assertEqual(list(window_dense.__code__.co_varnames[:3]), ["delta_stars", "delta_kills", "hp_lost"])
+        self.assertEqual(window_center(16, 15, 0.5), 0.5)
+        self.assertEqual(window_center(8, 16, 0.5), -4.0)
+        self.assertEqual(window_center(16, 8, 0.0), 0.0)
 
     def test_place_tables(self):
         for index, value in enumerate(PLACE_DEFAULT):
@@ -562,6 +572,18 @@ class SimTests(unittest.TestCase):
         self.assertEqual(len(seen), 1)
         self.assertIn(seen[0].cell, STAR_CELLS)
 
+    def test_warmup_wave_spawns_every_star_site(self):
+        match = Match(seed=3, map_name="iron", max_ticks=60, stars_per_wave=5)
+        seen = None
+        while match.tick < 50 and not match.finished:
+            match.begin()
+            if match.tick == 50:
+                seen = [p for p in match.pickups if p.alive and p.kind == "star"]
+                break
+            match.finish({})
+        self.assertEqual(len(seen), 5)
+        self.assertEqual({p.cell for p in seen}, set(STAR_CELLS))
+
     def test_pickups_and_reload(self):
         match = Match(seed=0, map_name="iron", max_ticks=40)
         tank = match.tanks[0]
@@ -651,6 +673,46 @@ class FeatureTests(unittest.TestCase):
         rows[cell[1]][cell[0]] = "x"
         odd["map"] = ["".join(row) for row in rows]
         self.assertEqual(_tile_hot(encode_obs(odd), 0, 0), _one_hot("s"))
+
+    def test_documented_input_groups_sum_to_encode_obs(self):
+        """TRAINING.md purpose groups are contiguous and cover encode_obs."""
+        text = Path(__file__).resolve().parents[3].joinpath("docs/tank/v8/TRAINING.md").read_text(encoding="utf-8")
+        section = text.split("## Net inputs", 1)[1].split("\n## ", 1)[0]
+        rows = []
+        for line in section.splitlines():
+            if not line.startswith("| ") or line.startswith("| Range") or line.startswith("| ---"):
+                continue
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            start_s, end_s = re.split(r"[–-]", cells[0])
+            start, end = int(start_s), int(end_s)
+            rows.append((start, end, cells[1]))
+        self.assertGreaterEqual(len(rows), 2)
+        self.assertEqual(rows[0][0], 0)
+        for prev, nxt in zip(rows, rows[1:]):
+            self.assertEqual(prev[1] + 1, nxt[0])
+        names = feature_names()
+        self.assertEqual(rows[-1][1] + 1, len(names))
+        families = {
+            "Clock": ("tick",),
+            "Loadout": ("loadout_",),
+            "Own": ("me_", "center_"),
+            "Rivals": ("rival",),
+            "Pickups": ("pick",),
+            "Shells": ("shell",),
+            "Bombs": ("bomb",),
+            "Map": ("tile_",),
+            "Scoreboard": ("board",),
+            "Events": ("ev_",),
+        }
+        for start, end, purpose in rows:
+            key = next(name for name in families if purpose.startswith(name))
+            prefixes = families[key]
+            self.assertTrue(all(names[i].startswith(prefixes) for i in range(start, end + 1)))
+        match = Match(seed=1, map_name="iron", max_ticks=5)
+        match.begin()
+        encoded = encode_obs(match.observation(0))
+        self.assertEqual(len(encoded), len(names))
+        self.assertEqual(len(encoded), feature_dim())
 
     def test_js_feature_and_forward_parity(self):
         match = Match(seed=4, map_name="iron", max_ticks=20, loadouts=list(LOADOUTS))
@@ -779,7 +841,7 @@ class FrozenTests(unittest.TestCase):
         try:
             match = Match(seed=1, map_name="iron", max_ticks=5)
             match.begin()
-            for bot, loadout in ((10, "shield"), (11, "shield")):
+            for bot, loadout in ((8, "pierce"), (9, "boost"), (10, "shield"), (11, "shield")):
                 obs = match.observation(0, consume=False)
                 obs["first"] = True
                 first = pool.act(bot, obs)
@@ -794,6 +856,44 @@ class FrozenTests(unittest.TestCase):
                     self.assertIn(cmd["type"], ("go", "turn", "aim", "fire", "skill", "bomb", "wait"))
                     if cmd["type"] == "aim":
                         self.assertIn(cmd["dir"], range(8))
+        finally:
+            pool.close()
+
+    def test_edge_and_hunter_shoot_and_do_not_take_the_center_star(self):
+        from tank.v8.constants import CELL_UNITS
+        from tank.v8.sim import Pickup
+
+        pool = FrozenPool()
+        try:
+            for bot in (8, 9):
+                pool.reset(bot)
+                match = Match(seed=1, map_name="iron", max_ticks=36, loadouts=["pierce", "shield", "shield", "shield"])
+                rival = match.tanks[1]
+                rival.ux = 15 * CELL_UNITS + CELL_UNITS // 2
+                rival.uy = 18 * CELL_UNITS + CELL_UNITS // 2
+                rival.kills = 5
+                for extra in match.tanks[2:]:
+                    extra.alive = False
+                    extra.lives = 0
+                match.pickups.append(Pickup("star", 10 * CELL_UNITS + CELL_UNITS // 2, 10 * CELL_UNITS + CELL_UNITS // 2))
+                while not match.finished:
+                    acting = match.begin()
+                    for seat in acting:
+                        if seat == 0:
+                            obs = match.observation(seat)
+                            out = pool.act(bot, obs)
+                            if obs.get("first") and out.get("loadout"):
+                                match.tanks[seat].skill = out["loadout"]
+                            match.tanks[seat].queue = sanitize_commands(out.get("commands"), obs)
+                        else:
+                            match.observation(seat)
+                            match.tanks[seat].queue = [{"type": "wait"}]
+                    match.finish({})
+                teacher = match.tanks[0]
+                self.assertEqual(teacher.stars, 0, bot)
+                self.assertLess(teacher.ammo, 4, bot)
+                manhattan = abs(teacher.cell[0] - 10) + abs(teacher.cell[1] - 10)
+                self.assertGreaterEqual(manhattan, 10, bot)
         finally:
             pool.close()
 
@@ -895,20 +995,27 @@ def _rich_obs() -> dict:
 
 
 class TrainScheduleTests(unittest.TestCase):
-    def test_full_default_is_1000_and_smoke_stays_2x100(self):
+    def test_full_default_is_10000_after_a_50_round_star_warmup(self):
         full = parse_args(["--full"])
         apply_defaults(full)
         self.assertFalse(full.smoke)
-        self.assertEqual(full.rounds, 1000)
+        self.assertEqual(full.rounds, 10_000)
+        self.assertEqual(full.star_warmup, 50)
+        # Curriculum LR is peak * t / 50. --warmup stays 20 for --star-warmup 0.
+        self.assertAlmostEqual(full.lr * (1 / full.star_warmup), 2e-5)
+        self.assertAlmostEqual(full.lr * (full.star_warmup / full.star_warmup), full.lr)
+        self.assertEqual(full.star_warmup_coef, 8.0)
+        self.assertEqual(full.star_warmup_wave, 5)
+        self.assertEqual(full.star_warmup_center, 0.5)
         self.assertEqual(full.ticks, 1200)
         self.assertEqual(full.reward, "default")
-        self.assertEqual(full.eval_every, 5)
+        self.assertEqual(full.eval_every, 20)
         self.assertEqual(full.eval_rounds, 3)
         self.assertEqual(full.scripted_tables, 3)
         self.assertEqual(full.hidden, 256)
-        self.assertEqual(full.lr, 3e-4)
-        self.assertEqual(full.lr_end, 3e-5)
-        self.assertEqual(full.warmup, 5)
+        self.assertEqual(full.lr, 1e-3)
+        self.assertEqual(full.lr_end, 1e-4)
+        self.assertEqual(full.warmup, 20)
         self.assertEqual(full.entropy, 0.01)
         self.assertEqual(full.entropy_end, 0.001)
         self.assertEqual(full.sample_every, 20)
@@ -933,13 +1040,15 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertTrue(smoke.smoke)
         self.assertEqual(smoke.rounds, 2)
         self.assertEqual(smoke.ticks, 100)
-        self.assertEqual(smoke.eval_every, 5)
+        self.assertEqual(smoke.eval_every, 20)
+        self.assertEqual(smoke.star_warmup, 0)
+        self.assertEqual(smoke.star_warmup_center, 0.5)
         self.assertEqual(smoke.scripted_tables, 1)
         self.assertEqual(scripted_plans(smoke), [([0, 10, 11, 4], smoke.seed + 5000)])
         wide = parse_args(["--full", "--scripted-tables", "10"])
         apply_defaults(wide)
         self.assertEqual(wide.scripted_tables, 10)
-        self.assertEqual(scripted_plans(wide)[9][0], [9, 10, 11, 0])
+        self.assertEqual(scripted_plans(wide)[9][0], [1, 10, 11, 2])
 
     def test_leaderboard_lists_seats_and_marks_skipped_nets(self):
         stats = [
@@ -1006,7 +1115,8 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertNotIn("FLAG", text)
         self.assertIn("0:1.234", text)
         self.assertIn("1:skip", text)
-        self.assertIn("9:skip", text)
+        self.assertIn("7:skip", text)
+        self.assertNotIn("9:skip", text)
         wiped = {
             "bots": [1, 4, 8, 3],
             "places": [0, 2, 1, 3],
@@ -1028,17 +1138,17 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertFalse(metric_improved((2.0, -9.0, 0), (1.5, -4.0, 2)))
 
     def test_lr_cosine_and_entropy_anneal_over_the_cap(self):
-        self.assertAlmostEqual(scheduled_lr(1, 2, 3e-4, 3e-5, 5), 3e-4)
-        self.assertAlmostEqual(scheduled_lr(2, 2, 3e-4, 3e-5, 5), 3e-5)
-        self.assertAlmostEqual(scheduled_lr(1, 1000, 3e-4, 3e-5, 5), 3e-4 / 5)
-        self.assertAlmostEqual(scheduled_lr(5, 1000, 3e-4, 3e-5, 5), 3e-4)
-        self.assertAlmostEqual(scheduled_lr(1000, 1000, 3e-4, 3e-5, 5), 3e-5)
-        self.assertAlmostEqual(scheduled_lr(1, 1000, 3e-4, 3e-5, 0), 3e-4)
-        self.assertAlmostEqual(scheduled_lr(1000, 1000, 3e-4, 3e-5, 0), 3e-5)
-        self.assertGreater(scheduled_lr(500, 1000, 3e-4, 3e-5, 5), 3e-5)
-        self.assertLess(scheduled_lr(500, 1000, 3e-4, 3e-5, 5), 3e-4)
-        self.assertAlmostEqual(scheduled_entropy(1, 1000, 0.01, 0.001), 0.01)
-        self.assertAlmostEqual(scheduled_entropy(1000, 1000, 0.01, 0.001), 0.001)
+        self.assertAlmostEqual(scheduled_lr(1, 2, 1e-3, 1e-4, 20), 1e-3)
+        self.assertAlmostEqual(scheduled_lr(2, 2, 1e-3, 1e-4, 20), 1e-4)
+        self.assertAlmostEqual(scheduled_lr(1, 10_000, 1e-3, 1e-4, 20), 1e-3 / 20)
+        self.assertAlmostEqual(scheduled_lr(20, 10_000, 1e-3, 1e-4, 20), 1e-3)
+        self.assertAlmostEqual(scheduled_lr(10_000, 10_000, 1e-3, 1e-4, 20), 1e-4)
+        self.assertAlmostEqual(scheduled_lr(1, 10_000, 1e-3, 1e-4, 0), 1e-3)
+        self.assertAlmostEqual(scheduled_lr(10_000, 10_000, 1e-3, 1e-4, 0), 1e-4)
+        self.assertGreater(scheduled_lr(5000, 10_000, 1e-3, 1e-4, 0), 1e-4)
+        self.assertLess(scheduled_lr(5000, 10_000, 1e-3, 1e-4, 0), 1e-3)
+        self.assertAlmostEqual(scheduled_entropy(1, 10_000, 0.01, 0.001), 0.01)
+        self.assertAlmostEqual(scheduled_entropy(10_000, 10_000, 0.01, 0.001), 0.001)
         self.assertAlmostEqual(scheduled_entropy(1, 2, 0.01, 0.001), 0.01)
         self.assertAlmostEqual(scheduled_entropy(2, 2, 0.01, 0.001), 0.001)
 
@@ -1094,7 +1204,7 @@ class TrainScheduleTests(unittest.TestCase):
         losses = [{"loss": 1.234, "n": 10}] + [{"skipped": 1}] * 9
         doc = round_sample(20, stats, losses, 3e-4, 0.0091, args)
         text = render_round_md(doc)
-        self.assertIn("Round 20 / 1000", text)
+        self.assertIn("Round 20 / 10000", text)
         self.assertIn("4 net 4 free", text)
         self.assertIn("P2", text)
         self.assertIn("0:1.234", text)
@@ -1124,7 +1234,7 @@ class TrainScheduleTests(unittest.TestCase):
             with self.assertRaises(SystemExit) as caught:
                 apply_defaults(args)
             self.assertIn("no early stop", str(caught.exception))
-        for flag in ("--idle-penalty", "--star-denied"):
+        for flag in ("--idle-penalty", "--star-denied", "--star-warmup-center"):
             with self.assertRaises(SystemExit):
                 apply_defaults(parse_args(["--full", flag, "-1"]))
         off = parse_args(["--full", "--idle-penalty", "0", "--star-denied", "0"])
@@ -1133,24 +1243,78 @@ class TrainScheduleTests(unittest.TestCase):
 
     def test_checkpoint_roundtrip(self):
         torch.manual_seed(0)
-        nets = [DecisionNet(4, 4) for _ in range(10)]
-        mutated = [DecisionNet(4, 4) for _ in range(10)]
+        nets = [DecisionNet(4, 4) for _ in range(8)]
+        mutated = [DecisionNet(4, 4) for _ in range(8)]
         report = {
-            str(i): {"mean_place": 2.0, "mean_score": 1.0, "vs_v5_v6_mean_place": None} for i in range(10)
+            str(i): {"mean_place": 2.0, "mean_score": 1.0, "mean_kills": 0.0, "vs_v5_v6_mean_place": None}
+            for i in range(8)
         }
         report["3"]["mean_place"] = 0.5
         report["3"]["mean_score"] = 9.0
+        report["3"]["mean_kills"] = 2.0
         with tempfile.TemporaryDirectory() as tmp:
             snap = save_checkpoint(nets, Path(tmp), 12, report)
-            self.assertTrue((snap / "net_09.pt").exists())
-            meta = load_checkpoint(mutated, Path(tmp) / "checkpoints" / "best", "cpu")
+            self.assertEqual(snap.name, "top1.pt")
+            self.assertEqual(snap.parent.name, "net_03")
+            self.assertFalse((Path(tmp) / "checkpoints" / "best").exists())
+            self.assertFalse((Path(tmp) / "checkpoints" / "net_03" / "net_00.pt").exists())
+            self.assertTrue((Path(tmp) / "checkpoints" / "net_00" / "top1.pt").exists())
+            meta = load_checkpoint(mutated, Path(tmp), "cpu")
         self.assertEqual(meta["round"], 12)
-        self.assertEqual(meta["best_net"], 3)
+        self.assertEqual(meta["net"], 3)
+        self.assertEqual(meta["rank"], 1)
         self.assertEqual(meta["mean_place"], 0.5)
         self.assertEqual(meta["mean_score"], 9.0)
+        self.assertEqual(meta["mean_kills"], 2.0)
         for left, right in zip(nets, mutated):
             for pa, pb in zip(left.parameters(), right.parameters()):
                 self.assertTrue(torch.equal(pa, pb))
+
+    def test_checkpoint_score_beats_idle_and_still_prefers_place(self):
+        # Round-55 shape: a passive place lead with no kills loses to a killer.
+        self.assertLess(checkpoint_score(1.33, 21, 5), checkpoint_score(0.83, 6, 0))
+        # A real place and score lead still beats a kill-only seat.
+        self.assertLess(checkpoint_score(0.40, 22, 2), checkpoint_score(1.80, 15, 5))
+        # Same place: taking stars beats leaving them.
+        self.assertLess(checkpoint_score(1.20, 16, 0), checkpoint_score(1.20, 6, 0))
+        # 6 kills are 18 points. That does not have to beat v5's ~40 star points.
+        self.assertLess(checkpoint_score(1.5, 18, 6), checkpoint_score(0.8, 6, 0))
+
+    def test_top3_files_belong_to_one_net(self):
+        torch.manual_seed(0)
+        nets = [DecisionNet(4, 4) for _ in range(8)]
+
+        def report(p0, k0, p1, k1):
+            rows = {
+                str(i): {"mean_place": 2.0, "mean_score": 1.0, "mean_kills": 0.0}
+                for i in range(8)
+            }
+            rows["0"].update(mean_place=p0, mean_kills=k0, mean_score=6 + 3 * k0)
+            rows["1"].update(mean_place=p1, mean_kills=k1, mean_score=6 + 3 * k1)
+            return rows
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            save_checkpoint(nets, root, 20, report(0.5, 0, 1.5, 4))
+            with torch.no_grad():
+                nets[0].fc1.weight.add_(0.1)
+            save_checkpoint(nets, root, 40, report(1.2, 5, 1.5, 4))
+            save_checkpoint(nets, root, 60, report(1.2, 5, 0.4, 1))
+            net0_rounds = [
+                json.loads((root / "checkpoints" / "net_00" / f"top{rank}.json").read_text())["round"]
+                for rank in (1, 2)
+            ]
+            net1 = json.loads((root / "checkpoints" / "net_01" / "top1.json").read_text())
+            tip = json.loads((root / "checkpoints" / "tip.json").read_text())
+            self.assertFalse((root / "checkpoints" / "best").exists())
+            self.assertFalse((root / "checkpoints" / "net_00" / "net_01.pt").exists())
+            self.assertTrue((root / "checkpoints" / "net_00" / "top1.pt").is_file())
+            self.assertTrue((root / "checkpoints" / "net_01" / "top1.pt").is_file())
+        self.assertEqual(net0_rounds, [40, 60])
+        self.assertEqual(net1["round"], 60)
+        self.assertEqual(tip["net"], 0)
+        self.assertEqual(tip["round"], 40)
+        self.assertTrue(tip["weights"].startswith("net_00/"))
 
 
 def _tr(reward: float, value: float = 0.0, done: bool = False) -> TR:
@@ -1248,7 +1412,8 @@ class ReviewOpusTests(unittest.TestCase):
         bots, seed = scripted_plans(args)[1]
         rest = [b for b in range(12) if b not in bots]
         random.Random(3).shuffle(rest)
-        _t, old = play_round(nets, None, forced_order(bots + rest, seed), args, "cpu", greedy=True)
+        groups = [list(bots), rest[:4], rest[4:]]
+        _t, old = play_round(nets, None, random.Random(seed), args, "cpu", greedy=True, groups=groups)
         _t, new = play_round(nets, None, random.Random(seed), args, "cpu", greedy=True, groups=[list(bots)])
         self.assertEqual(len(new), 1)
         self.assertEqual(old[0]["bots"], new[0]["bots"])
@@ -1256,6 +1421,178 @@ class ReviewOpusTests(unittest.TestCase):
         self.assertEqual(old[0]["places"], new[0]["places"])
         self.assertEqual(old[0]["scores"], new[0]["scores"])
         self.assertEqual(old[0]["seats"], new[0]["seats"])
+
+    def test_partition_is_two_net_tables_and_one_teacher_table(self):
+        teachers = {8, 9, 10, 11}
+        nets = set(range(8))
+        seen_teacher_order = set()
+        for seed in range(40):
+            tables = partition(random.Random(seed))
+            self.assertEqual(len(tables), 3)
+            self.assertTrue(all(len(table) == 4 for table in tables))
+            kinds = []
+            for table in tables:
+                seats = set(table)
+                if seats == teachers:
+                    kinds.append("teachers")
+                    seen_teacher_order.add(tuple(table))
+                elif seats <= nets:
+                    kinds.append("nets")
+                else:
+                    kinds.append("mixed")
+            self.assertEqual(sorted(kinds), ["nets", "nets", "teachers"])
+            self.assertEqual(sorted(seat for table in tables for seat in table), list(range(12)))
+        self.assertGreater(len(seen_teacher_order), 1)
+
+    def test_full_training_mixes_teachers_with_nets(self):
+        teachers = {8, 9, 10, 11}
+        nets = set(range(8))
+        mixed_seeds = 0
+        for seed in range(80):
+            warm = training_groups("warm", random.Random(seed))
+            self.assertEqual(warm, partition(random.Random(seed)))
+            full = training_groups("full", random.Random(seed))
+            self.assertEqual(full, mixed_partition(random.Random(seed)))
+            self.assertEqual(len(full), 3)
+            self.assertTrue(all(len(table) == 4 for table in full))
+            self.assertEqual(sorted(seat for table in full for seat in table), list(range(12)))
+            if any(set(table) & teachers and set(table) & nets for table in full):
+                mixed_seeds += 1
+        # Isolating all four teachers in one slice of a 12-shuffle is 1/165.
+        self.assertGreaterEqual(mixed_seeds, 70)
+
+    def test_warm_bomb_mask_blocks_net_bombs_and_not_teachers(self):
+        match = Match(seed=0, map_name="iron", max_ticks=5)
+        match.begin()
+        obs = match.observation(0)
+        legal = masks(obs)
+        self.assertEqual(legal["util"][2], 1)
+        masked = apply_net_bomb_mask(legal, True)
+        self.assertEqual(masked["util"][2], 0)
+        self.assertEqual(legal["util"][2], 1)
+        self.assertIs(apply_net_bomb_mask(legal, False), legal)
+        turret = int(obs["me"]["turret"])
+        blocked = commands_from_heads(obs, 0, turret, 0, 2, legal=masked)
+        self.assertFalse(any(cmd["type"] == "bomb" for cmd in blocked))
+        allowed = commands_from_heads(obs, 0, turret, 0, 2, legal=legal)
+        self.assertTrue(any(cmd["type"] == "bomb" for cmd in allowed))
+
+        import tank.v8.train as train_mod
+
+        args = parse_args(["--smoke", "--ticks", "2", "--skip-frozen"])
+        apply_defaults(args)
+        torch.manual_seed(0)
+        nets = [DecisionNet(feature_dim(), 8) for _ in range(8)]
+        seen_masks = []
+        bomb_cmds = []
+        orig_sample = train_mod.sample_heads
+        orig_cmds = train_mod.commands_from_heads
+
+        def fake_sample(net, feat, mask, device, greedy):
+            seen_masks.append(list(mask["util"]))
+            return {"move": 0, "aim": 0, "fire": 0, "util": 2}, 0.0, 0.0, True
+
+        def wrap_cmds(obs, move, aim, fire, util, legal=None):
+            cmds = orig_cmds(obs, move, aim, fire, util, legal=legal)
+            bomb_cmds.append(any(cmd.get("type") == "bomb" for cmd in cmds))
+            return cmds
+
+        class Pool:
+            def __init__(self):
+                self.acted = []
+
+            def reset(self, bot):
+                return None
+
+            def act(self, bot, obs):
+                self.acted.append(bot)
+                return {"commands": [{"type": "bomb"}]}
+
+            def close(self):
+                return None
+
+        teacher_bombs = []
+        orig_san = train_mod.sanitize_commands
+
+        def wrap_san(commands, obs=None):
+            out = orig_san(commands, obs)
+            teacher_bombs.append(any(cmd.get("type") == "bomb" for cmd in out))
+            return out
+
+        pool = Pool()
+        train_mod.sample_heads = fake_sample
+        train_mod.commands_from_heads = wrap_cmds
+        train_mod.sanitize_commands = wrap_san
+        try:
+            play_round(
+                nets,
+                None,
+                random.Random(0),
+                args,
+                "cpu",
+                False,
+                groups=[[0, 1, 2, 3]],
+                forbid_net_bomb=True,
+            )
+            play_round(
+                nets,
+                pool,
+                random.Random(1),
+                args,
+                "cpu",
+                False,
+                groups=[[8, 9, 10, 11]],
+                forbid_net_bomb=True,
+            )
+        finally:
+            train_mod.sample_heads = orig_sample
+            train_mod.commands_from_heads = orig_cmds
+            train_mod.sanitize_commands = orig_san
+        self.assertTrue(seen_masks)
+        self.assertTrue(all(util[2] == 0 for util in seen_masks))
+        self.assertTrue(bomb_cmds)
+        self.assertFalse(any(bomb_cmds))
+        self.assertEqual(sorted(set(pool.acted)), [8, 9, 10, 11])
+        self.assertTrue(teacher_bombs)
+        self.assertTrue(any(teacher_bombs))
+
+    def test_teacher_table_plays_farmers_instead_of_benching_them(self):
+        class Pool:
+            def __init__(self):
+                self.acted = []
+                self.reset_bots = []
+
+            def reset(self, bot):
+                self.reset_bots.append(bot)
+
+            def act(self, bot, obs):
+                self.acted.append(bot)
+                return {"commands": [{"type": "wait"}]}
+
+            def close(self):
+                return None
+
+        args = parse_args(["--smoke", "--ticks", "4"])
+        apply_defaults(args)
+        torch.manual_seed(0)
+        nets = [DecisionNet(feature_dim(), 8) for _ in range(8)]
+        pool = Pool()
+        teacher_table = next(table for table in partition(random.Random(2)) if set(table) == {8, 9, 10, 11})
+        _traj, stats = play_round(
+            nets,
+            pool,
+            random.Random(1),
+            args,
+            "cpu",
+            False,
+            groups=[teacher_table],
+            star_coef=8.0,
+            stars_per_wave=5,
+        )
+        for bot in (8, 9, 10, 11):
+            self.assertIn(bot, pool.acted)
+            self.assertIn(bot, pool.reset_bots)
+        self.assertEqual(set(stats[0]["bots"]), {8, 9, 10, 11})
 
 
 def _center(cell):
@@ -1338,6 +1675,72 @@ class FullBudgetRewardTests(unittest.TestCase):
         _run(quiet, hook)
         self.assertEqual([quiet.terms[s]["star_denied"] for s in range(4)], [0.0] * 4)
 
+    def test_warmup_center_breadcrumb_is_signed_and_off_by_default(self):
+        """v8.1 lesson: pay the walk toward (10, 10). A trip back cancels it.
+
+        Chebyshev from (2, 2) stays 8 after one step east. Manhattan falls
+        by 1, which is the step the breadcrumb has to see.
+        """
+        seat = 2
+        spawn = Match(seed=0, map_name="iron", max_ticks=1)
+        self.assertEqual(spawn.tanks[seat].cell, (2, 2))
+        self.assertEqual(spawn._center_dist(spawn.tanks[seat]), 16)
+        spawn.tanks[seat].ux += CELL_UNITS
+        self.assertEqual(spawn._center_dist(spawn.tanks[seat]), 15)
+
+        def place(match, cell):
+            match.tanks[seat].ux, match.tanks[seat].uy = _center(cell)
+
+        inward = Match(seed=0, map_name="iron", max_ticks=50, center_coef=0.5)
+
+        def closer(m):
+            if m.tick == 50:
+                place(m, (6, 6))
+
+        _run(inward, closer)
+        self.assertEqual(inward.tanks[seat].cell, (6, 6))
+        self.assertEqual(inward.terms[seat]["dense"], 0.5 * (16 - 8))
+
+        plain = Match(seed=0, map_name="iron", max_ticks=50)
+        _run(plain, closer)
+        self.assertEqual(plain.terms[seat]["dense"], 0.0)
+
+        trip = Match(seed=0, map_name="iron", max_ticks=100, center_coef=0.5)
+
+        def out_and_back(m):
+            if m.tick == 50:
+                place(m, (6, 6))
+            elif m.tick == 100:
+                place(m, (2, 2))
+
+        _run(trip, out_and_back)
+        self.assertEqual(trip.terms[seat]["dense"], 0.0)
+
+        heavy = Match(
+            seed=0, map_name="iron", max_ticks=50, star_coef=8.0, stars_per_wave=5, center_coef=0.5
+        )
+
+        def closer_on_star(m):
+            if m.tick == 50:
+                place(m, (10, 10))
+
+        _run(heavy, closer_on_star)
+        # Manhattan 16 → 0 is +8, and the center star that spawned on this tick is +8.
+        self.assertEqual(heavy.tanks[seat].stars, 1)
+        self.assertEqual(heavy.terms[seat]["dense"], 8.0 + 8.0)
+
+        dead = Match(seed=0, map_name="iron", max_ticks=50, center_coef=0.5)
+
+        def die_then_jump(m):
+            if m.tick == 10:
+                m.hurt(m.tanks[seat], 3, 1)
+            if m.tick == 50:
+                place(m, (6, 6))
+
+        _run(dead, die_then_jump)
+        # The killing blow is still hull dense. The teleport is not a step.
+        self.assertEqual(dead.terms[seat]["dense"], -1.5)
+
     def test_held_metric_uses_shared_places_and_terms_are_logged(self):
         stats = [
             {
@@ -1379,22 +1782,31 @@ class FullBudgetRewardTests(unittest.TestCase):
                 try:
                     summary = train.main(
                         [
-                            "--full", "--rounds", "12", "--ticks", "20", "--hidden", "16", "--eval-every", "2",
-                            "--skip-frozen", "--sample-every", "0", "--out", tmp, "--log", str(log_path),
+                            "--full", "--rounds", "12", "--star-warmup", "0", "--ticks", "20", "--hidden", "16",
+                            "--eval-every", "2", "--skip-frozen", "--sample-every", "0", "--out", tmp,
+                            "--log", str(log_path),
                         ]
                     )
                 finally:
                     train.held_league = original
                     stop_train_log()
             text = log_path.read_text()
-            best = json.loads((Path(tmp) / "checkpoints" / "best" / "meta.json").read_text())
+            tip = json.loads((Path(tmp) / "checkpoints" / "tip.json").read_text())
+            top1 = json.loads((Path(tmp) / "checkpoints" / "net_00" / "top1.json").read_text())
+            top3 = json.loads((Path(tmp) / "checkpoints" / "net_00" / "top3.json").read_text())
             last = json.loads((Path(tmp) / "checkpoints" / "last" / "meta.json").read_text())
+            self.assertFalse((Path(tmp) / "checkpoints" / "best").exists())
+            self.assertTrue((Path(tmp) / "checkpoints" / "net_00" / "top1.pt").is_file())
+            self.assertFalse(any((Path(tmp) / "checkpoints" / "net_00").glob("net_*.pt")))
         self.assertEqual(summary["rounds_ran"], 12)
+        self.assertEqual(summary["star_warmup_ran"], 0)
         self.assertEqual(summary["stop_reason"], "rounds")
         self.assertFalse(summary["early_stop"])
         self.assertEqual(summary["best_round"], 2)
         self.assertEqual(summary["rounds_since_best"], 10)
-        self.assertEqual((best["round"], last["round"]), (2, 12))
+        self.assertEqual((tip["round"], top1["round"], top3["round"], last["round"]), (2, 2, 6, 12))
+        self.assertEqual(tip["net"], 0)
+        self.assertEqual(top1["weights"], "net_00/top1.pt")
         self.assertIn("round 12/12 end", text)
         self.assertIn("since_best=10", text)
         self.assertIn("reward-terms net-seat mean", text)

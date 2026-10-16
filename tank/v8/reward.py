@@ -52,9 +52,32 @@ def taken_out_penalty(t: float, match_ticks: float, c: float = TAKEN_OUT_C, scal
     return -float(scale) * (num / den)
 
 
-def window_dense(delta_stars: float, delta_kills: float, hp_lost: float) -> float:
-    """Hull-only window term. No lives, no shield absorbs, no death lump."""
-    return 2.0 * float(delta_stars) + 3.0 * float(delta_kills) - 0.5 * float(hp_lost)
+def window_dense(
+    delta_stars: float,
+    delta_kills: float,
+    hp_lost: float,
+    star_coef: float = 2.0,
+) -> float:
+    """Hull-only window term. No lives, no shield absorbs, no death lump.
+
+    ``star_coef`` is +2 in the full run. The v8.2 star curriculum passes +8.
+    """
+    return float(star_coef) * float(delta_stars) + 3.0 * float(delta_kills) - 0.5 * float(hp_lost)
+
+
+def window_center(dist_before: float, dist_after: float, coef: float = 0.0) -> float:
+    """Signed dense breadcrumb toward the map center. Added inside the dense term.
+
+    ``dist_*`` is Manhattan distance in cells to the floored center. The
+    result is positive when the seat ended the window closer than it
+    started. A trip out and back sums to zero, so pacing the edge does not
+    farm it. ``coef`` is 0 outside the star curriculum (v8.1 lesson: the
+    5×5 tile view from a corner does not show the center, so the heavy
+    star term never fires until something pays for the walk in).
+    """
+    if not coef:
+        return 0.0
+    return float(coef) * (float(dist_before) - float(dist_after))
 
 
 def window_idle(
