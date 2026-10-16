@@ -1440,8 +1440,8 @@ class Match:
 
         v8.2: own shells pass through their owner and pierce passes through
         tanks. platform: a shell that has bounced hits its owner too, and
-        every shell stops on the first tank it hits (TRACE for pierce: 11 of
-        11 pierce hits in the 32 replays dealt 2 and ended the shell). The
+        every shell stops on the first tank it hits (TRACE for pierce: 12 of
+        12 pierce hits in the 32 replays dealt 2 and ended the shell). The
         platform engine runs the half-step and box tests as separate passes
         (``_move_shells_platform``) and logs the hit at the end cell's
         center or the half-step point.
