@@ -33,6 +33,7 @@ from tank.v8.constants import (
     MAX_HP,
     MAX_TICKS,
     PASSABLE,
+    PIERCE_DAMAGE,
     PIERCE_TIME,
     RELOAD_TICKS,
     RESPAWN_DELAY,
@@ -70,12 +71,17 @@ from tank.v8.reward import (
     window_dense,
     window_idle,
 )
+from tank.v8 import ricochet
 
-REWARD_TERMS = ("dense", "taken_out", "place", "idle", "star_denied")
+REWARD_TERMS = ("dense", "taken_out", "place", "idle", "star_denied", "wasted")
 # The same reward split finer for the per-seat log: dense is stars + kills
 # + hp_lost + center. Both splits sum to the reward the seat was paid.
-PART_TERMS = ("stars", "kills", "hp_lost", "taken_out", "place", "idle", "star_denied", "center")
+PART_TERMS = ("stars", "kills", "hp_lost", "taken_out", "place", "idle", "star_denied", "center", "wasted")
 RULES = ("v8.2", "official")
+# v8.2: brick and mound bounce a shell back, steel kills it, own shells pass
+# through their owner. platform: the rsi-tank-3.1 rules page plus the trace
+# geometry in tank/v8/ricochet.py.
+SHELL_RULES = ("v8.2", "platform")
 
 
 def official_score(kills: int, stars: int, lives: int) -> int:
@@ -98,6 +104,12 @@ class Shell:
     fresh: bool = True
     flown: int = 0
     hit: set = field(default_factory=set)
+    # Platform pierce breaks through one block only.
+    pierced: bool = False
+    # Touched a rival tank or cancelled a rival shell. A shell that ends
+    # without either is a wasted shot.
+    scored: bool = False
+    counted: bool = False
 
 
 @dataclass
@@ -141,8 +153,12 @@ class Tank:
     lives: int = LIVES
     kills: int = 0
     deaths: int = 0
-    # Own-bomb deaths. A rival shooter is a kill, not a suicide.
+    # Own-bomb and own-shell deaths. A rival shooter is a kill, not a suicide.
     suicides: int = 0
+    shots: int = 0
+    wasted: int = 0
+    wasted_win: int = 0
+    self_hits: int = 0
     stars: int = 0
     moving: bool = False
     bomb_cd: int = 0
@@ -212,6 +228,8 @@ class Match:
         center_coef: float = 0.0,
         forfeit_rate: float = FORFEIT_RATE,
         rules: str | None = None,
+        shell_rules: str | None = None,
+        wasted_shot: float = 0.0,
     ):
         self.seed = seed
         self.max_ticks = max_ticks
@@ -233,6 +251,13 @@ class Match:
             raise ValueError(f"rules {rules!r} not in {RULES}")
         self.rules = rules
         self.official = rules == "official"
+        if shell_rules is None:
+            shell_rules = "platform" if self.official else "v8.2"
+        if shell_rules not in SHELL_RULES:
+            raise ValueError(f"shell_rules {shell_rules!r} not in {SHELL_RULES}")
+        self.shell_rules = shell_rules
+        self.platform_shells = shell_rules == "platform"
+        self.wasted_shot = float(wasted_shot)
         self.terms = [{k: 0.0 for k in REWARD_TERMS} for _ in range(4)]
         self.parts = [{k: 0.0 for k in PART_TERMS} for _ in range(4)]
         self.size = size
@@ -659,9 +684,14 @@ class Match:
         t.reload = RELOAD_TICKS
         t.fired_at = self.tick
         t.cloak = 0
+        t.shots += 1
+        if self.platform_shells:
+            self._fire_platform(t)
+            return
         dx, dy = HEAD8[t.turret]
         nx, ny = t.cell[0] + dx, t.cell[1] + dy
         if not self.in_bounds(nx, ny):
+            self._waste(t)
             return
         if self.solid(nx, ny):
             # Pierce keeps going through one brick or mound, including a
@@ -671,10 +701,46 @@ class Match:
                 farx, fary = nx + dx, ny + dy
                 if self.in_bounds(farx, fary) and not self.solid(farx, fary):
                     self._spawn_shell(t, farx, fary)
+                    return
+                self._waste(t)
                 return
             self._damage_tile(nx, ny)
+            self._waste(t)
             return
         self._spawn_shell(t, nx, ny)
+
+    def _fire_platform(self, t: Tank) -> None:
+        """The shell leaves the shooter's cell and flies its first cell on the fire tick.
+
+        That is the v8.2 adjacent spawn's timing, but the first cell runs the
+        ricochet step: a diagonal shot into a steel corner reverses inside
+        the shooter's cell and hits it. Pierce is the next shell only.
+        """
+        kind = "pierce" if t.pierce > 0 else "std"
+        t.pierce = 0
+        cx, cy = t.cell
+        shell = Shell(
+            ux=cx * CELL_UNITS + CELL_UNITS // 2,
+            uy=cy * CELL_UNITS + CELL_UNITS // 2,
+            direc=t.turret,
+            owner=t.seat,
+            kind=kind,
+        )
+        self.shells.append(shell)
+        self._advance_platform(shell)
+        self._resolve_shell(shell)
+        self._account(shell)
+
+    def _waste(self, t: Tank) -> None:
+        t.wasted += 1
+        t.wasted_win += 1
+
+    def _account(self, s: Shell) -> None:
+        if s.alive or s.counted:
+            return
+        s.counted = True
+        if not s.scored:
+            self._waste(self.tanks[s.owner])
 
     def _spawn_shell(self, t: Tank, nx: int, ny: int) -> None:
         shell = Shell(
@@ -724,11 +790,41 @@ class Match:
             if s.flown >= SHELL_RANGE:
                 s.alive = False
                 continue
-            self._advance_shell(s)
+            if self.platform_shells:
+                self._advance_platform(s)
+            else:
+                self._advance_shell(s)
             if s.alive:
                 self._resolve_shell(s)
         self._clash()
+        for s in self.shells:
+            self._account(s)
         self.shells = [s for s in self.shells if s.alive]
+
+    def _advance_platform(self, s: Shell) -> None:
+        cx, cy = s.ux // CELL_UNITS, s.uy // CELL_UNITS
+        nx, ny, direc, bounces, outcome, struck = ricochet.step(self.tiles, cx, cy, s.direc, s.bounces)
+        if outcome == ricochet.STOP:
+            if struck is not None:
+                sx, sy = struck
+                # ASSUME: the break-through costs the block 1 durability, like a normal hit.
+                if s.kind == "pierce" and not s.pierced and self.in_bounds(sx, sy) and self.tiles[sy][sx] in ("b", "m"):
+                    self._damage_tile(sx, sy)
+                    s.pierced = True
+                    self._place_shell(s, sx, sy)
+                    return
+                self._damage_tile(sx, sy)
+            s.alive = False
+            return
+        s.direc = direc
+        s.bounces = bounces
+        if (nx, ny) != (cx, cy):
+            self._place_shell(s, nx, ny)
+
+    def _place_shell(self, s: Shell, x: int, y: int) -> None:
+        s.ux = x * CELL_UNITS + CELL_UNITS // 2
+        s.uy = y * CELL_UNITS + CELL_UNITS // 2
+        s.flown += 1
 
     def _advance_shell(self, s: Shell) -> None:
         dx, dy = HEAD8[s.direc]
@@ -778,33 +874,56 @@ class Match:
             self.hp_grid[y][x] = 0
 
     def _resolve_shell(self, s: Shell) -> None:
+        """Hit a tank in the shell's cell.
+
+        v8.2: own shells pass through their owner and pierce passes through
+        tanks. platform: a shell that has bounced hits its owner too, and
+        every shell stops on the first tank it hits (ASSUME for pierce; the
+        rules page lists only the 2 damage and the break-through).
+        """
         if not s.alive:
             return
+        platform = self.platform_shells
         cell = (s.ux // CELL_UNITS, s.uy // CELL_UNITS)
+        damage = PIERCE_DAMAGE if platform and s.kind == "pierce" else SHELL_DAMAGE
+        passes = s.kind == "pierce" and not platform
         for t in self.tanks:
-            if not s.alive and s.kind != "pierce":
+            if not s.alive and not passes:
                 break
-            if not t.alive or t.seat == s.owner or t.seat in s.hit:
+            if not t.alive or t.seat in s.hit:
+                continue
+            if t.seat == s.owner and not (platform and s.bounces > 0):
                 continue
             if t.cell != cell:
                 continue
             s.hit.add(t.seat)
-            self.hurt(t, SHELL_DAMAGE, s.owner)
-            if s.kind != "pierce":
+            if t.seat == s.owner:
+                t.self_hits += 1
+            else:
+                s.scored = True
+            self.hurt(t, damage, s.owner, cause="shell")
+            if not passes:
                 s.alive = False
                 return
 
     def _clash(self) -> None:
+        """Shells sharing a cell cancel. platform: only shells of different owners."""
         buckets: dict[tuple[int, int], list[Shell]] = {}
         for s in self.shells:
             if s.alive:
                 buckets.setdefault((s.ux // CELL_UNITS, s.uy // CELL_UNITS), []).append(s)
         for group in buckets.values():
-            if len(group) >= 2:
-                for s in group:
-                    s.alive = False
+            if len(group) < 2:
+                continue
+            owners = {s.owner for s in group}
+            if self.platform_shells and len(owners) < 2:
+                continue
+            for s in group:
+                s.alive = False
+                if any(o != s.owner for o in owners):
+                    s.scored = True
 
-    def hurt(self, tank: Tank, amount: int, shooter: int | None) -> None:
+    def hurt(self, tank: Tank, amount: int, shooter: int | None, cause: str = "shell") -> None:
         """Apply damage.
 
         Shield absorbs are not hull ``hp_lost``. Spawn guard ignores the hit.
@@ -832,9 +951,9 @@ class Match:
             self.tanks[shooter].events.append(["hit_dealt", dealt, tank.seat])
             self.tanks[shooter].dealt_win += dealt
         if tank.hp <= 0:
-            self._die(tank, shooter)
+            self._die(tank, shooter, cause)
 
-    def _die(self, tank: Tank, shooter: int | None) -> None:
+    def _die(self, tank: Tank, shooter: int | None, cause: str = "shell") -> None:
         tank.alive = False
         tank.hp = 0
         tank.moving = False
@@ -850,9 +969,9 @@ class Match:
         tank.pierce = 0
         tank.bomb_active = False
         tank.events.append(["died", tank.lives, 0])
-        # Kill credit only for a rival shooter. Own shells never resolve
-        # against the owner, so shooter == victim is an own bomb. shooter
-        # is None only from tests; production callers pass a seat.
+        # Kill credit only for a rival shooter. shooter == victim is an own
+        # bomb, or under platform shell rules an own shell that bounced back.
+        # shooter is None only from tests; production callers pass a seat.
         note = {"type": "died", "seat": tank.seat, "lives": tank.lives}
         if shooter is not None and shooter != tank.seat:
             killer = self.tanks[shooter]
@@ -862,7 +981,7 @@ class Match:
             self._note({"type": "kill", "killer": shooter, "victim": tank.seat})
         elif shooter == tank.seat:
             tank.suicides += 1
-            note["cause"] = "own_bomb"
+            note["cause"] = "own_bomb" if cause == "bomb" else "own_shell"
             self._note(note)
         else:
             note["cause"] = "unattributed"
@@ -945,7 +1064,7 @@ class Match:
                 cells.append((x, y))
         for t in self.tanks:
             if t.alive and t.cell in cells:
-                self.hurt(t, BOMB_DAMAGE, bomb.owner)
+                self.hurt(t, BOMB_DAMAGE, bomb.owner, cause="bomb")
 
     def _respawn_due(self) -> None:
         for t in self.tanks:
@@ -1110,6 +1229,9 @@ class Match:
                         t.idle_windows += 1
                         if self.idle_penalty:
                             add(t.seat, "idle", -self.idle_penalty)
+                if self.wasted_shot and t.wasted_win:
+                    add(t.seat, "wasted", -self.wasted_shot * t.wasted_win)
+                t.wasted_win = 0
                 t.stars_mark = t.stars
                 t.kills_mark = t.kills
                 t.hp_lost_win = 0.0

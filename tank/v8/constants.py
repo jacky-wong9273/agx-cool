@@ -3,6 +3,7 @@
 Tags:
   TRACE  — read from docs/tank traces or the v3 public replay on main.
   LOCK   — AD / Jacky lock in the v8 brief.
+  DOCS   — the rsi-tank-3.1 rules page (agx.cool/docs/tank). See docs/tank/v8/TRAINING.md.
   ASSUME — not pinned by an in-repo spec. See docs/tank/v8/README.md.
 """
 
@@ -34,7 +35,10 @@ SPEED_BOOST = 3
 # TRACE
 SHELL_SPEED_CELLS = 1
 SHELL_DAMAGE = 1
+# DOCS: diagonal shells bounce off steel at most twice. The cap itself is
+# never reached in the traces; bounce counts there stop at 2.
 MAX_BOUNCES = 2  # ricochet, then blocked tile "bounce_limit"
+PIERCE_DAMAGE = 2  # DOCS, platform shell rules only
 BRICK_HP = 2
 MOUND_HP = 1
 SHIELD_TIME = 30  # remain 26 with skillCd 116 ⇒ both counted down 4 from 30 and 120
@@ -85,6 +89,9 @@ PLACE_JACKY = (100.0, -20.0, -80.0, -100.0)
 IDLE_PENALTY = 0.5  # per 50-tick window alive, unengaged, and with no star, kill, or hit dealt
 IDLE_NEAR = 3  # Chebyshev cells to a live star or a living rival that counts as engaged
 STAR_DENIED = 0.25  # per star a rival picks up while this seat still has lives
+# v8.4 (``--wasted-shot``): per shell that ends without touching a rival tank
+# or cancelling a rival shell. A fortieth of a star.
+WASTED_SHOT = 0.05
 
 # v8.3 rank reward (``--reward rank``). Every term is in official points.
 # A death costs its life (SCORE_LIFE) plus what a live seat earns in the

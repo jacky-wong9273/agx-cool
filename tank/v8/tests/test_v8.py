@@ -2254,5 +2254,229 @@ class RankRewardTests(unittest.TestCase):
         self.assertEqual((summary["cut"], summary["reward"], summary["bridge"]), ("v8.3", "rank", 2))
 
 
+def _open_match(**kw) -> Match:
+    """21×21 with a steel border and nothing inside. Tanks parked in the four inner corners."""
+    kw.setdefault("max_ticks", 200)
+    match = Match(seed=0, map_name="iron", **kw)
+    for y in range(match.size):
+        for x in range(match.size):
+            edge = x in (0, match.size - 1) or y in (0, match.size - 1)
+            match.tiles[y][x] = "s" if edge else "."
+            match.hp_grid[y][x] = 0
+    for tank, (x, y) in zip(match.tanks, ((1, 1), (19, 1), (19, 19), (1, 19))):
+        _put(tank, x, y)
+    return match
+
+
+def _put(tank, x: int, y: int) -> None:
+    tank.ux = x * CELL_UNITS + CELL_UNITS // 2
+    tank.uy = y * CELL_UNITS + CELL_UNITS // 2
+
+
+def _set_tile(match: Match, x: int, y: int, ch: str) -> None:
+    match.tiles[y][x] = ch
+    match.hp_grid[y][x] = {"b": 2, "m": 1}.get(ch, 0)
+
+
+class ShellRuleTests(unittest.TestCase):
+    """v8.4 platform shell rules: rules page plus the trace geometry in tank/v8/ricochet.py."""
+
+    def test_step_matches_the_trace_geometry(self):
+        from tank.v8 import ricochet as R
+
+        ne, e = 1, 2
+        cases = [
+            # (rows around (1, 1), direction, bounces) -> (x, y, dir, bounces, outcome, struck)
+            (["...", "..s", "..."], e, 0, (1, 1, e, 0, R.STOP, (2, 1))),
+            (["...", "..b", "..."], e, 0, (1, 1, e, 0, R.STOP, (2, 1))),
+            (["...", "...", "..."], e, 0, (2, 1, e, 0, R.FLY, None)),
+            (["..b", "...", "..."], ne, 0, (1, 1, ne, 0, R.STOP, (2, 0))),
+            (["..m", "...", "..."], ne, 0, (1, 1, ne, 0, R.STOP, (2, 0))),
+            # Convex steel corner: reverse, stay in the cell.
+            (["..s", "...", "..."], ne, 0, (1, 1, 5, 1, R.BOUNCE, None)),
+            # Steel ahead and east (a wall to the east): mirror x, move north.
+            (["..s", "..s", "..."], ne, 0, (1, 0, 7, 1, R.BOUNCE, None)),
+            (["..s", "..b", "..."], ne, 1, (1, 0, 7, 2, R.BOUNCE, None)),
+            # Steel ahead and north (a wall to the north): mirror y, move east.
+            ([".ss", "...", "..."], ne, 0, (2, 1, 3, 1, R.BOUNCE, None)),
+            # Both sides solid with steel among them: reverse in place.
+            ([".b.", "..s", "..."], ne, 0, (1, 1, 5, 1, R.BOUNCE, None)),
+            (["sss", "..s", "..."], ne, 0, (1, 1, 5, 1, R.BOUNCE, None)),
+            # Both sides brick, diagonal open: gone, no tile struck.
+            ([".b.", "..b", "..."], ne, 0, (1, 1, ne, 0, R.STOP, None)),
+            # One solid side deflects nothing.
+            (["...", "..s", "..."], ne, 0, (2, 0, ne, 0, R.FLY, None)),
+            ([".s.", "...", "..."], ne, 0, (2, 0, ne, 0, R.FLY, None)),
+            # Third steel contact: the cap of 2 bounces.
+            (["..s", "...", "..."], ne, 2, (1, 1, ne, 2, R.STOP, (2, 0))),
+        ]
+        for rows, direc, bounces, want in cases:
+            rows = [row.ljust(3, ".") for row in rows]
+            self.assertEqual(R.step(rows, 1, 1, direc, bounces), want, (rows, direc, bounces))
+        self.assertEqual(R.tile_of(["..."], 5, 0), "s")
+        self.assertEqual(R.tile_of(["..."], 0, -1), "s")
+
+    def test_rank_plays_platform_shells_and_v82_modes_keep_v82(self):
+        self.assertEqual(Match(seed=0, map_name="iron", max_ticks=5, reward_mode="rank").shell_rules, "platform")
+        for mode in ("default", "locked", "place_only", "place_jacky"):
+            self.assertEqual(Match(seed=0, map_name="iron", max_ticks=5, reward_mode=mode).shell_rules, "v8.2")
+        self.assertEqual(
+            Match(seed=0, map_name="iron", max_ticks=5, reward_mode="rank", shell_rules="v8.2").shell_rules, "v8.2"
+        )
+        with self.assertRaises(ValueError):
+            Match(seed=0, map_name="iron", max_ticks=5, shell_rules="v9")
+
+    def test_point_blank_diagonal_into_a_steel_corner_hits_the_shooter(self):
+        for rules, hp_after in (("platform", MAX_HP - 1), ("v8.2", MAX_HP)):
+            match = _open_match(shell_rules=rules)
+            shooter = match.tanks[0]
+            _put(shooter, 10, 10)
+            _set_tile(match, 11, 9, "s")
+            shooter.turret = 1
+            _step(match, {0: [{"type": "fire"}]})
+            self.assertEqual(shooter.hp, hp_after, rules)
+            self.assertEqual(shooter.self_hits, 1 if rules == "platform" else 0, rules)
+            self.assertEqual((shooter.shots, shooter.wasted), (1, 1), rules)
+            self.assertTrue(any(e[0] == "hit_taken" for e in shooter.events) == (rules == "platform"), rules)
+        match = _open_match(shell_rules="platform")
+        shooter = match.tanks[0]
+        _put(shooter, 10, 10)
+        _set_tile(match, 11, 9, "s")
+        shooter.turret = 1
+        shooter.hp = 1
+        _step(match, {0: [{"type": "fire"}]})
+        self.assertEqual((shooter.alive, shooter.lives, shooter.suicides), (False, LIVES - 1, 1))
+        self.assertEqual(sum(t.kills for t in match.tanks), 0)
+        died = [h for h in match.highlights if h["type"] == "died"]
+        self.assertEqual(died[0]["cause"], "own_shell")
+
+    def test_steel_mirrors_diagonals_stops_straight_shots_and_brick_absorbs(self):
+        match = _open_match(shell_rules="platform")
+        shooter = match.tanks[0]
+        _put(shooter, 5, 10)
+        for y in range(1, 20):
+            _set_tile(match, 9, y, "s")
+        shooter.turret = 1
+        _step(match, {0: [{"type": "fire"}]})
+        shell = match.shells[0]
+        self.assertEqual((shell.ux // CELL_UNITS, shell.uy // CELL_UNITS), (6, 9))
+        for _ in range(3):
+            _step(match)
+        self.assertEqual((shell.ux // CELL_UNITS, shell.uy // CELL_UNITS, shell.direc, shell.bounces), (8, 6, 7, 1))
+
+        for rules in ("platform", "v8.2"):
+            match = _open_match(shell_rules=rules)
+            shooter = match.tanks[0]
+            _put(shooter, 5, 10)
+            _set_tile(match, 9, 10, "b")
+            shooter.turret = 2
+            _step(match, {0: [{"type": "fire"}]})
+            for _ in range(3):
+                _step(match)
+            self.assertEqual(match.hp_grid[10][9], 1, rules)
+            if rules == "platform":
+                self.assertEqual(match.shells, [])
+                self.assertEqual(shooter.wasted, 1)
+            else:
+                self.assertEqual(match.shells[0].direc, 6)
+                self.assertEqual(match.shells[0].bounces, 1)
+            _set_tile(match, 9, 10, "s")
+            match.shells.clear()
+            shooter.fire_cd = 0
+            _step(match, {0: [{"type": "fire"}]})
+            for _ in range(3):
+                _step(match)
+            self.assertEqual(match.shells, [], rules)
+
+    def test_platform_own_shell_hits_owner_only_after_a_bounce(self):
+        match = _open_match(shell_rules="platform")
+        owner = match.tanks[0]
+        _put(owner, 10, 10)
+        match._resolve_shell(Shell(owner.ux, owner.uy, 0, owner.seat, "std"))
+        self.assertEqual(owner.hp, MAX_HP)
+        match._resolve_shell(Shell(owner.ux, owner.uy, 0, owner.seat, "std", bounces=1))
+        self.assertEqual(owner.hp, MAX_HP - 1)
+        self.assertEqual(owner.hp_lost_win, 1)
+
+    def test_clash_needs_two_owners_on_platform(self):
+        for rules, survive in (("platform", True), ("v8.2", False)):
+            match = _open_match(shell_rules=rules)
+            a = Shell(10 * CELL_UNITS + 3, 10 * CELL_UNITS + 3, 2, 0, "std", fresh=False)
+            b = Shell(10 * CELL_UNITS + 3, 10 * CELL_UNITS + 3, 6, 0, "std", fresh=False)
+            match.shells = [a, b]
+            match._clash()
+            self.assertEqual((a.alive, b.alive), (survive, survive), rules)
+            match = _open_match(shell_rules=rules)
+            a = Shell(10 * CELL_UNITS + 3, 10 * CELL_UNITS + 3, 2, 0, "std", fresh=False)
+            b = Shell(10 * CELL_UNITS + 3, 10 * CELL_UNITS + 3, 6, 1, "std", fresh=False)
+            match.shells = [a, b]
+            match._clash()
+            self.assertEqual((a.alive, b.alive, a.scored, b.scored), (False, False, True, True), rules)
+
+    def test_platform_pierce_is_the_next_shell_two_damage_one_block(self):
+        match = _open_match(shell_rules="platform", loadouts=["pierce"] * 4)
+        shooter, rival = match.tanks[0], match.tanks[1]
+        _put(shooter, 5, 10)
+        _put(rival, 9, 10)
+        _set_tile(match, 7, 10, "b")
+        shooter.pierce = 30
+        shooter.turret = 2
+        _step(match, {0: [{"type": "fire"}]})
+        self.assertEqual(shooter.pierce, 0)
+        for _ in range(3):
+            _step(match)
+        self.assertEqual(match.hp_grid[10][7], 1)
+        self.assertEqual(rival.hp, MAX_HP - 2)
+        self.assertEqual(shooter.wasted, 0)
+
+        match = _open_match(shell_rules="platform", loadouts=["pierce"] * 4)
+        shooter, rival = match.tanks[0], match.tanks[1]
+        _put(shooter, 5, 10)
+        _put(rival, 9, 10)
+        _set_tile(match, 7, 10, "b")
+        _set_tile(match, 8, 10, "m")
+        shooter.pierce = 30
+        shooter.turret = 2
+        _step(match, {0: [{"type": "fire"}]})
+        for _ in range(3):
+            _step(match)
+        self.assertEqual((match.hp_grid[10][7], match.tiles[10][8]), (1, "."))
+        self.assertEqual(rival.hp, MAX_HP)
+        self.assertEqual(match.shells, [])
+
+    def test_wasted_shot_is_charged_at_the_window_close(self):
+        match = _open_match(reward_mode="rank", wasted_shot=0.05, window=20, max_ticks=40)
+        shooter, rival = match.tanks[0], match.tanks[1]
+        _put(shooter, 5, 10)
+        _put(rival, 8, 10)
+        shooter.turret = 2
+        _step(match, {0: [{"type": "fire"}]})
+        for _ in range(3):
+            _step(match)
+        self.assertEqual(rival.hp, MAX_HP - 1)
+        shooter.fire_cd = 0
+        shooter.turret = 6
+        _step(match, {0: [{"type": "fire"}]})
+        shooter.fire_cd = 0
+        shooter.turret = 2
+        _put(rival, 15, 3)
+        _step(match, {0: [{"type": "fire"}]})
+        while match.tick < 20:
+            _step(match)
+        self.assertEqual((shooter.shots, shooter.wasted), (3, 2))
+        self.assertAlmostEqual(match.terms[0]["wasted"], -0.10)
+        self.assertAlmostEqual(match.parts[0]["wasted"], -0.10)
+        for seat in range(4):
+            self.assertAlmostEqual(sum(match.terms[seat].values()), sum(match.parts[seat].values()), places=12)
+        quiet = _open_match(reward_mode="rank", window=20, max_ticks=40)
+        quiet.tanks[0].turret = 2
+        _put(quiet.tanks[0], 5, 10)
+        _step(quiet, {0: [{"type": "fire"}]})
+        while quiet.tick < 20:
+            _step(quiet)
+        self.assertEqual(quiet.tanks[0].wasted, 1)
+        self.assertEqual(quiet.terms[0]["wasted"], 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()
