@@ -22,6 +22,7 @@ from tank.v8.arena import SPAWN_CELLS, generate_arena, load_map, rotate90, symme
 from tank.v8.calibrate import reward_report, taken_out_anchors
 from tank.v8.constants import (
     CELL_UNITS,
+    FORFEIT_RESPAWN_TICKS,
     LIVES,
     LOADOUTS,
     MAP_SIZE,
@@ -29,6 +30,7 @@ from tank.v8.constants import (
     MAX_HP,
     PLACE_DEFAULT,
     PLACE_JACKY,
+    PLACE_RANK,
     REWARD_WINDOW,
     SCORE_KILL,
     SCORE_LIFE,
@@ -41,24 +43,33 @@ from tank.v8.features import encode_obs, feature_dim, feature_names
 from tank.v8.model import POLICY_HEAD_STD, POLICY_HEADS, VALUE_HEAD_STD, DecisionNet, init_std, weights_sha256
 from tank.v8.parity import check_features, check_forward, run_js
 from tank.v8.reward import (
+    forfeit_penalty,
+    official_rules,
     place_bonus,
     shared_place_bonus,
+    stops_clock,
     taken_out_penalty,
     uses_dense,
+    uses_forfeit,
     uses_shaping,
     uses_taken_out,
     window_center,
     window_dense,
     window_idle,
 )
-from tank.v8.sim import CELL_UNITS as SIM_CELL, REWARD_TERMS, Match, Pickup, Shell, official_score
+from tank.v8.sim import CELL_UNITS as SIM_CELL, PART_TERMS, REWARD_TERMS, Match, Pickup, Shell, official_score
 from tank.v8.train import (
     TR,
     FrozenPool,
     apply_defaults,
     apply_net_bomb_mask,
+    format_seat_rewards,
+    league_rate,
     mixed_partition,
+    next_forfeit_rate,
     partition,
+    pick_seating,
+    round_settings,
     training_groups,
     format_ppo_diag,
     gae,
@@ -1008,7 +1019,13 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertEqual(full.star_warmup_wave, 5)
         self.assertEqual(full.star_warmup_center, 0.5)
         self.assertEqual(full.ticks, 1200)
-        self.assertEqual(full.reward, "default")
+        self.assertEqual(full.reward, "rank")
+        self.assertEqual(full.bridge, 200)
+        self.assertEqual(full.forfeit_rate, 1.0)
+        self.assertEqual(full.forfeit_ema, 0.05)
+        legacy = parse_args(["--full", "--reward", "default"])
+        apply_defaults(legacy)
+        self.assertEqual(legacy.bridge, 0)
         self.assertEqual(full.eval_every, 20)
         self.assertEqual(full.eval_rounds, 3)
         self.assertEqual(full.scripted_tables, 3)
@@ -1042,6 +1059,7 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertEqual(smoke.ticks, 100)
         self.assertEqual(smoke.eval_every, 20)
         self.assertEqual(smoke.star_warmup, 0)
+        self.assertEqual(smoke.bridge, 0)
         self.assertEqual(smoke.star_warmup_center, 0.5)
         self.assertEqual(smoke.scripted_tables, 1)
         self.assertEqual(scripted_plans(smoke), [([0, 10, 11, 4], smoke.seed + 5000)])
@@ -1340,9 +1358,15 @@ class ReviewOpusTests(unittest.TestCase):
     def test_new_defaults(self):
         full = parse_args(["--full"])
         apply_defaults(full)
-        self.assertEqual(full.value_scale, 50.0)
+        self.assertEqual(full.value_scale, 10.0)
         self.assertEqual(full.minibatches, 2)
         self.assertEqual(full.target_kl, 0.02)
+        v82 = parse_args(["--full", "--reward", "default"])
+        apply_defaults(v82)
+        self.assertEqual(v82.value_scale, 50.0)
+        pinned = parse_args(["--full", "--value-scale", "50"])
+        apply_defaults(pinned)
+        self.assertEqual(pinned.value_scale, 50.0)
         with self.assertRaises(SystemExit):
             bad = parse_args(["--full", "--value-scale", "0"])
             apply_defaults(bad)
@@ -1887,6 +1911,347 @@ class InitTests(unittest.TestCase):
     def test_same_seed_same_weights(self):
         self.assertEqual(weights_sha256(self._net(5, 16)), weights_sha256(self._net(5, 16)))
         self.assertNotEqual(weights_sha256(self._net(5, 16)), weights_sha256(self._net(6, 16)))
+
+
+def _seat_reward_lines(text: str) -> list[list[str]]:
+    rows = [line.split() for line in text.splitlines() if line.startswith("  seat-reward ")]
+    return [row for row in rows if row[1] != "bot"]
+
+
+class RankRewardTests(unittest.TestCase):
+    """v8.3 ``--reward rank``: official points, a death priced by the time it takes out of play."""
+
+    def test_rank_is_its_own_mode_and_the_v82_modes_keep_the_v82_sim(self):
+        self.assertTrue(uses_dense("rank"))
+        self.assertTrue(uses_shaping("rank"))
+        self.assertTrue(uses_forfeit("rank"))
+        self.assertFalse(uses_taken_out("rank"))
+        self.assertTrue(official_rules("rank"))
+        self.assertTrue(stops_clock("rank"))
+        for mode in ("default", "locked", "place_only", "place_jacky"):
+            self.assertFalse(uses_forfeit(mode))
+            self.assertFalse(official_rules(mode))
+            self.assertFalse(stops_clock(mode))
+            self.assertEqual(Match(seed=0, map_name="iron", max_ticks=5, reward_mode=mode).rules, "v8.2")
+        self.assertEqual(Match(seed=0, map_name="iron", max_ticks=5, reward_mode="rank").rules, "official")
+        self.assertEqual(Match(seed=0, map_name="iron", max_ticks=5).reward_mode, "default")
+        with self.assertRaises(ValueError):
+            Match(seed=0, map_name="iron", max_ticks=5, rules="v9")
+
+    def test_death_is_the_life_plus_the_ticks_out_of_play(self):
+        self.assertEqual(FORFEIT_RESPAWN_TICKS, 78)
+        mid = forfeit_penalty(600, 1200, False)
+        self.assertAlmostEqual(mid, -(2 + 78 / 50))
+        self.assertAlmostEqual(forfeit_penalty(0, 1200, True), -26.0)
+        self.assertAlmostEqual(forfeit_penalty(300, 1200, True), -20.0)
+        self.assertAlmostEqual(forfeit_penalty(900, 1200, True), -8.0)
+        self.assertAlmostEqual(forfeit_penalty(1200, 1200, True), -2.0)
+        # The respawn trip is capped by the ticks left.
+        self.assertAlmostEqual(forfeit_penalty(1190, 1200, False), -2.2)
+        self.assertAlmostEqual(forfeit_penalty(300, 1200, True, rate=2.0), -38.0)
+        ticks = range(0, 1201, 25)
+        finals = [forfeit_penalty(t, 1200, True) for t in ticks]
+        self.assertEqual(finals, sorted(finals))
+        for t in ticks:
+            self.assertLessEqual(forfeit_penalty(t, 1200, True), forfeit_penalty(t, 1200, False))
+            self.assertLessEqual(forfeit_penalty(t, 1200, False), -2.0)
+        # v8.2 charged a mid-match death with lives left about ten of these.
+        self.assertLess(taken_out_penalty(600, 1200), 10 * mid)
+
+    def test_place_is_linear_zero_sum_and_ties_share(self):
+        self.assertEqual(PLACE_RANK, (9.0, 3.0, -3.0, -9.0))
+        self.assertEqual([place_bonus(i, "rank") for i in range(4)], list(PLACE_RANK))
+        self.assertEqual([PLACE_RANK[i] - PLACE_RANK[i + 1] for i in range(3)], [6.0, 6.0, 6.0])
+        self.assertEqual(sum(PLACE_RANK), 0.0)
+        order = [0, 1, 2, 3]
+        self.assertEqual(shared_place_bonus(order, [(0,)] * 4, "rank"), [0.0] * 4)
+        self.assertEqual(shared_place_bonus(order, [(-9,), (-6,), (-6,), (-4,)], "rank"), [9.0, 0.0, 0.0, -9.0])
+        camp = Match(seed=0, map_name="iron", max_ticks=100, reward_mode="rank")
+        totals = _run(camp)
+        self.assertEqual([camp.terms[s]["place"] for s in range(4)], [0.0] * 4)
+        self.assertEqual([camp.parts[s]["idle"] for s in range(4)], [-1.0] * 4)
+        self.assertEqual(totals, [-1.0] * 4)
+
+    def test_three_deaths_pay_two_trips_and_the_rest_of_the_match(self):
+        match = Match(seed=0, map_name="iron", max_ticks=1200, reward_mode="rank")
+
+        def hook(m):
+            if m.tick in (10, 100, 300):
+                m.hurt(m.tanks[0], 3, 1)
+
+        totals = _run(match, hook)
+        victim, killer = match.tanks[0], match.tanks[1]
+        self.assertEqual((victim.lives, victim.deaths, victim.elim_tick, killer.kills), (0, 3, 300, 3))
+        expected = forfeit_penalty(10, 1200, False) + forfeit_penalty(100, 1200, False) + forfeit_penalty(300, 1200, True)
+        self.assertAlmostEqual(expected, -27.12, places=9)
+        self.assertAlmostEqual(match.parts[0]["taken_out"], expected, places=9)
+        self.assertEqual(match.parts[0]["hp_lost"], -4.5)
+        self.assertEqual(match.parts[1]["kills"], 9.0)
+        self.assertEqual(match.parts[0]["idle"], -0.5 * victim.idle_windows)
+        self.assertEqual([match.terms[s]["place"] for s in range(4)], [-9.0, 9.0, 0.0, 0.0])
+        for seat in range(4):
+            self.assertAlmostEqual(sum(match.parts[seat].values()), totals[seat], places=9)
+            self.assertAlmostEqual(sum(match.terms[seat].values()), totals[seat], places=9)
+        self.assertEqual(match.terms[0]["dense"], match.parts[0]["hp_lost"])
+
+    def test_one_live_star_never_under_a_tank_and_stationary_pickup(self):
+        def live(m):
+            return [p for p in m.pickups if p.alive and p.kind == "star"]
+
+        rank = Match(seed=3, map_name="iron", max_ticks=200, reward_mode="rank")
+        legacy = Match(seed=3, map_name="iron", max_ticks=200)
+        for m in (rank, legacy):
+            while m.tick < 100:
+                _step(m)
+        self.assertEqual(len(live(rank)), 1)
+        self.assertEqual(len(live(legacy)), 2)
+
+        sites = list(STAR_CELLS)
+        parked = Match(seed=3, map_name="iron", max_ticks=60, reward_mode="rank")
+        for seat, cell in enumerate(sites[:4]):
+            parked.tanks[seat].ux, parked.tanks[seat].uy = _center(cell)
+        while parked.tick < 50:
+            _step(parked)
+        self.assertEqual([p.cell for p in live(parked)], [sites[4]])
+        self.assertEqual([t.stars for t in parked.tanks], [0, 0, 0, 0])
+        handed = 0
+        for seed in range(10):
+            old = Match(seed=seed, map_name="iron", max_ticks=60)
+            for seat, cell in enumerate(sites[:4]):
+                old.tanks[seat].ux, old.tanks[seat].uy = _center(cell)
+            while old.tick < 50:
+                _step(old)
+            handed += sum(t.stars for t in old.tanks)
+        self.assertGreater(handed, 0)
+
+        for mode, mid_slide in (("rank", 0), ("default", 1)):
+            m = Match(seed=0, map_name="iron", max_ticks=10, reward_mode=mode)
+            tank = m.tanks[2]
+            self.assertEqual((tank.cell, tank.hull), ((2, 2), 1))
+            m.pickups.append(Pickup("star", *_center((3, 2))))
+            _step(m, {2: [{"type": "go"}]})
+            _step(m)
+            self.assertEqual(tank.cell, (3, 2))
+            self.assertTrue(tank.moving)
+            self.assertEqual(tank.stars, mid_slide, mode)
+            _step(m)
+            self.assertFalse(tank.moving)
+            self.assertEqual(tank.stars, 1, mode)
+
+    def test_standings_follow_the_platform_order(self):
+        rank = Match(seed=0, map_name="iron", max_ticks=100, reward_mode="rank")
+        legacy = Match(seed=0, map_name="iron", max_ticks=100)
+        for match in (rank, legacy):
+            a, b, c, d = match.tanks
+            a.lives, a.stars = 3, 0
+            b.lives, b.stars = 2, 1
+            c.lives, c.stars, c.hp = 2, 1, 2
+            d.lives, d.stars, d.hp, d.damage_dealt = 2, 1, 2, 1
+        self.assertEqual([t.score() for t in rank.tanks], [6, 6, 6, 6])
+        # Lives, then alive hp, then damage dealt.
+        self.assertEqual(rank.places(), [0, 1, 3, 2])
+        # v8.2 sorts stars ahead of lives, so the seat with the most lives was last.
+        self.assertEqual(legacy.places(), [3, 0, 1, 2])
+
+        out = Match(seed=0, map_name="iron", max_ticks=100, reward_mode="rank")
+        for seat, tick in ((0, 20), (1, 60)):
+            tank = out.tanks[seat]
+            tank.lives, tank.alive, tank.hp, tank.elim_tick = 0, False, 0, tick
+        self.assertEqual(out.places(), [3, 2, 0, 1])
+        self.assertEqual(out.shared_places(), [3.0, 2.0, 0.5, 0.5])
+
+        hits = Match(seed=0, map_name="iron", max_ticks=10, reward_mode="rank")
+        hits.begin()
+        hits.tanks[0].shield, hits.tanks[0].shield_hp = 30, 2
+        hits.hurt(hits.tanks[0], 1, 1)
+        self.assertEqual(hits.tanks[0].hp, MAX_HP)
+        hits.tanks[2].spawn_guard = 5
+        hits.hurt(hits.tanks[2], 1, 1)
+        self.assertEqual(hits.tanks[2].hp, MAX_HP)
+        hits.hurt(hits.tanks[1], 1, 1)
+        self.assertEqual(hits.tanks[1].damage_dealt, 2)
+
+    def test_breadcrumb_is_a_potential_so_a_respawn_does_not_pay_the_walk_twice(self):
+        seat = 2
+
+        def script(m):
+            if m.tick in (50, 150):
+                m.tanks[seat].ux, m.tanks[seat].uy = _center((6, 6))
+            if m.tick == 60:
+                m.hurt(m.tanks[seat], 3, 1)
+
+        rank = Match(seed=0, map_name="iron", max_ticks=150, reward_mode="rank", center_coef=0.5)
+        legacy = Match(seed=0, map_name="iron", max_ticks=150, center_coef=0.5)
+        _run(rank, script)
+        _run(legacy, script)
+        self.assertEqual(rank.tanks[seat].deaths, 1)
+        # Walk in, die (back at the spawn), walk in again: the net walk is 16 → 8 once.
+        self.assertEqual(rank.parts[seat]["center"], 0.5 * (16 - 8))
+        self.assertEqual(legacy.parts[seat]["center"], 2 * 0.5 * (16 - 8))
+        for match in (rank, legacy):
+            self.assertAlmostEqual(
+                match.terms[seat]["dense"],
+                sum(match.parts[seat][k] for k in ("stars", "kills", "hp_lost", "center")),
+                places=9,
+            )
+
+    def test_star_denied_is_charged_per_wave_in_rank(self):
+        def hook(m):
+            if m.tick == 5:
+                m.pickups.append(Pickup("star", *_center(m.tanks[0].cell)))
+
+        for wave, per_star in ((1, 0.25), (5, 0.05)):
+            match = Match(seed=0, map_name="iron", max_ticks=50, reward_mode="rank", stars_per_wave=wave)
+            _run(match, hook)
+            self.assertEqual(match.tanks[0].stars, 1)
+            self.assertEqual(match.parts[0]["stars"], 2.0)
+            for s in (1, 2, 3):
+                self.assertAlmostEqual(match.parts[s]["star_denied"], -per_star)
+
+    def test_taken_out_seat_feels_its_place_undiscounted(self):
+        import tank.v8.train as train_mod
+
+        torch.manual_seed(0)
+        nets = [DecisionNet(feature_dim(), 8) for _ in range(8)]
+
+        def fake_sample(net, feat, mask, device, greedy):
+            return {"move": 0, "aim": 0, "fire": 0, "util": 2 if net is nets[0] else 0}, 0.0, 0.0, True
+
+        def last_transition(mode, ticks):
+            args = parse_args(["--smoke", "--reward", mode, "--ticks", str(ticks), "--skip-frozen"])
+            apply_defaults(args)
+            traj, stats = play_round(nets, None, random.Random(0), args, "cpu", False, groups=[[0, 1, 2, 3]])
+            row = stats[0]["seats"][stats[0]["bots"].index(0)]
+            self.assertEqual((row["lives"], row["suicides"]), (0, 3))
+            return traj[0][-1]
+
+        original = train_mod.sample_heads
+        train_mod.sample_heads = fake_sample
+        try:
+            rank = [last_transition("rank", t) for t in (900, 1100)]
+            legacy = [last_transition("default", t) for t in (900, 1100)]
+        finally:
+            train_mod.sample_heads = original
+        self.assertTrue(all(tr.done for tr in rank + legacy))
+        # Rank: the clock stopped at elimination, so a longer match does not shrink the place.
+        self.assertEqual(rank[0].gamma_next, rank[1].gamma_next)
+        self.assertAlmostEqual(legacy[1].gamma_next / legacy[0].gamma_next, 0.999**200, places=9)
+
+    def test_logged_seat_totals_equal_the_reward_fed_to_ppo(self):
+        for mode in ("rank", "default"):
+            args = parse_args(["--smoke", "--reward", mode, "--ticks", "150", "--skip-frozen", "--gamma", "1"])
+            apply_defaults(args)
+            torch.manual_seed(1)
+            nets = [DecisionNet(feature_dim(), 8) for _ in range(8)]
+            rng = random.Random(4)
+            traj, stats = play_round(
+                nets,
+                None,
+                rng,
+                args,
+                "cpu",
+                False,
+                groups=mixed_partition(rng),
+                star_coef=8.0,
+                stars_per_wave=5,
+                center_coef=0.5,
+            )
+            lines = _seat_reward_lines(format_seat_rewards(stats))
+            self.assertEqual(len(lines), 12, mode)
+            logged = {int(row[1]): row for row in lines}
+            self.assertEqual(sorted(logged), list(range(12)))
+            deaths = 0
+            for st in stats:
+                for row in st["seats"]:
+                    bot = row["bot"]
+                    deaths += row["deaths"]
+                    self.assertEqual(set(row["parts"]), set(PART_TERMS))
+                    self.assertAlmostEqual(sum(row["parts"].values()), row["reward"], places=9)
+                    self.assertAlmostEqual(sum(row["terms"].values()), row["reward"], places=9)
+                    cells = logged[bot]
+                    self.assertAlmostEqual(float(cells[-1]), row["reward"], delta=0.005)
+                    for value, part in zip(cells[-9:-1], ("stars", "kills", "hp_lost", "taken_out", "place", "idle", "star_denied", "center")):
+                        self.assertAlmostEqual(float(value), row["parts"][part], delta=0.005)
+                    if bot < 8:
+                        fed = sum(tr.reward for tr in traj[bot])
+                        self.assertAlmostEqual(fed, row["reward"], places=9)
+                        self.assertAlmostEqual(float(cells[-1]), fed, delta=0.005)
+            self.assertGreater(sum(abs(v) for st in stats for r in st["seats"] for v in r["parts"].values()), 0)
+
+    def test_bridge_has_no_jump_at_the_handoff(self):
+        args = parse_args(["--full"])
+        apply_defaults(args)
+        warm = round_settings("warm", 50, args)
+        self.assertEqual(warm, round_settings("full", 1, args))
+        self.assertEqual((warm["star_coef"], warm["stars_per_wave"], warm["center_coef"]), (8.0, 5, 0.5))
+        self.assertEqual((warm["net_bomb_ok"], warm["mix"]), (0.0, 0.0))
+        mid = round_settings("full", 101, args)
+        self.assertAlmostEqual(mid["star_coef"], 5.0)
+        self.assertEqual(mid["stars_per_wave"], 3)
+        self.assertAlmostEqual(mid["center_coef"], 0.25)
+        self.assertAlmostEqual(mid["net_bomb_ok"], 0.5)
+        full = {"star_coef": 2.0, "stars_per_wave": 1, "center_coef": 0.0, "net_bomb_ok": 1.0, "mix": 1.0, "bridge_p": 1.0}
+        self.assertEqual(round_settings("full", 201, args), full)
+        steps = [round_settings("full", r, args) for r in range(1, 202)]
+        for a, b in zip(steps, steps[1:]):
+            self.assertLessEqual(abs(a["star_coef"] - b["star_coef"]), 6 / 200 + 1e-12)
+            self.assertLessEqual(abs(a["center_coef"] - b["center_coef"]), 0.5 / 200 + 1e-12)
+            self.assertLessEqual(abs(a["stars_per_wave"] - b["stars_per_wave"]), 1)
+        self.assertEqual(sorted({s["stars_per_wave"] for s in steps}), [1, 2, 3, 4, 5])
+        legacy = parse_args(["--full", "--reward", "default"])
+        apply_defaults(legacy)
+        self.assertEqual(round_settings("full", 1, legacy), full)
+        for seed in range(20):
+            self.assertEqual(pick_seating("full", random.Random(seed), 1.0), ("mixed", mixed_partition(random.Random(seed))))
+            self.assertEqual(pick_seating("full", random.Random(seed), 0.0), ("teacher-table", partition(random.Random(seed))))
+            self.assertEqual(training_groups("full", random.Random(seed)), mixed_partition(random.Random(seed)))
+        kinds = {pick_seating("full", random.Random(seed), 0.5)[0] for seed in range(40)}
+        self.assertEqual(kinds, {"mixed", "teacher-table"})
+
+    def test_forfeit_rate_tracks_the_league_inside_its_band(self):
+        self.assertAlmostEqual(next_forfeit_rate(1.0, 0.6, 0.05), 0.98)
+        self.assertEqual(next_forfeit_rate(1.0, None, 0.05), 1.0)
+        self.assertEqual(next_forfeit_rate(1.0, 0.6, 0.0), 1.0)
+        self.assertEqual(next_forfeit_rate(0.5, 0.0, 1.0), 0.5)
+        self.assertEqual(next_forfeit_rate(2.0, 9.0, 1.0), 2.0)
+        stats = [{"seats": [{"stars": 3, "kills": 1, "alive_ticks": 1200}, {"stars": 0, "kills": 0, "alive_ticks": 600}]}]
+        self.assertAlmostEqual(league_rate(stats, 50), 9 * 50 / 1800)
+        self.assertIsNone(league_rate([{"seats": []}], 50))
+        for flags in (["--forfeit-rate", "3"], ["--forfeit-ema", "-0.1"], ["--bridge", "-1"]):
+            with self.assertRaises(SystemExit):
+                apply_defaults(parse_args(["--full", *flags]))
+
+    def test_training_log_prints_every_seat_every_round(self):
+        import tank.v8.train as train
+
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = Path(tmp) / "train.txt"
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    summary = train.main(
+                        [
+                            "--full", "--star-warmup", "2", "--rounds", "3", "--bridge", "2", "--ticks", "60",
+                            "--hidden", "16", "--skip-frozen", "--skip-eval", "--sample-every", "1", "--out", tmp,
+                            "--log", str(log_path),
+                        ]
+                    )
+                finally:
+                    stop_train_log()
+            text = log_path.read_text()
+            sample = (Path(tmp) / "samples" / "r0001" / "round.md").read_text()
+        blocks = re.split(r"^(?:warm|round) \d+/\d+ start", text, flags=re.M)[1:]
+        self.assertEqual(len(blocks), 5)
+        for block in blocks:
+            self.assertEqual(len(_seat_reward_lines(block)), 12)
+            self.assertEqual(sorted(int(row[1]) for row in _seat_reward_lines(block)), list(range(12)))
+            self.assertIn("  forfeit-rate used=", block)
+        self.assertIn("seat-reward bot who", text)
+        self.assertIn("round 1/3 start", text)
+        self.assertIn("bridge=1/2 p=0.000", text)
+        self.assertIn("bridge=2/2 p=0.500", text)
+        self.assertNotIn("bridge=3/2", text)
+        self.assertIn("| Seat | Bot | stars | kills | hp_lost | taken_out | place | idle | denied | center | Total |", sample)
+        self.assertEqual((summary["cut"], summary["reward"], summary["bridge"]), ("v8.3", "rank", 2))
 
 
 if __name__ == "__main__":
