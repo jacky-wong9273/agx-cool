@@ -35,8 +35,9 @@ into ``--minibatches`` (2), and stops a net's round early past 1.5 x
 ``--target-kl`` (0.02). See docs/tank/v8/TRAINING.md.
 
 ``--full`` plays 50 star-curriculum rounds, then exactly ``--rounds`` (10000)
-rounds of 1200 ticks at hidden width 128 (``--hidden``; v8.3 was 256, and
-``python -m tank.v8.budget`` measures both against the seat CPU budget).
+rounds of 1200 ticks on a 348 -> 256 -> 128 trunk (``--hidden 256,128``;
+v8.3 was ``--hidden 256``, 256 -> 256, and ``python3 -m tank.v8.budget``
+measures both against the seat CPU budget).
 There is no early stop. The
 curriculum spawns every star site, pays +8 per star, and adds a signed
 dense bonus for each Manhattan cell closed toward the map center. Those
@@ -121,7 +122,18 @@ from tank.v8.constants import (
 )
 from tank.v8.export_js import write_module
 from tank.v8.features import encode_obs, feature_dim, feature_names
-from tank.v8.model import DecisionNet, export_state, head_logp, masked_logits, weights_sha256
+from tank.v8.model import (
+    DecisionNet,
+    export_state,
+    head_logp,
+    hidden_spec,
+    hidden_text,
+    masked_logits,
+    param_count,
+    parse_hidden,
+    trunk_widths,
+    weights_sha256,
+)
 from tank.v8.parity import check_features, check_forward
 from tank.v8.reward import REWARD_MODES, stops_clock
 from tank.v8.sim import PART_TERMS, REWARD_TERMS, SHELL_RULES, Match
@@ -206,7 +218,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     p.add_argument("--rounds", type=int, default=None)
     p.add_argument("--ticks", type=int, default=None)
-    p.add_argument("--hidden", type=int, default=HIDDEN, help=f"trunk width (default {HIDDEN}); 256 is the v8.3 width")
+    p.add_argument(
+        "--hidden",
+        type=parse_hidden,
+        default=hidden_spec(HIDDEN),
+        help=f"trunk widths fc1,fc2 (default {hidden_text(HIDDEN)}); one width is a square trunk, 256 is v8.3",
+    )
     p.add_argument("--lr", type=float, default=1e-3, help="Adam peak learning rate")
     p.add_argument("--lr-end", type=float, default=1e-4, help="cosine floor at the last round of the 10k")
     p.add_argument(
@@ -482,8 +499,9 @@ def apply_defaults(args: argparse.Namespace) -> None:
         args.wasted_shot = WASTED_SHOT if args.reward == "rank" else 0.0
     if not (args.wasted_shot >= 0 and math.isfinite(args.wasted_shot)):
         raise SystemExit(f"--wasted-shot must be a finite number >= 0, got {args.wasted_shot}")
-    if args.hidden < 1:
-        raise SystemExit(f"--hidden must be >= 1, got {args.hidden}")
+    args.hidden = hidden_spec(args.hidden)
+    if min(trunk_widths(args.hidden)) < 1:
+        raise SystemExit(f"--hidden widths must be >= 1, got {hidden_text(args.hidden)}")
 
 
 class FrozenPool:
@@ -1135,7 +1153,7 @@ def round_sample(round_no: int, stats: list, losses: list[dict], lr: float, entr
         "fire_guard": bool(getattr(args, "fire_guard", False)),
         "wasted_shot": float(getattr(args, "wasted_shot", 0.0) or 0.0),
         "part_terms": list(PART_TERMS),
-        "hidden": args.hidden,
+        "hidden": hidden_text(args.hidden),
         "lr": lr,
         "entropy": entropy,
         "partition": [st["bots"] for st in stats],
@@ -1949,7 +1967,7 @@ def main(argv: list[str] | None = None) -> dict:
         f"tank v8.4 seed={args.seed} device={device} reward={args.reward} "
         f"shell_rules={args.shell_rules} fire_guard={'on' if args.fire_guard else 'off'} "
         f"wasted_shot={args.wasted_shot:g} "
-        f"star_warmup={args.star_warmup} rounds={args.rounds} ticks={args.ticks} hidden={args.hidden} "
+        f"star_warmup={args.star_warmup} rounds={args.rounds} ticks={args.ticks} hidden={hidden_text(args.hidden)} "
         f"features={dim} smoke={args.smoke} early_stop=off eval_every={args.eval_every} "
         f"eval_rounds={args.eval_rounds} scripted_tables={args.scripted_tables} "
         f"lr={args.lr:.3e} lr_end={args.lr_end:.3e} warmup={args.warmup} "
@@ -2178,7 +2196,8 @@ def main(argv: list[str] | None = None) -> dict:
             "log_file": args.log_file,
             "last_checkpoint": str(out / "checkpoints" / "last"),
             "ticks": args.ticks,
-            "hidden": args.hidden,
+            "hidden": hidden_text(args.hidden),
+            "params": param_count(dim, args.hidden),
             "feature_dim": dim,
             "smoke": args.smoke,
             "train_seconds": round(train_seconds, 3),

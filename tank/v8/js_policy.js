@@ -397,7 +397,7 @@ function prepLayer(name) {
     if (!finiteNum(v)) return null;
     B[i] = Math.fround(v);
   }
-  return { rows: rows, cols: cols, w: W, b: B };
+  return { rows: rows, cols: cols, w: W, b: B, nz: new Int32Array(cols), xv: new Float64Array(cols) };
 }
 
 var LAYER_NAMES = ["fc1", "fc2", "move", "aim", "fire", "util", "loadout", "value"];
@@ -412,13 +412,20 @@ function layers() {
   return LAYERS;
 }
 
+// Inputs are mostly zero (one-hot tiles, empty slots, ReLU). Skipping them
+// leaves the same terms summed in the same order, since every weight is
+// finite and w * 0 adds nothing.
 function linear(x, L) {
   if (!L || !x || x.length !== L.cols) return null;
-  var rows = L.rows, cols = L.cols, w = L.w, b = L.b;
+  var rows = L.rows, cols = L.cols, w = L.w, b = L.b, nz = L.nz, xv = L.xv, n = 0;
+  for (var j = 0; j < cols; j++) {
+    var v = x[j];
+    if (v !== 0) { nz[n] = j; xv[n] = v; n++; }
+  }
   var y = new Array(rows);
   for (var i = 0, base = 0; i < rows; i++, base += cols) {
     var s = b[i];
-    for (var j = 0; j < cols; j++) s += w[base + j] * x[j];
+    for (var t = 0; t < n; t++) s += w[base + nz[t]] * xv[t];
     // s - s is NaN for NaN and for either infinity.
     if (s - s !== 0) return null;
     y[i] = s;

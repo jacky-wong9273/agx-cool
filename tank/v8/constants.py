@@ -139,11 +139,12 @@ BOT_HUNTER = 9
 BOT_V5 = 10
 BOT_V6 = 11
 
-# v8.4 trunk width. v8.3 was 256 (161,047 parameters); 128 is 64,151.
+# v8.4 trunk (fc1, fc2): 256 channels read the 348 features, then 128.
+# v8.3 was 256, 256 (161,047 parameters); this is 125,207.
 # See "v8.4 size cut" in docs/tank/v8/TRAINING.md.
-HIDDEN = 128
+HIDDEN = (256, 128)
 
-# DOCS compute budget per seat. The page does not name the JS engine.
+# DOCS compute budget per seat.
 SOURCE_BYTES = 4 * 2**20  # kit included
 INIT_MS = 2000.0
 ACT_MS = 200.0  # per act callback
@@ -151,6 +152,12 @@ SEAT_CPU_S = 10.0  # whole match, initialization included
 HEAP_BYTES = 128 * 2**20
 LOAD_FACTOR = 1.5  # "CPU time under load ... may be about 1.5 times"
 MAX_ACTS = MAX_TICKS // 2  # act is called at least 2 ticks apart
+# TRACE: job records name the runner rsi-quickjs-2. Tip 2e509701829d ran out
+# of seat CPU after 171 and 142 calls (jobs 58ceb87b, ee749840). The same calls
+# cost about 3.75 s and 3.15 s on the quickjs 1.19.4 pip package here, so the
+# platform charged about 2.65x and 3.2x that (python3 -m tank.v8.budget
+# --calibrate). The larger is the projection factor.
+PLATFORM_QUICKJS_FACTOR = 3.2
 
 # v8.2 budget. --full is 50 star-curriculum rounds, then this many full rounds.
 FULL_ROUNDS = 10_000

@@ -42,7 +42,18 @@ from tank.v8.constants import (
 )
 from tank.v8.export_js import render_module
 from tank.v8.features import encode_obs, feature_dim, feature_names
-from tank.v8.model import POLICY_HEAD_STD, POLICY_HEADS, VALUE_HEAD_STD, DecisionNet, init_std, weights_sha256
+from tank.v8.model import (
+    POLICY_HEAD_STD,
+    POLICY_HEADS,
+    VALUE_HEAD_STD,
+    DecisionNet,
+    export_state,
+    hidden_text,
+    init_std,
+    load_state,
+    param_count,
+    weights_sha256,
+)
 from tank.v8.parity import check_features, check_forward, run_js
 from tank.v8.reward import (
     forfeit_penalty,
@@ -1031,7 +1042,7 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertEqual(full.eval_every, 20)
         self.assertEqual(full.eval_rounds, 3)
         self.assertEqual(full.scripted_tables, 3)
-        self.assertEqual(full.hidden, 128)
+        self.assertEqual(full.hidden, (256, 128))
         self.assertEqual(full.lr, 1e-3)
         self.assertEqual(full.lr_end, 1e-4)
         self.assertEqual(full.warmup, 20)
@@ -1049,6 +1060,11 @@ class TrainScheduleTests(unittest.TestCase):
         narrow = parse_args(["--full", "--hidden", "128"])
         apply_defaults(narrow)
         self.assertEqual(narrow.hidden, 128)
+        self.assertEqual(parse_args(["--hidden", "256,128"]).hidden, (256, 128))
+        self.assertEqual(parse_args(["--hidden", "256,256"]).hidden, 256)
+        for bad in ("0", "256,0", "256,128,64", "wide"):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                parse_args(["--hidden", bad])
         self.assertFalse(hasattr(full, "patience"))
         self.assertFalse(hasattr(full, "frozen_place_ceiling"))
         plans = scripted_plans(full)
@@ -1851,7 +1867,7 @@ class FullBudgetRewardTests(unittest.TestCase):
 
 
 class InitTests(unittest.TestCase):
-    def _net(self, seed: int = 20261015, hidden: int = 256) -> DecisionNet:
+    def _net(self, seed: int = 20261015, hidden=256) -> DecisionNet:
         torch.manual_seed(seed)
         return DecisionNet(feature_dim(), hidden)
 
@@ -1871,7 +1887,7 @@ class InitTests(unittest.TestCase):
         self.assertEqual(init_std("move", 256), POLICY_HEAD_STD)
         self.assertEqual(init_std("move", 128), POLICY_HEAD_STD)
         self.assertEqual((POLICY_HEAD_STD, VALUE_HEAD_STD), (0.01, 0.01))
-        for hidden in (256, 128):
+        for hidden in (256, (256, 128), 128):
             net = self._net(hidden=hidden)
             for name in ("fc1", "fc2", *POLICY_HEADS, "value"):
                 layer = getattr(net, name)
@@ -1890,7 +1906,7 @@ class InitTests(unittest.TestCase):
                 self.assertLess(kurtosis, 3.2, (hidden, name))
 
     def test_trunk_keeps_scale_and_heads_start_near_uniform(self):
-        for hidden in (256, 128):
+        for hidden in (256, (256, 128), 128):
             self._trunk_and_heads(self._net(hidden=hidden))
 
     def _trunk_and_heads(self, net):
@@ -2890,45 +2906,95 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(got["commands"], [{"type": "wait"}])
         self.assertNotIn("loadout", got)
 
-    def test_width_128_forward_parity(self):
-        torch.manual_seed(20261015)
-        net = DecisionNet(feature_dim(), 128)
+    def test_tapered_and_square_trunks_forward_parity_and_round_trip(self):
         match = Match(seed=3, map_name="arena", max_ticks=5, reward_mode="rank")
         match.begin()
         gen = random.Random(9)
         vectors = [[gen.uniform(-1, 1) for _ in range(feature_dim())] for _ in range(3)]
         vectors.append(encode_obs(match.observation(0)))
-        with tempfile.TemporaryDirectory() as tmp:
-            self.assertLessEqual(check_forward(net, vectors, Path(tmp)), 1e-5)
+        for hidden, stored in (((256, 128), [256, 128]), (128, 128), ((96, 96), 96)):
+            torch.manual_seed(20261015)
+            net = DecisionNet(feature_dim(), hidden)
+            with tempfile.TemporaryDirectory() as tmp:
+                self.assertLessEqual(check_forward(net, vectors, Path(tmp)), 1e-5, hidden)
+            blobs = json.loads(json.dumps(export_state(net)))
+            self.assertEqual(blobs["hidden"], stored)
+            back = load_state(blobs)
+            self.assertEqual(back.hidden, net.hidden)
+            for name, tensor in net.state_dict().items():
+                self.assertTrue(torch.equal(back.state_dict()[name], tensor), (hidden, name))
+
+
+DENSE_LINEAR = r"""function linear(x, L) {
+  if (!L || !x || x.length !== L.cols) return null;
+  var rows = L.rows, cols = L.cols, w = L.w, b = L.b;
+  var y = new Array(rows);
+  for (var i = 0, base = 0; i < rows; i++, base += cols) {
+    var s = b[i];
+    for (var j = 0; j < cols; j++) s += w[base + j] * x[j];
+    if (s - s !== 0) return null;
+    y[i] = s;
+  }
+  return y;
+}
+"""
+TIP_REF = "origin/cursor/tank-v8-2-best-tip-hold-6e1a:tank/runscript.js"
+TIP_SHA256 = "2e509701829d66febd1656030c1eafd9cff029724718f69e2195f9bb6bdb57e2"
+
+
+def _dense_runtime(src: str) -> str:
+    out = re.sub(r"function linear\(x, L\) \{.*?\n\}\n", lambda _: DENSE_LINEAR, src, count=1, flags=re.S)
+    assert out != src
+    return out
+
+
+def _tip_source() -> str | None:
+    import subprocess
+
+    proc = subprocess.run(["git", "show", TIP_REF], cwd=TRACES.parents[2], capture_output=True)
+    if proc.returncode != 0 or hashlib.sha256(proc.stdout).hexdigest() != TIP_SHA256:
+        return None
+    return proc.stdout.decode("utf-8")
 
 
 class BudgetTests(unittest.TestCase):
-    """v8.4 size cut: hidden 128 and the seat CPU projection."""
+    """v8.4 size cut: the 348 -> 256 -> 128 trunk, the zero-skipping runtime, and the seat CPU projection."""
 
-    def test_default_width_and_parameter_count(self):
+    def test_default_trunk_and_parameter_count(self):
         from tank.v8.constants import HIDDEN
 
         self.assertEqual(feature_dim(), 348)
-        self.assertEqual(HIDDEN, 128)
-        self.assertEqual(DecisionNet(feature_dim()).hidden, HIDDEN)
-        for hidden in (64, 128, 256):
+        self.assertEqual(HIDDEN, (256, 128))
+        net = DecisionNet(feature_dim())
+        self.assertEqual(net.hidden, (256, 128))
+        self.assertEqual((tuple(net.fc1.weight.shape), tuple(net.fc2.weight.shape)), ((256, 348), (128, 256)))
+        self.assertEqual(tuple(net.move.weight.shape), (5, 128))
+        self.assertEqual(param_count(348, HIDDEN), 125_207)
+        self.assertEqual(param_count(348, 256), 161_047)
+        for hidden in (64, 128, 256, (256, 128), (192, 96)):
             params = sum(p.numel() for p in DecisionNet(feature_dim(), hidden).parameters())
-            self.assertEqual(params, hidden * hidden + 373 * hidden + 23)
+            self.assertEqual(params, param_count(feature_dim(), hidden), hidden)
+        for h in (64, 128, 256):
+            self.assertEqual(param_count(348, h), h * h + 373 * h + 23)
+        self.assertEqual((hidden_text(HIDDEN), hidden_text(256), hidden_text((128, 128))), ("256,128", "256", "128"))
 
-    def test_verdict_applies_the_load_factor_to_every_limit(self):
-        from tank.v8.budget import verdict
-        from tank.v8.constants import LOAD_FACTOR, MAX_ACTS, SEAT_CPU_S, SOURCE_BYTES
+    def test_verdict_scales_every_limit_by_the_platform_factor_and_load(self):
+        from tank.v8.budget import SCALE, verdict
+        from tank.v8.constants import LOAD_FACTOR, MAX_ACTS, PLATFORM_QUICKJS_FACTOR, SEAT_CPU_S, SOURCE_BYTES
 
         self.assertEqual(MAX_ACTS, 600)
-        ok = verdict(2**20, 100.0, 5.0, 20.0)
+        self.assertAlmostEqual(SCALE, PLATFORM_QUICKJS_FACTOR * LOAD_FACTOR)
+        self.assertEqual((PLATFORM_QUICKJS_FACTOR, LOAD_FACTOR), (3.2, 1.5))
+        ok = verdict(2**20, 50.0, 1.0, 5.0)
         self.assertTrue(ok["ok"])
-        self.assertAlmostEqual(ok["seat_s"], (100.0 + 5.0 * 600) * LOAD_FACTOR / 1000.0)
-        edge_ms = SEAT_CPU_S * 1000.0 / LOAD_FACTOR / MAX_ACTS
+        self.assertAlmostEqual(ok["seat_s"], (50.0 + 1.0 * 600) * SCALE / 1000.0)
+        edge_ms = SEAT_CPU_S * 1000.0 / SCALE / MAX_ACTS
         self.assertTrue(verdict(0, 0.0, edge_ms * 0.99, 1.0)["checks"]["seat"])
         self.assertFalse(verdict(0, 0.0, edge_ms * 1.01, 1.0)["checks"]["seat"])
         self.assertFalse(verdict(SOURCE_BYTES + 1, 0.0, 0.0, 0.0)["checks"]["source"])
-        self.assertFalse(verdict(0, 1400.0, 0.0, 0.0)["checks"]["init"])
-        self.assertFalse(verdict(0, 0.0, 0.0, 140.0)["checks"]["act"])
+        self.assertFalse(verdict(0, 420.0, 0.0, 0.0)["checks"]["init"])
+        self.assertFalse(verdict(0, 0.0, 0.0, 42.0)["checks"]["act"])
+        self.assertTrue(verdict(0, 0.0, 0.0, 42.0, scale=1.0)["checks"]["act"])
 
     def test_measure_runs_a_module_and_counts_its_weights(self):
         from tank.v8.budget import measure, observations
@@ -2939,9 +3005,101 @@ class BudgetTests(unittest.TestCase):
         r = measure(src, observations(6), engines=("node",), label="h8")
         self.assertEqual(r["params"], sum(p.numel() for p in net.parameters()))
         self.assertEqual(r["source_bytes"], len(src.encode("utf-8")))
-        self.assertEqual(r["worst"], "node")
+        self.assertEqual((r["engine"], r["calibrated"], r["obs"]), ("node", False, 6))
         self.assertTrue(r["ok"])
         self.assertGreater(r["engines"]["node"]["mean_act_ms"], 0.0)
+
+    def test_recorded_calls_are_the_tip_inputs_before_the_budget_ran_out(self):
+        from tank.v8.budget import recorded_observations, recorded_traces
+
+        traces = recorded_traces(TRACES)
+        self.assertEqual([t["job_id"][:8] for t in traces], ["58ceb87b", "ee749840"])
+        self.assertEqual([len(t["calls"]) for t in traces], [171, 142])
+        self.assertEqual([t["seat"] for t in traces], [0, 3])
+        self.assertEqual({t["source_hash"] for t in traces}, {TIP_SHA256})
+        self.assertEqual([(t["forfeit"]["reason"], t["forfeit"]["tick"]) for t in traces], [("budget_exhausted", 785), ("budget_exhausted", 663)])
+        self.assertEqual(len(recorded_observations(TRACES)), 313)
+
+    def test_zero_skipping_runtime_picks_the_dense_actions_and_saturation_fills_the_trunk(self):
+        from tank.v8.budget import recorded_observations, saturate
+
+        calls = recorded_observations(TRACES)
+        rows = [{"kind": "act", "obs": o} for o in calls]
+        x = []
+        seen = None
+        for o in calls:
+            seen = o.get("map") or seen
+            x.append(encode_obs(o if o.get("map") else dict(o, map=seen)))
+        x = torch.tensor(x)
+        nonzero = (x != 0).sum(1)
+        self.assertLess(float(nonzero.float().mean()), 0.25 * feature_dim())
+        self.assertLessEqual(int(nonzero.max()), 110)
+        for saturated in (False, True):
+            torch.manual_seed(20261015)
+            net = DecisionNet(feature_dim())
+            if saturated:
+                saturate(net)
+            with torch.no_grad():
+                h1 = torch.relu(net.fc1(x))
+                h2 = net.trunk(x)
+            if saturated:
+                self.assertTrue(bool((h1 > 0).all()) and bool((h2 > 0).all()))
+            else:
+                self.assertLess(float((h2 > 0).float().mean()), 0.75)
+            src = render_module(net, "shield", fire_guard=True)
+            with tempfile.TemporaryDirectory() as tmp:
+                sparse = run_js(src, rows, Path(tmp) / "sparse")
+                dense = run_js(_dense_runtime(src), rows, Path(tmp) / "dense")
+            self.assertEqual(sparse, dense, saturated)
+            self.assertTrue(any({"type": "fire"} in r["commands"] for r in sparse))
+
+    def test_tip_weights_on_this_runtime_replay_every_recorded_action(self):
+        import subprocess
+
+        from tank.v8.budget import recorded_traces
+
+        tip = _tip_source()
+        if tip is None:
+            self.skipTest(f"{TIP_REF} is not fetched")
+        dump = "const vm = require('vm'); const ctx = vm.createContext({}); vm.runInContext(require('fs').readFileSync(0, 'utf8'), ctx); process.stdout.write(vm.runInContext('JSON.stringify(WEIGHTS)', ctx));"
+        weights = json.loads(subprocess.run(["node", "-e", dump], input=tip, capture_output=True, text=True, check=True).stdout)
+        net = DecisionNet(feature_dim(), 256)
+        net.load_state_dict({k: torch.tensor(weights[k]).reshape(weights[k + "_shape"]) for k in net.state_dict()})
+        src = render_module(net, "shield")
+        self.assertLess(len(src.encode("utf-8")), 0.6 * len(tip.encode("utf-8")))
+        for trace, path in zip(recorded_traces(TRACES), sorted(TRACES.glob("*_training.jsonl"))):
+            recorded = [json.loads(line) for line in path.read_text().splitlines()]
+            want = [r["action"] for r in recorded if "step" in r and not r["fault"]]
+            with tempfile.TemporaryDirectory() as tmp:
+                got = run_js(src, [{"kind": "act", "obs": o} for o in trace["calls"]], Path(tmp))
+            self.assertEqual(got, want, trace["job_id"])
+
+    def test_calibration_reproduces_the_platform_factor(self):
+        try:
+            import quickjs  # noqa: F401
+        except ImportError:
+            self.skipTest("quickjs is not installed")
+        from tank.v8.budget import calibrate
+        from tank.v8.constants import PLATFORM_QUICKJS_FACTOR
+
+        tip = _tip_source()
+        if tip is None:
+            self.skipTest(f"{TIP_REF} is not fetched")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "tip.js"
+            path.write_text(tip)
+            rows = calibrate(path, TRACES, reps=1)
+            with self.assertRaises(SystemExit):
+                stranger = Path(tmp) / "other.js"
+                stranger.write_text(tip + "\n")
+                calibrate(stranger, TRACES, reps=1)
+        self.assertEqual([r["calls"] for r in rows], [171, 142])
+        factors = [r["factor"] for r in rows]
+        # CPU timing on a shared runner; the recorded factors are 2.65 and 3.17.
+        for f in factors:
+            self.assertGreater(f, 1.5)
+            self.assertLess(f, 6.0)
+        self.assertLess(max(factors), PLATFORM_QUICKJS_FACTOR * 1.6)
 
 
 if __name__ == "__main__":
