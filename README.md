@@ -19,10 +19,11 @@ Personal strategies for [AGX](https://agx.cool) competitions.
 - `tank/runscript.js` — shipping tank strategy (`act` / official kit + `onIdle`)
 - `poker/runscript.js` — shipping poker strategy (`act`)
 
-`poker/v9nn/` is an offline 6-max self-play trainer (not a tip, not submitted). Notes: [docs/poker/v9nn/README.md](docs/poker/v9nn/README.md). 4080 run from that directory:
+`poker/v9nn/` is an offline 6-max self-play trainer with a continuous raise size (not a tip, not submitted). Notes: [docs/poker/v9nn/README.md](docs/poker/v9nn/README.md). 4080 run from that directory:
 
 ```bash
-python train.py --hands 50000 --seats 6 --device cuda --out runs/full_4080
+python train.py --hands 50000 --seats 6 --device cuda --out runs/full_4080_50k
+python train.py --hands 1000000 --seats 6 --device cuda --greedy-every 5000 --out runs/full_4080_1m
 ```
 
 Official reference baselines live under `tank/baselines/` and `poker/baselines/` for study; they are not auto-submitted.
