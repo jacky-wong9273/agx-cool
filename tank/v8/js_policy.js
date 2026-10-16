@@ -12,7 +12,7 @@ var LIVES = 3, BOMB_CD = 40, SHIELD_TIME = 30, SHIELD_HP = 2, CLOAK_TIME = 30;
 var BOOST_TIME = 30, GUARD_TIME = 20, PIERCE_TIME = 30, BOMB_FUSE = 20;
 var FEAT_KILLS = 10, FEAT_STARS = 10, FEAT_SCORE = 60;
 var RIVAL_SLOTS = 3, PICKUP_SLOTS = 8, SHELL_SLOTS = 6, BOMB_SLOTS = 4, MAP_R = 2;
-var MAX_BOUNCES = 2, SHELL_RANGE = 24;
+var MAX_BOUNCES = 2, GUARD_STEPS = 63;
 
 function effectOf(effects, key) {
   if (!effects) return 0;
@@ -245,14 +245,29 @@ function shellStep(rows, x, y, d, b) {
   return [x, y, dirOf(-dx, -dy), b + 1, 1];
 }
 
-function fireHazard(rows, cx, cy, d, foot) {
+function openedRows(rows, x, y) {
+  var out = rows.slice();
+  out[y] = out[y].substring(0, x) + "." + out[y].substring(x + 1);
+  return out;
+}
+
+// A pierce shell breaks through the first brick or mound it would stop on.
+function fireHazard(rows, cx, cy, d, foot, pierce) {
   var first = shellStep(rows, cx, cy, d, 0);
   if (first[4] === 2 && first.length > 5 && tileOf(rows, first[5], first[6]) === "s") return true;
   var x = cx, y = cy, b = 0;
-  for (var k = 0; k < SHELL_RANGE; k++) {
+  for (var k = 0; k < GUARD_STEPS; k++) {
     var st = shellStep(rows, x, y, d, b);
-    if (st[4] === 2) break;
-    x = st[0]; y = st[1]; d = st[2]; b = st[3];
+    if (st[4] === 2) {
+      if (!pierce || st.length < 6) break;
+      var hit = tileOf(rows, st[5], st[6]);
+      if (hit !== "b" && hit !== "m") break;
+      pierce = false;
+      rows = openedRows(rows, st[5], st[6]);
+      x = st[5]; y = st[6];
+    } else {
+      x = st[0]; y = st[1]; d = st[2]; b = st[3];
+    }
     if (b > 0) {
       for (var i = 0; i < foot.length; i++) if (foot[i][0] === x && foot[i][1] === y) return true;
     }
@@ -280,7 +295,7 @@ function guardedFire(obs, move, aim, fire) {
   var c = cellOf(obs);
   var foot = [o, c];
   if (move >= 1 && move <= 4) foot.push([c[0] + HEAD4[move - 1][0], c[1] + HEAD4[move - 1][1]]);
-  return fireHazard(obs.map, o[0], o[1], ((aim % 8) + 8) % 8, foot) ? [1, 0] : fire;
+  return fireHazard(obs.map, o[0], o[1], ((aim % 8) + 8) % 8, foot, obs.me.pierce === true) ? [1, 0] : fire;
 }
 
 function turnCommands(hull, face) {

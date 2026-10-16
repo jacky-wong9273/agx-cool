@@ -27,6 +27,7 @@ from tank.v8.constants import (
     LOADOUTS,
     MAP_SIZE,
     MAX_AMMO,
+    MAX_BOUNCES,
     MAX_HP,
     PLACE_DEFAULT,
     PLACE_JACKY,
@@ -35,6 +36,7 @@ from tank.v8.constants import (
     SCORE_KILL,
     SCORE_LIFE,
     SCORE_STAR,
+    SHELL_RANGE,
     STAR_CELLS,
     TILES,
 )
@@ -2435,24 +2437,56 @@ class ShellRuleTests(unittest.TestCase):
         self.assertEqual(shooter.pierce, 0)
         for _ in range(3):
             _step(match)
-        self.assertEqual(match.hp_grid[10][7], 1)
+        # Replay ee749840 t194: the break-through destroys a full brick.
+        self.assertEqual((match.tiles[10][7], match.hp_grid[10][7]), (".", 0))
         self.assertEqual(rival.hp, MAX_HP - 2)
         self.assertEqual(shooter.wasted, 0)
 
-        match = _open_match(shell_rules="platform", loadouts=["pierce"] * 4)
-        shooter, rival = match.tanks[0], match.tanks[1]
-        _put(shooter, 5, 10)
-        _put(rival, 9, 10)
-        _set_tile(match, 7, 10, "b")
-        _set_tile(match, 8, 10, "m")
-        shooter.pierce = 30
-        shooter.turret = 2
+        # Replay ee749840 t381 and t496: after the break-through, the next
+        # block stops the shell and takes 1, as from a normal shell.
+        for second, left in (("m", (".", 0)), ("b", ("b", 1))):
+            match = _open_match(shell_rules="platform", loadouts=["pierce"] * 4)
+            shooter, rival = match.tanks[0], match.tanks[1]
+            _put(shooter, 5, 10)
+            _put(rival, 9, 10)
+            _set_tile(match, 7, 10, "m")
+            _set_tile(match, 8, 10, second)
+            shooter.pierce = 30
+            shooter.turret = 2
+            _step(match, {0: [{"type": "fire"}]})
+            for _ in range(3):
+                _step(match)
+            self.assertEqual(match.tiles[10][7], ".", second)
+            self.assertEqual((match.tiles[10][8], match.hp_grid[10][8]), left, second)
+            self.assertEqual(rival.hp, MAX_HP, second)
+            self.assertEqual(match.shells, [], second)
+
+    def test_platform_shells_have_no_range(self):
+        # Replays 58ceb87b and ee749840: four shells flew 25 to 32 cells.
+        # On an open arena a diagonal ends at the third steel contact.
+        from tank.v8 import ricochet as R
+
+        match = _open_match(shell_rules="platform")
+        shooter = match.tanks[0]
+        _put(shooter, 1, 2)
+        shooter.turret = 3
+        path = {(x, y) for x, y, _ in R.trace(match.tiles, 1, 2, 3)}
+        for tank, cell in zip(match.tanks[1:], ((10, 2), (2, 10), (15, 3))):
+            self.assertNotIn(cell, path)
+            _put(tank, *cell)
         _step(match, {0: [{"type": "fire"}]})
-        for _ in range(3):
+        shell = match.shells[0]
+        ticks = 1
+        while shell.alive:
             _step(match)
-        self.assertEqual((match.hp_grid[10][7], match.tiles[10][8]), (1, "."))
-        self.assertEqual(rival.hp, MAX_HP)
-        self.assertEqual(match.shells, [])
+            ticks += 1
+            self.assertLess(ticks, R.GUARD_STEPS)
+        self.assertEqual(shell.flown, 36)
+        self.assertGreater(shell.flown, SHELL_RANGE)
+        self.assertEqual(shell.bounces, MAX_BOUNCES)
+        self.assertEqual([t.hp for t in match.tanks], [MAX_HP] * 4)
+        # The trace lists the ticks the shell is still flying; it stops on the next.
+        self.assertEqual(len(R.trace(match.tiles, 1, 2, 3)) + 1, ticks)
 
     def test_wasted_shot_is_charged_at_the_window_close(self):
         match = _open_match(reward_mode="rank", wasted_shot=0.05, window=20, max_ticks=40)
@@ -2525,6 +2559,65 @@ def _moving_obs(obs: dict, src, dest, frac: float, hull: int) -> dict:
     return out
 
 
+TRACES = Path(__file__).resolve().parents[3] / "docs" / "tank" / "traces"
+
+
+class PlatformReplayTests(unittest.TestCase):
+    """The TEST-account matches of 2026-10-16 at 10:25 and 10:30 HKT (tip 2e509701829d)."""
+
+    REPLAYS = {
+        "58ceb87b-24ec-4b04-9d61-94549681742a": {"seat": 0, "steps": 948, "blocked": 132, "ricochets": 48, "pierce": 0},
+        "ee749840-e787-4053-a34c-e6ad8f7d9b56": {"seat": 3, "steps": 753, "blocked": 84, "ricochets": 44, "pierce": 3},
+    }
+
+    def _check(self, job: str) -> dict:
+        from tank.v8.replay_check import check, load
+
+        return check(load(TRACES / f"2026-10-16_test_v2_2e509701829d_{job}_replay.json"))
+
+    def test_every_shell_tick_matches_the_simulator_step(self):
+        for job, want in self.REPLAYS.items():
+            out = self._check(job)
+            c = out["counts"]
+            self.assertEqual(out["mismatches"], [], job)
+            self.assertEqual((out["rules_version"], out["simulation_version"]), ("rsi-tank-3.1", "rsi-tank-3.0"))
+            self.assertEqual(c["step_match"], want["steps"], job)
+            self.assertEqual(c["blocked_match"], want["blocked"], job)
+            self.assertEqual(c.get("pierce_through", 0), want["pierce"], job)
+            # Only diagonal shells reflect, and only with steel among A, X, Y.
+            self.assertEqual(c["ricochet"], want["ricochets"], job)
+            self.assertEqual(c["ricochet_straight"], 0, job)
+            self.assertEqual(c["ricochet_steel_among_AXY"], c["ricochet"], job)
+            self.assertNotIn("blocked_s_diagonal", c, job)
+            self.assertEqual(c.get("clash_events_same_owner", 0), 0, job)
+            self.assertEqual(c.get("hit_elsewhere", 0), 0, job)
+            self.assertNotIn("vanished", c, job)
+            for hit in out["self_hits"]:
+                self.assertTrue(hit["bounces_before"] > 0 or hit["bounced_this_tick"], (job, hit))
+
+    def test_blocks_lose_one_and_a_pierce_break_through_destroys(self):
+        c = self._check("ee749840-e787-4053-a34c-e6ad8f7d9b56")["counts"]
+        self.assertEqual(c["terrain_match_damage2"], 3)
+        self.assertEqual((c["pierce_through_b_hp2"], c["pierce_through_m_hp1"]), (1, 2))
+        self.assertEqual(c["ricochet_pierce"], 1)
+        self.assertEqual(c["hit_pierce_damage2"], 1)
+        self.assertEqual(c["pierce_blocked_b"], 2)
+        self.assertEqual(c["terrain_match_damage1"], 47)
+        self.assertEqual(self._check("58ceb87b-24ec-4b04-9d61-94549681742a")["counts"]["terrain_match_damage1"], 45)
+
+    def test_the_tip_wasted_its_shells_and_the_guard_masks_every_self_hit(self):
+        for job, want in self.REPLAYS.items():
+            out = self._check(job)
+            mine = out["seats"][want["seat"]]
+            self.assertLessEqual(mine.get("rival", 0), 2, job)
+            self.assertGreater(mine["self"], 0, job)
+            self.assertEqual(mine["self_masked_by_guard"], mine["self"], job)
+            for seat, v in out["seats"].items():
+                self.assertEqual(v.get("self_masked_by_guard", 0), v.get("self", 0), (job, seat))
+            forfeit = out["result"]["forfeits"] or json.loads((TRACES / f"2026-10-16_test_v2_2e509701829d_{job}_job.json").read_text())["result"]["forfeits"]
+            self.assertEqual([(f["seat"], f["reason"]) for f in forfeit], [(want["seat"], "budget_exhausted")], job)
+
+
 class FireGuardTests(unittest.TestCase):
     """v8.4 fire guard: no steel dud, no shot whose bounce comes back to this cell or the move's cell."""
 
@@ -2547,6 +2640,13 @@ class FireGuardTests(unittest.TestCase):
         brick = _guard_obs([])
         brick["map"] = [row[:11] + "b" + row[12:] if i == 10 else row for i, row in enumerate(brick["map"])]
         self.assertEqual(guarded_fire(brick, 0, 2), [1, 1])
+        # A pierce shell breaks through the brick at (11, 9), reverses off the
+        # steel corner at (12, 8), and comes back through the opened cell.
+        pierce = _guard_obs([(12, 8)])
+        pierce["map"] = [row[:11] + "b" + row[12:] if i == 9 else row for i, row in enumerate(pierce["map"])]
+        self.assertEqual(guarded_fire(pierce, 0, 1), [1, 1])
+        pierce["me"]["pierce"] = True
+        self.assertEqual(guarded_fire(pierce, 0, 1), [1, 0])
         # Steel at (9, 9) and (9, 10): a north-west shot mirrors into (10, 9),
         # the cell a move north heads to, and never re-enters (10, 10).
         mirror = _guard_obs([(9, 9), (9, 10)])
@@ -2599,6 +2699,11 @@ class FireGuardTests(unittest.TestCase):
             hull = gen.randrange(4)
             dx, dy = ((0, -1), (1, 0), (0, 1), (-1, 0))[hull]
             obs_list.append(_moving_obs(obs, (cx, cy), (cx + dx, cy + dy), gen.choice((1 / 3, 2 / 3)), hull))
+        plain = len(obs_list)
+        for obs in obs_list[:24]:
+            obs = copy.deepcopy(obs)
+            obs["me"]["pierce"] = True
+            obs_list.append(obs)
         rows, want = [], []
         for obs in obs_list:
             for move in range(5):
@@ -2628,6 +2733,11 @@ class FireGuardTests(unittest.TestCase):
         self.assertEqual(got[len(rows) + len(steps) :], cmd_want)
         self.assertGreater(sum(1 for w in want if w == [1, 0]), 20)
         self.assertGreater(sum(1 for w in want if w == [1, 1]), 200)
+        per_obs = 5 * 8
+        pierce_flips = sum(
+            want[i * per_obs + k] != want[(plain + i) * per_obs + k] for i in range(24) for k in range(per_obs)
+        )
+        self.assertGreater(pierce_flips, 0)
 
     def test_js_act_does_not_fire_into_a_bounce_back(self):
         torch.manual_seed(1)

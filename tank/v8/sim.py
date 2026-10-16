@@ -787,7 +787,7 @@ class Match:
             if s.fresh:
                 s.fresh = False
                 continue
-            if s.flown >= SHELL_RANGE:
+            if not self.platform_shells and s.flown >= SHELL_RANGE:
                 s.alive = False
                 continue
             if self.platform_shells:
@@ -807,9 +807,10 @@ class Match:
         if outcome == ricochet.STOP:
             if struck is not None:
                 sx, sy = struck
-                # ASSUME: the break-through costs the block 1 durability, like a normal hit.
+                # Replays: the break-through destroys the block (a full brick
+                # included), and the next block stops the shell and takes 1.
                 if s.kind == "pierce" and not s.pierced and self.in_bounds(sx, sy) and self.tiles[sy][sx] in ("b", "m"):
-                    self._damage_tile(sx, sy)
+                    self._damage_tile(sx, sy, PIERCE_DAMAGE)
                     s.pierced = True
                     self._place_shell(s, sx, sy)
                     return
@@ -862,13 +863,13 @@ class Match:
         s.bounces += 1
         s.direc = (s.direc + 4) % 8
 
-    def _damage_tile(self, x: int, y: int) -> None:
+    def _damage_tile(self, x: int, y: int, amount: int = 1) -> None:
         if not self.in_bounds(x, y):
             return
         tile = self.tiles[y][x]
         if tile not in ("b", "m"):
             return
-        self.hp_grid[y][x] -= 1
+        self.hp_grid[y][x] -= amount
         if self.hp_grid[y][x] <= 0:
             self.tiles[y][x] = "."
             self.hp_grid[y][x] = 0

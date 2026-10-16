@@ -130,7 +130,7 @@ def guarded_fire(obs: dict, move: int, aim: int, fire: list[int] | None = None) 
     if 1 <= int(move) <= 4:
         dx, dy = HEAD4[int(move) - 1]
         foot.append((cx + dx, cy + dy))
-    if fire_hazard(rows, origin, int(aim) % 8, foot):
+    if fire_hazard(rows, origin, int(aim) % 8, foot, pierce=obs["me"].get("pierce") is True):
         out[1] = 0
     return out
 

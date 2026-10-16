@@ -35,10 +35,12 @@ SPEED_BOOST = 3
 # TRACE
 SHELL_SPEED_CELLS = 1
 SHELL_DAMAGE = 1
-# DOCS: diagonal shells bounce off steel at most twice. The cap itself is
-# never reached in the traces; bounce counts there stop at 2.
-MAX_BOUNCES = 2  # ricochet, then blocked tile "bounce_limit"
-PIERCE_DAMAGE = 2  # DOCS, platform shell rules only
+# DOCS: diagonal shells bounce off steel at most twice. TRACE: the replays of
+# jobs 58ceb87b and ee749840 end the third steel contact as blocked "bounce_limit".
+MAX_BOUNCES = 2
+# DOCS and TRACE (replay ee749840): 2 to a tank, and the one break-through
+# destroys the block. Platform shell rules only.
+PIERCE_DAMAGE = 2
 BRICK_HP = 2
 MOUND_HP = 1
 SHIELD_TIME = 30  # remain 26 with skillCd 116 ⇒ both counted down 4 from 30 and 120
@@ -59,6 +61,9 @@ CLOAK_TIME = 30
 BOOST_TIME = 30
 PIERCE_TIME = 30
 BOMB_CD = 40
+# v8.2 shell rules only. TRACE: platform shells have no range. In the replays
+# of jobs 58ceb87b and ee749840, four shells flew 25 to 32 cells and every
+# shell ended on a tile, a tank, a rival shell, or the bounce cap.
 SHELL_RANGE = 24
 
 # LOCK score used for place, not for the dense window
