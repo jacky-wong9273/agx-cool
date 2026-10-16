@@ -264,14 +264,23 @@ function guardOn() {
   return typeof FIRE_GUARD !== "undefined" && FIRE_GUARD === true;
 }
 
+// actions._shot_cell: the cell holding the hull's center. Mid-move that is
+// the cell being left until halfway, not me.cell.
+function shotCell(obs) {
+  var x = obs.me.x, y = obs.me.y;
+  if (typeof x === "number" && typeof y === "number" && isFinite(x) && isFinite(y)) return [Math.floor(x), Math.floor(y)];
+  return cellOf(obs);
+}
+
 // actions.guarded_fire: no fire when the shot is a dud on steel or its path,
-// after a bounce, enters this cell or the cell this move heads to.
+// after a bounce, enters the shot's cell, this cell, or the move's cell.
 function guardedFire(obs, move, aim, fire) {
   if (!fire[1] || !obs.map) return fire;
+  var o = shotCell(obs);
   var c = cellOf(obs);
-  var foot = [c];
+  var foot = [o, c];
   if (move >= 1 && move <= 4) foot.push([c[0] + HEAD4[move - 1][0], c[1] + HEAD4[move - 1][1]]);
-  return fireHazard(obs.map, c[0], c[1], ((aim % 8) + 8) % 8, foot) ? [1, 0] : fire;
+  return fireHazard(obs.map, o[0], o[1], ((aim % 8) + 8) % 8, foot) ? [1, 0] : fire;
 }
 
 function turnCommands(hull, face) {

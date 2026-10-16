@@ -2515,6 +2515,16 @@ def _random_obs(gen: random.Random) -> dict:
     return match.observation(0)
 
 
+def _moving_obs(obs: dict, src, dest, frac: float, hull: int) -> dict:
+    """``obs`` with the tank part way from ``src`` to ``dest``, as the platform reports it."""
+    out = copy.deepcopy(obs)
+    me = out["me"]
+    me.update(moving=True, hull=hull, cell=list(dest))
+    me["x"] = src[0] + 0.5 + (dest[0] - src[0]) * frac
+    me["y"] = src[1] + 0.5 + (dest[1] - src[1]) * frac
+    return out
+
+
 class FireGuardTests(unittest.TestCase):
     """v8.4 fire guard: no steel dud, no shot whose bounce comes back to this cell or the move's cell."""
 
@@ -2543,6 +2553,13 @@ class FireGuardTests(unittest.TestCase):
         self.assertEqual(guarded_fire(mirror, 0, 7), [1, 1])
         self.assertEqual(guarded_fire(mirror, 1, 7), [1, 0])
         self.assertEqual(guarded_fire(mirror, 3, 7), [1, 1])
+        # Mid-move the shell leaves the cell holding the hull's center, not
+        # me.cell: early in a move east, the north-east shot still hits the
+        # (11, 9) corner and comes back; past halfway it leaves from (11, 10).
+        early = _moving_obs(corner, (10, 10), (11, 10), 1 / 3, 1)
+        late = _moving_obs(corner, (10, 10), (11, 10), 2 / 3, 1)
+        self.assertEqual(guarded_fire(early, 0, 1), [1, 0])
+        self.assertEqual(guarded_fire(late, 0, 1), [1, 1])
         cooling = _guard_obs([])
         cooling["me"]["fireCd"] = 3
         self.assertEqual(guarded_fire(cooling, 0, 2), [1, 0])
@@ -2553,6 +2570,23 @@ class FireGuardTests(unittest.TestCase):
         self.assertIn({"type": "fire"}, commands_from_heads(corner, 0, 2, 1, 0, fire_guard=True))
         self.assertEqual(turret, 0)
 
+    def test_simulator_decisions_are_stationary_so_the_shot_cell_is_me_cell(self):
+        from tank.v8.actions import _cell_of_me, _shot_cell
+
+        gen = random.Random(4)
+        match = Match(seed=4, max_ticks=300, reward_mode="rank")
+        seen = 0
+        while not match.finished and match.tick < match.max_ticks:
+            decisions = {}
+            for seat in match.begin():
+                obs = match.observation(seat)
+                self.assertFalse(obs["me"]["moving"])
+                self.assertEqual(_shot_cell(obs), _cell_of_me(obs))
+                seen += 1
+                decisions[seat] = [gen.choice(({"type": "go"}, {"type": "turn", "side": "left"}, {"type": "fire"}))]
+            match.finish(decisions)
+        self.assertGreater(seen, 100)
+
     def test_js_guard_step_and_commands_match_python(self):
         from tank.v8 import ricochet as R
         from tank.v8.actions import guarded_fire
@@ -2560,6 +2594,11 @@ class FireGuardTests(unittest.TestCase):
         gen = random.Random(20261016)
         obs_list = [_random_obs(gen) for _ in range(40)]
         obs_list += [_guard_obs([(11, 9)]), _guard_obs([(9, 9), (9, 10)]), _guard_obs([(11, 10)])]
+        for obs in obs_list[:12]:
+            cx, cy = obs["me"]["cell"]
+            hull = gen.randrange(4)
+            dx, dy = ((0, -1), (1, 0), (0, 1), (-1, 0))[hull]
+            obs_list.append(_moving_obs(obs, (cx, cy), (cx + dx, cy + dy), gen.choice((1 / 3, 2 / 3)), hull))
         rows, want = [], []
         for obs in obs_list:
             for move in range(5):

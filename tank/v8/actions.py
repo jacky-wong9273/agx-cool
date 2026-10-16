@@ -11,9 +11,9 @@ Hard blocks: no go onto solid, water, a rival, or a bomb; no aim outside
 
 Fire guard (v8.4, ``guarded_fire``): fire is also illegal when the shot is
 stopped by steel on its first cell, or when its path on the current map,
-after at least one bounce, enters the shooter's cell or the cell the
-chosen move heads to. It depends on the move and aim, so the trainer
-draws fire after them.
+after at least one bounce, enters the cell the shell leaves from, the
+tank's cell, or the cell the chosen move heads to. It depends on the move
+and aim, so the trainer draws fire after them.
 """
 
 from __future__ import annotations
@@ -40,6 +40,20 @@ def _cell_of_me(obs: dict) -> tuple[int, int]:
     if cell is not None:
         return int(cell[0]), int(cell[1])
     return int(math.floor(float(me["x"]))), int(math.floor(float(me["y"])))
+
+
+def _shot_cell(obs: dict) -> tuple[int, int]:
+    """The cell a shell leaves from: the one holding the hull's center.
+
+    Mid-move that is the cell being left until the hull is past halfway,
+    not ``me.cell`` (the destination). Platform traces: 411 of 427 fires
+    issued mid-move. A stationary tank's is ``me.cell``.
+    """
+    me = obs["me"]
+    x, y = me.get("x"), me.get("y")
+    if all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in (x, y)):
+        return int(math.floor(x)), int(math.floor(y))
+    return _cell_of_me(obs)
 
 
 def _rows(obs: dict):
@@ -110,12 +124,13 @@ def guarded_fire(obs: dict, move: int, aim: int, fire: list[int] | None = None) 
     rows = _rows(obs)
     if not out[1] or rows is None:
         return out
+    origin = _shot_cell(obs)
     cx, cy = _cell_of_me(obs)
-    foot = [(cx, cy)]
+    foot = [origin, (cx, cy)]
     if 1 <= int(move) <= 4:
         dx, dy = HEAD4[int(move) - 1]
         foot.append((cx + dx, cy + dy))
-    if fire_hazard(rows, (cx, cy), int(aim) % 8, foot):
+    if fire_hazard(rows, origin, int(aim) % 8, foot):
         out[1] = 0
     return out
 
