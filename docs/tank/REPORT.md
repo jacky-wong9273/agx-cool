@@ -24,6 +24,14 @@ Raw exports live on `main` under `traces/` (the version-3 ship commit). This `de
 
 ## Change + results log (newest first)
 
+### 2026-10-16 — v8.2 glance tip HOLD (`best.js` / net 5 @ round 9640, no POST)
+
+- **Why:** Jacky set this glance tip to `tip.json`'s best export. That file is net 5, rank 1, round 9640, weights `net_05/top1.pt`, checkpoint score −1.9667. Competition `4e549814-238e-529f-a048-6dc71fadd109`, TEST account only. Code `952d907`, result commit `e5a1f8d`. AD hard-block on `best.js` comes before any submit. An earlier prepared copy of `net_00.js` (net 0 top1 at round 7820) was withdrawn and was never posted.
+- **What changed:** `tank/runscript.js` is a byte copy of `tank/v8/v8.2-exports/best.js`. That file is identical to `net_05.js`. Every parameter matches `checkpoints/net_05/top1.pt` (max abs diff 0). Loadout `shield`. `function act(o)` is present. Poker is untouched. The main key was unused. No POST.
+- **File:** 3488475 bytes, sha256 `2e509701829d66febd1656030c1eafd9cff029724718f69e2195f9bb6bdb57e2`.
+- **Data-driven results:** No new version, no `code_hash_short` for this file, no entry `next_round`. Waiting for an AD HARD-BLOCK PASS on `best.js`. The test-key submit happens after that pass.
+- **Traces:** `tank/v8/v8.2-exports/checkpoints/tip.json`, `checkpoints/net_05/top1.json`.
+
 ### 2026-10-14 — H1.0.z cloak Ambush (`dev` only, tip-v4 candidate)
 
 - **Why:** Expert locked Ambush v4 after the version-3 shield tip missed. Roll-up of the four `2026-10-14_v3_4feadae11754_*` matches: kill-gate **3/4** (version 2 was **1/4**), stars **1, 1, 4, 2 median 1.5** (bar was ≥ 3), faults **0**, wait **~71%**, grass **≤ 2.2%**. `7b9315ca` still had 3 lives and spent ticks 596–1200 waiting on open `[4, 17]`. `8f76e226` tick 121 fired while cloak was ready and the hull was at 1 hp. H1.0.x range-4 naked abort plus critical waits produced that miss. Jacky’s override drops shield. The platform axis is Ambusher (grass and cloak); `tank/baselines/ambusher.js` is the in-repo pattern. The live rules panel supplies the star ring, stationary pickups, arena symmetry, fire reveal, and the supply orbit. H1.1 stays parked.
