@@ -134,6 +134,19 @@ BOT_HUNTER = 9
 BOT_V5 = 10
 BOT_V6 = 11
 
+# v8.4 trunk width. v8.3 was 256 (161,047 parameters); 128 is 64,151.
+# See "v8.4 size cut" in docs/tank/v8/TRAINING.md.
+HIDDEN = 128
+
+# DOCS compute budget per seat. The page does not name the JS engine.
+SOURCE_BYTES = 4 * 2**20  # kit included
+INIT_MS = 2000.0
+ACT_MS = 200.0  # per act callback
+SEAT_CPU_S = 10.0  # whole match, initialization included
+HEAP_BYTES = 128 * 2**20
+LOAD_FACTOR = 1.5  # "CPU time under load ... may be about 1.5 times"
+MAX_ACTS = MAX_TICKS // 2  # act is called at least 2 ticks apart
+
 # v8.2 budget. --full is 50 star-curriculum rounds, then this many full rounds.
 FULL_ROUNDS = 10_000
 STAR_WARMUP_ROUNDS = 50

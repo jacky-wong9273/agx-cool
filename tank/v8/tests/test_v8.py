@@ -1029,7 +1029,7 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertEqual(full.eval_every, 20)
         self.assertEqual(full.eval_rounds, 3)
         self.assertEqual(full.scripted_tables, 3)
-        self.assertEqual(full.hidden, 256)
+        self.assertEqual(full.hidden, 128)
         self.assertEqual(full.lr, 1e-3)
         self.assertEqual(full.lr_end, 1e-4)
         self.assertEqual(full.warmup, 20)
@@ -2751,6 +2751,48 @@ class RuntimeTests(unittest.TestCase):
         vectors.append(encode_obs(match.observation(0)))
         with tempfile.TemporaryDirectory() as tmp:
             self.assertLessEqual(check_forward(net, vectors, Path(tmp)), 1e-5)
+
+
+class BudgetTests(unittest.TestCase):
+    """v8.4 size cut: hidden 128 and the seat CPU projection."""
+
+    def test_default_width_and_parameter_count(self):
+        from tank.v8.constants import HIDDEN
+
+        self.assertEqual(feature_dim(), 348)
+        self.assertEqual(HIDDEN, 128)
+        self.assertEqual(DecisionNet(feature_dim()).hidden, HIDDEN)
+        for hidden in (64, 128, 256):
+            params = sum(p.numel() for p in DecisionNet(feature_dim(), hidden).parameters())
+            self.assertEqual(params, hidden * hidden + 373 * hidden + 23)
+
+    def test_verdict_applies_the_load_factor_to_every_limit(self):
+        from tank.v8.budget import verdict
+        from tank.v8.constants import LOAD_FACTOR, MAX_ACTS, SEAT_CPU_S, SOURCE_BYTES
+
+        self.assertEqual(MAX_ACTS, 600)
+        ok = verdict(2**20, 100.0, 5.0, 20.0)
+        self.assertTrue(ok["ok"])
+        self.assertAlmostEqual(ok["seat_s"], (100.0 + 5.0 * 600) * LOAD_FACTOR / 1000.0)
+        edge_ms = SEAT_CPU_S * 1000.0 / LOAD_FACTOR / MAX_ACTS
+        self.assertTrue(verdict(0, 0.0, edge_ms * 0.99, 1.0)["checks"]["seat"])
+        self.assertFalse(verdict(0, 0.0, edge_ms * 1.01, 1.0)["checks"]["seat"])
+        self.assertFalse(verdict(SOURCE_BYTES + 1, 0.0, 0.0, 0.0)["checks"]["source"])
+        self.assertFalse(verdict(0, 1400.0, 0.0, 0.0)["checks"]["init"])
+        self.assertFalse(verdict(0, 0.0, 0.0, 140.0)["checks"]["act"])
+
+    def test_measure_runs_a_module_and_counts_its_weights(self):
+        from tank.v8.budget import measure, observations
+
+        torch.manual_seed(0)
+        net = DecisionNet(feature_dim(), 8)
+        src = render_module(net, "shield", fire_guard=True)
+        r = measure(src, observations(6), engines=("node",), label="h8")
+        self.assertEqual(r["params"], sum(p.numel() for p in net.parameters()))
+        self.assertEqual(r["source_bytes"], len(src.encode("utf-8")))
+        self.assertEqual(r["worst"], "node")
+        self.assertTrue(r["ok"])
+        self.assertGreater(r["engines"]["node"]["mean_act_ms"], 0.0)
 
 
 if __name__ == "__main__":

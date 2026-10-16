@@ -13,7 +13,7 @@ import math
 import torch
 import torch.nn as nn
 
-from tank.v8.constants import N_AIM, N_FIRE, N_LOADOUT, N_MOVE, N_UTIL
+from tank.v8.constants import HIDDEN, N_AIM, N_FIRE, N_LOADOUT, N_MOVE, N_UTIL
 
 POLICY_HEADS = ("move", "aim", "fire", "util", "loadout")
 # Small policy-logit weights start every head near uniform (PPO practice).
@@ -39,7 +39,7 @@ def init_std(name: str, fan_in: int) -> float:
 
 
 class DecisionNet(nn.Module):
-    def __init__(self, in_dim: int, hidden: int = 256):
+    def __init__(self, in_dim: int, hidden: int = HIDDEN):
         super().__init__()
         self.in_dim = in_dim
         self.hidden = hidden

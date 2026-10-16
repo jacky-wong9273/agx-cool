@@ -35,7 +35,9 @@ into ``--minibatches`` (2), and stops a net's round early past 1.5 x
 ``--target-kl`` (0.02). See docs/tank/v8/TRAINING.md.
 
 ``--full`` plays 50 star-curriculum rounds, then exactly ``--rounds`` (10000)
-rounds of 1200 ticks at hidden width 256. There is no early stop. The
+rounds of 1200 ticks at hidden width 128 (``--hidden``; v8.3 was 256, and
+``python -m tank.v8.budget`` measures both against the seat CPU budget).
+There is no early stop. The
 curriculum spawns every star site, pays +8 per star, and adds a signed
 dense bonus for each Manhattan cell closed toward the map center. Those
 50 rounds are the linear learning-rate warmup. Farmers are not benched.
@@ -94,6 +96,7 @@ from tank.v8.constants import (
     FORFEIT_RATE_MAX,
     FORFEIT_RATE_MIN,
     FULL_ROUNDS,
+    HIDDEN,
     IDLE_PENALTY,
     LOADOUTS,
     N_AIM,
@@ -203,7 +206,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     p.add_argument("--rounds", type=int, default=None)
     p.add_argument("--ticks", type=int, default=None)
-    p.add_argument("--hidden", type=int, default=256)
+    p.add_argument("--hidden", type=int, default=HIDDEN, help=f"trunk width (default {HIDDEN}); 256 is the v8.3 width")
     p.add_argument("--lr", type=float, default=1e-3, help="Adam peak learning rate")
     p.add_argument("--lr-end", type=float, default=1e-4, help="cosine floor at the last round of the 10k")
     p.add_argument(
