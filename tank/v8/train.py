@@ -550,7 +550,7 @@ class FrozenPool:
         self._rpc({"op": "reset", "slot": str(bot)})
 
     def act(self, bot: int, obs: dict) -> dict:
-        res = self._rpc({"op": "act", "slot": str(bot), "obs": {k: v for k, v in obs.items() if k != "_map"}})
+        res = self._rpc({"op": "act", "slot": str(bot), "obs": {k: v for k, v in obs.items() if not k.startswith("_")}})
         if not res.get("ok"):
             return fallback_act(bool(obs.get("first")))
         out = res.get("out") or {}
@@ -1938,7 +1938,9 @@ def held_league(nets, pool, args, device: str, prefix: str = "") -> dict:
     return summarize_eval(eval_stats)
 
 
-def export_all(nets, report, out: Path, device: str, best_net: int | None = None, fire_guard: bool = False) -> dict:
+def export_all(
+    nets, report, out: Path, device: str, best_net: int | None = None, fire_guard: bool = False, engine: str = "platform"
+) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     hashes = {}
     chosen = {}
@@ -1954,7 +1956,7 @@ def export_all(nets, report, out: Path, device: str, best_net: int | None = None
             feat = [0.0] * feature_dim()
             loadout = LOADOUTS[greedy_loadout(net, feat, device)]
         chosen[str(i)] = loadout
-        write_module(out / f"net_{i:02d}.js", net, loadout, fire_guard=fire_guard)
+        write_module(out / f"net_{i:02d}.js", net, loadout, fire_guard=fire_guard, engine=engine)
         hashes[str(i)] = weights_sha256(net)
         (out / f"net_{i:02d}.weights.json").write_text(
             json.dumps({"loadout": loadout, "sha256": hashes[str(i)], "state": export_state(net)})
@@ -2158,11 +2160,24 @@ def main(argv: list[str] | None = None) -> dict:
         if not args.skip_eval:
             report = held_league(nets, pool, args, device, prefix="")
         exported = export_all(
-            nets, report, out, device, best_net=tip.get("net") if tip else None, fire_guard=args.fire_guard
+            nets,
+            report,
+            out,
+            device,
+            best_net=tip.get("net") if tip else None,
+            fire_guard=args.fire_guard,
+            engine=args.engine,
         )
         # Holdout features: real observations + uniform noise in [-1, 1].
         log("parity start")
-        probe = Match(seed=args.seed, map_name="iron", max_ticks=30, reward_mode=args.reward)
+        probe = Match(
+            seed=args.seed,
+            map_name="iron",
+            max_ticks=30,
+            reward_mode=args.reward,
+            shell_rules=args.shell_rules,
+            engine=args.engine,
+        )
         obs_list = []
         seats = probe.begin()
         for s in seats:

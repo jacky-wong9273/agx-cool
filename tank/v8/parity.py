@@ -27,6 +27,7 @@ for (const row of payload.rows) {
   else if (row.kind === "act") out.push(sandbox.act(row.obs));
   else if (row.kind === "commands") out.push(sandbox.commandsFromHeads(row.obs, row.move, row.aim, row.fire, row.util));
   else if (row.kind === "guard") out.push(sandbox.guardedFire(row.obs, row.move, row.aim, sandbox.legalMasks(row.obs).fire));
+  else if (row.kind === "masks") out.push(sandbox.legalMasks(row.obs));
   else if (row.kind === "step") out.push(sandbox.shellStep(row.rows, row.x, row.y, row.d, row.b));
 }
 process.stdout.write(JSON.stringify(out));
@@ -72,8 +73,8 @@ def max_abs(a, b) -> float:
 
 
 def kit_view(obs: dict) -> dict:
-    """``obs`` as ``act`` hands it to encodeObs: the cached map in ``map``, no ``_map``."""
-    out = {k: v for k, v in obs.items() if k != "_map"}
+    """``obs`` as ``act`` hands it to encodeObs: the cached map in ``map``, no private ``_`` keys."""
+    out = {k: v for k, v in obs.items() if not k.startswith("_")}
     rows = obs.get("map") or obs.get("_map")
     if rows:
         out["map"] = rows
@@ -81,17 +82,23 @@ def kit_view(obs: dict) -> dict:
 
 
 def check_features(obs_list: list[dict], tmp: Path) -> float:
-    """JS encodeObs vs features.encode_obs. A tiny WEIGHTS stub is enough."""
+    """JS encodeObs vs features.encode_obs. A tiny WEIGHTS stub is enough.
+
+    Python reads the engine from each observation's ``_engine``, the JS from
+    the module's ENGINE, so each engine's observations run in its own module.
+    """
     stub = DecisionNet(feature_dim(), 4)
-    src = render_module(stub, "shield")
-    rows = [{"kind": "feat", "obs": kit_view(obs)} for obs in obs_list]
-    got = run_js(src, rows, tmp)
     worst = 0.0
-    for obs, js in zip(obs_list, got):
-        py = encode_obs(obs)
-        if len(py) != len(js):
-            raise AssertionError(f"feature length py {len(py)} js {len(js)}")
-        worst = max(worst, max_abs(py, js))
+    engines = sorted({obs.get("_engine", "platform") for obs in obs_list})
+    for engine in engines:
+        group = [obs for obs in obs_list if obs.get("_engine", "platform") == engine]
+        src = render_module(stub, "shield", engine=engine)
+        got = run_js(src, [{"kind": "feat", "obs": kit_view(obs)} for obs in group], tmp / engine)
+        for obs, js in zip(group, got, strict=True):
+            py = encode_obs(obs)
+            if len(py) != len(js):
+                raise AssertionError(f"feature length py {len(py)} js {len(js)}")
+            worst = max(worst, max_abs(py, js))
     return worst
 
 

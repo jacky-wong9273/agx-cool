@@ -641,6 +641,10 @@ class Match:
         # Not a platform key: the map the kit has cached (game.map). Python
         # encoders read it when ``map`` is absent; FrozenPool strips it.
         obs["_map"] = rows
+        if not self.platform:
+            # Not a platform key either: features and masks keep the v8.3
+            # encoding on this engine (30-tick skills, bombs block a go).
+            obs["_engine"] = self.engine
         return obs
 
     def _effects(self, t: Tank) -> dict:

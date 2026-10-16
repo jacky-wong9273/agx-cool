@@ -9,7 +9,9 @@ Heads
 Hard blocks: no go onto solid, water, or a cell a rival holds (both ends
 of a rival's move in progress, as the platform rejects it); no aim outside
 0..7; queue length ≤ 16; empty plans become a single wait. Bombs do not
-block a go on the platform (TRACE), so they are not masked.
+block a go on the platform (TRACE), so they are not masked. The v8.2
+engine (observations with ``_engine``) blocks a go onto a bomb or a rival's
+destination only, so there the mask is the v8.3 one.
 
 Fire guard (v8.4, ``guarded_fire``): fire is also illegal when the shot is
 stopped by steel on its first cell, or when its path on the current map,
@@ -126,9 +128,15 @@ def blocked_cell(obs: dict, x: int, y: int) -> bool:
     ch = rows[y][x]
     if ch not in PASSABLE:
         return True
+    v82 = obs.get("_engine") == "v8.2"
     for r in obs.get("rivals") or []:
-        if (x, y) in _rival_cells(r):
+        if (x, y) in (_rival_cells(r)[:1] if v82 else _rival_cells(r)):
             return True
+    if v82:
+        for b in obs.get("bombs") or []:
+            bx, by = (float(b["x"]), float(b["y"])) if isinstance(b, dict) else (float(b[0]), float(b[1]))
+            if int(math.floor(bx)) == x and int(math.floor(by)) == y:
+                return True
     return False
 
 

@@ -21,7 +21,9 @@ from tank.v8.actions import commands_from_heads, fallback_act, masks, sanitize_c
 from tank.v8.arena import SPAWN_CELLS, generate_arena, load_map, rotate90, symmetric
 from tank.v8.calibrate import reward_report, taken_out_anchors
 from tank.v8.constants import (
+    BOOST_TIME,
     CELL_UNITS,
+    CLOAK_TIME,
     HEAD4,
     FORFEIT_RESPAWN_TICKS,
     LIVES,
@@ -30,6 +32,7 @@ from tank.v8.constants import (
     MAX_AMMO,
     MAX_BOUNCES,
     MAX_HP,
+    PIERCE_TIME,
     PLACE_DEFAULT,
     PLACE_JACKY,
     PLACE_RANK,
@@ -55,7 +58,7 @@ from tank.v8.model import (
     param_count,
     weights_sha256,
 )
-from tank.v8.parity import check_features, check_forward, run_js
+from tank.v8.parity import check_features, check_forward, kit_view, run_js
 from tank.v8.reward import (
     forfeit_penalty,
     official_rules,
@@ -773,6 +776,45 @@ class FeatureTests(unittest.TestCase):
             first = weights_sha256(net)
             self.assertEqual(first, weights_sha256(net))
             self.assertEqual(len(first), 64)
+
+    def test_v82_engine_keeps_the_v83_encoding_and_move_mask_in_python_and_js(self):
+        """6b14f13 scaled cloak, boost, and pierce by 30 and masked a go onto a bomb or a rival's cell only."""
+        names = feature_names()
+        cases = []
+        for reward, engine in (("default", "v8.2"), ("rank", "platform")):
+            match = Match(seed=4, map_name="iron", max_ticks=20, reward_mode=reward)
+            self.assertEqual(match.engine, engine)
+            match.begin()
+            obs = match.observation(0)
+            self.assertEqual(obs.get("_engine"), "v8.2" if engine == "v8.2" else None)
+            obs["me"]["effects"] = {"cloak": 15, "boost": 15, "pierce": 15}
+            obs["me"]["pierce"] = False
+            cx, cy = obs["me"]["cell"]
+            face = next(f for f in range(4) if masks(obs)["move"][f + 1])
+            dx, dy = HEAD4[face]
+            bomb = copy.deepcopy(obs)
+            bomb["bombs"] = [[cx + dx + 0.5, cy + dy + 0.5, 10, 1]]
+            rival = copy.deepcopy(obs)
+            rival["rivals"] = [
+                {"seat": 1, "x": cx + 2 * dx + 0.5, "y": cy + 2 * dy + 0.5, "cell": [cx + 2 * dx, cy + 2 * dy],
+                 "hull": face, "turret": 0, "hp": 3, "moving": True, "effects": {}}
+            ]
+            cases.append((engine, obs, bomb, rival, face))
+        for engine, obs, bomb, rival, face in cases:
+            feat = encode_obs(obs)
+            scale = 30 if engine == "v8.2" else None
+            for key, platform in (("me_cloak", CLOAK_TIME), ("me_boost", BOOST_TIME), ("me_pierce", PIERCE_TIME)):
+                self.assertAlmostEqual(feat[names.index(key)], 15 / (scale or platform), msg=(engine, key))
+            self.assertEqual(masks(bomb)["move"][face + 1], 0 if engine == "v8.2" else 1, engine)
+            self.assertEqual(masks(rival)["move"][face + 1], 1 if engine == "v8.2" else 0, engine)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertLessEqual(check_features([c[1] for c in cases] + [c[2] for c in cases], Path(tmp)), 1e-12)
+            for engine, obs, bomb, rival, _face in cases:
+                src = render_module(DecisionNet(feature_dim(), 4), "shield", engine=engine)
+                rows = [{"kind": "masks", "obs": kit_view(o)} for o in (obs, bomb, rival)]
+                got = run_js(src, rows, Path(tmp) / engine)
+                for o, js in zip((obs, bomb, rival), got, strict=True):
+                    self.assertEqual(js, masks(o), engine)
 
     def test_js_act_waits_on_nan_and_loadout_only_on_first(self):
         torch.manual_seed(3)

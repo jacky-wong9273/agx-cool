@@ -339,7 +339,7 @@ def from_sim(seed: int, policies: list[str], map_name: str = "platform", engine:
                 offsets[seat] = 0
                 spec = policies[seat]
                 if _policy_file(spec) is not None:
-                    res = bridge.rpc({"op": "act", "slot": str(seat), "obs": {k: v for k, v in obs.items() if k != "_map"}})
+                    res = bridge.rpc({"op": "act", "slot": str(seat), "obs": {k: v for k, v in obs.items() if not k.startswith("_")}})
                     out = res.get("out") or {}
                     if obs.get("first") and out.get("loadout") in LOADOUTS:
                         m.tanks[seat].skill = out["loadout"]

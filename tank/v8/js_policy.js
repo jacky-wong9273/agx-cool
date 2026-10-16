@@ -1,6 +1,6 @@
 // Shared v8 policy runtime. Training's features.py / actions.py are the schema;
 // this file is the AGX drop-in. Parity tests keep the two on the same numbers.
-// WEIGHTS and LOADOUT are injected by the exporter above this file.
+// WEIGHTS, LOADOUT, FIRE_GUARD, and ENGINE are injected by the exporter above this file.
 
 var HEAD4 = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 var HEAD8 = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
@@ -14,6 +14,10 @@ var CELL_UNITS = 6, SPEED_NORMAL = 2, SPEED_BOOST = 3;
 var FEAT_KILLS = 10, FEAT_STARS = 10, FEAT_SCORE = 60;
 var RIVAL_SLOTS = 3, PICKUP_SLOTS = 8, SHELL_SLOTS = 6, BOMB_SLOTS = 4, MAP_R = 2;
 var MAX_BOUNCES = 2, GUARD_STEPS = 63;
+// A net trained on the v8.2 engine keeps its encoding (features.effect_times)
+// and move mask (actions.blocked_cell).
+var ENGINE_V82 = typeof ENGINE !== "undefined" && ENGINE === "v8.2";
+if (ENGINE_V82) { CLOAK_TIME = 30; BOOST_TIME = 30; PIERCE_TIME = 30; }
 
 function effectOf(effects, key) {
   if (!effects) return 0;
@@ -175,6 +179,7 @@ function cellOf(obs) {
 }
 
 // actions.blocked_cell: a rival holds its cell and, mid-move, the cell it left.
+// On the v8.2 engine: a rival's cell only, and bombs block.
 function blockedCell(obs, x, y) {
   var rows = obs.map;
   var size = +obs.size || (rows ? rows.length : 0);
@@ -188,9 +193,18 @@ function blockedCell(obs, x, y) {
     var rc = r.cell || [Math.floor(+r.x), Math.floor(+r.y)];
     var rx = rc[0] | 0, ry = rc[1] | 0;
     if (rx === x && ry === y) return true;
-    if (r.moving) {
+    if (r.moving && !ENGINE_V82) {
       var d = HEAD4[(((+r.hull || 0) % 4) + 4) % 4];
       if (rx - d[0] === x && ry - d[1] === y) return true;
+    }
+  }
+  if (ENGINE_V82) {
+    var bombs = obs.bombs || [];
+    for (i = 0; i < bombs.length; i++) {
+      var b = bombs[i];
+      var bx = b.length === undefined ? +b.x : +b[0];
+      var by = b.length === undefined ? +b.y : +b[1];
+      if (Math.floor(bx) === x && Math.floor(by) === y) return true;
     }
   }
   return false;

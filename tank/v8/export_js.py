@@ -56,7 +56,10 @@ def weights_literal(weights: dict, compact: bool) -> str:
     return "{" + ", ".join(items) + "}"
 
 
-def render_module(net: DecisionNet, loadout: str, fire_guard: bool = False, compact: bool = True) -> str:
+def render_module(
+    net: DecisionNet, loadout: str, fire_guard: bool = False, compact: bool = True, engine: str = "platform"
+) -> str:
+    """``engine`` is the simulator the net trained on; ``v8.2`` keeps the v8.3 encoding and move mask."""
     blobs = export_state(net)
     weights = {k: v for k, v in blobs.items() if k not in ("in_dim", "hidden")}
     loadout = (loadout or "shield")[:16]
@@ -66,11 +69,14 @@ def render_module(net: DecisionNet, loadout: str, fire_guard: bool = False, comp
         "// No rule-policy fallback. FIRE_GUARD masks fire that is a steel dud or can bounce back.\n"
         f"const LOADOUT = {json.dumps(loadout)};\n"
         f"const FIRE_GUARD = {'true' if fire_guard else 'false'};\n"
+        f"const ENGINE = {json.dumps(engine)};\n"
         f"const WEIGHTS = {weights_literal(weights, compact)};\n"
     )
     return header + "\n" + RUNTIME.read_text()
 
 
-def write_module(path: Path, net: DecisionNet, loadout: str, fire_guard: bool = False, compact: bool = True) -> None:
+def write_module(
+    path: Path, net: DecisionNet, loadout: str, fire_guard: bool = False, compact: bool = True, engine: str = "platform"
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(render_module(net, loadout, fire_guard=fire_guard, compact=compact))
+    path.write_text(render_module(net, loadout, fire_guard=fire_guard, compact=compact, engine=engine))
