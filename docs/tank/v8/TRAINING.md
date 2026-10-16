@@ -15,7 +15,7 @@ v8.3 is stacked on the v8.2 warm-50 revise (`952d907`, PR #41) and changes the r
 - the place bonus is linear and zero-sum on the platform's standings;
 - a 200-round bridge anneals the warm star curriculum into the full game, so round 51 is not a reward cliff.
 
-In rank mode the simulator plays the platform's star, pickup, and standings rules. The console and the log print every seat's reward by term on every round. The Gaussian init, the export, the parity gate, and the 4 MiB source cap are unchanged. `--reward default` is the v8.2 reward on the v8.2 simulator, bit for bit, so the run Jacky started on `952d907` can still be reproduced. `tank/runscript.js` is not touched, and nothing here is tipped.
+In rank mode the simulator plays the platform's star, pickup, and standings rules. The console and the log print every seat's reward by term on every round. The Gaussian init, the export, the parity gate, and the 4 MiB source cap are unchanged. `--reward default --hidden 256` is the v8.2 reward on the v8.2 simulator, bit for bit, so the run Jacky started on `952d907` can still be reproduced. Without `--hidden 256` it trains the v8.2 game at the v8.4 width. `tank/runscript.js` is not touched, and nothing here is tipped.
 
 ## Start the run
 
@@ -38,6 +38,8 @@ To train v8.3 exactly on this branch:
 ```bash
 bash tank/v8/run.sh --full --shell-rules v8.2 --fire-guard off --wasted-shot 0 --hidden 256
 ```
+
+Checked against `6b14f13` (seed 20261015, `--star-warmup 2 --rounds 2 --eval-every 0 --device cpu`, `OMP_NUM_THREADS=1`): those flags give the v8.3 rank run's eight weight hashes (net 0 `607e005308ad25ce`), and `--reward default --hidden 256` gives the v8.2-reward run's eight (net 0 `c12b70b8dff6f94e`). The logs match line for line once the new shot and wasted columns are dropped.
 
 Pass `--full` every time. Without it, `run.sh` only runs the long loop when `torch.cuda.is_available()` is true, so a CPU-only torch wheel silently turns the slot into a 2-round smoke. Smoke skips the curriculum.
 
@@ -434,7 +436,7 @@ The 300-round A/B shows it. On warm round 1, rank at `/50` had a critic explaine
 There were four runs: CPU, seed 20261015, 50 warm rounds then `--rounds 300`, held check every 20 rounds, and `OMP_NUM_THREADS=2` so two could share the sandbox. The rank arms use `--bridge 100`, which leaves 200 rounds of the full game. There is one seed per arm, so a few points either way is noise.
 
 ```bash
-# v8.2, on 952d907. This branch with --reward default plays the same rounds bit for bit:
+# v8.2, on 952d907. The v8.3 branch with --reward default (v8.4: add --hidden 256) plays the same rounds bit for bit:
 # 2 warm + 2 full rounds give identical boards, rewards, PPO lines, and weight hash 9d16465f52da104e.
 python3 -m tank.v8.train --full --rounds 300 --device cpu --sample-every 100 --out /tmp/ab/base
 python3 -m tank.v8.train --full --rounds 300 --bridge 100 --value-scale 50 --device cpu --sample-every 100 --out /tmp/ab/rank
@@ -693,7 +695,7 @@ PPO is factored across move, aim, fire, and util. The loadout head is trained on
 | `--star-warmup-center` | 0.5 | 0.5 | Manhattan-cell breadcrumb during the curriculum. The full phase passes 0. `0` disables. |
 | `--rounds` | 10000 | 2 | Full-phase rounds after the curriculum. The run trains all of them. |
 | `--ticks` | 1200 | 100 | Match length. |
-| `--hidden` | 128 | 128 | Trunk width. 256 is v8.3 (1.86 MiB, about 4.9 s of the 10 s seat budget on the slowest engine). Check any other width with `python -m tank.v8.budget --hidden H`. |
+| `--hidden` | 128 | 128 | Trunk width. 256 is v8.3 (1.86 MiB, about 4.9 s of the 10 s seat budget on the slowest engine). Check any other width with `python3 -m tank.v8.budget --hidden H`. |
 | `--reward` | `rank` | `rank` | `rank`, `default` (v8.2), `locked`, `place_only`, `place_jacky`. Rank plays the platform rules; the others keep the v8.2 simulator. |
 | `--shell-rules` | `platform` with `rank`, else `v8.2` | same | `platform`: steel ricochet, brick and mounds absorb, own-shell self-hits, 2-damage pierce. `v8.2`: the v8.2 and v8.3 shells. |
 | `--fire-guard` | `on` with platform shells, else `off` | same | Masks fire that is a steel dud or can bounce back onto the shooter. Also writes `FIRE_GUARD` into the export. |

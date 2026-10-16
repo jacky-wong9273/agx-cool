@@ -39,8 +39,8 @@ Useful flags:
 bash tank/v8/run.sh --full                 # 50 curriculum + 10000 x 1200 (first 200 are the bridge), rank reward, v8.4 shells
 bash tank/v8/run.sh --full --device cpu    # same run, forced onto the CPU
 bash tank/v8/run.sh --full --shell-rules v8.2 --fire-guard off --wasted-shot 0 --hidden 256  # v8.3 exactly
-python -m tank.v8.budget --module tank/v8/exports/best.js   # seat CPU budget of an export
-bash tank/v8/run.sh --full --reward default  # the v8.2 reward and simulator, as trained on 952d907
+python3 -m tank.v8.budget --module tank/v8/exports/best.js  # seat CPU budget of an export
+bash tank/v8/run.sh --full --reward default --hidden 256  # the v8.2 reward and simulator, as trained on 952d907
 bash tank/v8/run.sh --full --forfeit-ema 0 # rank reward with the forfeit rate held at --forfeit-rate (1.0)
 bash tank/v8/run.sh --full --reward locked # PR #39 reward (no idle, no star-denied, seat tiebreak)
 bash tank/v8/run.sh --full --idle-penalty 0 --star-denied 0   # default reward without the two shaping terms
