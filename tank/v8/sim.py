@@ -398,8 +398,17 @@ class Match:
         self._acting: list[int] | None = None
         self._held: dict[int, set] | None = None
         self._goes: list[tuple[Tank, int]] = []
-        # Platform engine: this tick's clashes, (shells, platform event x/y).
+        # This tick's shell and bomb outcomes with the platform event x/y, for
+        # tank.v8.viewer_export: fired shells (shell, origin x/y, dir),
+        # ricochets and clashes (shell(s), x/y), blocked (shell, x/y, tile),
+        # explosions (bomb, cells) and hits (target, shooter, damage, shield
+        # absorbed, cause, x/y or None for the hull, shell or bomb).
+        self.fired: list[tuple[Shell, tuple[float, float], int]] = []
+        self.ricochets: list[tuple[Shell, tuple[float, float]]] = []
         self.clashes: list[tuple[list[Shell], tuple[float, float]]] = []
+        self.blocked: list[tuple[Shell, tuple[float, float], str]] = []
+        self.explosions: list[tuple[Bomb, list]] = []
+        self.hits: list[tuple[int, int | None, int, int, str, tuple[float, float] | None, object]] = []
         self.spawn_shift = self.rng.randrange(4) if self.platform else 2
         skills = loadouts or ["shield"] * 4
         self.tanks = [self._make_tank(s, skills[s]) for s in range(4)]
@@ -748,6 +757,12 @@ class Match:
         decisions = decisions or {}
         acting = self._acting if self._acting is not None else self.seats_to_act()
         self._acting = None
+        self.fired = []
+        self.ricochets = []
+        self.clashes = []
+        self.blocked = []
+        self.explosions = []
+        self.hits = []
         for seat in acting:
             tank = self.tanks[seat]
             cmds = decisions.get(seat)
@@ -1094,6 +1109,7 @@ class Match:
             kind=kind,
         )
         self.shells.append(shell)
+        self.fired.append((shell, (cx + 0.5, cy + 0.5), shell.direc))
         if self.platform:
             shell.fresh = False
             return
@@ -1227,8 +1243,11 @@ class Match:
         5. the blocks take the step's damage, except from a cancelled shell
            (1 of 1 at the half step; ASSUME the same for an end-cell clash).
 
-        ``clashes`` keeps this tick's groups with the platform's event x/y.
+        ``ricochets``, ``clashes`` and ``blocked`` keep this tick's events with
+        the platform's x/y; a ricochet is logged at the half-step point of the
+        incoming direction (TRACE: 92 of 92 in TEST 58ceb87b and ee749840).
         """
+        self.ricochets, self.blocked = [], []
         stepped = []
         for s in self.shells:
             if not s.alive:
@@ -1237,10 +1256,12 @@ class Match:
                 s.fresh = False
                 continue
             cx, cy = s.ux // CELL_UNITS, s.uy // CELL_UNITS
-            direc = s.direc
+            direc, bounces = s.direc, s.bounces
             dx, dy = HEAD8[direc]
             blocks: list[tuple[int, int, int]] = []
             self._advance_platform(s, blocks)
+            if s.bounces > bounces:
+                self.ricochets.append((s, (cx + 0.5 + dx / 2, cy + 0.5 + dy / 2)))
             stepped.append((s, (cx, cy), direc, (2 * cx + 1 + dx, 2 * cy + 1 + dy), s.alive, blocks))
         for s, start, direc, _, flying, _ in stepped:
             if flying:
@@ -1301,11 +1322,29 @@ class Match:
                 for sx, sy in sides:
                     damage(sx, sy)
             s.alive = False
+            if self.platform:
+                self._log_blocked(s, cx, cy, struck)
             return
         s.direc = direc
         s.bounces = bounces
         if (nx, ny) != (cx, cy):
             self._place_shell(s, nx, ny)
+
+    def _log_blocked(self, s: Shell, cx: int, cy: int, struck: tuple[int, int] | None) -> None:
+        """The platform's ``blocked`` event: at the half-step point, the tile stopped on or ``bounce_limit``.
+
+        TRACE (TEST 58ceb87b, ee749840): 216 of 216 at the half-step point.
+        A steel stop on a diagonal is the bounce cap; a squeeze names a side.
+        """
+        dx, dy = HEAD8[s.direc]
+        if struck is not None:
+            tile = ricochet.tile_of(self.tiles, *struck)
+        else:
+            sides = (ricochet.tile_of(self.tiles, cx + dx, cy), ricochet.tile_of(self.tiles, cx, cy + dy))
+            tile = "s" if "s" in sides else sides[0]
+        if tile == "s" and dx and dy:
+            tile = "bounce_limit"
+        self.blocked.append((s, (cx + 0.5 + dx / 2, cy + 0.5 + dy / 2), tile))
 
     def _place_shell(self, s: Shell, x: int, y: int) -> None:
         s.ux = x * CELL_UNITS + CELL_UNITS // 2
@@ -1378,10 +1417,17 @@ class Match:
             return True
         if not half or start is None or direc is None:
             return False
-        dx, dy = HEAD8[direc]
-        hx = start[0] * CELL_UNITS + CELL_UNITS // 2 + dx * (CELL_UNITS // 2)
-        hy = start[1] * CELL_UNITS + CELL_UNITS // 2 + dy * (CELL_UNITS // 2)
+        hx, hy = self._half_step(start, direc)
         return 2 * abs(t.ux - hx) < CELL_UNITS and 2 * abs(t.uy - hy) < CELL_UNITS
+
+    @staticmethod
+    def _half_step(start: tuple[int, int], direc: int) -> tuple[int, int]:
+        """The start cell's center plus half a step along ``direc``, in units."""
+        dx, dy = HEAD8[direc]
+        return (
+            start[0] * CELL_UNITS + CELL_UNITS // 2 + dx * (CELL_UNITS // 2),
+            start[1] * CELL_UNITS + CELL_UNITS // 2 + dy * (CELL_UNITS // 2),
+        )
 
     def _resolve_shell(
         self, s: Shell, start: tuple[int, int] | None = None, direc: int | None = None, box: bool = True, half: bool = True
@@ -1392,8 +1438,9 @@ class Match:
         tanks. platform: a shell that has bounced hits its owner too, and
         every shell stops on the first tank it hits (ASSUME for pierce; the
         rules page lists only the 2 damage and the break-through). The
-        platform engine runs the swap and box tests as separate passes
-        (``_move_shells_platform``).
+        platform engine runs the half-step and box tests as separate passes
+        (``_move_shells_platform``) and logs the hit at the end cell's
+        center or the half-step point.
         """
         if not s.alive:
             return
@@ -1408,9 +1455,15 @@ class Match:
                 continue
             if t.seat == s.owner and not (platform and s.bounces > 0):
                 continue
+            at = None
             if self.platform:
                 if not self._shell_meets(t, cell, start, direc, box, half):
                     continue
+                if box and t.covers(*cell):
+                    at = (cell[0] + 0.5, cell[1] + 0.5)
+                else:
+                    hx, hy = self._half_step(start, direc)
+                    at = (hx / CELL_UNITS, hy / CELL_UNITS)
             elif t.cell != cell:
                 continue
             s.hit.add(t.seat)
@@ -1418,7 +1471,7 @@ class Match:
                 t.self_hits += 1
             else:
                 s.scored = True
-            self.hurt(t, damage, s.owner, cause="shell")
+            self.hurt(t, damage, s.owner, cause="shell", at=at, source=s)
             if not passes:
                 s.alive = False
                 return
@@ -1443,24 +1496,33 @@ class Match:
             out.append(group)
         return out
 
-    def hurt(self, tank: Tank, amount: int, shooter: int | None, cause: str = "shell") -> None:
+    def hurt(
+        self, tank: Tank, amount: int, shooter: int | None, cause: str = "shell", at: tuple[float, float] | None = None, source: object = None
+    ) -> None:
         """Apply damage.
 
-        Shield absorbs are not hull ``hp_lost``. Spawn guard ignores the hit.
-        The killing blow records only the hull points removed. ``_die`` does
-        not add another penalty for the life into ``hp_lost_win``.
+        Shield absorbs are not hull ``hp_lost``. Spawn guard ignores the hit
+        (TRACE: 12 of 12 hits on a guarded tank keep hp and shield_hp; the
+        platform logs a ``shield_block`` of the whole damage). The killing
+        blow records only the hull points removed. ``_die`` does not add
+        another penalty for the life into ``hp_lost_win``. ``at`` is the
+        platform's hit x/y (None: the hull's position) and ``source`` the
+        shell or bomb, both for ``hits`` only.
         """
         if not tank.alive or amount <= 0:
             return
         if shooter is not None and shooter != tank.seat:
             self.tanks[shooter].damage_dealt += amount
         if tank.spawn_guard > 0:
+            self.hits.append((tank.seat, shooter, amount, amount, cause, at, source))
             return
         left = amount
+        absorb = 0
         if tank.shield > 0 and tank.shield_hp > 0:
             absorb = min(tank.shield_hp, left)
             tank.shield_hp -= absorb
             left -= absorb
+        self.hits.append((tank.seat, shooter, amount, absorb, cause, at, source))
         if left <= 0:
             return
         dealt = min(tank.hp, left)
@@ -1621,6 +1683,7 @@ class Match:
         owner.bomb_active = False
         owner.bomb_cd = BOMB_CD
         cells, struck = self.blast(bomb.cell)
+        self.explosions.append((bomb, cells))
         for x, y in struck:
             self._damage_tile(x, y)
         # platform TRACE: 420 of 420 tank-explosion pairs hit exactly the tanks
@@ -1628,7 +1691,7 @@ class Match:
         damage = BOMB_DAMAGE if self.platform else BOMB_DAMAGE_V82
         for t in self.tanks:
             if t.alive and t.cell in cells:
-                self.hurt(t, damage, bomb.owner, cause="bomb")
+                self.hurt(t, damage, bomb.owner, cause="bomb", source=bomb)
 
     def _respawn_due(self) -> None:
         for t in self.tanks:
