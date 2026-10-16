@@ -1,6 +1,6 @@
 """Check the simulator's platform shell rules against an agx.cool replay.
 
-    python3 -m tank.v8.replay_check docs/tank/traces/*_replay.json
+    python3 -m tank.v8.replay_check docs/tank/traces
 
 A replay (``GET /api/v1/jobs/{id}/replay.json``) carries the authority
 state every tick: every shell with its cell center, heading, ``bounces``
@@ -14,6 +14,7 @@ compared with what the platform did next.
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import math
 import sys
@@ -27,9 +28,28 @@ BREAKABLE = ("b", "m")
 TILE_HP = {"b": 2, "m": 1}
 
 
+def read_trace(path) -> str:
+    """A trace file's text; ``.gz`` files are gunzipped."""
+    path = Path(path)
+    if path.suffix == ".gz":
+        return gzip.decompress(path.read_bytes()).decode("utf-8")
+    return path.read_text()
+
+
+def replay_files(paths) -> list[Path]:
+    """Replay files, and every ``*_replay.json[.gz]`` under directories."""
+    out: list[Path] = []
+    for p in map(Path, paths):
+        if p.is_dir():
+            out.extend(sorted(q for q in p.rglob("*_replay.json*") if q.name.endswith(("_replay.json", "_replay.json.gz"))))
+        else:
+            out.append(p)
+    return out
+
+
 def load(path) -> dict:
     """Map, per-tick states and events, and the job result of one replay."""
-    doc = json.loads(Path(path).read_text())
+    doc = json.loads(read_trace(path))
     meta = doc["streams"]["public_static"][0]["replay"]
     states: dict[int, dict] = {}
     for frame in doc["streams"]["public_frames"]:
@@ -65,6 +85,10 @@ def predict(rows, cell, direc: int, bounces: int, kind: str, pierced: bool):
             return {"outcome": "pierce", "cell": struck, "dir": direc, "bounces": bounces, "struck": struck, "tile": tile}
         return {"outcome": "stop", "struck": struck, "tile": tile}
     if outcome == ricochet.STOP:
+        sides = ricochet.squeeze_sides(rows, cell[0], cell[1], direc)
+        if kind == "pierce" and not pierced and sides:
+            dx, dy = HEAD8[direc]
+            return {"outcome": "pierce_squeeze", "cell": (cell[0] + dx, cell[1] + dy), "dir": direc, "bounces": bounces, "sides": sides}
         return {"outcome": "stop", "struck": None, "tile": None}
     return {"outcome": outcome, "cell": (x, y), "dir": d, "bounces": b}
 
@@ -84,17 +108,27 @@ def _hp(hp: dict, cell, tile) -> int:
     return hp.get(tuple(cell), TILE_HP.get(tile, 0))
 
 
-def _terrain(c: Counter, mismatches: list, state: dict, hp: dict, cell, tile, damage: int, t: int, sid: int) -> None:
-    """The struck tile's terrain event this tick against ``damage`` durability."""
-    cell = tuple(cell)
-    left = max(0, _hp(hp, cell, tile) - damage)
-    seen = [e for e in state.get("events") or [] if e.get("type", "").startswith("terrain_") and (e.get("i"), e.get("j")) == cell]
-    want = ("terrain_destroyed", None) if left == 0 else ("terrain_damaged", left)
-    got = [(e["type"], e.get("hp")) for e in seen]
-    ok = got == [want]
-    c[f"terrain_{'match' if ok else 'mismatch'}_damage{damage}"] += 1
-    if not ok:
-        mismatches.append({"tick": t, "shell": sid, "why": "terrain", "cell": cell, "tile": tile, "damage": damage, "want": want, "got": got})
+def _terrain(pending: dict, cell, tile, damage: int, sid: int) -> None:
+    """Add ``damage`` to the struck tile. Two shells on one block in one tick sum."""
+    entry = pending.setdefault(tuple(cell), {"tile": tile, "damage": 0, "shells": []})
+    entry["damage"] += damage
+    entry["shells"].append(sid)
+
+
+def _settle(c: Counter, mismatches: list, state: dict, hp: dict, pending: dict, t: int) -> None:
+    """Each struck tile's terrain event this tick against the summed damage."""
+    for cell, entry in pending.items():
+        tile, damage = entry["tile"], entry["damage"]
+        left = max(0, _hp(hp, cell, tile) - damage)
+        seen = [e for e in state.get("events") or [] if e.get("type", "").startswith("terrain_") and (e.get("i"), e.get("j")) == cell]
+        want = ("terrain_destroyed", None) if left == 0 else ("terrain_damaged", left)
+        got = [(e["type"], e.get("hp")) for e in seen]
+        ok = got == [want]
+        c[f"terrain_{'match' if ok else 'mismatch'}_damage{damage}"] += 1
+        if len(entry["shells"]) > 1:
+            c["terrain_same_tick_shells"] += 1
+        if not ok:
+            mismatches.append({"tick": t, "shells": entry["shells"], "why": "terrain", "cell": cell, "tile": tile, "damage": damage, "want": want, "got": got})
 
 
 def check(replay: dict) -> dict:
@@ -115,6 +149,7 @@ def check(replay: dict) -> dict:
         state = states[t]
         now = _shells(state)
         view = ["".join(r) for r in rows]
+        pending: dict = {}
         ended = {}
         for kind in ("blocked", "clash", "hit"):
             for e in _events(state, kind):
@@ -195,12 +230,12 @@ def check(replay: dict) -> dict:
                 if not ok:
                     mismatches.append({"tick": t, "shell": sid, "why": "blocked", "tile": tile, "kind": kind, "want": want, "A_X_Y": tiles})
                 elif tile in BREAKABLE and want.get("struck") is not None:
-                    _terrain(c, mismatches, state, hp, want["struck"], tile, 1, t, sid)
+                    _terrain(pending, want["struck"], tile, 1, sid)
                 elif tile in BREAKABLE:
                     sides = ricochet.squeeze_sides(view, cell[0], cell[1], direc)
                     c["squeeze" if sides else "squeeze_mismatch"] += 1
                     for side in sides:
-                        _terrain(c, mismatches, state, hp, side, ricochet.tile_of(view, *side), 1, t, sid)
+                        _terrain(pending, side, ricochet.tile_of(view, *side), 1, sid)
                 continue
             if got is None:
                 continue
@@ -210,7 +245,12 @@ def check(replay: dict) -> dict:
                 c["pierce_through"] += 1
                 sx, sy = want["struck"]
                 c[f"pierce_through_{want['tile']}_hp{_hp(hp, (sx, sy), want['tile'])}"] += 1
-                _terrain(c, mismatches, state, hp, (sx, sy), want["tile"], PIERCE_DAMAGE, t, sid)
+                _terrain(pending, (sx, sy), want["tile"], PIERCE_DAMAGE, sid)
+            if want["outcome"] == "pierce_squeeze":
+                pierced.add(sid)
+                c["pierce_squeeze"] += 1
+                for side in want["sides"]:
+                    _terrain(pending, side, ricochet.tile_of(view, *side), PIERCE_DAMAGE, sid)
             if want["outcome"] == "stop":
                 ok = False
             else:
@@ -218,6 +258,7 @@ def check(replay: dict) -> dict:
             c["step_match" if ok else "step_mismatch"] += 1
             if not ok:
                 mismatches.append({"tick": t, "shell": sid, "why": "step", "kind": kind, "from": cell, "dir": direc, "bounces": bounces, "want": want, "got": obs, "A_X_Y": tiles})
+        _settle(c, mismatches, state, hp, pending, t)
         for e in _events(state, "terrain_destroyed"):
             key = (int(e["i"]), int(e["j"]))
             c[f"terrain_destroyed_{e.get('tile')}_from_hp{_hp(hp, key, e.get('tile'))}"] += 1
@@ -258,11 +299,11 @@ def check(replay: dict) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("replays", nargs="+", type=Path)
+    p.add_argument("replays", nargs="+", type=Path, help="replay files or directories (searched recursively)")
     p.add_argument("--json", action="store_true")
     args = p.parse_args(argv)
     bad = 0
-    for path in args.replays:
+    for path in replay_files(args.replays):
         out = check(load(path))
         bad += len(out["mismatches"])
         if args.json:

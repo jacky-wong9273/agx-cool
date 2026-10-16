@@ -1,6 +1,9 @@
 """Check the simulator's platform engine against agx.cool traces.
 
-    python3 -m tank.v8.platform_check docs/tank/traces [more trace dirs or files]
+    python3 -m tank.v8.platform_check docs/tank/traces
+
+Directories are searched recursively for ``*_replay.json[.gz]`` with the
+matching ``*_training.jsonl[.gz]``.
 
 A trace is a GET-only download of a finished job: ``replay.json`` (every
 tick's authority state and public events) and, for the seat the account
@@ -46,13 +49,14 @@ from tank.v8.constants import (
     SPEED_BOOST,
     SPEED_NORMAL,
 )
+from tank.v8.replay_check import read_trace, replay_files
 from tank.v8.sim import Bomb, Match, Shell
 
 PICKUP_KINDS = ("star", "ammo", "repair")
 
 
 def load_replay(path) -> dict:
-    doc = json.loads(Path(path).read_text())
+    doc = json.loads(read_trace(path))
     meta = doc["streams"]["public_static"][0]["replay"]
     states: dict[int, dict] = {}
     for frame in doc["streams"]["public_frames"]:
@@ -72,7 +76,7 @@ def load_replay(path) -> dict:
 
 
 def load_training(path) -> dict:
-    lines = [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+    lines = [json.loads(line) for line in read_trace(path).splitlines() if line.strip()]
     rows = [x for x in lines if "observation" in x]
     return {"seat": int(rows[0]["seat"]), "rows": rows}
 
@@ -493,14 +497,11 @@ def check_schema(rep: dict, tr: dict, c: Counter, bad: list) -> None:
 
 
 def pairs(paths: list[Path]) -> list[tuple[Path, Path | None]]:
-    replays: list[Path] = []
-    for p in paths:
-        replays.extend(sorted(p.glob("*_replay.json")) if p.is_dir() else [p])
     out = []
-    for r in replays:
-        stem = str(r)[: -len("_replay.json")]
-        t = Path(stem + "_training.jsonl")
-        out.append((r, t if t.exists() else None))
+    for r in replay_files(paths):
+        stem = str(r)[: -len("_replay.json.gz" if r.suffix == ".gz" else "_replay.json")]
+        found = [Path(stem + "_training" + ext) for ext in (".jsonl", ".jsonl.gz")]
+        out.append((r, next((t for t in found if t.exists()), None)))
     return out
 
 
