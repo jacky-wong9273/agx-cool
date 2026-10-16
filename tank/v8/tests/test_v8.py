@@ -3317,7 +3317,7 @@ def _tip_source() -> str | None:
 
 
 class BudgetTests(unittest.TestCase):
-    """v8.4 size cut: the 348 -> 256 -> 128 trunk, the zero-skipping runtime, and the seat CPU projection."""
+    """v8.4 size cut: the 348 -> 128 -> 128 trunk, the zero-skipping runtime, and the seat CPU projection."""
 
     def test_default_trunk_and_parameter_count(self):
         from tank.v8.constants import HIDDEN

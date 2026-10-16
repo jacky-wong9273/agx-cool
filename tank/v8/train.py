@@ -1,13 +1,17 @@
 """Self-play league, v8.4. Eight from-scratch nets, two scripted teachers, frozen v5/v6, PPO.
 
-v8.4 keeps the v8.3 rank reward and plays it on the platform shell rules
-(``--shell-rules platform``): diagonal shells bounce off steel and can hit
-their owner, straight shells stop on steel, brick and mounds absorb. The
-fire head is drawn after move and aim, and ``--fire-guard`` masks a shot
-that is a steel dud or can bounce back onto the shooter's cell or its move
-cell. ``--wasted-shot`` (0.05) charges each shell that ends without
-touching a rival tank or shell. ``--shell-rules v8.2 --fire-guard off
---wasted-shot 0 --hidden 256`` replays v8.3.
+v8.4 keeps the v8.3 rank reward and plays it on the platform engine
+(``--engine platform``) and the 32 recorded AGX maps (``--map platform``):
+the platform executor, call cadence, vision, shell hits, reload, skills,
+bombs, kill credit, spawns, and observation schema, as traced. Under its
+shell rules (``--shell-rules platform``) diagonal shells bounce off steel
+and can hit their owner, straight shells stop on steel, brick and mounds
+absorb. The fire head is drawn after move and aim, and ``--fire-guard``
+masks a shot that is a steel dud or can bounce back onto the shooter's
+cell or its move cell. ``--wasted-shot`` (0.05) charges each shell that
+ends without touching a rival tank or shell. ``--shell-rules v8.2
+--fire-guard off --wasted-shot 0 --hidden 256`` replays v8.3 (the v8.2
+engine and the generated maps).
 
 Default reward (v8.3, ``--reward rank``) is official points: +2 per star,
 +3 per kill, −0.5 per hull point, and each death −(2 + ρ × ticks out / 50),
@@ -35,7 +39,7 @@ into ``--minibatches`` (2), and stops a net's round early past 1.5 x
 ``--target-kl`` (0.02). See docs/tank/v8/TRAINING.md.
 
 ``--full`` plays 50 star-curriculum rounds, then exactly ``--rounds`` (10000)
-rounds of 1200 ticks on a 348 -> 256 -> 128 trunk (``--hidden 256,128``;
+rounds of 1200 ticks on a 348 -> 128 -> 128 trunk (``--hidden 128``;
 v8.3 was ``--hidden 256``, 256 -> 256, and ``python3 -m tank.v8.budget``
 measures both against the seat CPU budget).
 There is no early stop. The
@@ -246,7 +250,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--star-warmup",
         type=int,
         default=None,
-        help="star-curriculum rounds before the full budget; default 20 on --full, 0 on smoke",
+        help=f"star-curriculum rounds before the full budget; default {STAR_WARMUP_ROUNDS} on --full, 0 on smoke",
     )
     p.add_argument(
         "--star-warmup-coef",

@@ -1,7 +1,7 @@
 """Source size and CPU of an exported v8 module against the rsi-tank-3.1 seat budget.
 
-    python3 -m tank.v8.budget                         # fresh 256,128 and 256 trunks
-    python3 -m tank.v8.budget --hidden 256,128 128
+    python3 -m tank.v8.budget                         # fresh 128 (default) and 256 (v8.3) trunks
+    python3 -m tank.v8.budget --hidden 160,128 128
     python3 -m tank.v8.budget --module path/to/best.js
     python3 -m tank.v8.budget --calibrate tip.js      # the module that played docs/tank/traces
 

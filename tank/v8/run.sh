@@ -2,14 +2,16 @@
 # Jacky's one command for tank v8.4. The full run is:
 #   bash tank/v8/run.sh --full
 # --full plays 50 star-curriculum rounds, then exactly 10000 rounds x 1200
-# ticks on a 348 -> 256 -> 128 trunk (--hidden 256,128), on CUDA when
+# ticks on a 348 -> 128 -> 128 trunk (--hidden 128), on CUDA when
 # present and on CPU otherwise. There is
 # no early stop. Without --full a CPU-only torch runs the 2-round x 100-tick
 # smoke and skips the curriculum.
-# v8.4 plays the platform shell rules: diagonal shells bounce off steel and
-# can hit their owner, straight shells stop on steel, brick and mounds
-# absorb. Fire is masked when the shot is a steel dud or can bounce back
-# onto the shooter, and each shell that touches no rival costs 0.05.
+# v8.4 plays the platform engine (--engine platform) on the 32 recorded AGX
+# maps (--map platform): executor, cadence, vision, hits, skills, bombs,
+# kills, spawns, and observations as traced. Diagonal shells bounce off
+# steel and can hit their owner, straight shells stop on steel, brick and
+# mounds absorb. Fire is masked when the shot is a steel dud or can bounce
+# back onto the shooter, and each shell that touches no rival costs 0.05.
 # v8.3 exactly: --shell-rules v8.2 --fire-guard off --wasted-shot 0 --hidden 256
 # Seat CPU budget of a module, on the recorded platform calls with QuickJS
 # scaled to the platform: python3 -m tank.v8.budget --module best.js
