@@ -396,6 +396,10 @@ class Match:
         self.star_notes = 0
         self.stars_truncated = False
         self._acting: list[int] | None = None
+        self._held: dict[int, set] | None = None
+        self._goes: list[tuple[Tank, int]] = []
+        # Platform engine: this tick's clashes, (shells, platform event x/y).
+        self.clashes: list[tuple[list[Shell], tuple[float, float]]] = []
         self.spawn_shift = self.rng.randrange(4) if self.platform else 2
         skills = loadouts or ["shield"] * 4
         self.tanks = [self._make_tank(s, skills[s]) for s in range(4)]
@@ -467,15 +471,20 @@ class Match:
             return True
         return self.tiles[y][x] in SOLID
 
-    def go_block(self, x: int, y: int, ignore: int = -1) -> str | None:
+    def go_block(self, x: int, y: int, ignore: int = -1, held: dict | None = None) -> str | None:
         """Why a go into (x, y) is rejected, or None.
 
         TRACE (platform): 143 of 143 ``blocked_tank`` rejections are a
         stationary rival's cell or either end of a rival's move; rivals
-        crossed live bomb cells 14 times, so bombs do not block.
+        crossed live bomb cells 14 times, so bombs do not block. ``held``:
+        the executor's cells per seat (tick start plus moves started).
         """
         if not self.in_bounds(x, y) or self.tiles[y][x] not in PASSABLE:
             return "blocked_terrain"
+        if held is not None:
+            if any((x, y) in cells for seat, cells in held.items() if seat != ignore):
+                return "blocked_tank"
+            return None
         for t in self.tanks:
             if not t.alive or t.seat == ignore:
                 continue
@@ -744,7 +753,10 @@ class Match:
             cmds = decisions.get(seat)
             if cmds:
                 tank.queue = [dict(c) for c in cmds]
-            elif not tank.queue:
+            elif not tank.queue and not self.platform:
+                # TRACE: no commands is not a wait. Called mid-move with none,
+                # the platform calls again 2 ticks later (10 of 10); a wait
+                # holds for the move to end (91 of 93 calls 3-4 ticks later).
                 tank.queue = [{"type": "wait"}]
         if self.platform:
             for t in self.tanks:
@@ -823,13 +835,7 @@ class Match:
 
     def _execute(self) -> None:
         if self.platform:
-            for t in self.tanks:
-                if not t.alive:
-                    t.queue.clear()
-                    t.go_left = 0
-                    t.moving = False
-                    continue
-                self._execute_platform(t)
+            self._execute_platform_tick()
             return
         for t in self.tanks:
             if not t.alive:
@@ -878,6 +884,35 @@ class Match:
             self._start_go(t)
         else:
             self._reject(t)
+
+    def _execute_platform_tick(self) -> None:
+        """The platform executor: every queue in seat order, then the gos from seat ``tick % 4``.
+
+        TRACE (32 replays): shell ids follow seat order (385 of 385 ticks
+        with two or more shots); a go's rejection is logged after every
+        turret event of its tick (56 of 56). Two gos into one cell on one
+        tick: the seat first in the order from ``tick % 4`` takes it (25 of
+        25; plain seat order 12). A go into the cell another tank leaves on
+        the same tick is blocked (13 of 13), so the gos test the tick-start
+        occupancy plus the moves started before them.
+        """
+        self._held = {t.seat: set(t.occupied()) for t in self.tanks if t.alive}
+        self._goes = []
+        for t in self.tanks:
+            if not t.alive:
+                t.queue.clear()
+                t.go_left = 0
+                t.moving = False
+                continue
+            self._execute_platform(t)
+        goes = dict((t.seat, hull) for t, hull in self._goes)
+        n = len(self.tanks)
+        for i in range(n):
+            seat = (self.tick + i) % n
+            if seat in goes:
+                self._start_go(self.tanks[seat], goes[seat])
+        self._goes = []
+        self._held = None
 
     def _execute_platform(self, t: Tank) -> None:
         """One tick of the platform executor for one tank.
@@ -934,7 +969,10 @@ class Match:
         """Run go / turn / wait. Returns whether the hull is used this tick."""
         typ = cmd.get("type")
         if typ == "go":
-            self._start_go(t)
+            if self._held is not None:
+                self._goes.append((t, t.hull))
+            else:
+                self._start_go(t)
             return True
         if typ == "turn":
             side = cmd.get("side")
@@ -952,15 +990,19 @@ class Match:
         """Platform event shape ``["rejected", command, reason]`` (TRACE, 60 of 60)."""
         t.events.append(["rejected", command, reason])
 
-    def _start_go(self, t: Tank) -> None:
-        dx, dy = HEAD4[t.hull]
+    def _start_go(self, t: Tank, hull: int | None = None) -> None:
+        hull = t.hull if hull is None else hull
+        dx, dy = HEAD4[hull]
         nx, ny = t.cell[0] + dx, t.cell[1] + dy
-        why = self.go_block(nx, ny, ignore=t.seat)
+        held = self._held
+        why = self.go_block(nx, ny, ignore=t.seat, held=held)
         if why is not None:
             self._reject(t, "go", why)
             t.moving = False
             return
-        t.move_dir = t.hull
+        if held is not None:
+            held.setdefault(t.seat, set()).add((nx, ny))
+        t.move_dir = hull
         # TRACE: 22,579 moves; a move keeps the speed it started with.
         t.move_speed = SPEED_BOOST if t.boost > 0 else SPEED_NORMAL
         t.go_left = CELL_UNITS
@@ -1141,6 +1183,9 @@ class Match:
         self.bombs.append(Bomb(t.ux, t.uy, BOMB_FUSE, t.seat))
 
     def _move_shells(self) -> None:
+        if self.platform:
+            self._move_shells_platform()
+            return
         for s in self.shells:
             if not s.alive:
                 continue
@@ -1162,7 +1207,73 @@ class Match:
             self._account(s)
         self.shells = [s for s in self.shells if s.alive]
 
-    def _advance_platform(self, s: Shell) -> None:
+    def _move_shells_platform(self) -> None:
+        """Every shell steps on the tick-start blocks, then hits and clashes resolve in two halves, as the platform logs them.
+
+        TRACE (32 replays):
+
+        1. half step: a hull (tick end) strictly within half a cell of a
+           shell's half-step point is hit there (77 of 77 such hits are
+           logged at that point, ``_shell_meets``);
+        2. shells of different owners whose half-step points meet cancel, a
+           stopping shell included: 283 of 290 predicted, and in the other 7
+           one of the pair had hit a tank at its half step. One owner's
+           shells pass (17 pairs). 127 clashes had a rival hull inside a
+           clashing shell's end cell, so this comes before
+        3. the box hit, the hull strictly inside the end cell (1,260 of
+           1,260 hits logged at the end cell's center);
+        4. flying shells of different owners that end in one cell cancel
+           (240 of 240 without a hit); a stopping shell does not (0 of 12);
+        5. the blocks take the step's damage, except from a cancelled shell
+           (1 of 1 at the half step; ASSUME the same for an end-cell clash).
+
+        ``clashes`` keeps this tick's groups with the platform's event x/y.
+        """
+        stepped = []
+        for s in self.shells:
+            if not s.alive:
+                continue
+            if s.fresh:
+                s.fresh = False
+                continue
+            cx, cy = s.ux // CELL_UNITS, s.uy // CELL_UNITS
+            direc = s.direc
+            dx, dy = HEAD8[direc]
+            blocks: list[tuple[int, int, int]] = []
+            self._advance_platform(s, blocks)
+            stepped.append((s, (cx, cy), direc, (2 * cx + 1 + dx, 2 * cy + 1 + dy), s.alive, blocks))
+        for s, start, direc, _, flying, _ in stepped:
+            if flying:
+                self._resolve_shell(s, start, direc, box=False)
+        meet: dict[tuple[int, int], list[Shell]] = {}
+        for s, _, _, mid, flying, _ in stepped:
+            if s.alive or not flying:
+                meet.setdefault(mid, []).append(s)
+        self.clashes = []
+        for (mx, my), group in meet.items():
+            if len(group) < 2 or len({s.owner for s in group}) < 2:
+                continue
+            for s in group:
+                s.alive = False
+                s.scored = True
+            self.clashes.append((group, (mx / 2, my / 2)))
+        for s, start, direc, _, _, _ in stepped:
+            self._resolve_shell(s, start, direc, half=False)
+        for group in self._clash():
+            cx, cy = group[0].ux // CELL_UNITS, group[0].uy // CELL_UNITS
+            self.clashes.append((group, (cx + 0.5, cy + 0.5)))
+        cancelled = {id(s) for group, _ in self.clashes for s in group}
+        for s, _, _, _, _, blocks in stepped:
+            if id(s) not in cancelled:
+                for x, y, amount in blocks:
+                    self._damage_tile(x, y, amount)
+        for s in self.shells:
+            self._account(s)
+        self.shells = [s for s in self.shells if s.alive]
+
+    def _advance_platform(self, s: Shell, blocks: list | None = None) -> None:
+        """One shell step. ``blocks`` collects the block damage instead of applying it (platform engine)."""
+        damage = self._damage_tile if blocks is None else (lambda x, y, amount=1: blocks.append((x, y, amount)))
         cx, cy = s.ux // CELL_UNITS, s.uy // CELL_UNITS
         nx, ny, direc, bounces, outcome, struck = ricochet.step(self.tiles, cx, cy, s.direc, s.bounces)
         if outcome == ricochet.STOP:
@@ -1171,24 +1282,24 @@ class Match:
                 # Replays: the break-through destroys the block (a full brick
                 # included), and the next block stops the shell and takes 1.
                 if s.kind == "pierce" and not s.pierced and self.in_bounds(sx, sy) and self.tiles[sy][sx] in ("b", "m"):
-                    self._damage_tile(sx, sy, PIERCE_DAMAGE)
+                    damage(sx, sy, PIERCE_DAMAGE)
                     s.pierced = True
                     self._place_shell(s, sx, sy)
                     return
-                self._damage_tile(sx, sy)
+                damage(sx, sy)
             else:
                 sides = ricochet.squeeze_sides(self.tiles, cx, cy, s.direc)
                 if self.platform and s.kind == "pierce" and not s.pierced and sides:
                     # TRACE (replay cf343b16 t39, the one pierce squeeze): both
                     # sides take the break-through and the shell flies on.
                     for sx, sy in sides:
-                        self._damage_tile(sx, sy, PIERCE_DAMAGE)
+                        damage(sx, sy, PIERCE_DAMAGE)
                     s.pierced = True
                     dx, dy = HEAD8[s.direc]
                     self._place_shell(s, cx + dx, cy + dy)
                     return
                 for sx, sy in sides:
-                    self._damage_tile(sx, sy)
+                    damage(sx, sy)
             s.alive = False
             return
         s.direc = direc
@@ -1249,23 +1360,40 @@ class Match:
             self.tiles[y][x] = "."
             self.hp_grid[y][x] = 0
 
-    def _shell_meets(self, t: Tank, cell: tuple[int, int], start: tuple[int, int] | None) -> bool:
-        """Platform engine: the hull center is strictly inside the shell's cell, or they swapped cells.
+    def _shell_meets(
+        self, t: Tank, cell: tuple[int, int], start: tuple[int, int] | None, direc: int | None = None, box: bool = True, half: bool = True
+    ) -> bool:
+        """Platform engine: the hull center (tick end) is strictly within half a cell of the shell's half-step point, or strictly inside its end cell (box).
 
-        TRACE: 974 of 974 shell hits and none of 47,532 shell steps that
-        passed a tank. A hull on a cell boundary (boost) is in neither cell.
+        The half-step point is the start cell's center plus half the step.
+        TRACE: 77 of 77 hits logged at the half-step point have the hull
+        within it, 1,260 of 1,260 logged at the end cell do not; with the box
+        test, every shell step against every tank. A tank's cross-axis
+        coordinate is a cell center, so a stationary hull, a hull moving
+        across the shell's line and every diagonal step miss the half-step
+        test: it takes a tank swapping cells with the shell, or one in the end
+        cell near the shared side. A hull on a cell boundary is in neither cell.
         """
-        if t.covers(*cell):
+        if box and t.covers(*cell):
             return True
-        return start is not None and start != cell and t.covers(*start) and t.covers(*cell, t.tick_ux, t.tick_uy)
+        if not half or start is None or direc is None:
+            return False
+        dx, dy = HEAD8[direc]
+        hx = start[0] * CELL_UNITS + CELL_UNITS // 2 + dx * (CELL_UNITS // 2)
+        hy = start[1] * CELL_UNITS + CELL_UNITS // 2 + dy * (CELL_UNITS // 2)
+        return 2 * abs(t.ux - hx) < CELL_UNITS and 2 * abs(t.uy - hy) < CELL_UNITS
 
-    def _resolve_shell(self, s: Shell, start: tuple[int, int] | None = None) -> None:
+    def _resolve_shell(
+        self, s: Shell, start: tuple[int, int] | None = None, direc: int | None = None, box: bool = True, half: bool = True
+    ) -> None:
         """Hit a tank in the shell's cell.
 
         v8.2: own shells pass through their owner and pierce passes through
         tanks. platform: a shell that has bounced hits its owner too, and
         every shell stops on the first tank it hits (ASSUME for pierce; the
-        rules page lists only the 2 damage and the break-through).
+        rules page lists only the 2 damage and the break-through). The
+        platform engine runs the swap and box tests as separate passes
+        (``_move_shells_platform``).
         """
         if not s.alive:
             return
@@ -1281,7 +1409,7 @@ class Match:
             if t.seat == s.owner and not (platform and s.bounces > 0):
                 continue
             if self.platform:
-                if not self._shell_meets(t, cell, start):
+                if not self._shell_meets(t, cell, start, direc, box, half):
                     continue
             elif t.cell != cell:
                 continue
@@ -1295,12 +1423,13 @@ class Match:
                 s.alive = False
                 return
 
-    def _clash(self) -> None:
-        """Shells sharing a cell cancel. platform: only shells of different owners."""
+    def _clash(self) -> list[list[Shell]]:
+        """Shells sharing a cell cancel. platform: only shells of different owners. Returns the cancelled groups."""
         buckets: dict[tuple[int, int], list[Shell]] = {}
         for s in self.shells:
             if s.alive:
                 buckets.setdefault((s.ux // CELL_UNITS, s.uy // CELL_UNITS), []).append(s)
+        out = []
         for group in buckets.values():
             if len(group) < 2:
                 continue
@@ -1311,6 +1440,8 @@ class Match:
                 s.alive = False
                 if any(o != s.owner for o in owners):
                     s.scored = True
+            out.append(group)
+        return out
 
     def hurt(self, tank: Tank, amount: int, shooter: int | None, cause: str = "shell") -> None:
         """Apply damage.

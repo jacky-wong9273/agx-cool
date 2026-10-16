@@ -22,6 +22,7 @@ from tank.v8.arena import SPAWN_CELLS, generate_arena, load_map, rotate90, symme
 from tank.v8.calibrate import reward_report, taken_out_anchors
 from tank.v8.constants import (
     CELL_UNITS,
+    HEAD4,
     FORFEIT_RESPAWN_TICKS,
     LIVES,
     LOADOUTS,
@@ -2668,6 +2669,170 @@ class PlatformReplayTests(unittest.TestCase):
                 self.assertEqual(v.get("self_masked_by_guard", 0), v.get("self", 0), (job, seat))
             forfeit = out["result"]["forfeits"] or json.loads((TRACES / f"2026-10-16_test_v2_2e509701829d_{job}_job.json").read_text())["result"]["forfeits"]
             self.assertEqual([(f["seat"], f["reason"]) for f in forfeit], [(want["seat"], "budget_exhausted")], job)
+
+
+def _shell_at(x: int, y: int, direc: int, owner: int, kind: str = "std") -> Shell:
+    shell = Shell(x * CELL_UNITS + CELL_UNITS // 2, y * CELL_UNITS + CELL_UNITS // 2, direc, owner, kind)
+    shell.fresh = False
+    return shell
+
+
+def _cell(obj) -> tuple[int, int]:
+    return (obj.ux // CELL_UNITS, obj.uy // CELL_UNITS)
+
+
+class PlatformEngineTests(unittest.TestCase):
+    """Platform engine rules fitted on the 32 replays in docs/tank/traces (tank.v8.platform_check)."""
+
+    def _shells(self, shells, tanks=()):
+        match = _open_match(shell_rules="platform")
+        self.assertTrue(match.platform)
+        for tank, (x, y) in zip(match.tanks, ((1, 1), (19, 1), (19, 19), (1, 19))):
+            _put(tank, x, y)
+        for seat, ux, uy in tanks:
+            match.tanks[seat].ux, match.tanks[seat].uy = ux, uy
+        for t in match.tanks:
+            t.tick_ux, t.tick_uy = t.ux, t.uy
+        match.shells = list(shells)
+        match._move_shells_platform()
+        return match
+
+    def test_rival_shells_meeting_at_the_half_step_cancel_before_the_box_hit(self):
+        south, north = 4, 0
+        a, b = _shell_at(10, 10, south, 0), _shell_at(10, 11, north, 1)
+        match = self._shells([a, b], tanks=[(1, 10 * CELL_UNITS + 3, 11 * CELL_UNITS + 3)])
+        self.assertEqual((a.alive, b.alive, match.tanks[1].hp), (False, False, MAX_HP))
+        self.assertEqual([(sorted(s.owner for s in g), at) for g, at in match.clashes], [([0, 1], (10.5, 11.0))])
+        # One owner's shells pass each other.
+        a, b = _shell_at(10, 10, south, 0), _shell_at(10, 11, north, 0)
+        match = self._shells([a, b])
+        self.assertEqual((a.alive, b.alive, _cell(a), _cell(b), match.clashes), (True, True, (10, 11), (10, 10), []))
+
+    def test_a_hull_within_half_a_cell_of_the_half_step_is_hit_before_the_clash(self):
+        # Seat 1 at y = 11 + 1/6, just inside the end cell by the shared side (replay d7a5f7fb t780).
+        south, north = 4, 0
+        a, b = _shell_at(10, 10, south, 0), _shell_at(10, 11, north, 1)
+        match = self._shells([a, b], tanks=[(1, 10 * CELL_UNITS + 3, 11 * CELL_UNITS + 1)])
+        self.assertEqual((a.alive, a.hit, b.alive, _cell(b)), (False, {1}, True, (10, 10)))
+        self.assertEqual(match.tanks[1].hp, MAX_HP - 1)
+        self.assertEqual(match.clashes, [])
+        # A tank swapping cells with the shell is hit at the half step too.
+        a, b = _shell_at(10, 10, south, 0), _shell_at(10, 11, north, 1)
+        match = self._shells([a, b], tanks=[(1, 10 * CELL_UNITS + 3, 10 * CELL_UNITS + 5)])
+        self.assertEqual((a.hit, b.alive), ({1}, True))
+        # A stationary hull is half a cell from the half-step point: no half-step hit.
+        hull = match.tanks[1]
+        _put(hull, 12, 12)
+        for direc in range(8):
+            self.assertFalse(match._shell_meets(hull, (13, 13), (12, 12), direc, box=False), direc)
+
+    def test_end_cell_clash_is_for_flying_shells_and_cancelled_shells_spare_the_blocks(self):
+        east, west, se, nw = 2, 6, 3, 7
+        a, b = _shell_at(9, 10, east, 0), _shell_at(11, 10, west, 1)
+        match = self._shells([a, b])
+        self.assertEqual((a.alive, b.alive), (False, False))
+        self.assertEqual([at for _, at in match.clashes], [(10.5, 10.5)])
+        # A shell stopping in (10, 10) does not clash with one flying into it.
+        a, b = _shell_at(10, 10, east, 0), _shell_at(9, 10, east, 1)
+        match = _open_match(shell_rules="platform")
+        _set_tile(match, 11, 10, "s")
+        match.shells = [a, b]
+        match._move_shells_platform()
+        self.assertEqual((a.alive, b.alive, _cell(b), match.clashes), (False, True, (10, 10), []))
+        # Two diagonals squeezed between the same two bricks meet at the corner:
+        # rivals cancel there and the bricks keep their hp; one owner's both hit.
+        for owners, hp in (((0, 1), 2), ((0, 0), 0)):
+            match = _open_match(shell_rules="platform")
+            _set_tile(match, 11, 10, "b")
+            _set_tile(match, 10, 11, "b")
+            match.shells = [_shell_at(10, 10, se, owners[0]), _shell_at(11, 11, nw, owners[1])]
+            match._move_shells_platform()
+            self.assertEqual((match.hp_grid[10][11], match.hp_grid[11][10]), (hp, hp), owners)
+            self.assertEqual(len(match.clashes), owners[0] != owners[1])
+
+    def test_the_tick_start_blocks_stop_every_shell_of_the_tick(self):
+        # Two shells into one brick (hp 2) on one tick: both stop, the brick breaks.
+        east, west = 2, 6
+        match = _open_match(shell_rules="platform")
+        _set_tile(match, 10, 10, "b")
+        a, b = _shell_at(9, 10, east, 0), _shell_at(11, 10, west, 1)
+        match.shells = [a, b]
+        match._move_shells_platform()
+        self.assertEqual((a.alive, b.alive, match.tiles[10][10]), (False, False, "."))
+
+    def _goes(self, tick, cells, hulls, moving=()):
+        match = _open_match(shell_rules="platform")
+        match.tick = tick
+        for seat, (x, y) in cells.items():
+            _put(match.tanks[seat], x, y)
+            match.tanks[seat].hull = hulls[seat]
+            match.tanks[seat].queue = [{"type": "go"}]
+        for seat, (x, y), direc in moving:
+            t = match.tanks[seat]
+            _put(t, x, y)
+            t.move_dir = t.hull = direc
+            t.move_speed = 2
+            t.go_left = 2
+            t.moving = True
+            dx, dy = HEAD4[direc]
+            t.ux -= dx * 2
+            t.uy -= dy * 2
+        match._execute()
+        return match
+
+    def test_two_gos_into_one_cell_go_in_seat_order_from_tick_mod_4(self):
+        north, west = 0, 3
+        for tick, winner in ((8, 0), (9, 1), (10, 0), (11, 0), (13, 1)):
+            match = self._goes(tick, {0: (10, 11), 1: (11, 10)}, {0: north, 1: west})
+            moved = [t.seat for t in match.tanks[:2] if t.go_left > 0]
+            self.assertEqual(moved, [winner], tick)
+            loser = match.tanks[1 - winner]
+            self.assertEqual(loser.events, [["rejected", "go", "blocked_tank"]], tick)
+
+    def test_a_go_into_the_cell_a_tank_leaves_this_tick_is_blocked(self):
+        north = 0
+        for tick in range(8, 12):
+            match = self._goes(tick, {1: (10, 11)}, {1: north}, moving=[(0, (10, 9), north)])
+            self.assertEqual((match.tanks[0].go_left, _cell(match.tanks[0])), (0, (10, 9)), tick)
+            self.assertEqual(match.tanks[1].events, [["rejected", "go", "blocked_tank"]], tick)
+        match = self._goes(8, {1: (10, 11)}, {1: north})
+        self.assertGreater(match.tanks[1].go_left, 0)
+
+    def test_an_empty_act_is_not_a_wait(self):
+        """Called mid-move with no commands, the next call is 2 ticks on; a wait holds the hull to the move's end."""
+        for reply, gap in (([], 2), ([{"type": "wait"}], 3)):
+            match = _open_match(shell_rules="platform")
+            _put(match.tanks[0], 10, 10)
+            match.tanks[0].hull = 2
+            calls = []
+            while len(calls) < 3 and match.tick < 40:
+                acting = match.begin()
+                cmds = {}
+                if 0 in acting:
+                    calls.append((match.tick, match.tanks[0].go_left))
+                    cmds = {0: [{"type": "go"}, {"type": "go"}] if len(calls) == 1 else reply}
+                match.finish(cmds)
+            (_, _), (second, left), (third, _) = calls
+            self.assertGreaterEqual(left, 2 * 2, reply)
+            self.assertEqual(third - second, gap, reply)
+
+    def test_platform_check_has_no_mismatch_on_the_test_matches(self):
+        from collections import Counter
+
+        from tank.v8 import platform_check as pc
+
+        for job in PlatformReplayTests.REPLAYS:
+            stem = TRACES / f"2026-10-16_test_v2_2e509701829d_{job}"
+            rep = pc.load_replay(Path(f"{stem}_replay.json"))
+            tr = pc.load_training(Path(f"{stem}_training.jsonl"))
+            c, bad = Counter(), []
+            pc.check_shell_phase(rep, c, bad)
+            pc.check_moves(rep, c, bad)
+            pc.check_executor(rep, tr, c, bad)
+            self.assertEqual(bad, [], job)
+            self.assertFalse([k for k in c if k.endswith("_mismatch")], job)
+            self.assertGreater(c["shell_phase_clash_ticks"], 10, job)
+            self.assertGreater(c["move_ok"], 500, job)
 
 
 class FireGuardTests(unittest.TestCase):

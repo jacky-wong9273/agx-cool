@@ -14,17 +14,19 @@ agreements. ``tank.v8.replay_check`` covers shell flight and terrain.
 
   executor   commands of the traced seat, tick by tick: position, hull,
              turret, shots, rejections, and the tick of the next call
+             (``empty_call``: after a faulted or empty act)
+  moves      every seat's go on every tick: started or rejected, two gos
+             into one cell, a go into a cell left on the same tick
   vision     which rivals, shells and bombs each observation listed
   reload     ammo, fire cooldown and reload of every seat every tick
   shell_hit  every shell step against every tank (hit or passed)
+  shell_phase  every tick's shells together: survivors, hits, clashes
+             (half-step and end-cell), block damage
   bombs      placement cell, fuse, cross, damage and who was hit
   skills     cooldown per skill, and the cooldown across a death
   spawns     seat -> spawn rotation, spawn hull and turret
   kills      kill credit, and the score 3 kills + 2 stars + 2 lives
   schema     map / first / me.skill on the observation, event shapes
-
-Known open rules (counted, not failed): the winner when two tanks start a
-move into one cell on the same tick (``conflict``).
 """
 
 from __future__ import annotations
@@ -133,6 +135,11 @@ def match_at(rep: dict, tick: int) -> Match:
     """A platform match holding the replay state after ``tick``."""
     m = Match(seed=0, reward_mode="rank", engine="platform", map_rows=tiles_at(rep, tick))
     m.tick = tick
+    for t, es in rep["events"].items():
+        if t <= tick:
+            for e in es:
+                if e["type"] == "terrain_damaged" and m.tiles[int(e["j"])][int(e["i"])] in ("b", "m"):
+                    m.hp_grid[int(e["j"])][int(e["i"])] = int(e["hp"])
     state = rep["states"][tick]
     prev = rep["states"].get(tick - 1)
     for tk in state["tanks"]:
@@ -155,12 +162,17 @@ def check_executor(rep: dict, tr: dict, c: Counter, bad: list) -> None:
     states, events = rep["states"], rep["events"]
     for i, row in enumerate(rows):
         cmds = (row.get("applied_action") or {}).get("commands") or []
-        if row.get("fault") or not cmds:
-            continue
         T = int(row["observation"]["tick"])
+        nxt = int(rows[i + 1]["observation"]["tick"]) if i + 1 < len(rows) else None
+        if not cmds:
+            # A faulted or empty act queues nothing, mid-move included: the
+            # next call is 2 ticks on (not after the move, as a wait would be).
+            if nxt is not None and all(t in states and states[t]["tanks"][seat].get("alive") for t in range(T, nxt + 1)):
+                key = "executor_empty_call_" + ("moving_" if row["observation"]["me"].get("moving") else "")
+                c[key + ("ok" if nxt == T + 2 else "mismatch")] += 1
+            continue
         if T - 1 not in states:
             continue
-        nxt = int(rows[i + 1]["observation"]["tick"]) if i + 1 < len(rows) else None
         m = match_at(rep, T - 1)
         me = m.tanks[seat]
         me.boost = _boost_left(rep, seat, T - 1)
@@ -178,22 +190,20 @@ def check_executor(rep: dict, tr: dict, c: Counter, bad: list) -> None:
             for tk in states[t - 1]["tanks"]:
                 if int(tk["seat"]) != seat:
                     place(m, tk, states.get(t - 2, {}).get("tanks", [None] * 4)[int(tk["seat"])])
+                    _feed_go(m, tk, states[t]["tanks"][int(tk["seat"])])
             m.tick = t
             m.tiles = [list(r) for r in tiles_at(rep, t - 1)]
             me.tick_ux, me.tick_uy = me.ux, me.uy
             me.tick_cell, me.tick_origin = me.pos_cell, me.origin_cell
             shells0, bombs0, ev0 = len(m.shells), len(m.bombs), len(me.events)
-            m._execute_platform(me)
+            m._execute_platform_tick()
             got = states[t]["tanks"][seat]
             want_rej = sorted((e["command"], e.get("reason")) for e in evs if e["type"] == "rejected" and e.get("seat") == seat)
             got_rej = sorted((e[1], e[2]) for e in me.events[ev0:] if e[0] == "rejected")
             if want_rej or got_rej:
                 if want_rej == got_rej:
                     c["executor_reject_ok"] += 1
-                elif _conflict(states, seat, t, me):
-                    # Open rule: which of two tanks starting into one cell wins.
-                    c["executor_conflict"] += 1
-                    _resync(me, got)
+                    c["executor_conflict_ok"] += _conflict(states, seat, t, me)
                 else:
                     c["executor_reject_mismatch"] += 1
                     if len(bad) < 40:
@@ -254,11 +264,59 @@ def _conflict(states: dict, seat: int, t: int, me) -> bool:
     return False
 
 
-def _resync(me, got: dict) -> None:
-    me.ux = round(got["x"] * CELL_UNITS)
-    me.uy = round(got["y"] * CELL_UNITS)
-    me.go_left = 0
-    me.moving = False
+def _starts_go(before: dict, after: dict) -> bool:
+    """The tank sat on a cell center and moved on this tick: a go started."""
+    return bool(before.get("alive") and after.get("alive") and not before.get("moving") and (after["x"], after["y"]) != (before["x"], before["y"]))
+
+
+def _feed_go(m: Match, before: dict, after: dict) -> None:
+    """A replayed rival has no commands: give it the go it started on this tick."""
+    if _starts_go(before, after):
+        t = m.tanks[int(after["seat"])]
+        t.hull = int(after["hull"])
+        t.queue = [{"type": "go"}]
+
+
+def check_moves(rep: dict, c: Counter, bad: list) -> None:
+    """Every seat's go on every tick: started, or rejected and why (``Match._execute_platform_tick``)."""
+    states, events = rep["states"], rep["events"]
+    for T in sorted(states):
+        if T - 1 not in states:
+            continue
+        before, after = states[T - 1]["tanks"], [dict(tk) for tk in states[T]["tanks"]]
+        for e in events.get(T, []):
+            if e["type"] == "kill":
+                # Killed on the tick: the frame keeps the old cell, the kill has where it was.
+                after[int(e["victim"])].update(alive=True, x=e["x"], y=e["y"])
+        rejected = {int(e["seat"]): e.get("reason") for e in events.get(T, []) if e["type"] == "rejected" and e.get("command") == "go"}
+        started = {s for s in range(len(after)) if _starts_go(before[s], after[s])}
+        if not rejected and not started:
+            continue
+        m = match_at(rep, T - 1)
+        m.tick = T
+        targets = {}
+        for s in started | set(rejected):
+            t = m.tanks[s]
+            t.hull = int(after[s]["hull"])
+            t.queue = [{"type": "go"}]
+            dx, dy = HEAD4[t.hull]
+            targets[s] = (t.cell[0] + dx, t.cell[1] + dy)
+        left = {m.tanks[s].origin_cell for s in range(len(after)) if m.tanks[s].alive and 0 < m.tanks[s].go_left <= m.tanks[s].move_speed}
+        pos = {t.seat: (t.ux, t.uy) for t in m.tanks}
+        ev0 = {t.seat: len(t.events) for t in m.tanks}
+        m._execute_platform_tick()
+        for s in targets:
+            t = m.tanks[s]
+            got_rej = next((e[2] for e in t.events[ev0[s]:] if e[0] == "rejected" and e[1] == "go"), None)
+            got_started = (t.ux, t.uy) != pos[s]
+            ok = got_rej == rejected.get(s) and got_started == (s in started)
+            c["move_" + ("ok" if ok else "mismatch")] += 1
+            if sum(1 for x in targets.values() if x == targets[s]) > 1:
+                c["move_same_cell_" + ("ok" if ok else "mismatch")] += 1
+            if targets[s] in left:
+                c["move_into_cell_left_this_tick_" + ("ok" if ok else "mismatch")] += 1
+            if not ok and len(bad) < 40:
+                bad.append({"check": "move", "job": rep["job_id"][:8], "tick": T, "seat": s, "want": (rejected.get(s), s in started), "got": (got_rej, got_started)})
 
 
 def check_vision(rep: dict, tr: dict, c: Counter, bad: list) -> None:
@@ -370,10 +428,78 @@ def check_shell_hits(rep: dict, c: Counter, bad: list) -> None:
                     continue
                 if t.seat == int(s["owner"]) and int(s["bounces"]) == 0:
                     continue
-                ok = m._shell_meets(t, cell, start) == (hits.get(sid) == t.seat)
+                ok = m._shell_meets(t, cell, start, int(s["dir"])) == (hits.get(sid) == t.seat)
                 c["shell_hit_" + ("ok" if ok else "mismatch")] += 1
                 if not ok and len(bad) < 40:
                     bad.append({"check": "shell_hit", "job": rep["job_id"][:8], "tick": tick, "shell": sid, "tank": t.seat, "hit": hits.get(sid) == t.seat})
+
+
+def check_shell_phase(rep: dict, c: Counter, bad: list) -> None:
+    """Every tick's shells through ``Match._move_shells_platform``: survivors, tank hits, clashes, block damage.
+
+    The tanks stand where the frame has them (a tank killed on the tick
+    where its kill event has it) and started where the tick before had
+    them; the new shells are the tick's ``shot`` events.
+    """
+    states, events = rep["states"], rep["events"]
+    # The replay does not say whether a pierce shell has broken through yet.
+    pierced: set[int] = set()
+    for T in sorted(states):
+        if T - 1 not in states:
+            continue
+        evs = events.get(T, [])
+        shots = [e for e in evs if e["type"] == "shot"]
+        if not states[T - 1]["shells"] and not shots:
+            continue
+        m = match_at(rep, T - 1)
+        m.tick = T
+        died = {int(e["victim"]): e for e in evs if e["type"] == "kill"}
+        for tk in states[T]["tanks"]:
+            s = int(tk["seat"])
+            before = states[T - 1]["tanks"][s]
+            t = m.tanks[s]
+            t.alive = bool(before.get("alive"))
+            where = died.get(s, tk)
+            t.ux, t.uy = round(float(where["x"]) * CELL_UNITS), round(float(where["y"]) * CELL_UNITS)
+            t.tick_ux, t.tick_uy = round(before["x"] * CELL_UNITS), round(before["y"] * CELL_UNITS)
+            t.spawn_guard = 0
+        m.shells = []
+        for s in states[T - 1]["shells"]:
+            shell = Shell(round(s["x"] * CELL_UNITS), round(s["y"] * CELL_UNITS), int(s["dir"]), int(s["owner"]), s.get("kind") or "std", bounces=int(s.get("bounces") or 0))
+            shell.fresh, shell.sid, shell.pierced = False, int(s["id"]), int(s["id"]) in pierced
+            m.shells.append(shell)
+        for e in shots:
+            x, y = _floor_cell(e["x"], e["y"])
+            shell = Shell(x * CELL_UNITS + CELL_UNITS // 2, y * CELL_UNITS + CELL_UNITS // 2, int(e["dir"]), int(e["seat"]), e.get("kind") or "std")
+            shell.fresh, shell.sid = False, int(e["shell_id"])
+            m.shells.append(shell)
+        shells = list(m.shells)
+        known = {s.sid for s in shells}
+        rows0 = m.map_rows()
+        m._move_shells_platform()
+        pierced |= {s.sid for s in shells if s.pierced}
+        want_alive = {int(s["id"]): (_floor_cell(s["x"], s["y"]), int(s["dir"]), int(s["bounces"])) for s in states[T]["shells"] if int(s["id"]) in known}
+        got_alive = {s.sid: ((s.ux // CELL_UNITS, s.uy // CELL_UNITS), s.direc, s.bounces) for s in m.shells}
+        want_hits = {(int(e["id"]), int(e["target"])) for e in evs if e["type"] == "hit" and e.get("source") == "shell"}
+        got_hits = {(s.sid, seat) for s in shells for seat in s.hit}
+        want_clash = sorted(tuple(sorted(int(i) for i in e["shell_ids"])) for e in evs if e["type"] == "clash")
+        got_clash = sorted(tuple(sorted(s.sid for s in group)) for group, _ in m.clashes)
+        for name, want, got in (("survivors", want_alive, got_alive), ("hits", want_hits, got_hits), ("clashes", want_clash, got_clash)):
+            ok = want == got
+            c[f"shell_phase_{name}_" + ("ok" if ok else "mismatch")] += 1
+            if not ok and len(bad) < 40:
+                bad.append({"check": f"shell_phase_{name}", "job": rep["job_id"][:8], "tick": T, "want": want, "got": got})
+        if want_clash:
+            c["shell_phase_clash_ticks"] += 1
+        if not any(e["type"] == "explosion" for e in evs):
+            want_rows = tiles_at(rep, T)
+            hp = {(int(e["i"]), int(e["j"])): int(e["hp"]) for e in evs if e["type"] == "terrain_damaged"}
+            ok = m.map_rows() == want_rows and all(m.hp_grid[j][i] == v for (i, j), v in hp.items())
+            changed = m.map_rows() != rows0 or bool(hp)
+            if changed or not ok:
+                c["shell_phase_blocks_" + ("ok" if ok else "mismatch")] += 1
+                if not ok and len(bad) < 40:
+                    bad.append({"check": "shell_phase_blocks", "job": rep["job_id"][:8], "tick": T, "hp": hp})
 
 
 def check_bombs(rep: dict, c: Counter, bad: list) -> None:
@@ -513,10 +639,12 @@ def run(paths: list[Path]) -> tuple[Counter, list]:
         c["replays"] += 1
         check_reload(rep, c, bad)
         check_shell_hits(rep, c, bad)
+        check_shell_phase(rep, c, bad)
         check_bombs(rep, c, bad)
         check_skills(rep, c, bad)
         check_spawns(rep, c, bad)
         check_kills(rep, c, bad)
+        check_moves(rep, c, bad)
         if tpath is not None:
             tr = load_training(tpath)
             c["training_files"] += 1
