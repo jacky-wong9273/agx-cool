@@ -10,7 +10,19 @@ Shipping runscript: `poker/runscript.js` · branch policy: develop on `dev`, shi
 - **What:** H1-v4 lines, two changes. **CO/BTN unopened** keep the medium band (77–JJ, AQ, AJs+, KQs at `to=clamp(300)`) and also open **ATs–A2s, KQo, KJs, QJs, ATo**. UTG stays tight (no 77–88). HJ/SB/BB do not open those extras. Unlabeled seats stay on the tight UTG band. **Blocker 3bet** from **CO, BTN, or SB** (`view.me.position` strings in the `eb595415` trace; LEARN lists CO next to BTN/SB), only vs exactly one open with `toCall ≤ 3 × view.level.bb`, blocker class ATs–A2s or KQo, hash of hole cards + pot + street, ~21% (`mix < 0.21`) min-raise to `clamp(minRaiseTo)`. A miss, or `canRaise` false, folds or checks. Not a jam. Premium jam QQ+/AK unchanged. Postflop unchanged.
 - **Not on main** until the Expert preferred bar (not cellar / aiming #1). Job `eb595415` clears T30 and is still rank 6/6, so it is not that bar. Tip v5 stays. `tank/` untouched. This change does not submit to agx.cool.
 - **Entrypoint:** `act(view)` in `poker/runscript.js`
-- **Not this model:** `poker/v9nn/` is an offline 6-max self-play trainer with a continuous raise size (`--seats 6`, research `--seats 4` off the tip path). It does not replace `act`, it is not posted, and it is not a `main` ship. Notes: `docs/poker/v9nn/README.md`.
+- **Not this model:** `poker/runscript.js` is unchanged by the v10 trainer. Offline nets do not replace `act` until a later tip-artifact, and nothing in `poker/v10/` is posted.
+
+## Offline trainer versions (not a tip)
+
+Jacky’s names for the neural line. This change does not move MAIN or TEST.
+
+| Name | What it is | This PR |
+| --- | --- | --- |
+| **v8** | Live MAIN. Continuous `net1_h1440000` (arch `continuous-v1`), code_hash `98f0bbd2c6d1e5953878260330da778a8d3e27dc8382431177e61b5d2a10f0c5`, agx version 8. Export notes: `docs/poker/EXPORT_net1_h1440000_2m.md`. | Left alone. Wired only as a frozen opponent if the `.pt` or the export `.js` is on disk. |
+| **v9** | Finish of the current continuous-v1 20M train (`poker/v9nn/`, same paradigm as v8). Tips after v8 when that best3 lands. | Not re-implemented. Do not resume a v9 `latest.pt` into v10. |
+| **v10** | New paradigm under `poker/v10/`: frozen league + PFSP, GAE(λ) + clipped PPO, the same continuous raise head, two 6-max tables per pair. Train-ready. Tip held until trained weights and an AD tip-artifact. | This change. Notes: `docs/poker/v10/README.md`. |
+
+`poker/v9nn/` remains the continuous-v1 trainer (6-max, chip-delta, all-in when `canRaise` is false). It is not a ship. Notes: `docs/poker/v9nn/README.md`.
 
 ## Model history
 

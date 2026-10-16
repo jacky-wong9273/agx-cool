@@ -24,6 +24,13 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
+### 2026-10-16 — poker-v10 trainer path (not a tip)
+
+- **Why:** v8 (continuous `net1_h1440000`, code_hash `98f0bbd2…`, agx version 8) is the live MAIN net from the 2M continuous-v1 run. That run’s self-play can lock in table conventions, and early greedy spikes (continuous net4 +223 at 5k; discrete `net4_h14000` shove/fold with raise buckets at 0%) are not shippable. v9 is the same continuous-v1 paradigm taken to ~20M and is the tip-next after v8 when that best3 lands. v10 is a different training paradigm, train-ready before any tip.
+- **What changed:** Added `poker/v10/` and `docs/poker/v10/README.md`. Six learnable continuous nets plus a frozen pool (best-3 of the run once they pass the spike gate, MAIN v8 if the `.pt` or export is present, discrete TEST v1 `net4_h14000` if present, and a Python H1-v7 rule bot ported from the version-7 runscript). Each iteration shuffles those 12 slots into two 6-max tables. Learnable seats update with GAE(λ) and clipped PPO. `--hands` is table-hands; 20,000,000 table-hands is 10,000,000 seat-hands per learnable bot. The raise head stays the continuous-v1 latent (z = 0 is 1× pot). `poker/runscript.js` is unchanged. No agx submit. No MAIN/TEST tip.
+- **Data-driven results:** None on the leaderboard. Local CPU smoke: 400 table-hands, 200 seat-hands/bot, 2,953 decisions (1,641 learnable), **illegal 0**, behavior `raise_potx` 1.08–1.33. Greedy at hand 400 was flagged `early hands 400 < 50000` and did not enter best3 or the frozen pool. Gaussian-init export `--check` **PASS** (718 views, feature max-abs 2.29e-7, logit max-abs 7.21e-7, size max-abs 9.34e-7, size-map mismatches 0, action mismatches 0, illegal 0, 0.176 ms/act, **982 KiB**). A post-smoke net0 export also `--check` PASS. Not a quality claim and not a tip.
+- **Traces:** No new traces. H1-v7 parity was checked against the existing version-7 runscript blob, not against a new match.
+
 ### 2026-10-16 — poker-v9nn trainer pack (`dev` only, not a tip)
 
 - **Why:** Jacky needs a pullable 6-max self-play trainer on his own compute node. Live `rsi-poker-4.1` / `poker-4-cash` is 6-max (blinds 50/100, 10k stacks, BTN/SB/BB/UTG/HJ/CO). The unpacked pack defaulted to 4-seat tables and omitted all-in when `canRaise` was false.
