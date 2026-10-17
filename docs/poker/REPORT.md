@@ -15,6 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-17 | PR #45 @ `9385bd8` (v8 consolidated, 87 jobs); no new match | `DESIGN_v10_anti_allin_war.md`; cites `LEARN_MAINv8_continuous_87jobs.md` and `data/poker/version_8_98f0bbd2c6d1_consolidated.json` | Expert DESIGN land for poker-v10 anti all-in-war. Train-only cuts. Tip held MAIN v9. No tip/runscript from this PR. |
 | 2026-10-17 | 87 succeeded jobs, `code_hash` `98f0bbd2…` | `data/poker/version_8_98f0bbd2c6d1_consolidated.json` (PR #45 / SHA `9385bd8`); learn note `LEARN_MAINv8_continuous_87jobs.md` | Soft-watch LEARN for MAIN continuous v8. Legal PASS, VPIP/PFR PASS, continuous size PASS (postflop size WARN). Tip unchanged MAIN v8. |
 | 2026-10-14 | `eb595415-af4f-4c33-a89b-7ad59835fad4` (H1-v4 v5, own seat 0) | `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_training.jsonl`, `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_replay.json` | H1-v4 feedback tip vs T30 and H1-v3; H1-v5 learn `LEARN_H1v4_eb595415.md` |
 | 2026-10-14 | `191812ca-e626-4dbc-bc34-4a3b3d5bb53f` (H1-v3 v4, own seat 4) | `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_training.jsonl`, `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_replay.json` | H1-v3 feedback tip vs T30 |
@@ -24,6 +25,11 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-17 — DESIGN v10 anti all-in-war (Expert)
+
+- **Why:** Expert DESIGN land for poker-v10 anti all-in-war. Cites PR #45 @ `9385bd8`, v8 consolidated `data/poker/version_8_98f0bbd2c6d1_consolidated.json`, and LEARN MAIN v8 87 jobs (`docs/poker/LEARN_MAINv8_continuous_87jobs.md`).
+- **What:** Train-only cuts. Tip held MAIN v9 (continuous-v1). No tip / no runscript from this PR. Design: `docs/poker/DESIGN_v10_anti_allin_war.md`.
 
 ### 2026-10-17 — LEARN MAIN v8 continuous soft-watch (87 jobs)
 

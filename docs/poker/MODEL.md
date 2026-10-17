@@ -10,6 +10,7 @@ Shipping runscript: `poker/runscript.js` · branch policy: develop on `dev`, shi
 - **What:** H1-v4 lines, two changes. **CO/BTN unopened** keep the medium band (77–JJ, AQ, AJs+, KQs at `to=clamp(300)`) and also open **ATs–A2s, KQo, KJs, QJs, ATo**. UTG stays tight (no 77–88). HJ/SB/BB do not open those extras. Unlabeled seats stay on the tight UTG band. **Blocker 3bet** from **CO, BTN, or SB** (`view.me.position` strings in the `eb595415` trace; LEARN lists CO next to BTN/SB), only vs exactly one open with `toCall ≤ 3 × view.level.bb`, blocker class ATs–A2s or KQo, hash of hole cards + pot + street, ~21% (`mix < 0.21`) min-raise to `clamp(minRaiseTo)`. A miss, or `canRaise` false, folds or checks. Not a jam. Premium jam QQ+/AK unchanged. Postflop unchanged.
 - **Not on main** until the Expert preferred bar (not cellar / aiming #1). Job `eb595415` clears T30 and is still rank 6/6, so it is not that bar. Tip v5 stays. `tank/` untouched. This change does not submit to agx.cool.
 - **Entrypoint:** `act(view)` in `poker/runscript.js`
+- **Train vs tip:** `docs/poker/DESIGN_v10_anti_allin_war.md` is the poker-v10 anti all-in-war train design (train-only cuts). Tip remains continuous-v1 MAIN v9 until soft-watch and a later tip.
 
 ## Model history
 
