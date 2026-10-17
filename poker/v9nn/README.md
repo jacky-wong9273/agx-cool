@@ -63,7 +63,7 @@ The raise **class** stays off unless `canRaise` and there is an integer street-t
 | Value loss coef | 0.5 |
 | Update cadence | every `--accum 4` iterations of `--tables 10` hands |
 | Early stopping | **none** |
-| Evaluation | rolling mbb/hand every 10 hands → `eval.csv`. Greedy fixed-deal eval every `--greedy-every` hands |
+| Evaluation | rolling mbb/hand → `eval.csv` on adaptive bands: every 10 hands before 1,000, every 100 before 10,000, every 1,000 after, plus a final row. Omit `--eval-every` for that; pass it to force a fixed period. Detailed stdout uses the same cadence. Greedy fixed-deal eval every `--greedy-every` hands |
 | Snapshots | best 3 per net by greedy score (`snapshots/netK_h<hands>_mbb<score>.pt`, index `best3.json`). `latest.pt` every `--ckpt-every` hands |
 
 Anneals use `hands / --hands`. A 1,000,000-hand run is still near the start of the anneal at hand 50,000. Launch 1M directly if that is the run; do not expect a finished 50k job to be the first 5% of the 1M schedule.
@@ -90,7 +90,7 @@ Both use the engine default **100bb reset** and **chip-delta** reward. There is 
 
 Research-only 4-seat (off the tip path): `--seats 4`.
 
-CPU smoke (a few hundred hands, then parity):
+CPU smoke (a few hundred hands, then parity). Omit `--eval-every` on a real run so `eval.csv` follows the adaptive bands above. The smoke passes `--eval-every 50` to force a fixed cadence:
 
 ```bash
 python train.py --hands 300 --tables 10 --accum 4 --greedy-every 300 --greedy-hands 40 \

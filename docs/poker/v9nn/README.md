@@ -48,7 +48,7 @@ Anneals are linear in `hands / --hands` except the learning rate, which follows 
 
 ## Eval, snapshots, budget
 
-- **Every 10 hands** (`--eval-every`): rolling mbb/hand per net over the last 2,000 seat-hands of training play, appended to `runs/.../eval.csv`. This is not a held-out match.
+- **eval.csv** (omit `--eval-every`): rolling mbb/hand per net over the last 2,000 seat-hands of training play, every 10 hands before 1,000, every 100 before 10,000, and every 1,000 after, plus a final row. Detailed stdout uses that same cadence. `--eval-every N` forces a fixed period instead. This is not a held-out match.
 - **Every 500 hands:** greedy eval (argmax, ε=0, temperature 1) on 200 fixed deals. Same deals each time.
 - **Best 3** snapshots per net, ranked by that greedy score (`snapshots/netK_h<hands>_mbb<score>.pt`, index `best3.json`). Worse files past the top 3 are deleted.
 - Full resume file `latest.pt` every 5,000 hands (`--resume`). `runs/` is gitignored.
