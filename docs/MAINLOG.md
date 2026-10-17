@@ -1,5 +1,13 @@
 # Main shipping log
 
+## 2026-10-17 — poker MAIN v9 → version 9
+
+Poker only. Tank version 7 stays. The test key was not used.
+
+- **Why:** Tip landed continuous net1_h4330000. [PR #59](https://github.com/jacky-wong9273/agx-cool/pull/59) squash `4157cfe2f8ec2edb1e82e48f2f147f0bb106590b` has AD tip-artifact PASS and land no-drift PASS. Skip TEST. Greedy +49.3245 mbb @ 4,330,000 hands from the [PR #58](https://github.com/jacky-wong9273/agx-cool/pull/58) export.
+- **What changed:** Docs only after the post. `poker/runscript.js` and `tank/` were not edited. Verified sha256 `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36` (`code_hash` `c85b255a1ced1048`).
+- **What posted:** From `main` `4157cfe2f8ec2edb1e82e48f2f147f0bb106590b`, `./scripts/submit.sh poker` with MAIN `AGX_COOL_API_KEY` (`notes` `ship 4157cfe: poker`). POST 202 `admission_checking` (`request_id` `83ddafa8-dfde-5726-92b1-ce1962659a4e`, `source_sha256` `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36`); GET status `passed` (`x-request-id` `92af02103fda453b93503b290dd579ae`); confirm POST 201 version **9**, platform `code_hash` `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36`, `code_hash_short` `c85b255a1ced`, `created_at` `2026-10-17T02:15:06.394388+00:00`, entry `active`, `effective` `next_round`. `GET /me/competitions` poker `current_version` 9 (`x-request-id` `3f4121f759f0424f8ce44c60e8133686`). Tank was not posted.
+
 ## 2026-10-17 — poker MAIN v9 runscript land (tip-prep)
 
 Poker only. `tank/` was not edited. Nothing was posted to agx.cool.
