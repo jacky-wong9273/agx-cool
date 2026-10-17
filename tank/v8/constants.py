@@ -146,18 +146,40 @@ FEAT_KILLS = 10.0
 FEAT_STARS = 10.0
 FEAT_SCORE = 60.0
 
-# League (v8.2). 12 seats: 8 nets + two scripted teachers + frozen v5/v6.
-# Nets 0–3 are locked loadouts. Nets 4–7 choose a loadout. Seats 8 and 9
-# are the edge-clear and kill-head teachers (not tip candidates). 10 and 11
-# stay frozen v5 (star-farm) and v6 (low-hp star loop).
-N_NETS = 8
-N_LOCKED = 4
-N_FREE = 4
+# League (v8.6). Twelve locked nets, three of each loadout. Seat i plays
+# LOADOUTS[i % 4], so the copies are:
+#   shield  0, 4, 8
+#   boost   1, 5, 9
+#   pierce  2, 6, 10
+#   cloak   3, 7, 11
+# A training table takes one copy of each. The free loadout head is not
+# used: under v8.5 it collapsed onto shield.
+# Teachers are not training seats. Their ids sit above the nets. v8.5
+# seated them at 8–11; those ids are nets here. ``--league v85`` restores
+# that roster (see V85_* below). Repair is a platform skill (SKILL_CD)
+# and is not a fifth training seat: the loadout head is these four strings.
+N_NETS = 12
+N_LOCKED = 12
+N_FREE = 0
 N_BOTS = 12
-BOT_EDGE = 8
-BOT_HUNTER = 9
-BOT_V5 = 10
-BOT_V6 = 11
+SKILL_COPIES = 3
+SEAT_SKILLS = tuple(LOADOUTS[i % len(LOADOUTS)] for i in range(N_NETS))
+BOT_EDGE = 12
+BOT_HUNTER = 13
+BOT_V5 = 14
+BOT_V6 = 15
+
+# v8.5 roster, ``--league v85``. Eight nets: 0–3 locked one of each
+# loadout, 4–7 free. Teachers sit at 8–11 inside the 12-seat shuffle.
+V85_N_NETS = 8
+V85_N_LOCKED = 4
+V85_N_FREE = 4
+V85_N_BOTS = 12
+V85_SKILLS = ("shield", "boost", "pierce", "cloak", None, None, None, None)
+V85_EDGE = 8
+V85_HUNTER = 9
+V85_V5 = 10
+V85_V6 = 11
 
 # v8.4 trunk (fc1, fc2): 128 channels read the 348 features, then 128.
 # v8.3 was 256, 256 (161,047 parameters); this is 64,151. 160,128 is

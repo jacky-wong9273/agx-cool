@@ -1,13 +1,72 @@
-# Tank v8.5 training
+# Tank v8.6 training
 
-This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.5 cut. v8.5 is stacked on v8.4 (`cursor/tank-v8-4-sim-parity-467b`, `646242d`). The game, simulator, maps, features, trunk, export, and seat budget are all v8.4's. Two reward terms change. Both target the failure Jacky reported in the v8.4 run: the nets do not contest the star.
+This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.6 cut. v8.6 is stacked on v8.5 (`cursor/tank-v8-5-star-path-467b`). The reward, fire guard, wasted-shot charge, simulator, maps, features, trunk, export, and seat budget stay v8.5's. The league changes. Under v8.5 the teachers took the stars, and the free nets collapsed onto shield, so boost, pierce, and cloak were not trained.
 
-- **Star-path breadcrumb** (`--breadcrumb star`). The walk is paid along the shortest open path to the nearest live star, or to the nearest star site when no star is live. It is paid on every tick the distance changes, and it stays on at 0.1 a cell after the bridge. v8.4 paid Manhattan cells toward (10, 10) when each window closed, and switched it off after the bridge.
-- **Place on points** (`--place-key points`). The place reward ranks on official points alone, and seats tied on points share the bonus. In a points tie, hull hp and damage dealt no longer move the reward. The logs, round samples, and held league still use the official standings.
+- **Teachers leave the training tables.** `--farmers 0` (the default) seats no v5, no v6, no edge, and no hunter. `--farmers 1` puts v5 in place of one shield net. `--league v85` is the v8.5 roster and seating, unchanged.
+- **Three locked nets of each loadout.** Seat `i` plays `LOADOUTS[i % 4]`. Each training table is one shield, one boost, one pierce, and one cloak. The free loadout head is not used.
 
-`--breadcrumb center --breadcrumb-full 0 --place-key standings` trains v8.4 exactly. See [What v8.5 changes, and why](#what-v85-changes-and-why) and [the A/B](#ab-v84-against-v85-300-full-rounds).
+The v8.5 reward defaults stay: `--breadcrumb star`, `--breadcrumb-full 0.1`, `--place-key points`, fire guard on, wasted shot 0.05. See [What v8.6 changes, and why](#what-v86-changes-and-why). [What v8.5 changes, and why](#what-v85-changes-and-why) is the previous cut, including the 300-round A/B against v8.4.
 
-In that 300-round A/B on two seeds, the v8.5 nets took about three times v8.4's stars after the bridge, and the held league preferred v8.5 on both seeds. That is still about 1% of what v5 and v6 take. Neither cut's tip takes stars at a v5/v6 table: 0.00–0.07 a match. [Next](#next-a-path-input-and-stars-in-the-tip-choice) lists the two changes I would make after this.
+```bash
+bash tank/v8/run.sh --full                 # v8.6
+bash tank/v8/run.sh --full --league v85    # v8.5 exactly
+```
+
+## What v8.6 changes, and why
+
+### The v8.5 run still does not contest the star
+
+Jacky reported the live v8.5 run at about full round 800: the nets took about 0 stars, and v5 and v6 took about 46. Idle had improved, and the farmers were still starving the learning. That live log is not in this repo, so there is no match id, tick, or JSON path for round 800. The measurements that are committed say the same thing at a smaller star count.
+
+The v8.5 A/B in [the table below](#ab-v84-against-v85-300-full-rounds), full rounds 201–300, two seeds: nets 0.16 and 0.20 stars a seat, v5 and v6 18.6–20.1. Tips at a v5/v6 table took 0.00–0.07 stars while each farmer took about 11. The printed seat-reward sample later in this file is the same shape. Its board line is `10/shield P1 58 (k2 s23 L3 d0)` and `11/shield P1 52 (k0 s23 L3 d0)`, and the stars column of the reward is `+46.00` for both, which is `2 × 23`. The v8.4 note at round 2836 was nets at 0 stars and v5/v6 at about 23, with four free nets on shield and the no-farmer table's star untaken for 1200 ticks.
+
+A platform match shows why a farmer at the table ends the lesson. Job `5d2a1148-bfa4-4240-a10c-fb66837517bd`, file `docs/tank/traces/platform/test_5d2a1148-bfa4-4240-a10c-fb66837517bd_replay.json.gz`:
+
+- `streams.public_frames[2880].state.tick` is 1200. Seat 3, `streams.public_frames[2880].state.tanks[3]`: stars 19, kills 3, lives 3, score 53, hp 2. Seat 2 in the same frame: stars 0, kills 0, lives 3, score 6, hp 2. Score is `3 × kills + 2 × stars + 2 × lives` on all four seats (seat 0 is 8 with 1 star; seat 1 is 4 with 2).
+- `descriptor.result`: winner 3, ranks `[1, 3, 2, 0]`, reason `time_limit`, steps 1200.
+- Roster `streams.public_static[0].replay.roster`: seat 0 cloak, seat 1 pierce, seat 2 shield, seat 3 shield.
+- Seat 3's 19 star pickups run from `streams.public_events[53]` (frame 82, pickup seat 3 kind star id 9 at (10.5, 13.5)) through `streams.public_events[594]` (frame 1169, pickup seat 3 kind star id 162 at (7.5, 10.5)). Tick 1169 is `streams.public_frames[2806]` and `[2807]`; at `[2806]` seat 3 already has 19 stars.
+
+Across the 30 platform replays (120 roster seats), `streams.public_static[0].replay.roster[].skill` is shield 82, boost 15, cloak 11, pierce 10, repair 2. Seven of the 30 tables are all shield. Thirteen matches end with one seat at 8 or more stars and another at 0. The next largest after `5d2a1148` are `a5b6b5fa-5a3b-4351-b841-584e20572773` (tick 1023, seat 3, 18 stars, score 42, skills shield/boost/shield/boost), `8868342e-03f5-4dd5-b7ab-3b3a19002f5f` (tick 1200, seat 1, 17 stars), `bea6ef79-c69e-43e6-b9cb-264ef68dce44` (tick 1200, seat 0, 17 stars), and `9ab2d5d3-d479-4769-a6a2-877ed71d0400` (tick 1200, all shield, seat 0 at 15 stars and the other three at 0). Those are platform games, not a rule that training must be all shield. They are the shape v5 and v6 already play, which is why a net seated with them does not get the star term.
+
+Repair is a platform skill (`SKILL_CD`, cooldown 150). It appears twice, both times seat 2: jobs `a77f407c-dc03-4c59-aeb7-d1c7173c8fb5` and `33104186-3dea-46fa-a511-72b84ab7a9ca`, roster shield, shield, repair, shield. It is not a fifth training seat. The loadout head is the four strings in `LOADOUTS` (`shield`, `boost`, `pierce`, `cloak`). Adding repair would change that head.
+
+### The changes
+
+| Piece | v8.5 | v8.6 | Why |
+| --- | --- | --- | --- |
+| Training roster | 8 nets (0–3 locked, 4–7 free) and 4 teachers at seats 8–11 | 12 locked nets. Teachers are ids 12–15 and are not seated | The star term has to be able to fire for a net. v5 and v6 were taking it. |
+| `--farmers` | always the four teachers | `0` (default): none. `1`: v5 replaces one shield net. v6, edge, and hunter stay out | One farmer is the most that still leaves three tables of four. Two farmers would be 13 seats. |
+| Skill seats | free nets sampled a loadout and settled on shield | three of each loadout, and every table is one of each | A match is shield against boost against pierce against cloak, so the other three skills get games. |
+| Seating anneal | warm is the teacher table; the bridge mixes teachers in | warm and full are both skill tables. `mix` is recorded and ignored | There is no teacher table to anneal toward. The bridge still anneals the star coefficient, the wave, the breadcrumb (0.5 → 0.1), and net bombs. |
+| Held-league greedy rounds | mixed shuffle, teachers included | the same skill tables, `--farmers 0` | The league the nets are scored on is the league they train on. |
+| Scripted v5/v6 tables | eval probes, ids 10 and 11 | eval probes only, ids 14 and 15. They still enter H | Measuring against the farmers stays. Training against them does not. |
+| Reward | star breadcrumb 0.1, place on points, fire guard, wasted shot 0.05 | the same | The v8.5 A/B moved stars in the right direction. This cut changes who is at the table, not the pay. |
+
+This is a training choice. Nothing in the platform traces says a table must be three of each loadout, or that teachers are illegal. `--league v85` puts the v8.5 roster back, including the free loadout head and the teacher shuffle.
+
+### Seat → skill
+
+`SEAT_SKILLS` is `LOADOUTS[i % 4]`.
+
+| Skill | Seats |
+| --- | --- |
+| shield | 0, 4, 8 |
+| boost | 1, 5, 9 |
+| pierce | 2, 6, 10 |
+| cloak | 3, 7, 11 |
+
+Three copies of each skill are shuffled, table `t` takes copy `t`, and the four seats inside the table are shuffled. Every table's skills sort to boost, cloak, pierce, shield.
+
+Teacher ids, not seated by default: edge 12 (pierce), hunter 13 (boost), v5 14 (shield), v6 15 (shield). `--farmers 1` drops shield seat `0`, `4`, or `8` by `(round − 1) % 3` and puts v5 there. The other three skills on that table stay. v6 is not that farmer.
+
+v8.5 ids, only with `--league v85`: nets 0–7, edge 8, hunter 9, v5 10, v6 11. Scripted probes are `[i % 8, 10, 11, (i+1) % 8]`. Smoke is `[0, 10, 11, 4]`.
+
+v8.6 scripted probes are `[i % 12, 14, 15, (i+1) % 12]`. The three full-run tables are `[0, 14, 15, 1]`, `[1, 14, 15, 2]`, `[2, 14, 15, 3]`. Smoke is `[0, 14, 15, 4]`. `--scripted-tables 10` index 9 is `[9, 14, 15, 10]`.
+
+The second log line reads `tank v8.6 … league=v86 farmers=0 … breadcrumb=star breadcrumb_full=0.1 place_key=points`, then `skill-map 0=shield 1=boost … 11=cloak`. A round line reads `farmers=none seating=skill-tables`. `summary.json` records `cut: v8.6`, `league`, `farmers`, `skill_map`, `teacher_ids`, and `teachers_in_training` (empty at the default).
+
+The path-input and the star term in H from [the v8.5 next note](#next-a-path-input-and-stars-in-the-tip-choice) are not in this cut. H is still `mean_place − 0.05×mean_score − 0.15×mean_kills`.
 
 ## What v8.5 changes, and why
 
@@ -154,9 +213,9 @@ From the repo root on the 4060 box:
 bash tank/v8/run.sh --full
 ```
 
-That plays 50 star-curriculum rounds and then exactly 10000 rounds of 1200 ticks on the 348 → 128 → 128 trunk, on the platform engine and the 32 recorded maps, with the fire guard on, the wasted-shot charge at 0.05, the star-path breadcrumb, and the place reward on points. The first 200 of the 10000 are the [warm-to-full bridge](#warm-to-full-the-bridge). There is no early stop. Held checks run every 20 full rounds. Each net keeps its own best 3 weight files, and `best.js` is the single best of those files.
+That plays 50 star-curriculum rounds and then exactly 10000 rounds of 1200 ticks on the 348 → 128 → 128 trunk, on the platform engine and the 32 recorded maps, with the fire guard on, the wasted-shot charge at 0.05, the star-path breadcrumb, and the place reward on points. The league is twelve locked nets on skill tables, with no teacher. The first 200 of the 10000 are the [warm-to-full bridge](#warm-to-full-the-bridge): star coefficient, wave, breadcrumb, and net bombs. Seating does not anneal. There is no early stop. Held checks run every 20 full rounds. Each of the twelve nets keeps its own best 3 weight files, and `best.js` is the single best of those files.
 
-The second log line must read `tank v8.5 … reward=rank engine=platform map=platform shell_rules=platform fire_guard=on wasted_shot=0.05 … hidden=128 features=348 … breadcrumb=star breadcrumb_full=0.1 place_key=points`. This is a fresh start, not a resume. v8.4 weights have the same shape and would load, but there is no resume flag, and the v8.4 nets at round 2836 had settled into hiding. v8.3 weights, and those of the earlier 256 → 128 v8.4 cut, have a different trunk and do not load. `run.sh` installs `tank/v8/requirements.txt`, which pins `quickjs==1.19.4` for the budget check. Before shipping a file, check it against the seat budget:
+The second log line must read `tank v8.6 … reward=rank engine=platform map=platform shell_rules=platform fire_guard=on wasted_shot=0.05 … league=v86 farmers=0 … hidden=128 features=348 … breadcrumb=star breadcrumb_full=0.1 place_key=points`, and the next line is `skill-map 0=shield 1=boost 2=pierce 3=cloak 4=shield 5=boost 6=pierce 7=cloak 8=shield 9=boost 10=pierce 11=cloak`. This is a fresh start, not a resume. v8.5 and v8.4 weights have the same trunk and would load into one net, but there is no resume flag, the v8.5 league was eight nets, and those nets had not learned the star. v8.3 weights, and those of the earlier 256 → 128 v8.4 cut, have a different trunk and do not load. `run.sh` installs `tank/v8/requirements.txt`, which pins `quickjs==1.19.4` for the budget check. Before shipping a file, check it against the seat budget:
 
 ```bash
 python3 -m tank.v8.budget --module tank/v8/exports/best.js
@@ -164,18 +223,26 @@ python3 -m tank.v8.budget --module tank/v8/exports/best.js
 
 It must print `ok` and exit 0. A CPU smoke export of this trunk prints `platform 1.54 s, seat 2.31 s of 10 … ok`.
 
+To train v8.5 exactly on this branch, including the eight-net roster, the free loadout head, and the teacher seating:
+
+```bash
+bash tank/v8/run.sh --full --league v85
+```
+
+The reward flags are already the v8.5 defaults, so `--league v85` is the whole difference. On the v8.5 branch the CPU smoke (`OMP_NUM_THREADS=1 python3 -m tank.v8.train --full --star-warmup 1 --rounds 2 --eval-every 0 --device cpu`) hashed net_05 `6b8d2edb5078d1c9…`, `best.js` `e718c0ba8d8c…`, 794,564 bytes. `--league v85` is that roster and that seating RNG. A newer torch can move the hash without moving the seating.
+
 To train v8.4 exactly on this branch:
 
 ```bash
-bash tank/v8/run.sh --full --breadcrumb center --breadcrumb-full 0 --place-key standings
+bash tank/v8/run.sh --full --league v85 --breadcrumb center --breadcrumb-full 0 --place-key standings
 ```
 
-On the v8.4 CPU smoke (`OMP_NUM_THREADS=1 python3 -m tank.v8.train --full --star-warmup 1 --rounds 2 --eval-every 0 --device cpu`), those three flags reproduce v8.4 bit for bit: net_05 `95e4ba178535d3ff…`, `best.js` `fb12d18910f3…`, 794,203 bytes. The same command without them is the v8.5 smoke: net_05 `6b8d2edb5078d1c9…`, `best.js` `e718c0ba8d8c…`, 794,564 bytes. Its two full rounds took 2.48 s and 2.71 s, the same as v8.4's 2.50 s and 2.71 s. The per-tick path costs nothing measurable.
+On the v8.4 CPU smoke (`OMP_NUM_THREADS=1 python3 -m tank.v8.train --full --star-warmup 1 --rounds 2 --eval-every 0 --device cpu`), those three reward flags with the v8.5 roster reproduce v8.4 bit for bit: net_05 `95e4ba178535d3ff…`, `best.js` `fb12d18910f3…`, 794,203 bytes. The same smoke without the reward flags is the v8.5 smoke above. Its two full rounds took 2.48 s and 2.71 s, the same as v8.4's 2.50 s and 2.71 s. The per-tick path costs nothing measurable.
 
 To train v8.3 exactly on this branch:
 
 ```bash
-bash tank/v8/run.sh --full --shell-rules v8.2 --fire-guard off --wasted-shot 0 --hidden 256 \
+bash tank/v8/run.sh --full --league v85 --shell-rules v8.2 --fire-guard off --wasted-shot 0 --hidden 256 \
   --breadcrumb center --breadcrumb-full 0 --place-key standings
 ```
 
@@ -784,22 +851,22 @@ Rank mode plays the platform's rules, so the stars the reward pays are the stars
 
 ## Warm to full: the bridge
 
-v8.2 switched five things at once at round 51: the star term (+8 → +2), the wave (5 → 1), the breadcrumb (on → off), net bombs (off → on), and the seating (teacher table → mixed). v8.3 anneals all five across the first `--bridge` full rounds (200 by default with `--reward rank` and a curriculum, 0 otherwise). Full round `r` is `p = (r − 1) / B` of the way to the full game:
+v8.2 switched five things at once at round 51: the star term (+8 → +2), the wave (5 → 1), the breadcrumb (on → off), net bombs (off → on), and the seating (teacher table → mixed). v8.3 anneals all five across the first `--bridge` full rounds (200 by default with `--reward rank` and a curriculum, 0 otherwise). v8.6 anneals the first four and keeps skill tables for the seating. `--league v85` still anneals the seating. Full round `r` is `p = (r − 1) / B` of the way to the full game:
 
-| Full round | p | Star coef | Stars per wave | Center coef, v8.5 | Center coef, v8.4 | Net bomb | Seating |
-| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| 1 | 0 | 8 | 5 | 0.5 | 0.5 | off | teacher table |
-| 51 | 0.25 | 6.5 | 4 | 0.4 | 0.375 | legal on 25% of net seats | mixed on 25% of rounds |
-| 101 | 0.5 | 5 | 3 | 0.3 | 0.25 | 50% | 50% |
-| 151 | 0.75 | 3.5 | 2 | 0.2 | 0.125 | 75% | 75% |
-| 201 and on | 1 | 2 | 1 | 0.1 | 0 | on | mixed |
+| Full round | p | Star coef | Stars per wave | Center coef, v8.6 and v8.5 | Center coef, v8.4 | Net bomb | Seating, v8.6 | Seating, v8.5 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |
+| 1 | 0 | 8 | 5 | 0.5 | 0.5 | off | skill tables | teacher table |
+| 51 | 0.25 | 6.5 | 4 | 0.4 | 0.375 | legal on 25% of net seats | skill tables | mixed on 25% of rounds |
+| 101 | 0.5 | 5 | 3 | 0.3 | 0.25 | 50% | skill tables | 50% |
+| 151 | 0.75 | 3.5 | 2 | 0.2 | 0.125 | 75% | skill tables | 75% |
+| 201 and on | 1 | 2 | 1 | 0.1 | 0 | on | skill tables | mixed |
 
-The center coefficient is `0.5 × (1 − p) + f × p`, with `f` the `--breadcrumb-full` value: 0.1 under v8.5, 0 under v8.4.
+The center coefficient is `0.5 × (1 − p) + f × p`, with `f` the `--breadcrumb-full` value: 0.1 under v8.6 and v8.5, 0 under v8.4. v8.6 records `mix = p` and does not use it. v8.5 draws the mixed seating with probability `p`.
 
 - Full round 1 is exactly the warm round-50 game, and round `B + 1` is exactly the full game.
 - The wave is `5 − 4p` rounded half up, stepping to 4, 3, 2, and 1 at full rounds 27, 77, 127, and 177.
 - Bombs come in per net seat per match with probability `p`. A net learns the bomb on some of its matches while its other matches still pay stars.
-- A round is mixed with probability `p`.
+- Under v8.5 a round is mixed with probability `p`. Under v8.6 every round is skill tables.
 - The learning rate and entropy schedules do not change; the cosine still spans all 10000.
 - Bridge rounds are held-checked like any full round. The held league always plays the full game.
 - `--bridge 0` switches at round 51 the way v8.2 did.
@@ -888,17 +955,17 @@ Total play is 50 curriculum rounds plus 10000 full rounds. The 10000 is `--round
 
 | Phase | Rounds | League | Stars | Dense star term | Center breadcrumb | Net bombs |
 | --- | --- | --- | --- | --- | --- | --- |
-| Curriculum | 50 (`--star-warmup`) | Two net-only tables and one table of edge, hunter, v5, and v6. Farmers play. | up to 5 live each wave | +8 | +0.5 per cell closed on the walking path to the nearest live star (v8.4: Manhattan to (10, 10)). Walking back out cancels it. | off for nets 0–7 |
-| Bridge | full rounds 1–200 (`--bridge`) | Teacher table, mixed on a growing share of rounds | 5 → 1 | +8 → +2 | 0.5 → 0.1 (v8.4: → 0) | legal on a growing share of net seats |
-| Full | full rounds 201–10000 | All 12 seats shuffled into three tables, so the teachers sit with nets. | 1 live star | +2 | 0.1 a cell (v8.4: off) | on |
+| Curriculum | 50 (`--star-warmup`) | Three skill tables. One of each loadout. No teacher (`--farmers 0`). | up to 5 live each wave | +8 | +0.5 per cell closed on the walking path to the nearest live star (v8.4: Manhattan to (10, 10)). Walking back out cancels it. | off for every net |
+| Bridge | full rounds 1–200 (`--bridge`) | The same skill tables. Seating does not anneal. | 5 → 1 | +8 → +2 | 0.5 → 0.1 (v8.4: → 0) | legal on a growing share of net seats |
+| Full | full rounds 201–10000 | The same skill tables. Still no teacher. | 1 live star | +2 | 0.1 a cell (v8.4: off) | on |
 
-Warm rounds keep the teacher table. Seats 8–11 (edge, hunter, v5, v6) share one table, order shuffled. Nets 0–7 fill the other two. A random mix of the 12 seats was putting a farmer or the edge teacher into a net's match, so the warm-up never gave the nets a clean star table. The farmers still play: they play each other, with edge and hunter, on that table. They are not benched.
+v8.6 warm rounds and full rounds use the same seating. Three copies of each skill are shuffled, table `t` takes copy `t`, and the seats inside the table are shuffled. Edge (12), hunter (13), v5 (14), and v6 (15) are not in those tables. `--farmers 1` replaces one shield net (seat 0, 4, or 8, rotating with the round) with v5 and leaves the other eleven nets. Held-league greedy rounds use the skill tables with `--farmers 0`, so the score is on the same population. The three scripted v5/v6 tables are eval probes only: `[0, 14, 15, 1]`, `[1, 14, 15, 2]`, `[2, 14, 15, 3]`. They are not training tables, and they still enter H.
 
-Full rounds do not use that table. `mixed_partition` shuffles all 12 seats into three tables of four, so edge, hunter, v5, and v6 sit with the nets. Leaving them on a teacher-only table for the main phase meant they only fought each other. Held-league greedy rounds use the same mixed shuffle. The three scripted v5/v6 tables are unchanged.
+`--league v85` is the previous seating. Warm rounds put edge, hunter, v5, and v6 (ids 8–11) on one table and nets 0–7 on the other two. Full rounds call `mixed_partition`, which shuffles all 12 seats so the teachers sit with the nets. The bridge draws that mix with probability `p`. Held-league greedy rounds use the same shuffle.
 
-Warm rounds also take the bomb away from trainable nets. Early nets were placing a bomb and dying on it before they learned to walk, close on the center, or pick up a star, so the curriculum was spent on respawns. During `phase == "warm"` the util head's bomb index is illegal for bots 0–7. Teachers keep the normal bomb rules. Full rounds and the held league do not use this mask.
+Warm rounds also take the bomb away from trainable nets. Early nets were placing a bomb and dying on it before they learned to walk, close on the center, or pick up a star, so the curriculum was spent on respawns. During `phase == "warm"` the util head's bomb index is illegal for every net. A teacher, if one is seated, keeps the normal bomb rules. Full rounds and the held league do not use this mask.
 
-A wave is still every 50 ticks. During the curriculum each wave tops the field up to five live stars on free sites, so one net cannot take the only star. The +8 is four times the normal +2 and larger than one kill's dense +3, so a star the net actually touches is visible in the return. Under rank it is above a place step (6); under v8.2 it was under one (20). After round 50 the [bridge](#warm-to-full-the-bridge) takes the reward, the wave size, the seating, and the bomb mask to the full-phase rules over 200 rounds. With `--bridge 0` (and on every v8.2 mode) they switch at once, as in v8.2. Curriculum rounds are logged `warm N/50` with `bench=none seating=teacher-table net_bomb=off`. They are not held-checked and they do not write a top file. A curriculum checkpoint would be whoever touched stars in the warm-up league, which is not the league that ships.
+A wave is still every 50 ticks. During the curriculum each wave tops the field up to five live stars on free sites, so one net cannot take the only star. The +8 is four times the normal +2 and larger than one kill's dense +3, so a star the net actually touches is visible in the return. Under rank it is above a place step (6); under v8.2 it was under one (20). After round 50 the [bridge](#warm-to-full-the-bridge) takes the reward, the wave size, the seating, and the bomb mask to the full-phase rules over 200 rounds. With `--bridge 0` (and on every v8.2 mode) they switch at once, as in v8.2. Curriculum rounds are logged `warm N/50` with `farmers=none seating=skill-tables net_bomb=off`. They are not held-checked and they do not write a top file. `--league v85` still logs `farmers=edge,hunter,v5,v6 seating=teacher-table`. A curriculum checkpoint would be whoever touched stars in the warm-up league, which is not the league that ships.
 
 `--star-warmup 0` skips the curriculum. The 20-round linear learning-rate warmup (`--warmup`, which stays 20) then happens inside the 10000 instead.
 
@@ -918,17 +985,17 @@ Manhattan was the wrong distance too, which the v8.4 run showed. From 208 of the
 
 ## Rounds, schedule, and checkpoints
 
-One full round shuffles all 12 seats into three tables, plays the three matches lockstep for up to 1200 ticks, and runs one PPO update per trainable net. A warm round instead uses two net-only tables and one teacher table.
+One full round seats three skill tables, plays the three matches lockstep for up to 1200 ticks, and runs one PPO update per net. A warm round uses the same kind of table. `--league v85` is the old shape: a full round shuffles all 12 seats, and a warm round uses two net tables plus one teacher table.
 
 | Piece | Full run | What it does |
 | --- | --- | --- |
-| Curriculum | 50 rounds, then the budget | Higher star reward, 5 stars a wave, no net bombs. Teacher table. Farmers play. |
-| Rounds | exactly `--rounds` (10000) after that | Mixed seating. Net bombs legal. No patience stop, no `--min-rounds` floor, no frozen-place stop. |
-| Bridge | the first `--bridge` (200) of those rounds | Star coef, wave, breadcrumb, net bombs, and seating move linearly from the curriculum to the full game. Held-checked like any full round. |
+| Curriculum | 50 rounds, then the budget | Higher star reward, 5 stars a wave, no net bombs. Skill tables. No teacher. |
+| Rounds | exactly `--rounds` (10000) after that | Skill tables. Net bombs legal. No patience stop, no `--min-rounds` floor, no frozen-place stop. |
+| Bridge | the first `--bridge` (200) of those rounds | Star coef, wave, breadcrumb, and net bombs move linearly from the curriculum to the full game. Seating stays the skill tables (v8.5 still anneals seating). Held-checked like any full round. |
 | Forfeit rate | fixed at 1.0 through the bridge, then one EMA step per full round | Printed on each start line and on the `forfeit-rate` line. |
 | Learning rate | curriculum ramps to `1e-3`, then cosine to `1e-4` on full round 10000 | The ramp is the 50 curriculum rounds. |
 | Entropy bonus | `0.01` through the curriculum, then linear to `0.001` on full round 10000 | Explore while the stars are easy, quieter policy at the end of the 10k. |
-| Held league | every `--eval-every` full rounds (20) | 3 greedy partitions plus 3 scripted v5/v6 tables. |
+| Held league | every `--eval-every` full rounds (20) | 3 greedy skill tables (v8.5: 3 mixed shuffles) plus 3 scripted v5/v6 tables. |
 | Per-net top 3 | every held check | `checkpoints/net_XX/top1.pt`, `top2.pt`, `top3.pt`. That net only. |
 | Tip | the best top1 across nets | `checkpoints/tip.json`. `best.js` loads that one file. |
 | `checkpoints/last` | every held check, and at the end | Current weights, one file per net. Not the tip. |
@@ -1003,13 +1070,15 @@ Other modes:
 
 ## Reading the log
 
-Every line goes to the console and to `tank/v8/exports/logs/train_YYYYMMDD_HHMMSSZ.txt` (UTC). The first line names that file. The second line lists the settings. Check `tank v8.5`, `reward=rank engine=platform map=platform shell_rules=platform fire_guard=on wasted_shot=0.05 star_warmup=50 rounds=10000 ticks=1200 hidden=128 features=348 smoke=False early_stop=off eval_every=20`, and further on `lr=1.000e-03 lr_end=1.000e-04 warmup=20 … star_warmup_center=0.5 breadcrumb=star breadcrumb_full=0.1 place_key=points … idle_penalty=0.5 star_denied=0.25 forfeit_rate=1 forfeit_ema=0.05 bridge=200 value_scale=10`.
+Every line goes to the console and to `tank/v8/exports/logs/train_YYYYMMDD_HHMMSSZ.txt` (UTC). The first line names that file. The second line lists the settings. Check `tank v8.6`, `reward=rank engine=platform map=platform shell_rules=platform fire_guard=on wasted_shot=0.05 league=v86 farmers=0 star_warmup=50 rounds=10000 ticks=1200 hidden=128 features=348 smoke=False early_stop=off eval_every=20`, and further on `lr=1.000e-03 lr_end=1.000e-04 warmup=20 … star_warmup_center=0.5 breadcrumb=star breadcrumb_full=0.1 place_key=points … idle_penalty=0.5 star_denied=0.25 forfeit_rate=1 forfeit_ema=0.05 bridge=200 value_scale=10`. The next line is the skill map, `0=shield` through `11=cloak`.
 
-Under v8.5 the full-game start line reads `center_coef=0.1`, not 0. In `seat-reward`, `center` is the star-path breadcrumb, and `place` is paid on points, so `P` (official standings) and the `place` column can disagree on a points tie. Four seats on 6 points print P1 to P4 and `+0.00` each. To check that the nets contest the star, watch three things after the bridge:
+Under v8.6 a round start reads `farmers=none seating=skill-tables`. After the bridge, `center_coef=0.1`, not 0. `reward-terms` prints `n=12`, one seat per net. In `seat-reward`, `who` is `net N shield` (or boost, pierce, cloak), `center` is the star-path breadcrumb, and `place` is paid on points, so `P` (official standings) and the `place` column can disagree on a points tie. Four seats on 6 points print P1 to P4 and `+0.00` each. To check that the nets contest the star, watch three things after the bridge:
 
-- the `s` count in the board cells of tables with no v5 or v6 (bots 10 and 11);
+- the `s` count on the board (every training table is four nets, one of each skill; v5 and v6 are not seated);
 - `idle_windows` on `reward-terms`;
 - whether the nets' `center` is positive. A seat that ends nearer the star than it spawned is positive.
+
+The round printed below is a v8.3/v8.4-shaped full round (eight nets, teachers at 8–11, `center_coef=0`, `seating=mixed`). It is not a v8.6 round. It is here because the stars column shows what a farmer does to the reward: v5 and v6 print `+46.00`, and the board shows `s23` (`2 × 23`). A v8.6 training round does not contain bots 12–15.
 
 The round below is from the v8.3 A/B, on the v8.2 engine, so it has no `wasted` column. A v8.4 round adds `wasted=` to `reward-terms` with `shots=`, `wasted_shots=`, and `self_hits=` (means per net seat), and a `wasted` column before `total` in `seat-reward`. Full round 1 of a v8.4 CPU run (1 warm round first, untrained nets) reads:
 
@@ -1050,16 +1119,16 @@ round 201/300 end  2.57s  transitions=2215  lr=3.223e-04  entropy=0.0040
   forfeit-rate used=0.5180 league=0.6162 next=0.5229
 ```
 
-`n` on the `reward-terms` line is the number of trainable-net seats in the round, so a full round prints `n=8`.
+`n` on the `reward-terms` line is the number of trainable-net seats in the round. A v8.6 round prints `n=12`. A `--league v85` round prints `n=8`.
 
-- `warm N/50 start` is a curriculum round: `star_coef=8`, `stars_per_wave=5`, `center_coef=0.5`, `bench=none`, `seating=teacher-table`, `net_bomb=off`, and under rank `forfeit_rate=1.0000`. Round 1 of the curriculum is `lr=2.000e-05`. Round 50 is `lr=1.000e-03`. Entropy stays `0.0100`. These rounds are not held-checked. `center_coef` is the v8.1 breadcrumb. `bench=none` on warm and full: v5 and v6 play. On a warm round they play on the teacher table. On a full round they sit with nets (`seating=mixed`, `net_bomb=on`).
-- A bridge round adds `bridge=r/B p=…` and prints its interpolated values, for example `round 60/300 start  … star_coef=4.46 stars_per_wave=3 center_coef=0.205 bench=none seating=mixed net_bomb=p0.590 forfeit_rate=1.0000 bridge=60/100 p=0.590`. `net_bomb=p0.590` means each net seat's match had bombs legal with probability 0.59. `seating` is what this round drew (`mixed` or `teacher-table`).
+- `warm N/50 start` is a curriculum round: `star_coef=8`, `stars_per_wave=5`, `center_coef=0.5`, `farmers=none`, `seating=skill-tables`, `net_bomb=off`, and under rank `forfeit_rate=1.0000`. Round 1 of the curriculum is `lr=2.000e-05`. Round 50 is `lr=1.000e-03`. Entropy stays `0.0100`. These rounds are not held-checked. `center_coef` is the breadcrumb. v8.6 does not print `bench=`. `--league v85` prints `farmers=edge,hunter,v5,v6` and `seating=teacher-table` on a warm round, `seating=mixed` on a full round.
+- A bridge round adds `bridge=r/B p=…` and prints its interpolated values, for example `round 60/300 start  … star_coef=4.46 stars_per_wave=3 center_coef=0.205 farmers=none seating=skill-tables net_bomb=p0.590 forfeit_rate=1.0000 bridge=60/100 p=0.590`. `net_bomb=p0.590` means each net seat's match had bombs legal with probability 0.59. Under v8.6 `seating` stays `skill-tables` while `p` moves. Under v8.5 `seating` is what that round drew (`mixed` or `teacher-table`).
 - `forfeit_rate=` on the start line is the ρ this round's deaths are priced at.
 - `round N/10000 end` gives the wall time of that full round. On the review sandbox a 1200-tick round on the platform engine is about 2.5 s. Multiply by 10050 and add about 500 held checks at about 6.5 s each for the whole cut, about 8 hours.
-- Each `mN` cell is `bot/loadout Pplace score (k kills, s stars, L lives, d deaths)`. Bots 0–3 are locked nets, 4–7 are free nets, 8 is the edge teacher (pierce), 9 is the hunter (boost), 10 is v5, 11 is v6. `P1` is first. Under rank the order is the official standings (points, lives, alive hp, damage dealt, later elimination, then seat index). Under the v8.2 modes it is score, kills, stars, lives, fewer deaths, then seat index. The reward shares a full tie; the printed `P` does not.
+- Each `mN` cell is `bot/loadout Pplace score (k kills, s stars, L lives, d deaths)`. Under v8.6 bots 0–11 are locked nets: shield 0/4/8, boost 1/5/9, pierce 2/6/10, cloak 3/7/11. Under v8.5 bots 0–3 are locked nets, 4–7 are free nets, 8 is edge (pierce), 9 is hunter (boost), 10 is v5, 11 is v6. `P1` is first. Under rank the order is the official standings (points, lives, alive hp, damage dealt, later elimination, then seat index). Under the v8.2 modes it is score, kills, stars, lives, fewer deaths, then seat index. The reward shares a full tie; the printed `P` does not.
 - `mN tally` sums kills, deaths, and suicides (own bombs, and under platform shells own bounced shells). `deaths == suicides` with `kills=0` means the nets are killing themselves. That should fall over the first hundred full rounds. With the fire guard on they are rare from the start: 4 in 9 matches of untrained nets, against 30 with it off (see [the guard](#2-mask-the-shots-that-come-back---fire-guard)).
-- `reward-terms` is the mean undiscounted return per net seat this round, split by term, and the mean number of idle windows (out of 24). Under rank `taken_out` is the forfeit, and no term should dominate the way taken-out did under v8.2. Stars, kills, and place should carry the return as the nets learn. If `idle` ever rivals `place`, or `idle_windows` stays near 24, lower `--idle-penalty`. A warm round's two net tables have no v5, so `star_denied` there is other nets taking stars. A full round mixes the farmers back in. During the curriculum a star the net picks up pays +8.
-- `seat-reward` is one line per seat, all 12, every warm and full round, sorted by bot id. `who` is the bot (`net N locked`, `net N free`, `edge`, `hunter`, `v5`, `v6`). `seat` is `m<match>s<seat>`, and `P` is the printed place. The term columns are that seat's undiscounted reward for the match:
+- `reward-terms` is the mean undiscounted return per net seat this round, split by term, and the mean number of idle windows (out of 24). Under rank `taken_out` is the forfeit, and no term should dominate the way taken-out did under v8.2. Stars, kills, and place should carry the return as the nets learn. If `idle` ever rivals `place`, or `idle_windows` stays near 24, lower `--idle-penalty`. Under v8.6 every table is four nets, so `star_denied` is another net taking the star. `--league v85` warm rounds have no v5 on the net tables, and a full round mixes the farmers back in. During the curriculum a star the net picks up pays +8.
+- `seat-reward` is one line per seated bot, all 12, every warm and full round, sorted by bot id. Under v8.6 `who` is `net N shield` (or `boost`, `pierce`, `cloak`). Under v8.5 it is `net N locked`, `net N free`, `edge`, `hunter`, `v5`, or `v6`. `seat` is `m<match>s<seat>`, and `P` is the printed place. The term columns are that seat's undiscounted reward for the match:
   - `stars`, `kills`, and `hp_lost` are the dense parts;
   - `taken_out` is the forfeit under rank and the taken-out curve under v8.2;
   - `place`, `idle`, and `denied` (star denied) are as named;
@@ -1078,15 +1147,15 @@ held round 40 no improvement  net=02 checkpoint=-0.200 mean_place=1.400 mean_sco
 
 `checkpoint` is H for the best net this check. `mean_place` is tie-shared, 0 is first. `vs_teacher_place` is that net's mean place on matches that include a teacher (edge, hunter, v5, or v6). `vs_v5_v6_place` is still stored on the checkpoint for the farmer tables. `since_best` counts full rounds since the global tip last improved. It never stops the run. Each check still rewrites every net's own top 3 when that net's H is among its best three, even when the tip line says `no improvement`.
 
-The end of the run prints `training done  warmup_ran=50/50  rounds_ran=10000/10000`, `restored individual top1 checkpoints; tip net_XX round R`, the final held league, `export net i/8`, `parity done feature=… forward=…`, and one line with the shipped net, its loadout, its hash, `warmup_ran=50 rounds_ran=10000 stop=rounds best_round=R`. The process exits non-zero on `PARITY FAIL`.
+The end of the run prints `training done  warmup_ran=50/50  rounds_ran=10000/10000`, `restored individual top1 checkpoints; tip net_XX round R`, the final held league, `export net i/12` (v8.5: `i/8`), `parity done feature=… forward=…`, and one line with the shipped net, its loadout, its hash, `warmup_ran=50 rounds_ran=10000 stop=rounds best_round=R`. The process exits non-zero on `PARITY FAIL`.
 
-`best.js` is the tip net, the rank-1 file with the lowest H. The final held league is played after each net has been restored from its own `top1.pt`, so those eight files can come from different rounds. That league is written into `summary.json`. It does not pick a different file for `best.js`.
+`best.js` is the tip net, the rank-1 file with the lowest H. The final held league is played after each net has been restored from its own `top1.pt`, so those twelve files (eight under `--league v85`) can come from different rounds. That league is written into `summary.json`. It does not pick a different file for `best.js`.
 
-`tank/v8/exports/summary.json` records `cut` (`v8.5`), `breadcrumb`, `breadcrumb_full`, `place_key`, `engine`, `map`, `shell_rules`, `fire_guard`, `wasted_shot`, `star_warmup_ran`, `rounds_ran`, `best_round`, `rounds_since_best`, `stop_reason` (always `rounds`), `early_stop` (false), `reward`, `idle_penalty`, `star_denied`, `forfeit_rate` (the starting ρ), `forfeit_ema`, `forfeit_rate_final`, `bridge`, `checkpoint_formula`, `tip`, `last_checkpoint`, the schedule, the final held report per net, the export hashes, and both parity numbers.
+`tank/v8/exports/summary.json` records `cut` (`v8.6`, or `v8.5` with `--league v85`), `league`, `farmers`, `skill_map`, `teacher_ids`, `teachers_in_training`, `breadcrumb`, `breadcrumb_full`, `place_key`, `engine`, `map`, `shell_rules`, `fire_guard`, `wasted_shot`, `star_warmup_ran`, `rounds_ran`, `best_round`, `rounds_since_best`, `stop_reason` (always `rounds`), `early_stop` (false), `reward`, `idle_penalty`, `star_denied`, `forfeit_rate` (the starting ρ), `forfeit_ema`, `forfeit_rate_final`, `bridge`, `checkpoint_formula`, `tip`, `last_checkpoint`, the schedule, the final held report per net, the export hashes, and both parity numbers.
 
 ## Knobs
 
-PPO is factored across move, aim, fire, and util. The loadout head is trained once per match for the four free nets (seats 4–7); its advantage is the match's discounted Monte Carlo return minus the value head on the pre-choice features. Seats 8–11 are teachers and take no PPO step. Illegal logits are −1e9. γ = 0.999 per tick inside a decision interval. GAE λ = 0.95 per decision. Clip 0.2. Four epochs per round, each split into `--minibatches` shuffled minibatches, with advantages normalized over the whole round. Value loss weight 0.5 on targets divided by `--value-scale`. Gradient clip 0.5. A step with a non-finite loss or grad norm is dropped.
+PPO is factored across move, aim, fire, and util. Under v8.6 every seat is locked, so the loadout head is not trained. Under `--league v85` the loadout head is trained once per match for the four free nets (seats 4–7); its advantage is the match's discounted Monte Carlo return minus the value head on the pre-choice features, and seats 8–11 are teachers and take no PPO step. Illegal logits are −1e9. γ = 0.999 per tick inside a decision interval. GAE λ = 0.95 per decision. Clip 0.2. Four epochs per round, each split into `--minibatches` shuffled minibatches, with advantages normalized over the whole round. Value loss weight 0.5 on targets divided by `--value-scale`. Gradient clip 0.5. A step with a non-finite loss or grad norm is dropped.
 
 | Flag | Full default | Smoke default | Role |
 | --- | --- | --- | --- |
@@ -1097,6 +1166,8 @@ PPO is factored across move, aim, fire, and util. The loadout head is trained on
 | `--breadcrumb` | `star` with `rank`, else `center` | same | `star`: walking cells on the current terrain to the nearest live star, else star site, paid each tick (v8.5). `center`: Manhattan cells to (10, 10), paid each window (v8.4). |
 | `--breadcrumb-full` | 0.1 with `rank`, else 0 | same | Breadcrumb per cell after the bridge; the bridge anneals from `--star-warmup-center` to it. `0` is v8.4. Must be finite and ≥ 0. |
 | `--place-key` | `points` with `rank`, else `standings` | same | `points`: the place reward ranks on official points, seats tied on points share (v8.5). `standings`: the mode's own standings (v8.4). Logs and the held league use the standings either way. |
+| `--league` | `v86` | `v86` | `v86`: twelve locked nets, three of each loadout, skill tables, teachers benched. `v85`: the v8.5 roster (eight nets, teachers at 8–11, mixed full rounds). |
+| `--farmers` | 0 | 0 | v8.6 only, and only 0 or 1. `0` seats no teacher. `1` replaces one rotating shield net (seats 0, 4, 8) with v5. v6, edge, and hunter stay out. `--league v85` rejects any value other than 0. |
 | `--rounds` | 10000 | 2 | Full-phase rounds after the curriculum. The run trains all of them. |
 | `--ticks` | 1200 | 100 | Match length. |
 | `--hidden` | `128` | `128` | Trunk widths fc1,fc2 on the 348 features; one width is a square trunk. `128` is 64,151 parameters (0.76 MiB, worst case 2.99 s of the 10 s with load). `256` is v8.3 (1.84 MiB, worst case 8.2 s). Check any other trunk with `python3 -m tank.v8.budget --hidden H1,H2`. |

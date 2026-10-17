@@ -22,6 +22,13 @@ v8.4 keeps the rank reward and fixes what the live tip did on rsi-tank-3.1:
 - The trunk is 348 → 128 → 128 (64,151 parameters, 40% of v8.3's 161,047). "384" was the 348 input features; no layer is 384 wide. The JS forward pass skips zero inputs. On the 313 calls the tip answered in the TEST traces, a CPU smoke `best.js` (794,203 bytes) projects to 2.31 s of the 10 s seat CPU budget with the 1.5× load headroom, and any trained weights of that shape to at most 2.99 s. The shipped tip projects to 63 s. `python3 -m tank.v8.budget` measures any export.
 - `tank/v8/viewer/index.html` replays an AGX Cool match and its simulator shadow side by side on a canvas (`python3 -m http.server -d tank/v8/viewer 8000`).
 
+v8.6 keeps v8.5's reward and takes the teachers out of the training tables. Jacky reported the live v8.5 run at about full round 800: nets about 0 stars, v5 and v6 about 46. The committed 300-round A/B is the same shape at a smaller count (nets 0.16–0.20 stars a seat, farmers 18.6–20.1).
+
+- Twelve locked nets, three of each loadout. Seat `i` plays shield, boost, pierce, cloak, shield, … (`LOADOUTS[i % 4]`). Each table is one of each. The free loadout head is not used.
+- `--farmers 0` (the default) seats no v5, no v6, no edge, and no hunter. `--farmers 1` replaces one rotating shield net with v5. Scripted v5/v6 tables stay eval probes (ids 14 and 15) and still enter H.
+- `--league v85` is the v8.5 roster exactly: eight nets, teachers at 8–11, teacher-table warm rounds, mixed full rounds.
+- Reward defaults are unchanged: `--breadcrumb star`, `--breadcrumb-full 0.1`, `--place-key points`, fire guard on, wasted shot 0.05.
+
 v8.5 keeps v8.4's game and changes two reward terms. In the v8.4 run at round 2836 the nets took no stars, idled most windows, and lost every star to v5 and v6.
 
 - The breadcrumb (`--breadcrumb star`) pays each cell closed on the shortest open path, on the current terrain, to the nearest live star, else the nearest star site. It is paid on the tick the distance changes, and it stays on at 0.1 a cell after the bridge (`--breadcrumb-full`). v8.4's Manhattan breadcrumb to (10, 10) dead-ends from 208 of the 256 platform spawns; the path never does.
@@ -39,17 +46,18 @@ From the repo root, on the 4060 box:
 bash tank/v8/run.sh --full
 ```
 
-That installs `torch` and `quickjs` and runs `python3 -m tank.v8.train --full`: 50 star-curriculum rounds, then exactly 10000 rounds of 1200 ticks on the 348 → 128 → 128 trunk, on the platform engine and the 32 recorded maps, with no early stop. The curriculum pays +8 per star, fills all five star sites, and pays a signed dense bonus of 0.5 per cell closed on the walking path to the nearest live star. Farmers are not benched. Warm rounds put edge, hunter, v5, and v6 on one table and the eight nets on the other two, and those nets cannot place a bomb. Full rounds shuffle all 12 seats so the teachers sit with the nets, and bombs are legal again. That breadcrumb is Jacky's v8.1 lesson: under the 5×5 tile view a corner spawn cannot see the center, so the star term never fires until the walk inward is paid. The bridge takes it to 0.1 a cell, where it stays for the 10000 (v8.4 turned it off). A held league runs every 20 full rounds. Each of the eight nets keeps its own best 3 weight files. `best.js` is the single file with the lowest checkpoint score. The run ends with the JS export of that file and the parity gate. Always pass `--full`: without it, a CPU-only torch silently runs the 2-round, 100-tick smoke (`bash tank/v8/run.sh` with no flags is that smoke). How to read the log, the reward, the 348 inputs, and every knob are in `docs/tank/v8/TRAINING.md`. Why this cut exists, on top of the PR #40 reward, is in `docs/tank/v8/REVIEW_OPUS.md` (Review 4).
+That installs `torch` and `quickjs` and runs `python3 -m tank.v8.train --full`: 50 star-curriculum rounds, then exactly 10000 rounds of 1200 ticks on the 348 → 128 → 128 trunk, on the platform engine and the 32 recorded maps, with no early stop. The league is twelve locked nets, three of each loadout, on skill tables. No teacher is seated. The curriculum pays +8 per star, fills all five star sites, pays a signed dense bonus of 0.5 per cell closed on the walking path to the nearest live star, and the nets cannot place a bomb. Full rounds keep the skill tables and turn bombs back on. That breadcrumb is Jacky's v8.1 lesson, retargeted in v8.5 onto the star path: under the 5×5 tile view a corner spawn cannot see the star, so the star term never fires until the walk is paid. The bridge takes it to 0.1 a cell, where it stays for the 10000 (v8.4 turned it off). Seating does not anneal. A held league runs every 20 full rounds: three greedy skill tables plus three scripted v5/v6 probes. Each of the twelve nets keeps its own best 3 weight files. `best.js` is the single file with the lowest checkpoint score. The run ends with the JS export of that file and the parity gate. Always pass `--full`: without it, a CPU-only torch silently runs the 2-round, 100-tick smoke (`bash tank/v8/run.sh` with no flags is that smoke). How to read the log, the reward, the 348 inputs, and every knob are in `docs/tank/v8/TRAINING.md`. Why this cut exists, on top of the PR #40 reward, is in `docs/tank/v8/REVIEW_OPUS.md` (Review 4).
 
 The notebook `tank/v8/train_v8.ipynb` is the same full run. Run All from the repo root trains the 50 + 10000 budget. Set `SMOKE = True` in its train cell for a 2-round check. Jacky is watching the PR #40 1000-round run separately. This cut does not resume it.
 
 Useful flags:
 
 ```bash
-bash tank/v8/run.sh --full                 # v8.5: 50 curriculum + 10000 x 1200 (first 200 are the bridge), rank reward, platform engine
-bash tank/v8/run.sh --full --device cpu    # same run, forced onto the CPU
-bash tank/v8/run.sh --full --breadcrumb center --breadcrumb-full 0 --place-key standings  # v8.4 exactly
-bash tank/v8/run.sh --full --shell-rules v8.2 --fire-guard off --wasted-shot 0 --hidden 256 \
+bash tank/v8/run.sh --full                 # v8.6: 50 curriculum + 10000 x 1200 (first 200 are the bridge), skill tables, no teacher
+bash tank/v8/run.sh --full --league v85    # v8.5 exactly: eight nets, teachers at 8–11, same reward
+bash tank/v8/run.sh --full --device cpu    # same v8.6 run, forced onto the CPU
+bash tank/v8/run.sh --full --league v85 --breadcrumb center --breadcrumb-full 0 --place-key standings  # v8.4 exactly
+bash tank/v8/run.sh --full --league v85 --shell-rules v8.2 --fire-guard off --wasted-shot 0 --hidden 256 \
   --breadcrumb center --breadcrumb-full 0 --place-key standings  # v8.3 exactly
 python3 -m tank.v8.budget --module tank/v8/exports/best.js  # seat CPU budget of an export
 bash tank/v8/run.sh --full --reward default --hidden 256  # the v8.2 reward and simulator, as trained on 952d907
@@ -75,7 +83,7 @@ A run trains 50 curriculum rounds and then every one of its `--rounds` (10000 on
 - The trunk defaults to 348 → 128 → 128 (`--hidden 128`). `--hidden 256` is the v8.3 square trunk, 348 → 256 → 256, and `--hidden H1,H2` any other. A random-init export is 0.755 MiB of JS at 128 → 128 and 1.867 MiB at 256 → 256. The binding limit is the 10 CPU seconds per seat, not the 4 MiB source (`docs/tank/v8/TRAINING.md`, v8.4 size cut).
 - Adam's peak is `1e-3`. The 50 curriculum rounds ramp linearly up to that peak (round 1 is `2e-5`, round 50 is `1e-3`). The 10000 then cosine-decays to `1e-4`. The floor is 10× under the peak, the same ratio as the old `3e-4` to `3e-5`. `--warmup` stays 20 and is the ramp only when `--star-warmup 0`. Smoke's cap is 2, so it skips warmup: round 1 is `1e-3` and round 2 is `1e-4`. Each round logs `lr=` and `entropy=`.
 - Entropy stays `0.01` through the curriculum, then anneals linearly to `0.001` on full round 10000. Both anneals finish because the run always reaches that round.
-- Held league: every 20 full rounds, 3 greedy partitions plus 3 scripted v5/v6 tables. The log prints `scripted table i/3`. Smoke still plays one scripted table. Each net writes its own `checkpoints/net_XX/top{1,2,3}.pt`. `checkpoints/last` is the current weights, one file per net, refreshed on every check.
+- Held league: every 20 full rounds, 3 greedy skill tables plus 3 scripted v5/v6 tables (eval only; ids 14 and 15). The log prints `scripted table i/3`. Smoke still plays one scripted table, `[0, 14, 15, 4]`. Each net writes its own `checkpoints/net_XX/top{1,2,3}.pt`. `checkpoints/last` is the current weights, one file per net, refreshed on every check. `--league v85` greedy rounds shuffle the teachers back in, and its scripted ids are 10 and 11.
 - Every 20 training rounds (`--sample-every`, `0` disables) a readable dump of that round is written to `tank/v8/exports/samples/rNNNN/round.md` and `round.json`. The leaderboard cell is `1/boost P1 6 (k0 s0 L3 d0)`, with a per-match tally of kills, deaths, and own-bomb suicides. The same console lines are appended to `tank/v8/exports/logs/train_YYYYMMDD_HHMMSSZ.txt` (UTC; `--log` overrides the file). See `docs/tank/v8/TRAINING.md`.
 
 - Review changes (`docs/tank/v8/REVIEW_OPUS.md`): critic targets are return / 50 (`--value-scale`; the v8.3 rank reward uses 10 because its returns are about a fifth as large), two PPO minibatches per epoch (`--minibatches`) with a per-net KL stop (`--target-kl 0.02`), and (Review 2) no early stop at all. Each free net's loadout pick is credited with the match return minus a pre-choice baseline. Scripted held tables simulate only their own match. Non-finite PPO steps are dropped. Each round prints a `ppo-diag` line (KL, clip fraction, explained variance, value loss, grad norm) and a `reward-terms` line (mean return per net seat by reward term). Review 2 adds the idle and star-denied terms and tie-shared place to the default reward. Review 4 is this cut: the star curriculum (including the v8.1 center breadcrumb), the H checkpoint score, per-net top 3, the edge and hunter teachers, and the `1e-3` schedule.
@@ -141,26 +149,30 @@ Ablations, `--reward`:
 
 ## League
 
-Twelve seats. Warm rounds put the four teachers on one table and the eight nets on the other two. Full rounds and held-league greedy rounds shuffle all twelve, so the teachers sit with the nets.
+Twelve seats, all locked nets. Warm rounds, full rounds, and held-league greedy rounds each play three skill tables: one shield, one boost, one pierce, one cloak. Teachers are not in those tables.
 
 | Slot | Who | Loadout |
 | --- | --- | --- |
-| 0–3 | networks, one locked loadout each | shield, boost, pierce, cloak |
-| 4–7 | networks, loadout head sampled once per match | one of those four |
-| 8 | scripted `tank/v8/frozen/edge.js` | pierce (edge patrol, shoot the nearest visible rival) |
-| 9 | scripted `tank/v8/frozen/hunter.js` | boost (chase the scoreboard leader) |
-| 10 | frozen `tank/v8/frozen/v5.js` | shield (agx version 5 star-farm) |
-| 11 | frozen `tank/v8/frozen/v6.js` | shield (agx version 6 low-hp D1–D5) |
+| 0, 4, 8 | networks, locked | shield |
+| 1, 5, 9 | networks, locked | boost |
+| 2, 6, 10 | networks, locked | pierce |
+| 3, 7, 11 | networks, locked | cloak |
+| 12 | scripted `tank/v8/frozen/edge.js`, not seated | pierce |
+| 13 | scripted `tank/v8/frozen/hunter.js`, not seated | boost |
+| 14 | frozen `tank/v8/frozen/v5.js`, not seated (`--farmers 1` replaces one shield) | shield |
+| 15 | frozen `tank/v8/frozen/v6.js`, not seated | shield |
 
-Seats 8 and 9 replaced the two extra free nets. They are deterministic, they do not path to stars, and they are not tip candidates. The live PR #40 run showed why: frozen v5 and v6 vacuum the stars (v5 at 19–23 stars, about 40 points) while a kill-taking net scores 12–18, and the nets pay star-denied without ever getting the +2. Two more free nets in that vacuum do not teach contact. Edge clears the ring and shoots. Hunter chases the current leader. v5 and v6 stay. Warm rounds seat all four teachers together, so the two net tables have no farmer and no edge teacher, and nets 0–7 cannot place a bomb. Full rounds mix the four teachers back in with the nets and turn bombs back on. Farmers are not benched.
+The copies of a skill are shuffled, table `t` takes copy `t`, and the order inside the table is shuffled. `--farmers 0` is the default. `--farmers 1` drops shield seat 0, 4, or 8 by `(round − 1) % 3` and puts v5 there. v6, edge, and hunter stay out. Scripted held-league probes are the only training-time matches against v5 and v6: `[0, 14, 15, 1]`, `[1, 14, 15, 2]`, `[2, 14, 15, 3]`. They are not training tables.
 
-Slot 10 is blob `847ca076f91201ce2d027fda0edeefc7f5dca1af` from commit `a8f39f54b89b13abf9d84cfbb7949ffca04092fa`. Slot 11 is blob `11fd023abc580c6b5b2f3596857c3ea98fdc1484` from commit `3c5a8fb880395a6585b9bbd3fec49919831a62a6`. File hashes and the check commands are in `docs/tank/v8/frozen.md`. `tank/runscript.js` on this branch is not those files and is not modified. Edge and hunter are new files in this cut, not copies of a tipped blob.
+`--league v85` restores the previous roster. Nets 0–3 are locked (shield, boost, pierce, cloak), nets 4–7 sample the loadout head, and the teachers sit at 8–11 inside the 12-seat shuffle. Warm rounds put the four teachers on one table. Full rounds and held-league greedy rounds shuffle all twelve.
 
-Locked nets ignore the loadout head. Free nets see a feature vector with the skill one-hot empty, sample once, then play that skill for the match. Export bakes one legal string into each JS file (the locked skill, or the greedy loadout head on a zero vector for a free net).
+v5 is blob `847ca076f91201ce2d027fda0edeefc7f5dca1af` from commit `a8f39f54b89b13abf9d84cfbb7949ffca04092fa`. v6 is blob `11fd023abc580c6b5b2f3596857c3ea98fdc1484` from commit `3c5a8fb880395a6585b9bbd3fec49919831a62a6`. File hashes and the check commands are in `docs/tank/v8/frozen.md`. `tank/runscript.js` on this branch is not those files and is not modified. Edge and hunter are not copies of a tipped blob.
+
+Locked nets ignore the loadout head. Under `--league v85` the free nets see a feature vector with the skill one-hot empty, sample once, then play that skill for the match. Export bakes one legal string into each JS file (the locked skill, or, for a v8.5 free net, the greedy loadout head on a zero vector).
 
 ## Net inputs
 
-The policy input is the 348-float `encode_obs` vector. It is documented by purpose in `docs/tank/v8/TRAINING.md`, one range per group: clock, loadout, own position and status, nearest rivals, stars and other pickups, shells, bombs, the 5×5 tile view, the table scoreboard, and this step's events. Star and rival coordinates live inside those object slots. Masks (move, aim, fire, util) are separate 0/1 vectors. Warm rounds turn the bomb bit off for nets 0–7. Heads are move, aim, fire, util, loadout, and value.
+The policy input is the 348-float `encode_obs` vector. It is documented by purpose in `docs/tank/v8/TRAINING.md`, one range per group: clock, loadout, own position and status, nearest rivals, stars and other pickups, shells, bombs, the 5×5 tile view, the table scoreboard, and this step's events. Star and rival coordinates live inside those object slots. Masks (move, aim, fire, util) are separate 0/1 vectors. Warm rounds turn the bomb bit off for every net. Heads are move, aim, fire, util, loadout, and value. v8.6 does not train the loadout head.
 
 ## Training log
 
@@ -178,15 +190,15 @@ round 1/10000 end  2.1s  transitions=221  lr=1.000e-03  entropy=0.0100
   ppo  0:1.234 1:skip 2:0.812 3:0.440 4:0.220 5:skip 6:0.105 7:0.331
 ```
 
-Seats 8 and 9 appear on the board as pierce and boost. They do not appear on the PPO line. Curriculum rounds use the prefix `warm N/50` and log `star_coef=8 stars_per_wave=5 center_coef=0.5 bench=none seating=teacher-table net_bomb=off`. Full rounds log `seating=mixed net_bomb=on`.
+The block above is the v8.5 line shape (teachers on the board, eight PPO cells, `bench=none seating=mixed`). A v8.6 round prints `farmers=none seating=skill-tables`, twelve PPO cells, and `who` as `net N shield` (or boost, pierce, cloak). Teachers 12–15 are not on a training board. Curriculum rounds use the prefix `warm N/50` and log `star_coef=8 stars_per_wave=5 center_coef=0.5 farmers=none seating=skill-tables net_bomb=off`. Full rounds keep `seating=skill-tables` and log `net_bomb=on` after the bridge.
 
-After training, the post-train eval prints `eval round i/n` and `scripted table i/3` (smoke prints one scripted table, `i/1`). Export prints `export net i/8`. Parity prints `parity start` and `parity done feature=… forward=…`.
+After training, the post-train eval prints `eval round i/n` and `scripted table i/3` (smoke prints one scripted table, `i/1`). Export prints `export net i/12` (`i/8` under `--league v85`). Parity prints `parity start` and `parity done feature=… forward=…`.
 
 ## Checkpoints (no early stop)
 
 The full default is 50 curriculum rounds plus `--rounds 10000`, and the run trains every one of them. Smoke stays 2 rounds × 100 ticks and skips the curriculum. `--full` and `--smoke` still select those defaults. Passing `--rounds` yourself sets the full-phase budget.
 
-Every `--eval-every` full rounds (default 20) the trainer rebuilds `Random(seed + 10007)` and plays a fixed greedy league: `--eval-rounds` partition rounds (3 when not smoking, 1 when smoking) plus `--scripted-tables` scripted tables against frozen v5 and v6 (default 3; smoke's default is 1). The three full-run tables are `[0, v5, v6, 1]`, `[1, v5, v6, 2]`, and `[2, v5, v6, 3]`. The log prints `scripted table i/3`. Curriculum rounds are not checked.
+Every `--eval-every` full rounds (default 20) the trainer rebuilds `Random(seed + 10007)` and plays a fixed greedy league: `--eval-rounds` skill-table rounds (3 when not smoking, 1 when smoking; `--league v85` shuffles teachers in) plus `--scripted-tables` scripted tables against frozen v5 and v6 (default 3; smoke's default is 1). The three v8.6 tables are `[0, 14, 15, 1]`, `[1, 14, 15, 2]`, and `[2, 14, 15, 3]`. The v8.5 tables are `[0, 10, 11, 1]`, `[1, 10, 11, 2]`, and `[2, 10, 11, 3]`. The log prints `scripted table i/3`. Curriculum rounds are not checked.
 
 The score, lower better, is `H = mean_place − 0.05×mean_score − 0.15×mean_kills`. Place is tie-shared: seats tied on score, kills, stars, lives, and deaths share the mean of their places, so seat index does not decide it. The old key was place first and score only as a tiebreak, which is how round 55 of the CUDA run shipped a no-kill net. The formula and the numeric table are in `docs/tank/v8/TRAINING.md`. `vs_teacher_place` is logged. It is not a gate.
 
@@ -198,19 +210,19 @@ tank/v8/exports/checkpoints/net_00/top1.json
 tank/v8/exports/checkpoints/net_00/top2.pt
 tank/v8/exports/checkpoints/net_00/top3.pt
 …
-tank/v8/exports/checkpoints/net_07/top1.pt
+tank/v8/exports/checkpoints/net_11/top1.pt
 tank/v8/exports/checkpoints/tip.json
 tank/v8/exports/checkpoints/nets_index.json
 tank/v8/exports/checkpoints/last/net_00.pt
 ```
 
-There is no `checkpoints/best` directory and no `rNNNN` pack of every net. A file under `net_03/` is net 3's `state_dict` only. Teachers (seats 8–11) are scripts and have no checkpoint. `tip.json` names the rank-1 file with the lowest H. That is the only file `best.js` loads. Equal H keeps the earlier round. Every check, and the end of training, also overwrites `checkpoints/last/` with the current weights, one file per net. `last/` is not ranked and is not the tip. Adam moments are not stored, so there is no resume. A check whose global tip does not improve logs `since_best=N` and still updates each net's own top 3. Nothing stops the run before its last full round. `--patience`, `--min-rounds`, and `--frozen-place-ceiling` were removed and exit at startup if passed.
+There is no `checkpoints/best` directory and no `rNNNN` pack of every net. A file under `net_03/` is net 3's `state_dict` only. Teachers (ids 12–15, or 8–11 under `--league v85`) are scripts and have no checkpoint. `tip.json` names the rank-1 file with the lowest H. That is the only file `best.js` loads. Equal H keeps the earlier round. Every check, and the end of training, also overwrites `checkpoints/last/` with the current weights, one file per net. `last/` is not ranked and is not the tip. Adam moments are not stored, so there is no resume. A check whose global tip does not improve logs `since_best=N` and still updates each net's own top 3. Nothing stops the run before its last full round. `--patience`, `--min-rounds`, and `--frozen-place-ceiling` were removed and exit at startup if passed.
 
 `--skip-eval` skips both the periodic checks and the final league, so no top file is written. `--eval-every 0` turns off only the periodic checks.
 
-Before the final eval and the JS export, the run loads each net from its own `checkpoints/net_XX/top1.pt` when this run wrote a tip. Those eight files can come from different rounds. `best.js` is the stored tip net, not whoever wins the mixed re-eval. A smoke run is shorter than `eval_every`, so it exports the last training weights and says so.
+Before the final eval and the JS export, the run loads each net from its own `checkpoints/net_XX/top1.pt` when this run wrote a tip. Those twelve files (eight under `--league v85`) can come from different rounds. `best.js` is the stored tip net, not whoever wins the re-eval. A smoke run is shorter than `eval_every`, so it exports the last training weights and says so.
 
-`summary.json` records `cut` (`v8.5`), `breadcrumb`, `breadcrumb_full`, `place_key`, `engine`, `map`, `shell_rules`, `fire_guard`, `wasted_shot`, `star_warmup`, `star_warmup_ran`, `rounds_cap`, `rounds_ran`, `best_round`, `rounds_since_best`, `stop_reason` (always `rounds`), `early_stop` (false), `checkpoint_formula`, `tip`, `reward`, `idle_penalty`, `star_denied`, `last_checkpoint`, `value_scale`, `minibatches`, `target_kl`, `eval_every`, `eval_rounds`, and `scripted_tables`. The field `rounds` is the full-phase budget.
+`summary.json` records `cut` (`v8.6`), `league`, `farmers`, `skill_map`, `teacher_ids`, `teachers_in_training`, `breadcrumb`, `breadcrumb_full`, `place_key`, `engine`, `map`, `shell_rules`, `fire_guard`, `wasted_shot`, `star_warmup`, `star_warmup_ran`, `rounds_cap`, `rounds_ran`, `best_round`, `rounds_since_best`, `stop_reason` (always `rounds`), `early_stop` (false), `checkpoint_formula`, `tip`, `reward`, `idle_penalty`, `star_denied`, `last_checkpoint`, `value_scale`, `minibatches`, `target_kl`, `eval_every`, `eval_rounds`, and `scripted_tables`. The field `rounds` is the full-phase budget.
 
 ## Network and actions
 
@@ -346,13 +358,14 @@ Still open, implemented and tested but not pinned by a trace (the full list is U
 - Feature and action schema above, plus the `act(o)` / `onIdle(me, rivals, game)` contract and the raw observation fields
 - Loadouts: shield, boost, pierce, cloak
 - Default reward (dense, taken-out, tie-shared place, idle, star denied), the PR #39 `locked` reward, and the two place-only ablations
-- League: 8 nets (4 locked, 4 free) + edge and hunter teachers + frozen v5/v6
+- League: 12 locked nets, three of each loadout, skill tables, teachers benched (`--league v85` is 8 nets, 4 locked and 4 free, plus edge, hunter, v5, and v6)
 - Data manifest with JSONL hashes: `docs/tank/v8/data_manifest.json`
 - Seed `20261015`
 - Weights hash procedure above; the run writes the digests
 - Holdout parity and league eval against v5 and v6, printed in `summary.json`
 - Per-round leaderboard with kills, stars, lives, and deaths on each seat, plus an own-bomb suicide tally (`FLAG` if a death has no killer and no suicide). A match ends at the tick cap or when fewer than two seats still have lives. v8.2 budget: 50 star-curriculum rounds, then 10000 full rounds, no early stop, held league every 20 full rounds, each net's own top 3, `tip.json` for `best.js`, width 256 (v8.4: 128), learning rate `1e-3` to `1e-4`, entropy anneal (`docs/tank/v8/TRAINING.md`)
 - Arena 21×21, tiles `. g w s b m`, the five star sites, the four spawns, 4-fold symmetry, and the 348-float encoder (`docs/tank/v8/TRAINING.md`)
-- AGX drop-in: `tank/v8/exports/best.js` and `net_00.js` … `net_07.js`, weights inline, legal commands only
+- AGX drop-in: `tank/v8/exports/best.js` and `net_00.js` … `net_11.js` (`net_07.js` under `--league v85`), weights inline, legal commands only
 - v8.4: the platform engine and maps checked against 32 platform replays and 28 training files (`platform_check`, `replay_check`), the fire guard in Python and JS, the wasted-shot term, the 348 → 128 → 128 trunk with the zero-skipping JS forward pass, `python3 -m tank.v8.budget` against the seat CPU, init, per-call, and source limits on the recorded platform calls, and the side-by-side viewer `tank/v8/viewer/index.html` (`docs/tank/v8/TRAINING.md`)
 - v8.5: the star-path breadcrumb (no dead end on any of the 256 platform spawns, a potential under random play with deaths, broken walls, and pickups) and the points-only place reward, ties shared, with the official standings kept for logs and the held league (`StarContestTests`)
+- v8.6: teachers out of the training tables (`--farmers 0`), three locked seats of each loadout, skill tables on warm, full, and held-league greedy rounds, scripted v5/v6 tables kept as eval probes (`--league v85` restores the v8.5 roster)
