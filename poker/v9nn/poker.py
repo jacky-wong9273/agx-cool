@@ -1,23 +1,73 @@
 """Lockstep-friendly NLHE engine for poker-4.x (rsi-poker-4.1 style).
-Blinds 50/100, no ante, stacks reset to 10000 every hand, no raise cap.
+Blinds 50/100, no ante, stacks reset to 10000 (100bb) every hand, no raise cap.
 Tip-bound table is 6-max (BTN/SB/BB/UTG/HJ/CO). 4- and 5-seat tables remain
 available for research and are off the live tip path.
-`play_hand` is a generator: it yields (seat, view, mask) and receives an action
-index (see ACTIONS); it returns the per-seat chip delta list.
+`play_hand` is a generator: it yields (seat, view, mask) and receives an action.
+An action is an int class or (class, raise_to). Classes are ACTIONS:
+fold, check/call, raise/bet, allin. A sized raise carries the street-total
+`raise_to` in chips; values outside [minRaiseTo, maxRaiseTo-1] are clamped
+(not a fault). It returns the per-seat chip delta (pay - invested).
 Views follow the platform observation contract (cards as 'As', legal as
 ['fold','check','call','bet','raise','allin'], raise targets are street totals).
 `allin` is legal whenever the actor can commit remaining chips, including when
 `canRaise` is false (cover jam, short all-in, or no reopen).
+The old 6-way discrete buckets (0.5x / 1x / 2x pot / all-in) are superseded.
 """
 RANKS = '23456789TJQKA'
 SUITS = 'shdc'
 SB, BB, STACK = 50, 100, 10000
 POS = {4: ['BTN', 'SB', 'BB', 'UTG'], 5: ['BTN', 'SB', 'BB', 'UTG', 'CO'],
        6: ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO']}
-# abstract action space (6 heads)
-ACTIONS = ['fold', 'check_call', 'raise_0.5pot', 'raise_1pot', 'raise_2pot', 'allin']
-RAISE_FRAC = {2: 0.5, 3: 1.0, 4: 2.0}
+# 4-way class. Sized raises are continuous; all-in is its own class.
+FOLD, CHECK_CALL, RAISE, ALLIN = 0, 1, 2, 3
+ACTIONS = ['fold', 'check_call', 'raise', 'allin']
 NA = len(ACTIONS)
+
+
+def decode_action(a, mask, min_to, max_to):
+    """Return (cls, raise_to, fault).
+
+    Illegal class -> fault, and a legal fallback (check/call, else fold).
+    A legal sized raise with raise_to outside [min_to, max_to - 1] is clamped
+    and is not a fault. All-in ignores raise_to and ships the remaining stack.
+    """
+    fault = False
+    to = None
+    if isinstance(a, tuple) and len(a) == 2 and isinstance(a[0], int) and not isinstance(a[0], bool):
+        cls, to = a
+    elif isinstance(a, int) and not isinstance(a, bool):
+        cls = a
+    else:
+        cls, fault = -1, True
+    if not isinstance(cls, int) or isinstance(cls, bool) or cls < 0 or cls >= NA or not mask[cls]:
+        fault = True
+        cls = CHECK_CALL if mask[CHECK_CALL] else FOLD
+        to = None
+    if cls == RAISE:
+        hi = max_to - 1
+        if hi < min_to or not mask[RAISE]:
+            fault = True
+            cls = CHECK_CALL if mask[CHECK_CALL] else FOLD
+            to = None
+        else:
+            if to is None:
+                to = min_to
+            else:
+                to = int(to)
+                if to < min_to:
+                    to = min_to
+                elif to > hi:
+                    to = hi
+    return cls, to, fault
+
+
+def sample_action(rng, view, mask):
+    """Uniform over legal classes. Sized raises draw an integer in range."""
+    legal = [j for j, on in enumerate(mask) if on]
+    cls = rng.choice(legal)
+    if cls == RAISE:
+        return (RAISE, rng.randint(int(view['minRaiseTo']), int(view['maxRaiseTo']) - 1))
+    return (cls, None)
 
 
 def cs(c):
@@ -94,9 +144,12 @@ def play_hand(n, button, rng, stacks=None):
     deck = new_deck(rng)
     hole = [[deck.pop(), deck.pop()] for _ in range(n)]
     board = []
-    stack = [STACK] * n if stacks is None else list(stacks)
+    stack = [STACK] * n if stacks is None else [int(x) for x in stacks]
     if len(stack) != n:
         raise ValueError('stacks length must equal seat count')
+    # Hard reset: caller-supplied stacks are a test hook. Training omits them,
+    # so every hand starts at STACK (100bb) with no chip carry.
+    initial = list(stack)
     bet = [0] * n
     inv = [0] * n
     state = ['in'] * n
@@ -107,12 +160,16 @@ def play_hand(n, button, rng, stacks=None):
     illegal = 0
 
     def put(s, to):
-        amt = to - bet[s]
+        amt = int(to) - bet[s]
+        if amt < 0 or amt > stack[s]:
+            raise RuntimeError((s, to, bet[s], stack[s]))
         stack[s] -= amt
-        bet[s] = to
+        bet[s] = int(to)
         inv[s] += amt
         if stack[s] == 0:
             state[s] = 'allin'
+        if stack[s] + inv[s] != initial[s]:
+            raise RuntimeError('chip leak')
 
     sbs, bbs = (button + 1) % n, (button + 2) % n
     put(sbs, SB)
@@ -163,20 +220,14 @@ def play_hand(n, button, rng, stacks=None):
             # (T30-style fold/call/allin; in-repo 191812ca has the same shape).
             can_allin = stack[s] > 0
             pot = sum(inv)
+            # Sized raise needs an integer street-total strictly below all-in.
+            # min_to == max_to is a pure shove: all-in only, raise class off.
+            sized_ok = can_raise and min_to <= max_to - 1
             mask = [False] * NA
-            mask[1] = True
-            mask[0] = to_call > 0
-            mask[5] = can_allin
-            targets = {}
-            if can_raise:
-                seen = set()
-                for a, f in RAISE_FRAC.items():
-                    t = int(curbet + f * (pot + to_call))
-                    t = max(t, min_to)
-                    if t < max_to and t not in seen:
-                        seen.add(t)
-                        mask[a] = True
-                        targets[a] = t
+            mask[CHECK_CALL] = True
+            mask[FOLD] = to_call > 0
+            mask[ALLIN] = can_allin
+            mask[RAISE] = sized_ok
             legal = (['fold', 'call'] if to_call > 0 else ['check'])
             if can_raise:
                 legal += ['raise' if curbet > 0 else 'bet']
@@ -194,28 +245,29 @@ def play_hand(n, button, rng, stacks=None):
                 'canRaise': can_raise, 'legal': legal,
             }
             a = yield s, view, mask
-            if not mask[a]:
+            cls, to, fault = decode_action(a, mask, min_to, max_to)
+            if fault:
                 illegal += 1
-                a = 1 if mask[1] else 0
             street = street_names[st]
-            if a == 0:
+            if cls == FOLD:
                 state[s] = 'folded'
                 acts.append({'seat': s, 'street': street, 'type': 'fold', 'to': bet[s]})
-            elif a == 1:
+            elif cls == CHECK_CALL:
                 if to_call > 0:
                     put(s, bet[s] + to_call)
                     acts.append({'seat': s, 'street': street, 'type': 'call', 'to': bet[s]})
                 else:
                     acts.append({'seat': s, 'street': street, 'type': 'check', 'to': bet[s]})
             else:
-                to = max_to if a == 5 else targets[a]
+                if cls == ALLIN:
+                    to = max_to
                 if to <= curbet:
                     # All-in that only completes the call. Same chips as call;
                     # do not reopen and do not put matched players back in pending.
                     put(s, bet[s] + to_call)
                     acts.append({'seat': s, 'street': street, 'type': 'call', 'to': bet[s]})
                 else:
-                    typ = 'allin' if a == 5 else ('raise' if curbet > 0 else 'bet')
+                    typ = 'allin' if cls == ALLIN else ('raise' if curbet > 0 else 'bet')
                     put(s, to)
                     acts.append({'seat': s, 'street': street, 'type': typ, 'to': to})
                     size = to - curbet
