@@ -15,6 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-17 | 14 succeeded jobs, `code_hash` `c85b255a1ced…` | `data/poker/version_9_c85b255a1ced_consolidated.json` (PR #62); soft-watch note `SOFTWATCH_MAINv9_14jobs.md` | Soft-watch PASS for MAIN v9. Legal/VPIP-PFR PASS; continuous size PASS + postflop size-too-small WARN; mean −52.7 mbb. Tip stays MAIN v9. No tip/runscript. |
 | 2026-10-17 | 14 succeeded jobs, `code_hash` `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36` | `data/poker/version_9_c85b255a1ced_consolidated.json` | MAIN v9 match consolidate for Expert soft-watch. No tip / no runscript. |
 | 2026-10-17 | PR #45 @ `9385bd8` (v8 consolidated, 87 jobs); no new match | `DESIGN_v10_anti_allin_war.md`; cites `LEARN_MAINv8_continuous_87jobs.md` and `data/poker/version_8_98f0bbd2c6d1_consolidated.json` | Expert DESIGN land for poker-v10 anti all-in-war. Train-only cuts. Tip held MAIN v9. No tip/runscript from this PR. |
 | 2026-10-17 | 87 succeeded jobs, `code_hash` `98f0bbd2…` | `data/poker/version_8_98f0bbd2c6d1_consolidated.json` (PR #45 / SHA `9385bd8`); learn note `LEARN_MAINv8_continuous_87jobs.md` | Soft-watch LEARN for MAIN continuous v8. Legal PASS, VPIP/PFR PASS, continuous size PASS (postflop size WARN). Tip unchanged MAIN v8. |
@@ -26,6 +27,12 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-17 — SOFTWATCH MAIN v9 continuous (14 jobs)
+
+- **Why:** Soft-watch PASS on 14 MAIN v9 jobs. `docs/poker/SOFTWATCH_MAINv9_14jobs.md`.
+- **What:** Legal/VPIP-PFR PASS; continuous size PASS + postflop size-too-small WARN; mean **−52.7 mbb**. Cites PR #62 consolidate `data/poker/version_9_c85b255a1ced_consolidated.json`, `code_hash` `c85b255a1ced…`.
+- **Tip:** stays MAIN v9. No tip / no runscript change.
 
 ### 2026-10-17 — MAIN v9 consolidated match export
 
