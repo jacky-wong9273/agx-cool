@@ -4,14 +4,20 @@ VERSION=v10. Six learnable continuous nets, plus a frozen pool, sit as 12
 slots shuffled into two 6-max tables every pair. Experience is GAE(λ) on the
 learnable seats only, and the update is clipped PPO. The raise head is the
 continuous-v1 latent (not 0.5/1/2 pot buckets). Stacks reset to 100bb inside
-play_hand. Reward is chip delta.
+play_hand. Logged reward is the raw chip delta (true mbb = delta/10).
+
+Train-only cuts (defaults on, tip schema untouched): a GAE winsorize, a
+post-mask heat nudge on 4bet+ spots, escalator scripts in the frozen pool,
+and small aux bonuses for tiny postflop sizes, check-backs, and call-downs.
+AA/KK/QQ skip the heat nudge and the winsorize. feat-bump stays 0.
 
 --hands counts table-hands. Each pair is two table-hands and seats every
 learnable bot once, so seat-hands per bot = --hands / 2 (even). The 10M
 seat-hand budget is --hands 20000000.
 
 v9 (continuous-v1 out to ~20M, same A2C self-play as v8) is a different run.
-This script refuses to resume a continuous-v1 latest.pt.
+This script refuses to resume a continuous-v1 latest.pt, and refuses a
+checkpoint whose feat-bump or d_in is not the 120-d trunk.
 """
 import argparse
 import collections
@@ -36,11 +42,13 @@ from actors import (
     load_continuous,
     load_discrete,
 )
+from escalators import ACT_FNS, ESCALATOR_IDS, adjust_escalator_weights
 from features import feat_dim
-from gae import behavior_logp, policy_value_loss
+from gae import behavior_logp, heat_fold_loss, policy_value_loss, size_shortfall_loss
 from league import (
     DISCRETE_CANDIDATES,
     V8_CANDIDATES,
+    checkpoint_feat_mismatch,
     counter_semantics,
     even_target,
     find_checkpoint,
@@ -51,6 +59,8 @@ from league import (
 )
 from league import observe_table
 from model import PokerNet
+from poker import ALLIN, CHECK_CALL, RAISE
+from reward_xform import train_chip_delta
 from tables import learnable_returns, play_tables
 
 
@@ -84,7 +94,20 @@ p.add_argument("--temp0", type=float, default=1.3)
 p.add_argument("--temp1", type=float, default=1.0)
 p.add_argument("--eps0", type=float, default=0.15)
 p.add_argument("--eps1", type=float, default=0.01)
-p.add_argument("--reward-scale", type=float, default=1000.0, help="reward = chip delta / scale")
+p.add_argument("--reward-scale", type=float, default=1000.0, help="GAE reward = train chip delta / scale. Logs stay on the raw delta.")
+p.add_argument("--reward-cap-bb", type=float, default=80.0, help="GAE winsorize |delta| at this many bb; 0=off. True mbb stays raw. AA/KK/QQ exempt.")
+p.add_argument("--spr-jam-cap-bb", type=float, default=40.0, help="tighter GAE cap when the hand ended all-in and eff SPR > --spr-jam-thr; 0=off. AA/KK/QQ exempt.")
+p.add_argument("--spr-jam-thr", type=float, default=6.0, help="effective SPR above this is a deep jam, and the high-SPR check-back gate")
+p.add_argument("--heat-fold-bias", type=float, default=0.15, help="nats. Train-only post-mask nudge toward fold/call when pf_raise_n>=2. Not on the first 3bet. 0=off. AA/KK/QQ get 0.")
+p.add_argument("--min-post-potfrac", type=float, default=0.25, help="postflop raise pot fraction below this takes the size aux. Does not change latent_to_chips.")
+p.add_argument("--size-aux-coef", type=float, default=0.03, help="size-too-small aux, annealed toward one fifth of this value. Must be in [0, 0.05].")
+p.add_argument("--checkback-bonus", type=float, default=0.02, help="GAE bonus for an IP multiway high-SPR weak-made postflop check. Not blanket. [0, 0.05].")
+p.add_argument("--calldown-bonus", type=float, default=0.02, help="GAE bonus for calling a postflop bet with made>=pair. [0, 0.05].")
+p.add_argument("--escalators", type=int, default=1, choices=(0, 1), help="1 seats esc3/esc4/esc5 in the frozen pool")
+p.add_argument("--no-escalators", action="store_true", help="omit esc3/esc4/esc5")
+p.add_argument("--escalator-floor", type=float, default=0.40, help="PFSP prior and later minimum for escalators. Unseen weight is this, not 1, so they do not tie the early pool.")
+p.add_argument("--escalator-cap", type=float, default=1.50, help="PFSP cap so a hot escalator cannot fill every frozen seat")
+p.add_argument("--feat-bump", type=int, default=0, help="must stay 0. Refuses a feature-width change; tip schema is 120-d continuous-v1.")
 p.add_argument("--pfsp-floor", type=float, default=0.05)
 p.add_argument("--pfsp-power", type=float, default=1.0)
 p.add_argument("--pfsp-mbb-scale", type=float, default=100.0, help="weight += max(0, -mean_mbb) / this")
@@ -110,6 +133,25 @@ if a.ppo_epochs < 1:
     raise SystemExit("--ppo-epochs must be >= 1")
 if not (0.0 < a.clip_eps < 1.0):
     raise SystemExit("--clip-eps must be in (0, 1)")
+if a.feat_bump != 0:
+    raise SystemExit(
+        f"--feat-bump {a.feat_bump} refused. Tip schema stays continuous-v1 / 120-d. "
+        "This trainer does not widen features."
+    )
+for _name, _val in (
+    ("size-aux-coef", a.size_aux_coef),
+    ("checkback-bonus", a.checkback_bonus),
+    ("calldown-bonus", a.calldown_bonus),
+):
+    if _val < 0.0 or _val > 0.05:
+        raise SystemExit(f"--{_name} must be in [0, 0.05] (signed aux cap)")
+if a.heat_fold_bias < 0:
+    raise SystemExit("--heat-fold-bias must be >= 0")
+if a.reward_cap_bb < 0 or a.spr_jam_cap_bb < 0:
+    raise SystemExit("reward caps must be >= 0 (0 disables that cap)")
+if a.escalator_floor <= 0 or a.escalator_cap < a.escalator_floor:
+    raise SystemExit("--escalator-floor must be > 0 and --escalator-cap must be >= floor")
+use_escalators = bool(a.escalators) and not a.no_escalators
 target = even_target(a.hands)
 if target != a.hands:
     print(f"note: odd --hands {a.hands} rounded down to {target} even table-hands", flush=True)
@@ -156,6 +198,10 @@ def _add_discrete(path):
 if not a.no_rule:
     pop.put("frozen", "h1v7", RuleActor("h1v7"))
     base_ids.append("h1v7")
+if use_escalators:
+    for fid in ESCALATOR_IDS:
+        pop.put("frozen", fid, RuleActor(fid, ACT_FNS[fid]))
+        base_ids.append(fid)
 if not a.no_v8:
     found = find_checkpoint(a.v8_ckpt, V8_CANDIDATES)
     if found:
@@ -189,10 +235,23 @@ def lin(x0, x1, frac):
 
 
 roll = [collections.deque(maxlen=a.roll_window) for _ in range(6)]
+roll_train = [collections.deque(maxlen=a.roll_window) for _ in range(6)]
 tops = [[] for _ in range(6)]
 flagged = []
 pfsp = {}
+CUT_COUNTERS = {
+    "train_cap_hit": 0,
+    "heat_spots": 0,
+    "checkback_spots": 0,
+    "checkback_checks": 0,
+    "calldown_spots": 0,
+    "calldown_calls": 0,
+    "premium_spots": 0,
+    "premium_allin": 0,
+    "premium_raise": 0,
+}
 st = {"hands": 0, "it": 0, "upd": 0, "illegal": 0, "decisions": 0, "learn_decisions": 0}
+st.update(CUT_COUNTERS)
 
 
 def pool_ids():
@@ -225,6 +284,7 @@ def pack_net(net, hands, score, eligible, extra=None):
         "arch": "poker-v10",
         "version": "v10",
         "n_actions": 4,
+        "feat_bump": 0,
         "pick_eligible": bool(eligible),
     }
     if extra:
@@ -247,6 +307,9 @@ if a.resume and os.path.exists(a.out + "/latest.pt"):
     pi = ck["nets"][0]["pi.weight"]
     if tuple(pi.shape) != tuple(nets[0].pi.weight.shape) or "size.weight" not in ck["nets"][0]:
         raise SystemExit("refusing to resume: learnable head is not the continuous 4-way + size head")
+    feat_why = checkpoint_feat_mismatch(ck, D)
+    if feat_why:
+        raise SystemExit(f"refusing to resume: {feat_why}")
     for i in range(6):
         nets[i].load_state_dict(ck["nets"][i])
         opts[i].load_state_dict(ck["opts"][i])
@@ -262,6 +325,10 @@ if a.resume and os.path.exists(a.out + "/latest.pt"):
         torch.set_rng_state(ck["torch_rng"])
     for i, r in enumerate(ck["roll"]):
         roll[i].extend(r)
+    for i, r in enumerate(ck.get("roll_train") or []):
+        roll_train[i].extend(r)
+    for key, default in CUT_COUNTERS.items():
+        st.setdefault(key, default)
     refresh_best()
     print("resumed", st, "pool", pool_ids(), flush=True)
 else:
@@ -271,9 +338,15 @@ if not pool_ids():
     raise SystemExit("frozen pool is empty; leave H1-v7 on, or pass a v8 / discrete checkpoint")
 
 
+def aux_coef(base, frac):
+    """Linear anneal from the flag down to 20% of it. Stays inside [0, 0.05]."""
+    return lin(base, base * 0.2, frac)
+
+
 def update(buf):
     frac = min(1.0, st["hands"] / target)
     ent_c = lin(a.ent0, a.ent1, frac)
+    size_c = aux_coef(a.size_aux_coef, frac)
     lr = lr_at(st["upd"])
     infos = []
     for i in range(6):
@@ -289,6 +362,9 @@ def update(buf):
         eps_t = torch.tensor([r[6] for r in rows], dtype=torch.float32, device=dev)
         adv = torch.tensor([r[7] for r in rows], dtype=torch.float32, device=dev)
         ret = torch.tensor([r[8] for r in rows], dtype=torch.float32, device=dev)
+        heat_t = torch.tensor([r[9] for r in rows], dtype=torch.float32, device=dev)
+        small_t = torch.tensor([r[10] for r in rows], dtype=torch.float32, device=dev)
+        pfrac_t = torch.tensor([r[11] for r in rows], dtype=torch.float32, device=dev)
         adv = (adv - adv.mean()) / (adv.std() + 1e-6)
         n = x.shape[0]
         mb = max(1, min(a.minibatch, n))
@@ -304,6 +380,12 @@ def update(buf):
                     logp, logp_old[idx], v, ret[idx], adv[idx], lg, sz, msk[idx],
                     a.clip_eps, a.vcoef, ent_c,
                 )
+                if a.heat_fold_bias > 0:
+                    loss = loss + heat_fold_loss(lg, msk[idx], a.heat_fold_bias, heat_t[idx])
+                if size_c > 0:
+                    loss = loss + size_shortfall_loss(
+                        sz[:, 0], pfrac_t[idx], small_t[idx], a.min_post_potfrac, size_c,
+                    )
                 for g in opts[i].param_groups:
                     g["lr"] = lr
                 opts[i].zero_grad()
@@ -331,9 +413,12 @@ def save_latest():
         "np_rng": np.random.get_state(),
         "torch_rng": torch.get_rng_state(),
         "roll": [list(r) for r in roll],
+        "roll_train": [list(r) for r in roll_train],
         "args": vars(a),
         "arch": "poker-v10",
         "version": "v10",
+        "d_in": D,
+        "feat_bump": 0,
         "frozen_paths": frozen_paths,
         "counters": counter_semantics(st["hands"]) if st["hands"] % 2 == 0 else None,
     }, a.out + "/latest.pt")
@@ -435,7 +520,11 @@ print(
     f"seat_hands_per_bot={counts_sem['seat_hands_per_bot']} "
     f"learnable_seat_hands={counts_sem['learnable_seat_hands']} "
     f"pool={pool_ids()} clip_eps={a.clip_eps} gae_lambda={a.gae_lambda} gamma={a.gamma} "
-    f"ppo_epochs={a.ppo_epochs} updates≈{total_updates} stack=10000 reward=chip-delta",
+    f"ppo_epochs={a.ppo_epochs} updates≈{total_updates} stack=10000 reward=raw-chip-delta "
+    f"feat_bump=0 d_in={D} reward_cap_bb={a.reward_cap_bb} spr_jam_cap_bb={a.spr_jam_cap_bb} "
+    f"spr_jam_thr={a.spr_jam_thr} heat_fold_bias={a.heat_fold_bias} escalators={int(use_escalators)} "
+    f"esc_floor={a.escalator_floor} esc_cap={a.escalator_cap} size_aux={a.size_aux_coef} "
+    f"min_post_potfrac={a.min_post_potfrac} checkback={a.checkback_bonus} calldown={a.calldown_bonus}",
     flush=True,
 )
 if target != 20000000:
@@ -446,11 +535,36 @@ if target != 20000000:
         flush=True,
     )
 
+def _median(xs):
+    if not xs:
+        return float("nan")
+    ys = sorted(xs)
+    n = len(ys)
+    mid = n // 2
+    if n % 2:
+        return ys[mid]
+    return 0.5 * (ys[mid - 1] + ys[mid])
+
+
+def _rate(num, den):
+    if den <= 0:
+        return float("nan")
+    return float(num) / float(den)
+
+
+def _fmt_rate(x):
+    if x != x:
+        return "n/a"
+    return f"{x:.2f}"
+
+
 logf = open(a.out + "/eval.csv", "a")
 if st["hands"] == 0:
     logf.write(
         "table_hands,seat_hands_per_bot,"
         + ",".join(f"net{i}_roll_mbb" for i in range(6))
+        + ","
+        + ",".join(f"net{i}_roll_mbb_train" for i in range(6))
         + ",lr,temp,eps,ent_c,clip_eps,gae_lambda,gamma\n"
     )
 buf = [[] for _ in range(6)]
@@ -459,32 +573,77 @@ lr = a.lr
 ent_c = a.ent0
 last_greedy = st["hands"]
 last_ckpt = st["hands"]
-win_counts, win_fracs = [0, 0, 0, 0], []
+win_counts, win_fracs, post_fracs = [0, 0, 0, 0], [], []
 while st["hands"] < target:
     frac = st["hands"] / target
     temp, eps = lin(a.temp0, a.temp1, frac), lin(a.eps0, a.eps1, frac)
+    check_b = aux_coef(a.checkback_bonus, frac)
+    call_b = aux_coef(a.calldown_bonus, frac)
     k_tables = min(a.tables, target - st["hands"])
     ids = pool_ids()
     weights = pfsp_weights(pfsp, ids, a.pfsp_floor, a.pfsp_power, a.pfsp_mbb_scale)
+    if use_escalators:
+        weights = adjust_escalator_weights(ids, weights, pfsp, a.escalator_floor, a.escalator_cap)
     seatings = []
     for _ in range(k_tables // 2):
         t0s, t1s = pair_tables(rng, ids, weights)
         seatings.append(t0s)
         seatings.append(t1s)
-    result = play_tables(pop, seatings, rng, temp, eps, False, True)
+    result = play_tables(pop, seatings, rng, temp, eps, False, True, spr_thr=a.spr_jam_thr)
     st["decisions"] += result["decisions"]
     st["learn_decisions"] += result["learn_decisions"]
     for c in range(4):
         win_counts[c] += result["counts"][c]
     win_fracs.extend([x for x in result["potfracs"] if x is not None])
     for k, seating in enumerate(seatings):
+        # PFSP and the rolling mbb use the raw chip delta. The clamp is GAE-only.
         observe_table(pfsp, seating, result["deltas"][k])
         for s, (kind, ident) in enumerate(seating):
             if kind != "learn":
                 continue
             d = result["deltas"][k][s]
             roll[ident].append(d / 10.0)
-            for row in learnable_returns(result["traj"][k][s], d, a.reward_scale, a.gamma, a.gae_lambda):
+            traj = result["traj"][k][s]
+            premium = bool(traj and traj[0].get("premium"))
+            train_d, capped = train_chip_delta(
+                d,
+                spr=result["jam_spr"][k][s],
+                ended_allin=bool(result["ended_allin"][k]),
+                reward_cap_bb=a.reward_cap_bb,
+                spr_jam_cap_bb=a.spr_jam_cap_bb,
+                spr_jam_thr=a.spr_jam_thr,
+                premium=premium,
+            )
+            if capped:
+                st["train_cap_hit"] += 1
+            roll_train[ident].append(train_d / 10.0)
+            for step in traj:
+                bonus = 0.0
+                if step.get("checkback_ok"):
+                    st["checkback_spots"] += 1
+                    if step["a"] == CHECK_CALL and step["to_call"] == 0:
+                        st["checkback_checks"] += 1
+                        bonus += check_b
+                if step.get("calldown_ok"):
+                    st["calldown_spots"] += 1
+                    if step["a"] == CHECK_CALL:
+                        st["calldown_calls"] += 1
+                        bonus += call_b
+                if step.get("facing_heat") and not step.get("premium") and a.heat_fold_bias > 0:
+                    st["heat_spots"] += 1
+                if step.get("premium"):
+                    st["premium_spots"] += 1
+                    if step["a"] == ALLIN:
+                        st["premium_allin"] += 1
+                    elif step["a"] == RAISE:
+                        st["premium_raise"] += 1
+                if step.get("post") and step["a"] == RAISE and step.get("pot_frac") is not None:
+                    post_fracs.append(float(step["pot_frac"]))
+                step["bonus"] = bonus
+            for row in learnable_returns(
+                traj, d, a.reward_scale, a.gamma, a.gae_lambda,
+                train_delta=train_d, min_post_potfrac=a.min_post_potfrac,
+            ):
                 buf[ident].append(row)
     st["hands"] += k_tables
     st["it"] += 1
@@ -494,9 +653,12 @@ while st["hands"] < target:
     boundary = (st["hands"] // a.eval_every) != ((st["hands"] - k_tables) // a.eval_every) or st["hands"] >= target
     if boundary:
         rm = [(sum(r) / len(r) if r else 0.0) for r in roll]
+        rmt = [(sum(r) / len(r) if r else 0.0) for r in roll_train]
         logf.write(
             f"{st['hands']},{st['hands'] // 2},"
             + ",".join(f"{x:.1f}" for x in rm)
+            + ","
+            + ",".join(f"{x:.1f}" for x in rmt)
             + f",{lr:.2e},{temp:.3f},{eps:.3f},{ent_c:.4f},{a.clip_eps:.3f},{a.gae_lambda:.3f},{a.gamma:.3f}\n"
         )
         logf.flush()
@@ -506,15 +668,28 @@ while st["hands"] < target:
             mf = (sum(win_fracs) / len(win_fracs)) if win_fracs else float("nan")
             wsum = sum(weights) or 1.0
             pf = " ".join(f"{fid}:{w / wsum:.2f}" for fid, w in zip(ids, weights))
+            p50 = _median(post_fracs)
+            p50s = "n/a" if p50 != p50 else f"{p50:.2f}"
             print(
                 f"h={st['hands']} table={st['hands']} seat/bot={st['hands'] // 2} {time.time() - t0:.0f}s "
                 f"roll_mbb=[" + " ".join(f"{x:+.0f}" for x in rm) + "] "
+                f"roll_mbb_train=[" + " ".join(f"{x:+.0f}" for x in rmt) + "] "
                 f"lr={lr:.1e} T={temp:.2f} eps={eps:.3f} ent_c={ent_c:.4f} "
                 f"clip={a.clip_eps:.2f} lam={a.gae_lambda:.2f} g={a.gamma:.2f} "
                 f"dist[f,c,r,a]={dist} raise_potx={mf:.2f} illegal={st['illegal']} pfsp=[{pf}]",
                 flush=True,
             )
-            win_counts, win_fracs = [0, 0, 0, 0], []
+            print(
+                f"  cuts train_cap_hit={st['train_cap_hit']} heat_spots={st['heat_spots']} "
+                f"post_potfrac_p50={p50s} "
+                f"checkback_rate={_fmt_rate(_rate(st['checkback_checks'], st['checkback_spots']))} "
+                f"call_facing_bet_rate={_fmt_rate(_rate(st['calldown_calls'], st['calldown_spots']))} "
+                f"premium_allin_rate={_fmt_rate(_rate(st['premium_allin'], st['premium_spots']))} "
+                f"premium_raise_rate={_fmt_rate(_rate(st['premium_raise'], st['premium_spots']))} "
+                f"feat_bump=0",
+                flush=True,
+            )
+            win_counts, win_fracs, post_fracs = [0, 0, 0, 0], [], []
     if st["hands"] - last_greedy >= a.greedy_every or st["hands"] >= target:
         last_greedy = st["hands"]
         _mean, per = greedy_selfplay()
@@ -566,6 +741,12 @@ done = counter_semantics(st["hands"])
 print(
     "done", st, f"{time.time() - t0:.0f}s",
     f"table_hands={done['table_hands']} seat_hands_per_bot={done['seat_hands_per_bot']} "
-    f"learnable_seat_hands={done['learnable_seat_hands']} illegal=0",
+    f"learnable_seat_hands={done['learnable_seat_hands']} illegal=0 "
+    f"train_cap_hit={st['train_cap_hit']} heat_spots={st['heat_spots']} "
+    f"checkback_rate={_fmt_rate(_rate(st['checkback_checks'], st['checkback_spots']))} "
+    f"call_facing_bet_rate={_fmt_rate(_rate(st['calldown_calls'], st['calldown_spots']))} "
+    f"premium_allin_rate={_fmt_rate(_rate(st['premium_allin'], st['premium_spots']))} "
+    f"premium_raise_rate={_fmt_rate(_rate(st['premium_raise'], st['premium_spots']))} "
+    f"feat_bump=0",
     flush=True,
 )

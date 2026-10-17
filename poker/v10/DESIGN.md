@@ -2,6 +2,8 @@
 
 Not the tip. The engine, features, trunk, and size map are continuous-v1 (`poker/v9nn/DESIGN.md`). This file is the part that changed: who sits, how credit is assigned, and which snapshots are allowed into the frozen pool.
 
+Train-only cuts (reward winsorize, 4bet+ heat nudge, escalators, mild aux) implement [docs/poker/DESIGN_v10_anti_allin_war.md](../../docs/poker/DESIGN_v10_anti_allin_war.md). That Expert note is the why. The v8 LEARN it cites is [docs/poker/LEARN_MAINv8_continuous_87jobs.md](../../docs/poker/LEARN_MAINv8_continuous_87jobs.md). Thresholds below are train config, not tip JS.
+
 ## Table
 
 rsi-poker-4.1 / poker-4-cash. Blinds 50/100, no ante, 6 seats (BTN / SB / BB / UTG / HJ / CO), stack **10,000 reset every hand**. Chip delta is zero-sum. Logged mbb/hand = delta / 100 × 1000 = delta / 10. The optimizer sees delta / `--reward-scale` (default 1000).
@@ -114,3 +116,67 @@ A score is **flagged** and not written into `snapshots/` (and therefore not load
 The flag, the score, and the baseline means are appended to `flagged_spikes` inside `best3.json`. The same eval also reports greedy mbb of learnable seats vs v8, vs H1-v7, and vs discrete v1. Those baseline numbers are printed. They are not the sort key.
 
 `latest.pt` is a resume file (`arch=poker-v10`). It is not a tip. `gaussian_net0.pt` / `export_net0.pt` exist so `--check` can run before any snapshot is eligible.
+
+## Train-only cuts
+
+Strategy, the v8 rows, and the premium-protect rule are in the Expert note above (PR #61, `dev` `df437b7`). This section is only how the trainer applies that lock. It does not add a match score.
+
+No match-standing. `play_hand` resets every stack to 10,000. The 120-d vector has no cumulative net, score, or rank, and these cuts do not add one. `--feat-bump` must stay 0. Resume refuses any other `feat_bump`, any other `d_in`, or an `fc1` width other than 120. A missing `feat_bump` on an older v10 file is treated as 0.
+
+True mbb is always raw chip delta / 10. PFSP `observe_table`, `roll_mbb`, greedy self-play, and the baseline lines use that raw delta. The winsorize, the heat nudge, and the aux bonuses touch the GAE target and the PPO loss only.
+
+| | Tip, logs, PFSP, greedy | Train only |
+| --- | --- | --- |
+| Reward | raw delta, mbb = delta/10 | winsorize, then `/ --reward-scale` |
+| Features | 120-d continuous-v1, `--feat-bump 0` | same vector. Heat labels are packed beside the trajectory, not into the vector |
+| Size map | `latent_to_chips` unchanged (`z = 0` is 1× pot) | aux on the size mean when a taken postflop raise is under `--min-post-potfrac` |
+| Heat | not in exported `act` | post-mask nudge when `pf_raise_n >= 2` |
+| Premiums | n/a | AA/KK/QQ: heat nudge is 0, winsorize skipped |
+| Opponents | best3, v8, discrete v1, H1-v7 stay | esc3 / esc4 / esc5 added |
+
+### Reward clamp
+
+`reward_xform.py`. AA/KK/QQ return the raw delta, so a monster stack-off is not the hand that gets shrunk. That is the premium-protect in the Expert note §3: AA/KK/QQ stay the aggressors. KQs and weaker still take the cap. Those are the dominated continues the note tells the heat gate to cool.
+
+For every other seat:
+
+- `--reward-cap-bb` (default 80, 0 = off) clamps the GAE chip target to ± that many bb. bb = 100 chips.
+- `--spr-jam-cap-bb` (default 40, 0 = off) tightens the cap when the hand shipped an all-in and that seat's effective SPR at the jam decision is above `--spr-jam-thr` (default 6). Effective SPR is min(hero stack, largest non-folded opponent stack) / pot. The sign is kept. Deeper SPR does not shrink the 40bb cap further. This is a mild winsorize, not a multiplier that can zero the pot.
+
+`train_cap_hit` counts learnable seat-hands whose GAE target differed from the raw delta. `roll_mbb_train` is the same rolling window on the clamped chips. It is a sanity column. It is not the score.
+
+### Heat
+
+Packed at trajectory time from actions already on the view: `pf_raise_n`, `st_raise_n`, `pot_commit`, `facing_heat`. `facing_heat` is preflop and `pf_raise_n >= 2` (the next raise is a 4bet). One open is a 3bet spot and is not heat. There is no extra penalty on the 3bet itself. Cooling light 3bets is this nudge plus the escalators, which is cuts 2 and 3 in the Expert note.
+
+`--heat-fold-bias` (default 0.15 nats, 0 = off) is a batch-mean gap, inside the PPO loss, between masked raise/allin log-mass and masked fold/call log-mass. Illegal classes stay at −1e9. A row is skipped unless both a passive class and an aggressive class are legal. AA/KK/QQ are not in the gap. The sampler is unchanged, so export `act` does not add the bias. `heat_spots` counts decisions where the nudge applied.
+
+### Escalators
+
+`escalators.py`. Frozen `RuleActor`s on the same mask path as H1-v7. `--escalators 1` (default) seats them. `--no-escalators` removes them. best3, v8, discrete v1, and H1-v7 stay.
+
+- esc3, facing one open: 28% raise to about 3× the open, the next 18% call, else fold.
+- esc4, facing a 3bet: 8% jam, 10% raise to about 3× the 3bet, 4% call, else fold. The 18% 4bet is the size-mix near the field 4bet-vs-3bet rate the Expert note cites. It is not an always-jam.
+- esc5: 30% 3bet of opens so it is in the hand, then facing a 4bet 45% jam else fold. No call.
+
+QQ+ on these scripts take the aggressive branch. That is the frozen seat holding a monster. It is not a change to the learnable gate. KQs is not QQ+ and can fold.
+
+PFSP prior: an unseen escalator weighs `--escalator-floor` (default 0.40) instead of the usual unseen weight 1. After it has hands, weight is clamped to `[floor, --escalator-cap]` (default cap 1.50). The floor is the early prior and the later minimum. The cap is what stops a hot escalator filling all six frozen seats while the rest of the pool is still near weight 1. Three escalators at 0.40 against three opponents at 1 are about a quarter of the frozen seats.
+
+### Aux
+
+`--size-aux-coef`, `--checkback-bonus`, and `--calldown-bonus` must sit in [0, 0.05]. Each anneals linearly from the flag to one fifth of the flag across `table_hands / --hands`. The heat bias does not anneal.
+
+- `--min-post-potfrac` 0.25 and `--size-aux-coef` 0.03. A taken postflop raise under that fraction pushes the size mean up toward 0, the 1× pot anchor. `latent_to_chips` is not edited. `post_potfrac_p50` is the median pot fraction of learnable postflop raises in the log window.
+- `--checkback-bonus` 0.02, on that decision only, and only when the seat checks with all of: postflop, toCall = 0, in position among seats that can still act, three or more players not folded, effective SPR above `--spr-jam-thr`, weak-made (high card, or one pair that is not top pair, from the same `made()` the features use). Not a blanket check. An overpair is not paid to check. `checkback_rate` is checks / those spots.
+- `--calldown-bonus` 0.02 when the seat calls a postflop bet with made category at least a pair. `call_facing_bet_rate` is those calls / those spots.
+
+`premium_allin_rate` and `premium_raise_rate` are AA/KK/QQ decisions that jammed or sized-raised, over AA/KK/QQ decisions. They are the smoke check that the strength gate did not turn monsters into folders.
+
+An illegal action still aborts the run. The end-of-run check still requires `illegal == 0`.
+
+```bash
+python train.py --hands 20000000 --seats 6 --device cuda --out runs/full_4080_v10_10m_cuts
+```
+
+The older `--out runs/full_4080_v10_10m` line is this same trainer. The cuts ride the defaults.

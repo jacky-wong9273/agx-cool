@@ -171,3 +171,38 @@ def counter_semantics(table_hands):
 def even_target(hands):
     """Largest even table-hand count that does not exceed `hands`."""
     return hands - (hands % 2)
+
+
+def checkpoint_feat_mismatch(ck, d_in):
+    """Return a reason string when a resume file is not the 120-d trunk.
+
+    Missing `feat_bump` means 0. A later trainer that sets feat_bump, or
+    that widens `fc1`, is refused. The continuous-v1 tip schema stays put.
+    """
+    if not isinstance(ck, dict):
+        return "checkpoint is not a dict"
+    args = ck.get("args") or {}
+    bump = ck.get("feat_bump", None)
+    if bump is None:
+        bump = args.get("feat_bump", 0)
+    try:
+        bump_i = int(bump or 0)
+    except (TypeError, ValueError):
+        return f"feat_bump={bump!r} is not an integer"
+    if bump_i != 0:
+        return f"feat_bump={bump_i} (v10 cuts keep feat-bump 0 and d_in={d_in})"
+    got = ck.get("d_in", None)
+    if got is None:
+        got = args.get("d_in", d_in)
+    try:
+        got_i = int(got)
+    except (TypeError, ValueError):
+        return f"d_in={got!r} is not an integer"
+    if got_i != int(d_in):
+        return f"d_in={got_i} != {d_in}"
+    nets = ck.get("nets")
+    if nets and isinstance(nets[0], dict) and nets[0].get("fc1.weight") is not None:
+        width = int(nets[0]["fc1.weight"].shape[1])
+        if width != int(d_in):
+            return f"fc1 in_features={width} != {d_in}"
+    return None

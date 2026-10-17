@@ -1,7 +1,9 @@
 """GAE(λ) and clipped PPO for one episodic chip-delta hand.
 
 Each learnable seat has a short decision sequence. Intermediate rewards are 0.
-The last decision of the hand receives the seat's chip delta / reward scale.
+The last decision of the hand receives the train chip target / reward scale.
+The trainer may winsorize that target first, and may add a per-decision
+bonus. This module does not see the raw chip delta. True mbb stays outside.
 The hand ends there, so the bootstrap value after the last step is 0.
 
 γ defaults to 1 because the episode is one hand and the score is the terminal
@@ -14,7 +16,7 @@ import torch
 
 import bootstrap  # noqa: F401
 from model import behavior_probs, masked_logits
-from poker import RAISE
+from poker import ALLIN, CHECK_CALL, FOLD, RAISE
 from sizing import SIZE_ENT_SCALE, behavior_size_log_prob, size_entropy, split_size
 
 
@@ -108,3 +110,46 @@ def policy_value_loss(logp, logp_old, values, returns, adv, logits, size, mask, 
         "ratio": float(ratio.detach().mean()),
         "clipfrac": float(((ratio - 1.0).abs() > clip_eps).to(dtype=ratio.dtype).mean().detach()),
     }
+
+
+def heat_fold_loss(logits, mask, bias, apply):
+    """Soft post-mask nudge from raise/allin toward fold/call.
+
+    `bias` is in nats (the signed default is 0.15). `apply` is 1 on rows
+    that are preflop 4bet+ spots and not AA/KK/QQ, else 0. Illegal classes
+    are already -1e9 via the mask, and a row is skipped when fold/call and
+    raise/allin are not both available, so the nudge never puts mass on an
+    illegal class.
+
+    The reduction is the batch mean, the same reduction as the PPO loss.
+    A 0.15 coefficient is then a small fraction of a standardized advantage
+    of order 1, which is the "soft" part. Mean-over-heat-rows-only would
+    drown the advantage on a rare spot.
+    """
+    if not bias or float(bias) <= 0:
+        return logits.sum() * 0.0
+    masked = masked_logits(logits, mask)
+    passive = torch.logsumexp(masked[:, [FOLD, CHECK_CALL]], dim=-1)
+    aggr = torch.logsumexp(masked[:, [RAISE, ALLIN]], dim=-1)
+    passive_ok = mask[:, FOLD] | mask[:, CHECK_CALL]
+    aggr_ok = mask[:, RAISE] | mask[:, ALLIN]
+    ok = (apply > 0.5) & passive_ok & aggr_ok
+    diff = aggr - passive
+    gated = torch.where(ok, diff, torch.zeros_like(diff))
+    return float(bias) * gated.mean()
+
+
+def size_shortfall_loss(mu, pot_frac, small, tau, coef):
+    """Push the size mean up toward the 1× pot anchor (μ ≥ 0).
+
+    Applied only where `small` marks a taken postflop raise whose realized
+    pot fraction is below `tau`. Does not change `latent_to_chips`. A mean
+    that is already at or above 0 contributes nothing, so one unlucky
+    explore draw does not punish a sane size head. `coef` is the signed
+    0.03 and is annealed by the caller.
+    """
+    if not coef or float(coef) <= 0:
+        return mu.sum() * 0.0
+    short = (small > 0.5) & (pot_frac < float(tau))
+    hinge = torch.relu(-mu) * short.to(dtype=mu.dtype)
+    return float(coef) * hinge.mean()

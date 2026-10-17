@@ -9,10 +9,19 @@ import random
 
 import bootstrap  # noqa: F401
 from features import featurize
-from poker import RAISE, play_hand
+from poker import ALLIN, RAISE, play_hand
+from reward_xform import spr_of
+from spots import context_from_view
 
 
-def play_tables(population, seatings, seeds_rng, temp, eps, greedy, collect):
+def _view_has_allin(view):
+    for a in view.get("actions") or []:
+        if a and a.get("type") == "allin":
+            return True
+    return False
+
+
+def play_tables(population, seatings, seeds_rng, temp, eps, greedy, collect, spr_thr=6.0):
     """Play len(seatings) hands in lockstep.
 
     seatings[k][seat] is ('learn', net_id) or ('frozen', opponent_id).
@@ -35,6 +44,8 @@ def play_tables(population, seatings, seeds_rng, temp, eps, greedy, collect):
     potfracs = []
     decisions = 0
     learn_decisions = 0
+    ended_allin = [False] * k_n
+    jam_spr = [[None for _ in range(n)] for _ in range(k_n)]
     for k in range(k_n):
         req[k] = next(gens[k])
     live = k_n
@@ -77,7 +88,7 @@ def play_tables(population, seatings, seeds_rng, temp, eps, greedy, collect):
                     counts[dec["cls"]] += 1
                     learn_decisions += 1
                     if collect and not greedy:
-                        traj[k][seat].append({
+                        step = {
                             "f": feat,
                             "m": mask,
                             "a": dec["cls"],
@@ -86,7 +97,20 @@ def play_tables(population, seatings, seeds_rng, temp, eps, greedy, collect):
                             "v": dec["value"],
                             "temp": float(temp),
                             "eps": float(eps),
-                        })
+                            "pot_frac": dec.get("pot_frac"),
+                            "bonus": 0.0,
+                        }
+                        step.update(context_from_view(view, spr_thr))
+                        traj[k][seat].append(step)
+                # Hand-level all-in is any shipped all-in, including a frozen
+                # seat. jam_spr is the learnable seat's effective SPR at the
+                # decision where they jammed or were already facing an all-in.
+                # Latest such decision wins. A fold before the jam stays None
+                # so a preflop open SPR does not pretend to be a jam SPR.
+                if dec["cls"] == ALLIN or _view_has_allin(view):
+                    ended_allin[k] = True
+                    if kind == "learn":
+                        jam_spr[k][seat] = spr_of(view)
                 decisions += 1
                 try:
                     req[k] = gens[k].send(send)
@@ -106,18 +130,38 @@ def play_tables(population, seatings, seeds_rng, temp, eps, greedy, collect):
         "potfracs": potfracs,
         "decisions": decisions,
         "learn_decisions": learn_decisions,
+        "ended_allin": ended_allin,
+        "jam_spr": jam_spr,
     }
 
 
-def learnable_returns(traj_seat, delta, reward_scale, gamma, lam):
-    """GAE for one learnable seat. Empty if that seat never acted."""
+def learnable_returns(traj_seat, delta, reward_scale, gamma, lam, train_delta=None, min_post_potfrac=0.25):
+    """GAE for one learnable seat. Empty if that seat never acted.
+
+    The terminal target is `train_delta` when given, else the raw chip delta.
+    Per-decision `bonus` (check-back / call-down) is added on that step only.
+    Neither bonus nor the clamp is the logged mbb. Heat and size-shortfall
+    flags ride along for the PPO aux; they are not features.
+    """
     from gae import generalized_advantage
     if not traj_seat:
         return []
-    rewards = [0.0] * (len(traj_seat) - 1) + [float(delta) / float(reward_scale)]
+    used = float(delta if train_delta is None else train_delta)
+    rewards = [float(step.get("bonus") or 0.0) for step in traj_seat]
+    rewards[-1] += used / float(reward_scale)
     values = [step["v"] for step in traj_seat]
     adv, ret = generalized_advantage(rewards, values, gamma, lam)
     rows = []
     for step, a_t, r_t in zip(traj_seat, adv, ret):
-        rows.append((step["f"], step["m"], step["a"], step["z"], step["logp"], step["temp"], step["eps"], a_t, r_t))
+        pot_frac = step.get("pot_frac")
+        is_raise = step["a"] == RAISE
+        small = 0.0
+        if step.get("post") and is_raise and pot_frac is not None and float(pot_frac) < float(min_post_potfrac):
+            small = 1.0
+        heat = 1.0 if (step.get("facing_heat") and not step.get("premium")) else 0.0
+        rows.append((
+            step["f"], step["m"], step["a"], step["z"], step["logp"],
+            step["temp"], step["eps"], a_t, r_t,
+            heat, small, 0.0 if pot_frac is None else float(pot_frac),
+        ))
     return rows
