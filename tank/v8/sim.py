@@ -375,6 +375,7 @@ class Match:
         map_rows: list[str] | None = None,
         breadcrumb: str = "center",
         place_key: str = "standings",
+        star_sites: tuple | None = None,
     ):
         self.seed = seed
         self.max_ticks = max_ticks
@@ -386,6 +387,13 @@ class Match:
         self.idle_near = int(idle_near)
         self.star_coef = float(star_coef)
         self.stars_per_wave = max(1, int(stars_per_wave))
+        if star_sites is None:
+            self.star_sites = STAR_CELLS
+        else:
+            sites = tuple(tuple(cell) for cell in star_sites)
+            if not sites:
+                raise ValueError("star_sites is empty")
+            self.star_sites = sites
         self.center_coef = float(center_coef)
         if breadcrumb not in BREADCRUMBS:
             raise ValueError(f"breadcrumb {breadcrumb!r} not in {BREADCRUMBS}")
@@ -530,7 +538,9 @@ class Match:
         stars = sorted({p.cell for p in self.pickups if p.alive and p.kind == "star"})
         if stars:
             return tuple(stars)
-        return tuple((x, y) for x, y in STAR_CELLS if self.in_bounds(x, y) and self.tiles[y][x] in PASSABLE)
+        return tuple(
+            (x, y) for x, y in self.star_sites if self.in_bounds(x, y) and self.tiles[y][x] in PASSABLE
+        )
 
     def _star_path_grid(self) -> list[list[int]]:
         key = (self.open_version, self.star_path_targets())
@@ -881,7 +891,7 @@ class Match:
         if self.official:
             self._spawn_stars_official()
         elif self.tick > 0 and self.tick % STAR_PERIOD == 0:
-            sites = list(STAR_CELLS)
+            sites = list(self.star_sites)
             self.rng.shuffle(sites)
             spawned = 0
             for x, y in sites:
@@ -919,7 +929,7 @@ class Match:
         taken = {t.cell for t in self.tanks if t.alive}
         taken.update(b.cell for b in self.bombs if b.alive)
         taken.update(p.cell for p in self.pickups if p.alive)
-        sites = list(STAR_CELLS)
+        sites = list(self.star_sites)
         self.rng.shuffle(sites)
         for x, y in sites:
             if live >= self.stars_per_wave:

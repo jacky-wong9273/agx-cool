@@ -1,18 +1,90 @@
-# Tank v8.6 training
+# Tank v8.7 training
 
-This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.6 cut. v8.6 is stacked on v8.5 (`cursor/tank-v8-5-star-path-467b`). The reward, fire guard, wasted-shot charge, simulator, maps, features, trunk, export, and seat budget stay v8.5's. The league changes. Under v8.5 the teachers took the stars, and the free nets collapsed onto shield, so boost, pierce, and cloak were not trained.
+This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.7 cut. v8.7 is stacked on v8.6 (`cursor/tank-v8-6-bench-teachers-4d8d`, PR #65, `3ec746c`). The league, the reward, the fire guard, the wasted-shot charge, the simulator, the maps, the features, the trunk, the export, and the seat budget stay v8.6's. The star schedule changes.
+
+- **Three stages over the 10000 rounds.** A is 1000 rounds at 5 stars, B is 5000 at 3, C is 4000 at the platform's one star. Weights continue. Adam is not rebuilt.
+- **A small learning-rate re-warm at A→B and at B→C.** Entropy uses the same shape. Stage C pays +2 per star from its first round, with one live star on any of the five sites: the game a tip plays.
+- **Each stage saves every bot.** `checkpoints/stageA/net_XX.pt` (and B, and C), plus that bot's Adam state. A later stage writes a different directory.
+
+The v8.6 league stays: `--farmers 0`, twelve locked nets, three of each loadout, skill tables, `--breadcrumb star`, `--breadcrumb-full 0.1`, `--place-key points`, fire guard on, wasted shot 0.05, trunk 348 → 128 → 128. See [What v8.7 changes, and why](#what-v87-changes-and-why). [What v8.6 changes, and why](#what-v86-changes-and-why) is the previous cut.
+
+```bash
+bash tank/v8/run.sh --full                    # v8.7 stages
+bash tank/v8/run.sh --full --curriculum v86   # v8.6: 50 warm rounds, then the 200-round bridge
+bash tank/v8/run.sh --full --league v85       # v8.5 exactly
+```
+
+## What v8.7 changes, and why
+
+### The v8.6 run contests stars, then they collapse
+
+Jacky reported the live v8.6 run. The early rounds and the warm multi-star rounds do contest stars. The bridge then spends its 200 rounds annealing the wave from 5 down to the platform's one live star, and from full round 201 the match is that one-star game. By about full round 1000, stars have collapsed to about 5 league-wide. That run is not a tip. The log of that round is not in this repo, so there is no match id, tick, or JSON path for it. The shape is the same one the v8.5 section records at a smaller count: multi-star rounds produce stars, and the one-star game after the bridge does not keep them.
+
+The roster is not the problem. Twelve locked nets, three of each skill, farmers at 0, is the league this cut keeps. The 200-round bridge drops the wave while the cosine is still near its peak, and then leaves about 9800 rounds of a one-star game the nets have not had time to learn. v8.7 holds 5 stars for 1000 rounds and 3 stars for 5000, and only then plays the one-star game, for the last 4000.
+
+### The schedule
+
+| Stage | Rounds | Global rounds | stars_per_wave | Sites | Star coef | Breadcrumb | Bombs |
+| --- | ---: | --- | ---: | --- | ---: | ---: | --- |
+| A | 1000 | 1–1000 | 5 | all five `STAR_CELLS` | 8 | 0.5 | off |
+| B | 5000 | 1001–6000 | 3 | `(10, 10)`, `(10, 7)`, `(10, 13)` | 5 | 0.3 | on |
+| C | 4000 | 6001–10000 | 1 | all five, one live | 2 | 0.1 | on |
+
+Stage B's three sites are the center and the sites three cells north and south of it, the column `x = 10`. On the 32 platform maps, in both orientations, every one of the five star sites is passable, and the walk from every spawn to every site is open (256 pairs). The center is 16–20 walking cells (mean 16.4). Each ring site is 13–23 (mean 16.9). East `(13, 10)` and west `(7, 10)` match the north and south distances, because half the draws are transposed. The column is the documented choice: the breadcrumb's fallback targets are three sites on one line through the center, and a star does not spawn on the east or west site during stage B. When no star is live, the path is to those three sites only.
+
+The star coefficient is 8 in A. One star is then louder than a kill (+3) and under a place step. B is 5, the midpoint of 8 and the platform's 2, which is also what the v8.6 bridge paid when the wave was 3. C is 2 on round 6001 and on every round after it. There is no anneal inside C. A star in C is worth the two points the platform adds to the score, and the spawn rule is the platform's: a new star only when fewer than one is live, on a free site among all five `STAR_CELLS`. That is the game the held league already scores, so a net that learned stage C can be tipped onto it. Do not tip the collapsed v8.6 run, and do not tip a stage A or stage B final onto the one-star ladder: those weights were paid for a different wave.
+
+The breadcrumb stays the star path. Its coefficient steps with the stages: 0.5, then the midpoint 0.3, then `--breadcrumb-full` (0.1) for all of C. `--place-key points` is unchanged.
+
+Net bombs are off in A, the same as the old warm rounds, and on from the first round of B. The action space grows at the same boundary as the first re-warm. The forfeit rate ρ stays at its start value through A and B, because a 5-star or 3-star wave inflates points per live window. The EMA starts on stage C, once the star economy is the platform's.
+
+### Learning rate and entropy
+
+Weights are not reinitialized. The twelve Adam optimizers are the same objects from round 1 to round 10000. A boundary writes a new value into each param group's `lr`. It does not construct a new Adam, so the moments stay.
+
+Both schedules share one function. The re-warm target is `floor + frac × (peak − floor)`. The fractions are 1, then 1/2, then 1/4. The first `--stage-rewarm` rounds of a stage (50) walk linearly from the previous stage's last value up to that target. The rest of the stage cosine-decays from the target to the floor. The floors are `--lr-end` (1e-4) and `--entropy-end` (0.001). The peaks are `--lr` (1e-3) and `--entropy` (0.01).
+
+Stage A's learning rate enters at 0, so rounds 1–50 are the cold start: `1e-3 × t / 50`, the same ramp the v8.6 curriculum used. Round 50 is 1e-3. Round 1000 is 1e-4. Stage A's entropy enters at 0.01 and the re-warm target is also 0.01, so entropy stays 0.01 through those 50 rounds and then anneals to 0.001 by round 1000.
+
+Stage B's re-warm target is halfway back: learning rate 5.5e-4 at local round 50 (global round 1050), entropy 0.0055. Stage C's is a quarter of the way back: learning rate 3.25e-4 at global round 6050, entropy 0.00325. Neither returns to 1e-3 or to 0.01. Both are back at the floor on the last round of the stage (6000 and 10000).
+
+### Stage finals
+
+At the end of stage A (round 1000), stage B (round 6000), and stage C (round 10000), after that round's PPO update, the run writes one directory per stage:
+
+```text
+checkpoints/stageA/net_00.pt … net_11.pt
+checkpoints/stageA/opt_00.pt … opt_11.pt
+checkpoints/stageA/meta.json
+checkpoints/stageB/…
+checkpoints/stageC/…
+```
+
+`net_XX.pt` is that bot's `state_dict`, the same kind of file as `checkpoints/last/net_XX.pt`. `opt_XX.pt` is that bot's Adam `state_dict`. `meta.json` records the stage, the round, the star coefficient, the wave, the sites, the learning rate, and the entropy. Writing stage B creates `checkpoints/stageB` and does not open `checkpoints/stageA`. A later stage does not replace an earlier final.
+
+To load a stage back into the twelve nets:
+
+```python
+from tank.v8.train import load_stage_final
+load_stage_final(nets, out, "C", device, opts)
+```
+
+Omit `opts` to load weights only, which is what an export needs. Passing the Adam list restores the moments as well. This cut does not add a `--resume` flag and does not continue the collapsed v8.6 run. A new `bash tank/v8/run.sh --full` starts from fresh Gaussian weights. The stage files are the snapshot a later resume or a tip of that stage would load. The held-league `top1` files are separate, and they are still chosen by H on the platform one-star game. A tip of this cut should be a stage C net, or a held-league top1 taken during stage C.
+
+`--rounds` shorter than 10000 stops inside the stage it has reached and writes a stage final only when that stage's last round was played. `--stage-rounds 1000,5000,4000` is the locked plan.
+
+### What does not change
+
+Farmers stay 0. Skill tables stay. Rank reward, fire guard, wasted shot 0.05, breadcrumb `star`, breadcrumb-full 0.1, place key `points`, trunk 348 → 128 → 128. The held league is still every 20 full rounds, still the platform one-star rules, still `mean_place − 0.05×mean_score − 0.15×mean_kills`. `tank/runscript.js` is not part of this cut.
+
+## What v8.6 changes, and why
+
+v8.6 is stacked on v8.5 (`cursor/tank-v8-5-star-path-467b`). The reward, fire guard, wasted-shot charge, simulator, maps, features, trunk, export, and seat budget stay v8.5's. The league changes. Under v8.5 the teachers took the stars, and the free nets collapsed onto shield, so boost, pierce, and cloak were not trained.
 
 - **Teachers leave the training tables.** `--farmers 0` (the default) seats no v5, no v6, no edge, and no hunter. `--farmers 1` puts v5 in place of one shield net. `--league v85` is the v8.5 roster and seating, unchanged.
 - **Three locked nets of each loadout.** Seat `i` plays `LOADOUTS[i % 4]`. Each training table is one shield, one boost, one pierce, and one cloak. The free loadout head is not used.
 
-The v8.5 reward defaults stay: `--breadcrumb star`, `--breadcrumb-full 0.1`, `--place-key points`, fire guard on, wasted shot 0.05. See [What v8.6 changes, and why](#what-v86-changes-and-why). [What v8.5 changes, and why](#what-v85-changes-and-why) is the previous cut, including the 300-round A/B against v8.4.
-
-```bash
-bash tank/v8/run.sh --full                 # v8.6
-bash tank/v8/run.sh --full --league v85    # v8.5 exactly
-```
-
-## What v8.6 changes, and why
+The v8.5 reward defaults stay: `--breadcrumb star`, `--breadcrumb-full 0.1`, `--place-key points`, fire guard on, wasted shot 0.05. `--curriculum v86` is this schedule: 50 warm rounds, then the 200-round bridge. [What v8.5 changes, and why](#what-v85-changes-and-why) is the previous cut, including the 300-round A/B against v8.4.
 
 ### The v8.5 run still does not contest the star
 
@@ -213,15 +285,23 @@ From the repo root on the 4060 box:
 bash tank/v8/run.sh --full
 ```
 
-That plays 50 star-curriculum rounds and then exactly 10000 rounds of 1200 ticks on the 348 → 128 → 128 trunk, on the platform engine and the 32 recorded maps, with the fire guard on, the wasted-shot charge at 0.05, the star-path breadcrumb, and the place reward on points. The league is twelve locked nets on skill tables, with no teacher. The first 200 of the 10000 are the [warm-to-full bridge](#warm-to-full-the-bridge): star coefficient, wave, breadcrumb, and net bombs. Seating does not anneal. There is no early stop. Held checks run every 20 full rounds. Each of the twelve nets keeps its own best 3 weight files, and `best.js` is the single best of those files.
+That plays exactly 10000 rounds of 1200 ticks on the 348 → 128 → 128 trunk, on the platform engine and the 32 recorded maps, with the fire guard on, the wasted-shot charge at 0.05, the star-path breadcrumb, and the place reward on points. The league is twelve locked nets on skill tables, with no teacher. The 10000 rounds are the [three star stages](#the-schedule): 1000 at 5 stars, 5000 at 3, 4000 at one. Learning rate and entropy re-warm at the two boundaries. Weights and Adam moments continue. There is no early stop. Held checks run every 20 full rounds. Each of the twelve nets keeps its own best 3 weight files, and `best.js` is the single best of those files. The end of each stage also writes `checkpoints/stageA`, `stageB`, and `stageC`, one weight file and one Adam file per net.
 
-The second log line must read `tank v8.6 … reward=rank engine=platform map=platform shell_rules=platform fire_guard=on wasted_shot=0.05 … league=v86 farmers=0 … hidden=128 features=348 … breadcrumb=star breadcrumb_full=0.1 place_key=points`, and the next line is `skill-map 0=shield 1=boost 2=pierce 3=cloak 4=shield 5=boost 6=pierce 7=cloak 8=shield 9=boost 10=pierce 11=cloak`. This is a fresh start, not a resume. v8.5 and v8.4 weights have the same trunk and would load into one net, but there is no resume flag, the v8.5 league was eight nets, and those nets had not learned the star. v8.3 weights, and those of the earlier 256 → 128 v8.4 cut, have a different trunk and do not load. `run.sh` installs `tank/v8/requirements.txt`, which pins `quickjs==1.19.4` for the budget check. Before shipping a file, check it against the seat budget:
+The second log line must read `tank v8.7 … reward=rank engine=platform map=platform shell_rules=platform fire_guard=on wasted_shot=0.05 … league=v86 farmers=0 … hidden=128 features=348 … breadcrumb=star breadcrumb_full=0.1 place_key=points … curriculum=stages stage_rounds=1000,5000,4000 stage_rewarm=50`, and the next line is `skill-map 0=shield 1=boost 2=pierce 3=cloak 4=shield 5=boost 6=pierce 7=cloak 8=shield 9=boost 10=pierce 11=cloak`. A stage A round reads `stage=A … star_sites=all` with `stars_per_wave=5`. Stage B reads `star_sites=10:10,10:7,10:13` with `stars_per_wave=3`. Stage C reads `star_coef=2 stars_per_wave=1 star_sites=all`. This is a fresh start, not a resume of the collapsed v8.6 run, and that run is not a tip. v8.5 and v8.4 weights have the same trunk and would load into one net, but there is no resume flag, the v8.5 league was eight nets, and those nets had not learned the star. v8.3 weights, and those of the earlier 256 → 128 v8.4 cut, have a different trunk and do not load. `run.sh` installs `tank/v8/requirements.txt`, which pins `quickjs==1.19.4` for the budget check. Before shipping a file, check it against the seat budget:
 
 ```bash
 python3 -m tank.v8.budget --module tank/v8/exports/best.js
 ```
 
 It must print `ok` and exit 0. A CPU smoke export of this trunk prints `platform 1.54 s, seat 2.31 s of 10 … ok`.
+
+To train the v8.6 schedule on this branch (50 warm rounds, then the 200-round bridge, same league and reward):
+
+```bash
+bash tank/v8/run.sh --full --curriculum v86
+```
+
+The second log line then reads `tank v8.6` and `curriculum=v86`, with `star_warmup=50` and `bridge=200`.
 
 To train v8.5 exactly on this branch, including the eight-net roster, the free loadout head, and the teacher seating:
 
@@ -251,11 +331,11 @@ bash tank/v8/run.sh --full --league v85 --shell-rules v8.2 --fire-guard off --wa
 - those flags give the v8.3 rank run's eight weight hashes (net 0 `607e005308ad25ce`);
 - `--reward default --hidden 256` gives the v8.2-reward run's eight (net 0 `c12b70b8dff6f94e`). The v8.2 modes default to `--breadcrumb center --breadcrumb-full 0 --place-key standings` already.
 
-Pass `--full` every time. Without it, `run.sh` only runs the long loop when `torch.cuda.is_available()` is true, so a CPU-only torch wheel silently turns the slot into a 2-round smoke. Smoke skips the curriculum.
+Pass `--full` every time. Without it, `run.sh` only runs the long loop when `torch.cuda.is_available()` is true, so a CPU-only torch wheel silently turns the slot into a 2-round smoke. Smoke skips the stages.
 
-Time budget: on the review sandbox a 1200-tick round on the platform engine takes about 2.5 s (2.49 to 2.65 s over three rounds), and a held check about 6.5 s. 10050 rounds plus 500 checks is about 8 hours. If `round 1/10000 end` on CUDA is well above 5 s, `bash tank/v8/run.sh --full --device cpu` is likely the faster run on that box. Rollouts are batch-1 forwards, so the GPU mostly helps the PPO update.
+Time budget: on the review sandbox a 1200-tick round on the platform engine takes about 2.5 s (2.49 to 2.65 s over three rounds), and a held check about 6.5 s. 10000 rounds plus 500 checks is about 8 hours. If `round 1/10000 end` on CUDA is well above 5 s, `bash tank/v8/run.sh --full --device cpu` is likely the faster run on that box. Rollouts are batch-1 forwards, so the GPU mostly helps the PPO update.
 
-There is no resume. If the process dies, the per-net top files and `checkpoints/last` still hold weights, but a restart begins again at the curriculum.
+There is no `--resume` flag. If the process dies, the per-net top files, `checkpoints/last`, and any stage directory that was finished (`checkpoints/stageA`, then `stageB`, then `stageC`) still hold weights. A restart of `bash tank/v8/run.sh --full` begins again from fresh Gaussian weights. It does not continue the collapsed v8.6 run. `load_stage_final` is how a later process would load one of those directories.
 
 ## v8.4: the brief, point by point
 
@@ -1070,7 +1150,9 @@ Other modes:
 
 ## Reading the log
 
-Every line goes to the console and to `tank/v8/exports/logs/train_YYYYMMDD_HHMMSSZ.txt` (UTC). The first line names that file. The second line lists the settings. Check `tank v8.6`, `reward=rank engine=platform map=platform shell_rules=platform fire_guard=on wasted_shot=0.05 league=v86 farmers=0 star_warmup=50 rounds=10000 ticks=1200 hidden=128 features=348 smoke=False early_stop=off eval_every=20`, and further on `lr=1.000e-03 lr_end=1.000e-04 warmup=20 … star_warmup_center=0.5 breadcrumb=star breadcrumb_full=0.1 place_key=points … idle_penalty=0.5 star_denied=0.25 forfeit_rate=1 forfeit_ema=0.05 bridge=200 value_scale=10`. The next line is the skill map, `0=shield` through `11=cloak`.
+Every line goes to the console and to `tank/v8/exports/logs/train_YYYYMMDD_HHMMSSZ.txt` (UTC). The first line names that file. The second line lists the settings. For v8.7 check `tank v8.7`, `reward=rank engine=platform map=platform shell_rules=platform fire_guard=on wasted_shot=0.05 league=v86 farmers=0 star_warmup=0 rounds=10000 ticks=1200 hidden=128 features=348 smoke=False early_stop=off eval_every=20`, and further on `lr=1.000e-03 lr_end=1.000e-04 warmup=20 … star_warmup_center=0.5 breadcrumb=star breadcrumb_full=0.1 place_key=points … idle_penalty=0.5 star_denied=0.25 forfeit_rate=1 forfeit_ema=0.05 bridge=0 curriculum=stages stage_rounds=1000,5000,4000 stage_rewarm=50 value_scale=10`. The next line is the skill map, `0=shield` through `11=cloak`. A round line adds `stage=A 12/1000 star_sites=all` (or B, or C). Stage C is `star_coef=2 stars_per_wave=1`. The end of a stage prints `stage A final  round 1000  …/checkpoints/stageA`. `--curriculum v86` is the previous banner: `tank v8.6`, `star_warmup=50`, `bridge=200`.
+
+The examples further down this section are earlier cuts (the bridge, the v8.5 farmers, the v8.4 round). They are not a v8.7 round. A v8.7 round keeps `farmers=none seating=skill-tables` and names its stage.
 
 Under v8.6 a round start reads `farmers=none seating=skill-tables`. After the bridge, `center_coef=0.1`, not 0. `reward-terms` prints `n=12`, one seat per net. In `seat-reward`, `who` is `net N shield` (or boost, pierce, cloak), `center` is the star-path breadcrumb, and `place` is paid on points, so `P` (official standings) and the `place` column can disagree on a points tie. Four seats on 6 points print P1 to P4 and `+0.00` each. To check that the nets contest the star, watch three things after the bridge:
 
@@ -1135,7 +1217,7 @@ round 201/300 end  2.57s  transitions=2215  lr=3.223e-04  entropy=0.0040
   - `center` is the breadcrumb. Under v8.5 it is the star path at 0.1 a cell after the bridge. Under v8.4 it is the warm Manhattan breadcrumb, 0 once the bridge is over.
 
   `total` is the sum. For a net it is exactly what that net's PPO transitions receive, summed at γ = 1 (`RankRewardTests.test_logged_seat_totals_equal_the_reward_fed_to_ppo` checks this for rank and for v8.2). Teachers take no PPO step, but their lines show what the same reward would have paid them, so the nets' returns can be read against the farmers'. The block costs 13 lines per round.
-- `forfeit-rate` (rank only) prints the ρ the round `used`, the `league` rate it measured (points from stars and kills per live 50 ticks over all 12 seats), and the ρ the `next` round will use. During warm and the bridge `next` equals `used`.
+- `forfeit-rate` (rank only) prints the ρ the round `used`, the `league` rate it measured (points from stars and kills per live 50 ticks over all 12 seats), and the ρ the `next` round will use. During stages A and B, and during the v8.6 warm rounds and bridge, `next` equals `used`. The EMA moves during stage C, and after the v8.6 bridge.
 - `ppo-diag` is the update. `kl` above about 0.03 or `clipfrac` above 0.3 for long stretches means the steps are too big. `ev` (explained variance of the critic) starts near 0 (−0.06 to +0.02 over the first 10 rounds) and should climb above 0 over the first tens of rounds. If it sits well below 0, the critic is adding noise to the advantages. `gnorm` is the pre-clip norm of the last PPO step, before the 0.5 clip. Over the first 10 rounds it is 1.7–6.2 mean and up to 18 max. Under the old init it was 0.5–1.3 mean over rounds 1–5. The He trunk's activations are about five times larger, and they scale the head-weight gradients. A mean that climbs into the tens and stays there points at the value scale. `kl_stop` and `nonfinite` should be 0 on the full run. Smoke is the exception: its cap is 2 and it skips the curriculum, so smoke round 1 steps at the peak `1e-3` and can print `kl_stop` above 0. The full run's first step is the curriculum step `2e-5`.
 
 Every 20 full rounds the held league prints progress and one result line. The first check is full round 20. Curriculum rounds do not print this:
@@ -1147,11 +1229,11 @@ held round 40 no improvement  net=02 checkpoint=-0.200 mean_place=1.400 mean_sco
 
 `checkpoint` is H for the best net this check. `mean_place` is tie-shared, 0 is first. `vs_teacher_place` is that net's mean place on matches that include a teacher (edge, hunter, v5, or v6). `vs_v5_v6_place` is still stored on the checkpoint for the farmer tables. `since_best` counts full rounds since the global tip last improved. It never stops the run. Each check still rewrites every net's own top 3 when that net's H is among its best three, even when the tip line says `no improvement`.
 
-The end of the run prints `training done  warmup_ran=50/50  rounds_ran=10000/10000`, `restored individual top1 checkpoints; tip net_XX round R`, the final held league, `export net i/12` (v8.5: `i/8`), `parity done feature=… forward=…`, and one line with the shipped net, its loadout, its hash, `warmup_ran=50 rounds_ran=10000 stop=rounds best_round=R`. The process exits non-zero on `PARITY FAIL`.
+The end of the run prints `training done  warmup_ran=0/0  rounds_ran=10000/10000`, `stage A final`, `stage B final`, and `stage C final` at rounds 1000, 6000, and 10000, then `restored individual top1 checkpoints; tip net_XX round R` when a held check improved, the final held league, `export net i/12` (v8.5: `i/8`), `parity done feature=… forward=…`, and one line with the shipped net, its loadout, its hash, `warmup_ran=0 rounds_ran=10000 stop=rounds best_round=R`. `--curriculum v86` prints `warmup_ran=50/50` instead and does not write stage directories. The process exits non-zero on `PARITY FAIL`.
 
 `best.js` is the tip net, the rank-1 file with the lowest H. The final held league is played after each net has been restored from its own `top1.pt`, so those twelve files (eight under `--league v85`) can come from different rounds. That league is written into `summary.json`. It does not pick a different file for `best.js`.
 
-`tank/v8/exports/summary.json` records `cut` (`v8.6`, or `v8.5` with `--league v85`), `league`, `farmers`, `skill_map`, `teacher_ids`, `teachers_in_training`, `breadcrumb`, `breadcrumb_full`, `place_key`, `engine`, `map`, `shell_rules`, `fire_guard`, `wasted_shot`, `star_warmup_ran`, `rounds_ran`, `best_round`, `rounds_since_best`, `stop_reason` (always `rounds`), `early_stop` (false), `reward`, `idle_penalty`, `star_denied`, `forfeit_rate` (the starting ρ), `forfeit_ema`, `forfeit_rate_final`, `bridge`, `checkpoint_formula`, `tip`, `last_checkpoint`, the schedule, the final held report per net, the export hashes, and both parity numbers.
+`tank/v8/exports/summary.json` records `cut` (`v8.7`, or `v8.6` with `--curriculum v86`, or `v8.5` with `--league v85`), `curriculum`, `stage_rounds`, `stage_rewarm`, `stages`, `stage_finals`, `league`, `farmers`, `skill_map`, `teacher_ids`, `teachers_in_training`, `breadcrumb`, `breadcrumb_full`, `place_key`, `engine`, `map`, `shell_rules`, `fire_guard`, `wasted_shot`, `star_warmup_ran`, `rounds_ran`, `best_round`, `rounds_since_best`, `stop_reason` (always `rounds`), `early_stop` (false), `reward`, `idle_penalty`, `star_denied`, `forfeit_rate` (the starting ρ), `forfeit_ema`, `forfeit_rate_final`, `bridge`, `checkpoint_formula`, `tip`, `last_checkpoint`, the schedule, the final held report per net, the export hashes, and both parity numbers.
 
 ## Knobs
 
@@ -1159,16 +1241,19 @@ PPO is factored across move, aim, fire, and util. Under v8.6 every seat is locke
 
 | Flag | Full default | Smoke default | Role |
 | --- | --- | --- | --- |
-| `--star-warmup` | 50 | 0 | Curriculum rounds before `--rounds`. `0` skips them. |
-| `--star-warmup-coef` | 8 | 8 | Dense star coefficient during the curriculum. |
-| `--star-warmup-wave` | 5 | 5 | Star sites filled each curriculum wave. |
-| `--star-warmup-center` | 0.5 | 0.5 | Breadcrumb per cell during the curriculum, on the `--breadcrumb` distance. `0` disables. |
+| `--curriculum` | `stages` on `--full` rank with `--league v86`, else `v86` | `v86` | `stages`: the v8.7 A/B/C plan. `v86`: 50 warm rounds, then the bridge. |
+| `--stage-rounds` | `1000,5000,4000` | unused | Round counts for stages A, B, and C. A shorter `--rounds` stops inside the stage it reaches. |
+| `--stage-rewarm` | 50 | unused | Linear re-warm rounds at the start of each stage, for the learning rate and the entropy. |
+| `--star-warmup` | 0 on `stages`, 50 on `v86` | 0 | v8.6 curriculum rounds before `--rounds`. Stage A replaces them, so the staged default is 0. |
+| `--star-warmup-coef` | 8 | 8 | Stage A star coefficient, and the v8.6 curriculum coefficient. Stage B is the midpoint on the way to 2. Stage C is 2. |
+| `--star-warmup-wave` | 5 | 5 | v8.6 curriculum wave. The staged waves are locked at 5, 3, and 1. |
+| `--star-warmup-center` | 0.5 | 0.5 | Stage A breadcrumb per cell. Stage B is the midpoint with `--breadcrumb-full`. Stage C is `--breadcrumb-full`. |
 | `--breadcrumb` | `star` with `rank`, else `center` | same | `star`: walking cells on the current terrain to the nearest live star, else star site, paid each tick (v8.5). `center`: Manhattan cells to (10, 10), paid each window (v8.4). |
-| `--breadcrumb-full` | 0.1 with `rank`, else 0 | same | Breadcrumb per cell after the bridge; the bridge anneals from `--star-warmup-center` to it. `0` is v8.4. Must be finite and ≥ 0. |
+| `--breadcrumb-full` | 0.1 with `rank`, else 0 | same | Breadcrumb per cell in stage C, and after the v8.6 bridge. `0` is v8.4. Must be finite and ≥ 0. |
 | `--place-key` | `points` with `rank`, else `standings` | same | `points`: the place reward ranks on official points, seats tied on points share (v8.5). `standings`: the mode's own standings (v8.4). Logs and the held league use the standings either way. |
 | `--league` | `v86` | `v86` | `v86`: twelve locked nets, three of each loadout, skill tables, teachers benched. `v85`: the v8.5 roster (eight nets, teachers at 8–11, mixed full rounds). |
 | `--farmers` | 0 | 0 | v8.6 only, and only 0 or 1. `0` seats no teacher. `1` replaces one rotating shield net (seats 0, 4, 8) with v5. v6, edge, and hunter stay out. `--league v85` rejects any value other than 0. |
-| `--rounds` | 10000 | 2 | Full-phase rounds after the curriculum. The run trains all of them. |
+| `--rounds` | 10000 | 2 | Staged rounds, or full-phase rounds after the v8.6 curriculum. The run trains all of them. |
 | `--ticks` | 1200 | 100 | Match length. |
 | `--hidden` | `128` | `128` | Trunk widths fc1,fc2 on the 348 features; one width is a square trunk. `128` is 64,151 parameters (0.76 MiB, worst case 2.99 s of the 10 s with load). `256` is v8.3 (1.84 MiB, worst case 8.2 s). Check any other trunk with `python3 -m tank.v8.budget --hidden H1,H2`. |
 | `--reward` | `rank` | `rank` | `rank`, `default` (v8.2), `locked`, `place_only`, `place_jacky`. Rank plays the platform's star, pickup, and standings rules, and defaults to the platform engine; the others keep the v8.2 simulator. |
@@ -1178,15 +1263,15 @@ PPO is factored across move, aim, fire, and util. Under v8.6 every seat is locke
 | `--fire-guard` | `on` with platform shells, else `off` | same | Masks fire that is a steel dud or can bounce back onto the shooter. Also writes `FIRE_GUARD` into the export. |
 | `--wasted-shot` | 0.05 with `rank`, else 0 | same | Charge per shell that touches no rival tank or shell. `0` disables. Must be finite and ≥ 0. |
 | `--forfeit-rate` | 1.0 | 1.0 | Starting ρ, points per 50 live ticks a death forfeits. Rank only. Must be in [0.5, 2]. |
-| `--forfeit-ema` | 0.05 | 0.05 | EMA step of ρ toward the league rate after the bridge. `0` keeps ρ fixed. Must be in [0, 1]. |
-| `--bridge` | 200 with `rank` and a curriculum, else 0 | 0 | Full rounds that anneal the curriculum into the full game. `0` switches at once. |
+| `--forfeit-ema` | 0.05 | 0.05 | EMA step of ρ toward the league rate during stage C, and after the v8.6 bridge. `0` keeps ρ fixed. Must be in [0, 1]. |
+| `--bridge` | 0 on `stages`; 200 on `v86` rank with a warm-up, else 0 | 0 | v8.6 rounds that anneal the curriculum into the full game. The staged run does not use it. |
 | `--idle-penalty` | 0.5 | 0.5 | Charge per idle window, `rank` and `default`. `0` disables. |
 | `--star-denied` | 0.25 | 0.25 | Charge per rival star in `default`; per wave (÷ stars per wave) in `rank`. `0` disables. |
 | `--lr` | `1e-3` | `1e-3` | Adam peak. |
 | `--lr-end` | `1e-4` | `1e-4` | Learning rate on the last full round. |
-| `--warmup` | 20 | skipped (2 rounds) | Linear ramp inside the 10000, used only when `--star-warmup 0`. On `--full` the 50 curriculum rounds are the ramp, and this flag stays 20. |
-| `--entropy` | 0.01 | 0.01 | Entropy bonus through the curriculum and on full round 1. |
-| `--entropy-end` | 0.001 | 0.001 | Entropy bonus on the last full round. |
+| `--warmup` | 20 | skipped (2 rounds) | v8.6 linear ramp inside the 10000, used only when `--star-warmup 0`. The staged run uses `--stage-rewarm` instead. The flag stays 20. |
+| `--entropy` | 0.01 | 0.01 | Entropy peak. Stage A holds it through the re-warm. Later stages re-warm part of the way back toward it. |
+| `--entropy-end` | 0.001 | 0.001 | Entropy floor at the end of each stage, and on the last v8.6 round. |
 | `--gamma` | 0.999 | 0.999 | Per-tick discount. |
 | `--lam` | 0.95 | 0.95 | GAE λ. |
 | `--clip` | 0.2 | 0.2 | PPO clip. |
@@ -1209,7 +1294,9 @@ PPO is factored across move, aim, fire, and util. Under v8.6 every seat is locke
 
 Peak `η = 1e-3`, floor `η_min = 1e-4`. The floor is 10× under the peak, the same ratio as the old `3e-4` to `3e-5`. A floor of `3e-5` would be a 33× drop from `1e-3`, which this cut does not use.
 
-On `--full` the 50 curriculum rounds are the linear ramp, and the 10000 is a pure cosine:
+v8.7 (`--curriculum stages`) does not use one cosine across the 10000. Each stage re-warms and then cosines, as written in [Learning rate and entropy](#learning-rate-and-entropy). The formulas below are `--curriculum v86`, and smoke.
+
+On `--curriculum v86` the 50 curriculum rounds are the linear ramp, and the 10000 is a pure cosine:
 
 - Curriculum round `t` of 50: `η_t = η · t / 50`. Round 1 is `2e-5`. Round 50 is `1e-3`. Entropy stays `0.01`.
 - Full round `t` of `C = 10000`: `p = (t − 1) / (C − 1)` and `η_t = η_min + ½ (η − η_min)(1 + cos(π p))`. Round 1 of the full phase is `1e-3`. Round 10000 is `1e-4`. Entropy is `0.01 + (0.001 − 0.01) · p`, so full round 1 is still `0.01` and round 10000 is `0.001`.

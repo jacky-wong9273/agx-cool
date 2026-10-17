@@ -50,6 +50,7 @@ from tank.v8.constants import (
     SCORE_STAR,
     SHELL_RANGE,
     STAR_CELLS,
+    STAGE_B_SITES,
     TILES,
 )
 from tank.v8.export_js import render_module
@@ -105,7 +106,10 @@ from tank.v8.train import (
     next_forfeit_rate,
     partition,
     pick_seating,
+    load_stage_final,
     round_settings,
+    save_stage_final,
+    staged_value,
     training_groups,
     format_ppo_diag,
     gae,
@@ -1089,21 +1093,31 @@ def _rich_obs() -> dict:
 
 
 class TrainScheduleTests(unittest.TestCase):
-    def test_full_default_is_10000_after_a_50_round_star_warmup(self):
+    def test_full_default_is_10000_staged_rounds(self):
         full = parse_args(["--full"])
         apply_defaults(full)
         self.assertFalse(full.smoke)
         self.assertEqual(full.rounds, 10_000)
-        self.assertEqual(full.star_warmup, 50)
-        # Curriculum LR is peak * t / 50. --warmup stays 20 for --star-warmup 0.
-        self.assertAlmostEqual(full.lr * (1 / full.star_warmup), 2e-5)
-        self.assertAlmostEqual(full.lr * (full.star_warmup / full.star_warmup), full.lr)
+        self.assertEqual(full.curriculum, "stages")
+        self.assertEqual(full.stage_rounds, (1000, 5000, 4000))
+        self.assertEqual(sum(full.stage_rounds), 10_000)
+        self.assertEqual(full.stage_rewarm, 50)
+        # Stage A is the multi-star block, so the 50-round warm phase is not added.
+        self.assertEqual(full.star_warmup, 0)
+        self.assertEqual(full.bridge, 0)
         self.assertEqual(full.star_warmup_coef, 8.0)
         self.assertEqual(full.star_warmup_wave, 5)
         self.assertEqual(full.star_warmup_center, 0.5)
         self.assertEqual(full.ticks, 1200)
         self.assertEqual(full.reward, "rank")
-        self.assertEqual(full.bridge, 200)
+        # v8.6 reproduce path: 50 warm rounds are the linear LR ramp, then the bridge.
+        v86 = parse_args(["--full", "--curriculum", "v86"])
+        apply_defaults(v86)
+        self.assertEqual(v86.curriculum, "v86")
+        self.assertEqual(v86.star_warmup, 50)
+        self.assertEqual(v86.bridge, 200)
+        self.assertAlmostEqual(v86.lr * (1 / v86.star_warmup), 2e-5)
+        self.assertAlmostEqual(v86.lr * (v86.star_warmup / v86.star_warmup), v86.lr)
         self.assertEqual(full.forfeit_rate, 1.0)
         self.assertEqual(full.forfeit_ema, 0.05)
         legacy = parse_args(["--full", "--reward", "default"])
@@ -2339,7 +2353,7 @@ class RankRewardTests(unittest.TestCase):
             self.assertGreater(sum(abs(v) for st in stats for r in st["seats"] for v in r["parts"].values()), 0)
 
     def test_bridge_has_no_jump_at_the_handoff(self):
-        args = parse_args(["--full"])
+        args = parse_args(["--full", "--curriculum", "v86"])
         apply_defaults(args)
         warm = round_settings("warm", 50, args)
         self.assertEqual(warm, round_settings("full", 1, args))
@@ -2360,7 +2374,9 @@ class RankRewardTests(unittest.TestCase):
             self.assertLessEqual(abs(a["center_coef"] - b["center_coef"]), 0.4 / 200 + 1e-12)
             self.assertLessEqual(abs(a["stars_per_wave"] - b["stars_per_wave"]), 1)
         self.assertEqual(sorted({s["stars_per_wave"] for s in steps}), [1, 2, 3, 4, 5])
-        v84 = parse_args(["--full", "--breadcrumb", "center", "--breadcrumb-full", "0", "--place-key", "standings"])
+        v84 = parse_args(
+            ["--full", "--curriculum", "v86", "--breadcrumb", "center", "--breadcrumb-full", "0", "--place-key", "standings"]
+        )
         apply_defaults(v84)
         self.assertEqual(round_settings("full", 101, v84)["center_coef"], 0.5 * (1.0 - 0.5))
         for r in range(1, 202):
@@ -2409,7 +2425,7 @@ class RankRewardTests(unittest.TestCase):
                 try:
                     summary = train.main(
                         [
-                            "--full", "--star-warmup", "2", "--rounds", "3", "--bridge", "2", "--ticks", "60",
+                            "--full", "--curriculum", "v86", "--star-warmup", "2", "--rounds", "3", "--bridge", "2", "--ticks", "60",
                             "--hidden", "16", "--skip-frozen", "--skip-eval", "--sample-every", "1", "--out", tmp,
                             "--log", str(log_path),
                         ]
@@ -3827,6 +3843,277 @@ class StarContestTests(unittest.TestCase):
         finally:
             Match.__init__ = original
         self.assertEqual(seen, [("star", "points", 0.1)])
+
+
+def _adam_steps(path: Path) -> int:
+    state = torch.load(path, map_location="cpu", weights_only=True)
+    total = 0
+    for slot in state["state"].values():
+        total += int(slot["step"])
+    return total
+
+
+class StageCurriculumTests(unittest.TestCase):
+    def test_stage_lengths_waves_and_sites(self):
+        args = parse_args(["--full"])
+        apply_defaults(args)
+        self.assertEqual([round_settings("full", r, args)["stage"] for r in (1, 1000, 1001, 6000, 6001, 10000)], ["A", "A", "B", "B", "C", "C"])
+        ends = {
+            1000: ("A", 1000, 5, 8.0, STAR_CELLS, 0.5, 0.0),
+            1001: ("B", 1, 3, 5.0, STAGE_B_SITES, 0.3, 1.0),
+            6000: ("B", 5000, 3, 5.0, STAGE_B_SITES, 0.3, 1.0),
+            6001: ("C", 1, 1, 2.0, STAR_CELLS, 0.1, 1.0),
+            8000: ("C", 2000, 1, 2.0, STAR_CELLS, 0.1, 1.0),
+            10000: ("C", 4000, 1, 2.0, STAR_CELLS, 0.1, 1.0),
+        }
+        for rnd, (name, local, wave, coef, sites, center, bombs) in ends.items():
+            row = round_settings("full", rnd, args)
+            self.assertEqual(row["stage"], name, rnd)
+            self.assertEqual(row["local"], local, rnd)
+            self.assertEqual(row["stars_per_wave"], wave, rnd)
+            self.assertEqual(row["star_coef"], coef, rnd)
+            self.assertEqual(row["star_sites"], sites, rnd)
+            self.assertAlmostEqual(row["center_coef"], center, places=9, msg=rnd)
+            self.assertEqual(row["net_bomb_ok"], bombs, rnd)
+        # Stage C is the platform one-star game for every one of its 4000 rounds.
+        for rnd in (6001, 7000, 10000):
+            row = round_settings("full", rnd, args)
+            self.assertEqual(row["stars_per_wave"], 1)
+            self.assertEqual(row["star_coef"], 2.0)
+            self.assertEqual(row["star_sites"], STAR_CELLS)
+            self.assertEqual(row["bridge_p"], 1.0)
+        self.assertEqual(round_settings("full", 1, args)["bridge_p"], 0.0)
+        self.assertEqual(round_settings("full", 6000, args)["bridge_p"], 0.0)
+        self.assertEqual(set(STAGE_B_SITES), {(10, 10), (10, 7), (10, 13)})
+        self.assertEqual(len(STAGE_B_SITES), 3)
+        self.assertIn((10, 10), STAGE_B_SITES)
+        with self.assertRaises(SystemExit):
+            apply_defaults(parse_args(["--full", "--stage-rounds", "1000,0,4000"]))
+        with self.assertRaises(SystemExit):
+            apply_defaults(parse_args(["--full", "--stage-rewarm", "-1"]))
+
+    def test_lr_and_entropy_rewarm_between_stages_without_a_full_reset(self):
+        args = parse_args(["--full"])
+        apply_defaults(args)
+        a1 = round_settings("full", 1, args)
+        a_warm = round_settings("full", 50, args)
+        a_end = round_settings("full", 1000, args)
+        b1 = round_settings("full", 1001, args)
+        b_peak = round_settings("full", 1050, args)
+        b_end = round_settings("full", 6000, args)
+        c1 = round_settings("full", 6001, args)
+        c_peak = round_settings("full", 6050, args)
+        c_end = round_settings("full", 10000, args)
+        self.assertAlmostEqual(a1["lr"], 1e-3 / 50)
+        self.assertAlmostEqual(a_warm["lr"], 1e-3)
+        self.assertAlmostEqual(a_end["lr"], 1e-4)
+        # The re-warm starts on the first round of the new stage and peaks
+        # at the re-warm length. It does not return to the original 1e-3.
+        self.assertGreater(b1["lr"], a_end["lr"])
+        self.assertGreater(b_peak["lr"], b1["lr"])
+        self.assertAlmostEqual(b_peak["lr"], 1e-4 + 0.5 * (1e-3 - 1e-4))
+        self.assertLess(b_peak["lr"], 1e-3)
+        self.assertAlmostEqual(b_end["lr"], 1e-4)
+        self.assertGreater(c1["lr"], b_end["lr"])
+        self.assertAlmostEqual(c_peak["lr"], 1e-4 + 0.25 * (1e-3 - 1e-4))
+        self.assertLess(c_peak["lr"], b_peak["lr"])
+        self.assertAlmostEqual(c_end["lr"], 1e-4)
+        # Entropy is on the same re-warm. Stage A holds 0.01 through the
+        # ramp, then anneals. Later stages climb part of the way back.
+        self.assertAlmostEqual(a1["entropy"], 0.01)
+        self.assertAlmostEqual(a_warm["entropy"], 0.01)
+        self.assertAlmostEqual(a_end["entropy"], 0.001)
+        self.assertGreater(b_peak["entropy"], a_end["entropy"])
+        self.assertAlmostEqual(b_peak["entropy"], 0.001 + 0.5 * (0.01 - 0.001))
+        self.assertLess(b_peak["entropy"], 0.01)
+        self.assertAlmostEqual(c_peak["entropy"], 0.001 + 0.25 * (0.01 - 0.001))
+        self.assertLess(c_peak["entropy"], b_peak["entropy"])
+        self.assertAlmostEqual(c_end["entropy"], 0.001)
+        # The ramp and the cosine meet at the re-warm boundary.
+        self.assertAlmostEqual(
+            staged_value(50, 1000, 1e-3, 1e-4, 50, 1.0, 0.0),
+            staged_value(50, 1000, 1e-3, 1e-4, 50, 1.0, 0.0),
+        )
+        torch.manual_seed(0)
+        net = DecisionNet(8, 8)
+        opt = torch.optim.Adam(net.parameters(), lr=1e-3)
+        net.fc1.weight.sum().backward()
+        opt.step()
+        moment = opt.state[net.fc1.weight]["exp_avg"].clone()
+        step = int(opt.state[net.fc1.weight]["step"])
+        opt_id = id(opt)
+        for group in opt.param_groups:
+            group["lr"] = b_peak["lr"]
+        self.assertEqual(id(opt), opt_id)
+        self.assertEqual(opt.param_groups[0]["lr"], b_peak["lr"])
+        self.assertTrue(torch.equal(opt.state[net.fc1.weight]["exp_avg"], moment))
+        self.assertEqual(int(opt.state[net.fc1.weight]["step"]), step)
+
+    def test_stage_b_spawns_three_sites_and_stage_c_stays_one_star(self):
+        stage_b = Match(
+            seed=3,
+            map_name="iron",
+            max_ticks=120,
+            reward_mode="rank",
+            stars_per_wave=3,
+            star_sites=STAGE_B_SITES,
+            breadcrumb="star",
+        )
+        self.assertEqual(set(stage_b.star_path_targets()), set(STAGE_B_SITES))
+        seen = None
+        later = None
+        while stage_b.tick < 50 and not stage_b.finished:
+            stage_b.begin()
+            if stage_b.tick == 50:
+                seen = [p for p in stage_b.pickups if p.alive and p.kind == "star"]
+                break
+            stage_b.finish({})
+        self.assertEqual({p.cell for p in seen}, set(STAGE_B_SITES))
+        while stage_b.tick < 100 and not stage_b.finished:
+            stage_b.begin()
+            if stage_b.tick == 100:
+                later = [p for p in stage_b.pickups if p.alive and p.kind == "star"]
+                break
+            stage_b.finish({})
+        self.assertEqual({p.cell for p in later}, set(STAGE_B_SITES))
+        self.assertNotIn((13, 10), {p.cell for p in later})
+        self.assertNotIn((7, 10), {p.cell for p in later})
+
+        stage_c = Match(
+            seed=3,
+            map_name="iron",
+            max_ticks=120,
+            reward_mode="rank",
+            stars_per_wave=1,
+            star_sites=STAR_CELLS,
+        )
+        one = None
+        still = None
+        while stage_c.tick < 50 and not stage_c.finished:
+            stage_c.begin()
+            if stage_c.tick == 50:
+                one = [p for p in stage_c.pickups if p.alive and p.kind == "star"]
+                break
+            stage_c.finish({})
+        self.assertEqual(len(one), 1)
+        self.assertIn(one[0].cell, STAR_CELLS)
+        while stage_c.tick < 100 and not stage_c.finished:
+            stage_c.begin()
+            if stage_c.tick == 100:
+                still = [p for p in stage_c.pickups if p.alive and p.kind == "star"]
+                break
+            stage_c.finish({})
+        self.assertEqual(len(still), 1)
+        self.assertEqual(still[0].cell, one[0].cell)
+        with self.assertRaises(ValueError):
+            Match(seed=0, map_name="iron", star_sites=())
+
+    def test_stage_finals_do_not_overwrite_earlier_stages(self):
+        torch.manual_seed(0)
+        nets = [DecisionNet(4, 4) for _ in range(N_NETS)]
+        opts = [torch.optim.Adam(net.parameters(), lr=1e-3) for net in nets]
+        for net, opt in zip(nets, opts):
+            net.fc1.weight.sum().backward()
+            opt.step()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            save_stage_final(nets, opts, root, "A", 1000, {"stars_per_wave": 5, "star_coef": 8.0})
+            digest = {
+                path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                for path in (root / "checkpoints" / "stageA").rglob("*")
+                if path.is_file()
+            }
+            with torch.no_grad():
+                nets[0].fc1.weight.add_(0.25)
+            nets[0].fc1.weight.sum().backward()
+            opts[0].step()
+            save_stage_final(nets, opts, root, "B", 6000, {"stars_per_wave": 3, "star_coef": 5.0})
+            save_stage_final(nets, opts, root, "C", 10000, {"stars_per_wave": 1, "star_coef": 2.0})
+            later = {
+                path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                for path in (root / "checkpoints" / "stageA").rglob("*")
+                if path.is_file()
+            }
+            self.assertEqual(later, digest)
+            self.assertTrue((root / "checkpoints" / "stageB" / "net_00.pt").is_file())
+            self.assertTrue((root / "checkpoints" / "stageC" / "opt_11.pt").is_file())
+            self.assertFalse((root / "checkpoints" / "stageB" / "net_00.pt").samefile(root / "checkpoints" / "stageA" / "net_00.pt"))
+            meta_c = json.loads((root / "checkpoints" / "stageC" / "meta.json").read_text())
+            self.assertEqual(meta_c["kind"], "stage_final")
+            self.assertEqual(meta_c["round"], 10000)
+            self.assertEqual(meta_c["stars_per_wave"], 1)
+            restored = [DecisionNet(4, 4) for _ in range(N_NETS)]
+            restored_opts = [torch.optim.Adam(net.parameters(), lr=1e-3) for net in restored]
+            load_stage_final(restored, root, "A", "cpu", restored_opts)
+            for left, right in zip(torch.load(root / "checkpoints" / "stageA" / "net_00.pt", map_location="cpu", weights_only=True).values(), restored[0].state_dict().values()):
+                self.assertTrue(torch.equal(left, right))
+            self.assertFalse(torch.equal(restored[0].fc1.weight, nets[0].fc1.weight))
+            self.assertGreater(_adam_steps(root / "checkpoints" / "stageA" / "opt_00.pt"), 0)
+
+    def test_short_run_writes_each_stage_final(self):
+        import tank.v8.train as train
+
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = Path(tmp) / "train.txt"
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    summary = train.main(
+                        [
+                            "--full",
+                            "--curriculum",
+                            "stages",
+                            "--stage-rounds",
+                            "1,1,1",
+                            "--rounds",
+                            "3",
+                            "--ticks",
+                            "20",
+                            "--hidden",
+                            "8",
+                            "--skip-frozen",
+                            "--skip-eval",
+                            "--sample-every",
+                            "0",
+                            "--out",
+                            tmp,
+                            "--log",
+                            str(log_path),
+                        ]
+                    )
+                finally:
+                    stop_train_log()
+            text = log_path.read_text()
+            root = Path(tmp) / "checkpoints"
+            metas = {}
+            for name in ("A", "B", "C"):
+                dest = root / f"stage{name}"
+                metas[name] = json.loads((dest / "meta.json").read_text())
+                for i in range(N_NETS):
+                    self.assertTrue((dest / f"net_{i:02d}.pt").is_file(), name)
+                    self.assertTrue((dest / f"opt_{i:02d}.pt").is_file(), name)
+            self.assertEqual(summary["cut"], "v8.7")
+            self.assertEqual(summary["curriculum"], "stages")
+            self.assertEqual([metas[name]["round"] for name in ("A", "B", "C")], [1, 2, 3])
+            self.assertEqual([metas[name]["stars_per_wave"] for name in ("A", "B", "C")], [5, 3, 1])
+            self.assertEqual([metas[name]["star_coef"] for name in ("A", "B", "C")], [8.0, 5.0, 2.0])
+            self.assertEqual(metas["B"]["star_sites"], [list(cell) for cell in STAGE_B_SITES])
+            self.assertEqual(metas["C"]["star_sites"], [list(cell) for cell in STAR_CELLS])
+            self.assertEqual(metas["C"]["stars_per_wave"], 1)
+            self.assertGreater(
+                _adam_steps(root / "stageC" / "opt_00.pt"),
+                _adam_steps(root / "stageA" / "opt_00.pt"),
+            )
+            a_weights = torch.load(root / "stageA" / "net_00.pt", map_location="cpu", weights_only=True)
+            c_weights = torch.load(root / "stageC" / "net_00.pt", map_location="cpu", weights_only=True)
+            self.assertFalse(torch.equal(a_weights["fc1.weight"], c_weights["fc1.weight"]))
+            self.assertIn("tank v8.7", text)
+            self.assertIn("curriculum=stages", text)
+            self.assertIn("stage=A 1/1 star_sites=all", text)
+            self.assertIn("stage=B 1/1 star_sites=10:10,10:7,10:13", text)
+            self.assertIn("stage=C 1/1 star_sites=all", text)
+            self.assertRegex(text, r"round 3/3 start .*star_coef=2 stars_per_wave=1 ")
+            self.assertIn("stage C final", text)
+            self.assertIn("stage A final", text)
 
 
 if __name__ == "__main__":

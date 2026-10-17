@@ -1,4 +1,17 @@
-"""Self-play league, v8.6. Twelve locked nets, three of each loadout, PPO.
+"""Self-play league, v8.7. Twelve locked nets, three of each loadout, PPO.
+
+v8.7 keeps the v8.6 league and the v8.5 reward, and replaces the 50-round
+warm-up plus the 200-round bridge with a staged star curriculum over the
+10000 rounds. Stage A is 1000 rounds at 5 stars on all five sites, stage B
+is 5000 rounds at 3 stars on the center and the sites north and south of
+it, and stage C is 4000 rounds of the platform one-star game. The star
+coefficient steps 8, then 5, then 2, and stage C is +2 from its first
+round. Between stages the learning rate and the entropy bonus re-warm part
+of the way back toward their peaks and then cosine down again. Weights and
+Adam moments are not reset. ``--curriculum v86`` is the v8.6 schedule
+(50 warm rounds, then the bridge). Each stage writes
+``checkpoints/stage{A,B,C}/net_XX.pt`` and ``opt_XX.pt`` and does not
+touch the other stages' files.
 
 v8.6 keeps the v8.5 reward and takes the teachers out of the training
 tables. v5 and v6 were taking the stars, so a net's star term almost
@@ -66,36 +79,36 @@ under the v8.2 modes, so the targets are the same size), splits each epoch
 into ``--minibatches`` (2), and stops a net's round early past 1.5 x
 ``--target-kl`` (0.02). See docs/tank/v8/TRAINING.md.
 
-``--full`` plays 50 star-curriculum rounds, then exactly ``--rounds`` (10000)
-rounds of 1200 ticks on a 348 -> 128 -> 128 trunk (``--hidden 128``;
-v8.3 was ``--hidden 256``, 256 -> 256, and ``python3 -m tank.v8.budget``
-measures both against the seat CPU budget).
-There is no early stop. The
-curriculum spawns every star site, pays +8 per star, and adds a signed
-dense breadcrumb, 0.5 for each cell closed toward the star. Those
-50 rounds are the linear learning-rate warmup. Trainable nets cannot
-place a bomb on warm rounds. v8.6 warm and full rounds use the same
-skill tables: three tables, one of each loadout, no teacher. That center
-term is the v8.1 lesson: a corner seat's 5×5 tile view does not show the
-center, so the star term never fires until the walk inward is paid. The
-10000 full rounds use the normal reward, with the breadcrumb at
-``--breadcrumb-full`` (v8.4: off), and bombs legal again. Under
-``--reward rank`` the first ``--bridge`` (200) full rounds anneal the
-star coefficient, wave size, breadcrumb, and net bomb mask from their
-warm values to the full ones, so full round 1 plays the same reward as
-warm round 50. v8.6 does not anneal seating: there is no teacher table
-to mix in. ``--league v85`` still does. Every ``--eval-every`` full
-rounds (default 20) a fixed greedy held league scores
+``--full`` plays exactly ``--rounds`` (10000) rounds of 1200 ticks on a
+348 -> 128 -> 128 trunk (``--hidden 128``; v8.3 was ``--hidden 256``,
+256 -> 256, and ``python3 -m tank.v8.budget`` measures both against the
+seat CPU budget). There is no early stop. Those 10000 rounds are stages
+A (1000 × 5 stars, coefficient 8, breadcrumb 0.5, bombs off), B (5000 × 3
+stars on the center column, coefficient 5, breadcrumb halfway to
+``--breadcrumb-full``, bombs on), and C (4000 × 1 star, coefficient 2,
+breadcrumb ``--breadcrumb-full``, the platform one-star rule). Stage A
+ramps Adam from ``--lr / --stage-rewarm`` to ``--lr`` over 50 rounds and
+then cosines to ``--lr-end``. Stages B and C re-warm to halfway and a
+quarter of the way from the floor back to the peak, over the same 50
+rounds, then cosine to the floor again. Entropy uses that same shape.
+``--curriculum v86`` restores the 50-round warm-up and the ``--bridge``
+anneal. v8.6 warm and full rounds use the same skill tables: three tables,
+one of each loadout, no teacher. The breadcrumb is the v8.1 lesson: a
+corner seat's 5×5 tile view does not show the center, so the star term
+never fires until the walk inward is paid. v8.7 does not anneal seating.
+``--league v85`` is the v8.5 roster and, unless ``--curriculum stages`` is
+set, the v8.5 bridge. Every ``--eval-every`` full rounds (default 20) a
+fixed greedy held league scores
 
     mean_place - 0.05 * mean_score - 0.15 * mean_kills
 
-Place is tie-shared. Each net keeps its own best 3 weight files under
+Place is tie-shared. The held league keeps the platform one-star rules.
+Each net keeps its own best 3 weight files under
 ``checkpoints/net_XX/top{1,2,3}.pt``. Those files are that net only, not a
 shared pack of every net. ``best.js`` loads the single top1 with the best
-score (``checkpoints/tip.json``). Adam peaks at ``--lr`` (1e-3). The 50
-curriculum rounds are the linear warmup. The 10000 then cosine-decay to
-``--lr-end`` (1e-4). Entropy stays 0.01 through the curriculum and anneals
-to 0.001 across the 10000.
+score (``checkpoints/tip.json``). The end of each stage also writes
+``checkpoints/stageA`` (and B, C): one weight file and one Adam file per
+net, and that directory is not overwritten by a later stage.
 """
 
 from __future__ import annotations
@@ -153,12 +166,18 @@ from tank.v8.constants import (
     V85_V6,
     SCORE_KILL,
     SCORE_STAR,
+    STAR_CELLS,
     STAR_COEF,
     STAR_DENIED,
     STAR_WARMUP_CENTER,
     STAR_WARMUP_COEF,
     STAR_WARMUP_PER_WAVE,
     STAR_WARMUP_ROUNDS,
+    STAGE_B_SITES,
+    STAGE_REWARM_FRAC,
+    STAGE_REWARM_ROUNDS,
+    STAGE_ROUNDS,
+    STAGE_WAVES,
     STARS_PER_WAVE,
     VALUE_SCALE,
     VALUE_SCALE_RANK,
@@ -320,7 +339,27 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--bridge",
         type=int,
         default=None,
-        help="full rounds that anneal the warm settings into the full ones; default 200 for rank with a warm-up, else 0",
+        help="v86 curriculum: full rounds that anneal the warm settings into the full ones; default 200 for rank with a warm-up, else 0",
+    )
+    p.add_argument(
+        "--curriculum",
+        choices=("stages", "v86"),
+        default=None,
+        help=(
+            "stages: v8.7 star stages A/B/C over the full budget (default for --full rank on the v86 league). "
+            "v86: the 50-round warm-up and the bridge"
+        ),
+    )
+    p.add_argument(
+        "--stage-rounds",
+        default=None,
+        help=f"A,B,C round counts for --curriculum stages; default {','.join(str(n) for n in STAGE_ROUNDS)}",
+    )
+    p.add_argument(
+        "--stage-rewarm",
+        type=int,
+        default=STAGE_REWARM_ROUNDS,
+        help="rounds of linear LR and entropy re-warm at the start of each stage",
     )
     p.add_argument(
         "--shell-rules",
@@ -569,6 +608,156 @@ def log(msg: str) -> None:
     print(msg, flush=True)
 
 
+def _parse_stage_rounds(text: str) -> tuple[int, int, int]:
+    try:
+        parts = tuple(int(part.strip()) for part in str(text).split(","))
+    except ValueError:
+        parts = ()
+    if len(parts) != 3 or any(n < 1 for n in parts):
+        raise SystemExit(f"--stage-rounds must be three comma-separated integers >= 1, got {text}")
+    return parts
+
+
+def staged_value(
+    local: int,
+    length: int,
+    high: float,
+    low: float,
+    rewarm_rounds: int,
+    rewarm_frac: float,
+    entry: float,
+) -> float:
+    """One stage of a schedule that re-warms, then cosine-decays to ``low``.
+
+    ``high`` is the original peak (``--lr``, or the entropy at the start).
+    ``low`` is the floor (``--lr-end``, or ``--entropy-end``). The re-warm
+    target is ``low + rewarm_frac * (high - low)``: fraction 1 is the peak,
+    and the later stages use a half and a quarter. Rounds ``1 .. rewarm``
+    move linearly from ``entry`` (the previous stage's last value; 0 for
+    the first stage's learning rate) up to that target. The rest of the
+    stage cosine-decays from the target to ``low``. ``local`` is 1-based.
+    A stage shorter than the re-warm is only the ramp. Past ``length`` the
+    value stays at ``low``.
+    """
+    length = max(int(length), 1)
+    local = max(int(local), 1)
+    warm = max(int(rewarm_rounds), 0)
+    target = float(low) + float(rewarm_frac) * (float(high) - float(low))
+    if warm > 0 and local <= warm:
+        return float(entry) + (target - float(entry)) * (local / warm)
+    if length <= 1:
+        progress = 1.0
+    elif warm <= 0:
+        progress = (local - 1) / (length - 1)
+    else:
+        progress = (local - warm) / (length - warm)
+    progress = min(1.0, max(0.0, progress))
+    return float(low) + 0.5 * (target - float(low)) * (1.0 + math.cos(math.pi * progress))
+
+
+def curriculum_stages(args) -> list[dict]:
+    """The three v8.7 stages for this args object.
+
+    Star coefficients are the warm coefficient, the midpoint on the way to
+    +2, then +2. Breadcrumbs are the warm value, the midpoint, then
+    ``--breadcrumb-full``. Waves are 5, 3, 1. Stage B's sites are the
+    center column. Stage A has bombs off; B and C have them on.
+    """
+    lengths = tuple(int(n) for n in args.stage_rounds)
+    center_a = float(args.star_warmup_center)
+    center_c = float(args.breadcrumb_full)
+    centers = (center_a, 0.5 * (center_a + center_c), center_c)
+    high = float(args.star_warmup_coef)
+    coefs = (high, 0.5 * (high + STAR_COEF), float(STAR_COEF))
+    bombs = (0.0, 1.0, 1.0)
+    names = ("A", "B", "C")
+    start = 1
+    stages = []
+    for i, name in enumerate(names):
+        n = lengths[i]
+        sites = STAGE_B_SITES if name == "B" else STAR_CELLS
+        stages.append(
+            {
+                "name": name,
+                "rounds": n,
+                "start": start,
+                "end": start + n - 1,
+                "stars_per_wave": int(STAGE_WAVES[i]),
+                "star_coef": float(coefs[i]),
+                "center_coef": float(centers[i]),
+                "star_sites": tuple(sites),
+                "net_bomb_ok": bombs[i],
+                "rewarm_frac": float(STAGE_REWARM_FRAC[i]),
+            }
+        )
+        start += n
+    return stages
+
+
+def _stage_rate_entries(stages: list[dict], lr: float, lr_end: float, entropy: float, entropy_end: float, rewarm: int):
+    """Learning rate and entropy at the round before each stage.
+
+    Stage A's learning rate enters at 0, so the first re-warm is the cold
+    start. Its entropy enters at the peak and stays there through the
+    re-warm. Each later entry is the previous stage's last value.
+    """
+    lr_entry = 0.0
+    ent_entry = float(entropy)
+    entries = []
+    for stage in stages:
+        entries.append((lr_entry, ent_entry))
+        lr_entry = staged_value(stage["rounds"], stage["rounds"], lr, lr_end, rewarm, stage["rewarm_frac"], lr_entry)
+        ent_entry = staged_value(
+            stage["rounds"], stage["rounds"], entropy, entropy_end, rewarm, stage["rewarm_frac"], ent_entry
+        )
+    return entries
+
+
+def _locate_stage(stages: list[dict], round_no: int) -> tuple[dict, int, int]:
+    """Stage, 1-based local round, and index. Past the plan, stay on stage C."""
+    if not stages:
+        raise RuntimeError("stage plan is empty")
+    number = max(int(round_no), 1)
+    for idx, stage in enumerate(stages):
+        if number <= stage["end"]:
+            return stage, number - stage["start"] + 1, idx
+    last = stages[-1]
+    return last, number - last["start"] + 1, len(stages) - 1
+
+
+def stage_round_settings(round_no: int, args) -> dict:
+    """Star, breadcrumb, bombs, learning rate, and entropy for one staged round."""
+    stages = curriculum_stages(args)
+    rewarm = int(args.stage_rewarm)
+    entries = _stage_rate_entries(stages, args.lr, args.lr_end, args.entropy, args.entropy_end, rewarm)
+    stage, local, idx = _locate_stage(stages, round_no)
+    lr_entry, ent_entry = entries[idx]
+    return {
+        "stage": stage["name"],
+        "local": local,
+        "stage_rounds": stage["rounds"],
+        "stage_end": bool(int(round_no) == stage["end"]),
+        "star_coef": stage["star_coef"],
+        "stars_per_wave": stage["stars_per_wave"],
+        "star_sites": stage["star_sites"],
+        "center_coef": stage["center_coef"],
+        "net_bomb_ok": stage["net_bomb_ok"],
+        "mix": 1.0,
+        "bridge_p": 1.0 if stage["name"] == "C" else 0.0,
+        "lr": staged_value(local, stage["rounds"], args.lr, args.lr_end, rewarm, stage["rewarm_frac"], lr_entry),
+        "entropy": staged_value(
+            local, stage["rounds"], args.entropy, args.entropy_end, rewarm, stage["rewarm_frac"], ent_entry
+        ),
+        "rewarm_frac": stage["rewarm_frac"],
+    }
+
+
+def format_star_sites(sites) -> str:
+    if tuple(sites) == tuple(STAR_CELLS):
+        return "all"
+    return ",".join(f"{int(x)}:{int(y)}" for x, y in sites)
+
+
 def scheduled_lr(round_no: int, rounds_cap: int, lr_start: float, lr_end: float, warmup: int) -> float:
     """Learning rate for this 1-based round.
 
@@ -637,8 +826,28 @@ def apply_defaults(args: argparse.Namespace) -> None:
             raise SystemExit("--league v85 is the v8.5 roster. It does not take --farmers.")
     elif int(args.farmers) not in (0, 1):
         raise SystemExit(f"--farmers must be 0 or 1, got {args.farmers}")
+    if args.curriculum is None:
+        # v8.7 is the rank run on the v8.6 league. v8.5 (--league v85) and the
+        # v8.2 reward keep the bridge schedule unless --curriculum stages is set.
+        if args.full and args.reward == "rank" and args.league == "v86":
+            args.curriculum = "stages"
+        else:
+            args.curriculum = "v86"
+    if args.curriculum not in ("stages", "v86"):
+        raise SystemExit(f"--curriculum must be stages or v86, got {args.curriculum}")
+    if args.stage_rounds is None:
+        args.stage_rounds = STAGE_ROUNDS
+    else:
+        args.stage_rounds = _parse_stage_rounds(args.stage_rounds)
+    if args.stage_rewarm < 0:
+        raise SystemExit(f"--stage-rewarm must be >= 0, got {args.stage_rewarm}")
     if args.star_warmup is None:
-        args.star_warmup = 0 if args.smoke else STAR_WARMUP_ROUNDS
+        # Stage A is the multi-star warm-up, so the staged run does not add
+        # another 50 rounds in front of the 10000.
+        if args.curriculum == "stages" or args.smoke:
+            args.star_warmup = 0
+        else:
+            args.star_warmup = STAR_WARMUP_ROUNDS
     if args.star_warmup < 0:
         raise SystemExit(f"--star-warmup must be >= 0, got {args.star_warmup}")
     if not (args.star_warmup_coef > 0 and math.isfinite(args.star_warmup_coef)):
@@ -676,7 +885,10 @@ def apply_defaults(args: argparse.Namespace) -> None:
     if not (0 <= args.forfeit_ema <= 1):
         raise SystemExit(f"--forfeit-ema must be in [0, 1], got {args.forfeit_ema}")
     if args.bridge is None:
-        args.bridge = BRIDGE_ROUNDS if args.reward == "rank" and args.star_warmup > 0 else 0
+        if args.curriculum == "stages":
+            args.bridge = 0
+        else:
+            args.bridge = BRIDGE_ROUNDS if args.reward == "rank" and args.star_warmup > 0 else 0
     if args.bridge < 0:
         raise SystemExit(f"--bridge must be >= 0, got {args.bridge}")
     if args.shell_rules is None:
@@ -974,15 +1186,22 @@ def training_groups(
 def round_settings(phase: str, phase_round: int, args) -> dict:
     """Star coefficient, wave, breadcrumb, net bombs, and seating for one round.
 
-    Warm rounds use the curriculum values. Full round ``r`` of a bridge of
-    ``B`` rounds is ``p = (r − 1) / B`` of the way to the full values, so
-    full round 1 plays exactly the warm round-50 game and round ``B + 1``
-    is the full game. The wave steps 5, 4, 3, 2, 1. A net's match has
-    bombs legal with probability ``p``, and a round is mixed with
-    probability ``p``. With no bridge, full rounds are the full game. The
-    breadcrumb lands on ``--breadcrumb-full`` (v8.5 and v8.6: 0.1, v8.4: 0).
-    ``mix`` is the v8.5 seating coin. v8.6 records it and does not use it.
+    ``--curriculum stages`` (v8.7) uses :func:`stage_round_settings` for
+    every full round: three blocks, not a bridge. The warm phase is only
+    the v8.6 path.
+
+    On ``--curriculum v86``, warm rounds use the curriculum values. Full
+    round ``r`` of a bridge of ``B`` rounds is ``p = (r − 1) / B`` of the
+    way to the full values, so full round 1 plays exactly the warm
+    round-50 game and round ``B + 1`` is the full game. The wave steps
+    5, 4, 3, 2, 1. A net's match has bombs legal with probability ``p``,
+    and a round is mixed with probability ``p``. With no bridge, full
+    rounds are the full game. The breadcrumb lands on ``--breadcrumb-full``
+    (v8.5 and v8.6: 0.1, v8.4: 0). ``mix`` is the v8.5 seating coin. v8.6
+    records it and does not use it.
     """
+    if phase != "warm" and getattr(args, "curriculum", "v86") == "stages":
+        return stage_round_settings(phase_round, args)
     crumb_full = float(getattr(args, "breadcrumb_full", 0.0) or 0.0)
     if phase == "warm":
         return {
@@ -1091,6 +1310,7 @@ def play_round(
     forfeit_rate: float = FORFEIT_RATE,
     net_bomb_ok: float = 1.0,
     league: League | None = None,
+    star_sites: tuple | None = None,
 ) -> tuple[dict, list]:
     """Play ``groups`` (default: this league's warm seating) in lockstep.
 
@@ -1139,6 +1359,7 @@ def play_round(
             engine=getattr(args, "engine", None),
             breadcrumb=getattr(args, "breadcrumb", None) or "center",
             place_key=getattr(args, "place_key", None) or "standings",
+            star_sites=star_sites,
         )
         seats = []
         for seat, bot in enumerate(bots):
@@ -2125,6 +2346,60 @@ def save_last(nets, out: Path, round_no: int, report: dict | None, league: Leagu
     return dest
 
 
+def stage_final_dir(out: Path, stage: str) -> Path:
+    """Directory of one stage's finals. Later stages use a different directory."""
+    name = str(stage)
+    if name not in ("A", "B", "C"):
+        raise ValueError(f"stage must be A, B, or C, got {stage!r}")
+    return out / "checkpoints" / f"stage{name}"
+
+
+def save_stage_final(nets, opts, out: Path, stage: str, round_no: int, meta: dict | None = None) -> Path:
+    """Write every bot's weights and Adam state at the end of one stage.
+
+    Files land in ``checkpoints/stageA`` (or B, or C): ``net_XX.pt``,
+    ``opt_XX.pt``, and ``meta.json``. The write does not open another
+    stage's directory, so a later stage cannot replace an earlier final.
+    ``net_XX.pt`` is a state dict, the same kind of file as
+    ``checkpoints/last/net_XX.pt``, so it can be loaded and exported.
+    ``opt_XX.pt`` is that net's Adam state, so a later resume can keep
+    the moments. This function does not rebuild the optimizer.
+    """
+    dest = stage_final_dir(out, stage)
+    dest.mkdir(parents=True, exist_ok=True)
+    body = dict(meta or {})
+    body.update({"stage": str(stage), "round": int(round_no), "kind": "stage_final", "n_nets": len(nets)})
+    hashes = []
+    for i, net in enumerate(nets):
+        state = {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}
+        torch.save(state, dest / f"net_{i:02d}.pt")
+        hashes.append(weights_sha256(net))
+        if opts is not None:
+            torch.save(opts[i].state_dict(), dest / f"opt_{i:02d}.pt")
+    body["sha256"] = hashes
+    body["weights"] = [f"net_{i:02d}.pt" for i in range(len(nets))]
+    body["optimizers"] = [f"opt_{i:02d}.pt" for i in range(len(nets))] if opts is not None else []
+    body["note"] = (
+        f"Stage {stage} final. net_XX.pt is that bot's weights. opt_XX.pt is its Adam state. "
+        "Loading these does not touch stageA, stageB, or stageC other than this directory."
+    )
+    (dest / "meta.json").write_text(json.dumps(body, indent=2) + "\n")
+    return dest
+
+
+def load_stage_final(nets, out: Path, stage: str, device: str = "cpu", opts=None) -> dict:
+    """Load one stage's per-bot weights. Pass ``opts`` to restore Adam too."""
+    dest = stage_final_dir(out, stage)
+    meta_path = dest / "meta.json"
+    meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+    for i, net in enumerate(nets):
+        load_net_file(net, dest / f"net_{i:02d}.pt", device)
+        if opts is not None:
+            state = torch.load(dest / f"opt_{i:02d}.pt", map_location=device, weights_only=True)
+            opts[i].load_state_dict(state)
+    return meta
+
+
 def load_net_file(net, path: Path, device: str) -> None:
     state = torch.load(path, map_location=device, weights_only=True)
     net.load_state_dict(state)
@@ -2255,7 +2530,12 @@ def main(argv: list[str] | None = None) -> dict:
     dim = feature_dim()
     assert dim == len(feature_names())
     league = league_of(args.league)
-    cut = "v8.6" if league.name == "v86" else "v8.5"
+    if args.curriculum == "stages":
+        cut = "v8.7"
+    elif league.name == "v86":
+        cut = "v8.6"
+    else:
+        cut = "v8.5"
     nets = [DecisionNet(dim, args.hidden).to(device) for _ in range(league.n_nets)]
     opts = [torch.optim.Adam(net.parameters(), lr=args.lr) for net in nets]
     pool = None if args.skip_frozen else FrozenPool(league)
@@ -2276,6 +2556,8 @@ def main(argv: list[str] | None = None) -> dict:
         f"sample_every={args.sample_every} "
         f"idle_penalty={args.idle_penalty:g} star_denied={args.star_denied:g} "
         f"forfeit_rate={args.forfeit_rate:g} forfeit_ema={args.forfeit_ema:g} bridge={args.bridge} "
+        f"curriculum={args.curriculum} stage_rounds={','.join(str(n) for n in args.stage_rounds)} "
+        f"stage_rewarm={args.stage_rewarm} "
         f"value_scale={args.value_scale:g} "
         f"minibatches={args.minibatches} target_kl={args.target_kl:g}"
     )
@@ -2296,14 +2578,24 @@ def main(argv: list[str] | None = None) -> dict:
         phases.append(("full", args.rounds))
         rank = args.reward == "rank"
         forfeit_rate = float(args.forfeit_rate)
+        stage_finals: dict[str, str] = {}
+        # The same Adam objects for the whole run. A stage boundary only
+        # writes a new learning rate into param_groups. It does not build
+        # a new optimizer, so the moments survive the re-warm.
         for phase, cap in phases:
             for step in range(cap):
                 phase_round = step + 1
+                setting = round_settings(phase, phase_round, args)
                 if phase == "warm":
                     warmup_ran = phase_round
                     lr_now = args.lr * (phase_round / max(cap, 1))
                     ent_now = args.entropy
                     label = f"warm {phase_round}/{cap}"
+                elif args.curriculum == "stages":
+                    rounds_ran = phase_round
+                    lr_now = float(setting["lr"])
+                    ent_now = float(setting["entropy"])
+                    label = f"round {phase_round}/{cap}"
                 else:
                     rounds_ran = phase_round
                     warm_rounds = 0 if args.star_warmup > 0 else args.warmup
@@ -2311,7 +2603,6 @@ def main(argv: list[str] | None = None) -> dict:
                     ent_now = scheduled_entropy(phase_round, cap, args.entropy, args.entropy_end)
                     label = f"round {phase_round}/{cap}"
                 bench = set()
-                setting = round_settings(phase, phase_round, args)
                 star_coef = setting["star_coef"]
                 stars_per_wave = setting["stars_per_wave"]
                 center_coef = setting["center_coef"]
@@ -2334,6 +2625,11 @@ def main(argv: list[str] | None = None) -> dict:
                     extra += f" forfeit_rate={forfeit_rate:.4f}"
                 if phase == "full" and args.bridge > 0 and setting["bridge_p"] < 1:
                     extra += f" bridge={phase_round}/{args.bridge} p={setting['bridge_p']:.3f}"
+                if args.curriculum == "stages" and phase == "full":
+                    extra += (
+                        f" stage={setting['stage']} {setting['local']}/{setting['stage_rounds']}"
+                        f" star_sites={format_star_sites(setting['star_sites'])}"
+                    )
                 if league.name == "v86":
                     farmer_txt = "v5" if args.farmers else "none"
                 else:
@@ -2363,6 +2659,7 @@ def main(argv: list[str] | None = None) -> dict:
                     forfeit_rate=forfeit_rate,
                     net_bomb_ok=net_bomb_ok,
                     league=league,
+                    star_sites=setting.get("star_sites"),
                 )
                 loss_rows = []
                 for i, net in enumerate(nets):
@@ -2389,9 +2686,36 @@ def main(argv: list[str] | None = None) -> dict:
                     doc["phase"] = phase
                     doc["rounds_cap"] = cap
                     doc["forfeit_rate"] = used_rate
-                    doc["round_settings"] = dict(setting, seating=seating)
+                    sample_settings = dict(setting, seating=seating)
+                    if "star_sites" in sample_settings:
+                        sample_settings["star_sites"] = [list(cell) for cell in sample_settings["star_sites"]]
+                    doc["round_settings"] = sample_settings
                     sample_path = write_round_sample(out, doc)
                     log(f"sample {label} wrote {sample_path}")
+                if args.curriculum == "stages" and phase == "full" and setting.get("stage_end"):
+                    sites = [list(cell) for cell in setting["star_sites"]]
+                    dest = save_stage_final(
+                        nets,
+                        opts,
+                        out,
+                        setting["stage"],
+                        phase_round,
+                        {
+                            "local_round": setting["local"],
+                            "stage_rounds": setting["stage_rounds"],
+                            "star_coef": star_coef,
+                            "stars_per_wave": stars_per_wave,
+                            "star_sites": sites,
+                            "center_coef": center_coef,
+                            "net_bomb_ok": net_bomb_ok,
+                            "lr": lr_now,
+                            "entropy": ent_now,
+                            "forfeit_rate": forfeit_rate,
+                            "rewarm_frac": setting["rewarm_frac"],
+                        },
+                    )
+                    stage_finals[setting["stage"]] = str(dest)
+                    log(f"stage {setting['stage']} final  round {phase_round}  {dest}")
                 if phase != "full" or args.skip_eval or args.eval_every <= 0 or phase_round % args.eval_every != 0:
                     continue
                 log(f"held round {rounds_ran} start")
@@ -2501,6 +2825,25 @@ def main(argv: list[str] | None = None) -> dict:
             "forfeit_ema": args.forfeit_ema,
             "forfeit_rate_final": forfeit_rate,
             "bridge": args.bridge,
+            "curriculum": args.curriculum,
+            "stage_rounds": list(args.stage_rounds),
+            "stage_rewarm": args.stage_rewarm,
+            "stages": [
+                {
+                    "name": stage["name"],
+                    "rounds": stage["rounds"],
+                    "start": stage["start"],
+                    "end": stage["end"],
+                    "stars_per_wave": stage["stars_per_wave"],
+                    "star_coef": stage["star_coef"],
+                    "center_coef": stage["center_coef"],
+                    "star_sites": [list(cell) for cell in stage["star_sites"]],
+                    "net_bomb_ok": stage["net_bomb_ok"],
+                    "rewarm_frac": stage["rewarm_frac"],
+                }
+                for stage in (curriculum_stages(args) if args.curriculum == "stages" else [])
+            ],
+            "stage_finals": stage_finals,
             "rounds": args.rounds,
             "rounds_cap": args.rounds,
             "rounds_ran": rounds_ran,
