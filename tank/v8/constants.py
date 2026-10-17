@@ -201,7 +201,9 @@ MAX_ACTS = MAX_TICKS // 2  # act is called at least 2 ticks apart
 # --calibrate). The larger is the projection factor.
 PLATFORM_QUICKJS_FACTOR = 3.2
 
-# v8.2 budget. --full is 50 star-curriculum rounds, then this many full rounds.
+# v8.2 budget, still the length of --full. v8.7 spends all of these rounds
+# on the three stages (1000 + 5000 + 4000). v8.6 (--curriculum v86) plays
+# 50 star-curriculum rounds and then this many full rounds.
 FULL_ROUNDS = 10_000
 STAR_WARMUP_ROUNDS = 50
 # Dense star coefficient. The full run keeps +2. The curriculum uses +8 so
@@ -224,6 +226,18 @@ BREADCRUMB_FULL = 0.1
 # Star-path distance cap. A cell with no open path to any target counts
 # this far, so a broken wall that opens one pays at most the cap.
 PATH_FAR = 2 * MAP_SIZE
+
+# v8.7 staged star curriculum over the 10000 full rounds. There is no
+# separate 50-round warm phase and no 200-round bridge. Stage B keeps the
+# center and the two sites three cells north and south of it. On the 32
+# platform maps, both orientations, every star site is reachable from every
+# spawn (256 pairs); east and west are the same distances, and the x=10
+# column is the documented three. See docs/tank/v8/TRAINING.md.
+STAGE_ROUNDS = (1000, 5000, 4000)
+STAGE_WAVES = (5, 3, 1)
+STAGE_REWARM_FRAC = (1.0, 0.5, 0.25)
+STAGE_REWARM_ROUNDS = 50
+STAGE_B_SITES = ((10, 10), (10, 7), (10, 13))
 
 # Heads
 N_MOVE = 5  # wait, face N, E, S, W
