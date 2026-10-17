@@ -27,8 +27,10 @@ p.add_argument('--seats', type=int, default=6, choices=(4, 5, 6),
                help='6 matches live 6-max (tip-bound). 4 and 5 are research-only, off the tip path')
 p.add_argument('--hidden', type=int, default=256)
 p.add_argument('--device', default='auto', help="auto|cpu|cuda|cuda:0 (update device)")
-p.add_argument('--tables', type=int, default=10, help='lockstep tables per iteration (= log/eval cadence in hands)')
-p.add_argument('--eval-every', type=int, default=10, help='rolling mbb/hand log cadence (hands)')
+p.add_argument('--tables', type=int, default=10, help='lockstep tables per iteration')
+p.add_argument('--eval-every', type=int, default=None,
+               help='fixed eval.csv and stdout cadence in hands. Omit for adaptive bands: '
+                    '10 before 1000 hands, 100 before 10000, 1000 after')
 p.add_argument('--roll-window', type=int, default=2000, help='rolling window (seat-hands per net)')
 p.add_argument('--accum', type=int, default=4, help='iterations of experience per optimizer update')
 p.add_argument('--greedy-every', type=int, default=500, help='greedy fixed-deal eval + snapshot cadence (hands)')
@@ -49,6 +51,73 @@ p.add_argument('--seed', type=int, default=20261016)
 p.add_argument('--out', default='runs/run0')
 p.add_argument('--resume', action='store_true')
 a = p.parse_args()
+if a.eval_every is not None and a.eval_every < 1:
+    raise SystemExit('--eval-every must be a positive integer; omit it for adaptive bands (10 / 100 / 1000)')
+
+def eval_period(hands: int) -> int:
+    """Hands between eval.csv rows. [0, 1000) -> 10, [1000, 10000) -> 100, else 1000."""
+    if hands < 1000:
+        return 10
+    if hands < 10000:
+        return 100
+    return 1000
+
+def due_eval_row(prev: int, hands: int, fixed: int | None) -> bool:
+    """True when this step crossed an eval boundary since `prev`.
+
+    Explicit --eval-every uses that fixed period. The default checks every
+    band the step touched. A large K (bigger than the current period) still
+    records a band edge it passes — 1000 and 10000 — even when it does not
+    land on the new grid. The finer period is included only for a band the
+    step actually leaves, so once hands are past an edge we do not keep
+    logging on the old grid.
+    """
+    if hands <= prev:
+        return False
+    if fixed is not None:
+        return (hands // fixed) != (prev // fixed)
+    periods = {eval_period(prev), eval_period(max(hands, 0))}
+    if prev < 1000 <= hands:
+        periods.add(100)   # period that starts at the 1000 edge
+    if prev < 10000 <= hands:
+        periods.add(1000)  # period that starts at the 10000 edge
+    return any((hands // p) != (prev // p) for p in periods)
+
+def _assert_eval_cadence():
+    # Three bands, edges included in the coarser period.
+    assert eval_period(0) == 10 and eval_period(999) == 10
+    assert eval_period(1000) == 100 and eval_period(9999) == 100
+    assert eval_period(10000) == 1000 and eval_period(20_000_000) == 1000
+
+    def rows(tables, hands, fixed):
+        h = 0
+        out = []
+        while h < hands:
+            k = min(tables, hands - h)
+            prev = h
+            h += k
+            if due_eval_row(prev, h, fixed) or h >= hands:
+                out.append(h)
+        return out
+
+    # Default tables=10: every 10 under 1k, every 100 under 10k, every 1000 after, plus a final off-grid row.
+    assert rows(10, 2000, None) == list(range(10, 1001, 10)) + list(range(1100, 2001, 100))
+    assert rows(10, 12000, None) == (
+        list(range(10, 1001, 10)) + list(range(1100, 10001, 100)) + [11000, 12000])
+    assert rows(10, 10050, None) == list(range(10, 1001, 10)) + list(range(1100, 10001, 100)) + [10050]
+    assert 1010 not in rows(10, 2000, None) and 1990 not in rows(10, 2000, None)
+    # Explicit --eval-every stays fixed, including past the adaptive edges.
+    assert rows(10, 2000, 10) == list(range(10, 2001, 10))
+    assert rows(10, 130, 50) == [50, 100, 130]
+    # K > period near a band edge still logs the edge, then quiets down on the new grid.
+    jumped = rows(15, 1200, None)
+    assert 990 in jumped and 1005 in jumped and 1020 not in jumped and 1110 in jumped
+    assert due_eval_row(900, 1050, None) and 1050 in rows(150, 1100, None)
+    spanned = rows(30, 10110, None)
+    assert 9900 in spanned and 9990 not in spanned and 10020 in spanned
+    assert 10050 not in spanned and spanned[-1] == 10110
+
+_assert_eval_cadence()
 
 dev = torch.device('cuda' if (a.device == 'auto' and torch.cuda.is_available()) else ('cpu' if a.device == 'auto' else a.device))
 os.makedirs(a.out + '/snapshots', exist_ok=True)
@@ -206,9 +275,11 @@ def save_latest():
                 'tops': tops, 'rng': rng.getstate(), 'roll': [list(r) for r in roll], 'args': vars(a),
                 'arch': 'continuous-v1'}, a.out + '/latest.pt')
 
+eval_cadence = (f"eval_every={a.eval_every}" if a.eval_every is not None
+                else "eval=10/<1k,100/<10k,1000")
 print(f"device={dev} arch=continuous-v1 d_in={D} hidden={a.hidden} params/net={n_params} "
       f"classes={NA} nets={a.nets} seats={a.seats} hands={a.hands} stack={10000} "
-      f"iters={iters} updates={total_updates} warmup={warm}", flush=True)
+      f"iters={iters} updates={total_updates} warmup={warm} {eval_cadence}", flush=True)
 logf = open(a.out + '/eval.csv', 'a')
 if st['hands'] == 0:
     logf.write('hands,' + ','.join(f'net{i}_roll_mbb' for i in range(a.nets)) + ',lr,temp,eps,ent_c\n')
@@ -235,17 +306,19 @@ while st['hands'] < a.hands:
     st['hands'] += K; st['it'] += 1
     if st['it'] % a.accum == 0:
         lr, ent_c, ent = update(buf); buf = [[] for _ in range(a.nets)]
-    if (st['hands'] // a.eval_every) != ((st['hands'] - K) // a.eval_every) or st['hands'] >= a.hands:
+    # Same cadence for eval.csv and the detailed stdout line (adaptive bands, or
+    # fixed --eval-every). Always one final row. Dist/raise_potx cover the hands
+    # since the previous line, so they are not printed every 10 hands at 20M scale.
+    if due_eval_row(st['hands'] - K, st['hands'], a.eval_every) or st['hands'] >= a.hands:
         rm = [(sum(r) / len(r) if r else 0.0) for r in roll]
         logf.write(f"{st['hands']}," + ','.join(f'{x:.1f}' for x in rm) + f",{lr:.2e},{temp:.3f},{eps:.3f},{ent_c:.4f}\n"); logf.flush()
-        if st['hands'] % 100 < K or st['hands'] >= a.hands:
-            tot = sum(win_counts) or 1
-            dist = ' '.join(f'{n / tot:.2f}' for n in win_counts)
-            mf = (sum(win_fracs) / len(win_fracs)) if win_fracs else float('nan')
-            print(f"h={st['hands']} {time.time()-t0:.0f}s roll_mbb/hand=[" + ' '.join(f'{x:+.0f}' for x in rm) +
-                  f"] lr={lr:.1e} T={temp:.2f} eps={eps:.3f} ent_c={ent_c:.4f} "
-                  f"dist[f,c,r,a]={dist} raise_potx={mf:.2f} illegal={st['illegal']}", flush=True)
-            win_counts, win_fracs = [0, 0, 0, 0], []
+        tot = sum(win_counts) or 1
+        dist = ' '.join(f'{n / tot:.2f}' for n in win_counts)
+        mf = (sum(win_fracs) / len(win_fracs)) if win_fracs else float('nan')
+        print(f"h={st['hands']} {time.time()-t0:.0f}s roll_mbb/hand=[" + ' '.join(f'{x:+.0f}' for x in rm) +
+              f"] lr={lr:.1e} T={temp:.2f} eps={eps:.3f} ent_c={ent_c:.4f} "
+              f"dist[f,c,r,a]={dist} raise_potx={mf:.2f} illegal={st['illegal']}", flush=True)
+        win_counts, win_fracs = [0, 0, 0, 0], []
     if st['hands'] - last_greedy >= a.greedy_every or st['hands'] >= a.hands:
         last_greedy = st['hands']
         sc, cnt = greedy_eval()
