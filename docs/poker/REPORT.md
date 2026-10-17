@@ -15,6 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-17 | admission `83ddafa8-dfde-5726-92b1-ce1962659a4e` (MAIN v9 tip, agx version 9; no version-9 match yet) | `poker/runscript.js` on `main` `4157cfe2f8ec2edb1e82e48f2f147f0bb106590b` | live tip of continuous net1_h4330000; sha256 match; HTTP 202 then 201 |
 | 2026-10-17 | MAIN v9 land / tip-prep (no agx job; TEST skipped per Jacky) | `poker/runscript.js` byte copy of [PR #58](https://github.com/jacky-wong9273/agx-cool/pull/58) export `net1_h4330000_cont.js` | continuous net1_h4330000; greedy +49.3245 mbb @ 4,330,000; sha256 `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36`; AD tip-artifact PASS |
 | 2026-10-14 | `52c90d1c-1d1d-40bf-ba87-2db7c2467a8f` (H1-v2 v3, own seat 4) | [2026-10-14_52c90d1c-1d1d-40bf-ba87-2db7c2467a8f_training.jsonl](traces/2026-10-14_52c90d1c-1d1d-40bf-ba87-2db7c2467a8f_training.jsonl) | v3 medium-open / blocker mix + mbb vs T30 |
 | 2026-10-14 | `359a1699-68c3-47d1-98b2-fc09264a6351` (H1-v2 v3, own seat 2) | [2026-10-14_359a1699-68c3-47d1-98b2-fc09264a6351_training.jsonl](traces/2026-10-14_359a1699-68c3-47d1-98b2-fc09264a6351_training.jsonl) | v3 medium-open / blocker mix + mbb vs T30 |
@@ -25,6 +26,13 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-17 — MAIN v9 continuous net1_h4330000 tip
+
+- **Why:** Jacky GO to tip the landed v9 runscript on the MAIN account and skip TEST. [PR #59](https://github.com/jacky-wong9273/agx-cool/pull/59) squash `4157cfe2f8ec2edb1e82e48f2f147f0bb106590b` already recorded AD tip-artifact PASS and land no-drift PASS. The bytes are the [PR #58](https://github.com/jacky-wong9273/agx-cool/pull/58) export: continuous net1_h4330000, greedy **+49.3245 mbb** @ **4,330,000** hands. Tank stays. The test key was not used.
+- **What changed:** Nothing in the runscript. `poker/runscript.js` and `tank/` were not edited. This entry is the MAIN post of the bytes already on that `main` commit.
+- **Data-driven results:** Before POST, `sha256sum poker/runscript.js` on `main` `4157cfe2f8ec2edb1e82e48f2f147f0bb106590b` was `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36` (`code_hash` `c85b255a1ced1048`, first 16 hex). `./scripts/submit.sh poker` with `AGX_COOL_API_KEY` taken from `agx_cool_api_key`. Notes `ship 4157cfe: poker`. POST **202** `admission_checking` (`request_id` `83ddafa8-dfde-5726-92b1-ce1962659a4e`, `source_sha256` `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36`, `status_url` `/api/v1/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/submission-check?source_sha256=c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36`). The script does not print POST `x-request-id` and does not poll. GET status **200** `passed` (`x-request-id` `92af02103fda453b93503b290dd579ae`; the prior poll was still `checking`, `x-request-id` `2c577c9e48c9469fbcb72826b801970c`). Confirm POST through the same script **201** at `2026-10-17T02:15:06.394388+00:00`, version **9**, platform `code_hash` `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36`, `code_hash_short` `c85b255a1ced`, entry `active`, `effective` `next_round`, `auto_match` true. Admission id is that same `request_id`. `GET /me/competitions` poker `current_version` number **9**, `code_hash_short` `c85b255a1ced`, `created_at` `2026-10-17T02:15:06.394388+00:00` (`x-request-id` `3f4121f759f0424f8ce44c60e8133686`). `GET .../versions/9` notes `ship 4157cfe: poker`; version `source` sha256 equals the file (`x-request-id` `582d8f27fef54d2ca0ba6c10e21074b0`). The completed 02:10 round `35920163-727f-4f9b-940e-aec4a2a8f2f9` still assigned version **8** (`98f0bbd2c6d1`). Next round starts `2026-10-17T02:20:00+00:00`. Tank `current_version` stayed **7**. No version-9 match score yet.
+- **Traces:** none
 
 ### 2026-10-17 — MAIN v9 continuous net1_h4330000 land (tip-prep)
 
