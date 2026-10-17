@@ -5,18 +5,19 @@ Shipping runscript: `poker/runscript.js` · branch policy: develop on `dev`, shi
 
 ## Current model
 
-- **Status (2026-10-14):** **H1-v2** on `main`, copied from `dev` `239956b` (`239956b683eebf6fa3d23656862de0ec5458041b`). Tank code and `docs/tank/` are not part of this ship. No H1-v3 strategy changes.
-- **Why:** `docs/poker/LEARN_T30.md` (match `22b9d6d5-69a6-4f9a-b683-28a7928e5660`): T30 `p > 0.30` jammed ~19% of decisions and scored **−363.542 mbb/hand** (legal faults 0). Gate match `bbbcf543-8bab-4213-93d2-679e30149ace`: legal **0/252**, **+258.333 mbb/hand** vs T30 −363.542, **Δ +621.875**.
-- **What:** premium jam only (QQ+/AK); medium open `to=clamp(300)` (77–JJ, AQ, AJs+, KQs) and does not jam; facing a raise → jam or call premium, else fold; postflop all-in only trips+ or short SPR with top pair+; otherwise check, fold, or call.
+- **Status (2026-10-17):** Shipping-tip intent is **MAIN v9** continuous `net1_h4330000`. `poker/runscript.js` on this land is that policy. This commit does not post to agx.cool. LIVE waits until the tip agent confirms.
+- **Why:** Jacky GO to land the continuous net and skip TEST. Offline greedy **+49.3245 mbb** at 4,330,000 hands on `poker/v9nn/runs/full_4080_20m/snapshots/net1_h4330000_mbb+49.pt`. AD tip-artifact PASS: illegal actions 0, continuous-v1, all-in stays legal when chips remain and `canRaise` is false. Artifact is [PR #58](https://github.com/jacky-wong9273/agx-cool/pull/58).
+- **What:** `act(view)` is the inlined continuous-v1 net (MLP 120→256→256 → 4 class logits + size μ/logσ), greedy argmax, legal-action mask. Raise/bet size maps z=μ onto `[minRaiseTo, maxRaiseTo-1]` (z=0 is 1× pot). All-in stays available while chips remain, including when `canRaise` is false.
 - **Entrypoint:** `act(view)` in `poker/runscript.js`
-- **Contract locks:** always `{type}`; raise key `to` only; emit `allin`; O(1); no cross-rotation memory; empty `legal` → safeLegal.
-- **Bytes:** same `poker/runscript.js` as `239956b`. sha256 `f11ce8d102c512d43f44e526f69050cabf27e346823507e2cbed12dba58e5525`. Live agx.cool poker tip is version **3** (`code_hash_short` `f11ce8d102c5`). A resubmit of these bytes from `main` returned HTTP 409 (versions are immutable).
+- **Contract locks:** always `{type}`; raise key `to` only; emit `allin`; the mask follows `legal`.
+- **Bytes:** byte copy of `poker/v9nn/export/net1_h4330000_cont.js` from PR #58. sha256 `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36`. `code_hash` `c85b255a1ced1048` (first 16 hex). Tank code and `docs/tank/` are outside this ship. Prior `main` runscript was H1-v2, sha256 `f11ce8d102c512d43f44e526f69050cabf27e346823507e2cbed12dba58e5525`.
 
 ## Model history
 
 | Version | Branch tip | Hypothesis | Notes |
 | --- | --- | --- | --- |
-| H1-v2 | `main` from `dev` `239956b` | LEARN_T30: premium jam, medium open 300, tight postflop | Gate match `bbbcf543-8bab-4213-93d2-679e30149ace`: legal 0/252, +258.333 mbb/hand, Δ +621.875 vs T30. No H1-v3. |
+| MAIN v9 `net1_h4330000` | this land; export [PR #58](https://github.com/jacky-wong9273/agx-cool/pull/58) | continuous-v1 greedy net; skip TEST | Greedy +49.3245 mbb @ 4,330,000 hands. sha256 `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36`. AD tip-artifact PASS (illegal 0; continuous-v1; allin when `canRaise` is false). Shipping intent. LIVE waits on the tip agent. |
+| H1-v2 | `main` from `dev` `239956b` | LEARN_T30: premium jam, medium open 300, tight postflop | Gate match `bbbcf543-8bab-4213-93d2-679e30149ace`: legal 0/252, +258.333 mbb/hand, Δ +621.875 vs T30. Git bytes replaced by MAIN v9 on this land. |
 | T30 | `main` `23e4a71ce4b3c50243f163160753fb516a0d0336` | blindfold 30% winprob split | −363.542 mbb/hand. Superseded on `main` by H1-v2. |
 | blindfold-v1 | `main` `51b2ff1` | temporary always-shove | Posted version 1; replaced by T30 |
 | H1-v1 | `dev` `00c5991` / patched `84f2a33` | deterministic TAG shell | Parked on `dev`; not this `main` ship |

@@ -1,5 +1,13 @@
 # Main shipping log
 
+## 2026-10-17 — poker MAIN v9 runscript land (tip-prep)
+
+Poker only. `tank/` was not edited. Nothing was posted to agx.cool.
+
+- **Why:** Jacky GO: land continuous net1_h4330000 as the MAIN v9 tip runscript and skip TEST. AD tip-artifact PASS (illegal 0; continuous-v1; all-in when `canRaise` is false).
+- **What changed:** `poker/runscript.js` is a byte copy of the [PR #58](https://github.com/jacky-wong9273/agx-cool/pull/58) export `poker/v9nn/export/net1_h4330000_cont.js`. sha256 `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36` (`code_hash` `c85b255a1ced1048`). Greedy +49.3245 mbb @ 4,330,000 hands. Source `.pt`: `poker/v9nn/runs/full_4080_20m/snapshots/net1_h4330000_mbb+49.pt`.
+- **What posted:** Nothing. Shipping intent only. LIVE waits on the tip agent.
+
 ## 2026-10-15 — tank v7 → main version 7
 
 Tank only. Poker version 7 (`72dbc29446d3`, created 2026-10-15T01:59:12Z) stays. `poker/runscript.js` was not edited and was not posted.

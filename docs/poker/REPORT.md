@@ -15,6 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-17 | MAIN v9 land / tip-prep (no agx job; TEST skipped per Jacky) | `poker/runscript.js` byte copy of [PR #58](https://github.com/jacky-wong9273/agx-cool/pull/58) export `net1_h4330000_cont.js` | continuous net1_h4330000; greedy +49.3245 mbb @ 4,330,000; sha256 `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36`; AD tip-artifact PASS |
 | 2026-10-14 | `52c90d1c-1d1d-40bf-ba87-2db7c2467a8f` (H1-v2 v3, own seat 4) | [2026-10-14_52c90d1c-1d1d-40bf-ba87-2db7c2467a8f_training.jsonl](traces/2026-10-14_52c90d1c-1d1d-40bf-ba87-2db7c2467a8f_training.jsonl) | v3 medium-open / blocker mix + mbb vs T30 |
 | 2026-10-14 | `359a1699-68c3-47d1-98b2-fc09264a6351` (H1-v2 v3, own seat 2) | [2026-10-14_359a1699-68c3-47d1-98b2-fc09264a6351_training.jsonl](traces/2026-10-14_359a1699-68c3-47d1-98b2-fc09264a6351_training.jsonl) | v3 medium-open / blocker mix + mbb vs T30 |
 | 2026-10-14 | `bfa5d3c7-b664-4ca8-bbce-323d64131f85` (H1-v2 v3, own seat 1) | [2026-10-14_bfa5d3c7-b664-4ca8-bbce-323d64131f85_training.jsonl](traces/2026-10-14_bfa5d3c7-b664-4ca8-bbce-323d64131f85_training.jsonl) | v3 medium-open / blocker mix + mbb vs T30 |
@@ -24,6 +25,13 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-17 — MAIN v9 continuous net1_h4330000 land (tip-prep)
+
+- **Why:** Jacky GO to land the v9 MAIN tip runscript and skip TEST. The artifact is continuous net1 at 4,330,000 hands, exported in [PR #58](https://github.com/jacky-wong9273/agx-cool/pull/58), after AD tip-artifact PASS.
+- **What changed:** `poker/runscript.js` is a byte-identical copy of `poker/v9nn/export/net1_h4330000_cont.js` from PR #58. Checkpoint `poker/v9nn/runs/full_4080_20m/snapshots/net1_h4330000_mbb+49.pt`. Architecture continuous-v1 (4-way class + size μ/logσ), greedy. `tank/` is untouched. The export file was not edited. Nothing was posted to agx.cool.
+- **Data-driven results:** Greedy **+49.3245 mbb** @ **4,330,000** hands. sha256 `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36` (`code_hash` `c85b255a1ced1048`, first 16 hex). AD tip-artifact **PASS**: illegal actions 0; continuous-v1; all-in when `canRaise` is false is allowed. Export `--check`: 718 views, size-map mismatches 0, action mismatches 0, illegal 0. This entry is the git land (tip-prep). LIVE waits until the tip agent confirms a post.
+- **Traces:** none. Offline greedy score only. No agx job.
 
 ### 2026-10-14 — H1-v2 version 3 follow-up traces
 
