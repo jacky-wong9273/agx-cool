@@ -15,6 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-17 | 14 succeeded jobs, `code_hash` `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36` | `data/poker/version_9_c85b255a1ced_consolidated.json` | MAIN v9 match consolidate for Expert soft-watch. No tip / no runscript. |
 | 2026-10-17 | PR #45 @ `9385bd8` (v8 consolidated, 87 jobs); no new match | `DESIGN_v10_anti_allin_war.md`; cites `LEARN_MAINv8_continuous_87jobs.md` and `data/poker/version_8_98f0bbd2c6d1_consolidated.json` | Expert DESIGN land for poker-v10 anti all-in-war. Train-only cuts. Tip held MAIN v9. No tip/runscript from this PR. |
 | 2026-10-17 | 87 succeeded jobs, `code_hash` `98f0bbd2…` | `data/poker/version_8_98f0bbd2c6d1_consolidated.json` (PR #45 / SHA `9385bd8`); learn note `LEARN_MAINv8_continuous_87jobs.md` | Soft-watch LEARN for MAIN continuous v8. Legal PASS, VPIP/PFR PASS, continuous size PASS (postflop size WARN). Tip unchanged MAIN v8. |
 | 2026-10-14 | `eb595415-af4f-4c33-a89b-7ad59835fad4` (H1-v4 v5, own seat 0) | `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_training.jsonl`, `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_replay.json` | H1-v4 feedback tip vs T30 and H1-v3; H1-v5 learn `LEARN_H1v4_eb595415.md` |
@@ -25,6 +26,13 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-17 — MAIN v9 consolidated match export
+
+- **Why:** Expert soft-watch of MAIN tip version 9 needs one JSON array of succeeded matches.
+- **What:** `data/poker/version_9_c85b255a1ced_consolidated.json` — 14 matches, `code_hash` `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36`. No tip. No runscript change.
+- **Data-driven results:** Export inventory only. Newest stored `job.created_at` is `2026-10-17T04:30:00.624544+00:00`. No newer succeeded v9 job at export time.
+- **Traces:** `data/poker/version_9_c85b255a1ced_consolidated.json`.
 
 ### 2026-10-17 — DESIGN v10 anti all-in-war (Expert)
 
