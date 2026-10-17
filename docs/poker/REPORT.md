@@ -15,6 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-17 | versions 1–8, 393 own succeeded jobs (139 new), newest `2026-10-17T01:20:00Z` | `data/poker/version_*_consolidated.json` | Daily incremental export |
 | 2026-10-16 | versions 1–7, 254 own succeeded jobs, newest `2026-10-16T02:10:00Z` | `data/poker/version_*_consolidated.json` | First consolidated export |
 | 2026-10-14 | `eb595415-af4f-4c33-a89b-7ad59835fad4` (H1-v4 v5, own seat 0) | `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_training.jsonl`, `traces/2026-10-14_eb595415-af4f-4c33-a89b-7ad59835fad4_replay.json` | H1-v4 feedback tip vs T30 and H1-v3; H1-v5 learn `LEARN_H1v4_eb595415.md` |
 | 2026-10-14 | `191812ca-e626-4dbc-bc34-4a3b3d5bb53f` (H1-v3 v4, own seat 4) | `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_training.jsonl`, `traces/2026-10-14_191812ca-e626-4dbc-bc34-4a3b3d5bb53f_replay.json` | H1-v3 feedback tip vs T30 |
@@ -24,6 +25,21 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-17 — Daily incremental match export (~08:10 HKT)
+
+- **Why:** Routine consolidate of own succeeded poker matches that settled after the 2026-10-16 export, including continuous LIVE version 8. Keep original job and training objects, one JSON array per version under `data/poker/` only.
+- **What changed:** No runscript change. No tip and no submit. Re-listed versions 1–8 and every own succeeded job, then appended job ids that were not already in the arrays. Versions 1–6 are unchanged. Version 7 grew. Version 8 is a new file.
+  - version 1 `21ab37b62bed` — 3 (unchanged)
+  - version 2 `e963c3bb47f8` — 2 (unchanged)
+  - version 3 `f11ce8d102c5` — 5 (unchanged)
+  - version 4 `b20e3f7faa12` — 2 (unchanged)
+  - version 5 `4a0008f6fca3` — 85 (unchanged)
+  - version 6 `3ae5c6f3b970` — 11 (unchanged)
+  - version 7 `72dbc29446d3` — 146 → 198 (+52)
+  - version 8 `98f0bbd2c6d1` — 0 → 87 (new file `data/poker/version_8_98f0bbd2c6d1_consolidated.json`)
+- **Data-driven results:** Export inventory, not a ranked claim. 254 → 393 succeeded matches (+139). Closing list newest `job.created_at` is `2026-10-17T01:20:00.508652+00:00`. Version 8 was created `2026-10-16T10:58:17Z`; its first stored match is `2026-10-16T11:00:00Z`. Version 7's newest stored match is `2026-10-16T10:50:00Z`. Every new match attributes by own-seat training metadata `source_hash`. The two older schema-v3 matches in version 5 that omit `source_hash` are unchanged. Updated on draft PR #45 into `dev`.
+- **Traces:** `data/poker/version_7_72dbc29446d3_consolidated.json`, `data/poker/version_8_98f0bbd2c6d1_consolidated.json`.
 
 ### 2026-10-16 — First consolidated match export
 

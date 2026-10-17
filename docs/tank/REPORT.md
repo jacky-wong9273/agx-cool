@@ -14,7 +14,8 @@ For every change that affects this competition (especially each `main` push that
 ## Trace history index
 
 | Date | Tip | Job / match ids | Files | Used for |
-| --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- |
+| 2026-10-17 | versions 1–7 | 778 own succeeded jobs (264 new), newest `2026-10-17T01:25:00Z` | `data/tank/version_*_consolidated.json` | Daily incremental export |
 | 2026-10-16 | versions 1–7 | 514 own succeeded jobs, newest `2026-10-16T02:15:00Z` | `data/tank/version_*_consolidated.json` | First consolidated export |
 | 2026-10-14 | v3 `4feadae11754` | `085e7fd3-c0d6-497e-8003-548378fc88cc` | `traces/2026-10-14_v3_4feadae11754_085e7fd3-c0d6-497e-8003-548378fc88cc_*` | Version 3 gate miss, seat 2: stars 1, early death tick 352, faults 0/271 |
 | 2026-10-14 | v3 `4feadae11754` | `7b9315ca-b560-4108-8d83-b0b52cb243b8` | `traces/2026-10-14_v3_4feadae11754_7b9315ca-b560-4108-8d83-b0b52cb243b8_*` | Version 3 gate miss, seat 2: stars 1, early deaths 0, wait-only 86%, idle t596–1200 at `[4,17]`, faults 0/467 |
@@ -24,6 +25,20 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live on `main` under `traces/` (the version-3 ship commit). This `dev` cut cites them and does not re-post. Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-17 — Daily incremental match export (~08:10 HKT)
+
+- **Why:** Routine consolidate of own succeeded tank matches that settled after the 2026-10-16 export. Keep original job and training objects, one JSON array per version under `data/tank/` only.
+- **What changed:** No runscript change. No tip and no submit. Re-listed versions 1–7 (no new tank version) and every own succeeded job, then appended job ids that were not already in the arrays. Only `data/tank/version_7_f3cc65aa0dbb_consolidated.json` changed. Versions 1–6 are unchanged.
+  - version 1 `ffe7ac80c0cd` — 14 (unchanged)
+  - version 2 `f8bbf892a704` — 8 (unchanged)
+  - version 3 `4feadae11754` — 9 (unchanged)
+  - version 4 `21f256bdaac2` — 21 (unchanged)
+  - version 5 `20c1914c63ea` — 147 (unchanged)
+  - version 6 `5ad16ec5f35e` — 81 (unchanged)
+  - version 7 `f3cc65aa0dbb` — 234 → 498 (+264)
+- **Data-driven results:** Export inventory, not a ranked claim. 514 → 778 succeeded matches (+264). Closing list newest `job.created_at` is `2026-10-17T01:25:00.642836+00:00`. Every new match is schema `agent-tournament.training-export.v2` and attributes by own-seat training metadata `source_hash` (`f3cc65aa0dbb`). Updated on draft PR #45 into `dev`.
+- **Traces:** `data/tank/version_7_f3cc65aa0dbb_consolidated.json`.
 
 ### 2026-10-16 — First consolidated match export
 
