@@ -24,6 +24,13 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
+### 2026-10-16 — continuous net1 @ 1.44M TEST tip candidate (not posted, `main` held)
+
+- **Why:** AD tip-artifact PASS on `poker/v9nn/export/net1_h1440000_cont.js` @ `9ad1ca86` (no-drift). PA needs that continuous export on `poker/runscript.js` before a TEST tip. It replaces discrete TEST tip v1 (`net4`, sha256 `94b19ddf33ffc2a80804708140ca85b91a92ea65946e9ccbd0c81134d09a05e3`).
+- **What changed:** `poker/runscript.js` is a byte-identical copy of `poker/v9nn/export/net1_h1440000_cont.js`. `code_hash` `98f0bbd2c6d1e5953878260330da778a8d3e27dc8382431177e61b5d2a10f0c5`, 1,003,516 bytes. This is the file `scripts/submit.sh` posts. No agx.cool POST in this commit. `tank/` untouched. Not merged to `main`. `dev` H1-v5 is not this file. Note: `docs/poker/EXPORT_net1_h1440000_2m.md`.
+- **Data-driven results:** AD tip-artifact PASS. Export `--check` PASS (718 views, illegal actions 0, 0.170 ms/act). Greedy self-play mbb **+39.6035** is not a leaderboard score. No match yet.
+- **Traces:** none.
+
 ### 2026-10-16 — poker-v9nn trainer pack (`dev` only, not a tip)
 
 - **Why:** Jacky needs a pullable 6-max self-play trainer on his own compute node. Live `rsi-poker-4.1` / `poker-4-cash` is 6-max (blinds 50/100, 10k stacks, BTN/SB/BB/UTG/HJ/CO). The unpacked pack defaulted to 4-seat tables and omitted all-in when `canRaise` was false.

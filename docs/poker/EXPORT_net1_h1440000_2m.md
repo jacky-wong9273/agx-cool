@@ -1,6 +1,6 @@
 # Export net1 @ 1.44M (continuous-v1) — TEST tip artifact
 
-Candidate JS for a later TEST tip. **Not tipped.** Discrete TEST tip v1 (`net4`) stays until PA tips this artifact after an AD tip-artifact PASS.
+TEST tip candidate. AD tip-artifact PASS @ `9ad1ca86`. **Not tipped.** The same bytes are `poker/runscript.js` (`code_hash` `98f0bbd2c6d1e5953878260330da778a8d3e27dc8382431177e61b5d2a10f0c5`). This replaces discrete TEST tip v1 (`net4`, `94b19ddf33ffc2a80804708140ca85b91a92ea65946e9ccbd0c81134d09a05e3`). Git `main` held. PA posts the TEST tip; this note does not.
 
 ## Source
 
@@ -36,3 +36,7 @@ python export_js.py \
 | sha256 (`code_hash`) | `98f0bbd2c6d1e5953878260330da778a8d3e27dc8382431177e61b5d2a10f0c5` |
 | Size | 980 KiB (1,003,516 bytes). Source limit 4096 KiB. |
 | `--check` | **PASS.** 718 views. feature max-abs 2.29e-07, logit max-abs 3.30e-05, size max-abs 1.88e-05, size-map mismatches 0, action mismatches 0, illegal actions **0**, JS act+feats avg **0.170 ms/call**. |
+
+## Tip path
+
+`poker/runscript.js` is a byte-identical copy of `poker/v9nn/export/net1_h1440000_cont.js`. TEST tip candidate is continuous **net1_h1440000**. `code_hash` `98f0bbd2c6d1e5953878260330da778a8d3e27dc8382431177e61b5d2a10f0c5`. Replaces discrete v1 `94b19ddf33ffc2a80804708140ca85b91a92ea65946e9ccbd0c81134d09a05e3`. Main held. Not posted. |
