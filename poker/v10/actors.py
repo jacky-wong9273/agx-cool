@@ -1,4 +1,4 @@
-"""Learnable continuous actors and frozen opponents (v8, discrete v1, H1-v7, best3).
+"""Learnable continuous actors and frozen opponents (v8, discrete v1, H1-v7, best3, escalators).
 
 The learnable policy is the continuous-v1 trunk: 4-way class plus a latent
 raise size. Illegal classes are probability 0. A sampled raise is mapped with
@@ -244,13 +244,16 @@ def _plain(cls):
 
 
 class RuleActor:
-    def __init__(self, name="h1v7"):
+    """Deterministic chart. `act_fn` defaults to H1-v7; escalators pass their own."""
+
+    def __init__(self, name="h1v7", act_fn=None):
         self.name = name
+        self.act_fn = act_fn or h1v7.act
 
     def act(self, feats, masks, views, temp, eps, greedy, collect_logp):
         out = []
         for view, mask in zip(views, masks):
-            js = h1v7.act(view)
+            js = self.act_fn(view)
             mapped = action_to_engine(view, mask, js)
             if mapped is None:
                 out.append({

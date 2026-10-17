@@ -2,6 +2,8 @@
 
 Train-ready code at `poker/v10/`. **Not a tip.** `poker/runscript.js` is unchanged. Nothing here is posted to agx.cool, and nothing here moves MAIN or TEST.
 
+The train-only cuts (reward winsorize, strength-gated heat, escalator PFSP, mild aux) follow [DESIGN_v10_anti_allin_war.md](../DESIGN_v10_anti_allin_war.md). That Expert note is the why, including the MAIN v8 LEARN and the anti-war premium-protect. The LEARN file it cites is [LEARN_MAINv8_continuous_87jobs.md](../LEARN_MAINv8_continuous_87jobs.md). Flags and the tip-versus-train table are in [poker/v10/DESIGN.md](../../../poker/v10/DESIGN.md). `--feat-bump` stays 0. True mbb stays the raw chip delta. There is no match-standing feature and no cumulative score in the reward.
+
 Operator commands, the 4080 line, and the counters live in [poker/v10/README.md](../../../poker/v10/README.md). The GAE / PPO / PFSP formulas are in [poker/v10/DESIGN.md](../../../poker/v10/DESIGN.md). The simulator, the 120-float features, and the continuous size map are the continuous-v1 modules in `poker/v9nn/` (`poker.py`, `features.py`, `sizing.py`, `model.py`). v10 imports them so the legal rules stay one place.
 
 ## Version names

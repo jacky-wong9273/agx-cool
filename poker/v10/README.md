@@ -2,7 +2,7 @@
 
 Offline trainer for Jacky's compute node. **Not a tip.** Does not replace `poker/runscript.js`, does not post to agx.cool, and does not move MAIN or TEST.
 
-Why this paradigm exists: [docs/poker/v10/README.md](../../docs/poker/v10/README.md). Formulas: [DESIGN.md](DESIGN.md).
+Why this paradigm exists: [docs/poker/v10/README.md](../../docs/poker/v10/README.md). Formulas: [DESIGN.md](DESIGN.md). The Expert why for the train-only cuts is [docs/poker/DESIGN_v10_anti_allin_war.md](../../docs/poker/DESIGN_v10_anti_allin_war.md) (MAIN v8 LEARN + anti-war notes). Tip held. `--feat-bump 0`. True mbb is the raw chip delta. No match-standing in the reward or the features.
 
 ## Version names
 
@@ -40,6 +40,24 @@ The learnable update is GAE(λ) + clipped PPO. Flags: `--clip-eps` (0.2), `--gae
 
 Best-3 is still greedy fixed-deal self-play. The same line prints greedy mbb vs v8, vs H1-v7, and vs discrete v1. A score is flagged (not saved, not used as an opponent) when hands are under `--spike-min-hands` (50,000) or when mbb is above `--spike-mbb` (80) before `--spike-mature-hands` (200,000). That is the net4-at-5k trap.
 
+## Train-only cuts
+
+Defaults are the signed cuts. Details and the tip-versus-train table: [DESIGN.md](DESIGN.md). Why: [docs/poker/DESIGN_v10_anti_allin_war.md](../../docs/poker/DESIGN_v10_anti_allin_war.md).
+
+| Flag | Default | What it does |
+| --- | --- | --- |
+| `--reward-cap-bb` | 80 (0 = off) | GAE winsorize. Logs stay on the raw delta. AA/KK/QQ skip it. |
+| `--spr-jam-cap-bb` | 40 (0 = off) | Tighter GAE cap when the hand ended all-in and effective SPR > `--spr-jam-thr` (6). Mild winsorize. AA/KK/QQ skip it. |
+| `--heat-fold-bias` | 0.15 nats (0 = off) | Post-mask nudge toward fold/call when `pf_raise_n >= 2`. Not on the first 3bet. AA/KK/QQ get 0. |
+| `--escalators` / `--no-escalators` | on | Adds esc3, esc4, esc5. Does not remove best3, v8, discrete v1, or H1-v7. |
+| `--escalator-floor` / `--escalator-cap` | 0.40 / 1.50 | Unseen escalator prior, then a clamp so they cannot fill the pool. |
+| `--min-post-potfrac` / `--size-aux-coef` | 0.25 / 0.03 | Size-mean push when a taken postflop raise is under 0.25 pot. Does not change `latent_to_chips`. |
+| `--checkback-bonus` | 0.02 | Only IP, multiway, high-SPR, weak-made, toCall = 0, postflop, and only when they check. |
+| `--calldown-bonus` | 0.02 | Call facing a postflop bet with made ≥ pair. |
+| `--feat-bump` | 0 | Any other value aborts. Resume aborts on a mismatched checkpoint. |
+
+Stdout keeps `roll_mbb` as the true rolling mbb and adds `roll_mbb_train` plus `train_cap_hit`, `heat_spots`, `post_potfrac_p50`, `checkback_rate`, `call_facing_bet_rate`, `premium_allin_rate`, `premium_raise_rate`. Aux coefficients anneal from the flag to one fifth of it. They must be ≤ 0.05.
+
 ## Run (RTX 4080)
 
 From `poker/v10/` after `pip install -r requirements.txt` (CUDA torch on the 4080 box).
@@ -47,10 +65,10 @@ From `poker/v10/` after `pip install -r requirements.txt` (CUDA torch on the 408
 10M seat-hands per learnable bot:
 
 ```bash
-python train.py --hands 20000000 --seats 6 --device cuda --out runs/full_4080_v10_10m
+python train.py --hands 20000000 --seats 6 --device cuda --out runs/full_4080_v10_10m_cuts
 ```
 
-That is the full budget. Defaults that travel with it: two tables of 6, `--tables 8`, `--greedy-every 5000`, `--baseline-hands 60`, `--ckpt-every 5000`, `--clip-eps 0.2`, `--gae-lambda 0.95`, `--gamma 1`. Annealing runs across the 20M table-hands. A shorter job is not a prefix of this schedule.
+That is the full budget with the cuts defaults. The same command with `--out runs/full_4080_v10_10m` is the same trainer. Defaults that travel with it: two tables of 6, `--tables 8`, `--greedy-every 5000`, `--baseline-hands 60`, `--ckpt-every 5000`, `--clip-eps 0.2`, `--gae-lambda 0.95`, `--gamma 1`, plus the cut flags in the table above. Annealing runs across the 20M table-hands. A shorter job is not a prefix of this schedule.
 
 Resume the same directory after a preemption:
 
@@ -69,6 +87,8 @@ python export_js.py --ckpt runs/smoke_v10/gaussian_net0.pt --out export/smoke_ga
 ```
 
 The 400-hand greedy scores are under the 50,000-hand spike floor, so best3 stays empty on purpose. `export_net0.pt` is the end-of-run net for a second `--check`. Neither file is a tip.
+
+A cuts smoke of that same 400-hand command (`runs/smoke_v10_cuts`) finished illegal=0, `d_in=120`, `feat_bump=0`, and printed `train_cap_hit`, `heat_spots`, `post_potfrac_p50`, `checkback_rate`, `call_facing_bet_rate`, `premium_allin_rate`, `premium_raise_rate`, plus `roll_mbb` (true) and `roll_mbb_train`. Pool was H1-v7, esc3, esc4, esc5, v8, and discrete v1. Those rates are a random-init counter check, not a strategy result.
 
 Export after a real eligible snapshot exists:
 
@@ -113,6 +133,7 @@ From `poker/v10/`:
 python test_gae.py
 python test_league.py
 python test_h1v7.py
+python test_cuts.py
 node test_mask.js
 ```
 
