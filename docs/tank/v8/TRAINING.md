@@ -53,17 +53,33 @@ The ability trunk runs first. `p = sigmoid(cast − none)`. The gate is 1 only w
 
 One Adam covers all three trunks of a bot. The 4→8 true copy still copies weights and Adam moments into a separate optimizer per new bot.
 
-### No warm, so core −2 can stand next to one star
+### No warm, so the mid is charged on the live one-star game
 
-v8.8 needed a warm wave because the breadcrumb and the +8 star coefficient were what walked a corner seat inward. v8.9 has no warm checkpoints and no warm saves. From round 1 the wave is one star, bombs are legal, the breadcrumb is off, and the move net is charged **−2** if it never enters the core cells `[8..12]²` on the 21×21 map (center 10,10). One star is **+2**. Missing the core costs the same as missing that star, so the walk is paid on the game the tip will play.
+v8.8 needed a warm wave because the breadcrumb and the +8 star coefficient were what walked a corner seat inward. v8.9 has no warm checkpoints and no warm saves. From round 1 the wave is one star, bombs are legal, and the breadcrumb is off. One star is **+2**. The move net is charged **−1** on each 50-tick close when that seat never entered the core cells `[8..12]²` on the 21×21 map (center 10,10, a 5×5). Standing in that mid is not punished. The walk is paid on the game the tip will play.
 
 ### Dense rank instead of a noisy end −9
 
-The old place term paid +9 / +3 / −3 / −9 once, at the end, from a noisy ranking. v8.9 pays a points-rank every 50 ticks from the official score `3×kills + 2×stars + 2×lives`: **+0.15 / +0.05 / 0 / 0**. Ties share the places they cover. There is no end place.
+The old place term paid +9 / +3 / −3 / −9 once, at the end, from a noisy ranking. v8.9 pays a points-rank every 50 ticks from the official score `3×kills + 2×stars + 2×lives`: **+0.15 / +0.05 / 0 / 0**. Ties share the places they cover. There is no end place. That rank, and the empty-wave **−0.5**, are booked once on the move trunk. They are not copied onto shoot or ability.
 
 ### A gentle ability idle instead of a force-cast
 
 v8.8 charged ability success **+2** and ability waste **−3**, which pushed a cast even when the cast did nothing. v8.9 drops both. While `skillCd == 0` and the effect is down, consecutive idle ticks `t` (starting at 1) cost **−0.1 · exp(t/80)** on all three nets. A cast, a cooldown, or an effect that is up resets the streak. While an effect is up, every net also receives **+2 / star**, **+0.5 / on-target hit**, and **+3 / kill** on top of the move and shoot terms. The cast is worth taking because the effect pays, not because the cast itself is a jackpot.
+
+### Dial after the live `--full` trace
+
+A live `--full` through about rounds 600–1300 took almost no stars and suicided often. Four terms explain that return, and this cut changes only those four. The curriculum, the ability idle, the effect additives, the ability gate, and the late-only tip stay as they were.
+
+- `move_life` was −18 to −25 and dominated. Life 1 and life 2 were already −2, but the eliminating death was −2 × (1200 − t) / 50: −48 at tick 0, about −24 at mid-match. Early deaths were most of the return, so the net was paid to survive the curve instead of taking the star.
+- `wave_m`, `wave_s`, and `wave_a` were each −5 to −6.5. The empty-wave −0.5, and the points-rank beside it, were written onto all three trunks, so one 50-tick close was booked three times.
+- Breakable hits at +0.25 were an easy farm. Clearing brick and mound paid more, and more often, than the +2 star, and stars stayed near 0.
+- `mv_core` was −2 on almost every seat. The charge was once per match, and almost every seat never entered the 5×5 mid. A seat that missed the mid for all 24 waves paid the same −2 as a seat that missed one, and the charge did not share the 50-tick close that rank and the empty wave already use.
+
+The dial, still `LOCK — AD hard-block` constants in `tank/v8/constants.py`:
+
+1. Life 1, life 2, and life 3 are each **−2**, flat. The (1200 − t) / 50 curve is gone.
+2. Core miss is **−1** once per 50-tick wave when that seat never entered `[8..12]²`. A seat that stands in the mid is paid 0 for this term. A seat that is dead the whole wave and never entered is still charged: the term is never-mid, not a tax on being there. The flag resets when the window closes, so a visit this wave does not cover the next one. An early finish that is not a 50-tick close does not charge it, the same cadence as rank and the empty wave.
+3. A breakable that reaches 0 is **+0.05** on the shoot net (was +0.25). Terrain still clears. It no longer outruns a star.
+4. Points-rank stays **+0.15 / +0.05 / 0 / 0** and the empty wave stays **−0.5**, every 50 ticks, and both are paid **once, on the move trunk**. `rank_shoot`, `rank_ability`, `wave_shoot`, and `wave_ability` are not parts.
 
 ### Curriculum `v89`
 
@@ -76,26 +92,25 @@ There is no warm block. `--full` selects this plan. A 2-round smoke of v89 write
 
 ### Reward terms
 
-Shared terms are paid to move, shoot, and ability, so each critic sees them. The seat row's `reward` is the sum of the three streams (shared terms counted three times). Magnitudes below are `LOCK — AD hard-block` constants in `tank/v8/constants.py`.
+Ability idle and the effect additives are paid to move, shoot, and ability, so each critic sees them. Points-rank and the empty wave are paid once, on the move trunk. The seat row's `reward` is the sum of the three streams (idle and the effect additives counted three times; rank and wave once). Magnitudes below are `LOCK — AD hard-block` constants in `tank/v8/constants.py`. The life, core, break, rank, and wave rows are the dial above.
 
 | Term | Who | Magnitude | When |
 | --- | --- | --- | --- |
-| points-rank | all three | +0.15 / +0.05 / 0 / 0 | every 50 ticks, ties share |
-| empty wave | all three | −0.5 | once per full window with no opponent hit, no star, and no repair kit |
+| points-rank | move | +0.15 / +0.05 / 0 / 0 | every 50 ticks, ties share. Not copied to shoot or ability |
+| empty wave | move | −0.5 | once per full window with no opponent hit, no star, and no repair kit. Not copied to shoot or ability |
 | ability idle | all three | −0.1 · exp(t/80) | `skillCd == 0`, effect down, streak `t` from 1; reset on cast |
 | effect star | all three | +2 | a star taken while the effect is up, on top of the move star |
 | effect hit | all three | +0.5 | an on-target hit while the effect is up |
 | effect kill | all three | +3 | a kill while the effect is up, on top of the shoot kill |
 | star | move | +2 | each star |
-| life 1 or life 2 | move | −2 | the first or second death |
-| life 3 | move | −2 × (1200 − t) / 50 | the eliminating death, `t` the tick, 1200 the match length |
-| core miss | move | −2 | never entered `[8..12]²` |
+| life 1, life 2, or life 3 | move | −2 | each death, including the eliminating one. No time curve |
+| core miss | move | −1 | every 50-tick close if that wave never entered `[8..12]²`. In the mid: 0 |
 | unseen enter | move | +1 | ever stood on grass or under cloak |
 | unseen cancel | move | −1 | that entry never became an opponent hit or a star |
 | repair kit | move | +(2.5 − hp_before) | pickup, `MAX_HP` is 3 |
 | kill | shoot | +3 | each kill |
 | on-target hit | shoot | +1 | a rival hit, including a full shield absorb |
-| break | shoot | +0.25 | a brick or mound that reaches 0 |
+| break | shoot | +0.05 | a brick or mound that reaches 0 |
 | ricochet | shoot | −3 | own shell with `bounces > 0` hits the owner |
 | ammo waste | — | none | dropped |
 | end place | — | none | dropped |

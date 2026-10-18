@@ -72,8 +72,6 @@ from tank.v8.constants import (
     V89_ACTIVE_HIT,
     V89_ACTIVE_KILL,
     V89_ACTIVE_STAR,
-    V89_CORE_MISS,
-    V89_LIFE3_COEF,
     V89_LIFE_LOSS,
     V89_MOVE_STAR,
     V89_RANK_TABLE,
@@ -305,14 +303,14 @@ def ability_idle_penalty(ticks: int) -> float:
 
 
 def life_loss_penalty(lives_left: int, tick: int) -> float:
-    """Life 1 and life 2 are −2. The eliminating death is −2 × (1200 − t) / 50.
+    """Each lost life is −2. Life 1, life 2, and life 3 are the same flat charge.
 
     ``lives_left`` is the count after the death. 2 is the first life lost,
-    1 the second, 0 the third.
+    1 the second, 0 the third. ``tick`` is the death tick. Neither scales
+    the charge: the (1200 − t) / 50 curve is gone.
     """
-    if int(lives_left) > 0:
-        return float(V89_LIFE_LOSS)
-    return float(V89_LIFE3_COEF) * (float(MAX_TICKS) - float(tick)) / float(REWARD_WINDOW)
+    del lives_left, tick
+    return float(V89_LIFE_LOSS)
 
 
 def repair_pickup_bonus(hp_before: float) -> float:
@@ -330,9 +328,10 @@ def unseen_total(entered: bool, converted: bool) -> float:
 def v89_role_rewards(events: dict) -> dict[str, float]:
     """Split one seat-tick of v8.9 events into the three PPO rewards.
 
-    Shared keys (``rank``, ``wave``, ``idle``, and the ``active_*`` counts)
-    are added to every role. Move, shoot, and ability specifics stay on
-    their own role. Counts are already the tick's deltas.
+    Ability idle and the ``active_*`` counts are added to every role.
+    Points-rank and the empty wave are added to move only. Move, shoot,
+    and ability specifics stay on their own role. Counts are already the
+    tick's deltas. ``core`` is the already-scaled never-mid charge.
     """
     rank = float(events.get("rank", 0.0))
     wave = float(events.get("wave", 0.0))
@@ -342,9 +341,11 @@ def v89_role_rewards(events: dict) -> dict[str, float]:
         + float(V89_ACTIVE_HIT) * float(events.get("active_hits", 0.0))
         + float(V89_ACTIVE_KILL) * float(events.get("active_kills", 0.0))
     )
-    shared = rank + wave + idle + active
+    shared = idle + active
     move = (
         shared
+        + rank
+        + wave
         + float(V89_MOVE_STAR) * float(events.get("stars", 0.0))
         + float(events.get("life", 0.0))
         + float(events.get("core", 0.0))
@@ -376,7 +377,7 @@ def stops_clock(mode: str) -> bool:
     It makes no more decisions, so the place it is paid at match end is
     not shrunk by γ^(ticks it spent out). Under v8.2 a seat taken out at
     t = 300 felt its place at 0.999^900 ≈ 0.41. v8.9 has no end place, and
-    the same stop keeps the life-3 penalty from being discounted across the
+    the same stop keeps a flat life penalty from being discounted across the
     ticks the seat can no longer act.
     """
     return mode in ("rank", "v89")

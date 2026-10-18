@@ -119,15 +119,12 @@ from tank.v8.reward import (
 from tank.v8 import ricochet
 
 _V89_PARTS = (
-    # Each name is one PPO payment. Shared signals are stored once per role
-    # so the three streams sum to the reward the trainer consumes. They stay 0
-    # unless reward_mode is ``v89``.
+    # Each name is one PPO payment. Idle and the effect additives are stored
+    # once per role so those streams sum to the reward the trainer consumes.
+    # Points-rank and the empty wave are move-only. They stay 0 unless
+    # reward_mode is ``v89``.
     "rank_move",
-    "rank_shoot",
-    "rank_ability",
     "wave_move",
-    "wave_shoot",
-    "wave_ability",
     "idle_move",
     "idle_shoot",
     "idle_ability",
@@ -407,12 +404,12 @@ class Tank:
     v89_tick_hit: bool = False
     v89_tick_star: bool = False
     v89_idle: int = 0
+    # Entered the 5×5 mid during the current 50-tick wave. Reset on close.
     v89_core: bool = False
     v89_unseen: bool = False
     v89_converted: bool = False
     v89_unseen_paid: bool = False
     v89_cancel_paid: bool = False
-    v89_core_paid: bool = False
     v89_opp_w: bool = False
     v89_star_w: bool = False
     v89_repair_w: bool = False
@@ -2273,7 +2270,10 @@ class Match:
                 t.v89_unseen = True
 
     def _rewards_v89(self) -> list[float]:
-        """Three PPO streams. Shared terms are copied onto every role."""
+        """Three PPO streams. Idle and effect additives are copied onto every role.
+
+        Points-rank and the empty wave are paid once, on move.
+        """
         r = [0.0] * 4
         self.last_roles = [{"move": 0.0, "shoot": 0.0, "ability": 0.0} for _ in range(4)]
         terms = self.terms
@@ -2308,9 +2308,10 @@ class Match:
                 unseen_pay += V89_UNSEEN_CANCEL
                 t.v89_cancel_paid = True
             core_pay = 0.0
-            if over and not t.v89_core and not t.v89_core_paid:
+            # Same 50-tick close as rank and the empty wave. Never-mid only:
+            # a seat that entered [8..12]² this wave is not charged.
+            if close and not t.v89_core:
                 core_pay = V89_CORE_MISS
-                t.v89_core_paid = True
             life = 0.0
             for lives_left, when in t.v89_tick_lives:
                 life += life_loss_penalty(lives_left, when)
@@ -2332,9 +2333,9 @@ class Match:
                 + V89_ACTIVE_HIT * t.v89_tick_active_hits
                 + V89_ACTIVE_KILL * t.v89_tick_active_kills
             )
+            pay(seat, "move", "rank_move", rank_v)
+            pay(seat, "move", "wave_move", wave)
             for role in ("move", "shoot", "ability"):
-                pay(seat, role, f"rank_{role}", rank_v)
-                pay(seat, role, f"wave_{role}", wave)
                 pay(seat, role, f"idle_{role}", idle)
                 pay(seat, role, f"active_{role}", active)
             pay(seat, "move", "move_star", V89_MOVE_STAR * t.v89_tick_stars)
@@ -2364,6 +2365,7 @@ class Match:
                 t.v89_star_w = False
                 t.v89_repair_w = False
                 t.v89_alive_w = 0
+                t.v89_core = False
         return r
 
     def _rewards(self) -> list[float]:
