@@ -23,6 +23,9 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-19 | TEST v3 jobs `44b5a9a1-1e09-4a8f-a658-52c0a5af29cb`, `926f497e-7fbb-473f-8245-db459e0b3573`, `3a52fb81-c1d4-4b60-a0be-69b0abc94024`; `code_hash` `799ebfe6…` | `SOFTWATCH_TESTv3_799ebfe6_deep.md`; cites PR #81 `data/poker/version_3_799ebfe66d31_consolidated.json` | Deep soft-watch: KEEP TEST / HOLD MAIN v9 / ~20M retrain required. Mean −216.7 mbb vs MAIN −52.7. Legal, VPIP/PFR, size PASS; EV FAIL for MAIN tip. No tip/runscript. |
+| 2026-10-19 | same 3 TEST v3 jobs; named `44b5a9a1-1e09-4a8f-a658-52c0a5af29cb` | `SOFTWATCH_TESTv3_799ebfe6_fold.md` | Fold dig NORMAL (not foldbot). VPIP 19.58% / PFR 16.25%. No tip/runscript. |
+| 2026-10-19 | PR #79 tip SHA `b86af91b`; live job `44b5a9a1-1e09-4a8f-a658-52c0a5af29cb` | `RESMOKE_TEST_v10_midabort_799ebfe6.md` | Expert re-smoke PASS-with-soft of mid-abort tip `799ebfe6…`. MAIN `c85b255a…` unchanged. No tip/runscript. |
 | 2026-10-17 | admission `83ddafa8-dfde-5726-92b1-ce1962659a4e` (MAIN v9 tip, agx version 9; no version-9 match yet) | `poker/runscript.js` on `main` `4157cfe2f8ec2edb1e82e48f2f147f0bb106590b` | live tip of continuous net1_h4330000; sha256 match; HTTP 202 then 201 |
 | 2026-10-17 | MAIN v9 land / tip-prep (no agx job; TEST skipped per Jacky) | `poker/runscript.js` byte copy of [PR #58](https://github.com/jacky-wong9273/agx-cool/pull/58) export `net1_h4330000_cont.js` | continuous net1_h4330000; greedy +49.3245 mbb @ 4,330,000; sha256 `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36`; AD tip-artifact PASS |
 | 2026-10-14 | `52c90d1c-1d1d-40bf-ba87-2db7c2467a8f` (H1-v2 v3, own seat 4) | [2026-10-14_52c90d1c-1d1d-40bf-ba87-2db7c2467a8f_training.jsonl](traces/2026-10-14_52c90d1c-1d1d-40bf-ba87-2db7c2467a8f_training.jsonl) | v3 medium-open / blocker mix + mbb vs T30 |
@@ -34,6 +37,12 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-19 — TEST tip v3 `799ebfe6…` soft-watch + mid-abort re-smoke
+
+- **Why:** Expert notes for TEST tip v3 mid-abort `799ebfe6…` (PR #79 / tip SHA `b86af91b`). `docs/poker/RESMOKE_TEST_v10_midabort_799ebfe6.md`, `docs/poker/SOFTWATCH_TESTv3_799ebfe6_fold.md`, `docs/poker/SOFTWATCH_TESTv3_799ebfe6_deep.md`.
+- **What:** Re-smoke **PASS-with-soft**; fold dig **NORMAL**; deep soft-watch **KEEP TEST / HOLD MAIN v9 / ~20M retrain required**; mean mbb **−216.7** vs MAIN **−52.7**; consolidate PR **#81**.
+- **Tip:** KEEP TEST tip · HOLD MAIN v9. No tip / no runscript / no `data/` change.
 
 ### 2026-10-17 — MAIN v9 continuous net1_h4330000 tip
 
