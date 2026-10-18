@@ -1,15 +1,31 @@
-"""Self-play league, v8.5. Eight from-scratch nets, two scripted teachers, frozen v5/v6, PPO.
+"""Self-play league, v8.6. Twelve locked nets, three of each loadout, PPO.
 
-v8.5 is the v8.4 game with two reward changes that push the nets onto the
-star. The breadcrumb (``--breadcrumb star``) is a potential on the
-shortest open path, on the current terrain, from the seat to the nearest
-live star, else the nearest star site, paid on every tick the distance
-changes. It anneals from 0.5 a cell to ``--breadcrumb-full`` (0.1) over
-the bridge and stays on. The place reward (``--place-key points``) ranks
-on official points alone, seats tied on points sharing, so a hull chip in
-a points tie no longer costs a place. Logs, samples and the held league
-keep the official standings. ``--breadcrumb center --breadcrumb-full 0
---place-key standings`` replays v8.4.
+v8.6 keeps the v8.5 reward and takes the teachers out of the training
+tables. v5 and v6 were taking the stars, so a net's star term almost
+never fired. The four free nets had collapsed onto shield, so boost,
+pierce, and cloak were not trained. Every seat is locked:
+
+    shield  0, 4, 8
+    boost   1, 5, 9
+    pierce  2, 6, 10
+    cloak   3, 7, 11
+
+Each table is one of each skill. ``--farmers 0`` (the default) seats no
+v5, no v6, no edge, and no hunter. ``--farmers 1`` puts v5 in place of
+one shield net, rotating through seats 0, 4, and 8. ``--league v85`` is
+the v8.5 roster exactly: eight nets (four locked, four free) and the
+four teachers, with the v8.5 seating.
+
+The reward is still v8.5. The breadcrumb (``--breadcrumb star``) is a
+potential on the shortest open path, on the current terrain, from the
+seat to the nearest live star, else the nearest star site, paid on every
+tick the distance changes. It anneals from 0.5 a cell to
+``--breadcrumb-full`` (0.1) over the bridge and stays on. The place
+reward (``--place-key points``) ranks on official points alone, seats
+tied on points sharing, so a hull chip in a points tie no longer costs a
+place. Logs, samples and the held league keep the official standings.
+``--league v85 --breadcrumb center --breadcrumb-full 0 --place-key
+standings`` replays v8.4.
 
 v8.4 keeps the v8.3 rank reward and plays it on the platform engine
 (``--engine platform``) and the 32 recorded AGX maps (``--map platform``):
@@ -57,18 +73,19 @@ measures both against the seat CPU budget).
 There is no early stop. The
 curriculum spawns every star site, pays +8 per star, and adds a signed
 dense breadcrumb, 0.5 for each cell closed toward the star. Those
-50 rounds are the linear learning-rate warmup. Farmers are not benched.
-Warm tables put edge, hunter, v5, and v6 on one table and the eight nets
-on the other two, and trainable nets cannot place a bomb. Full rounds
-shuffle all 12 seats, so the teachers sit with the nets. That center term
-is the v8.1 lesson: a corner seat's 5×5 tile view does not show the center,
-so the star term never fires until the walk inward is paid. The 10000 full
-rounds use the normal reward, with the breadcrumb at ``--breadcrumb-full``
-(v8.4: off), and bombs legal again. Under ``--reward rank`` the first ``--bridge`` (200) full rounds
-anneal the star coefficient, wave size, breadcrumb, net bomb mask, and
-teacher-table seating from their warm values to the full ones, so full
-round 1 plays the same game as warm round 50. Every ``--eval-every`` full rounds (default 20) a fixed greedy held
-league scores
+50 rounds are the linear learning-rate warmup. Trainable nets cannot
+place a bomb on warm rounds. v8.6 warm and full rounds use the same
+skill tables: three tables, one of each loadout, no teacher. That center
+term is the v8.1 lesson: a corner seat's 5×5 tile view does not show the
+center, so the star term never fires until the walk inward is paid. The
+10000 full rounds use the normal reward, with the breadcrumb at
+``--breadcrumb-full`` (v8.4: off), and bombs legal again. Under
+``--reward rank`` the first ``--bridge`` (200) full rounds anneal the
+star coefficient, wave size, breadcrumb, and net bomb mask from their
+warm values to the full ones, so full round 1 plays the same reward as
+warm round 50. v8.6 does not anneal seating: there is no teacher table
+to mix in. ``--league v85`` still does. Every ``--eval-every`` full
+rounds (default 20) a fixed greedy held league scores
 
     mean_place - 0.05 * mean_score - 0.15 * mean_kills
 
@@ -124,6 +141,16 @@ from tank.v8.constants import (
     N_MOVE,
     N_NETS,
     N_UTIL,
+    SEAT_SKILLS,
+    SKILL_COPIES,
+    V85_EDGE,
+    V85_HUNTER,
+    V85_N_BOTS,
+    V85_N_LOCKED,
+    V85_N_NETS,
+    V85_SKILLS,
+    V85_V5,
+    V85_V6,
     SCORE_KILL,
     SCORE_STAR,
     STAR_COEF,
@@ -158,16 +185,95 @@ from tank.v8.sim import ENGINES, PART_TERMS, REWARD_TERMS, SHELL_RULES, Match
 
 ROOT = Path(__file__).resolve().parents[2]
 FROZEN = Path(__file__).resolve().parent / "frozen"
-EDGE = BOT_EDGE
-HUNTER = BOT_HUNTER
-V5 = BOT_V5
-V6 = BOT_V6
-TEACHERS = {
-    EDGE: ("edge", "pierce", "edge.js"),
-    HUNTER: ("hunter", "boost", "hunter.js"),
-    V5: ("v5", "shield", "v5.js"),
-    V6: ("v6", "shield", "v6.js"),
-}
+
+
+def _teacher_files(edge: int, hunter: int, v5: int, v6: int) -> dict:
+    return {
+        edge: ("edge", "pierce", "edge.js"),
+        hunter: ("hunter", "boost", "hunter.js"),
+        v5: ("v5", "shield", "v5.js"),
+        v6: ("v6", "shield", "v6.js"),
+    }
+
+
+@dataclass(frozen=True)
+class League:
+    """Who sits, and which skill a seat is locked to.
+
+    ``skills[bot]`` is the locked loadout, or None when that net samples
+    the loadout head (v8.5 seats 4–7). Teacher ids are the keys of
+    ``teachers``.
+    """
+
+    name: str
+    n_nets: int
+    n_locked: int
+    n_bots: int
+    skills: tuple
+    teachers: dict
+    edge: int
+    hunter: int
+    v5: int
+    v6: int
+
+    def is_net(self, bot: int) -> bool:
+        return 0 <= bot < self.n_nets
+
+    def skill_for(self, bot: int) -> str | None:
+        if self.is_net(bot):
+            return self.skills[bot]
+        row = self.teachers.get(bot)
+        return None if row is None else row[1]
+
+    def bot_who(self, bot: int) -> str:
+        row = self.teachers.get(bot)
+        if row is not None:
+            return row[0]
+        if self.is_net(bot):
+            skill = self.skills[bot]
+            if skill is None:
+                return f"net {bot} free"
+            return f"net {bot} {skill}"
+        return f"bot {bot}"
+
+    def loadout_lock(self, bot: int) -> str:
+        if self.is_net(bot):
+            skill = self.skills[bot]
+            return "free" if skill is None else skill
+        return "teacher"
+
+
+def _league(name, n_nets, n_locked, n_bots, skills, edge, hunter, v5, v6) -> League:
+    return League(
+        name=name,
+        n_nets=n_nets,
+        n_locked=n_locked,
+        n_bots=n_bots,
+        skills=tuple(skills),
+        teachers=_teacher_files(edge, hunter, v5, v6),
+        edge=edge,
+        hunter=hunter,
+        v5=v5,
+        v6=v6,
+    )
+
+
+# v8.6 is the default. v8.5 is ``--league v85``.
+V86 = _league("v86", N_NETS, N_LOCKED, N_BOTS, SEAT_SKILLS, BOT_EDGE, BOT_HUNTER, BOT_V5, BOT_V6)
+V85 = _league("v85", V85_N_NETS, V85_N_LOCKED, V85_N_BOTS, V85_SKILLS, V85_EDGE, V85_HUNTER, V85_V5, V85_V6)
+EDGE = V86.edge
+HUNTER = V86.hunter
+V5 = V86.v5
+V6 = V86.v6
+TEACHERS = V86.teachers
+
+
+def league_of(name: str) -> League:
+    if name == "v86":
+        return V86
+    if name == "v85":
+        return V85
+    raise SystemExit(f"--league must be v86 or v85, got {name}")
 # Lower is better. One place is the unit. 20 official points, or about 7 kills
 # of score-plus-kill-term, match one place. See docs/tank/v8/TRAINING.md.
 SCORE_WEIGHT = 0.05
@@ -347,10 +453,25 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--eval-rounds", type=int, default=None)
     p.add_argument("--eval-every", type=int, default=20, help="held-league period in full rounds; 0 disables it")
     p.add_argument(
+        "--league",
+        choices=("v86", "v85"),
+        default="v86",
+        help=(
+            "v86: 12 locked nets, three per loadout, teachers out of training (default). "
+            "v85: the v8.5 roster, 8 nets plus edge, hunter, v5, and v6"
+        ),
+    )
+    p.add_argument(
+        "--farmers",
+        type=int,
+        default=0,
+        help="v86 only: 0 seats no teacher (default); 1 seats v5 in place of one rotating shield net. v6, edge, and hunter stay out",
+    )
+    p.add_argument(
         "--scripted-tables",
         type=int,
         default=None,
-        help="v5/v6 scripted tables inside each held league; default 3, smoke 1",
+        help="v5/v6 tables inside each held league, not in training; default 3, smoke 1",
     )
     p.add_argument(
         "--sample-every",
@@ -511,6 +632,11 @@ def apply_defaults(args: argparse.Namespace) -> None:
         args.eval_rounds = 1 if args.smoke else 3
     if args.scripted_tables is None:
         args.scripted_tables = 1 if args.smoke else 3
+    if args.league == "v85":
+        if int(args.farmers) != 0:
+            raise SystemExit("--league v85 is the v8.5 roster. It does not take --farmers.")
+    elif int(args.farmers) not in (0, 1):
+        raise SystemExit(f"--farmers must be 0 or 1, got {args.farmers}")
     if args.star_warmup is None:
         args.star_warmup = 0 if args.smoke else STAR_WARMUP_ROUNDS
     if args.star_warmup < 0:
@@ -575,7 +701,7 @@ def apply_defaults(args: argparse.Namespace) -> None:
 
 
 class FrozenPool:
-    def __init__(self) -> None:
+    def __init__(self, league: League | None = None) -> None:
         self.proc = subprocess.Popen(
             ["node", str(FROZEN / "bridge.js")],
             stdin=subprocess.PIPE,
@@ -583,7 +709,8 @@ class FrozenPool:
             text=True,
             bufsize=1,
         )
-        for bot, (_name, _skill, filename) in TEACHERS.items():
+        self.league = league or V86
+        for bot, (_name, _skill, filename) in self.league.teachers.items():
             self._rpc({"op": "load", "slot": str(bot), "file": str(FROZEN / filename)})
 
     def _rpc(self, msg: dict) -> dict:
@@ -729,65 +856,119 @@ def sample_heads(
     return actions, logp, value, True
 
 
-def bot_who(bot: int) -> str:
-    if bot in TEACHERS:
-        return TEACHERS[bot][0]
-    if bot < N_LOCKED:
-        return f"net {bot} locked"
-    if bot < N_NETS:
-        return f"net {bot} free"
-    return f"bot {bot}"
+def bot_who(bot: int, league: League | None = None) -> str:
+    return (league or V86).bot_who(bot)
 
 
-def skill_for(bot: int) -> str | None:
-    if bot < N_LOCKED:
-        return LOADOUTS[bot]
-    if bot in TEACHERS:
-        return TEACHERS[bot][1]
-    return None  # free net
+def skill_for(bot: int, league: League | None = None) -> str | None:
+    return (league or V86).skill_for(bot)
 
 
-def partition(rng: random.Random) -> list[list[int]]:
+def skill_tables(
+    rng: random.Random, farmers: int = 0, round_no: int = 1, league: League | None = None
+) -> list[list[int]]:
+    """Three v8.6 tables. Each table is one shield, one boost, one pierce, one cloak.
+
+    The three copies of a skill are shuffled, then table ``t`` takes copy
+    ``t`` of every skill. Order inside the table is shuffled. ``farmers=1``
+    replaces one shield net with v5. Which shield sits out rotates through
+    seats 0, 4, 8 as ``round_no`` increases. v6, edge, and hunter are not
+    seated. ``farmers=0`` seats all twelve nets.
+    """
+    league = league or V86
+    if league.name != "v86":
+        raise ValueError("skill tables are the v8.6 roster")
+    by = {skill: [] for skill in LOADOUTS}
+    for bot, skill in enumerate(league.skills):
+        by[skill].append(bot)
+    for skill in LOADOUTS:
+        if len(by[skill]) != SKILL_COPIES:
+            raise RuntimeError(f"{skill} has {len(by[skill])} seats, want {SKILL_COPIES}")
+        rng.shuffle(by[skill])
+    tables = []
+    for copy in range(SKILL_COPIES):
+        table = [by[skill][copy] for skill in LOADOUTS]
+        rng.shuffle(table)
+        tables.append(table)
+    if farmers <= 0:
+        return tables
+    shields = [bot for bot, skill in enumerate(league.skills) if skill == "shield"]
+    drop = shields[(int(round_no) - 1) % len(shields)]
+    for table in tables:
+        if drop in table:
+            table[table.index(drop)] = league.v5
+            return tables
+    raise RuntimeError(f"shield seat {drop} was not in the skill tables")
+
+
+def partition(rng: random.Random, league: League | None = None) -> list[list[int]]:
     """Warm-round tables.
 
-    Seats 8–11 (edge, hunter, v5, v6) share one table. Nets 0–7 fill the
-    other two, so a star warm-up is not a match against a farmer. Order
-    inside each table is shuffled. Full rounds use ``mixed_partition``.
+    v8.6 uses the skill tables, with no teacher. v8.5 puts edge, hunter,
+    v5, and v6 on one table and the eight nets on the other two, so a
+    star warm-up is not a match against a farmer. Order inside each v8.5
+    table is shuffled.
     """
-    teachers = [EDGE, HUNTER, V5, V6]
-    nets = list(range(N_NETS))
+    league = league or V86
+    if league.name == "v86":
+        return skill_tables(rng, farmers=0, round_no=1, league=league)
+    teachers = [league.edge, league.hunter, league.v5, league.v6]
+    nets = list(range(league.n_nets))
     rng.shuffle(teachers)
     rng.shuffle(nets)
     return [nets[0:4], nets[4:8], teachers]
 
 
-def mixed_partition(rng: random.Random) -> list[list[int]]:
-    """Shuffle all 12 seats into three tables of four.
+def mixed_partition(rng: random.Random, league: League | None = None) -> list[list[int]]:
+    """v8.5 full-round shuffle: nets and the four teachers, three tables of four.
 
-    Full training rounds and held-league greedy rounds use this, so
-    edge, hunter, v5, and v6 sit at tables with nets.
+    v8.6 training does not call this. Passing the v8.6 league shuffles the
+    twelve net ids with no skill balance and no teacher.
     """
-    seats = list(range(N_BOTS))
+    league = league or V85
+    seats = list(range(league.n_bots))
     rng.shuffle(seats)
     return [seats[0:4], seats[4:8], seats[8:12]]
 
 
-def pick_seating(phase: str, rng: random.Random, mix: float = 1.0) -> tuple[str, list[list[int]]]:
-    """``("teacher-table", partition)`` or ``("mixed", mixed_partition)`` for this round.
+def pick_seating(
+    phase: str,
+    rng: random.Random,
+    mix: float = 1.0,
+    league: League | None = None,
+    farmers: int = 0,
+    round_no: int = 1,
+) -> tuple[str, list[list[int]]]:
+    """Seating for one round.
 
-    Warm keeps the teacher table. During the bridge a full round is mixed
-    with probability ``mix``; that coin is drawn only when ``0 < mix < 1``.
+    v8.6 always returns ``("skill-tables", ...)``. ``mix`` is ignored:
+    there is no teacher table to anneal toward. ``farmers`` is 0 or 1.
+
+    v8.5 returns ``("teacher-table", partition)`` or ``("mixed",
+    mixed_partition)``. Warm keeps the teacher table. During the bridge a
+    full round is mixed with probability ``mix``; that coin is drawn only
+    when ``0 < mix < 1``.
     """
-    if phase == "warm" or mix <= 0.0:
-        return "teacher-table", partition(rng)
-    if mix >= 1.0 or rng.random() < mix:
-        return "mixed", mixed_partition(rng)
-    return "teacher-table", partition(rng)
+    league = league or V86
+    if league.name == "v85":
+        if phase == "warm" or mix <= 0.0:
+            return "teacher-table", partition(rng, league)
+        if mix >= 1.0 or rng.random() < mix:
+            return "mixed", mixed_partition(rng, league)
+        return "teacher-table", partition(rng, league)
+    return "skill-tables", skill_tables(rng, farmers=farmers, round_no=round_no, league=league)
 
 
-def training_groups(phase: str, rng: random.Random, mix: float = 1.0) -> list[list[int]]:
-    """Warm keeps the teacher table. Full mixes teachers in with the nets."""
-    return pick_seating(phase, rng, mix)[1]
+def training_groups(
+    phase: str,
+    rng: random.Random,
+    mix: float = 1.0,
+    league: League | None = None,
+    farmers: int = 0,
+    round_no: int = 1,
+) -> list[list[int]]:
+    """v8.6 skill tables. v8.5 warm keeps the teacher table; full mixes them in."""
+    return pick_seating(phase, rng, mix, league=league, farmers=farmers, round_no=round_no)[1]
 
 
 def round_settings(phase: str, phase_round: int, args) -> dict:
@@ -799,7 +980,8 @@ def round_settings(phase: str, phase_round: int, args) -> dict:
     is the full game. The wave steps 5, 4, 3, 2, 1. A net's match has
     bombs legal with probability ``p``, and a round is mixed with
     probability ``p``. With no bridge, full rounds are the full game. The
-    breadcrumb lands on ``--breadcrumb-full`` (v8.5 0.1, v8.4 0).
+    breadcrumb lands on ``--breadcrumb-full`` (v8.5 and v8.6: 0.1, v8.4: 0).
+    ``mix`` is the v8.5 seating coin. v8.6 records it and does not use it.
     """
     crumb_full = float(getattr(args, "breadcrumb_full", 0.0) or 0.0)
     if phase == "warm":
@@ -908,11 +1090,13 @@ def play_round(
     forbid_net_bomb: bool = False,
     forfeit_rate: float = FORFEIT_RATE,
     net_bomb_ok: float = 1.0,
+    league: League | None = None,
 ) -> tuple[dict, list]:
-    """Play ``groups`` (default: warm seating from ``partition``) in lockstep.
+    """Play ``groups`` (default: this league's warm seating) in lockstep.
 
-    The training loop passes ``training_groups``: warm uses ``partition``,
-    full uses ``mixed_partition``.
+    The training loop passes ``training_groups``. v8.6 is the skill tables
+    in both phases. v8.5 warm uses ``partition`` and full uses
+    ``mixed_partition``.
 
     Match seeds are drawn from ``rng`` in table order, so the first table
     of an explicit one-table call gets the same seed as the first table of
@@ -923,18 +1107,19 @@ def play_round(
     between 0 and 1. Each seat row's ``reward`` is the undiscounted sum of
     what that seat was paid, and ``parts`` splits it by ``PART_TERMS``.
     """
+    league = league or V86
     if groups is None:
-        groups = partition(rng)
+        groups = partition(rng, league)
     bench = set(bench or ())
     clock_stops = stops_clock(args.reward)
     fire_guard = bool(getattr(args, "fire_guard", False))
     matches = []
     runtimes = []
-    traj = {i: [] for i in range(N_NETS)}
+    traj = {i: [] for i in range(league.n_nets)}
     for gi, bots in enumerate(groups):
         skills = []
         for bot in bots:
-            skills.append(skill_for(bot) or "shield")
+            skills.append(league.skill_for(bot) or "shield")
         match = Match(
             seed=rng.randrange(1 << 30),
             map_name=args.map,
@@ -958,12 +1143,12 @@ def play_round(
         seats = []
         for seat, bot in enumerate(bots):
             rt = SeatRT(bot=bot)
-            if bot < N_NETS:
+            if league.is_net(bot):
                 if forbid_net_bomb or net_bomb_ok <= 0.0:
                     rt.no_bomb = True
                 elif net_bomb_ok < 1.0:
                     rt.no_bomb = rng.random() >= net_bomb_ok
-            if skill_for(bot) is None:
+            if league.skill_for(bot) is None:
                 match.tanks[seat].skill = ""
                 obs = match.observation(seat, consume=False)
                 feat = encode_obs(obs)
@@ -979,7 +1164,7 @@ def play_round(
         runtimes.append(seats)
         if pool:
             for bot in bots:
-                if bot >= N_NETS and bot not in bench:
+                if not league.is_net(bot) and bot not in bench:
                     pool.reset(bot)
 
     alive = [True] * len(matches)
@@ -993,7 +1178,7 @@ def play_round(
             acting = match.begin()
             for seat in acting:
                 rt = seats[seat]
-                if rt.open is not None and rt.bot < N_NETS:
+                if rt.open is not None and league.is_net(rt.bot):
                     rt.open.reward = rt.acc
                     rt.open.gamma_next = rt.gnext
                     traj[rt.bot].append(rt.open)
@@ -1001,7 +1186,7 @@ def play_round(
                     rt.acc = 0.0
                     rt.gnext = 1.0
                 obs = match.observation(seat)
-                if rt.bot >= N_NETS:
+                if not league.is_net(rt.bot):
                     if rt.bot in bench or not pool:
                         cmds = [{"type": "wait"}]
                     else:
@@ -1064,7 +1249,7 @@ def play_round(
             if done:
                 alive[mi] = False
                 for s, rt in enumerate(seats):
-                    if rt.bot >= N_NETS:
+                    if not league.is_net(rt.bot):
                         continue
                     if rt.open is not None:
                         rt.open.reward = rt.acc
@@ -1088,7 +1273,7 @@ def play_round(
                 {
                     "seat": seat,
                     "bot": bot,
-                    "who": bot_who(bot),
+                    "who": league.bot_who(bot),
                     "loadout": tank.skill,
                     "place": int(places[seat]) + 1,
                     "score": int(tank.score()),
@@ -1134,9 +1319,9 @@ def play_round(
     return traj, stats
 
 
-def ppo_rows(losses: list[dict]) -> list[dict]:
+def ppo_rows(losses: list[dict], n_nets: int | None = None) -> list[dict]:
     rows = []
-    for i in range(N_NETS):
+    for i in range(N_NETS if n_nets is None else n_nets):
         info = losses[i] if i < len(losses) else {"skipped": 1}
         if not info or info.get("skipped") or "loss" not in info:
             rows.append({"net": i, "skipped": True})
@@ -1231,13 +1416,14 @@ def round_sample(round_no: int, stats: list, losses: list[dict], lr: float, entr
         "breadcrumb": getattr(args, "breadcrumb", "center"),
         "breadcrumb_full": float(getattr(args, "breadcrumb_full", 0.0) or 0.0),
         "place_key": getattr(args, "place_key", "standings"),
+        "league": getattr(args, "league", "v86"),
         "part_terms": list(PART_TERMS),
         "hidden": hidden_text(args.hidden),
         "lr": lr,
         "entropy": entropy,
         "partition": [st["bots"] for st in stats],
-        "reward_terms": reward_term_means(stats),
-        "ppo": ppo_rows(losses),
+        "reward_terms": reward_term_means(stats, league_of(getattr(args, "league", "v86")).n_nets),
+        "ppo": ppo_rows(losses, league_of(getattr(args, "league", "v86")).n_nets),
         "matches": matches,
         "note": "Human sample of one training round. P1 is first. Score is official points.",
     }
@@ -1578,9 +1764,10 @@ def format_ppo_diag(losses: list[dict]) -> str:
     )
 
 
-def reward_term_means(stats: list) -> dict:
+def reward_term_means(stats: list, n_nets: int | None = None) -> dict:
     """Mean undiscounted return per network seat this round, split by term."""
-    rows = [row for st in stats for row in (st.get("seats") or []) if int(row.get("bot", N_NETS)) < N_NETS]
+    limit = N_NETS if n_nets is None else n_nets
+    rows = [row for st in stats for row in (st.get("seats") or []) if int(row.get("bot", limit)) < limit]
     if not rows:
         return {}
     n = len(rows)
@@ -1604,9 +1791,9 @@ def format_reward_terms_doc(means: dict) -> str:
     )
 
 
-def format_reward_terms(stats: list) -> str:
+def format_reward_terms(stats: list, n_nets: int | None = None) -> str:
     """One line: mean return per net seat, by term. Shows whether a shaping term dominates."""
-    means = reward_term_means(stats)
+    means = reward_term_means(stats, n_nets)
     if not means:
         return "  reward-terms none"
     parts = " ".join(f"{k}={means[k]:+.2f}" for k in REWARD_TERMS)
@@ -1657,16 +1844,17 @@ def format_seat_rewards(stats: list) -> str:
         parts = row.get("parts") or {}
         cells = " ".join(f"{float(parts.get(p, 0.0)):+{w}.2f}" for (p, _h), w in zip(SEAT_REWARD_COLUMNS, widths))
         lines.append(
-            f"  seat-reward {int(row.get('bot', 0)):3d} {str(row.get('who') or bot_who(int(row.get('bot', 0)))):<12} "
+            f"  seat-reward {int(row.get('bot', 0)):3d} {str(row.get('who') or bot_who(int(row.get('bot', 0)))):<14} "
             f"m{int(row.get('match', 0))}s{int(row.get('seat', 0))} P{int(row.get('place') or 0)} {cells} "
             f"{float(row.get('reward') or 0.0):+8.2f}"
         )
     return "\n".join(lines)
 
 
-def summarize_eval(stats: list) -> dict:
+def summarize_eval(stats: list, league: League | None = None) -> dict:
     """Per-net held report. Place is tie-shared: a full tie is the mean of the places it covers."""
-    teacher_ids = set(TEACHERS)
+    league = league or V86
+    teacher_ids = set(league.teachers)
     per = {
         i: {
             "place": [],
@@ -1677,19 +1865,19 @@ def summarize_eval(stats: list) -> dict:
             "vs_v5_v6_place": [],
             "vs_v5_v6_score": [],
         }
-        for i in range(N_NETS)
+        for i in range(league.n_nets)
     }
     for st in stats:
         bots = st["bots"]
         has_teacher = any(b in teacher_ids for b in bots)
-        has_v5_v6 = V5 in bots or V6 in bots
+        has_v5_v6 = league.v5 in bots or league.v6 in bots
         places = st.get("shared_places") or st["places"]
         kills = {}
         for row in st.get("seats") or []:
             if isinstance(row, dict) and "seat" in row:
                 kills[int(row["seat"])] = int(row.get("kills") or 0)
         for seat, bot in enumerate(bots):
-            if not isinstance(bot, int) or bot < 0 or bot >= N_NETS:
+            if not league.is_net(bot):
                 continue
             per[bot]["place"].append(places[seat])
             per[bot]["score"].append(st["scores"][seat])
@@ -1705,9 +1893,9 @@ def summarize_eval(stats: list) -> dict:
         return sum(xs) / len(xs) if xs else None
 
     report = {}
-    for i in range(N_NETS):
+    for i in range(league.n_nets):
         report[str(i)] = {
-            "loadout_lock": LOADOUTS[i] if i < N_LOCKED else "free",
+            "loadout_lock": league.loadout_lock(i),
             "n": len(per[i]["place"]),
             "mean_place": avg(per[i]["place"]),
             "mean_score": avg(per[i]["score"]),
@@ -1741,8 +1929,9 @@ def _row_key(row: dict, net_id: int) -> tuple:
     return (checkpoint_score(place_f, score, kills), place_f, -score, -kills, net_id)
 
 
-def choose_best(report: dict) -> int:
-    return min(range(N_NETS), key=lambda i: _row_key(report[str(i)], i))
+def choose_best(report: dict, league: League | None = None) -> int:
+    league = league or V86
+    return min(range(league.n_nets), key=lambda i: _row_key(report[str(i)], i))
 
 
 def _fmt_score(score) -> str:
@@ -1752,7 +1941,7 @@ def _fmt_score(score) -> str:
     return f"{value:.3f}"
 
 
-def render_leaderboard(stats: list, losses: list[dict]) -> str:
+def render_leaderboard(stats: list, losses: list[dict], n_nets: int | None = None) -> str:
     """Three matches, then one PPO-loss line. Place is shown 1-based (P1 is first).
 
     When the match recorded seats, each cell is
@@ -1772,7 +1961,7 @@ def render_leaderboard(stats: list, losses: list[dict]) -> str:
             seats.append(f"{int(bot)}/{loadout} P{int(place) + 1} {_fmt_score(score)}")
         lines.append(f"  m{mi}  " + " | ".join(seats))
     cells = []
-    for i in range(N_NETS):
+    for i in range(N_NETS if n_nets is None else n_nets):
         info = losses[i] if i < len(losses) else {"skipped": 1}
         if not info or info.get("skipped") or "loss" not in info:
             cells.append(f"{i}:skip")
@@ -1782,9 +1971,10 @@ def render_leaderboard(stats: list, losses: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def metric_key(report: dict) -> tuple:
+def metric_key(report: dict, league: League | None = None) -> tuple:
     """Lower is better. The last element is the net id and is not part of 'improved'."""
-    best = choose_best(report)
+    league = league or V86
+    best = choose_best(report, league)
     return _row_key(report[str(best)], best)
 
 
@@ -1911,7 +2101,7 @@ def _write_nets(nets, dest: Path, meta: dict) -> None:
     (dest / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
 
 
-def save_last(nets, out: Path, round_no: int, report: dict | None) -> Path:
+def save_last(nets, out: Path, round_no: int, report: dict | None, league: League | None = None) -> Path:
     """Overwrite checkpoints/last with the current weights, one file per net.
 
     This is the latest training moment, not a ranked set and not the tip.
@@ -1919,7 +2109,7 @@ def save_last(nets, out: Path, round_no: int, report: dict | None) -> Path:
     dest = out / "checkpoints" / "last"
     meta = {"round": round_no, "kind": "last", "best_net": None}
     if report:
-        key = metric_key(report)
+        key = metric_key(report, league)
         row = report.get(str(key[-1])) or {}
         meta.update(
             {
@@ -1955,27 +2145,32 @@ def load_checkpoint(nets, out: Path, device: str) -> dict:
 def scripted_plans(args) -> list[tuple[list[int], int]]:
     """Recorded match and match-seed for each v5/v6 scripted table.
 
-    A full run plays ``[i % 8, v5, v6, (i+1) % 8]`` for the trainable nets.
-    Smoke's single default table stays ``[0, v5, v6, 4]``. Edge and hunter
-    sit in the shuffled league, not in these fixed v5/v6 tables.
+    These tables are held-league probes. They are not training tables.
+    A full run plays ``[i % n_nets, v5, v6, (i+1) % n_nets]``. Smoke's
+    single default table is ``[0, v5, v6, 4]``. Edge and hunter are not
+    in these tables. v8.6 ids are 14 and 15; v8.5 ids are 10 and 11.
     """
+    league = league_of(getattr(args, "league", "v86"))
     n = max(0, int(args.scripted_tables))
     if args.smoke and n == 1:
-        return [([0, V5, V6, 4], args.seed + 5000)]
+        return [([0, league.v5, league.v6, 4], args.seed + 5000)]
     plans = []
     for i in range(n):
-        seat = i % N_NETS
-        other = (seat + 1) % N_NETS
-        plans.append(([seat, V5, V6, other], args.seed + 5000 + i))
+        seat = i % league.n_nets
+        other = (seat + 1) % league.n_nets
+        plans.append(([seat, league.v5, league.v6, other], args.seed + 5000 + i))
     return plans
 
 
-def held_league(nets, pool, args, device: str, prefix: str = "") -> dict:
-    """Fixed greedy partitions plus scripted tables against v5 and v6.
+def held_league(nets, pool, args, device: str, prefix: str = "", league: League | None = None) -> dict:
+    """Greedy league plus scripted tables against v5 and v6.
 
-    A fresh ``Random(seed + 10007)`` is built on every call so successive
-    checks see the same matches.
+    v8.6 greedy rounds are the skill tables, with no teacher. v8.5 greedy
+    rounds shuffle teachers in with the nets. The scripted v5/v6 tables
+    are probes in both leagues. A fresh ``Random(seed + 10007)`` is built
+    on every call so successive checks see the same matches.
     """
+    league = league or league_of(getattr(args, "league", "v86"))
     head = f"{prefix} " if prefix else ""
     held = random.Random(args.seed + 10007)
     eval_stats = []
@@ -1983,8 +2178,9 @@ def held_league(nets, pool, args, device: str, prefix: str = "") -> dict:
     for i in range(n_eval):
         log(f"{head}eval round {i + 1}/{n_eval} start")
         t0 = time.perf_counter()
+        _name, groups = pick_seating("full", held, 1.0, league=league, farmers=0, round_no=i + 1)
         _traj, stats = play_round(
-            nets, pool, held, args, device, greedy=True, groups=mixed_partition(held)
+            nets, pool, held, args, device, greedy=True, groups=groups, league=league
         )
         eval_stats.extend(stats)
         log(f"{head}eval round {i + 1}/{n_eval} end  {time.perf_counter() - t0:.2f}s")
@@ -1995,23 +2191,34 @@ def held_league(nets, pool, args, device: str, prefix: str = "") -> dict:
         t0 = time.perf_counter()
         # Only the scripted table is recorded, so only it is simulated. Its
         # seed is the first draw of Random(seed), as under forced_order.
-        _traj, stats = play_round(nets, pool, random.Random(seed), args, device, greedy=True, groups=[list(bots)])
+        _traj, stats = play_round(
+            nets, pool, random.Random(seed), args, device, greedy=True, groups=[list(bots)], league=league
+        )
         eval_stats.extend(stats[:1])
         log(f"{head}scripted table {i + 1}/{n_script} end  {time.perf_counter() - t0:.2f}s")
-    return summarize_eval(eval_stats)
+    return summarize_eval(eval_stats, league)
 
 
 def export_all(
-    nets, report, out: Path, device: str, best_net: int | None = None, fire_guard: bool = False, engine: str = "platform"
+    nets,
+    report,
+    out: Path,
+    device: str,
+    best_net: int | None = None,
+    fire_guard: bool = False,
+    engine: str = "platform",
+    league: League | None = None,
 ) -> dict:
+    league = league or V86
     out.mkdir(parents=True, exist_ok=True)
     hashes = {}
     chosen = {}
     n = len(nets)
     for i, net in enumerate(nets):
         log(f"export net {i + 1}/{n} start")
-        if i < N_LOCKED:
-            loadout = LOADOUTS[i]
+        skill = league.skills[i] if i < len(league.skills) else None
+        if skill is not None:
+            loadout = skill
         else:
             # Bake the greedy loadout on a zeroed vector of the right width
             # so a free net still emits one legal string. Eval frequency wins
@@ -2026,7 +2233,7 @@ def export_all(
         )
         log(f"export net {i + 1}/{n} end")
     if best_net is None:
-        best = choose_best(report) if report else 0
+        best = choose_best(report, league) if report else 0
     else:
         best = int(best_net)
     best_src = (out / f"net_{best:02d}.js").read_text()
@@ -2047,14 +2254,17 @@ def main(argv: list[str] | None = None) -> dict:
     torch.manual_seed(args.seed)
     dim = feature_dim()
     assert dim == len(feature_names())
-    nets = [DecisionNet(dim, args.hidden).to(device) for _ in range(N_NETS)]
+    league = league_of(args.league)
+    cut = "v8.6" if league.name == "v86" else "v8.5"
+    nets = [DecisionNet(dim, args.hidden).to(device) for _ in range(league.n_nets)]
     opts = [torch.optim.Adam(net.parameters(), lr=args.lr) for net in nets]
-    pool = None if args.skip_frozen else FrozenPool()
+    pool = None if args.skip_frozen else FrozenPool(league)
     rng = random.Random(args.seed)
     log(
-        f"tank v8.5 seed={args.seed} device={device} reward={args.reward} "
+        f"tank {cut} seed={args.seed} device={device} reward={args.reward} "
         f"engine={args.engine} map={args.map} shell_rules={args.shell_rules} "
         f"fire_guard={'on' if args.fire_guard else 'off'} wasted_shot={args.wasted_shot:g} "
+        f"league={league.name} farmers={args.farmers} "
         f"star_warmup={args.star_warmup} rounds={args.rounds} ticks={args.ticks} hidden={hidden_text(args.hidden)} "
         f"features={dim} smoke={args.smoke} early_stop=off eval_every={args.eval_every} "
         f"eval_rounds={args.eval_rounds} scripted_tables={args.scripted_tables} "
@@ -2069,6 +2279,8 @@ def main(argv: list[str] | None = None) -> dict:
         f"value_scale={args.value_scale:g} "
         f"minibatches={args.minibatches} target_kl={args.target_kl:g}"
     )
+    if league.name == "v86":
+        log("skill-map " + " ".join(f"{i}={skill}" for i, skill in enumerate(league.skills)))
     train_t0 = time.perf_counter()
     try:
         rounds_ran = 0
@@ -2105,7 +2317,9 @@ def main(argv: list[str] | None = None) -> dict:
                 center_coef = setting["center_coef"]
                 net_bomb_ok = setting["net_bomb_ok"]
                 forbid_net_bomb = phase == "warm"
-                seating, groups = pick_seating(phase, rng, setting["mix"])
+                seating, groups = pick_seating(
+                    phase, rng, setting["mix"], league=league, farmers=args.farmers, round_no=phase_round
+                )
                 for opt in opts:
                     for group in opt.param_groups:
                         group["lr"] = lr_now
@@ -2120,11 +2334,15 @@ def main(argv: list[str] | None = None) -> dict:
                     extra += f" forfeit_rate={forfeit_rate:.4f}"
                 if phase == "full" and args.bridge > 0 and setting["bridge_p"] < 1:
                     extra += f" bridge={phase_round}/{args.bridge} p={setting['bridge_p']:.3f}"
+                if league.name == "v86":
+                    farmer_txt = "v5" if args.farmers else "none"
+                else:
+                    farmer_txt = "edge,hunter,v5,v6"
                 log(
                     f"{label} start  lr={lr_now:.3e}  entropy={ent_now:.4f}  "
                     f"star_coef={star_coef:g} stars_per_wave={stars_per_wave} "
                     f"center_coef={center_coef:g} "
-                    f"bench={','.join(TEACHERS[b][0] for b in sorted(bench)) or 'none'} "
+                    f"farmers={farmer_txt} "
                     f"seating={seating} "
                     f"net_bomb={bomb_txt}{extra}"
                 )
@@ -2144,18 +2362,19 @@ def main(argv: list[str] | None = None) -> dict:
                     forbid_net_bomb=forbid_net_bomb,
                     forfeit_rate=forfeit_rate,
                     net_bomb_ok=net_bomb_ok,
+                    league=league,
                 )
                 loss_rows = []
                 for i, net in enumerate(nets):
                     loss_rows.append(ppo_update(net, opts[i], traj[i], args, device, entropy=ent_now))
                 elapsed = time.perf_counter() - rnd_t0
-                ntrans = sum(len(traj[i]) for i in range(N_NETS))
+                ntrans = sum(len(traj[i]) for i in range(league.n_nets))
                 log(
                     f"{label} end  {elapsed:.2f}s  transitions={ntrans}  "
                     f"lr={lr_now:.3e}  entropy={ent_now:.4f}"
                 )
-                log(render_leaderboard(stats, loss_rows))
-                log(format_reward_terms(stats))
+                log(render_leaderboard(stats, loss_rows, league.n_nets))
+                log(format_reward_terms(stats, league.n_nets))
                 log(format_seat_rewards(stats))
                 log(format_ppo_diag(loss_rows))
                 measured = league_rate(stats, args.window)
@@ -2176,8 +2395,8 @@ def main(argv: list[str] | None = None) -> dict:
                 if phase != "full" or args.skip_eval or args.eval_every <= 0 or phase_round % args.eval_every != 0:
                     continue
                 log(f"held round {rounds_ran} start")
-                held_report = held_league(nets, pool, args, device, prefix=f"held round {rounds_ran}")
-                key = metric_key(held_report)
+                held_report = held_league(nets, pool, args, device, prefix=f"held round {rounds_ran}", league=league)
+                key = metric_key(held_report, league)
                 row = held_report.get(str(key[-1])) or {}
                 place_txt = "none" if row.get("mean_place") is None else f"{float(row['mean_place']):.3f}"
                 score_txt = "none" if row.get("mean_score") is None else f"{float(row['mean_score']):.3f}"
@@ -2201,11 +2420,11 @@ def main(argv: list[str] | None = None) -> dict:
                         f"mean_kills={kills_txt} vs_teacher_place={vs_txt}  "
                         f"best_round={best_round} since_best={rounds_ran - best_round}"
                     )
-                save_last(nets, out, rounds_ran, held_report)
+                save_last(nets, out, rounds_ran, held_report, league)
                 last_round = rounds_ran
         train_seconds = time.perf_counter() - train_t0
         if last_round != rounds_ran:
-            save_last(nets, out, rounds_ran, None)
+            save_last(nets, out, rounds_ran, None, league)
         log(
             f"training done  warmup_ran={warmup_ran}/{args.star_warmup}  "
             f"rounds_ran={rounds_ran}/{args.rounds}  last weights {out / 'checkpoints' / 'last'}"
@@ -2222,7 +2441,7 @@ def main(argv: list[str] | None = None) -> dict:
             log("no held-league checkpoint this run; exporting the last training weights")
         report = {}
         if not args.skip_eval:
-            report = held_league(nets, pool, args, device, prefix="")
+            report = held_league(nets, pool, args, device, prefix="", league=league)
         exported = export_all(
             nets,
             report,
@@ -2231,6 +2450,7 @@ def main(argv: list[str] | None = None) -> dict:
             best_net=tip.get("net") if tip else None,
             fire_guard=args.fire_guard,
             engine=args.engine,
+            league=league,
         )
         # Holdout features: real observations + uniform noise in [-1, 1].
         log("parity start")
@@ -2259,7 +2479,16 @@ def main(argv: list[str] | None = None) -> dict:
             "reward": args.reward,
             "window": args.window,
             "taken_c": args.taken_c,
-            "cut": "v8.5",
+            "cut": cut,
+            "league": league.name,
+            "farmers": int(args.farmers),
+            "skill_map": {str(i): (skill if skill is not None else "free") for i, skill in enumerate(league.skills)},
+            "teacher_ids": {row[0]: bot for bot, row in league.teachers.items()},
+            "teachers_in_training": (
+                ["edge", "hunter", "v5", "v6"]
+                if league.name == "v85"
+                else (["v5"] if args.farmers else [])
+            ),
             "breadcrumb": args.breadcrumb,
             "breadcrumb_full": args.breadcrumb_full,
             "place_key": args.place_key,

@@ -27,8 +27,14 @@ from tank.v8.constants import (
     HEAD4,
     FORFEIT_RESPAWN_TICKS,
     LIVES,
+    BOT_EDGE,
+    BOT_HUNTER,
+    BOT_V5,
+    BOT_V6,
     LOADOUTS,
     MAP_SIZE,
+    N_NETS,
+    SEAT_SKILLS,
     MAX_AMMO,
     MAX_BOUNCES,
     MAX_HP,
@@ -124,6 +130,9 @@ from tank.v8.train import (
     scheduled_entropy,
     scheduled_lr,
     scripted_plans,
+    skill_tables,
+    V85,
+    V86,
     write_round_sample,
 )
 
@@ -921,7 +930,12 @@ class FrozenTests(unittest.TestCase):
         try:
             match = Match(seed=1, map_name="iron", max_ticks=5)
             match.begin()
-            for bot, loadout in ((8, "pierce"), (9, "boost"), (10, "shield"), (11, "shield")):
+            for bot, loadout in (
+                (BOT_EDGE, "pierce"),
+                (BOT_HUNTER, "boost"),
+                (BOT_V5, "shield"),
+                (BOT_V6, "shield"),
+            ):
                 obs = match.observation(0, consume=False)
                 obs["first"] = True
                 first = pool.act(bot, obs)
@@ -945,7 +959,7 @@ class FrozenTests(unittest.TestCase):
 
         pool = FrozenPool()
         try:
-            for bot in (8, 9):
+            for bot in (BOT_EDGE, BOT_HUNTER):
                 pool.reset(bot)
                 match = Match(seed=1, map_name="iron", max_ticks=36, loadouts=["pierce", "shield", "shield", "shield"])
                 rival = match.tanks[1]
@@ -1125,9 +1139,17 @@ class TrainScheduleTests(unittest.TestCase):
                 parse_args(["--hidden", bad])
         self.assertFalse(hasattr(full, "patience"))
         self.assertFalse(hasattr(full, "frozen_place_ceiling"))
+        self.assertEqual(full.league, "v86")
+        self.assertEqual(full.farmers, 0)
         plans = scripted_plans(full)
         self.assertEqual(len(plans), 3)
-        self.assertEqual([bots for bots, _seed in plans], [[0, 10, 11, 1], [1, 10, 11, 2], [2, 10, 11, 3]])
+        self.assertEqual(
+            [bots for bots, _seed in plans],
+            [[0, BOT_V5, BOT_V6, 1], [1, BOT_V5, BOT_V6, 2], [2, BOT_V5, BOT_V6, 3]],
+        )
+        v85 = parse_args(["--full", "--league", "v85"])
+        apply_defaults(v85)
+        self.assertEqual([bots for bots, _seed in scripted_plans(v85)], [[0, 10, 11, 1], [1, 10, 11, 2], [2, 10, 11, 3]])
         smoke = parse_args(["--smoke"])
         apply_defaults(smoke)
         self.assertTrue(smoke.smoke)
@@ -1138,11 +1160,15 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertEqual(smoke.bridge, 0)
         self.assertEqual(smoke.star_warmup_center, 0.5)
         self.assertEqual(smoke.scripted_tables, 1)
-        self.assertEqual(scripted_plans(smoke), [([0, 10, 11, 4], smoke.seed + 5000)])
+        self.assertEqual(scripted_plans(smoke), [([0, BOT_V5, BOT_V6, 4], smoke.seed + 5000)])
         wide = parse_args(["--full", "--scripted-tables", "10"])
         apply_defaults(wide)
         self.assertEqual(wide.scripted_tables, 10)
-        self.assertEqual(scripted_plans(wide)[9][0], [1, 10, 11, 2])
+        self.assertEqual(scripted_plans(wide)[9][0], [9, BOT_V5, BOT_V6, 10])
+        with self.assertRaises(SystemExit):
+            apply_defaults(parse_args(["--full", "--farmers", "2"]))
+        with self.assertRaises(SystemExit):
+            apply_defaults(parse_args(["--full", "--league", "v85", "--farmers", "1"]))
 
     def test_leaderboard_lists_seats_and_marks_skipped_nets(self):
         stats = [
@@ -1210,7 +1236,7 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertIn("0:1.234", text)
         self.assertIn("1:skip", text)
         self.assertIn("7:skip", text)
-        self.assertNotIn("9:skip", text)
+        self.assertIn("11:skip", text)
         wiped = {
             "bots": [1, 4, 8, 3],
             "places": [0, 2, 1, 3],
@@ -1508,11 +1534,12 @@ class ReviewOpusTests(unittest.TestCase):
         args = parse_args(["--full", "--ticks", "40", "--skip-frozen"])
         apply_defaults(args)
         torch.manual_seed(1)
-        nets = [DecisionNet(feature_dim(), 16) for _ in range(10)]
+        nets = [DecisionNet(feature_dim(), 16) for _ in range(N_NETS)]
         bots, seed = scripted_plans(args)[1]
-        rest = [b for b in range(12) if b not in bots]
+        self.assertEqual(bots, [1, BOT_V5, BOT_V6, 2])
+        rest = [b for b in range(N_NETS) if b not in bots]
         random.Random(3).shuffle(rest)
-        groups = [list(bots), rest[:4], rest[4:]]
+        groups = [list(bots), rest[:4], rest[4:8]]
         _t, old = play_round(nets, None, random.Random(seed), args, "cpu", greedy=True, groups=groups)
         _t, new = play_round(nets, None, random.Random(seed), args, "cpu", greedy=True, groups=[list(bots)])
         self.assertEqual(len(new), 1)
@@ -1523,11 +1550,12 @@ class ReviewOpusTests(unittest.TestCase):
         self.assertEqual(old[0]["seats"], new[0]["seats"])
 
     def test_partition_is_two_net_tables_and_one_teacher_table(self):
-        teachers = {8, 9, 10, 11}
-        nets = set(range(8))
+        """v8.5 warm seating. v8.6 does not use it; ``--league v85`` does."""
+        teachers = {V85.edge, V85.hunter, V85.v5, V85.v6}
+        nets = set(range(V85.n_nets))
         seen_teacher_order = set()
         for seed in range(40):
-            tables = partition(random.Random(seed))
+            tables = partition(random.Random(seed), V85)
             self.assertEqual(len(tables), 3)
             self.assertTrue(all(len(table) == 4 for table in tables))
             kinds = []
@@ -1545,14 +1573,15 @@ class ReviewOpusTests(unittest.TestCase):
         self.assertGreater(len(seen_teacher_order), 1)
 
     def test_full_training_mixes_teachers_with_nets(self):
-        teachers = {8, 9, 10, 11}
-        nets = set(range(8))
+        """v8.5 full rounds mix the four teachers in. v8.6 does not."""
+        teachers = {V85.edge, V85.hunter, V85.v5, V85.v6}
+        nets = set(range(V85.n_nets))
         mixed_seeds = 0
         for seed in range(80):
-            warm = training_groups("warm", random.Random(seed))
-            self.assertEqual(warm, partition(random.Random(seed)))
-            full = training_groups("full", random.Random(seed))
-            self.assertEqual(full, mixed_partition(random.Random(seed)))
+            warm = training_groups("warm", random.Random(seed), league=V85)
+            self.assertEqual(warm, partition(random.Random(seed), V85))
+            full = training_groups("full", random.Random(seed), league=V85)
+            self.assertEqual(full, mixed_partition(random.Random(seed), V85))
             self.assertEqual(len(full), 3)
             self.assertTrue(all(len(table) == 4 for table in full))
             self.assertEqual(sorted(seat for table in full for seat in table), list(range(12)))
@@ -1560,6 +1589,54 @@ class ReviewOpusTests(unittest.TestCase):
                 mixed_seeds += 1
         # Isolating all four teachers in one slice of a 12-shuffle is 1/165.
         self.assertGreaterEqual(mixed_seeds, 70)
+
+    def test_v86_tables_are_one_of_each_skill_and_seat_no_teacher(self):
+        teachers = {BOT_EDGE, BOT_HUNTER, BOT_V5, BOT_V6}
+        counts = {skill: 0 for skill in LOADOUTS}
+        for bot, skill in enumerate(SEAT_SKILLS):
+            counts[skill] += 1
+            self.assertEqual(V86.skill_for(bot), skill)
+            self.assertIsNotNone(skill)
+        self.assertEqual(counts, {skill: 3 for skill in LOADOUTS})
+        self.assertEqual([V86.skill_for(bot) for bot in (0, 4, 8)], ["shield", "shield", "shield"])
+        self.assertEqual([V86.skill_for(bot) for bot in (1, 5, 9)], ["boost", "boost", "boost"])
+        self.assertEqual([V86.skill_for(bot) for bot in (2, 6, 10)], ["pierce", "pierce", "pierce"])
+        self.assertEqual([V86.skill_for(bot) for bot in (3, 7, 11)], ["cloak", "cloak", "cloak"])
+        for seed in range(30):
+            for phase in ("warm", "full"):
+                tables = training_groups(phase, random.Random(seed))
+                self.assertEqual(tables, skill_tables(random.Random(seed)))
+                flat = [bot for table in tables for bot in table]
+                self.assertEqual(sorted(flat), list(range(12)))
+                self.assertTrue(teachers.isdisjoint(flat))
+                for table in tables:
+                    self.assertEqual(sorted(SEAT_SKILLS[bot] for bot in table), ["boost", "cloak", "pierce", "shield"])
+            # mix does not change v8.6 seating, and it does not draw the coin.
+            self.assertEqual(
+                pick_seating("full", random.Random(seed), 0.0),
+                pick_seating("full", random.Random(seed), 1.0),
+            )
+
+    def test_one_farmer_replaces_one_rotating_shield(self):
+        shields = [0, 4, 8]
+        for round_no in (1, 2, 3, 4):
+            plain = skill_tables(random.Random(5), farmers=0, round_no=round_no)
+            seated = skill_tables(random.Random(5), farmers=1, round_no=round_no)
+            drop = shields[(round_no - 1) % 3]
+            flat = [bot for table in seated for bot in table]
+            self.assertEqual(flat.count(BOT_V5), 1)
+            self.assertNotIn(BOT_V6, flat)
+            self.assertNotIn(BOT_EDGE, flat)
+            self.assertNotIn(BOT_HUNTER, flat)
+            self.assertNotIn(drop, flat)
+            self.assertEqual(sorted(b for b in flat if b != BOT_V5), sorted(b for b in range(12) if b != drop))
+            for left, right in zip(plain, seated):
+                if drop in left:
+                    self.assertEqual([BOT_V5 if bot == drop else bot for bot in left], right)
+                    skills = [SEAT_SKILLS[bot] for bot in right if bot != BOT_V5]
+                    self.assertEqual(sorted(skills), ["boost", "cloak", "pierce"])
+                else:
+                    self.assertEqual(left, right)
 
     def test_warm_bomb_mask_blocks_net_bombs_and_not_teachers(self):
         match = Match(seed=0, map_name="iron", max_ticks=5)
@@ -1582,7 +1659,7 @@ class ReviewOpusTests(unittest.TestCase):
         args = parse_args(["--smoke", "--ticks", "2", "--skip-frozen"])
         apply_defaults(args)
         torch.manual_seed(0)
-        nets = [DecisionNet(feature_dim(), 8) for _ in range(8)]
+        nets = [DecisionNet(feature_dim(), 8) for _ in range(N_NETS)]
         seen_masks = []
         bomb_cmds = []
         orig_sample = train_mod.sample_heads
@@ -1641,7 +1718,7 @@ class ReviewOpusTests(unittest.TestCase):
                 args,
                 "cpu",
                 False,
-                groups=[[8, 9, 10, 11]],
+                groups=[[BOT_EDGE, BOT_HUNTER, BOT_V5, BOT_V6]],
                 forbid_net_bomb=True,
             )
         finally:
@@ -1652,7 +1729,7 @@ class ReviewOpusTests(unittest.TestCase):
         self.assertTrue(all(util[2] == 0 for util in seen_masks))
         self.assertTrue(bomb_cmds)
         self.assertFalse(any(bomb_cmds))
-        self.assertEqual(sorted(set(pool.acted)), [8, 9, 10, 11])
+        self.assertEqual(sorted(set(pool.acted)), [BOT_EDGE, BOT_HUNTER, BOT_V5, BOT_V6])
         self.assertTrue(teacher_bombs)
         self.assertTrue(any(teacher_bombs))
 
@@ -1675,9 +1752,9 @@ class ReviewOpusTests(unittest.TestCase):
         args = parse_args(["--smoke", "--ticks", "4"])
         apply_defaults(args)
         torch.manual_seed(0)
-        nets = [DecisionNet(feature_dim(), 8) for _ in range(8)]
+        nets = [DecisionNet(feature_dim(), 8) for _ in range(V85.n_nets)]
         pool = Pool()
-        teacher_table = next(table for table in partition(random.Random(2)) if set(table) == {8, 9, 10, 11})
+        teacher_table = next(table for table in partition(random.Random(2), V85) if set(table) == {8, 9, 10, 11})
         _traj, stats = play_round(
             nets,
             pool,
@@ -1688,6 +1765,7 @@ class ReviewOpusTests(unittest.TestCase):
             groups=[teacher_table],
             star_coef=8.0,
             stars_per_wave=5,
+            league=V85,
         )
         for bot in (8, 9, 10, 11):
             self.assertIn(bot, pool.acted)
@@ -1872,7 +1950,7 @@ class FullBudgetRewardTests(unittest.TestCase):
                 "vs_v5_v6_mean_place": None,
                 "vs_v5_v6_mean_score": None,
             }
-            for i in range(10)
+            for i in range(N_NETS)
         }
         original = train.held_league
         train.held_league = lambda *a, **k: copy.deepcopy(fixed)
@@ -2224,7 +2302,7 @@ class RankRewardTests(unittest.TestCase):
             args = parse_args(["--smoke", "--reward", mode, "--ticks", "150", "--skip-frozen", "--gamma", "1"])
             apply_defaults(args)
             torch.manual_seed(1)
-            nets = [DecisionNet(feature_dim(), 8) for _ in range(8)]
+            nets = [DecisionNet(feature_dim(), 8) for _ in range(N_NETS)]
             rng = random.Random(4)
             traj, stats = play_round(
                 nets,
@@ -2233,7 +2311,7 @@ class RankRewardTests(unittest.TestCase):
                 args,
                 "cpu",
                 False,
-                groups=mixed_partition(rng),
+                groups=skill_tables(rng),
                 star_coef=8.0,
                 stars_per_wave=5,
                 center_coef=0.5,
@@ -2255,10 +2333,9 @@ class RankRewardTests(unittest.TestCase):
                     names = ("stars", "kills", "hp_lost", "taken_out", "place", "idle", "star_denied", "center", "wasted")
                     for value, part in zip(cells[-10:-1], names):
                         self.assertAlmostEqual(float(value), row["parts"][part], delta=0.005)
-                    if bot < 8:
-                        fed = sum(tr.reward for tr in traj[bot])
-                        self.assertAlmostEqual(fed, row["reward"], places=9)
-                        self.assertAlmostEqual(float(cells[-1]), fed, delta=0.005)
+                    fed = sum(tr.reward for tr in traj[bot])
+                    self.assertAlmostEqual(fed, row["reward"], places=9)
+                    self.assertAlmostEqual(float(cells[-1]), fed, delta=0.005)
             self.assertGreater(sum(abs(v) for st in stats for r in st["seats"] for v in r["parts"].values()), 0)
 
     def test_bridge_has_no_jump_at_the_handoff(self):
@@ -2295,10 +2372,19 @@ class RankRewardTests(unittest.TestCase):
         apply_defaults(legacy)
         self.assertEqual(round_settings("full", 1, legacy), full_v84)
         for seed in range(20):
-            self.assertEqual(pick_seating("full", random.Random(seed), 1.0), ("mixed", mixed_partition(random.Random(seed))))
-            self.assertEqual(pick_seating("full", random.Random(seed), 0.0), ("teacher-table", partition(random.Random(seed))))
-            self.assertEqual(training_groups("full", random.Random(seed)), mixed_partition(random.Random(seed)))
-        kinds = {pick_seating("full", random.Random(seed), 0.5)[0] for seed in range(40)}
+            self.assertEqual(
+                pick_seating("full", random.Random(seed), 1.0, league=V85),
+                ("mixed", mixed_partition(random.Random(seed), V85)),
+            )
+            self.assertEqual(
+                pick_seating("full", random.Random(seed), 0.0, league=V85),
+                ("teacher-table", partition(random.Random(seed), V85)),
+            )
+            self.assertEqual(
+                training_groups("full", random.Random(seed), league=V85),
+                mixed_partition(random.Random(seed), V85),
+            )
+        kinds = {pick_seating("full", random.Random(seed), 0.5, league=V85)[0] for seed in range(40)}
         self.assertEqual(kinds, {"mixed", "teacher-table"})
 
     def test_forfeit_rate_tracks_the_league_inside_its_band(self):
@@ -2346,9 +2432,23 @@ class RankRewardTests(unittest.TestCase):
         self.assertIn(
             "| Seat | Bot | stars | kills | hp_lost | taken_out | place | idle | denied | center | wasted | Total |", sample
         )
-        self.assertEqual((summary["cut"], summary["reward"], summary["bridge"]), ("v8.5", "rank", 2))
+        self.assertEqual((summary["cut"], summary["reward"], summary["bridge"]), ("v8.6", "rank", 2))
+        self.assertEqual((summary["league"], summary["farmers"]), ("v86", 0))
+        self.assertEqual(summary["teachers_in_training"], [])
+        self.assertEqual(
+            summary["skill_map"],
+            {str(i): skill for i, skill in enumerate(SEAT_SKILLS)},
+        )
+        self.assertEqual(summary["teacher_ids"], {"edge": BOT_EDGE, "hunter": BOT_HUNTER, "v5": BOT_V5, "v6": BOT_V6})
         self.assertEqual((summary["shell_rules"], summary["fire_guard"], summary["wasted_shot"]), ("platform", True, 0.05))
         self.assertEqual((summary["breadcrumb"], summary["breadcrumb_full"], summary["place_key"]), ("star", 0.1, "points"))
+        self.assertIn("tank v8.6", text)
+        self.assertIn("league=v86 farmers=0", text)
+        self.assertIn("skill-map 0=shield 1=boost 2=pierce 3=cloak", text)
+        self.assertIn("farmers=none", text)
+        self.assertIn("seating=skill-tables", text)
+        self.assertNotIn("seating=mixed", text)
+        self.assertNotIn("seating=teacher-table", text)
         self.assertIn("breadcrumb=star breadcrumb_full=0.1 place_key=points", text)
         self.assertIn("Breadcrumb star (full 0.1). Place key points.", sample)
         self.assertIn("P is the official standings. The place bonus ranks on points alone", sample)

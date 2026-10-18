@@ -1,0 +1,13 @@
+{
+  "net": 7,
+  "rank": 3,
+  "round": 1560,
+  "checkpoint_score": -0.7333333333333334,
+  "mean_place": 0.3333333333333333,
+  "mean_score": 13.333333333333334,
+  "mean_kills": 2.6666666666666665,
+  "vs_teacher_mean_place": null,
+  "vs_v5_v6_mean_place": null,
+  "formula": "mean_place - 0.05*mean_score - 0.15*mean_kills",
+  "weights": "net_07/top3.pt"
+}

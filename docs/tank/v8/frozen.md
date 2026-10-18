@@ -1,6 +1,8 @@
 # Frozen opponents
 
-League slots 10 and 11 play the tipped scripts, copied byte for byte. This branch does not tip them again. Slots 8 and 9 are new v8.2 teachers, written for this cut. They are not copies of a tipped blob and they are not tip candidates.
+v8.6 does not seat these scripts in a training table. Their ids sit above the twelve nets: edge 12, hunter 13, v5 14, v6 15. `--farmers 0` (the default) leaves all four out. `--farmers 1` seats v5 in place of one shield net. The scripted held-league probes still load v5 and v6. `--league v85` is the previous roster: edge 8, hunter 9, v5 10, v6 11, inside the 12-seat shuffle. The file bytes are unchanged.
+
+On that v8.5 roster, slots 10 and 11 play the tipped scripts, copied byte for byte. This branch does not tip them again. Slots 8 and 9 are v8.2 teachers. They are not copies of a tipped blob and they are not tip candidates.
 
 | Slot | Path | Script | Loadout | Commit | Git blob | SHA-256 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -19,7 +21,7 @@ The star-farm file's opening comment still says "v6 shield star-farm". That sent
 
 ## v8.2 teachers (seats 8 and 9)
 
-These two replaced free nets 8 and 9. The PR #40 run is why: v5 and v6 vacuum the stars, and two more free nets in that same vacuum do not learn to take a star or to fight. Edge and hunter are deterministic (`Math.random` is not in either file), they do not path to a star or any other pickup, and they are not benched. Warm rounds seat edge, hunter, v5, and v6 together so the other two tables are nets only. Full rounds shuffle all 12 seats, so those four teachers sit with the nets.
+These two replaced free nets 8 and 9 on the v8.5 roster. The PR #40 run is why: v5 and v6 vacuum the stars, and two more free nets in that same vacuum do not learn to take a star or to fight. Edge and hunter are deterministic (`Math.random` is not in either file) and they do not path to a star or any other pickup. v8.6 does not seat them. `--league v85` still does: warm rounds put edge, hunter, v5, and v6 together, and full rounds shuffle all 12 seats. The seat numbers in the table below are the v8.5 ids. v8.6 loads the same files at 12 and 13.
 
 | Seat | Path | Role | Loadout |
 | --- | --- | --- | --- |
