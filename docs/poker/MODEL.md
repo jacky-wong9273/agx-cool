@@ -16,11 +16,13 @@ Shipping runscript: `poker/runscript.js` · branch policy: develop on `dev`, shi
 
 Jacky’s names for the neural line. This change does not move MAIN or TEST.
 
+**Mid-train abort (2026-10-18).** The v10 4080 run stopped at 11,985,000 table-hands under `poker/v10/runs/full_4080/` (~12M of the 20M table-hand budget). Expert’s source for a later TEST tip is `latest.pt`, not the early `league_best` snaps (~125k–145k). This is not a tip and not a finished v10 ship. MAIN stays v9 (`poker/runscript.js` code_hash `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36`). Write-up: [v10/MIDTRAIN_full_4080_abort.md](v10/MIDTRAIN_full_4080_abort.md).
+
 | Name | What it is | This PR |
 | --- | --- | --- |
 | **v8** | Live MAIN. Continuous `net1_h1440000` (arch `continuous-v1`), code_hash `98f0bbd2c6d1e5953878260330da778a8d3e27dc8382431177e61b5d2a10f0c5`, agx version 8. Export notes: `docs/poker/EXPORT_net1_h1440000_2m.md`. | Left alone. Wired only as a frozen opponent if the `.pt` or the export `.js` is on disk. |
 | **v9** | Finish of the current continuous-v1 20M train (`poker/v9nn/`, same paradigm as v8). Tips after v8 when that best3 lands. | Not re-implemented. Do not resume a v9 `latest.pt` into v10. |
-| **v10** | New paradigm under `poker/v10/`: frozen league + PFSP, GAE(λ) + clipped PPO, the same continuous raise head, two 6-max tables per pair. Train-ready. Tip held until trained weights and an AD tip-artifact. | This change. Notes: `docs/poker/v10/README.md`. |
+| **v10** | New paradigm under `poker/v10/`: frozen league + PFSP, GAE(λ) + clipped PPO, the same continuous raise head, two 6-max tables per pair. Train-ready. Tip held until trained weights and an AD tip-artifact. | This change. A budget abort at ~12M table-hands is recorded under `poker/v10/runs/full_4080/` and is not a tip. Notes: `docs/poker/v10/README.md`, `docs/poker/v10/MIDTRAIN_full_4080_abort.md`. |
 
 `poker/v9nn/` remains the continuous-v1 trainer (6-max, chip-delta, all-in when `canRaise` is false). It is not a ship. Notes: `docs/poker/v9nn/README.md`.
 

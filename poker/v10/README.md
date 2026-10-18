@@ -117,7 +117,7 @@ sbatch train.sbatch
 | `runs/.../gaussian_net0.pt` | init weights for `--check` |
 | `runs/.../export_net0.pt` | end-of-run net0 for `--check`, not a pick |
 
-`runs/` is gitignored. Do not commit checkpoints.
+`runs/**/eval.csv` is gitignored. The aborted `runs/full_4080/` weights (`best3.json`, `latest.pt`, `gaussian_net0.pt`, `snapshots/`) are committed on purpose. See [docs/poker/v10/MIDTRAIN_full_4080_abort.md](../../docs/poker/v10/MIDTRAIN_full_4080_abort.md).
 
 ## Size
 

@@ -24,6 +24,13 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
+### 2026-10-18 — v10 `full_4080` budget abort (not a tip)
+
+- **Why:** The 4080 v10 train was started at `--hands 20000000` and stopped when the training budget ran out. The half-trained weights are kept for a later TEST tip only. MAIN stays v9 (`poker/runscript.js` code_hash `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36` on `main` `47d5317`). This is not a MAIN tip, not a final v10 ship, and not an export. A finished v10 still needs a higher-budget retrain. Write-up: `docs/poker/v10/MIDTRAIN_full_4080_abort.md`.
+- **What changed:** Kept the run that actually wrote `poker/v10/runs/full_4080/` (planned names `runs/full_4080_v10_10m_cuts` and `runs/full_4080_v10_10m` were not this directory). Expert pick for a later TEST tip is `poker/v10/runs/full_4080/latest.pt` at 11,985,000 table-hands, not the early `league_best` snaps. `poker/v10/.gitignore` ignores `runs/**/eval.csv` only, so the snapshots stay committed. Removed three tank logs that the raw push (`8016c46`) had added: `tank/v8/exports/logs/train_20261017_105010Z.txt`, `train_20261017_163441Z.txt`, `train_20261017_181034Z.txt`. `poker/runscript.js` and `tank/runscript.js` are unchanged. No export, no agx submit, no MAIN/TEST move.
+- **Data-driven results:** From `latest.pt` and `best3.json`: table_hands **11,985,000**, seat_hands_per_bot **5,992,500** (of 20,000,000 / 10,000,000 requested). `st.it` 1,498,125 × 8 tables = 11,985,000. `league_best`: net0 **5.2** at 125k (`snapshots/net0_h125000_mbb+5.pt`), net2 **5.2** at 145k (`snapshots/net2_h145000_mbb+5.pt`), net4 **5.075** at 130k (`snapshots/net4_h130000_mbb+5.pt`). Those are not the pick. Baselines at this eval (greedy mbb of learnable seats): v8 **−1.917**, H1-v7 **−1.333**, discrete v1 **−1.944**. `flagged_spikes` are early hands under 50,000 (for example net5 at 5k scored 377.600, net2 at 5k scored −320.917) and are not picks. No leaderboard match.
+- **Traces:** `poker/v10/runs/full_4080/best3.json` (counters, per-net best3, `league_best`, baselines, `flagged_spikes`). The same counters are on `latest.pt`.
+
 ### 2026-10-16 — poker-v10 trainer path (not a tip)
 
 - **Why:** v8 (continuous `net1_h1440000`, code_hash `98f0bbd2…`, agx version 8) is the live MAIN net from the 2M continuous-v1 run. That run’s self-play can lock in table conventions, and early greedy spikes (continuous net4 +223 at 5k; discrete `net4_h14000` shove/fold with raise buckets at 0%) are not shippable. v9 is the same continuous-v1 paradigm taken to ~20M and is the tip-next after v8 when that best3 lands. v10 is a different training paradigm, train-ready before any tip.
