@@ -24,6 +24,12 @@ Raw exports live on `main` under `traces/` (the version-3 ship commit). This `de
 
 ## Change + results log (newest first)
 
+### 2026-10-14 — v6 live traces and top-player analysis
+
+- **Why:** to decide the v7 star-contest and positioning questions with evidence.
+- **What:** 3 v6 live matches (all 1st) compared with 23 public replays of the leaderboard top 5 (Anoxia D: 87% on the leaderboard, 21/36 public). Contesting stars is cheap; shooting the collector doesn't pay; idle time on open ground takes about 3× the damage rate of grass. The v7 items are leads to confirm.
+- **Data:** [analysis/2026-10-14_v6_and_top_players.md](analysis/2026-10-14_v6_and_top_players.md), with scripts in `analysis/scripts/` and data in `analysis/data/`.
+
 ### 2026-10-14 — H1.0.z cloak Ambush (`dev` only, tip-v4 candidate)
 
 - **Why:** Expert locked Ambush v4 after the version-3 shield tip missed. Roll-up of the four `2026-10-14_v3_4feadae11754_*` matches: kill-gate **3/4** (version 2 was **1/4**), stars **1, 1, 4, 2 median 1.5** (bar was ≥ 3), faults **0**, wait **~71%**, grass **≤ 2.2%**. `7b9315ca` still had 3 lives and spent ticks 596–1200 waiting on open `[4, 17]`. `8f76e226` tick 121 fired while cloak was ready and the hull was at 1 hp. H1.0.x range-4 naked abort plus critical waits produced that miss. Jacky’s override drops shield. The platform axis is Ambusher (grass and cloak); `tank/baselines/ambusher.js` is the in-repo pattern. The live rules panel supplies the star ring, stationary pickups, arena symmetry, fire reveal, and the supply orbit. H1.1 stays parked.
