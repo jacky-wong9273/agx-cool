@@ -294,11 +294,64 @@ V88_V5 = 10
 V88_V6 = 11
 V88_SKILLS = ("shield", "boost", "pierce", "cloak")
 
+# LOCK — AD hard-block. v8.9 lengths. ``--full`` is this plan: 50000 rounds
+# and no warm block. Rounds 1–40000 are the platform's one star, four nets,
+# one match. The learning rate re-warms every 5000 rounds. Weights and Adam
+# moments are not reset. Rounds 40001–50000 true-copy 4→8, seat the same
+# teachers as v8.8, and play three matches a round. Held checks are every
+# 500 rounds in the first 40000 (observe only) and every 200 in the last
+# 10000 (the only block that can tip).
+V89_ROUNDS = 50_000
+V89_EARLY_ROUNDS = 40_000
+V89_LATE_ROUNDS = 10_000
+V89_LATE_START = V89_EARLY_ROUNDS + 1  # 40001
+V89_REWARM_EVERY = 5_000
+V89_EVAL_EARLY = 500
+V89_EVAL_LATE = 200
+V89_N_EARLY = 4
+V89_N_LATE = 8
+V89_SKILLS = V88_SKILLS
+
+# LOCK — AD hard-block. v8.9 reward magnitudes. Not command-line flags.
+# Dense points-rank, every 50 ticks, on official score. Ties share.
+V89_RANK_TABLE = (0.15, 0.05, 0.0, 0.0)
+# Once per full 50-tick wave with no rival hit, no star, and no repair kit.
+V89_WAVE = -0.5
+# Consecutive ticks with skillCd == 0 and the effect down: −0.1 · exp(t/80).
+# t is the streak length and starts at 1. A cast resets it.
+V89_ABILITY_IDLE_COEF = -0.1
+V89_ABILITY_IDLE_TAU = 80.0
+# Extra, on every net, while that seat's ability effect is up.
+V89_ACTIVE_STAR = 2.0
+V89_ACTIVE_HIT = 0.5
+V89_ACTIVE_KILL = 3.0
+# Move net only.
+V89_MOVE_STAR = 2.0
+V89_LIFE_LOSS = -2.0  # life 1 and life 2
+V89_LIFE3_COEF = -2.0  # times (1200 − t) / 50 on the eliminating death
+V89_CORE_MISS = -2.0  # never entered [8..12]²
+V89_CORE_LO = 8
+V89_CORE_HI = 12
+V89_UNSEEN_ENTER = 1.0
+V89_UNSEEN_CANCEL = -1.0  # cancels the +1 when unseen never converts
+V89_REPAIR_BASE = 2.5  # +(2.5 − hp_before), MAX_HP is 3
+# Shoot net only.
+V89_SHOOT_KILL = 3.0
+V89_SHOOT_HIT = 1.0
+V89_SHOOT_BREAK = 0.25
+V89_RICOCHET = -3.0
+# Trunk widths that land near 60% / 30% / 10% of ~64k. See model.split_param_counts.
+V89_MOVE_HIDDEN = (87, 84)
+V89_SHOOT_HIDDEN = (47, 45)
+V89_ABILITY_HIDDEN = (17, 19)
+
 # Heads
 N_MOVE = 5  # wait, face N, E, S, W
 N_AIM = 8
 N_FIRE = 2
-N_UTIL = 3  # none, skill, bomb
+N_UTIL = 3  # none, skill, bomb — the v8.8 single trunk
+N_BOMB = 2  # v8.9 shoot head: no, bomb
+N_CAST = 2  # v8.9 ability head: no, skill
 N_LOADOUT = 4
 
 HEAD4 = ((0, -1), (1, 0), (0, 1), (-1, 0))

@@ -29,6 +29,8 @@ from tank.v8.constants import (
     HEAD4,
     MAX_COMMANDS,
     N_AIM,
+    N_BOMB,
+    N_CAST,
     N_FIRE,
     N_MOVE,
     N_UTIL,
@@ -169,7 +171,11 @@ def masks(obs: dict) -> dict[str, list[int]]:
     bomb_ok = int(me.get("bombCd") or 0) <= 0 and not me.get("bombActive")
     util.append(1 if bomb_ok else 0)
     aim = [1] * N_AIM
-    return {"move": move, "aim": aim, "fire": fire, "util": util}
+    # v8.9 heads. ``util`` stays for the single trunk. Bomb and cast are
+    # independent of each other: a ready skill does not block a bomb.
+    bomb = [1, 1 if bomb_ok else 0]
+    cast = [1, 1 if int(me.get("skillCd") or 0) <= 0 else 0]
+    return {"move": move, "aim": aim, "fire": fire, "util": util, "bomb": bomb, "cast": cast}
 
 
 def guarded_fire(obs: dict, move: int, aim: int, fire: list[int] | None = None) -> list[int]:
@@ -264,6 +270,49 @@ def commands_from_heads(
     if not safe:
         safe = [dict(WAIT)]
     return safe[:MAX_COMMANDS]
+
+
+def commands_from_split(
+    obs: dict,
+    move: int,
+    aim: int,
+    fire: int,
+    bomb: int,
+    cast: int,
+    legal: dict | None = None,
+    fire_guard: bool = False,
+) -> list[dict]:
+    """v8.9 heads. Cast and bomb are separate, so both can be queued.
+
+    Order matches the old util-first plan: skill, then bomb, then aim,
+    fire, and the move. The fire guard still depends on the chosen move
+    and aim; it does not couple the ability head.
+    """
+    me = obs["me"]
+    legal = legal if legal is not None else masks(obs)
+    if not (0 <= int(move) < N_MOVE) or not legal["move"][int(move)]:
+        move = 0
+    if not (0 <= int(aim) < N_AIM):
+        aim = int(me.get("turret") or 0) % 8
+    if fire_guard:
+        legal = dict(legal, fire=guarded_fire(obs, move, aim, legal["fire"]))
+    if not (0 <= int(fire) < N_FIRE) or not legal["fire"][int(fire)]:
+        fire = 0
+    bomb_mask = legal.get("bomb") or [1, 0]
+    if not (0 <= int(bomb) < N_BOMB) or int(bomb) >= len(bomb_mask) or not bomb_mask[int(bomb)]:
+        bomb = 0
+    cast_mask = legal.get("cast") or [1, 0]
+    if not (0 <= int(cast) < N_CAST) or int(cast) >= len(cast_mask) or not cast_mask[int(cast)]:
+        cast = 0
+    # Reuse the single-trunk builder. util 1 is skill, 2 is bomb, and it
+    # cannot emit both, so a bomb is appended after a cast.
+    util = 1 if int(cast) == 1 else (2 if int(bomb) == 1 else 0)
+    cmds = commands_from_heads(obs, move, aim, fire, util, legal=legal, fire_guard=False)
+    if int(cast) == 1 and int(bomb) == 1:
+        cmds = [{"type": "skill"}, {"type": "bomb"}] + [c for c in cmds if c.get("type") != "skill"]
+        if len(cmds) > MAX_COMMANDS:
+            cmds = cmds[:MAX_COMMANDS]
+    return cmds
 
 
 def sanitize_commands(commands, obs: dict | None = None) -> list[dict]:

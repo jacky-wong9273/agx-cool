@@ -220,7 +220,10 @@ function legalMasks(obs) {
   var fire = [1, ((+me.ammo || 0) >= 1 && (+me.fireCd || 0) <= 0) ? 1 : 0];
   var util = [1, (+me.skillCd || 0) <= 0 ? 1 : 0, ((+me.bombCd || 0) <= 0 && !me.bombActive) ? 1 : 0];
   var aim = [1, 1, 1, 1, 1, 1, 1, 1];
-  return { move: move, aim: aim, fire: fire, util: util };
+  var bombOk = (+me.bombCd || 0) <= 0 && !me.bombActive;
+  var bomb = [1, bombOk ? 1 : 0];
+  var cast = [1, (+me.skillCd || 0) <= 0 ? 1 : 0];
+  return { move: move, aim: aim, fire: fire, util: util, bomb: bomb, cast: cast };
 }
 
 // tank/v8/ricochet.py, one cell of shell flight on static terrain.
@@ -418,6 +421,18 @@ function commandsFromHeads(obs, move, aim, fire, util) {
   return safe;
 }
 
+function commandsFromSplit(obs, move, aim, fire, bomb, cast) {
+  var util = cast === 1 ? 1 : (bomb === 1 ? 2 : 0);
+  var cmds = commandsFromHeads(obs, move, aim, fire, util);
+  if (cast === 1 && bomb === 1) {
+    var rest = [];
+    for (var i = 0; i < cmds.length; i++) if (cmds[i].type !== "skill") rest.push(cmds[i]);
+    cmds = [{ type: "skill" }, { type: "bomb" }].concat(rest);
+    if (cmds.length > 16) cmds = cmds.slice(0, 16);
+  }
+  return cmds;
+}
+
 function argmaxMasked(arr, mask) {
   var best = -Infinity, bi = 0, saw = false;
   for (var i = 0; i < arr.length; i++) {
@@ -463,12 +478,22 @@ function prepLayer(name) {
 }
 
 var LAYER_NAMES = ["fc1", "fc2", "move", "aim", "fire", "util", "loadout", "value"];
+var SPLIT_LAYER_NAMES = [
+  "ability_fc1", "ability_fc2", "cast", "loadout", "value_ability",
+  "move_fc1", "move_fc2", "move", "value_move",
+  "shoot_fc1", "shoot_fc2", "aim", "fire", "bomb", "value_shoot"
+];
 var LAYERS = null;
+
+function splitArch() {
+  return typeof WEIGHTS !== "undefined" && WEIGHTS && WEIGHTS.arch === "v89";
+}
 
 function layers() {
   if (LAYERS === null) {
+    var names = splitArch() ? SPLIT_LAYER_NAMES : LAYER_NAMES;
     var out = {};
-    for (var i = 0; i < LAYER_NAMES.length; i++) out[LAYER_NAMES[i]] = prepLayer(LAYER_NAMES[i]);
+    for (var i = 0; i < names.length; i++) out[names[i]] = prepLayer(names[i]);
     LAYERS = out;
   }
   return LAYERS;
@@ -507,7 +532,66 @@ function relu(x) {
   return y;
 }
 
-function forwardNet(x) {
+function sigmoid(z) {
+  if (z - z !== 0) return z;
+  if (z >= 0) {
+    var e = Math.exp(-z);
+    return 1 / (1 + e);
+  }
+  var e2 = Math.exp(z);
+  return e2 / (1 + e2);
+}
+
+function forwardSplit(x, skillReady) {
+  if (!finiteArr(x)) return null;
+  var L = layers();
+  var a1 = relu(linear(x, L.ability_fc1));
+  if (!a1) return null;
+  var a2 = relu(linear(a1, L.ability_fc2));
+  if (!a2) return null;
+  var cast = linear(a2, L.cast);
+  var loadout = linear(a2, L.loadout);
+  var valueA = linear(a2, L.value_ability);
+  if (!cast || !loadout || !valueA || cast.length < 2) return null;
+  var raw = cast[1] - cast[0];
+  if (raw - raw !== 0) return null;
+  var ready = (skillReady === undefined || skillReady === null) ? 1 : +skillReady;
+  var gate = (ready > 0.5 && sigmoid(raw) > 0.5) ? 1 : 0;
+  var body = x.concat([gate, raw]);
+  var m1 = relu(linear(body, L.move_fc1));
+  if (!m1) return null;
+  var m2 = relu(linear(m1, L.move_fc2));
+  if (!m2) return null;
+  var s1 = relu(linear(body, L.shoot_fc1));
+  if (!s1) return null;
+  var s2 = relu(linear(s1, L.shoot_fc2));
+  if (!s2) return null;
+  var move = linear(m2, L.move);
+  var aim = linear(s2, L.aim);
+  var fire = linear(s2, L.fire);
+  var bomb = linear(s2, L.bomb);
+  var valueM = linear(m2, L.value_move);
+  var valueS = linear(s2, L.value_shoot);
+  if (!move || !aim || !fire || !bomb || !valueM || !valueS) return null;
+  return {
+    move: move,
+    aim: aim,
+    fire: fire,
+    bomb: bomb,
+    cast: cast,
+    loadout: loadout,
+    value_move: valueM[0],
+    value_shoot: valueS[0],
+    value_ability: valueA[0],
+    gate: gate,
+    raw_logit: raw,
+    fc1: a1,
+    fc2: a2
+  };
+}
+
+function forwardNet(x, skillReady) {
+  if (splitArch()) return forwardSplit(x, skillReady);
   if (!finiteArr(x)) return null;
   var L = layers();
   var h1 = relu(linear(x, L.fc1));
@@ -543,6 +627,7 @@ function act(o) {
     }
     var feat = encodeObs(obs);
     if (!finiteArr(feat)) return { commands: [{ type: "wait" }], speech: [] };
+    if (splitArch()) return actSplit(obs, o, feat);
     var logits = forwardNet(feat);
     if (!logits || !finiteArr(logits.fc1) || !finiteArr(logits.fc2) || !finiteArr(logits.move) || !finiteArr(logits.aim) || !finiteArr(logits.fire) || !finiteArr(logits.util) || !finiteArr(logits.loadout) || !finiteNum(logits.value)) {
       return { commands: [{ type: "wait" }], speech: [] };
@@ -563,4 +648,26 @@ function act(o) {
   } catch (e) {
     return { commands: [{ type: "wait" }], speech: [] };
   }
+}
+
+function actSplit(obs, o, feat) {
+  var ready = (+obs.me.skillCd || 0) <= 0 ? 1 : 0;
+  var logits = forwardNet(feat, ready);
+  if (!logits || !finiteArr(logits.move) || !finiteArr(logits.aim) || !finiteArr(logits.fire) || !finiteArr(logits.bomb) || !finiteArr(logits.cast) || !finiteArr(logits.loadout) || !finiteNum(logits.value_move) || !finiteNum(logits.value_shoot) || !finiteNum(logits.value_ability) || !finiteNum(logits.gate) || !finiteNum(logits.raw_logit)) {
+    return { commands: [{ type: "wait" }], speech: [] };
+  }
+  var mask = legalMasks(obs);
+  var cast = argmaxMasked(logits.cast, mask.cast);
+  var move = argmaxMasked(logits.move, mask.move);
+  var aim = argmaxMasked(logits.aim, mask.aim);
+  if (move < 0 || aim < 0 || cast < 0) return { commands: [{ type: "wait" }], speech: [] };
+  var fireMask = guardOn() ? guardedFire(obs, move, aim, mask.fire) : mask.fire;
+  var fire = argmaxMasked(logits.fire, fireMask);
+  var bomb = argmaxMasked(logits.bomb, mask.bomb);
+  if (fire < 0 || bomb < 0) return { commands: [{ type: "wait" }], speech: [] };
+  var commands = commandsFromSplit(obs, move, aim, fire, bomb, cast);
+  if (!commands.length) commands = [{ type: "wait" }];
+  var out = { commands: commands, speech: [] };
+  if (o.first) out.loadout = String(LOADOUT || "shield").slice(0, 16);
+  return out;
 }

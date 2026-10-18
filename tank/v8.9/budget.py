@@ -69,7 +69,7 @@ for (const o of obs) {
   ctx.act(o);
   acts.push(ms(process.cpuUsage(t)));
 }
-const count = (v) => (Array.isArray(v) || ArrayBuffer.isView(v) ? Array.from(v).reduce((n, x) => n + count(x), 0) : 1);
+const count = (v) => (Array.isArray(v) || ArrayBuffer.isView(v) ? Array.from(v).reduce((n, x) => n + count(x), 0) : (typeof v === "number" ? 1 : 0));
 const params = new vm.Script(
   "typeof WEIGHTS === 'undefined' ? null : WEIGHTS"
 ).runInContext(ctx);

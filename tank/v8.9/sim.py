@@ -77,15 +77,33 @@ from tank.v8.constants import (
     USELESS_MOVE_WALL,
     USELESS_SELF_BOMB,
     USELESS_WALL_FIRE,
+    V89_ACTIVE_HIT,
+    V89_ACTIVE_KILL,
+    V89_ACTIVE_STAR,
+    V89_CORE_HI,
+    V89_CORE_LO,
+    V89_CORE_MISS,
+    V89_MOVE_STAR,
+    V89_RICOCHET,
+    V89_SHOOT_BREAK,
+    V89_SHOOT_HIT,
+    V89_SHOOT_KILL,
+    V89_UNSEEN_CANCEL,
+    V89_UNSEEN_ENTER,
+    V89_WAVE,
     VISION_RANGE,
 )
 from tank.v8.reward import (
     BREADCRUMBS,
     PLACE_KEYS,
+    ability_idle_penalty,
+    dense_rank_bonus,
     forfeit_penalty,
+    life_loss_penalty,
     official_rules,
     place_bonus,
     points_place_bonus,
+    repair_pickup_bonus,
     shared_place_bonus,
     shares_ties,
     taken_out_penalty,
@@ -93,12 +111,39 @@ from tank.v8.reward import (
     uses_forfeit,
     uses_shaping,
     uses_taken_out,
+    v89_role_rewards,
     window_center,
     window_dense,
     window_idle,
 )
 from tank.v8 import ricochet
 
+_V89_PARTS = (
+    # Each name is one PPO payment. Shared signals are stored once per role
+    # so the three streams sum to the reward the trainer consumes. They stay 0
+    # unless reward_mode is ``v89``.
+    "rank_move",
+    "rank_shoot",
+    "rank_ability",
+    "wave_move",
+    "wave_shoot",
+    "wave_ability",
+    "idle_move",
+    "idle_shoot",
+    "idle_ability",
+    "active_move",
+    "active_shoot",
+    "active_ability",
+    "move_star",
+    "move_life",
+    "move_core",
+    "move_unseen",
+    "move_repair",
+    "shoot_kill",
+    "shoot_hit",
+    "shoot_break",
+    "shoot_ricochet",
+)
 REWARD_TERMS = (
     "dense",
     "taken_out",
@@ -110,7 +155,7 @@ REWARD_TERMS = (
     "move_wall",
     "self_bomb",
     "ability",
-)
+) + _V89_PARTS
 # The same reward split finer for the per-seat log: dense is stars + kills
 # + hp_lost + center. Both splits sum to the reward the seat was paid.
 # wall_fire, move_wall, self_bomb, and ability are the v8.8 charges. They
@@ -129,7 +174,7 @@ PART_TERMS = (
     "move_wall",
     "self_bomb",
     "ability",
-)
+) + _V89_PARTS
 RULES = ("v8.2", "official")
 # v8.2: brick and mound bounce a shell back, steel kills it, own shells pass
 # through their owner. platform: the rsi-tank-3.1 rules page plus the trace
@@ -347,6 +392,31 @@ class Tank:
     # Rival seats whose hits this tick took the hull to 0 or found it there.
     killers: set = field(default_factory=set)
     death_cause: str = "shell"
+    # v8.9 tick buckets. Physics ignores them. _rewards_v89 consumes and clears them.
+    v89_tick_kills: int = 0
+    v89_tick_active_kills: int = 0
+    v89_tick_hits: int = 0
+    v89_tick_active_hits: int = 0
+    v89_tick_breaks: int = 0
+    v89_tick_ricochets: int = 0
+    v89_tick_stars: int = 0
+    v89_tick_active_stars: int = 0
+    v89_tick_repairs: list = field(default_factory=list)
+    v89_tick_lives: list = field(default_factory=list)
+    v89_tick_cast: bool = False
+    v89_tick_hit: bool = False
+    v89_tick_star: bool = False
+    v89_idle: int = 0
+    v89_core: bool = False
+    v89_unseen: bool = False
+    v89_converted: bool = False
+    v89_unseen_paid: bool = False
+    v89_cancel_paid: bool = False
+    v89_core_paid: bool = False
+    v89_opp_w: bool = False
+    v89_star_w: bool = False
+    v89_repair_w: bool = False
+    v89_alive_w: int = 0
 
     @property
     def x(self) -> float:
@@ -485,6 +555,12 @@ class Match:
         # The v8.7 stages and the v8.6 bridge leave this false, so a steel
         # miss stays inside the ordinary wasted-shot count.
         self.ability_scale = bool(ability_scale)
+        # v8.9 three-role reward. Off for rank, default, and the v8.8 charges.
+        self.split_reward = reward_mode == "v89"
+        self.role_totals = [{"move": 0.0, "shoot": 0.0, "ability": 0.0} for _ in range(4)]
+        self.last_roles = [{"move": 0.0, "shoot": 0.0, "ability": 0.0} for _ in range(4)]
+        self.v89_kill_effect: set[tuple[int, int]] = set()
+        self._v89_open = [True, True, True, True]
         self.pending_abilities: list[dict] = []
         self.terms = [{k: 0.0 for k in REWARD_TERMS} for _ in range(4)]
         self.parts = [{k: 0.0 for k in PART_TERMS} for _ in range(4)]
@@ -913,6 +989,9 @@ class Match:
         self._acting = None
         self.fired = []
         self.ricochets = []
+        if self.split_reward:
+            self._v89_open = [t.alive for t in self.tanks]
+            self.v89_kill_effect.clear()
         self.clashes = []
         self.blocked = []
         self.explosions = []
@@ -935,6 +1014,8 @@ class Match:
         self._execute()
         self._move_shells()
         self._collect()
+        if self.split_reward:
+            self._v89_mark_position()
         self._decrement()
         if self.platform:
             self._resolve_deaths()
@@ -1225,7 +1306,7 @@ class Match:
             # Pierce keeps going through one brick or mound, including a
             # point-blank shot. Steel stops the shot and no shell is spawned.
             if t.pierce > 0 and self.tiles[ny][nx] in ("b", "m"):
-                self._damage_tile(nx, ny)
+                self._damage_tile(nx, ny, owner=t.seat)
                 t.pierce_useful += 1
                 farx, fary = nx + dx, ny + dy
                 if self.in_bounds(farx, fary) and not self.solid(farx, fary):
@@ -1234,7 +1315,7 @@ class Match:
                 self._waste(t, wall=False)
                 return
             wall = self.tiles[ny][nx] == "s"
-            self._damage_tile(nx, ny)
+            self._damage_tile(nx, ny, owner=t.seat)
             self._waste(t, wall=wall)
             return
         self._spawn_shell(t, nx, ny)
@@ -1368,6 +1449,9 @@ class Match:
 
     def _note_ability(self, t: Tank) -> None:
         """Remember one cast so it can be paid once inside the 40-tick horizon."""
+        if self.split_reward:
+            t.v89_tick_cast = True
+            t.v89_idle = 0
         if not self.ability_scale:
             return
         self.pending_abilities.append(
@@ -1497,14 +1581,17 @@ class Match:
         for s, _, _, _, _, blocks in stepped:
             if id(s) not in cancelled:
                 for x, y, amount in blocks:
-                    self._damage_tile(x, y, amount)
+                    self._damage_tile(x, y, amount, owner=s.owner)
         for s in self.shells:
             self._account(s)
         self.shells = [s for s in self.shells if s.alive]
 
     def _advance_platform(self, s: Shell, blocks: list | None = None) -> None:
         """One shell step. ``blocks`` collects the block damage instead of applying it (platform engine)."""
-        damage = self._damage_tile if blocks is None else (lambda x, y, amount=1: blocks.append((x, y, amount)))
+        if blocks is None:
+            damage = lambda x, y, amount=1, _owner=s.owner: self._damage_tile(x, y, amount, owner=_owner)
+        else:
+            damage = lambda x, y, amount=1: blocks.append((x, y, amount))
         cx, cy = s.ux // CELL_UNITS, s.uy // CELL_UNITS
         nx, ny, direc, bounces, outcome, struck = ricochet.step(self.tiles, cx, cy, s.direc, s.bounces)
         if outcome == ricochet.STOP:
@@ -1586,7 +1673,7 @@ class Match:
     def _shell_terrain(self, s: Shell, x: int, y: int, dx: int, dy: int) -> None:
         tile = self.tiles[y][x]
         if s.kind == "pierce" and tile in ("b", "m"):
-            self._damage_tile(x, y)
+            self._damage_tile(x, y, owner=s.owner)
             s.useful = True
             farx, fary = x + dx, y + dy
             if self.in_bounds(farx, fary) and not self.solid(farx, fary):
@@ -1596,7 +1683,7 @@ class Match:
                 return
             s.alive = False
             return
-        self._damage_tile(x, y)
+        self._damage_tile(x, y, owner=s.owner)
         if tile == "s" or s.bounces >= MAX_BOUNCES:
             s.alive = False
             s.wall = tile == "s" or not self.in_bounds(x, y)
@@ -1604,7 +1691,7 @@ class Match:
         s.bounces += 1
         s.direc = (s.direc + 4) % 8
 
-    def _damage_tile(self, x: int, y: int, amount: int = 1) -> None:
+    def _damage_tile(self, x: int, y: int, amount: int = 1, owner: int | None = None) -> None:
         if not self.in_bounds(x, y):
             return
         tile = self.tiles[y][x]
@@ -1616,6 +1703,8 @@ class Match:
             self.tiles[y][x] = "."
             self.hp_grid[y][x] = 0
             self.open_version += 1
+            if self.split_reward and owner is not None and tile in ("b", "m"):
+                self.tanks[owner].v89_tick_breaks += 1
 
     def _shell_meets(
         self, t: Tank, cell: tuple[int, int], start: tuple[int, int] | None, direc: int | None = None, box: bool = True, half: bool = True
@@ -1734,6 +1823,20 @@ class Match:
         if tank.spawn_guard > 0:
             self.hits.append((tank.seat, shooter, amount, amount, cause, at, source))
             return
+        if self.split_reward and shooter is not None and shooter != tank.seat:
+            who = self.tanks[shooter]
+            who.v89_tick_hits += 1
+            who.v89_tick_hit = True
+            who.v89_opp_w = True
+            if self._effect_up(who):
+                who.v89_tick_active_hits += 1
+        if (
+            self.split_reward
+            and shooter == tank.seat
+            and cause == "shell"
+            and getattr(source, "bounces", 0) > 0
+        ):
+            tank.v89_tick_ricochets += 1
         left = amount
         absorb = 0
         if tank.shield > 0 and tank.shield_hp > 0:
@@ -1752,6 +1855,14 @@ class Match:
             if shooter is not None and shooter != tank.seat:
                 self.tanks[shooter].events.append(["hit_dealt", dealt, tank.seat])
                 self.tanks[shooter].dealt_win += dealt
+        if (
+            tank.hp <= 0
+            and self.split_reward
+            and shooter is not None
+            and shooter != tank.seat
+            and self._effect_up(self.tanks[shooter])
+        ):
+            self.v89_kill_effect.add((shooter, tank.seat))
         if tank.hp <= 0:
             if self.platform:
                 # TRACE: every rival that hits on the killing tick is credited
@@ -1779,6 +1890,8 @@ class Match:
         tank.go_left = 0
         tank.lives -= 1
         tank.deaths += 1
+        if self.split_reward:
+            tank.v89_tick_lives.append((tank.lives, self.tick))
         # The life itself is not hp_lost. Taken-out is the only death reward.
         tank.shield = 0
         tank.shield_hp = 0
@@ -1798,6 +1911,10 @@ class Match:
             for seat in killers:
                 killer = self.tanks[seat]
                 killer.kills += 1
+                if self.split_reward:
+                    killer.v89_tick_kills += 1
+                    if (seat, tank.seat) in self.v89_kill_effect:
+                        killer.v89_tick_active_kills += 1
                 killer.events.append(["kill", tank.seat])
                 self._note({"type": "kill", "killer": seat, "victim": tank.seat})
         elif shooter == tank.seat:
@@ -1827,11 +1944,20 @@ class Match:
                     continue
                 if p.kind == "star":
                     t.stars += 1
+                    if self.split_reward:
+                        t.v89_tick_stars += 1
+                        t.v89_tick_star = True
+                        t.v89_star_w = True
+                        if self._effect_up(t):
+                            t.v89_tick_active_stars += 1
                     self._note({"type": "star", "seat": t.seat})
                     for other in self.tanks:
                         if other.seat != t.seat and other.lives > 0:
                             other.denied_win += 1
                 elif p.kind == "repair":
+                    if self.split_reward:
+                        t.v89_tick_repairs.append(t.hp)
+                        t.v89_repair_w = True
                     t.hp = min(MAX_HP, t.hp + 1)
                 elif p.kind == "ammo":
                     # TRACE: a crate sets 4 rounds (52 of 52 pickups at full ammo
@@ -1904,7 +2030,7 @@ class Match:
         cells, struck = self.blast(bomb.cell)
         self.explosions.append((bomb, cells))
         for x, y in struck:
-            self._damage_tile(x, y)
+            self._damage_tile(x, y, owner=bomb.owner)
         # platform TRACE: 420 of 420 tank-explosion pairs hit exactly the tanks
         # whose cell (the destination while moving) is in the cross.
         damage = BOMB_DAMAGE if self.platform else BOMB_DAMAGE_V82
@@ -2129,7 +2255,120 @@ class Match:
             still.append(cast)
         self.pending_abilities = still
 
+    @staticmethod
+    def _effect_up(t: Tank) -> bool:
+        """Shield, cloak, boost, or pierce is still counting. Repair is instant."""
+        return t.shield > 0 or t.cloak > 0 or t.boost > 0 or t.pierce > 0
+
+    def _v89_mark_position(self) -> None:
+        """Core and unseen, before the end-of-tick countdown drops a 1-tick cloak."""
+        for t in self.tanks:
+            if not (t.alive or self._v89_open[t.seat]):
+                continue
+            x, y = t.pos_cell
+            if V89_CORE_LO <= x <= V89_CORE_HI and V89_CORE_LO <= y <= V89_CORE_HI:
+                t.v89_core = True
+            grass = self.in_bounds(x, y) and self.tiles[y][x] == "g"
+            if grass or t.cloak > 0:
+                t.v89_unseen = True
+
+    def _rewards_v89(self) -> list[float]:
+        """Three PPO streams. Shared terms are copied onto every role."""
+        r = [0.0] * 4
+        self.last_roles = [{"move": 0.0, "shoot": 0.0, "ability": 0.0} for _ in range(4)]
+        terms = self.terms
+        parts = self.parts
+        roles = self.last_roles
+        totals = self.role_totals
+
+        def pay(seat: int, role: str, part: str, value: float) -> None:
+            value = float(value)
+            if value == 0.0:
+                return
+            r[seat] += value
+            roles[seat][role] += value
+            totals[seat][role] += value
+            terms[seat][part] += value
+            parts[seat][part] += value
+
+        over = self._contest_over()
+        close = self.tick % self.window == 0
+        rank = dense_rank_bonus([t.score() for t in self.tanks]) if close else None
+        for t in self.tanks:
+            seat = t.seat
+            if self._v89_open[seat] or t.alive:
+                t.v89_alive_w += 1
+            if t.v89_unseen and (t.v89_tick_hit or t.v89_tick_star):
+                t.v89_converted = True
+            unseen_pay = 0.0
+            if t.v89_unseen and not t.v89_unseen_paid:
+                t.v89_unseen_paid = True
+                unseen_pay += V89_UNSEEN_ENTER
+            if over and t.v89_unseen_paid and not t.v89_converted and not t.v89_cancel_paid:
+                unseen_pay += V89_UNSEEN_CANCEL
+                t.v89_cancel_paid = True
+            core_pay = 0.0
+            if over and not t.v89_core and not t.v89_core_paid:
+                core_pay = V89_CORE_MISS
+                t.v89_core_paid = True
+            life = 0.0
+            for lives_left, when in t.v89_tick_lives:
+                life += life_loss_penalty(lives_left, when)
+            repair = 0.0
+            for hp_before in t.v89_tick_repairs:
+                repair += repair_pickup_bonus(hp_before)
+            if t.v89_tick_cast or not t.alive or t.skill_cd != 0 or self._effect_up(t):
+                t.v89_idle = 0
+                idle = 0.0
+            else:
+                t.v89_idle += 1
+                idle = ability_idle_penalty(t.v89_idle)
+            wave = 0.0
+            if close and t.v89_alive_w > 0 and not (t.v89_opp_w or t.v89_star_w or t.v89_repair_w):
+                wave = V89_WAVE
+            rank_v = 0.0 if rank is None else rank[seat]
+            active = (
+                V89_ACTIVE_STAR * t.v89_tick_active_stars
+                + V89_ACTIVE_HIT * t.v89_tick_active_hits
+                + V89_ACTIVE_KILL * t.v89_tick_active_kills
+            )
+            for role in ("move", "shoot", "ability"):
+                pay(seat, role, f"rank_{role}", rank_v)
+                pay(seat, role, f"wave_{role}", wave)
+                pay(seat, role, f"idle_{role}", idle)
+                pay(seat, role, f"active_{role}", active)
+            pay(seat, "move", "move_star", V89_MOVE_STAR * t.v89_tick_stars)
+            pay(seat, "move", "move_life", life)
+            pay(seat, "move", "move_core", core_pay)
+            pay(seat, "move", "move_unseen", unseen_pay)
+            pay(seat, "move", "move_repair", repair)
+            pay(seat, "shoot", "shoot_kill", V89_SHOOT_KILL * t.v89_tick_kills)
+            pay(seat, "shoot", "shoot_hit", V89_SHOOT_HIT * t.v89_tick_hits)
+            pay(seat, "shoot", "shoot_break", V89_SHOOT_BREAK * t.v89_tick_breaks)
+            pay(seat, "shoot", "shoot_ricochet", V89_RICOCHET * t.v89_tick_ricochets)
+            t.v89_tick_kills = 0
+            t.v89_tick_active_kills = 0
+            t.v89_tick_hits = 0
+            t.v89_tick_active_hits = 0
+            t.v89_tick_breaks = 0
+            t.v89_tick_ricochets = 0
+            t.v89_tick_stars = 0
+            t.v89_tick_active_stars = 0
+            t.v89_tick_repairs = []
+            t.v89_tick_lives = []
+            t.v89_tick_cast = False
+            t.v89_tick_hit = False
+            t.v89_tick_star = False
+            if close:
+                t.v89_opp_w = False
+                t.v89_star_w = False
+                t.v89_repair_w = False
+                t.v89_alive_w = 0
+        return r
+
     def _rewards(self) -> list[float]:
+        if self.split_reward:
+            return self._rewards_v89()
         r = [0.0] * 4
         terms = self.terms
         parts = self.parts

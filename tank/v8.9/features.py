@@ -294,6 +294,19 @@ FEATURE_RANGES = (
 )
 
 
+# v8.9 move and shoot trunks read the 348-vector, then these two numbers.
+# They are not part of encode_obs. Index 348 is the gate, 349 the raw logit.
+SPLIT_EXTRA = (
+    ("ability_gate", 348, 349, "1 when skillCd is 0 and cast p>0.5, else 0"),
+    ("ability_logit", 349, 350, "raw cast logit, cast minus none, detached"),
+)
+
+
+def split_input_ranges() -> tuple[tuple[str, int, int, str], ...]:
+    """348 feature spans plus the two ability-ahead inputs on move and shoot."""
+    return feature_ranges() + SPLIT_EXTRA
+
+
 def feature_ranges() -> tuple[tuple[str, int, int, str], ...]:
     """Index spans of the 348-vector, one row per purpose.
 

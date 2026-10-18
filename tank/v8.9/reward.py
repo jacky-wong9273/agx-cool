@@ -54,6 +54,7 @@ from tank.v8.constants import (
     FORFEIT_RATE,
     FORFEIT_RESPAWN_TICKS,
     IDLE_STAR_PRESENT,
+    MAX_TICKS,
     PLACE_DEFAULT,
     PLACE_JACKY,
     PLACE_RANK,
@@ -66,6 +67,24 @@ from tank.v8.constants import (
     USELESS_MOVE_WALL,
     USELESS_SELF_BOMB,
     USELESS_WALL_FIRE,
+    V89_ABILITY_IDLE_COEF,
+    V89_ABILITY_IDLE_TAU,
+    V89_ACTIVE_HIT,
+    V89_ACTIVE_KILL,
+    V89_ACTIVE_STAR,
+    V89_CORE_MISS,
+    V89_LIFE3_COEF,
+    V89_LIFE_LOSS,
+    V89_MOVE_STAR,
+    V89_RANK_TABLE,
+    V89_REPAIR_BASE,
+    V89_RICOCHET,
+    V89_SHOOT_BREAK,
+    V89_SHOOT_HIT,
+    V89_SHOOT_KILL,
+    V89_UNSEEN_CANCEL,
+    V89_UNSEEN_ENTER,
+    V89_WAVE,
     WASTED_SHOT,
 )
 
@@ -256,13 +275,99 @@ def shaping_budget_fits() -> bool:
     return pile < float(PLACE_STEP) < float(PLACE_SPAN) and float(ABILITY_SUCCESS) == 2.0
 
 
+def shared_table_bonus(scores: list[int], table: tuple[float, ...]) -> list[float]:
+    """Place-style share of ``table`` on a higher-is-better score. Ties split the places they cover."""
+    keys = [(-int(s),) for s in scores]
+    order = sorted(range(len(scores)), key=lambda i: keys[i] + (i,))
+    out = [0.0] * len(scores)
+    rank = 0
+    while rank < len(order):
+        end = rank + 1
+        while end < len(order) and keys[order[end]] == keys[order[rank]]:
+            end += 1
+        share = sum(float(table[r]) for r in range(rank, end)) / (end - rank)
+        for r in range(rank, end):
+            out[order[r]] = share
+        rank = end
+    return out
+
+
+def dense_rank_bonus(scores: list[int]) -> list[float]:
+    """v8.9 points-rank: +0.15 / +0.05 / 0 / 0 every 50 ticks. Ties share. No end place."""
+    return shared_table_bonus(scores, V89_RANK_TABLE)
+
+
+def ability_idle_penalty(ticks: int) -> float:
+    """−0.1 · exp(t/80). ``ticks`` is the consecutive ready-idle streak and starts at 1."""
+    if ticks <= 0:
+        return 0.0
+    return float(V89_ABILITY_IDLE_COEF) * math.exp(float(ticks) / float(V89_ABILITY_IDLE_TAU))
+
+
+def life_loss_penalty(lives_left: int, tick: int) -> float:
+    """Life 1 and life 2 are −2. The eliminating death is −2 × (1200 − t) / 50.
+
+    ``lives_left`` is the count after the death. 2 is the first life lost,
+    1 the second, 0 the third.
+    """
+    if int(lives_left) > 0:
+        return float(V89_LIFE_LOSS)
+    return float(V89_LIFE3_COEF) * (float(MAX_TICKS) - float(tick)) / float(REWARD_WINDOW)
+
+
+def repair_pickup_bonus(hp_before: float) -> float:
+    """+(2.5 − hp_before). Full hull (3) is −0.5."""
+    return float(V89_REPAIR_BASE) - float(hp_before)
+
+
+def unseen_total(entered: bool, converted: bool) -> float:
+    """+1 for ever being unseen. −1 cancels it when that never becomes a hit or a star."""
+    if not entered:
+        return 0.0
+    return float(V89_UNSEEN_ENTER) + (0.0 if converted else float(V89_UNSEEN_CANCEL))
+
+
+def v89_role_rewards(events: dict) -> dict[str, float]:
+    """Split one seat-tick of v8.9 events into the three PPO rewards.
+
+    Shared keys (``rank``, ``wave``, ``idle``, and the ``active_*`` counts)
+    are added to every role. Move, shoot, and ability specifics stay on
+    their own role. Counts are already the tick's deltas.
+    """
+    rank = float(events.get("rank", 0.0))
+    wave = float(events.get("wave", 0.0))
+    idle = float(events.get("idle", 0.0))
+    active = (
+        float(V89_ACTIVE_STAR) * float(events.get("active_stars", 0.0))
+        + float(V89_ACTIVE_HIT) * float(events.get("active_hits", 0.0))
+        + float(V89_ACTIVE_KILL) * float(events.get("active_kills", 0.0))
+    )
+    shared = rank + wave + idle + active
+    move = (
+        shared
+        + float(V89_MOVE_STAR) * float(events.get("stars", 0.0))
+        + float(events.get("life", 0.0))
+        + float(events.get("core", 0.0))
+        + float(events.get("unseen", 0.0))
+        + float(events.get("repair", 0.0))
+    )
+    shoot = (
+        shared
+        + float(V89_SHOOT_KILL) * float(events.get("kills", 0.0))
+        + float(V89_SHOOT_HIT) * float(events.get("hits", 0.0))
+        + float(V89_SHOOT_BREAK) * float(events.get("breaks", 0.0))
+        + float(V89_RICOCHET) * float(events.get("ricochets", 0.0))
+    )
+    return {"move": move, "shoot": shoot, "ability": shared}
+
+
 def official_rules(mode: str) -> bool:
     """One live star, no spawn on an occupied site, stationary pickup, official standings.
 
-    Rank mode plays the platform rules. The v8.2 modes keep the v8.2
-    simulator so their runs reproduce.
+    Rank mode and the v8.9 split reward play the platform rules. The v8.2
+    modes keep the v8.2 simulator so their runs reproduce.
     """
-    return mode == "rank"
+    return mode in ("rank", "v89")
 
 
 def stops_clock(mode: str) -> bool:
@@ -270,6 +375,8 @@ def stops_clock(mode: str) -> bool:
 
     It makes no more decisions, so the place it is paid at match end is
     not shrunk by γ^(ticks it spent out). Under v8.2 a seat taken out at
-    t = 300 felt its place at 0.999^900 ≈ 0.41.
+    t = 300 felt its place at 0.999^900 ≈ 0.41. v8.9 has no end place, and
+    the same stop keeps the life-3 penalty from being discounted across the
+    ticks the seat can no longer act.
     """
-    return mode == "rank"
+    return mode in ("rank", "v89")
