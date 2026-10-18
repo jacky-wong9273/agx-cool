@@ -2,7 +2,7 @@
 
 ## 2026-10-18 — layout only, not a tip
 
-Nothing was posted to agx.cool. `poker/runscript.js` and `tank/runscript.js` are unchanged.
+Nothing was posted to agx.cool. `poker/runscript.js` (MAIN v9, sha256 `c85b255a1ced…`) and `tank/runscript.js` (v8.6 TEST tip, sha256 `e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1`) are unchanged from `main`.
 
 - **Why:** Jacky’s locked layout. One folder per paradigm on `main`, data off `main`, one train branch per revision.
 - **What changed:** Version source folders `poker/v8`, `poker/v9`, `poker/v10`, `tank/v8` through `tank/v8.7`. Match dumps removed from `docs/*/traces/`. Train lines are `train/poker-v10` and `train/tank-v8.7`, not this commit.
