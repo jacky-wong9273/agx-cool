@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# Jacky's one command for tank v8.8. The full run is:
+# Jacky's one command for tank v8.9. The full run is:
 #   bash tank/v8/run.sh --full
-# --full plays 50000 rounds x 1200 ticks on a 348 -> 128 -> 128 trunk
-# (--hidden 128), on CUDA when present and on CPU otherwise. The first 2000
-# rounds drop the star wave 5, 4, 3, 2 and write no checkpoint. Rounds
-# 2001-40000 are the platform's one star, four learning nets. The last
-# 10000 true-copy those nets to eight, each with its own Adam, and shuffle
-# in the edge clearer (edge.js), kill-focus (hunter.js), v5, and v6: three
-# matches a round. The learning rate re-warms to the full peak at each warm
-# boundary and every 5000 rounds after that. Weights are not reset. The tip
-# is taken only from the last 10000. There is no early stop. Without --full
-# a CPU-only torch runs the 2-round x 100-tick smoke.
+# --full plays 50000 rounds x 1200 ticks. There is no warm block. Rounds
+# 1-40000 are the platform's one star, four learning nets, one match, and
+# the learning rate re-warms every 5000 rounds. Weights are not reset.
+# Rounds 40001-50000 true-copy those nets to eight, each with its own Adam,
+# and shuffle in the edge clearer (edge.js), kill-focus (hunter.js), v5,
+# and v6: three matches a round. The tip is taken only from that last
+# block. Each bot is three trunks (move / shoot / ability, about 60/30/10
+# of ~64k parameters). The ability trunk runs first and feeds a gate into
+# the other two. CUDA when present, CPU otherwise. There is no early stop.
+# Without --full a CPU-only torch runs the 2-round x 100-tick smoke.
+# v8.8 exactly: bash tank/v8/run.sh --full --curriculum v88
 # v8.7 exactly: bash tank/v8/run.sh --full --curriculum v87
 #   (or --curriculum stages): 1000 at 5 stars, 5000 at 3 on the center
 #   column, 4000 at one star. Re-warm fractions 1, 1/2, 1/4. Stage finals
@@ -68,7 +69,7 @@
 # are not rebuilt, except the four new ones at the v8.8 4-to-8 copy.
 # See docs/tank/v8/TRAINING.md.
 set -euo pipefail
-echo "======== VERSION tank-v8.8 ========"
+echo "======== VERSION tank-v8.9 ========"
 VER="$(cd "$(dirname "$0")" && pwd)"
 # Parent of the tank/ package. Copying tank/ is enough; no other repo path is required.
 ROOT="$(cd "$VER/../.." && pwd)"

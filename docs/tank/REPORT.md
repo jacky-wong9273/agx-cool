@@ -28,6 +28,15 @@ Raw exports for version 3 live on `main` under `traces/` (the version-3 ship com
 
 ## Change + results log (newest first)
 
+### 2026-10-18 — tank v8.9 three trunks, no warm (train branch, not a tip)
+
+Minor cut under v8. Branched from `train/tank-v8.8` @ `31484ec` (PR #75 lineage, parent `4f7a2a4`). Not merged. Not tipped. `tank/runscript.js` is untouched.
+
+- **Why:** The warm tip camped and shot walls (`docs/tank/traces/2026-10-18_v3_e2a26cd7c0db_*`: avg 0.30, ~67% wall-fire, 2 stars against ~88). One shared trunk could not unlearn that without dragging the walk and the cast. The end place ±9 was a single noisy number. The v8.8 ability success / waste pair (±2 / ±3) forced casts.
+- **What changed:** Three trunks per bot, 38,439 move / 19,255 shoot / 6,415 ability (64,109 total, about 60/30/10). The 348-vector is unchanged. Indexes 348 and 349 are a detached ability gate (`skill ready ∧ p>0.5`) and the raw cast logit, fed to move and shoot. `--full` is curriculum `v89`: no warm, rounds 1–40000 one star with an LR re-warm every 5000, rounds 40001–50000 the 4→8 copy plus the v8.8 teachers, tip only in that last block. Reward magnitudes are `LOCK — AD hard-block` constants. `--curriculum v88` still runs the previous plan. Detail and the reward table are in `docs/tank/v8/TRAINING.md`.
+- **Data-driven results:** No trained v8.9 net. `--full` was not started. Nothing posted.
+- **Traces:** The warm-tip pointer above. No new match traces.
+
 ### 2026-10-18 — tank v8.8 ability-scale and 50k curriculum (train branch, not a tip)
 
 Minor cut under v8. Source is PR #75 @ `4f7a2a4`. AD HARD-BLOCK PASS #75 @ 4f7a2a4.

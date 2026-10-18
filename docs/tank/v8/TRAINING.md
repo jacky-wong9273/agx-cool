@@ -1,15 +1,111 @@
-# Tank v8.8 training
+# Tank v8.9 training
 
-This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.8 cut. v8.8 is stacked on v8.7 (`cursor/tank-v8-7-star-stages-cc72`, PR #66, `cbbb26e`). The trunk stays 348 → 128 → 128. Dense stays +2 a star, +3 a kill, and −0.5 a hull point. The place table stays +9 / +3 / −3 / −9. What changes is the length, who sits down, and a few shaping charges.
+This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.9 cut. The package lives in `tank/v8.9` and `tank/v8` points at it. `tank/runscript.js` is not part of this cut. Nothing here is tipped, and this branch does not merge to `main`.
 
-`--full` is this 50000-round plan. `--curriculum v87` (or `stages`) is the v8.7 10000-round A/B/C plan. `--curriculum v86` is the 50-round warm-up and the 200-round bridge.
+`--full` is the v8.9 plan. `--curriculum v88` is the previous 50000-round plan (one shared trunk, warm block, ability-scale charges). `--curriculum v87` (or `stages`) is the v8.7 10000-round A/B/C plan. `--curriculum v86` is the 50-round warm-up and the 200-round bridge.
 
 ```bash
-bash tank/v8/run.sh --full                         # v8.8: 50000 rounds
+bash tank/v8/run.sh --full                         # v8.9: 50000 rounds, three trunks, no warm
+bash tank/v8/run.sh --full --curriculum v88        # v8.8: warm, then one star, then the late tip
 bash tank/v8/run.sh --full --curriculum v87        # v8.7 stages (stages is the same plan)
 bash tank/v8/run.sh --full --curriculum v86        # v8.6: 50 warm rounds, then the 200-round bridge
 bash tank/v8/run.sh --full --league v85            # v8.5 exactly
 ```
+
+## What v8.9 changes, and why
+
+### Warm-tip camp and wall-fire become three trunks
+
+A warm multi-star file taught the single trunk to camp and shoot walls. The traces `docs/tank/traces/2026-10-18_v3_e2a26cd7c0db_*` are that failure: average score 0.30, about 67% wallish shots, 2 stars against about 88. v8.8 answered by not tipping the warm block. v8.9 drops the warm block and splits the policy. Move, shoot, and ability no longer share one trunk, so a wall-fire update does not drag the walk, and a cast update does not drag the aim.
+
+Each bot is about 64,109 parameters, the same size as the old 348 → 128 → 128 net (64,151). The split is move 38,439 (87, 84), shoot 19,255 (47, 45), ability 6,415 (17, 19): about 60% / 30% / 10%. That is per bot, not the roster total. Widths are `V89_MOVE_HIDDEN`, `V89_SHOOT_HIDDEN`, and `V89_ABILITY_HIDDEN`. Init is the same Gaussian as the single trunk: Kaiming on each trunk, policy and value heads `N(0, 0.01²)`, zero biases.
+
+The shared map stays **348** floats. `encode_obs` is unchanged. Move and shoot then read two more numbers that are not in that map:
+
+| Index | Name | What it is |
+| --- | --- | --- |
+| 0:1 | tick | normalized match clock |
+| 1:5 | loadout | skill one-hot |
+| 5:30 | self | hull, turret, hp, ammo, cooldowns, effects |
+| 30:69 | rivals | four rival slots |
+| 69:117 | pickups | stars, ammo, repair |
+| 117:159 | shells | nearest shells |
+| 159:175 | bombs | nearest bombs |
+| 175:325 | tiles | 5×5 terrain |
+| 325:341 | board | score, lives, alive |
+| 341:348 | events | the last tick's events |
+| 348:349 | ability gate | 1 only when `skillCd == 0` and cast `p > 0.5` |
+| 349:350 | ability logit | raw cast logit, cast minus none |
+
+Indexes 348 and 349 are detached. A move or shoot step does not train the ability trunk. PPO stores the gate from the decision and replays it, so a later ability update does not rewrite the input the move and shoot log-probs were computed on.
+
+### Heads
+
+Action spaces stay independent. The fire guard still refuses a shot that would bounce onto the mover; that is legality, not a learned coupling. Cast does not mask bomb.
+
+| Trunk | Heads |
+| --- | --- |
+| ability | cast (none / skill), loadout (locked on this roster, so it is not sampled), value |
+| move | 5 directions (wait + four faces), value |
+| shoot | aim (8), fire (no / yes), bomb (no / yes), value |
+
+The ability trunk runs first. `p = sigmoid(cast − none)`. The gate is 1 only when the skill is off cooldown and `p > 0.5` (a tie at 0.5 stays shut). Move and shoot see that gate and the raw logit.
+
+One Adam covers all three trunks of a bot. The 4→8 true copy still copies weights and Adam moments into a separate optimizer per new bot.
+
+### No warm, so core −2 can stand next to one star
+
+v8.8 needed a warm wave because the breadcrumb and the +8 star coefficient were what walked a corner seat inward. v8.9 has no warm checkpoints and no warm saves. From round 1 the wave is one star, bombs are legal, the breadcrumb is off, and the move net is charged **−2** if it never enters the core cells `[8..12]²` on the 21×21 map (center 10,10). One star is **+2**. Missing the core costs the same as missing that star, so the walk is paid on the game the tip will play.
+
+### Dense rank instead of a noisy end −9
+
+The old place term paid +9 / +3 / −3 / −9 once, at the end, from a noisy ranking. v8.9 pays a points-rank every 50 ticks from the official score `3×kills + 2×stars + 2×lives`: **+0.15 / +0.05 / 0 / 0**. Ties share the places they cover. There is no end place.
+
+### A gentle ability idle instead of a force-cast
+
+v8.8 charged ability success **+2** and ability waste **−3**, which pushed a cast even when the cast did nothing. v8.9 drops both. While `skillCd == 0` and the effect is down, consecutive idle ticks `t` (starting at 1) cost **−0.1 · exp(t/80)** on all three nets. A cast, a cooldown, or an effect that is up resets the streak. While an effect is up, every net also receives **+2 / star**, **+0.5 / on-target hit**, and **+3 / kill** on top of the move and shoot terms. The cast is worth taking because the effect pays, not because the cast itself is a jackpot.
+
+### Curriculum `v89`
+
+| Rounds | What happens |
+| --- | --- |
+| 1–40000 | One star. Four nets, one match. Learning rate re-warms to the peak every 5000 rounds. No weight reset, no optimizer reset. Held check every 500 rounds. Those checks do not tip. |
+| 40001–50000 | Three matches a round. True copy 4→8, each copy its own Adam. Teachers are the v8.8 set: edge clearer (`edge.js`, pierce), kill-focus (`hunter.js`, boost), v5, v6. Held check every 200 rounds. **Only this block can tip.** |
+
+There is no warm block. `--full` selects this plan. A 2-round smoke of v89 writes no `tip.json`.
+
+### Reward terms
+
+Shared terms are paid to move, shoot, and ability, so each critic sees them. The seat row's `reward` is the sum of the three streams (shared terms counted three times). Magnitudes below are `LOCK — AD hard-block` constants in `tank/v8/constants.py`.
+
+| Term | Who | Magnitude | When |
+| --- | --- | --- | --- |
+| points-rank | all three | +0.15 / +0.05 / 0 / 0 | every 50 ticks, ties share |
+| empty wave | all three | −0.5 | once per full window with no opponent hit, no star, and no repair kit |
+| ability idle | all three | −0.1 · exp(t/80) | `skillCd == 0`, effect down, streak `t` from 1; reset on cast |
+| effect star | all three | +2 | a star taken while the effect is up, on top of the move star |
+| effect hit | all three | +0.5 | an on-target hit while the effect is up |
+| effect kill | all three | +3 | a kill while the effect is up, on top of the shoot kill |
+| star | move | +2 | each star |
+| life 1 or life 2 | move | −2 | the first or second death |
+| life 3 | move | −2 × (1200 − t) / 50 | the eliminating death, `t` the tick, 1200 the match length |
+| core miss | move | −2 | never entered `[8..12]²` |
+| unseen enter | move | +1 | ever stood on grass or under cloak |
+| unseen cancel | move | −1 | that entry never became an opponent hit or a star |
+| repair kit | move | +(2.5 − hp_before) | pickup, `MAX_HP` is 3 |
+| kill | shoot | +3 | each kill |
+| on-target hit | shoot | +1 | a rival hit, including a full shield absorb |
+| break | shoot | +0.25 | a brick or mound that reaches 0 |
+| ricochet | shoot | −3 | own shell with `bounces > 0` hits the owner |
+| ammo waste | — | none | dropped |
+| end place | — | none | dropped |
+| ability success / waste | — | none | the v8.8 ±2 / ±3 charges are dropped |
+
+## Previous cut: v8.8
+
+v8.8 is `--curriculum v88`, stacked on v8.7 (`cursor/tank-v8-7-star-stages-cc72`, PR #66, `cbbb26e`). The trunk stays 348 → 128 → 128. Dense stays +2 a star, +3 a kill, and −0.5 a hull point. The place table stays +9 / +3 / −3 / −9. What changes is the length, who sits down, and a few shaping charges.
+
+`--curriculum v88` is that 50000-round plan.
 
 ## What v8.8 changes, and why
 

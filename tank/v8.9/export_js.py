@@ -48,7 +48,7 @@ def weights_literal(weights: dict, compact: bool) -> str:
         return json.dumps(weights)
     items = []
     for key, value in weights.items():
-        if key.endswith("_shape"):
+        if key.endswith("_shape") or not isinstance(value, list):
             body = json.dumps(value)
         else:
             body = "[" + float32_text(value) + "]"

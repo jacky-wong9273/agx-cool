@@ -25,7 +25,12 @@ Shipping runscript: `tank/runscript.js` · branch policy: develop on `dev`, ship
 
 ## v8
 
-v8.8 is a minor cut under v8, on `train/tank-v8.8`. It is not the shipping model.
+v8.9 is a minor cut under v8, on a train branch off `train/tank-v8.8`. It is not the shipping model.
+
+- **Why:** The warm tip camped and shot walls. Splitting move, shoot, and ability, dropping the warm block, and replacing the end −9 and the force-cast charges is the next cut. Parent is PR #75 @ `4f7a2a4` (`31484ec`).
+- **What:** Three trunks per bot, 38,439 / 19,255 / 6,415 parameters (64,109 total). The 348-vector is unchanged; indexes 348 and 349 are the detached ability gate and raw logit. `--full` is curriculum `v89`: no warm, one star for 40,000 rounds, tip only on rounds 40,001–50,000. Detail is `docs/tank/v8/TRAINING.md`.
+
+v8.8 is the previous minor cut, on `train/tank-v8.8`. It is not the shipping model. `--curriculum v88` still runs it.
 
 - **Why:** Ability-scale charges and a 50000-round curriculum. Warm TEST tip v3 soft-watch `2026-10-18_v3_e2a26cd7c0db` failed (avg 0.30 / wall-fire), which is why warm ≠ tip.
 - **What:** PR #75 @ `4f7a2a4`. AD HARD-BLOCK PASS #75 @ 4f7a2a4. Warm 2000 writes nothing. The next 38000 one-star rounds observe and do not write `tip.json`. The tip is the last 10000 only, after v8.7. Detail is `docs/tank/v8/TRAINING.md`.
@@ -34,6 +39,7 @@ v8.8 is a minor cut under v8, on `train/tank-v8.8`. It is not the shipping model
 
 | Version | Branch tip | Hypothesis | Notes |
 | --- | --- | --- | --- |
+| v8.9 | train branch off `train/tank-v8.8` @ `31484ec` | Three trunks, no warm, dense rank, gentle ability idle | Minor under v8. Not a tip. ~64k params per bot, 60/30/10. Parent PR #75 @ `4f7a2a4`. |
 | v8.8 | `train/tank-v8.8` (PR #75 `4f7a2a4`) | Ability-scale charges, 50000-round curriculum | Minor under v8. AD HARD-BLOCK PASS #75 @ 4f7a2a4. Late-block tip only, after v8.7. Warm TEST tip v3 soft-watch fail (avg 0.30 / wall-fire) is why warm ≠ tip. |
 | H1.0.z | this `dev` branch | Cloak Ambush, five-cell star clock, mid-ring grass | Not posted. Replaces shield. Tip v4 waits on PA. |
 | H1.0.x | `main` version 3 / `dev` `c8cb4ef` | Naked star abort at range 4, critical `hp ≤ 1`, center pre-cast | Posted as version 3. Gate miss: kill-gate 3/4, stars median 1.5. |

@@ -68,20 +68,41 @@ from tank.v8.constants import (
     V88_ROUNDS,
     V88_WARM_ROUNDS,
     V88_WARM_STEP,
+    V89_ABILITY_IDLE_COEF,
+    V89_ABILITY_IDLE_TAU,
+    V89_ACTIVE_HIT,
+    V89_ACTIVE_KILL,
+    V89_ACTIVE_STAR,
+    V89_CORE_MISS,
+    V89_LIFE3_COEF,
+    V89_LIFE_LOSS,
+    V89_MOVE_STAR,
+    V89_RANK_TABLE,
+    V89_REPAIR_BASE,
+    V89_RICOCHET,
+    V89_ROUNDS,
+    V89_SHOOT_BREAK,
+    V89_SHOOT_HIT,
+    V89_SHOOT_KILL,
+    V89_UNSEEN_CANCEL,
+    V89_UNSEEN_ENTER,
+    V89_WAVE,
     WASTED_SHOT,
 )
 from tank.v8.export_js import render_module
-from tank.v8.features import encode_obs, feature_dim, feature_names, feature_ranges
+from tank.v8.features import encode_obs, feature_dim, feature_names, feature_ranges, split_input_ranges
 from tank.v8.model import (
     POLICY_HEAD_STD,
     POLICY_HEADS,
     VALUE_HEAD_STD,
     DecisionNet,
+    SplitNet,
     export_state,
     hidden_text,
     init_std,
     load_state,
     param_count,
+    split_param_counts,
     weights_sha256,
 )
 from tank.v8.parity import check_features, check_forward, kit_view, run_js
@@ -99,6 +120,10 @@ from tank.v8.reward import (
     shaping_budget_fits,
     shaping_budget_typical,
     uses_taken_out,
+    ability_idle_penalty,
+    dense_rank_bonus,
+    life_loss_penalty,
+    repair_pickup_bonus,
     window_center,
     window_dense,
     window_idle,
@@ -159,12 +184,17 @@ from tank.v8.train import (
     V86,
     V88_EARLY,
     V88_LATE,
+    V89_EARLY,
+    V89_LATE,
     apply_skill_once_mask,
     true_copy_nets,
     v88_blocks,
     v88_eval_due,
     v88_round_settings,
     v88_seating,
+    v89_blocks,
+    v89_eval_due,
+    v89_round_settings,
     write_round_sample,
 )
 
@@ -1125,10 +1155,20 @@ class TrainScheduleTests(unittest.TestCase):
         full = parse_args(["--full"])
         apply_defaults(full)
         self.assertFalse(full.smoke)
-        self.assertEqual(full.rounds, V88_ROUNDS)
-        self.assertEqual(full.curriculum, "v88")
-        self.assertTrue(full.ability_scale)
-        self.assertTrue(full.skill_once)
+        self.assertEqual(full.rounds, V89_ROUNDS)
+        self.assertEqual(full.curriculum, "v89")
+        self.assertFalse(full.ability_scale)
+        self.assertFalse(full.skill_once)
+        self.assertTrue(full.split_reward)
+        self.assertEqual(full.wasted_shot, 0.0)
+        v88 = parse_args(["--full", "--curriculum", "v88"])
+        apply_defaults(v88)
+        self.assertEqual(v88.rounds, V88_ROUNDS)
+        self.assertEqual(v88.curriculum, "v88")
+        self.assertTrue(v88.ability_scale)
+        self.assertTrue(v88.skill_once)
+        self.assertFalse(v88.split_reward)
+        self.assertEqual(v88.wasted_shot, 0.05)
         self.assertEqual(full.stage_rounds, (1000, 5000, 4000))
         self.assertEqual(sum(full.stage_rounds), 10_000)
         self.assertEqual(full.stage_rewarm, 50)
@@ -1203,6 +1243,10 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertEqual(len(plans), 3)
         self.assertEqual(
             [bots for bots, _seed in plans],
+            [[0, V89_EARLY.v5, V89_EARLY.v6, 1], [1, V89_EARLY.v5, V89_EARLY.v6, 2], [2, V89_EARLY.v5, V89_EARLY.v6, 3]],
+        )
+        self.assertEqual(
+            [bots for bots, _seed in scripted_plans(v88)],
             [[0, V88_EARLY.v5, V88_EARLY.v6, 1], [1, V88_EARLY.v5, V88_EARLY.v6, 2], [2, V88_EARLY.v5, V88_EARLY.v6, 3]],
         )
         staged_plans = scripted_plans(staged)
@@ -2498,7 +2542,7 @@ class RankRewardTests(unittest.TestCase):
         self.assertIn("bridge=2/2 p=0.500", text)
         self.assertNotIn("bridge=3/2", text)
         self.assertIn(
-            "| Seat | Bot | stars | kills | hp_lost | taken_out | place | idle | denied | center | wasted | wall | move | bomb | ability | Total |",
+            "| Seat | Bot | stars | kills | hp_lost | taken_out | place | idle | denied | center | wasted | wall | move | bomb | ability | rank_m | rank_s | rank_a | wave_m | wave_s | wave_a | idle_m | idle_s | idle_a | act_m | act_s | act_a | mv_star | mv_life | mv_core | mv_hide | mv_kit | sh_kill | sh_hit | sh_brk | sh_rico | Total |",
             sample,
         )
         self.assertEqual((summary["cut"], summary["reward"], summary["bridge"]), ("v8.6", "rank", 2))
@@ -2849,6 +2893,12 @@ def _moving_obs(obs: dict, src, dest, frac: float, hull: int) -> dict:
 TRACES = Path(__file__).resolve().parents[3] / "docs" / "tank" / "traces"
 
 
+def _need_trace(path: Path) -> None:
+    """Platform replay blobs live outside this train tree. Skip rather than fail closed."""
+    if not Path(path).is_file():
+        raise unittest.SkipTest(f"trace fixture is not in this tree: {Path(path).name}")
+
+
 class PlatformReplayTests(unittest.TestCase):
     """The TEST-account matches of 2026-10-16 at 10:25 and 10:30 HKT (tip 2e509701829d)."""
 
@@ -2860,7 +2910,9 @@ class PlatformReplayTests(unittest.TestCase):
     def _check(self, job: str) -> dict:
         from tank.v8.replay_check import check, load
 
-        return check(load(TRACES / f"2026-10-16_test_v2_2e509701829d_{job}_replay.json"))
+        path = TRACES / f"2026-10-16_test_v2_2e509701829d_{job}_replay.json"
+        _need_trace(path)
+        return check(load(path))
 
     def test_every_shell_tick_matches_the_simulator_step(self):
         for job, want in self.REPLAYS.items():
@@ -3063,6 +3115,7 @@ class PlatformEngineTests(unittest.TestCase):
 
         for job in PlatformReplayTests.REPLAYS:
             stem = TRACES / f"2026-10-16_test_v2_2e509701829d_{job}"
+            _need_trace(Path(f"{stem}_replay.json"))
             rep = pc.load_replay(Path(f"{stem}_replay.json"))
             tr = pc.load_training(Path(f"{stem}_training.jsonl"))
             c, bad = Counter(), []
@@ -3104,6 +3157,7 @@ class ViewerExportTests(unittest.TestCase):
 
         for job in PlatformReplayTests.REPLAYS:
             path = TRACES / f"2026-10-16_test_v2_2e509701829d_{job}_replay.json"
+            _need_trace(path)
             plat, shadow = ve.from_replay(path), ve.shadow(path)
             totals = shadow["result"]["totals"]
             self.assertEqual((totals["frames"], totals["diff_frames"], totals["call_mismatch"]), (len(plat["frames"]) - 1, 0, 0), job)
@@ -3143,6 +3197,7 @@ class ViewerExportTests(unittest.TestCase):
 
         page = (ve.VIEWER / "index.html").read_text()
         self.assertIn(f'"{ve.FORMAT}"', page)
+        _need_trace(ve.DATA / "index.json")
         index = json.loads((ve.DATA / "index.json").read_text())
         for entry in index["traces"]:
             self.assertTrue((ve.DATA / entry["file"]).exists(), entry["file"])
@@ -3406,7 +3461,10 @@ class FireGuardTests(unittest.TestCase):
     def test_flags_default_by_reward_and_reproduce_v83(self):
         rank = parse_args(["--full"])
         apply_defaults(rank)
-        self.assertEqual((rank.shell_rules, rank.fire_guard, rank.wasted_shot), ("platform", True, 0.05))
+        self.assertEqual((rank.shell_rules, rank.fire_guard, rank.wasted_shot), ("platform", True, 0.0))
+        v88 = parse_args(["--full", "--curriculum", "v88"])
+        apply_defaults(v88)
+        self.assertEqual(v88.wasted_shot, 0.05)
         legacy = parse_args(["--full", "--reward", "default"])
         apply_defaults(legacy)
         self.assertEqual((legacy.shell_rules, legacy.fire_guard, legacy.wasted_shot), ("v8.2", False, 0.0))
@@ -3572,6 +3630,7 @@ class BudgetTests(unittest.TestCase):
     def test_recorded_calls_are_the_tip_inputs_before_the_budget_ran_out(self):
         from tank.v8.budget import recorded_observations, recorded_traces
 
+        _need_trace(TRACES / "2026-10-16_test_v2_2e509701829d_58ceb87b-24ec-4b04-9d61-94549681742a_training.jsonl")
         traces = recorded_traces(TRACES)
         self.assertEqual([t["job_id"][:8] for t in traces], ["58ceb87b", "ee749840"])
         self.assertEqual([len(t["calls"]) for t in traces], [171, 142])
@@ -3583,6 +3642,7 @@ class BudgetTests(unittest.TestCase):
     def test_zero_skipping_runtime_picks_the_dense_actions_and_saturation_fills_the_trunk(self):
         from tank.v8.budget import recorded_observations, saturate
 
+        _need_trace(TRACES / "2026-10-16_test_v2_2e509701829d_58ceb87b-24ec-4b04-9d61-94549681742a_training.jsonl")
         calls = recorded_observations(TRACES)
         rows = [{"kind": "act", "obs": o} for o in calls]
         x = []
@@ -4562,7 +4622,7 @@ class AbilityScaleTests(unittest.TestCase):
 
         import tank.v8.train as train_mod
 
-        args = parse_args(["--full", "--rounds", "1", "--ticks", "8", "--skip-frozen", "--hidden", "8"])
+        args = parse_args(["--full", "--curriculum", "v88", "--rounds", "1", "--ticks", "8", "--skip-frozen", "--hidden", "8"])
         apply_defaults(args)
         self.assertTrue(args.skill_once)
         torch.manual_seed(0)
@@ -4600,7 +4660,7 @@ class AbilityScaleTests(unittest.TestCase):
             self.assertEqual(calls[1][1], 0)
 
         ppo_args = parse_args(
-            ["--full", "--rounds", "1", "--ticks", "40", "--skip-frozen", "--gamma", "1", "--hidden", "8"]
+            ["--full", "--curriculum", "v88", "--rounds", "1", "--ticks", "40", "--skip-frozen", "--gamma", "1", "--hidden", "8"]
         )
         apply_defaults(ppo_args)
         self.assertTrue(ppo_args.ability_scale)
@@ -4741,6 +4801,321 @@ class AbilityScaleTests(unittest.TestCase):
             train.v88_eval_due = real_due
             train.held_league = real_held
             train.V88_WARM_ROUNDS = real_warm
+
+
+class V89Tests(unittest.TestCase):
+    """Three trunks, the no-warm curriculum, and the locked v8.9 reward."""
+
+    def test_three_trunks_share_about_64k_at_60_30_10(self):
+        counts = split_param_counts(348)
+        self.assertEqual(counts, {"move": 38439, "shoot": 19255, "ability": 6415, "total": 64109})
+        self.assertEqual(sum(p.numel() for p in SplitNet(348).parameters()), counts["total"])
+        self.assertLess(abs(counts["total"] - 64151), 100)
+        self.assertAlmostEqual(counts["move"] / counts["total"], 0.60, places=2)
+        self.assertAlmostEqual(counts["shoot"] / counts["total"], 0.30, places=2)
+        self.assertAlmostEqual(counts["ability"] / counts["total"], 0.10, places=2)
+        self.assertEqual(feature_dim(), 348)
+        extra = split_input_ranges()
+        self.assertEqual(extra[-2][:3], ("ability_gate", 348, 349))
+        self.assertEqual(extra[-1][:3], ("ability_logit", 349, 350))
+        self.assertEqual(feature_ranges()[-1][2], 348)
+
+    def test_split_weights_are_gaussian_and_the_gate_is_strict(self):
+        torch.manual_seed(20261018)
+        net = SplitNet(348)
+        for name, layer in net.named_modules():
+            if not isinstance(layer, torch.nn.Linear):
+                continue
+            w = layer.weight.detach().double().reshape(-1)
+            want = init_std(name, layer.in_features)
+            self.assertEqual(int(torch.count_nonzero(w)), w.numel(), name)
+            self.assertEqual(int(torch.count_nonzero(layer.bias)), 0, name)
+            tol = 0.05 if w.numel() > 1000 else 0.25
+            self.assertLess(abs(float(w.std()) / want - 1), tol, name)
+        x = torch.zeros(1, 348)
+        with torch.no_grad():
+            net.cast.weight.zero_()
+            net.cast.bias.copy_(torch.tensor([0.0, 2.0]))
+        ready = net(x, torch.ones(1))
+        self.assertEqual(float(ready["gate"]), 1.0)
+        self.assertGreater(float(torch.sigmoid(ready["raw_logit"])), 0.5)
+        blocked = net(x, torch.zeros(1))
+        self.assertEqual(float(blocked["gate"]), 0.0)
+        with torch.no_grad():
+            net.cast.bias.zero_()
+        tied = net(x, torch.ones(1))
+        self.assertEqual(float(tied["gate"]), 0.0)
+        extra = torch.tensor([[0.0, -4.0]])
+        replay = net(x, torch.ones(1), extra)
+        self.assertEqual(float(replay["gate"]), 0.0)
+        self.assertAlmostEqual(float(replay["raw_logit"]), -4.0)
+        net.zero_grad()
+        moved = net(x, torch.ones(1))
+        (moved["move"].sum() + moved["aim"].sum()).backward()
+        self.assertIsNone(net.ability_fc1.weight.grad)
+        self.assertIsNotNone(net.move_fc1.weight.grad)
+
+    def test_dense_rank_ties_and_the_locked_curves(self):
+        self.assertEqual(V89_RANK_TABLE, (0.15, 0.05, 0.0, 0.0))
+        self.assertEqual(dense_rank_bonus([9, 4, 2, 0]), [0.15, 0.05, 0.0, 0.0])
+        self.assertEqual(dense_rank_bonus([5, 5, 1, 0]), [0.10, 0.10, 0.0, 0.0])
+        self.assertTrue(all(abs(v - 0.05) < 1e-12 for v in dense_rank_bonus([3, 3, 3, 3])))
+        self.assertEqual(life_loss_penalty(2, 10), V89_LIFE_LOSS)
+        self.assertEqual(life_loss_penalty(1, 400), V89_LIFE_LOSS)
+        self.assertAlmostEqual(life_loss_penalty(0, 0), V89_LIFE3_COEF * 1200 / 50)
+        self.assertAlmostEqual(life_loss_penalty(0, 600), V89_LIFE3_COEF * (1200 - 600) / 50)
+        self.assertAlmostEqual(life_loss_penalty(0, 1200), 0.0)
+        self.assertEqual(ability_idle_penalty(0), 0.0)
+        self.assertAlmostEqual(ability_idle_penalty(1), V89_ABILITY_IDLE_COEF * math.exp(1 / V89_ABILITY_IDLE_TAU))
+        self.assertAlmostEqual(ability_idle_penalty(80), V89_ABILITY_IDLE_COEF * math.e)
+        self.assertAlmostEqual(ability_idle_penalty(160), V89_ABILITY_IDLE_COEF * math.exp(2))
+        self.assertLess(ability_idle_penalty(160), ability_idle_penalty(1))
+        self.assertAlmostEqual(repair_pickup_bonus(3), V89_REPAIR_BASE - 3)
+        self.assertAlmostEqual(repair_pickup_bonus(1), 1.5)
+
+    def test_sim_pays_rank_ties_life3_idle_core_and_unseen(self):
+        tied = _open_match(reward_mode="v89", max_ticks=50)
+        tied.tick = 50
+        paid = tied._rewards_v89()
+        for seat in range(4):
+            self.assertAlmostEqual(tied.parts[seat]["rank_move"], 0.05)
+            self.assertAlmostEqual(tied.parts[seat]["rank_shoot"], 0.05)
+            self.assertAlmostEqual(tied.parts[seat]["rank_ability"], 0.05)
+            self.assertEqual(tied.parts[seat]["place"], 0.0)
+            self.assertAlmostEqual(sum(tied.last_roles[seat].values()), paid[seat])
+        ahead = _open_match(reward_mode="v89", max_ticks=50)
+        ahead.tick = 50
+        ahead.tanks[0].kills = 1
+        ahead._rewards_v89()
+        share = (0.05 + 0.0 + 0.0) / 3
+        self.assertAlmostEqual(ahead.parts[0]["rank_move"], 0.15)
+        for seat in (1, 2, 3):
+            self.assertAlmostEqual(ahead.parts[seat]["rank_ability"], share)
+
+        dead = _open_match(reward_mode="v89", max_ticks=5, loadouts=["shield"] * 4)
+        victim = dead.tanks[0]
+        victim.lives = 1
+        victim.hp = 1
+        victim.spawn_guard = 0
+        dead.begin()
+        dead.hurt(victim, 1, shooter=1, cause="shell")
+        dead.finish({})
+        self.assertEqual(victim.lives, 0)
+        self.assertAlmostEqual(dead.parts[0]["move_life"], life_loss_penalty(0, 1))
+        self.assertAlmostEqual(dead.parts[1]["shoot_kill"], V89_SHOOT_KILL)
+        self.assertAlmostEqual(dead.parts[1]["shoot_hit"], V89_SHOOT_HIT)
+        self.assertEqual(dead.parts[1]["ability"], 0.0)
+
+        idle = _open_match(reward_mode="v89", max_ticks=4, loadouts=["shield"] * 4)
+        _step(idle)
+        _step(idle)
+        self.assertAlmostEqual(idle.parts[0]["idle_move"], ability_idle_penalty(1) + ability_idle_penalty(2))
+        self.assertAlmostEqual(idle.parts[0]["idle_shoot"], idle.parts[0]["idle_move"])
+        self.assertAlmostEqual(idle.parts[0]["idle_ability"], idle.parts[0]["idle_move"])
+        _step(idle, {0: [{"type": "skill"}]})
+        self.assertEqual(idle.tanks[0].v89_idle, 0)
+        self.assertAlmostEqual(idle.parts[0]["idle_ability"], ability_idle_penalty(1) + ability_idle_penalty(2))
+
+        core = _open_match(reward_mode="v89", max_ticks=1)
+        _step(core)
+        for seat in range(4):
+            self.assertFalse(core.tanks[seat].v89_core)
+            self.assertAlmostEqual(core.parts[seat]["move_core"], V89_CORE_MISS)
+        entered = _open_match(reward_mode="v89", max_ticks=1)
+        _put(entered.tanks[0], 10, 10)
+        _step(entered)
+        self.assertTrue(entered.tanks[0].v89_core)
+        self.assertEqual(entered.parts[0]["move_core"], 0.0)
+        self.assertAlmostEqual(entered.parts[1]["move_core"], V89_CORE_MISS)
+
+        missed = _open_match(reward_mode="v89", max_ticks=1)
+        _set_tile(missed, 1, 1, "g")
+        _step(missed)
+        self.assertTrue(missed.tanks[0].v89_unseen)
+        self.assertTrue(missed.tanks[0].v89_cancel_paid)
+        self.assertFalse(missed.tanks[0].v89_converted)
+        self.assertAlmostEqual(missed.parts[0]["move_unseen"], V89_UNSEEN_ENTER + V89_UNSEEN_CANCEL)
+        kept = _open_match(reward_mode="v89", max_ticks=1)
+        _set_tile(kept, 1, 1, "g")
+        kept.pickups.append(Pickup("star", kept.tanks[0].ux, kept.tanks[0].uy))
+        _step(kept)
+        self.assertTrue(kept.tanks[0].v89_converted)
+        self.assertFalse(kept.tanks[0].v89_cancel_paid)
+        self.assertAlmostEqual(kept.parts[0]["move_unseen"], V89_UNSEEN_ENTER)
+        self.assertAlmostEqual(kept.parts[0]["move_star"], V89_MOVE_STAR)
+
+    def test_repair_break_ricochet_and_active_effect(self):
+        repair = _open_match(reward_mode="v89", max_ticks=1)
+        repair.tanks[0].hp = 1
+        repair.pickups.append(Pickup("repair", repair.tanks[0].ux, repair.tanks[0].uy))
+        _step(repair)
+        self.assertEqual(repair.tanks[0].hp, 2)
+        self.assertAlmostEqual(repair.parts[0]["move_repair"], repair_pickup_bonus(1))
+        self.assertEqual(repair.parts[0]["shoot_break"], 0.0)
+
+        brick = _open_match(reward_mode="v89", max_ticks=1)
+        _set_tile(brick, 5, 5, "b")
+        brick.begin()
+        brick._damage_tile(5, 5, owner=0)
+        self.assertEqual(brick.tanks[0].v89_tick_breaks, 0)
+        brick._damage_tile(5, 5, owner=0)
+        self.assertEqual(brick.tanks[0].v89_tick_breaks, 1)
+        brick.finish({})
+        self.assertAlmostEqual(brick.parts[0]["shoot_break"], V89_SHOOT_BREAK)
+
+        bounce = _open_match(reward_mode="v89", max_ticks=1)
+        bounce.tanks[0].spawn_guard = 0
+
+        class _Shell:
+            bounces = 1
+
+        bounce.begin()
+        bounce.hurt(bounce.tanks[0], 1, bounce.tanks[0].seat, "shell", source=_Shell())
+        bounce.finish({})
+        self.assertAlmostEqual(bounce.parts[0]["shoot_ricochet"], V89_RICOCHET)
+        self.assertEqual(bounce.parts[0]["shoot_kill"], 0.0)
+
+        active = _open_match(reward_mode="v89", max_ticks=1, loadouts=["shield"] * 4)
+        active.tanks[0].shield = 4
+        active.tanks[0].shield_hp = 2
+        active.pickups.append(Pickup("star", active.tanks[0].ux, active.tanks[0].uy))
+        _step(active)
+        for role in ("move", "shoot", "ability"):
+            self.assertAlmostEqual(active.parts[0][f"active_{role}"], V89_ACTIVE_STAR)
+        self.assertAlmostEqual(active.parts[0]["move_star"], V89_MOVE_STAR)
+        self.assertEqual(active.parts[0]["ability"], 0.0)
+
+    def test_ppo_role_rewards_match_the_seat_total(self):
+        args = parse_args(
+            ["--full", "--curriculum", "v89", "--rounds", "1", "--ticks", "24", "--skip-frozen", "--gamma", "1"]
+        )
+        apply_defaults(args)
+        self.assertTrue(args.split_reward)
+        self.assertEqual(args.wasted_shot, 0.0)
+        self.assertFalse(args.ability_scale)
+        torch.manual_seed(3)
+        nets = [SplitNet(feature_dim()) for _ in range(4)]
+        traj, stats = play_round(
+            nets, None, random.Random(3), args, "cpu", False, groups=[[0, 1, 2, 3]], league=V89_EARLY
+        )
+        for st in stats:
+            for row in st["seats"]:
+                self.assertAlmostEqual(sum(row["parts"].values()), row["reward"], places=6)
+                self.assertAlmostEqual(sum(row["terms"].values()), row["reward"], places=6)
+                roles = row["role_rewards"]
+                self.assertAlmostEqual(sum(roles.values()), row["reward"], places=6)
+                self.assertEqual(row["parts"]["place"], 0.0)
+                self.assertEqual(row["parts"]["ability"], 0.0)
+                bot = int(row["bot"])
+                if bot < 4:
+                    self.assertAlmostEqual(sum(tr.reward for tr in traj[bot]), row["reward"], places=6)
+                    self.assertAlmostEqual(sum(tr.reward_move for tr in traj[bot]), roles["move"], places=6)
+                    self.assertAlmostEqual(sum(tr.reward_shoot for tr in traj[bot]), roles["shoot"], places=6)
+                    self.assertAlmostEqual(sum(tr.reward_ability for tr in traj[bot]), roles["ability"], places=6)
+                    self.assertTrue(all(tr.mask_cast is not None for tr in traj[bot]))
+        opt = torch.optim.Adam(nets[0].parameters(), lr=1e-4)
+        info = ppo_update(nets[0], opt, traj[0], args, "cpu", entropy=0.01)
+        self.assertGreater(info.get("steps", 0), 0)
+        self.assertTrue(math.isfinite(info["kl"]))
+
+    def test_curriculum_has_no_warm_and_tips_only_the_late_block(self):
+        blocks = v89_blocks()
+        self.assertEqual(blocks[0]["start"], 1)
+        self.assertEqual(blocks[-1]["end"], V89_ROUNDS)
+        self.assertFalse(any(block["block"] == "warm" for block in blocks))
+        self.assertEqual(sum(block["end"] - block["start"] + 1 for block in blocks), V89_ROUNDS)
+        early = [block for block in blocks if block["block"] == "early"]
+        late = [block for block in blocks if block["block"] == "late"]
+        self.assertEqual(len(early), 8)
+        self.assertEqual(len(late), 2)
+        self.assertTrue(all(block["wave"] == 1 and not block["copy"] for block in early))
+        self.assertEqual(late[0]["start"], 40001)
+        self.assertTrue(late[0]["copy"])
+        self.assertFalse(late[1]["copy"])
+        args = parse_args(["--full"])
+        apply_defaults(args)
+        self.assertAlmostEqual(v89_round_settings(1, args)["lr"], 1e-3 / 50)
+        self.assertAlmostEqual(v89_round_settings(50, args)["lr"], 1e-3)
+        self.assertAlmostEqual(v89_round_settings(5000, args)["lr"], 1e-4)
+        self.assertGreater(v89_round_settings(5001, args)["lr"], 1e-4)
+        self.assertGreater(v89_round_settings(5001, args)["lr"], v89_round_settings(1, args)["lr"])
+        self.assertEqual(v89_round_settings(1, args)["stars_per_wave"], 1)
+        self.assertEqual(v89_round_settings(1, args)["center_coef"], 0.0)
+        self.assertEqual(v89_round_settings(1, args)["block"], "early")
+        self.assertFalse(v89_round_settings(40000, args)["copy"])
+        self.assertTrue(v89_round_settings(40001, args)["copy"])
+        self.assertEqual(v89_round_settings(40001, args)["block"], "late")
+        self.assertFalse(v89_round_settings(40002, args)["copy"])
+        self.assertTrue(v89_eval_due(500))
+        self.assertTrue(v89_eval_due(40000))
+        self.assertFalse(v89_eval_due(40001))
+        self.assertFalse(v89_eval_due(40100))
+        self.assertTrue(v89_eval_due(40200))
+        self.assertTrue(v89_eval_due(50000))
+        torch.manual_seed(1)
+        nets = [SplitNet(8) for _ in range(4)]
+        opts = [torch.optim.Adam(net.parameters(), lr=1e-3) for net in nets]
+        parent = nets[0].move_fc1.weight.detach().clone()
+        true_copy_nets(nets, opts, 8, 8, "cpu")
+        self.assertEqual(len(nets), 8)
+        self.assertTrue(torch.equal(nets[4].move_fc1.weight, parent))
+        self.assertIsNot(opts[0], opts[4])
+
+    def test_short_run_writes_no_tip_and_js_matches(self):
+        import tank.v8.train as train
+
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = Path(tmp) / "train.txt"
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    summary = train.main(
+                        [
+                            "--full",
+                            "--curriculum",
+                            "v89",
+                            "--rounds",
+                            "2",
+                            "--ticks",
+                            "12",
+                            "--skip-frozen",
+                            "--skip-eval",
+                            "--sample-every",
+                            "0",
+                            "--out",
+                            tmp,
+                            "--log",
+                            str(log_path),
+                        ]
+                    )
+                finally:
+                    stop_train_log()
+            text = log_path.read_text()
+            root = Path(tmp)
+        self.assertEqual(summary["cut"], "v8.9")
+        self.assertEqual(summary["curriculum"], "v89")
+        self.assertEqual(summary["rounds_ran"], 2)
+        self.assertEqual(summary["star_warmup_ran"], 0)
+        self.assertIsNone(summary["best_round"])
+        self.assertEqual(summary["params"], 64109)
+        self.assertEqual(summary["params_by_trunk"]["move"], 38439)
+        self.assertIn("tank v8.9", text)
+        self.assertIn("block=early", text)
+        self.assertIn("stars_per_wave=1", text)
+        self.assertIn("split=on", text)
+        self.assertNotIn("block=warm", text)
+        self.assertFalse((root / "checkpoints" / "tip.json").exists())
+        self.assertLessEqual(summary["parity_forward_max_abs"], 1e-5)
+        torch.manual_seed(9)
+        net = SplitNet(feature_dim())
+        gen = random.Random(4)
+        vectors = [[gen.uniform(-1, 1) for _ in range(feature_dim())] for _ in range(2)]
+        with tempfile.TemporaryDirectory() as tmp:
+            worst = check_forward(net, vectors, Path(tmp), "shield")
+        self.assertLessEqual(worst, 1e-5)
+        back = load_state(export_state(net))
+        self.assertIsInstance(back, SplitNet)
+        for name, tensor in net.state_dict().items():
+            self.assertTrue(torch.equal(back.state_dict()[name], tensor), name)
 
 
 if __name__ == "__main__":
