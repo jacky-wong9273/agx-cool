@@ -4879,6 +4879,8 @@ class V89Tests(unittest.TestCase):
         tied.tick = 50
         for tank in tied.tanks:
             tank.v89_core = True
+            tank.v89_opp_w = True
+            tank.skill_cd = 1
         paid = tied._rewards_v89()
         for seat in range(4):
             self.assertAlmostEqual(tied.parts[seat]["rank_move"], 0.05)
@@ -4896,6 +4898,8 @@ class V89Tests(unittest.TestCase):
         ahead.tanks[0].kills = 1
         for tank in ahead.tanks:
             tank.v89_core = True
+            tank.v89_opp_w = True
+            tank.skill_cd = 1
         ahead._rewards_v89()
         share = (0.05 + 0.0 + 0.0) / 3
         self.assertAlmostEqual(ahead.parts[0]["rank_move"], 0.15)
