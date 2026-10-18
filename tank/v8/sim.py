@@ -80,9 +80,6 @@ from tank.v8.constants import (
     V89_ACTIVE_HIT,
     V89_ACTIVE_KILL,
     V89_ACTIVE_STAR,
-    V89_CORE_HI,
-    V89_CORE_LO,
-    V89_CORE_MISS,
     V89_MOVE_STAR,
     V89_RICOCHET,
     V89_SHOOT_BREAK,
@@ -101,6 +98,7 @@ from tank.v8.reward import (
     forfeit_penalty,
     life_loss_penalty,
     official_rules,
+    path_wave_pay,
     place_bonus,
     points_place_bonus,
     repair_pickup_bonus,
@@ -133,7 +131,7 @@ _V89_PARTS = (
     "active_ability",
     "move_star",
     "move_life",
-    "move_core",
+    "move_path",
     "move_unseen",
     "move_repair",
     "shoot_kill",
@@ -404,8 +402,13 @@ class Tank:
     v89_tick_hit: bool = False
     v89_tick_star: bool = False
     v89_idle: int = 0
-    # Entered the 5×5 mid during the current 50-tick wave. Reset on close.
-    v89_core: bool = False
+    # Open-path cells to the v8.9 target at the end of the last tick this
+    # life. None until the first baseline, and again after a death, so a
+    # respawn is not charged for the jump back to spawn.
+    v89_path_mark: int | None = None
+    # Running sum of move_path inside the current 50-tick wave. The cap
+    # reads this; the window close resets it. The mark itself is not reset.
+    v89_path_wave: float = 0.0
     v89_unseen: bool = False
     v89_converted: bool = False
     v89_unseen_paid: bool = False
@@ -572,6 +575,10 @@ class Match:
         self.open_version = 0
         self._path_key: tuple | None = None
         self._path_grid: list[list[int]] = []
+        # v8.9 path shaping. Separate from the v8.5 breadcrumb cache: the
+        # target is the live star, else the map center, not every star site.
+        self._v89_path_key: tuple | None = None
+        self._v89_path_cache: list[list[int]] = []
         self._los_cache: dict = {}
         self.tick = 0
         self.shells: list[Shell] = []
@@ -694,6 +701,81 @@ class Match:
         x, y = tank.cell if tank.alive else SPAWN_CELLS[self.spawn_of(tank.seat)]
         d = grid[y][x] if 0 <= y < len(grid) and 0 <= x < len(grid[y]) else -1
         return PATH_FAR if d < 0 else min(d, PATH_FAR)
+
+    def v89_path_targets(self) -> tuple:
+        """The live star cells, or the floored map center when none is up.
+
+        The center is ``size // 2`` — cell (10, 10) on a 21-map — the same
+        cell ``_center_dist`` uses, which is the center of the 5×5 mid
+        ``[8..12]²``. This is not ``star_path_targets``. That v8.5 helper
+        falls back to every passable star site, the places a star might
+        spawn. This term aims at the star that is live, else the mid.
+        """
+        stars = tuple(sorted({p.cell for p in self.pickups if p.alive and p.kind == "star"}))
+        if stars:
+            return stars
+        return ((self.size // 2, self.size // 2),)
+
+    def _v89_path_grid(self) -> list[list[int]]:
+        """Walking cells to ``v89_path_targets``, via the v8.5 ``path_field`` BFS."""
+        key = (self.open_version, self.v89_path_targets())
+        if key != self._v89_path_key:
+            self._v89_path_key = key
+            self._v89_path_cache = path_field(self.tiles, key[1])
+        return self._v89_path_cache
+
+    def _v89_walk_dist(self, tank: Tank) -> int:
+        """Open-path cells from this tank's cell to the current v8.9 target.
+
+        Same cap as the v8.5 breadcrumb (``PATH_FAR`` when the cell cannot
+        be walked). The cell is ``tank.cell``, which on the platform engine
+        is the destination of a move in progress, so the step is counted
+        when the go is committed.
+        """
+        return self._grid_dist(tank.cell, self._v89_path_grid())
+
+    def _v89_reward_dist(self, tank: Tank) -> int:
+        """Distance the path term uses after this tick's pickups.
+
+        Collecting the last live star lands on it. The pickup is already
+        gone when rewards run, so the step would otherwise be measured
+        against the center. Count that arrival as 0. The next tick measures
+        the center (or the next star) from this mark.
+        """
+        if tank.v89_tick_stars and not any(p.alive and p.kind == "star" for p in self.pickups):
+            return 0
+        return self._v89_walk_dist(tank)
+
+    def _v89_note_path(self) -> None:
+        """Baseline a seat that has no path mark, before this tick's slide.
+
+        The first tick, and the first tick after a death cleared the mark,
+        start from the cell the seat already occupies. The slide can then
+        be paid, and the respawn itself is not. A mark already set is the
+        previous tick's distance and is left alone, including across a
+        star spawn.
+        """
+        for t in self.tanks:
+            if t.alive and t.v89_path_mark is None:
+                t.v89_path_mark = self._v89_walk_dist(t)
+
+    def _v89_path_pay(self, t: Tank) -> float:
+        """This tick's move-trunk path potential, after the wave cap.
+
+        A dead seat pays 0 and drops the mark, so the jump to spawn is not
+        a path event. Unchanged distance pays 0. Visiting the mid is not
+        an input.
+        """
+        if not t.alive:
+            t.v89_path_mark = None
+            return 0.0
+        d_now = self._v89_reward_dist(t)
+        prev = t.v89_path_mark
+        t.v89_path_mark = d_now
+        if prev is None:
+            return 0.0
+        pay, t.v89_path_wave = path_wave_pay(prev, d_now, t.v89_path_wave)
+        return pay
 
     def in_bounds(self, x: int, y: int) -> bool:
         return 0 <= x < self.size and 0 <= y < self.size
@@ -971,6 +1053,8 @@ class Match:
         self.tick += 1
         self.deaths_this_tick = []
         self._spawn_scheduled()
+        if self.split_reward:
+            self._v89_note_path()
         acting = self.seats_to_act()
         for seat in acting:
             self.tanks[seat].last_call = self.tick
@@ -2258,13 +2342,15 @@ class Match:
         return t.shield > 0 or t.cloak > 0 or t.boost > 0 or t.pierce > 0
 
     def _v89_mark_position(self) -> None:
-        """Core and unseen, before the end-of-tick countdown drops a 1-tick cloak."""
+        """Unseen, before the end-of-tick countdown drops a 1-tick cloak.
+
+        The old never-mid flag lived here. Path shaping does not read a
+        visit to ``[8..12]²``.
+        """
         for t in self.tanks:
             if not (t.alive or self._v89_open[t.seat]):
                 continue
             x, y = t.pos_cell
-            if V89_CORE_LO <= x <= V89_CORE_HI and V89_CORE_LO <= y <= V89_CORE_HI:
-                t.v89_core = True
             grass = self.in_bounds(x, y) and self.tiles[y][x] == "g"
             if grass or t.cloak > 0:
                 t.v89_unseen = True
@@ -2307,11 +2393,6 @@ class Match:
             if over and t.v89_unseen_paid and not t.v89_converted and not t.v89_cancel_paid:
                 unseen_pay += V89_UNSEEN_CANCEL
                 t.v89_cancel_paid = True
-            core_pay = 0.0
-            # Same 50-tick close as rank and the empty wave. Never-mid only:
-            # a seat that entered [8..12]² this wave is not charged.
-            if close and not t.v89_core:
-                core_pay = V89_CORE_MISS
             life = 0.0
             for lives_left, when in t.v89_tick_lives:
                 life += life_loss_penalty(lives_left, when)
@@ -2340,7 +2421,7 @@ class Match:
                 pay(seat, role, f"active_{role}", active)
             pay(seat, "move", "move_star", V89_MOVE_STAR * t.v89_tick_stars)
             pay(seat, "move", "move_life", life)
-            pay(seat, "move", "move_core", core_pay)
+            pay(seat, "move", "move_path", self._v89_path_pay(t))
             pay(seat, "move", "move_unseen", unseen_pay)
             pay(seat, "move", "move_repair", repair)
             pay(seat, "shoot", "shoot_kill", V89_SHOOT_KILL * t.v89_tick_kills)
@@ -2365,7 +2446,7 @@ class Match:
                 t.v89_star_w = False
                 t.v89_repair_w = False
                 t.v89_alive_w = 0
-                t.v89_core = False
+                t.v89_path_wave = 0.0
         return r
 
     def _rewards(self) -> list[float]:

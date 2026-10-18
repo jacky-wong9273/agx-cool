@@ -257,8 +257,10 @@ from tank.v8.constants import (
     V89_ACTIVE_HIT,
     V89_ACTIVE_KILL,
     V89_ACTIVE_STAR,
-    V89_CORE_MISS,
     V89_LIFE_LOSS,
+    V89_PATH_CLOSER,
+    V89_PATH_FARTHER,
+    V89_PATH_WAVE_CAP,
     V89_MOVE_STAR,
     V89_RANK_TABLE,
     V89_REPAIR_BASE,
@@ -2827,7 +2829,7 @@ SEAT_REWARD_COLUMNS = (
     ("active_ability", "act_a"),
     ("move_star", "mv_star"),
     ("move_life", "mv_life"),
-    ("move_core", "mv_core"),
+    ("move_path", "mv_path"),
     ("move_unseen", "mv_hide"),
     ("move_repair", "mv_kit"),
     ("shoot_kill", "sh_kill"),
@@ -3384,7 +3386,8 @@ def main(argv: list[str] | None = None) -> dict:
             f"idle={V89_ABILITY_IDLE_COEF:g}*exp(t/{V89_ABILITY_IDLE_TAU:g}) "
             f"active_star={V89_ACTIVE_STAR:g} active_hit={V89_ACTIVE_HIT:g} active_kill={V89_ACTIVE_KILL:g} "
             f"move_star={V89_MOVE_STAR:g} life={V89_LIFE_LOSS:g} "
-            f"core={V89_CORE_MISS:g}/wave rank_book=move wave_book=move "
+            f"path=+{V89_PATH_CLOSER:g}/-{V89_PATH_FARTHER:g} cap=±{V89_PATH_WAVE_CAP:g}/wave "
+            f"rank_book=move wave_book=move "
             f"unseen={V89_UNSEEN_ENTER:g}/{V89_UNSEEN_CANCEL:g} "
             f"repair_base={V89_REPAIR_BASE:g} shoot_kill={V89_SHOOT_KILL:g} "
             f"shoot_hit={V89_SHOOT_HIT:g} shoot_break={V89_SHOOT_BREAK:g} ricochet={V89_RICOCHET:g} "

@@ -53,9 +53,9 @@ The ability trunk runs first. `p = sigmoid(cast − none)`. The gate is 1 only w
 
 One Adam covers all three trunks of a bot. The 4→8 true copy still copies weights and Adam moments into a separate optimizer per new bot.
 
-### No warm, so the mid is charged on the live one-star game
+### No warm, so the walk is shaped on the live one-star game
 
-v8.8 needed a warm wave because the breadcrumb and the +8 star coefficient were what walked a corner seat inward. v8.9 has no warm checkpoints and no warm saves. From round 1 the wave is one star, bombs are legal, and the breadcrumb is off. One star is **+2**. The move net is charged **−1** on each 50-tick close when that seat never entered the core cells `[8..12]²` on the 21×21 map (center 10,10, a 5×5). Standing in that mid is not punished. The walk is paid on the game the tip will play.
+v8.8 needed a warm wave because the breadcrumb and the +8 star coefficient were what walked a corner seat inward. v8.9 has no warm checkpoints and no warm saves. From round 1 the wave is one star, bombs are legal, and the v8.5 breadcrumb coefficient is off. One star is **+2**. The move net is paid each tick for a shorter true walk to the live star, or to the mid center when no star is up. Visiting that mid is not a penalty. The walk is paid on the game the tip will play.
 
 ### Dense rank instead of a noisy end −9
 
@@ -74,12 +74,25 @@ A live `--full` through about rounds 600–1300 took almost no stars and suicide
 - Breakable hits at +0.25 were an easy farm. Clearing brick and mound paid more, and more often, than the +2 star, and stars stayed near 0.
 - `mv_core` was −2 on almost every seat. The charge was once per match, and almost every seat never entered the 5×5 mid. A seat that missed the mid for all 24 waves paid the same −2 as a seat that missed one, and the charge did not share the 50-tick close that rank and the empty wave already use.
 
-The dial, still `LOCK — AD hard-block` constants in `tank/v8/constants.py`:
+Life, break, rank, and the empty wave stay `LOCK — AD hard-block` in `tank/v8/constants.py`. The path magnitudes that replace never-mid are locked constants too, not command-line flags:
 
 1. Life 1, life 2, and life 3 are each **−2**, flat. The (1200 − t) / 50 curve is gone.
-2. Core miss is **−1** once per 50-tick wave when that seat never entered `[8..12]²`. A seat that stands in the mid is paid 0 for this term. A seat that is dead the whole wave and never entered is still charged: the term is never-mid, not a tax on being there. The flag resets when the window closes, so a visit this wave does not cover the next one. An early finish that is not a 50-tick close does not charge it, the same cadence as rank and the empty wave.
+2. The never-mid charge is gone. Soft-watch of rounds 500–700, after that −1 per missed wave, showed `mv_core` at **−14 to −24** and stars still near 0. Twenty-four waves in a 1200-tick match made a seat that never entered the mid pay almost −1 × 24, and the lump at the wave boundary still did not walk a corner seat onto the star. There is no visit flag and no `[8..12]²` tax.
 3. A breakable that reaches 0 is **+0.05** on the shoot net (was +0.25). Terrain still clears. It no longer outruns a star.
 4. Points-rank stays **+0.15 / +0.05 / 0 / 0** and the empty wave stays **−0.5**, every 50 ticks, and both are paid **once, on the move trunk**. `rank_shoot`, `rank_ability`, `wave_shoot`, and `wave_ability` are not parts.
+
+In place of the never-mid tax, the move trunk gets a path potential each tick. The distance is the v8.5 walk: `path_field`, a 4-connected BFS on open and grass. It is not Euclidean and not Manhattan through steel. An unreachable cell counts as `PATH_FAR` (42). Tanks and bombs do not block the field, same as the star breadcrumb. The target is not that breadcrumb's fallback. `star_path_targets` aims at every empty star site when nothing is live, which is where a star might spawn. This term aims at the live star's cell, and at cell **(10, 10)** when no star is up. That cell is `size // 2`, the same center `_center_dist` uses, and it is the center of the 5×5 mid `[8..12]²`.
+
+| This tick | Pay |
+| --- | --- |
+| True open-path length decreased | **+0.05** × cells closer (`V89_PATH_CLOSER`) |
+| True open-path length increased | **−0.02** × cells farther (`V89_PATH_FARTHER`) |
+| Distance unchanged | 0 |
+| Visited the mid, or stood in the mid | not a penalty. This term has no visit input |
+
+The sum of the term over one 50-tick wave is clipped to **±1** (`V89_PATH_WAVE_CAP`). One tick can shorten the path by `PATH_FAR` when a wall opens or a star appears: 0.05 × 42 = 2.1, which would match a star. The cap stays under the +2 star and the +3 kill. A later step the other way spends the room the clip held back, and the sum resets when the 50-tick window closes. A round trip of N cells nets +(0.05 − 0.02) × N rather than zero, because walking away is cheaper than walking in. The walk back is still paid on the ticks it happens. Standing in the mid adds nothing.
+
+It is booked once, on the move trunk (`move_path`, logged as `mv_path`). It is not copied onto shoot or ability. A dead seat is not measured, so the death and the respawn do not pay the jump from the death cell to the spawn. The next slide starts from a fresh baseline at the spawn. A star that appears or disappears changes the path on that tick, and the same signs apply. Collecting the last live star counts as arriving (distance 0 on that tick) so the pickup itself is not measured as a walk to the center.
 
 ### Curriculum `v89`
 
@@ -92,7 +105,7 @@ There is no warm block. `--full` selects this plan. A 2-round smoke of v89 write
 
 ### Reward terms
 
-Ability idle and the effect additives are paid to move, shoot, and ability, so each critic sees them. Points-rank and the empty wave are paid once, on the move trunk. The seat row's `reward` is the sum of the three streams (idle and the effect additives counted three times; rank and wave once). Magnitudes below are `LOCK — AD hard-block` constants in `tank/v8/constants.py`. The life, core, break, rank, and wave rows are the dial above.
+Ability idle and the effect additives are paid to move, shoot, and ability, so each critic sees them. Points-rank, the empty wave, and the path potential are paid once, on the move trunk. The seat row's `reward` is the sum of the three streams (idle and the effect additives counted three times; rank, wave, and path once). Magnitudes below are constants in `tank/v8/constants.py`. Life, break, rank, and wave stay the `#83` hard-block dial. The path row is the soft lock that replaced never-mid.
 
 | Term | Who | Magnitude | When |
 | --- | --- | --- | --- |
@@ -104,7 +117,7 @@ Ability idle and the effect additives are paid to move, shoot, and ability, so e
 | effect kill | all three | +3 | a kill while the effect is up, on top of the shoot kill |
 | star | move | +2 | each star |
 | life 1, life 2, or life 3 | move | −2 | each death, including the eliminating one. No time curve |
-| core miss | move | −1 | every 50-tick close if that wave never entered `[8..12]²`. In the mid: 0 |
+| path | move | +0.05 per cell closer, −0.02 per cell farther, 0 if unchanged, ±1 per 50-tick wave | each tick. True walk to the live star, else (10, 10). Visited mid is not a penalty. Not copied to shoot or ability |
 | unseen enter | move | +1 | ever stood on grass or under cloak |
 | unseen cancel | move | −1 | that entry never became an opponent hit or a star |
 | repair kit | move | +(2.5 − hp_before) | pickup, `MAX_HP` is 3 |
