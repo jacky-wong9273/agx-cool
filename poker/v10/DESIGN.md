@@ -1,0 +1,182 @@
+# poker-v10 design
+
+Not the tip. The engine, features, trunk, and size map are continuous-v1 (`poker/v9nn/DESIGN.md`). This file is the part that changed: who sits, how credit is assigned, and which snapshots are allowed into the frozen pool.
+
+Train-only cuts (reward winsorize, 4bet+ heat nudge, escalators, mild aux) implement [docs/poker/DESIGN_v10_anti_allin_war.md](../../docs/poker/DESIGN_v10_anti_allin_war.md). That Expert note is the why. The v8 LEARN it cites is [docs/poker/LEARN_MAINv8_continuous_87jobs.md](../../docs/poker/LEARN_MAINv8_continuous_87jobs.md). Thresholds below are train config, not tip JS.
+
+## Table
+
+rsi-poker-4.1 / poker-4-cash. Blinds 50/100, no ante, 6 seats (BTN / SB / BB / UTG / HJ / CO), stack **10,000 reset every hand**. Chip delta is zero-sum. Logged mbb/hand = delta / 100 × 1000 = delta / 10. The optimizer sees delta / `--reward-scale` (default 1000).
+
+All-in is legal whenever the actor still has chips, including `canRaise: false`. The raise class is on only when a sized total exists in `[minRaiseTo, maxRaiseTo - 1]`.
+
+## Continuous raise head
+
+Unchanged from continuous-v1, and it is the only raise head on the learnable nets.
+
+Classes: fold, check/call, raise, all-in. Given raise, latent `z` maps to a legal street total. `z = 0` is 1× pot inside that interval (preflop unopened: 350). Greedy and the exported `act` use `z = μ`. Training samples
+
+```
+π_b(class) = (1-ε) softmax(logits / T) + ε uniform(legal)
+z ~ (1-ε) N(μ, σ T) + ε N(0, 1.5)     # only if the class is raise
+log π_b = log π_b(class) + 1[raise] log π_b(z)
+```
+
+Illegal class probabilities are multiplied by the mask and renormalized, so they are exactly 0 before the multinomial. `latent_to_chips` clamps into `[minRaiseTo, maxRaiseTo - 1]`. Either failure aborts the run.
+
+The discrete 0.5 / 1 / 2 pot buckets are not sampled by a learnable net. They exist only inside `FrozenDiscreteActor`, to turn a 6-logit TEST v1 checkpoint into a legal street total:
+
+```
+t = int(curbet + frac * (pot + toCall));  t = max(t, minRaiseTo);  legal if t < maxRaiseTo
+```
+
+`curbet` is `me.bet + toCall` on a spot where `canRaise` is true.
+
+Params stay **98,567** (value head included) and the export stays **98,310** weights. Same 120 → 256 → 256 trunk.
+
+## Who sits
+
+A **pair** is the unit of seating.
+
+- 6 learnable slots: net 0..5, each exactly once.
+- 6 frozen slots: drawn with replacement from the pool, weights below.
+- Shuffle the 12 slots. First 6 are table A, second 6 are table B. Both play lockstep with the other pairs in the iteration.
+
+A table is not always 3 learnable and 3 frozen. Across the pair the per-bot count is exact.
+
+Frozen pool, when the files exist:
+
+| Id | Source |
+| --- | --- |
+| `h1v7` | Python port of the agx version 7 rule chart (H1-v7). Always available unless `--no-rule`. |
+| `v8` | `net1_h1440000` `.pt` if present, else the export `.js` (weights rounded to 6 significant digits). |
+| `discrete_v1` | `net4_h14000` 6-way `.pt` if present. |
+| `best:<file>` | Up to 3 eligible snapshots of this run, highest greedy self-play mbb. Empty until something passes the spike gate. |
+
+Frozen nets play greedy. The rule bot is deterministic. Only learnable seats are stored for the update.
+
+## Counters
+
+`--hands` is table-hands, rounded down to an even number so the run ends on a pair boundary.
+
+| Quantity | Formula | Full budget |
+| --- | --- | --- |
+| table-hands | `--hands` | 20,000,000 |
+| pairs | table-hands / 2 | 10,000,000 |
+| seat-hands per learnable bot | table-hands / 2 | 10,000,000 |
+| learnable seat-hands | 6 × table-hands / 2 | 60,000,000 |
+| frozen seat-hands | 6 × table-hands / 2 | 60,000,000 |
+
+“6 bots × 10M seat-hands” is 60M learnable seat-hands. Divided by 3 learnable seats per table on average, that is 20M table-hands. The per-bot figure does not depend on the 3-and-3 split: each bot is seated once per pair, so seat-hands per bot = table-hands / 2 exactly.
+
+Annealing (learning rate, entropy, temperature, ε) uses `table_hands / --hands`. A 400-hand smoke is not a prefix of the 20M schedule.
+
+## PFSP
+
+For each frozen id, every learnable seat that shared a table with it adds one sample (two copies of the same id count once):
+
+```
+loss_rate = fraction of those samples with chip delta < 0
+mean_mbb  = mean of delta/10
+raw       = pfsp_floor + loss_rate + max(0, -mean_mbb) / pfsp_mbb_scale
+weight    = raw ** pfsp_power          # unseen (0 hands) uses weight 1
+```
+
+Defaults: floor 0.05, power 1, mbb scale 100. An opponent the learners lose to, or that they lose mbb against, is drawn more often. Sampling is with replacement, so one hard opponent can fill several of the six frozen seats.
+
+## GAE(λ) and clipped PPO
+
+A learnable seat’s decisions in one hand are `t = 0 .. T-1`. Reward is 0 until the last decision, which receives `delta / reward_scale`. The value after the hand is 0.
+
+```
+δ_t = r_t + γ V_{t+1} - V_t
+A_t = δ_t + (γ λ) δ_{t+1} + ...          # V_T = 0
+R_t = A_t + V_t
+```
+
+Defaults: γ = 1 (the episode is the hand; the score is the terminal chip delta), λ = 0.95. Advantages are standardized inside each net’s update. The behavior log-prob stored at sample time is `log π_old`. The new log-prob uses the current weights and the temperature and ε that sample was drawn with.
+
+```
+ratio = exp(clamp(log π - log π_old, -20, 20))
+L_clip = -mean( min(ratio A, clip(ratio, 1-ε, 1+ε) A) )
+L = L_clip + vcoef (V - R)^2 - ent_coef H
+```
+
+The log-ratio clamp is a numeric guard. ε ≈ 0.2 is the PPO clip. `H` is the masked class entropy plus half the Gaussian size entropy, with the class probability of raising detached so the bonus does not pay the net just for opening the raise class. Defaults match continuous-v1’s scale: AdamW 3e-4 → 3e-5, entropy coef 0.02 → 0.002, temperature 1.3 → 1.0, ε 0.15 → 0.01, value coef 0.5, grad clip 1, `--ppo-epochs 3`.
+
+## Pick gate
+
+Best-3 per net is ranked by greedy fixed-deal self-play mbb (argmax class, `z = μ`, ε = 0), same family of score as the +223 at 5k trap.
+
+A score is **flagged** and not written into `snapshots/` (and therefore not loaded as a frozen opponent) when:
+
+- `table_hands < --spike-min-hands` (default 50,000), or
+- `mbb > --spike-mbb` (default 80) and `table_hands < --spike-mature-hands` (default 200,000).
+
+The flag, the score, and the baseline means are appended to `flagged_spikes` inside `best3.json`. The same eval also reports greedy mbb of learnable seats vs v8, vs H1-v7, and vs discrete v1. Those baseline numbers are printed. They are not the sort key.
+
+`latest.pt` is a resume file (`arch=poker-v10`). It is not a tip. `gaussian_net0.pt` / `export_net0.pt` exist so `--check` can run before any snapshot is eligible.
+
+## Train-only cuts
+
+Strategy, the v8 rows, and the premium-protect rule are in the Expert note above (PR #61, `dev` `df437b7`). This section is only how the trainer applies that lock. It does not add a match score.
+
+No match-standing. `play_hand` resets every stack to 10,000. The 120-d vector has no cumulative net, score, or rank, and these cuts do not add one. `--feat-bump` must stay 0. Resume refuses any other `feat_bump`, any other `d_in`, or an `fc1` width other than 120. A missing `feat_bump` on an older v10 file is treated as 0.
+
+True mbb is always raw chip delta / 10. PFSP `observe_table`, `roll_mbb`, greedy self-play, and the baseline lines use that raw delta. The winsorize, the heat nudge, and the aux bonuses touch the GAE target and the PPO loss only.
+
+| | Tip, logs, PFSP, greedy | Train only |
+| --- | --- | --- |
+| Reward | raw delta, mbb = delta/10 | winsorize, then `/ --reward-scale` |
+| Features | 120-d continuous-v1, `--feat-bump 0` | same vector. Heat labels are packed beside the trajectory, not into the vector |
+| Size map | `latent_to_chips` unchanged (`z = 0` is 1× pot) | aux on the size mean when a taken postflop raise is under `--min-post-potfrac` |
+| Heat | not in exported `act` | post-mask nudge when `pf_raise_n >= 2` |
+| Premiums | n/a | AA/KK/QQ: heat nudge is 0, winsorize skipped |
+| Opponents | best3, v8, discrete v1, H1-v7 stay | esc3 / esc4 / esc5 added |
+
+### Reward clamp
+
+`reward_xform.py`. AA/KK/QQ return the raw delta, so a monster stack-off is not the hand that gets shrunk. That is the premium-protect in the Expert note §3: AA/KK/QQ stay the aggressors. KQs and weaker still take the cap. Those are the dominated continues the note tells the heat gate to cool.
+
+For every other seat:
+
+- `--reward-cap-bb` (default 80, 0 = off) clamps the GAE chip target to ± that many bb. bb = 100 chips.
+- `--spr-jam-cap-bb` (default 40, 0 = off) tightens the cap when the hand shipped an all-in and that seat's effective SPR at the jam decision is above `--spr-jam-thr` (default 6). Effective SPR is min(hero stack, largest non-folded opponent stack) / pot. The sign is kept. Deeper SPR does not shrink the 40bb cap further. This is a mild winsorize, not a multiplier that can zero the pot.
+
+`train_cap_hit` counts learnable seat-hands whose GAE target differed from the raw delta. `roll_mbb_train` is the same rolling window on the clamped chips. It is a sanity column. It is not the score.
+
+### Heat
+
+Packed at trajectory time from actions already on the view: `pf_raise_n`, `st_raise_n`, `pot_commit`, `facing_heat`. `facing_heat` is preflop and `pf_raise_n >= 2` (the next raise is a 4bet). One open is a 3bet spot and is not heat. There is no extra penalty on the 3bet itself. Cooling light 3bets is this nudge plus the escalators, which is cuts 2 and 3 in the Expert note.
+
+`--heat-fold-bias` (default 0.15 nats, 0 = off) is a batch-mean gap, inside the PPO loss, between masked raise/allin log-mass and masked fold/call log-mass. Illegal classes stay at −1e9. A row is skipped unless both a passive class and an aggressive class are legal. AA/KK/QQ are not in the gap. The sampler is unchanged, so export `act` does not add the bias. `heat_spots` counts decisions where the nudge applied.
+
+### Escalators
+
+`escalators.py`. Frozen `RuleActor`s on the same mask path as H1-v7. `--escalators 1` (default) seats them. `--no-escalators` removes them. best3, v8, discrete v1, and H1-v7 stay.
+
+- esc3, facing one open: 28% raise to about 3× the open, the next 18% call, else fold.
+- esc4, facing a 3bet: 8% jam, 10% raise to about 3× the 3bet, 4% call, else fold. The 18% 4bet is the size-mix near the field 4bet-vs-3bet rate the Expert note cites. It is not an always-jam.
+- esc5: 30% 3bet of opens so it is in the hand, then facing a 4bet 45% jam else fold. No call.
+
+QQ+ on these scripts take the aggressive branch. That is the frozen seat holding a monster. It is not a change to the learnable gate. KQs is not QQ+ and can fold.
+
+PFSP prior: an unseen escalator weighs `--escalator-floor` (default 0.40) instead of the usual unseen weight 1. After it has hands, weight is clamped to `[floor, --escalator-cap]` (default cap 1.50). The floor is the early prior and the later minimum. The cap is what stops a hot escalator filling all six frozen seats while the rest of the pool is still near weight 1. Three escalators at 0.40 against three opponents at 1 are about a quarter of the frozen seats.
+
+### Aux
+
+`--size-aux-coef`, `--checkback-bonus`, and `--calldown-bonus` must sit in [0, 0.05]. Each anneals linearly from the flag to one fifth of the flag across `table_hands / --hands`. The heat bias does not anneal.
+
+- `--min-post-potfrac` 0.25 and `--size-aux-coef` 0.03. A taken postflop raise under that fraction pushes the size mean up toward 0, the 1× pot anchor. `latent_to_chips` is not edited. `post_potfrac_p50` is the median pot fraction of learnable postflop raises in the log window.
+- `--checkback-bonus` 0.02, on that decision only, and only when the seat checks with all of: postflop, toCall = 0, in position among seats that can still act, three or more players not folded, effective SPR above `--spr-jam-thr`, weak-made (high card, or one pair that is not top pair, from the same `made()` the features use). Not a blanket check. An overpair is not paid to check. `checkback_rate` is checks / those spots.
+- `--calldown-bonus` 0.02 when the seat calls a postflop bet with made category at least a pair. `call_facing_bet_rate` is those calls / those spots.
+
+`premium_allin_rate` and `premium_raise_rate` are AA/KK/QQ decisions that jammed or sized-raised, over AA/KK/QQ decisions. They are the smoke check that the strength gate did not turn monsters into folders.
+
+An illegal action still aborts the run. The end-of-run check still requires `illegal == 0`.
+
+```bash
+python train.py --hands 20000000 --seats 6 --device cuda --out runs/full_4080_v10_10m_cuts
+```
+
+The older `--out runs/full_4080_v10_10m` line is this same trainer. The cuts ride the defaults.
