@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+# Committed snapshots under runs/ are intentional (full_4080 abort).
+# Ignore eval traces only.
+runs/**/eval.csv

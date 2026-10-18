@@ -1,0 +1,752 @@
+"""poker-v10 trainer. Not a tip. Does not post and does not touch poker/runscript.js.
+
+VERSION=v10. Six learnable continuous nets, plus a frozen pool, sit as 12
+slots shuffled into two 6-max tables every pair. Experience is GAE(λ) on the
+learnable seats only, and the update is clipped PPO. The raise head is the
+continuous-v1 latent (not 0.5/1/2 pot buckets). Stacks reset to 100bb inside
+play_hand. Logged reward is the raw chip delta (true mbb = delta/10).
+
+Train-only cuts (defaults on, tip schema untouched): a GAE winsorize, a
+post-mask heat nudge on 4bet+ spots, escalator scripts in the frozen pool,
+and small aux bonuses for tiny postflop sizes, check-backs, and call-downs.
+AA/KK/QQ skip the heat nudge and the winsorize. feat-bump stays 0.
+
+--hands counts table-hands. Each pair is two table-hands and seats every
+learnable bot once, so seat-hands per bot = --hands / 2 (even). The 10M
+seat-hand budget is --hands 20000000.
+
+v9 (continuous-v1 out to ~20M, same A2C self-play as v8) is a different run.
+This script refuses to resume a continuous-v1 latest.pt, and refuses a
+checkpoint whose feat-bump or d_in is not the 120-d trunk.
+"""
+import argparse
+import collections
+import copy
+import json
+import math
+import os
+import random
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
+import bootstrap  # noqa: F401
+from actors import (
+    FrozenContinuousActor,
+    FrozenDiscreteActor,
+    LearnableActor,
+    Population,
+    RuleActor,
+    load_continuous,
+    load_discrete,
+)
+from escalators import ACT_FNS, ESCALATOR_IDS, adjust_escalator_weights
+from features import feat_dim
+from gae import behavior_logp, heat_fold_loss, policy_value_loss, size_shortfall_loss
+from league import (
+    DISCRETE_CANDIDATES,
+    V8_CANDIDATES,
+    checkpoint_feat_mismatch,
+    counter_semantics,
+    even_target,
+    find_checkpoint,
+    global_best,
+    pair_tables,
+    pfsp_weights,
+    spike_reason,
+)
+from league import observe_table
+from model import PokerNet
+from poker import ALLIN, CHECK_CALL, RAISE
+from reward_xform import train_chip_delta
+from tables import learnable_returns, play_tables
+
+
+p = argparse.ArgumentParser(description="poker-v10 league + GAE/PPO trainer (not a tip)")
+p.add_argument("--hands", type=int, default=20000, help="table-hands (even). 20000000 = 10M seat-hands per learnable bot")
+p.add_argument("--seats", type=int, default=6, choices=(6,), help="live 6-max; two tables of 6")
+p.add_argument("--hidden", type=int, default=256)
+p.add_argument("--device", default="auto", help="auto|cpu|cuda|cuda:0 (optimizer device; acting is CPU)")
+p.add_argument("--tables", type=int, default=8, help="table-hands per lockstep iteration; must be even")
+p.add_argument("--accum", type=int, default=4, help="iterations of experience per PPO update")
+p.add_argument("--eval-every", type=int, default=10)
+p.add_argument("--roll-window", type=int, default=2000, help="rolling window in seat-hands per learnable bot")
+p.add_argument("--greedy-every", type=int, default=5000)
+p.add_argument("--greedy-hands", type=int, default=200, help="fixed-deal greedy self-play hands (best3 key)")
+p.add_argument("--baseline-hands", type=int, default=60, help="greedy hands vs each frozen baseline; 0 skips")
+p.add_argument("--keep", type=int, default=3)
+p.add_argument("--lr", type=float, default=3e-4)
+p.add_argument("--lr-min", type=float, default=3e-5)
+p.add_argument("--warmup-frac", type=float, default=0.05)
+p.add_argument("--wd", type=float, default=1e-4)
+p.add_argument("--clip", type=float, default=1.0, help="grad clip")
+p.add_argument("--clip-eps", type=float, default=0.2, help="PPO clip ε")
+p.add_argument("--gae-lambda", type=float, default=0.95, help="GAE λ")
+p.add_argument("--gamma", type=float, default=1.0, help="discount; 1.0 matches one-hand chip delta")
+p.add_argument("--ppo-epochs", type=int, default=3)
+p.add_argument("--minibatch", type=int, default=512)
+p.add_argument("--vcoef", type=float, default=0.5)
+p.add_argument("--ent0", type=float, default=0.02)
+p.add_argument("--ent1", type=float, default=0.002)
+p.add_argument("--temp0", type=float, default=1.3)
+p.add_argument("--temp1", type=float, default=1.0)
+p.add_argument("--eps0", type=float, default=0.15)
+p.add_argument("--eps1", type=float, default=0.01)
+p.add_argument("--reward-scale", type=float, default=1000.0, help="GAE reward = train chip delta / scale. Logs stay on the raw delta.")
+p.add_argument("--reward-cap-bb", type=float, default=80.0, help="GAE winsorize |delta| at this many bb; 0=off. True mbb stays raw. AA/KK/QQ exempt.")
+p.add_argument("--spr-jam-cap-bb", type=float, default=40.0, help="tighter GAE cap when the hand ended all-in and eff SPR > --spr-jam-thr; 0=off. AA/KK/QQ exempt.")
+p.add_argument("--spr-jam-thr", type=float, default=6.0, help="effective SPR above this is a deep jam, and the high-SPR check-back gate")
+p.add_argument("--heat-fold-bias", type=float, default=0.15, help="nats. Train-only post-mask nudge toward fold/call when pf_raise_n>=2. Not on the first 3bet. 0=off. AA/KK/QQ get 0.")
+p.add_argument("--min-post-potfrac", type=float, default=0.25, help="postflop raise pot fraction below this takes the size aux. Does not change latent_to_chips.")
+p.add_argument("--size-aux-coef", type=float, default=0.03, help="size-too-small aux, annealed toward one fifth of this value. Must be in [0, 0.05].")
+p.add_argument("--checkback-bonus", type=float, default=0.02, help="GAE bonus for an IP multiway high-SPR weak-made postflop check. Not blanket. [0, 0.05].")
+p.add_argument("--calldown-bonus", type=float, default=0.02, help="GAE bonus for calling a postflop bet with made>=pair. [0, 0.05].")
+p.add_argument("--escalators", type=int, default=1, choices=(0, 1), help="1 seats esc3/esc4/esc5 in the frozen pool")
+p.add_argument("--no-escalators", action="store_true", help="omit esc3/esc4/esc5")
+p.add_argument("--escalator-floor", type=float, default=0.40, help="PFSP prior and later minimum for escalators. Unseen weight is this, not 1, so they do not tie the early pool.")
+p.add_argument("--escalator-cap", type=float, default=1.50, help="PFSP cap so a hot escalator cannot fill every frozen seat")
+p.add_argument("--feat-bump", type=int, default=0, help="must stay 0. Refuses a feature-width change; tip schema is 120-d continuous-v1.")
+p.add_argument("--pfsp-floor", type=float, default=0.05)
+p.add_argument("--pfsp-power", type=float, default=1.0)
+p.add_argument("--pfsp-mbb-scale", type=float, default=100.0, help="weight += max(0, -mean_mbb) / this")
+p.add_argument("--spike-min-hands", type=int, default=50000, help="greedy scores before this are early spikes")
+p.add_argument("--spike-mbb", type=float, default=80.0, help="self-play mbb above this is a spike until mature")
+p.add_argument("--spike-mature-hands", type=int, default=200000)
+p.add_argument("--v8-ckpt", default="", help="MAIN v8 continuous net1_h1440000 .pt or export .js; empty searches")
+p.add_argument("--discrete-ckpt", default="", help="TEST v1 discrete net4_h14000 .pt; empty searches")
+p.add_argument("--no-v8", action="store_true")
+p.add_argument("--no-discrete", action="store_true")
+p.add_argument("--no-rule", action="store_true", help="omit the H1-v7 rule opponent")
+p.add_argument("--ckpt-every", type=int, default=5000)
+p.add_argument("--seed", type=int, default=20261018)
+p.add_argument("--out", default="runs/run0")
+p.add_argument("--resume", action="store_true")
+a = p.parse_args()
+
+if a.tables < 2 or a.tables % 2:
+    raise SystemExit("--tables must be an even integer >= 2 (pairs of 6-max tables)")
+if a.hands < 2:
+    raise SystemExit("--hands must be >= 2 table-hands")
+if a.ppo_epochs < 1:
+    raise SystemExit("--ppo-epochs must be >= 1")
+if not (0.0 < a.clip_eps < 1.0):
+    raise SystemExit("--clip-eps must be in (0, 1)")
+if a.feat_bump != 0:
+    raise SystemExit(
+        f"--feat-bump {a.feat_bump} refused. Tip schema stays continuous-v1 / 120-d. "
+        "This trainer does not widen features."
+    )
+for _name, _val in (
+    ("size-aux-coef", a.size_aux_coef),
+    ("checkback-bonus", a.checkback_bonus),
+    ("calldown-bonus", a.calldown_bonus),
+):
+    if _val < 0.0 or _val > 0.05:
+        raise SystemExit(f"--{_name} must be in [0, 0.05] (signed aux cap)")
+if a.heat_fold_bias < 0:
+    raise SystemExit("--heat-fold-bias must be >= 0")
+if a.reward_cap_bb < 0 or a.spr_jam_cap_bb < 0:
+    raise SystemExit("reward caps must be >= 0 (0 disables that cap)")
+if a.escalator_floor <= 0 or a.escalator_cap < a.escalator_floor:
+    raise SystemExit("--escalator-floor must be > 0 and --escalator-cap must be >= floor")
+use_escalators = bool(a.escalators) and not a.no_escalators
+target = even_target(a.hands)
+if target != a.hands:
+    print(f"note: odd --hands {a.hands} rounded down to {target} even table-hands", flush=True)
+
+dev = torch.device("cuda" if (a.device == "auto" and torch.cuda.is_available()) else ("cpu" if a.device == "auto" else a.device))
+os.makedirs(a.out + "/snapshots", exist_ok=True)
+rng = random.Random(a.seed)
+torch.manual_seed(a.seed)
+np.random.seed(a.seed)
+D = feat_dim()
+nets = [PokerNet(D, a.hidden).to(dev) for _ in range(6)]
+opts = [torch.optim.AdamW(n.parameters(), lr=a.lr, weight_decay=a.wd) for n in nets]
+n_params = sum(x.numel() for x in nets[0].parameters())
+if a.hidden == 256 and (n_params != 98567 or D != 120):
+    raise SystemExit(f"unexpected arch params={n_params} d_in={D}; v10 stays on the continuous-v1 trunk")
+
+pop = Population()
+learn_actors = []
+for i, net in enumerate(nets):
+    actor = LearnableActor(copy.deepcopy(net).cpu().eval())
+    learn_actors.append(actor)
+    pop.put("learn", i, actor)
+
+base_ids = []
+frozen_paths = {"v8": None, "discrete_v1": None}
+
+
+def _add_v8(path):
+    net, _ck = load_continuous(path)
+    pop.put("frozen", "v8", FrozenContinuousActor(net, "v8"))
+    frozen_paths["v8"] = str(path)
+    if "v8" not in base_ids:
+        base_ids.append("v8")
+
+
+def _add_discrete(path):
+    net, _ck = load_discrete(path)
+    pop.put("frozen", "discrete_v1", FrozenDiscreteActor(net, "discrete_v1"))
+    frozen_paths["discrete_v1"] = str(path)
+    if "discrete_v1" not in base_ids:
+        base_ids.append("discrete_v1")
+
+
+if not a.no_rule:
+    pop.put("frozen", "h1v7", RuleActor("h1v7"))
+    base_ids.append("h1v7")
+if use_escalators:
+    for fid in ESCALATOR_IDS:
+        pop.put("frozen", fid, RuleActor(fid, ACT_FNS[fid]))
+        base_ids.append(fid)
+if not a.no_v8:
+    found = find_checkpoint(a.v8_ckpt, V8_CANDIDATES)
+    if found:
+        _add_v8(found)
+        print(f"frozen v8 <- {found}", flush=True)
+    else:
+        print("frozen v8 not found (searched .pt then export .js); pool without MAIN v8", flush=True)
+if not a.no_discrete:
+    found = find_checkpoint(a.discrete_ckpt, DISCRETE_CANDIDATES)
+    if found:
+        _add_discrete(found)
+        print(f"frozen discrete v1 <- {found}", flush=True)
+    else:
+        print("frozen discrete v1 not found; pool without net4_h14000", flush=True)
+
+best_ids = []
+iters = math.ceil(target / a.tables)
+total_updates = max(1, iters // a.accum)
+warm = max(1, int(a.warmup_frac * total_updates))
+
+
+def lr_at(u):
+    if u < warm:
+        return a.lr * (u + 1) / warm
+    t = (u - warm) / max(1, total_updates - warm)
+    return a.lr_min + 0.5 * (a.lr - a.lr_min) * (1 + math.cos(math.pi * min(1.0, t)))
+
+
+def lin(x0, x1, frac):
+    return x0 + (x1 - x0) * frac
+
+
+roll = [collections.deque(maxlen=a.roll_window) for _ in range(6)]
+roll_train = [collections.deque(maxlen=a.roll_window) for _ in range(6)]
+tops = [[] for _ in range(6)]
+flagged = []
+pfsp = {}
+CUT_COUNTERS = {
+    "train_cap_hit": 0,
+    "heat_spots": 0,
+    "checkback_spots": 0,
+    "checkback_checks": 0,
+    "calldown_spots": 0,
+    "calldown_calls": 0,
+    "premium_spots": 0,
+    "premium_allin": 0,
+    "premium_raise": 0,
+}
+st = {"hands": 0, "it": 0, "upd": 0, "illegal": 0, "decisions": 0, "learn_decisions": 0}
+st.update(CUT_COUNTERS)
+
+
+def pool_ids():
+    return list(base_ids) + list(best_ids)
+
+
+def refresh_best():
+    global best_ids
+    for key in list(pop.actors):
+        if key[0] == "frozen" and str(key[1]).startswith("best:"):
+            del pop.actors[key]
+    rows = global_best(tops, a.keep)
+    ids = []
+    for row in rows:
+        fid = "best:" + Path(row["path"]).name
+        net, _ck = load_continuous(row["path"])
+        pop.put("frozen", fid, FrozenContinuousActor(net, fid))
+        ids.append(fid)
+    best_ids = ids
+
+
+def pack_net(net, hands, score, eligible, extra=None):
+    body = {
+        "state_dict": {k: v.detach().cpu() for k, v in net.state_dict().items()},
+        "hands": int(hands),
+        "greedy_mbb": None if score is None else float(score),
+        "d_in": D,
+        "hidden": a.hidden,
+        "seats": 6,
+        "arch": "poker-v10",
+        "version": "v10",
+        "n_actions": 4,
+        "feat_bump": 0,
+        "pick_eligible": bool(eligible),
+    }
+    if extra:
+        body.update(extra)
+    return body
+
+
+def save_torch(path, payload):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    torch.save(payload, path)
+
+
+if a.resume and os.path.exists(a.out + "/latest.pt"):
+    ck = torch.load(a.out + "/latest.pt", map_location=dev, weights_only=False)
+    if ck.get("arch") != "poker-v10" or ck.get("version") != "v10":
+        raise SystemExit(
+            f"refusing to resume {a.out}/latest.pt arch={ck.get('arch')!r}. "
+            "v9 is the continuous-v1 20M run and is not this trainer. Start a fresh --out."
+        )
+    pi = ck["nets"][0]["pi.weight"]
+    if tuple(pi.shape) != tuple(nets[0].pi.weight.shape) or "size.weight" not in ck["nets"][0]:
+        raise SystemExit("refusing to resume: learnable head is not the continuous 4-way + size head")
+    feat_why = checkpoint_feat_mismatch(ck, D)
+    if feat_why:
+        raise SystemExit(f"refusing to resume: {feat_why}")
+    for i in range(6):
+        nets[i].load_state_dict(ck["nets"][i])
+        opts[i].load_state_dict(ck["opts"][i])
+        learn_actors[i].sync_from(nets[i])
+    st = ck["st"]
+    tops = ck["tops"]
+    flagged = ck.get("flagged", [])
+    pfsp = ck.get("pfsp", {})
+    rng.setstate(ck["rng"])
+    if ck.get("np_rng") is not None:
+        np.random.set_state(ck["np_rng"])
+    if ck.get("torch_rng") is not None:
+        torch.set_rng_state(ck["torch_rng"])
+    for i, r in enumerate(ck["roll"]):
+        roll[i].extend(r)
+    for i, r in enumerate(ck.get("roll_train") or []):
+        roll_train[i].extend(r)
+    for key, default in CUT_COUNTERS.items():
+        st.setdefault(key, default)
+    refresh_best()
+    print("resumed", st, "pool", pool_ids(), flush=True)
+else:
+    save_torch(a.out + "/gaussian_net0.pt", pack_net(nets[0], 0, None, False, {"note": "gaussian init, not a pick"}))
+
+if not pool_ids():
+    raise SystemExit("frozen pool is empty; leave H1-v7 on, or pass a v8 / discrete checkpoint")
+
+
+def aux_coef(base, frac):
+    """Linear anneal from the flag down to 20% of it. Stays inside [0, 0.05]."""
+    return lin(base, base * 0.2, frac)
+
+
+def update(buf):
+    frac = min(1.0, st["hands"] / target)
+    ent_c = lin(a.ent0, a.ent1, frac)
+    size_c = aux_coef(a.size_aux_coef, frac)
+    lr = lr_at(st["upd"])
+    infos = []
+    for i in range(6):
+        rows = buf[i]
+        if len(rows) < 2:
+            continue
+        x = torch.from_numpy(np.stack([r[0] for r in rows])).to(dev)
+        msk = torch.tensor(np.asarray([r[1] for r in rows], dtype=bool), device=dev)
+        ac = torch.tensor([r[2] for r in rows], dtype=torch.long, device=dev)
+        z = torch.tensor([r[3] for r in rows], dtype=torch.float32, device=dev)
+        logp_old = torch.tensor([r[4] for r in rows], dtype=torch.float32, device=dev)
+        temp_t = torch.tensor([r[5] for r in rows], dtype=torch.float32, device=dev)
+        eps_t = torch.tensor([r[6] for r in rows], dtype=torch.float32, device=dev)
+        adv = torch.tensor([r[7] for r in rows], dtype=torch.float32, device=dev)
+        ret = torch.tensor([r[8] for r in rows], dtype=torch.float32, device=dev)
+        heat_t = torch.tensor([r[9] for r in rows], dtype=torch.float32, device=dev)
+        small_t = torch.tensor([r[10] for r in rows], dtype=torch.float32, device=dev)
+        pfrac_t = torch.tensor([r[11] for r in rows], dtype=torch.float32, device=dev)
+        adv = (adv - adv.mean()) / (adv.std() + 1e-6)
+        n = x.shape[0]
+        mb = max(1, min(a.minibatch, n))
+        last = None
+        nets[i].train()
+        for _epoch in range(a.ppo_epochs):
+            perm = torch.randperm(n, device=dev)
+            for start in range(0, n, mb):
+                idx = perm[start:start + mb]
+                lg, sz, v = nets[i](x[idx])
+                logp = behavior_logp(lg, sz, msk[idx], ac[idx], z[idx], temp_t[idx], eps_t[idx])
+                loss, info = policy_value_loss(
+                    logp, logp_old[idx], v, ret[idx], adv[idx], lg, sz, msk[idx],
+                    a.clip_eps, a.vcoef, ent_c,
+                )
+                if a.heat_fold_bias > 0:
+                    loss = loss + heat_fold_loss(lg, msk[idx], a.heat_fold_bias, heat_t[idx])
+                if size_c > 0:
+                    loss = loss + size_shortfall_loss(
+                        sz[:, 0], pfrac_t[idx], small_t[idx], a.min_post_potfrac, size_c,
+                    )
+                for g in opts[i].param_groups:
+                    g["lr"] = lr
+                opts[i].zero_grad()
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(nets[i].parameters(), a.clip)
+                opts[i].step()
+                last = info
+        learn_actors[i].sync_from(nets[i])
+        nets[i].eval()
+        if last:
+            infos.append(last)
+    st["upd"] += 1
+    return lr, ent_c, infos
+
+
+def save_latest():
+    torch.save({
+        "nets": [n.state_dict() for n in nets],
+        "opts": [o.state_dict() for o in opts],
+        "st": st,
+        "tops": tops,
+        "flagged": flagged,
+        "pfsp": pfsp,
+        "rng": rng.getstate(),
+        "np_rng": np.random.get_state(),
+        "torch_rng": torch.get_rng_state(),
+        "roll": [list(r) for r in roll],
+        "roll_train": [list(r) for r in roll_train],
+        "args": vars(a),
+        "arch": "poker-v10",
+        "version": "v10",
+        "d_in": D,
+        "feat_bump": 0,
+        "frozen_paths": frozen_paths,
+        "counters": counter_semantics(st["hands"]) if st["hands"] % 2 == 0 else None,
+    }, a.out + "/latest.pt")
+
+
+def play_seatings(seatings, seeds, greedy):
+    deltas = []
+    chunk = 16
+    for c in range(0, len(seatings), chunk):
+        part = play_tables(pop, seatings[c:c + chunk], seeds, 1.0, 0.0, greedy, False)
+        deltas.extend(part["deltas"])
+    return deltas
+
+
+def scores_from(seatings, deltas):
+    tot = np.zeros(6)
+    cnt = np.zeros(6)
+    for seating, delta in zip(seatings, deltas):
+        for s, (kind, ident) in enumerate(seating):
+            if kind == "learn":
+                tot[ident] += delta[s] / 10.0
+                cnt[ident] += 1
+    per = [(float(tot[i] / cnt[i]) if cnt[i] else float("nan")) for i in range(6)]
+    mean = float(tot.sum() / cnt.sum()) if cnt.sum() else float("nan")
+    return mean, per
+
+
+def greedy_selfplay():
+    r = random.Random(777)
+    seatings = []
+    for _ in range(a.greedy_hands):
+        order = [("learn", i) for i in range(6)]
+        r.shuffle(order)
+        seatings.append(order)
+    deltas = play_seatings(seatings, r, True)
+    return scores_from(seatings, deltas)
+
+
+def greedy_baseline(fid, n_hands, seed):
+    if ("frozen", fid) not in pop.actors or n_hands < 2:
+        return None
+    n_hands = n_hands - (n_hands % 2)
+    r = random.Random(seed)
+    seatings = []
+    for _ in range(n_hands // 2):
+        t0, t1 = pair_tables(r, [fid], [1.0])
+        seatings.append(t0)
+        seatings.append(t1)
+    deltas = play_seatings(seatings, r, True)
+    mean, per = scores_from(seatings, deltas)
+    return {"mean": mean, "per_net": per, "hands": n_hands}
+
+
+def consider(i, score, vs_means):
+    reason = spike_reason(st["hands"], float(score), a.spike_min_hands, a.spike_mbb, a.spike_mature_hands)
+    if reason:
+        flagged.append({
+            "net": i, "hands": st["hands"], "score": float(score), "reason": reason, "vs": vs_means,
+        })
+        del flagged[:-200]
+        return False
+    rowset = tops[i]
+    if len(rowset) >= a.keep and score <= min(row["score"] for row in rowset):
+        return False
+    path = f"{a.out}/snapshots/net{i}_h{st['hands']}_mbb{score:+.0f}.pt"
+    save_torch(path, pack_net(nets[i], st["hands"], score, True, {"vs": vs_means}))
+    rowset.append({"score": float(score), "hands": st["hands"], "path": path, "vs": vs_means})
+    rowset.sort(key=lambda row: -row["score"])
+    while len(rowset) > a.keep:
+        old = rowset.pop()
+        if os.path.exists(old["path"]):
+            os.remove(old["path"])
+    return True
+
+
+def write_best3(vs_means):
+    payload = {
+        "version": "v10",
+        "arch": "poker-v10",
+        "table_hands": st["hands"],
+        "seat_hands_per_bot": st["hands"] // 2,
+        "note": (
+            "best3 ranked by greedy fixed-deal self-play mbb. "
+            "flagged_spikes are not frozen opponents. "
+            "vs_* are greedy mbb of learnable seats against that baseline at this eval."
+        ),
+        "baselines": vs_means,
+        "nets": {str(i): tops[i] for i in range(6)},
+        "league_best": global_best(tops, a.keep),
+        "flagged_spikes": flagged,
+    }
+    json.dump(payload, open(a.out + "/best3.json", "w"), indent=1)
+
+
+counts_sem = counter_semantics(target)
+print(
+    f"VERSION=v10 arch=poker-v10 device={dev} d_in={D} hidden={a.hidden} params/net={n_params} "
+    f"seats=6 tables/iter={a.tables} hands={target} "
+    f"seat_hands_per_bot={counts_sem['seat_hands_per_bot']} "
+    f"learnable_seat_hands={counts_sem['learnable_seat_hands']} "
+    f"pool={pool_ids()} clip_eps={a.clip_eps} gae_lambda={a.gae_lambda} gamma={a.gamma} "
+    f"ppo_epochs={a.ppo_epochs} updates≈{total_updates} stack=10000 reward=raw-chip-delta "
+    f"feat_bump=0 d_in={D} reward_cap_bb={a.reward_cap_bb} spr_jam_cap_bb={a.spr_jam_cap_bb} "
+    f"spr_jam_thr={a.spr_jam_thr} heat_fold_bias={a.heat_fold_bias} escalators={int(use_escalators)} "
+    f"esc_floor={a.escalator_floor} esc_cap={a.escalator_cap} size_aux={a.size_aux_coef} "
+    f"min_post_potfrac={a.min_post_potfrac} checkback={a.checkback_bonus} calldown={a.calldown_bonus}",
+    flush=True,
+)
+if target != 20000000:
+    print(
+        "note: Jacky's 10M seat-hands/bot budget is --hands 20000000 "
+        f"(this process is --hands {target}, seat-hands/bot={counts_sem['seat_hands_per_bot']}). "
+        "Annealing uses hands/target, so a short run is not a prefix of the 20M schedule.",
+        flush=True,
+    )
+
+def _median(xs):
+    if not xs:
+        return float("nan")
+    ys = sorted(xs)
+    n = len(ys)
+    mid = n // 2
+    if n % 2:
+        return ys[mid]
+    return 0.5 * (ys[mid - 1] + ys[mid])
+
+
+def _rate(num, den):
+    if den <= 0:
+        return float("nan")
+    return float(num) / float(den)
+
+
+def _fmt_rate(x):
+    if x != x:
+        return "n/a"
+    return f"{x:.2f}"
+
+
+logf = open(a.out + "/eval.csv", "a")
+if st["hands"] == 0:
+    logf.write(
+        "table_hands,seat_hands_per_bot,"
+        + ",".join(f"net{i}_roll_mbb" for i in range(6))
+        + ","
+        + ",".join(f"net{i}_roll_mbb_train" for i in range(6))
+        + ",lr,temp,eps,ent_c,clip_eps,gae_lambda,gamma\n"
+    )
+buf = [[] for _ in range(6)]
+t0 = time.time()
+lr = a.lr
+ent_c = a.ent0
+last_greedy = st["hands"]
+last_ckpt = st["hands"]
+win_counts, win_fracs, post_fracs = [0, 0, 0, 0], [], []
+while st["hands"] < target:
+    frac = st["hands"] / target
+    temp, eps = lin(a.temp0, a.temp1, frac), lin(a.eps0, a.eps1, frac)
+    check_b = aux_coef(a.checkback_bonus, frac)
+    call_b = aux_coef(a.calldown_bonus, frac)
+    k_tables = min(a.tables, target - st["hands"])
+    ids = pool_ids()
+    weights = pfsp_weights(pfsp, ids, a.pfsp_floor, a.pfsp_power, a.pfsp_mbb_scale)
+    if use_escalators:
+        weights = adjust_escalator_weights(ids, weights, pfsp, a.escalator_floor, a.escalator_cap)
+    seatings = []
+    for _ in range(k_tables // 2):
+        t0s, t1s = pair_tables(rng, ids, weights)
+        seatings.append(t0s)
+        seatings.append(t1s)
+    result = play_tables(pop, seatings, rng, temp, eps, False, True, spr_thr=a.spr_jam_thr)
+    st["decisions"] += result["decisions"]
+    st["learn_decisions"] += result["learn_decisions"]
+    for c in range(4):
+        win_counts[c] += result["counts"][c]
+    win_fracs.extend([x for x in result["potfracs"] if x is not None])
+    for k, seating in enumerate(seatings):
+        # PFSP and the rolling mbb use the raw chip delta. The clamp is GAE-only.
+        observe_table(pfsp, seating, result["deltas"][k])
+        for s, (kind, ident) in enumerate(seating):
+            if kind != "learn":
+                continue
+            d = result["deltas"][k][s]
+            roll[ident].append(d / 10.0)
+            traj = result["traj"][k][s]
+            premium = bool(traj and traj[0].get("premium"))
+            train_d, capped = train_chip_delta(
+                d,
+                spr=result["jam_spr"][k][s],
+                ended_allin=bool(result["ended_allin"][k]),
+                reward_cap_bb=a.reward_cap_bb,
+                spr_jam_cap_bb=a.spr_jam_cap_bb,
+                spr_jam_thr=a.spr_jam_thr,
+                premium=premium,
+            )
+            if capped:
+                st["train_cap_hit"] += 1
+            roll_train[ident].append(train_d / 10.0)
+            for step in traj:
+                bonus = 0.0
+                if step.get("checkback_ok"):
+                    st["checkback_spots"] += 1
+                    if step["a"] == CHECK_CALL and step["to_call"] == 0:
+                        st["checkback_checks"] += 1
+                        bonus += check_b
+                if step.get("calldown_ok"):
+                    st["calldown_spots"] += 1
+                    if step["a"] == CHECK_CALL:
+                        st["calldown_calls"] += 1
+                        bonus += call_b
+                if step.get("facing_heat") and not step.get("premium") and a.heat_fold_bias > 0:
+                    st["heat_spots"] += 1
+                if step.get("premium"):
+                    st["premium_spots"] += 1
+                    if step["a"] == ALLIN:
+                        st["premium_allin"] += 1
+                    elif step["a"] == RAISE:
+                        st["premium_raise"] += 1
+                if step.get("post") and step["a"] == RAISE and step.get("pot_frac") is not None:
+                    post_fracs.append(float(step["pot_frac"]))
+                step["bonus"] = bonus
+            for row in learnable_returns(
+                traj, d, a.reward_scale, a.gamma, a.gae_lambda,
+                train_delta=train_d, min_post_potfrac=a.min_post_potfrac,
+            ):
+                buf[ident].append(row)
+    st["hands"] += k_tables
+    st["it"] += 1
+    if st["it"] % a.accum == 0:
+        lr, ent_c, _infos = update(buf)
+        buf = [[] for _ in range(6)]
+    boundary = (st["hands"] // a.eval_every) != ((st["hands"] - k_tables) // a.eval_every) or st["hands"] >= target
+    if boundary:
+        rm = [(sum(r) / len(r) if r else 0.0) for r in roll]
+        rmt = [(sum(r) / len(r) if r else 0.0) for r in roll_train]
+        logf.write(
+            f"{st['hands']},{st['hands'] // 2},"
+            + ",".join(f"{x:.1f}" for x in rm)
+            + ","
+            + ",".join(f"{x:.1f}" for x in rmt)
+            + f",{lr:.2e},{temp:.3f},{eps:.3f},{ent_c:.4f},{a.clip_eps:.3f},{a.gae_lambda:.3f},{a.gamma:.3f}\n"
+        )
+        logf.flush()
+        if st["hands"] % 100 < k_tables or st["hands"] >= target:
+            tot = sum(win_counts) or 1
+            dist = " ".join(f"{n / tot:.2f}" for n in win_counts)
+            mf = (sum(win_fracs) / len(win_fracs)) if win_fracs else float("nan")
+            wsum = sum(weights) or 1.0
+            pf = " ".join(f"{fid}:{w / wsum:.2f}" for fid, w in zip(ids, weights))
+            p50 = _median(post_fracs)
+            p50s = "n/a" if p50 != p50 else f"{p50:.2f}"
+            print(
+                f"h={st['hands']} table={st['hands']} seat/bot={st['hands'] // 2} {time.time() - t0:.0f}s "
+                f"roll_mbb=[" + " ".join(f"{x:+.0f}" for x in rm) + "] "
+                f"roll_mbb_train=[" + " ".join(f"{x:+.0f}" for x in rmt) + "] "
+                f"lr={lr:.1e} T={temp:.2f} eps={eps:.3f} ent_c={ent_c:.4f} "
+                f"clip={a.clip_eps:.2f} lam={a.gae_lambda:.2f} g={a.gamma:.2f} "
+                f"dist[f,c,r,a]={dist} raise_potx={mf:.2f} illegal={st['illegal']} pfsp=[{pf}]",
+                flush=True,
+            )
+            print(
+                f"  cuts train_cap_hit={st['train_cap_hit']} heat_spots={st['heat_spots']} "
+                f"post_potfrac_p50={p50s} "
+                f"checkback_rate={_fmt_rate(_rate(st['checkback_checks'], st['checkback_spots']))} "
+                f"call_facing_bet_rate={_fmt_rate(_rate(st['calldown_calls'], st['calldown_spots']))} "
+                f"premium_allin_rate={_fmt_rate(_rate(st['premium_allin'], st['premium_spots']))} "
+                f"premium_raise_rate={_fmt_rate(_rate(st['premium_raise'], st['premium_spots']))} "
+                f"feat_bump=0",
+                flush=True,
+            )
+            win_counts, win_fracs, post_fracs = [0, 0, 0, 0], [], []
+    if st["hands"] - last_greedy >= a.greedy_every or st["hands"] >= target:
+        last_greedy = st["hands"]
+        _mean, per = greedy_selfplay()
+        vs = {
+            "v8": greedy_baseline("v8", a.baseline_hands, 9101),
+            "h1v7": greedy_baseline("h1v7", a.baseline_hands, 9102),
+            "discrete_v1": greedy_baseline("discrete_v1", a.baseline_hands, 9103),
+        }
+        vs_means = {k: (None if v is None else v["mean"]) for k, v in vs.items()}
+        saved, flagged_now = [], []
+        for i in range(6):
+            if math.isnan(per[i]):
+                continue
+            if consider(i, per[i], vs_means):
+                saved.append(i)
+            else:
+                reason = spike_reason(st["hands"], per[i], a.spike_min_hands, a.spike_mbb, a.spike_mature_hands)
+                if reason:
+                    flagged_now.append(i)
+        refresh_best()
+        write_best3(vs_means)
+
+        def fmt(v):
+            return "n/a" if v is None or (isinstance(v, float) and math.isnan(v)) else f"{v:+.0f}"
+
+        print(
+            f"  GREEDY h={st['hands']} self=[" + " ".join(f"{x:+.0f}" for x in per) + "] "
+            f"vs_v8={fmt(vs_means['v8'])} vs_h1v7={fmt(vs_means['h1v7'])} "
+            f"vs_discrete={fmt(vs_means['discrete_v1'])} saved={saved} flagged={flagged_now} "
+            f"league_best={len(best_ids)}",
+            flush=True,
+        )
+    if st["hands"] - last_ckpt >= a.ckpt_every or st["hands"] >= target:
+        last_ckpt = st["hands"]
+        save_latest()
+
+if any(buf):
+    update(buf)
+    buf = [[] for _ in range(6)]
+    save_latest()
+
+save_torch(
+    a.out + "/export_net0.pt",
+    pack_net(nets[0], st["hands"], None, False, {"note": "end-of-run net0 for export --check; not a pick gate winner"}),
+)
+if st["illegal"] != 0:
+    raise SystemExit(f"illegal actions: {st['illegal']}")
+done = counter_semantics(st["hands"])
+print(
+    "done", st, f"{time.time() - t0:.0f}s",
+    f"table_hands={done['table_hands']} seat_hands_per_bot={done['seat_hands_per_bot']} "
+    f"learnable_seat_hands={done['learnable_seat_hands']} illegal=0 "
+    f"train_cap_hit={st['train_cap_hit']} heat_spots={st['heat_spots']} "
+    f"checkback_rate={_fmt_rate(_rate(st['checkback_checks'], st['checkback_spots']))} "
+    f"call_facing_bet_rate={_fmt_rate(_rate(st['calldown_calls'], st['calldown_spots']))} "
+    f"premium_allin_rate={_fmt_rate(_rate(st['premium_allin'], st['premium_spots']))} "
+    f"premium_raise_rate={_fmt_rate(_rate(st['premium_raise'], st['premium_spots']))} "
+    f"feat_bump=0",
+    flush=True,
+)
