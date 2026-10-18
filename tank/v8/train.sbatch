@@ -25,14 +25,12 @@ if [[ -n "${SLURM_SUBMIT_DIR:-}" ]]; then
 fi
 if [[ -f run.sh ]]; then
   VER="$(pwd)"
-elif [[ -f v8.9/run.sh ]]; then
-  VER="$(pwd)/v8.9"
-elif [[ -f tank/v8.9/run.sh ]]; then
-  VER="$(pwd)/tank/v8.9"
+elif [[ -f v8/run.sh ]]; then
+  VER="$(pwd)/v8"
 elif [[ -f tank/v8/run.sh ]]; then
   VER="$(pwd)/tank/v8"
 else
-  echo "Cannot find tank v8.9 run.sh. Submit from the version folder." >&2
+  echo "Cannot find tank/v8/run.sh. Submit from the version folder." >&2
   exit 1
 fi
 exec bash "$VER/run.sh" --full

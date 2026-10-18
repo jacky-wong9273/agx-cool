@@ -1,6 +1,6 @@
 # Tank v8.9 training
 
-This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.9 cut. The package lives in `tank/v8.9` and `tank/v8` points at it. `tank/runscript.js` is not part of this cut. Nothing here is tipped, and this branch does not merge to `main`.
+This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.9 cut. The package is the real directory `tank/v8`. `tank/runscript.js` is not part of this cut. Nothing here is tipped, and this branch does not merge to `main`.
 
 `--full` is the v8.9 plan. `--curriculum v88` is the previous 50000-round plan (one shared trunk, warm block, ability-scale charges). `--curriculum v87` (or `stages`) is the v8.7 10000-round A/B/C plan. `--curriculum v86` is the 50-round warm-up and the 200-round bridge.
 
