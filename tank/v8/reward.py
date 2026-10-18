@@ -49,15 +49,24 @@ from __future__ import annotations
 import math
 
 from tank.v8.constants import (
+    ABILITY_SUCCESS,
+    ABILITY_WASTE,
     FORFEIT_RATE,
     FORFEIT_RESPAWN_TICKS,
+    IDLE_STAR_PRESENT,
     PLACE_DEFAULT,
     PLACE_JACKY,
     PLACE_RANK,
+    PLACE_SPAN,
+    PLACE_STEP,
     REWARD_WINDOW,
     SCORE_LIFE,
     TAKEN_OUT_C,
     TAKEN_OUT_SCALE,
+    USELESS_MOVE_WALL,
+    USELESS_SELF_BOMB,
+    USELESS_WALL_FIRE,
+    WASTED_SHOT,
 )
 
 REWARD_MODES = ("rank", "default", "locked", "place_only", "place_jacky")
@@ -218,6 +227,33 @@ def uses_forfeit(mode: str) -> bool:
 def uses_shaping(mode: str) -> bool:
     """Idle and star-denied terms."""
     return mode in ("default", "rank")
+
+
+def shaping_budget_typical() -> float:
+    """One ordinary bad match of the v8.8 shaping charges, in official points.
+
+    One ability that does nothing (−3), one idle window while a star is
+    live (−1), two shells that die on steel or the border (−0.30), two
+    gos rejected by terrain (−0.20), one bomb that hits only its owner
+    (−0.5), and ten ordinary misses (−0.50). The pile is −5.5. The place
+    table runs from +9 to −9, a span of 18, and one place step is 6, so
+    this pile does not buy or lose a place by itself. Dense stays +2 a
+    star, +3 a kill, and −0.5 a hull point.
+    """
+    return (
+        float(ABILITY_WASTE)
+        + float(IDLE_STAR_PRESENT)
+        + 2.0 * float(USELESS_WALL_FIRE)
+        + 2.0 * float(USELESS_MOVE_WALL)
+        + float(USELESS_SELF_BOMB)
+        + 10.0 * -float(WASTED_SHOT)
+    )
+
+
+def shaping_budget_fits() -> bool:
+    """The typical pile is under one place step, and the step is under the span."""
+    pile = abs(shaping_budget_typical())
+    return pile < float(PLACE_STEP) < float(PLACE_SPAN) and float(ABILITY_SUCCESS) == 2.0
 
 
 def official_rules(mode: str) -> bool:
