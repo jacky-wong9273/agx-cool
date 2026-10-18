@@ -2,6 +2,14 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+
+### 2026-10-18 — layout only, not a tip
+
+- **Why:** Version folders on `main`, match dumps off `main`.
+- **What changed:** Paradigm source moved into version folders. Tip runscript bytes were not edited and were not posted.
+- **Data-driven results:** None. This commit is not a submission.
+- **Traces:** Removed from `main`. Data belongs on the revision train branch.
+
 ## How to use
 
 For every change that affects this competition (especially each `main` push that posts to agx.cool), append an entry covering:

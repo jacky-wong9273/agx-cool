@@ -1,5 +1,14 @@
 # Main shipping log
 
+## 2026-10-18 — layout only, not a tip
+
+Nothing was posted to agx.cool. `poker/runscript.js` and `tank/runscript.js` are unchanged.
+
+- **Why:** Jacky’s locked layout. One folder per paradigm on `main`, data off `main`, one train branch per revision.
+- **What changed:** Version source folders `poker/v8`, `poker/v9`, `poker/v10`, `tank/v8` through `tank/v8.7`. Match dumps removed from `docs/*/traces/`. Train lines are `train/poker-v10` and `train/tank-v8.7`, not this commit.
+- **What posted:** Nothing. Do not submit this commit.
+
+
 ## 2026-10-17 — poker MAIN v9 → version 9
 
 Poker only. Tank version 7 stays. The test key was not used.

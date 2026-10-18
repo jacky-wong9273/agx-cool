@@ -1,0 +1,176 @@
+"""rsi-tank-3.1 constants used by the v8 simulator.
+
+Tags:
+  TRACE  — read from docs/tank traces or the v3 public replay on main.
+  LOCK   — AD / Jacky lock in the v8 brief.
+  ASSUME — not pinned by an in-repo spec. See docs/tank/v8/README.md.
+"""
+
+RULES_VERSION = "rsi-tank-3.1"
+
+# LOCK
+LOADOUTS = ("shield", "boost", "pierce", "cloak")
+LOADOUT_FALLBACK = "shield"  # platform kit default if o.first omits loadout
+MAX_COMMANDS = 16
+COMMAND_TYPES = ("go", "turn", "aim", "fire", "skill", "bomb", "wait")
+
+# TRACE roster + job config
+MAP_SIZE = 21
+MAX_TICKS = 1200
+LIVES = 3
+MAX_HP = 3
+MAX_AMMO = 4
+FIRE_CD_MAX = 5
+RELOAD_TICKS = 12
+SKILL_CD_MAX = 120
+TICK_HZ = 10
+
+# LOCK speeds, in cell-sixths per tick so 1/3 and 1/2 are exact.
+# 6 sixths = 1 cell. Normal 2/6 = 1/3. Boost 3/6 = 1/2.
+CELL_UNITS = 6
+SPEED_NORMAL = 2
+SPEED_BOOST = 3
+
+# TRACE
+SHELL_SPEED_CELLS = 1
+SHELL_DAMAGE = 1
+MAX_BOUNCES = 2  # ricochet, then blocked tile "bounce_limit"
+BRICK_HP = 2
+MOUND_HP = 1
+SHIELD_TIME = 30  # remain 26 with skillCd 116 ⇒ both counted down 4 from 30 and 120
+SHIELD_HP = 2
+SHIELD_ABSORB = 1
+SPAWN_GUARD_TIME = 20  # first respawn observation showed 19
+RESPAWN_DELAY = 30  # replay: dead at tick 130, alive at spawn at tick 160
+STAR_PERIOD = 50
+SUPPLY_PERIOD = 150
+SUPPLY_PHASE = 75  # tick % 150 == 75
+REVEAL_TICKS = 5  # grass does not hide a shooter for this long (MODEL.md)
+BOMB_FUSE = 20  # end-of-tick fuse field was 19 on the place tick
+BOMB_RADIUS = 2
+BOMB_DAMAGE = 1
+
+# ASSUME — same family as the measured shield buff
+CLOAK_TIME = 30
+BOOST_TIME = 30
+PIERCE_TIME = 30
+BOMB_CD = 40
+SHELL_RANGE = 24
+
+# LOCK score used for place, not for the dense window
+SCORE_KILL = 3
+SCORE_STAR = 2
+SCORE_LIFE = 2
+
+# Map
+PASSABLE = (".", "g")
+SOLID = ("s", "b", "m")  # water is not passable and does not block shells
+TILES = (".", "g", "w", "s", "b", "m")
+
+# Spawns are cell centers. Index order matches the v3 replay static map.
+SPAWNS = ((2.5, 2.5), (18.5, 2.5), (18.5, 18.5), (2.5, 18.5))
+# seat -> spawn index observed in the v3 roster
+# seat 0 idx 2, seat 1 idx 3, seat 2 idx 0, seat 3 idx 1
+
+# Star sites: floored center (10, 10) plus axial ring 3. TRACE + MODEL.md.
+STAR_CELLS = ((10, 10), (10, 7), (13, 10), (10, 13), (7, 10))
+
+# Reward (Jacky). Dense window does not include lives.
+REWARD_WINDOW = 50
+TAKEN_OUT_SCALE = 50.0
+TAKEN_OUT_C = 2.0
+PLACE_DEFAULT = (50.0, 0.0, -40.0, -60.0)  # 1st .. 4th
+PLACE_JACKY = (100.0, -20.0, -80.0, -100.0)
+# Default-mode shaping on top of the PR #39 lock. See docs/tank/v8/REVIEW_OPUS.md.
+IDLE_PENALTY = 0.5  # per 50-tick window alive, unengaged, and with no star, kill, or hit dealt
+IDLE_NEAR = 3  # Chebyshev cells to a live star or a living rival that counts as engaged
+STAR_DENIED = 0.25  # per star a rival picks up while this seat still has lives
+
+# v8.3 rank reward (``--reward rank``). Every term is in official points.
+# A death costs its life (SCORE_LIFE) plus what a live seat earns in the
+# time this seat is out of play, at FORFEIT_RATE points per 50-tick window.
+# Platform traces (OVERNIGHT_2026-10-15): winners earn 1.26 points of stars
+# and kills per window, the mean seat 0.6. See docs/tank/v8/TRAINING.md.
+FORFEIT_RATE = 1.0
+FORFEIT_RATE_MIN = 0.5
+FORFEIT_RATE_MAX = 2.0
+FORFEIT_EMA = 0.05  # per full round, after the bridge
+# A non-final death: the 30-tick respawn plus 16 cells at 3 ticks a cell from
+# a corner spawn back to (10, 10). The final death forfeits every tick left.
+FORFEIT_RESPAWN_TICKS = 78
+# Linear and zero-sum, like the platform's (3 - rank) / 3. One step is three stars.
+PLACE_RANK = (9.0, 3.0, -3.0, -9.0)
+# Full rounds that anneal the warm star coefficient, wave size, breadcrumb,
+# net bomb mask, and teacher-table seating into the full-phase values.
+BRIDGE_ROUNDS = 200
+# Critic targets are return / scale. The 0.01 value head starts at about
+# 0.04 output std, which is noise unless the targets are of order 1. v8.2
+# returns are about five times larger than rank returns, hence two scales.
+VALUE_SCALE = 50.0
+VALUE_SCALE_RANK = 10.0
+
+# Feature scales (denominators)
+FEAT_KILLS = 10.0
+FEAT_STARS = 10.0
+FEAT_SCORE = 60.0
+
+# League (v8.2). 12 seats: 8 nets + two scripted teachers + frozen v5/v6.
+# Nets 0–3 are locked loadouts. Nets 4–7 choose a loadout. Seats 8 and 9
+# are the edge-clear and kill-head teachers (not tip candidates). 10 and 11
+# stay frozen v5 (star-farm) and v6 (low-hp star loop).
+N_NETS = 8
+N_LOCKED = 4
+N_FREE = 4
+N_BOTS = 12
+BOT_EDGE = 8
+BOT_HUNTER = 9
+BOT_V5 = 10
+BOT_V6 = 11
+
+# v8.2 budget. --full is 50 star-curriculum rounds, then this many full rounds.
+FULL_ROUNDS = 10_000
+STAR_WARMUP_ROUNDS = 50
+# Dense star coefficient. The full run keeps +2. The curriculum uses +8 so
+# one star is a louder training signal than one kill (+3) without reaching
+# a place step (20).
+STAR_COEF = 2.0
+STAR_WARMUP_COEF = 8.0
+STARS_PER_WAVE = 1
+STAR_WARMUP_PER_WAVE = 5  # every traced star site, not one pickup a farmer can take
+# Curriculum-only dense breadcrumb, per Manhattan cell closed toward the
+# floored map center (10, 10). Full phase stays 0. See TRAINING.md.
+# 16 cells from a corner spawn is +8, the same as one heavy star, and a
+# trip back out cancels it. A place step is 20.
+STAR_WARMUP_CENTER = 0.5
+
+# Heads
+N_MOVE = 5  # wait, face N, E, S, W
+N_AIM = 8
+N_FIRE = 2
+N_UTIL = 3  # none, skill, bomb
+N_LOADOUT = 4
+
+HEAD4 = ((0, -1), (1, 0), (0, 1), (-1, 0))
+HEAD8 = (
+    (0, -1),
+    (1, -1),
+    (1, 0),
+    (1, 1),
+    (0, 1),
+    (-1, 1),
+    (-1, 0),
+    (-1, -1),
+)
+
+EVENT_KINDS = (
+    "hit_taken",
+    "hit_dealt",
+    "pickup",
+    "died",
+    "respawn",
+    "kill",
+    "rejected",
+)
+
+DEFAULT_SEED = 20261015
+SCHEMA_VERSION = 1

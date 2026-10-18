@@ -1,0 +1,3 @@
+torch>=2.2
+# tank.v8.budget: PLATFORM_QUICKJS_FACTOR is measured against this build.
+quickjs==1.19.4
