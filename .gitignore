@@ -4,3 +4,8 @@ node_modules/
 .env.*
 *.log
 /tmp/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+tank/v8/exports/
+tank/v8/exports/logs/

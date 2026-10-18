@@ -1,0 +1,20 @@
+# Frozen opponents
+
+League slots 10 and 11 play the tipped scripts, copied byte for byte. This branch does not tip them again.
+
+| Slot | Path | Script | Loadout | Commit | Git blob | SHA-256 |
+| --- | --- | --- | --- | --- | --- | --- |
+| v5 | `tank/v8/frozen/v5.js` | agx version 5 star-farm | shield | `a8f39f54b89b13abf9d84cfbb7949ffca04092fa` | `847ca076f91201ce2d027fda0edeefc7f5dca1af` | `20c1914c63ead5647cc2fddb1b4077055036f2e8e5d3aec9ee81e45dee365257` |
+| v6 | `tank/v8/frozen/v6.js` | agx version 6 low-hp D1–D5 | shield | `3c5a8fb880395a6585b9bbd3fec49919831a62a6` | `11fd023abc580c6b5b2f3596857c3ea98fdc1484` | `5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d` |
+
+Check the copies:
+
+```bash
+git hash-object tank/v8/frozen/v5.js   # 847ca076f91201ce2d027fda0edeefc7f5dca1af
+git hash-object tank/v8/frozen/v6.js   # 11fd023abc580c6b5b2f3596857c3ea98fdc1484
+sha256sum tank/v8/frozen/v5.js tank/v8/frozen/v6.js
+```
+
+The star-farm file's opening comment still says "v6 shield star-farm". That sentence is inside blob `847ca076`. The D1–D5 script at `3c5a8fb` calls `a8f39f54` agx version 5, and `95e03d8` is the numbering correction that makes the star-farm v5 and the low-hp build v6. Both loadouts are `shield`.
+
+Both files enter through `act(o) = TankKit.step(o, onIdle)`. The kit calls `onIdle(me, rivals, game)` and returns `{commands, speech, loadout?}`, with `loadout` only when `o.first` is true. The observation fields that `act` receives are listed in `docs/tank/v8/README.md`.

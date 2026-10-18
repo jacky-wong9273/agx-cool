@@ -1,0 +1,92 @@
+{
+  "description": "SHA-256 of the tank traces this v8 sim was calibrated against. The blobs live on origin/main; this branch does not copy them. Recompute with `git show origin/main:<path> | sha256sum`.",
+  "source_commit": "d3194dd4d80089ed6b3c11ee056b193bea2eb8c2",
+  "source_ref": "origin/main",
+  "files": [
+    {
+      "path": "docs/tank/traces/2026-10-14_0d27dfa6-047c-4e37-89e2-bc817f90ea25_training.jsonl",
+      "bytes": 277868,
+      "sha256": "0f290cbac3413b24d924c278be9f0f5eb6de2ca05024a04d5506c64247330baa"
+    },
+    {
+      "path": "docs/tank/traces/2026-10-14_2f764e42-f8c2-4211-b571-072d0d35cb05_training.jsonl",
+      "bytes": 215776,
+      "sha256": "3062145fdf3c7d15baf911806167f7cf337addb33ffc0b1ed6f58dd7f22ada7d"
+    },
+    {
+      "path": "docs/tank/traces/2026-10-14_6e885711-5b5c-4424-813c-72d3f2c11591_training.jsonl",
+      "bytes": 162816,
+      "sha256": "c61172a379eafce8628b171422f25d72f98cffec2157e757a512ea1f4eb98060"
+    },
+    {
+      "path": "docs/tank/traces/2026-10-14_e5598719-1d80-49cf-b0a7-813a0924a273_training.jsonl",
+      "bytes": 162126,
+      "sha256": "1d939ad7cb1276eecf00aa47e7fda7af643c852df602668d1b017526ab88ccb5"
+    },
+    {
+      "path": "docs/tank/traces/2026-10-14_v3_4feadae11754_085e7fd3-c0d6-497e-8003-548378fc88cc_job.json",
+      "bytes": 1559,
+      "sha256": "e3bfedf148e4422ea536d9b2b1854acc78aeae2d091ec471f6875e37b71f1d45"
+    },
+    {
+      "path": "docs/tank/traces/2026-10-14_v3_4feadae11754_085e7fd3-c0d6-497e-8003-548378fc88cc_replay.json",
+      "bytes": 3157121,
+      "sha256": "508efbe7c2179a74728ae7a38cba8768eb87250ce99a54c3620f4bf80e67115b"
+    },
+    {
+      "path": "docs/tank/traces/2026-10-14_v3_4feadae11754_085e7fd3-c0d6-497e-8003-548378fc88cc_training.jsonl",
+      "bytes": 243411,
+      "sha256": "f9534f64121176227c10a59a3cf090836e5619b2e106aa18f0e7c00fd09a5423"
+    },
+    {
+      "path": "docs/tank/traces/2026-10-14_v3_4feadae11754_7b9315ca-b560-4108-8d83-b0b52cb243b8_job.json",
+      "bytes": 1581,
+      "sha256": "fc0207b00b3fb8a0cd97080ca13a861ca739a90406ffc2edf64f119be6e5da94"
+    },
+    {
+      "path": "docs/tank/traces/2026-10-14_v3_4feadae11754_7b9315ca-b560-4108-8d83-b0b52cb243b8_replay.json",
+      "bytes": 4155265,
+      "sha256": "bc78b18984e05b407e0e5b72d696fcf93291129e001e5da78674c73df2a9a24a"
+    },
+    {
+      "path": "docs/tank/traces/2026-10-14_v3_4feadae11754_7b9315ca-b560-4108-8d83-b0b52cb243b8_training.jsonl",
+      "bytes": 361679,
+      "sha256": "13fc8f20cc990c5612dd5c38536bfc6c4d480e49493806b5052910f883be583c"
+    },
+    {
+      "path": "docs/tank/traces/2026-10-14_v3_4feadae11754_8f76e226-fe63-469b-8dde-238b8a1ab63e_job.json",
+      "bytes": 1584,
+      "sha256": "8c132c4fa3f0d78f33ebe64f48895b97789de52e71a0f9303c1318a7e7b64b0e"
+    },
+    {
+      "path": "docs/tank/traces/2026-10-14_v3_4feadae11754_8f76e226-fe63-469b-8dde-238b8a1ab63e_replay.json",
+      "bytes": 4190315,
+      "sha256": "e20c12a4611175592ce5d21bc77458462a807deba57eef612fff7273a9becb6a"
+    },
+    {
+      "path": "docs/tank/traces/2026-10-14_v3_4feadae11754_8f76e226-fe63-469b-8dde-238b8a1ab63e_training.jsonl",
+      "bytes": 358463,
+      "sha256": "644a3450b59089310e907d776adb16d280fcfe58b4887f8616203098a1b13cf2"
+    },
+    {
+      "path": "docs/tank/traces/2026-10-14_v3_4feadae11754_f7e29dc2-1f48-4379-be89-ddd3736ac237_job.json",
+      "bytes": 1566,
+      "sha256": "079dcb2e9797a2333ea46fb8631c57494a4e2d32f6828bfe8f5f5c0115124b23"
+    },
+    {
+      "path": "docs/tank/traces/2026-10-14_v3_4feadae11754_f7e29dc2-1f48-4379-be89-ddd3736ac237_replay.json",
+      "bytes": 3296035,
+      "sha256": "cac2c491312767ee3fbaf44fb6f8015541b1272824fd607f7b185148d63ed60d"
+    },
+    {
+      "path": "docs/tank/traces/2026-10-14_v3_4feadae11754_f7e29dc2-1f48-4379-be89-ddd3736ac237_training.jsonl",
+      "bytes": 213488,
+      "sha256": "9800edc3f9536637474dec4e8b2ba8f648bde67b0a2c28cefa8296380467bd9a"
+    },
+    {
+      "path": "docs/tank/traces/2026-10-14_v3_4feadae11754_submission.json",
+      "bytes": 4364,
+      "sha256": "1e3ca866848e6a2b9d3233739f500a6e8bcb6c70b08d0cd41704fe306886094c"
+    }
+  ]
+}
