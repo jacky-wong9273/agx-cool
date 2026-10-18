@@ -1,8 +1,8 @@
 # poker-v10 — why this paradigm, and what it is
 
-Train-ready code at `poker/v10/`. **Not a tip.** `poker/runscript.js` is unchanged. Nothing here is posted to agx.cool, and nothing here moves MAIN or TEST.
+Train-ready code at `poker/v10/`. This tip branch’s `poker/runscript.js` is the TEST candidate in the run-status note below. Nothing here is posted to agx.cool, and nothing here moves MAIN.
 
-**Run status (2026-10-18):** the 4080 job aborted on budget at **11,985,000** table-hands (~12M of 20M), written to `poker/v10/runs/full_4080/` (not `runs/full_4080_v10_10m_cuts`). Expert’s later TEST-tip source is `latest.pt`, not the early `league_best` snaps. Not exported, not tipped. MAIN stays v9 (code_hash `c85b255a…`). Details: [MIDTRAIN_full_4080_abort.md](MIDTRAIN_full_4080_abort.md).
+**Run status (2026-10-18):** the 4080 job aborted on budget at **11,985,000** table-hands (~12M of 20M), written to `poker/v10/runs/full_4080/` (not `runs/full_4080_v10_10m_cuts`). Expert’s TEST-tip source is `latest.pt`, not the early `league_best` snaps. The TEST candidate cut from that file is [EXPORT_net1_h11985000.md](EXPORT_net1_h11985000.md) (net1; greedy rank of nets 0–5 was inconclusive). It sits on this tip branch’s `poker/runscript.js` only. Not posted. MAIN stays v9 (code_hash `c85b255a…`). Details: [MIDTRAIN_full_4080_abort.md](MIDTRAIN_full_4080_abort.md).
 
 The train-only cuts (reward winsorize, strength-gated heat, escalator PFSP, mild aux) follow [DESIGN_v10_anti_allin_war.md](../DESIGN_v10_anti_allin_war.md). That Expert note is the why, including the MAIN v8 LEARN and the anti-war premium-protect. The LEARN file it cites is [LEARN_MAINv8_continuous_87jobs.md](../LEARN_MAINv8_continuous_87jobs.md). Flags and the tip-versus-train table are in [poker/v10/DESIGN.md](../../../poker/v10/DESIGN.md). `--feat-bump` stays 0. True mbb stays the raw chip delta. There is no match-standing feature and no cumulative score in the reward.
 
@@ -14,7 +14,7 @@ Operator commands, the 4080 line, and the counters live in [poker/v10/README.md]
 | --- | --- |
 | **v8** | Live MAIN now. Continuous `net1_h1440000` from the 2M run, arch `continuous-v1`, code_hash `98f0bbd2c6d1e5953878260330da778a8d3e27dc8382431177e61b5d2a10f0c5`, agx version 8. Export write-up: [EXPORT_net1_h1440000_2m.md](../EXPORT_net1_h1440000_2m.md). This PR does not replace it. |
 | **v9** | The finish of the *current* continuous 20M train. Same paradigm as continuous-v1 (`poker/v9nn/`: 6 co-trained nets, one-shot chip-delta A2C, one 6-max table). It tips after v8 when that best3 lands. Not re-implemented here. v10 refuses to `--resume` a continuous-v1 `latest.pt`. |
-| **v10** | This tree. A new training paradigm. Train-ready code and docs. A budget abort at ~12M table-hands is on the branch (`runs/full_4080/`) and is not a tip. The tip stays held until an AD tip-artifact of the Expert pick (`latest.pt`) lands with no drift. See [MIDTRAIN_full_4080_abort.md](MIDTRAIN_full_4080_abort.md). |
+| **v10** | This tree. A new training paradigm. Train-ready code and docs. A budget abort at ~12M table-hands is on the branch (`runs/full_4080/`). The TEST candidate from `latest.pt` net1 is [EXPORT_net1_h11985000.md](EXPORT_net1_h11985000.md). It is not a MAIN tip and is not posted. See [MIDTRAIN_full_4080_abort.md](MIDTRAIN_full_4080_abort.md). |
 
 ## Why change the paradigm
 

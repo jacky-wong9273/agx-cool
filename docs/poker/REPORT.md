@@ -24,6 +24,13 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
+### 2026-10-18 — v10 net1 @ 11.985M TEST tip candidate (not posted, `main` held)
+
+- **Why:** PA needs a TEST tip artifact from `poker/v10/runs/full_4080/latest.pt` after the budget abort. Early `league_best` snaps (125k–145k) stay out. A quick greedy rank of nets 0–5 did not separate the policies, so the pick is net1. MAIN stays v9.
+- **What changed:** `poker/v10/export/net1_h11985000_cont.js` from `poker/v10/export_js.py` (net1 `state_dict` inside `latest.pt`, seats 6, continuous 4-way + size head). `poker/runscript.js` is a byte-identical copy. `code_hash` `799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e`, 895,553 bytes. Checkpoint file sha256 `4a662c4beb86e29e41e66aeadee631b86b83e7582a8cb3e5895b93774d328cab` (unchanged from `8016c46` to `06c2c98`). No agx.cool POST. `tank/v8/exports/logs/*` is not in this commit. Not merged to `main`. Note: `docs/poker/v10/EXPORT_net1_h11985000.md`.
+- **Data-driven results:** Greedy fixed-deal, seed 777, 200 hands, mbb/hand: net0 **+0.100**, net1 **−0.175**, net2 **+0.175**, net3 **0.000**, net4 **−0.250**, net5 **+0.150**. All 1,000 decisions were preflop folds, and a forced fold on the same deals matches those scores, so the rank is inconclusive. `--check` on 718 views: illegal actions **0**, action mismatches **0**, size-map mismatches **0**, feature max-abs 2.29e-07, logit max-abs 2.30e+03, size max-abs 1.06e+00, 0.169 ms/act. The exporter exits 1 on that absolute logit/size gap (exploded weights). No match yet. MAIN v9 code_hash `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36` is untouched.
+- **Traces:** none. Rank and parity are offline.
+
 ### 2026-10-18 — v10 `full_4080` budget abort (not a tip)
 
 - **Why:** The 4080 v10 train was started at `--hands 20000000` and stopped when the training budget ran out. The half-trained weights are kept for a later TEST tip only. MAIN stays v9 (`poker/runscript.js` code_hash `c85b255a1ced10482302ba882d857371bf9f118796c42456222a7f0234bf9b36` on `main` `47d5317`). This is not a MAIN tip, not a final v10 ship, and not an export. A finished v10 still needs a higher-budget retrain. Write-up: `docs/poker/v10/MIDTRAIN_full_4080_abort.md`.
