@@ -74,6 +74,9 @@ from tank.v8.constants import (
     V89_ACTIVE_STAR,
     V89_LIFE_LOSS,
     V89_MOVE_STAR,
+    V89_PATH_CLOSER,
+    V89_PATH_FARTHER,
+    V89_PATH_WAVE_CAP,
     V89_RANK_TABLE,
     V89_REPAIR_BASE,
     V89_RICOCHET,
@@ -318,6 +321,52 @@ def repair_pickup_bonus(hp_before: float) -> float:
     return float(V89_REPAIR_BASE) - float(hp_before)
 
 
+def path_shaping(dist_before: float, dist_after: float) -> float:
+    """Signed path potential for one tick. Closer is +α, farther is −β, else 0.
+
+    ``dist_*`` is the open-tile BFS length to the live star, or to the map
+    center when no star is live. The result is ``+α · max(0, d_prev − d_now)``
+    or ``−β · max(0, d_now − d_prev)``. There is no visit input: standing in
+    the mid does not enter this function as a penalty. A round trip of N
+    cells nets ``+(α − β) · N``, because walking away is cheaper than
+    walking in; the walk back is still paid on the ticks it happens.
+    """
+    before = float(dist_before)
+    after = float(dist_after)
+    closer = before - after
+    if closer > 0.0:
+        return float(V89_PATH_CLOSER) * closer
+    farther = after - before
+    if farther > 0.0:
+        return -float(V89_PATH_FARTHER) * farther
+    return 0.0
+
+
+def path_wave_pay(dist_before: float, dist_after: float, wave_sum: float) -> tuple[float, float]:
+    """``path_shaping`` clipped so the wave's running sum stays within ±cap.
+
+    Returns ``(this tick's pay, the new running sum)``. The cap is on the
+    sum, so a later step the other way spends room the clip held back.
+    A zero distance change pays 0. A step that would push further past the
+    cap pays 0 and does not flip sign.
+    """
+    raw = path_shaping(dist_before, dist_after)
+    total = float(wave_sum)
+    if raw == 0.0:
+        return 0.0, total
+    cap = float(V89_PATH_WAVE_CAP)
+    if raw > 0.0 and total >= cap:
+        return 0.0, total
+    if raw < 0.0 and total <= -cap:
+        return 0.0, total
+    updated = total + raw
+    if updated > cap:
+        updated = cap
+    elif updated < -cap:
+        updated = -cap
+    return updated - total, updated
+
+
 def unseen_total(entered: bool, converted: bool) -> float:
     """+1 for ever being unseen. −1 cancels it when that never becomes a hit or a star."""
     if not entered:
@@ -331,7 +380,9 @@ def v89_role_rewards(events: dict) -> dict[str, float]:
     Ability idle and the ``active_*`` counts are added to every role.
     Points-rank and the empty wave are added to move only. Move, shoot,
     and ability specifics stay on their own role. Counts are already the
-    tick's deltas. ``core`` is the already-scaled never-mid charge.
+    tick's deltas. ``path`` is the already-scaled path potential for this
+    tick (closer positive, farther negative, unchanged 0). It is move-only.
+    There is no never-mid charge.
     """
     rank = float(events.get("rank", 0.0))
     wave = float(events.get("wave", 0.0))
@@ -348,7 +399,7 @@ def v89_role_rewards(events: dict) -> dict[str, float]:
         + wave
         + float(V89_MOVE_STAR) * float(events.get("stars", 0.0))
         + float(events.get("life", 0.0))
-        + float(events.get("core", 0.0))
+        + float(events.get("path", 0.0))
         + float(events.get("unseen", 0.0))
         + float(events.get("repair", 0.0))
     )

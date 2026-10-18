@@ -331,11 +331,14 @@ V89_ACTIVE_KILL = 3.0
 V89_MOVE_STAR = 2.0
 # Life 1, life 2, and the eliminating death. Flat. No (1200 − t) / 50 curve.
 V89_LIFE_LOSS = -2.0
-# Never entered the 5×5 mid [8..12]² during this 50-tick wave. Not a
-# charge for standing in the mid. Same close as rank and the empty wave.
-V89_CORE_MISS = -1.0
-V89_CORE_LO = 8
-V89_CORE_HI = 12
+# LOCK (soft). Path-distance shaping on the move trunk. Not command-line flags.
+# α per cell the true open-tile walk shortens, β per cell it lengthens.
+# The never-mid wave tax is gone: standing in the mid is not a charge.
+# |sum| of this term over one 50-tick wave. α × PATH_FAR = 0.05 × 42 = 2.1
+# would match a star; the cap stays under +2 star / +3 kill.
+V89_PATH_CLOSER = 0.05
+V89_PATH_FARTHER = 0.02
+V89_PATH_WAVE_CAP = 1.0
 V89_UNSEEN_ENTER = 1.0
 V89_UNSEEN_CANCEL = -1.0  # cancels the +1 when unseen never converts
 V89_REPAIR_BASE = 2.5  # +(2.5 − hp_before), MAX_HP is 3
