@@ -15,6 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-10-18 | versions 1–7 | 1145 succeeded jobs | `data/tank/version_*_consolidated.json` | Daily consolidate. v7 `f3cc65aa0dbb` is 865 matches (140.4 MiB, Git LFS). No tip. |
 | 2026-10-14 | v3 `4feadae11754` | `085e7fd3-c0d6-497e-8003-548378fc88cc` | `traces/2026-10-14_v3_4feadae11754_085e7fd3-c0d6-497e-8003-548378fc88cc_*` | Version 3 gate miss, seat 2: stars 1, early death tick 352, faults 0/271 |
 | 2026-10-14 | v3 `4feadae11754` | `7b9315ca-b560-4108-8d83-b0b52cb243b8` | `traces/2026-10-14_v3_4feadae11754_7b9315ca-b560-4108-8d83-b0b52cb243b8_*` | Version 3 gate miss, seat 2: stars 1, early deaths 0, wait-only 86%, idle t596–1200 at `[4,17]`, faults 0/467 |
 | 2026-10-14 | v3 `4feadae11754` | `f7e29dc2-1f48-4379-be89-ddd3736ac237` | `traces/2026-10-14_v3_4feadae11754_f7e29dc2-1f48-4379-be89-ddd3736ac237_*` | Version 3 gate miss, seat 0: stars 4, early death tick 384, faults 0/246 |
@@ -23,6 +24,13 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live on `main` under `traces/` (the version-3 ship commit). This `dev` cut cites them and does not re-post. Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-18 — daily consolidated match export
+
+- **Why:** `data/tank/` was missing on `dev`. This pass rebuilds every succeeded match for our seat, one JSON array per version.
+- **What changed:** `data/tank/version_<N>_<code_hash12>_consolidated.json` for versions 1–7. Each element is `{"job","training"}`. Version 7 (`f3cc65aa0dbb`, 865 matches, 140.4 MiB) is Git LFS because GitHub blocks blobs over 100 MiB. No tip. No runscript change.
+- **Match counts:** v1 `ffe7ac80c0cd` 14; v2 `f8bbf892a704` 8; v3 `4feadae11754` 9; v4 `21f256bdaac2` 21; v5 `20c1914c63ea` 147; v6 `5ad16ec5f35e` 81; v7 `f3cc65aa0dbb` 865. Total 1145.
+- **Traces:** the consolidated files above. Own-seat training metadata `source_hash` matched `code_hash_short` on every match.
 
 ### 2026-10-14 — H1.0.z cloak Ambush (`dev` only, tip-v4 candidate)
 
