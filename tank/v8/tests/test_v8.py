@@ -1389,7 +1389,7 @@ class TrainScheduleTests(unittest.TestCase):
         losses = [{"loss": 1.234, "n": 10}] + [{"skipped": 1}] * 9
         doc = round_sample(20, stats, losses, 3e-4, 0.0091, args)
         text = render_round_md(doc)
-        self.assertIn("Round 20 / 10000", text)
+        self.assertIn("Round 20 / 50000", text)
         self.assertIn("4 net 4 free", text)
         self.assertIn("P2", text)
         self.assertIn("0:1.234", text)

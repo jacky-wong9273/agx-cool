@@ -54,7 +54,7 @@ A cast matters when the shield absorbs a hit, the boost changes the cell or land
 
 A typical bad match of these charges is one ability waste (−3), one idle window with a star (−1), two wall fires (−0.30), two blocked moves (−0.20), one self-bomb (−0.5), and ten ordinary misses (−0.50). That pile is −5.5. The place table runs from +9 to −9, a span of 18, and one place step is 6. −5.5 does not buy or lose a place by itself, so the place table stays dominant. Dense stays +2 / +3 / −0.5.
 
-### Net inputs
+### Feature index ranges
 
 `feature_ranges()` is the 348-vector split by purpose. `start` is inclusive and `end` is exclusive. The spans tile `feature_names()`.
 
