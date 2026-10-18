@@ -1,0 +1,133 @@
+## Groups (player-matches)
+top10 240 players 10
+mid 1302 players 62
+bottom20 434 players 20
+us_v6 8 players 1
+all_field 1976 players 92
+
+## H1 phase table: mean per player-match by decile (120 ticks) — net hp lost / deaths / kills
+grp|n|d0|d1|d2|d3|d4|d5|d6|d7|d8|d9
+top10 dmg|240|1.13|1.28|1.10|1.26|1.07|0.99|0.64|0.45|0.46|0.18
+top10 death|240|0.17|0.40|0.20|0.34|0.30|0.26|0.20|0.11|0.12|0.07
+top10 kill|240|0.26|0.50|0.30|0.36|0.35|0.28|0.18|0.14|0.12|0.07
+mid dmg|1302|1.42|1.50|1.47|1.46|1.12|0.82|0.54|0.38|0.24|0.19
+mid death|1302|0.27|0.49|0.38|0.40|0.32|0.22|0.16|0.11|0.07|0.06
+mid kill|1302|0.29|0.49|0.37|0.43|0.30|0.23|0.16|0.10|0.07|0.05
+bottom20 dmg|434|1.63|1.65|1.67|1.47|1.15|0.65|0.32|0.22|0.08|0.07
+bottom20 death|434|0.33|0.53|0.43|0.46|0.35|0.21|0.10|0.07|0.02|0.02
+bottom20 kill|434|0.26|0.46|0.42|0.40|0.32|0.18|0.09|0.06|0.02|0.02
+us_v6 dmg|8|1.88|1.12|1.50|1.75|1.12|0.62|0.00|0.00|0.25|0.00
+us_v6 death|8|0.38|0.38|0.38|0.50|0.12|0.25|0.00|0.00|0.12|0.00
+us_v6 kill|8|0.25|0.62|0.12|0.38|0.25|0.50|0.25|0.00|0.00|0.00
+all_field dmg|1976|1.43|1.51|1.47|1.44|1.12|0.81|0.51|0.35|0.23|0.16
+all_field death|1976|0.27|0.49|0.37|0.41|0.32|0.22|0.15|0.10|0.06|0.05
+all_field kill|1976|0.28|0.48|0.37|0.42|0.31|0.22|0.15|0.09|0.06|0.05
+
+## H1 star contest intensity (rivals alive within 4 cells of pickup); early = tick<400, late >=400
+top10 early stars n= 436 mean rivals 1.57 contested share 0.91
+top10 late stars n= 968 mean rivals 0.9 contested share 0.7
+mid early stars n= 2165 mean rivals 1.45 contested share 0.87
+mid late stars n= 3705 mean rivals 0.84 contested share 0.66
+bottom20 early stars n= 601 mean rivals 1.11 contested share 0.74
+bottom20 late stars n= 723 mean rivals 0.61 contested share 0.49
+us_v6 early stars n= 22 mean rivals 1.0 contested share 0.77
+us_v6 late stars n= 47 mean rivals 0.77 contested share 0.55
+all_field early stars n= 3202 mean rivals 1.4 contested share 0.85
+all_field late stars n= 5396 mean rivals 0.82 contested share 0.64
+
+## H1 early-contest split (all non-us player-matches): early hp lost (d0) and early close4 ticks
+early dmg d0 in [0,0] n= 639 score 19.6 median 18 late stars 3.27 deaths 2.15 kills 2.7 win% 30.2
+early dmg d0 in [1,1] n= 442 score 19.1 median 17.0 late stars 3.14 deaths 2.35 kills 2.68 win% 30.1
+early dmg d0 in [2,2] n= 359 score 16.8 median 15 late stars 2.83 deaths 2.6 kills 2.39 win% 24.8
+early dmg d0 in [3,99] n= 536 score 12.7 median 11.0 late stars 1.68 deaths 2.79 kills 1.95 win% 14.7
+early death (d0) yes n= 535 score 12.8 median 11 late stars 1.7 deaths 2.78 kills 1.95 win% 15.1
+early death no n= 1441 score 18.7 median 17 late stars 3.11 deaths 2.33 kills 2.62 win% 28.7
+early_close4 tercile cuts 55 71
+early close4 low n= 650 score 15.1 median 13.5 late stars 2.24 deaths 2.41 kills 2.22 win% 21.1
+early close4 mid n= 653 score 17.4 median 16 late stars 2.72 deaths 2.48 kills 2.57 win% 24.8
+early close4 high n= 673 score 18.7 median 17 late stars 3.22 deaths 2.46 kills 2.52 win% 29.0
+spearman(early dmg d0, score) -0.287 n 1976
+spearman(early dmg d0, late stars) -0.245
+spearman(early close4, score) 0.156
+spearman(early close4, late stars) 0.172
+spearman(deaths, late stars) -0.369
+spearman(lives left at t400 proxy: early deaths d0-d3, late stars) -0.444
+
+## H2 repairs at low hp (episode = first tick hp<=2 in a life stretch; outcome window 150 ticks)
+top10 player-matches 240 episodes 788 repair on field at onset 367 (47%) within6 162 took repair<=150t 246 (31%; of avail 67%) died<=150t 400 died|took 46/246 died|avail&skip 124/200 mean path cells to kit 16.0 repair pickups/match 1.64
+   low-hp samples(5t) 22500 repair on field 50% idle on grass 8.5% idle on grass while kit on field 3.2%
+mid player-matches 1302 episodes 4531 repair on field at onset 2364 (52%) within6 1256 took repair<=150t 1289 (28%; of avail 55%) died<=150t 2851 died|took 390/1289 died|avail&skip 1032/1411 mean path cells to kit 16.7 repair pickups/match 1.46
+   low-hp samples(5t) 88944 repair on field 57% idle on grass 4.6% idle on grass while kit on field 2.3%
+bottom20 player-matches 434 episodes 1298 repair on field at onset 629 (48%) within6 375 took repair<=150t 281 (22%; of avail 45%) died<=150t 943 died|took 140/281 died|avail&skip 358/452 mean path cells to kit 19.1 repair pickups/match 1.08
+   low-hp samples(5t) 27722 repair on field 56% idle on grass 9.2% idle on grass while kit on field 5.0%
+us_v6 player-matches 8 episodes 24 repair on field at onset 10 (42%) within6 4 took repair<=150t 6 (25%; of avail 60%) died<=150t 14 died|took 2/6 died|avail&skip 3/5 mean path cells to kit 10.1 repair pickups/match 1.5
+   low-hp samples(5t) 550 repair on field 38% idle on grass 7.8% idle on grass while kit on field 4.2%
+all_field player-matches 1976 episodes 6617 repair on field at onset 3360 (51%) within6 1793 took repair<=150t 1816 (27%; of avail 54%) died<=150t 4194 died|took 576/1816 died|avail&skip 1514/2063 mean path cells to kit 17.0 repair pickups/match 1.4
+   low-hp samples(5t) 139166 repair on field 55% idle on grass 6.1% idle on grass while kit on field 3.0%
+
+## H3 behaviour by group (shares of alive ticks)
+top10 n 240 score 21.0 win% 32.9 stars 5.85 kills 2.55 deaths 2.19 idle 45% grass 15% rival<=4 61% early rival<=4 ticks 64.0 early starcont share 91% shots 44.1 real hits 9.7 hits on 1hp target 26% hits on target with >= our stars 61% hp1 share 24% loadouts {'shield': 240}
+mid n 1302 score 17.5 win% 24.6 stars 4.51 kills 2.49 deaths 2.48 idle 35% grass 14% rival<=4 60% early rival<=4 ticks 61.1 early starcont share 87% shots 36.5 real hits 9.0 hits on 1hp target 27% hits on target with >= our stars 65% hp1 share 17% loadouts {'shield': 1027, 'boost': 99, 'pierce': 75, 'repair': 54, 'cloak': 47}
+bottom20 n 434 score 13.8 win% 21.9 stars 3.05 kills 2.23 deaths 2.51 idle 32% grass 19% rival<=4 50% early rival<=4 ticks 53.3 early starcont share 74% shots 20.7 real hits 7.7 hits on 1hp target 27% hits on target with >= our stars 71% hp1 share 21% loadouts {'shield': 144, 'boost': 118, 'cloak': 100, 'pierce': 72}
+us_v6 n 8 score 26.1 win% 50.0 stars 8.62 kills 2.38 deaths 2.12 idle 32% grass 20% rival<=4 57% early rival<=4 ticks 73.4 early starcont share 77% shots 37.8 real hits 10.8 hits on 1hp target 22% hits on target with >= our stars 51% hp1 share 24% loadouts {'shield': 8}
+all_field n 1976 score 17.1 win% 25.0 stars 4.35 kills 2.44 deaths 2.45 idle 36% grass 15% rival<=4 58% early rival<=4 ticks 59.7 early starcont share 85% shots 33.9 real hits 8.8 hits on 1hp target 27% hits on target with >= our stars 65% hp1 share 19% loadouts {'shield': 1411, 'boost': 217, 'pierce': 147, 'cloak': 147, 'repair': 54}
+
+## Top-10 players individually
+#1 Anoxia D wr83% n=24 score 30.6 stars 9.2 kills 3.4 deaths 2.00 idle 37% grass 17% early_close4 75 dmg_d0 1.08 repairs 1.25 loadout shield
+#2 VENI VIDI VICI wr29% n=24 score 19.5 stars 4.1 kills 3.1 deaths 1.96 idle 35% grass 14% early_close4 56 dmg_d0 1.46 repairs 2.79 loadout shield
+#3 hhx200405 wr34% n=24 score 18.8 stars 4.6 kills 2.3 deaths 1.62 idle 62% grass 20% early_close4 61 dmg_d0 1.54 repairs 1.92 loadout shield
+#4 Nira wr43% n=24 score 25.5 stars 7.7 kills 3.1 deaths 2.58 idle 42% grass 13% early_close4 73 dmg_d0 1.50 repairs 0.67 loadout shield
+#5 開司AI #賭博默示錄 wr28% n=24 score 18.5 stars 5.2 kills 2.0 deaths 1.96 idle 48% grass 16% early_close4 63 dmg_d0 0.96 repairs 2.29 loadout shield
+#6 Jason Su wr24% n=24 score 20.4 stars 6.0 kills 2.3 deaths 2.33 idle 42% grass 15% early_close4 58 dmg_d0 0.58 repairs 1.29 loadout shield
+#7 Wade Gentry I wr25% n=24 score 17.4 stars 5.0 kills 2.1 deaths 2.46 idle 41% grass 15% early_close4 58 dmg_d0 0.46 repairs 1.33 loadout shield
+#8 zwmxh wr31% n=24 score 21.5 stars 6.3 kills 2.7 deaths 2.58 idle 44% grass 19% early_close4 66 dmg_d0 1.62 repairs 1.42 loadout shield
+#9 kenny wr24% n=24 score 18.0 stars 4.8 kills 2.1 deaths 2.00 idle 46% grass 10% early_close4 63 dmg_d0 0.96 repairs 2.00 loadout shield
+#10 命運之手 wr33% n=24 score 19.7 stars 5.6 kills 2.4 deaths 2.38 idle 47% grass 12% early_close4 67 dmg_d0 1.12 repairs 1.42 loadout shield
+
+## v6 gates (n=8)
+score median 25.5 (>=31) scores [25, 14, 36, 26, 10, 36, 55, 7]
+deaths/match 2.125 (<=1.8)
+time at 1hp share of alive ['36%', '28%', '50%', '27%', '49%', '4%', '5%', '18%'] pooled 24.0% median 27.5% (<=18%) median ticks 152.5
+stars median 8.5 (>=8)
+fired every match True
+place [2, 3, 1, 1, 3, 1, 1, 4] wins 4
+D1_ep total 30 per match [4, 4, 5, 4, 6, 2, 1, 4]
+D2_ep total 39 per match [7, 4, 5, 5, 5, 4, 4, 5]
+D4_ep total 35 per match [12, 5, 0, 1, 3, 3, 4, 7]
+D4_took total 10 per match [1, 0, 0, 0, 0, 3, 4, 2]
+D5_ep total 46 per match [11, 6, 9, 5, 7, 2, 2, 4]
+D5_t total 718 per match [170, 72, 175, 92, 139, 6, 35, 29]
+D5_t_grass total 133 per match [80, 12, 7, 12, 13, 0, 6, 3]
+
+## v6 deaths (n=17)
+hp before Counter({1: 17})
+decile [(0, 3), (1, 3), (2, 3), (3, 4), (4, 1), (5, 2), (8, 1)]
+killer loadout Counter({'shield': 11, 'boost': 5, 'pierce': 1})
+killer effects Counter({'null': 11, '["shield"]': 5, '["boost"]': 1})
+killer names [('小刘鸭', 5), ('PigTester001', 2), ('Joe Lo', 2), ('Oliver James', 2), ('tommy_b', 2), ('COMP7607 Classroom Demo', 1), ('probablyjoe', 1), ('Bunz', 1), ('li xintong', 1)]
+killer dist Counter({1.0: 6, 1.3330000000000002: 5, 2.0: 2, 4.0: 1, 5.667: 1, 1.6669999999999998: 1, 2.333: 1})
+killer hp Counter({3: 10, 2: 5, 1: 2})
+our effects Counter({'null': 17})
+tile Counter({'.': 17})
+center cheb Counter({1.0: 6, 2.0: 5, 3.0: 3, 6.0: 1, 1.6669999999999998: 1, 0.3330000000000002: 1})
+repair on field 9 dists [5.0, 5.0, 5.0, 6.0, 6.0, 6.0, 7.0, 7.0, 8.0]
+star live 7 dists [1.0, 2.0, 2.0, 3.0, 3.0, 3.0, 4.0] picked star in last 10t 0
+rivals within 4 Counter({1: 9, 2: 6, 3: 1, 0: 1})
+ammo Counter({3: 5, 2: 5, 4: 3, 1: 2, 0: 2})
+  827c76af 115 小刘鸭 shield None kdist 1.0 rep None star None tile . cell [9.5, 9.5]
+  827c76af 330 小刘鸭 shield {'shield': 29} kdist 1.0 rep 5.0 star None tile . cell [9.5, 9.5]
+  827c76af 995 小刘鸭 shield {'shield': 29} kdist 1.3330000000000002 rep 8.0 star None tile . cell [9.5, 8.5]
+  a24d0e70 196 COMP7607 Classroom Demo shield {'shield': 18} kdist 1.3330000000000002 rep None star None tile . cell [9.5, 11.5]
+  a24d0e70 385 PigTester001 shield None kdist 1.0 rep 6.0 star None tile . cell [12.5, 10.5]
+  a24d0e70 565 PigTester001 shield {'shield': 28} kdist 1.0 rep 6.0 star None tile . cell [13.5, 8.5]
+  cbfb5e5d 111 probablyjoe pierce None kdist 1.0 rep None star 4.0 tile . cell [10.5, 9.5]
+  cd4d3fb0 134 Joe Lo boost None kdist 1.3330000000000002 rep None star None tile . cell [4.5, 8.5]
+  cd4d3fb0 289 Joe Lo boost None kdist 2.0 rep 7.0 star None tile . cell [8.5, 10.5]
+  e5d2aa23 257 小刘鸭 shield None kdist 1.0 rep 7.0 star 2.0 tile . cell [12.5, 8.5]
+  e5d2aa23 386 小刘鸭 shield None kdist 1.3330000000000002 rep 6.0 star None tile . cell [8.5, 7.5]
+  e5d2aa23 652 Bunz shield {'shield': 10} kdist 1.3330000000000002 rep None star 3.0 tile . cell [11.5, 13.5]
+  f24b2e11 462 Oliver James shield None kdist 4.0 rep None star 2.0 tile . cell [8.5, 9.5]
+  f73461f9 228 li xintong boost {'boost': 18} kdist 5.667 rep 5.0 star 1.0 tile . cell [11.5, 10.167]
+  f8ae1fde 110 Oliver James shield None kdist 1.6669999999999998 rep None star 3.0 tile . cell [10.5, 8.833]
+  f8ae1fde 411 tommy_b boost None kdist 2.0 rep 5.0 star None tile . cell [11.5, 11.5]
+  f8ae1fde 619 tommy_b boost None kdist 2.333 rep None star 3.0 tile . cell [10.5, 10.167]
