@@ -276,6 +276,42 @@ def feature_dim() -> int:
     return len(feature_names())
 
 
+# Purpose of each contiguous span of ``feature_names()``. ``end`` is exclusive.
+# The widths are the slot sizes in ``encode_obs``: 1 clock, 4 loadout,
+# 25 self, 3×13 rivals, 8×6 pickups, 6×7 shells, 4×4 bombs, 5×5×6 tiles,
+# 4×4 board, 7 events. That is the 348-input trunk.
+FEATURE_RANGES = (
+    ("tick", 0, 1, "match clock, tick / 1200"),
+    ("loadout", 1, 5, "shield, boost, pierce, cloak one-hot"),
+    ("self", 5, 30, "position, facing, hp, ammo, cooldowns, effects, score, center offset"),
+    ("rivals", 30, 69, "three nearest rivals, 13 values each"),
+    ("pickups", 69, 117, "eight nearest pickups, star / repair / ammo"),
+    ("shells", 117, 159, "six nearest shells, including whether the shell is closing"),
+    ("bombs", 159, 175, "four nearest bombs and their fuses"),
+    ("tiles", 175, 325, "5×5 terrain around the seat, six tile types"),
+    ("board", 325, 341, "four seats: score, lives, alive, and whether it is me"),
+    ("events", 341, 348, "hit taken, hit dealt, pickup, died, respawn, kill, rejected"),
+)
+
+
+def feature_ranges() -> tuple[tuple[str, int, int, str], ...]:
+    """Index spans of the 348-vector, one row per purpose.
+
+    ``start`` is inclusive and ``end`` is exclusive. The spans tile
+    ``feature_names()`` with no gap, so a change to the encoder moves a
+    test instead of a silent shift in the doc.
+    """
+    names = feature_names()
+    cursor = 0
+    for purpose, start, end, _what in FEATURE_RANGES:
+        if start != cursor or end > len(names):
+            raise RuntimeError(f"feature range {purpose} {start}:{end} left the names at {cursor}")
+        cursor = end
+    if cursor != len(names):
+        raise RuntimeError(f"feature ranges cover {cursor} of {len(names)} inputs")
+    return FEATURE_RANGES
+
+
 def feature_names() -> list[str]:
     names = ["tick"]
     names += [f"loadout_{n}" for n in LOADOUTS]

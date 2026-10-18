@@ -1,20 +1,87 @@
-# Tank v8.7 training
+# Tank v8.8 training
 
-This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.7 cut. v8.7 is stacked on v8.6 (`cursor/tank-v8-6-bench-teachers-4d8d`, PR #65, `3ec746c`). The league, the reward, the fire guard, the wasted-shot charge, the simulator, the maps, the features, the trunk, the export, and the seat budget stay v8.6's. The star schedule changes.
+This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.8 cut. v8.8 is stacked on v8.7 (`cursor/tank-v8-7-star-stages-cc72`, PR #66, `cbbb26e`). The trunk stays 348 → 128 → 128. Dense stays +2 a star, +3 a kill, and −0.5 a hull point. The place table stays +9 / +3 / −3 / −9. What changes is the length, who sits down, and a few shaping charges.
 
-- **Three stages over the 10000 rounds.** A is 1000 rounds at 5 stars, B is 5000 at 3, C is 4000 at the platform's one star. Weights continue. Adam is not rebuilt.
-- **A small learning-rate re-warm at A→B and at B→C.** Entropy uses the same shape. Stage C pays +2 per star from its first round, with one live star on any of the five sites: the game a tip plays.
-- **Each stage saves every bot.** `checkpoints/stageA/net_XX.pt` (and B, and C), plus that bot's Adam state. A later stage writes a different directory.
-
-The v8.6 league stays: `--farmers 0`, twelve locked nets, three of each loadout, skill tables, `--breadcrumb star`, `--breadcrumb-full 0.1`, `--place-key points`, fire guard on, wasted shot 0.05, trunk 348 → 128 → 128. See [What v8.7 changes, and why](#what-v87-changes-and-why). [What v8.6 changes, and why](#what-v86-changes-and-why) is the previous cut.
+`--full` is this 50000-round plan. `--curriculum v87` (or `stages`) is the v8.7 10000-round A/B/C plan. `--curriculum v86` is the 50-round warm-up and the 200-round bridge.
 
 ```bash
-bash tank/v8/run.sh --full                    # v8.7 stages
-bash tank/v8/run.sh --full --curriculum v86   # v8.6: 50 warm rounds, then the 200-round bridge
-bash tank/v8/run.sh --full --league v85       # v8.5 exactly
+bash tank/v8/run.sh --full                         # v8.8: 50000 rounds
+bash tank/v8/run.sh --full --curriculum v87        # v8.7 stages (stages is the same plan)
+bash tank/v8/run.sh --full --curriculum v86        # v8.6: 50 warm rounds, then the 200-round bridge
+bash tank/v8/run.sh --full --league v85            # v8.5 exactly
 ```
 
+## What v8.8 changes, and why
+
+### A warm score is not a tip
+
+The traces `docs/tank/traces/2026-10-18_v3_e2a26cd7c0db_*` are a warm multi-star run that looks active and is not the platform game. Average score 0.30, about 67% of shots wallish, stars 2 against about 88. Those files are the pointer. They are not in this tree. A checkpoint taken there would ship a net that shoots steel and does not take the one star the ladder scores.
+
+v8.8 therefore does not write a checkpoint or an eval during the warm 2000 rounds. A held check during the next 38000 one-star rounds is logged and then dropped: it does not write `tip.json`. The tip is the best platform metric from the last 10000 rounds only. `tank/runscript.js` is not part of this cut, and this cut does not tip or merge.
+
+### The 50000 rounds
+
+Early and through the one-star block, four learning nets sit one match: shield, boost, pierce, cloak, one of each. A skill is one cast per match, and each net sits one match per round, so that is one cast per round.
+
+| Block | Global rounds | Stars | Who sits | Learning rate | Held check |
+| --- | --- | ---: | --- | --- | --- |
+| Warm | 1–500, 501–1000, 1001–1500, 1501–2000 | 5, then 4, then 3, then 2 | 4 nets | re-warm at each boundary, full peak | none, and no checkpoint |
+| Real | 2001–40000, in blocks of 5000, the last block 3000 (37001–40000) | 1, all five sites | 4 nets | re-warm every 5000, moments kept | every 500 rounds, observe only |
+| Late | 40001–45000 and 45001–50000 | 1 | 8 nets, three matches, shuffle of 12 | re-warm at 40001 and 45001 | every 200 rounds, this block can tip |
+
+Warm pays the curriculum star coefficient 8 and the 0.5 breadcrumb, and bombs are off. From round 2001 the star coefficient is 2, the breadcrumb is 0.1, bombs are on, and the forfeit rate starts tracking the league. The last real block is 3000 rounds so round 40001 is its own re-warm instead of a 5000-round block that crosses the roster change.
+
+On round 40001 the four nets are true-copied to eight. Each copy gets a new Adam whose moments are a separate copy of the parent's, so the next step can pull the two of a skill apart. The teachers join that shuffle: `edge.js` as the edge clearer (pierce), `hunter.js` as kill-focus (boost), v5, and v6. Two nets of each skill, plus those four, is twelve seats and three matches a round.
+
+Every block re-warms to the original peak (`--lr` 1e-3, `--entropy` 0.01), not the v8.7 half and quarter. The first 50 rounds of a block walk linearly up to that peak. The rest of the block cosines to the floor (`--lr-end` 1e-4, `--entropy-end` 0.001). The first block's learning rate enters at 0, so rounds 1–50 are `1e-3 × t / 50`. Its entropy enters at 0.01 and stays there through the ramp. Later blocks enter at the previous block's last value. The Adam objects are not rebuilt, except for the four new ones at the copy.
+
+### Shaping charges
+
+These are named constants in `tank/v8/constants.py`, tagged `LOCK — AD hard-block`. They are not command-line flags. `--curriculum v87`, `stages`, and `v86` keep the old idle charge of −0.5 and one 0.05 wasted-shot charge for every miss.
+
+| Constant | Charge | When |
+| --- | ---: | --- |
+| `IDLE_STAR_PRESENT` | −1.0 | a full idle window, a star was live, and the seat is not standing on that star and did not walk closer to it |
+| `IDLE_NO_STAR` | 0 | the same idle window with no live star: grass is fine |
+| `USELESS_WALL_FIRE` | −0.15 | the shell dies on steel or the border. This replaces the 0.05 for that shell |
+| `USELESS_MOVE_WALL` | −0.10 | a go is rejected as `blocked_terrain` |
+| `USELESS_SELF_BOMB` | −0.5 | the bomb damages its owner and no rival |
+| `ABILITY_SUCCESS` | +2.0 | once, when the cast matters inside 40 ticks |
+| `ABILITY_WASTE` | −3.0 | once, when the cast does nothing in those 40 ticks |
+| `WASTED_SHOT` | −0.05 | a miss that is not steel or the border. A brick or a mound stays this |
+
+A cast matters when the shield absorbs a hit, the boost changes the cell or lands a star, a kill, or damage, the pierce shell scores or breaks a brick or mound, or the cloak has a living rival inside vision (or an enemy shell in the cell). Anything else, including a shield that only appears, is a waste at tick 40 or at the end of the match.
+
+A typical bad match of these charges is one ability waste (−3), one idle window with a star (−1), two wall fires (−0.30), two blocked moves (−0.20), one self-bomb (−0.5), and ten ordinary misses (−0.50). That pile is −5.5. The place table runs from +9 to −9, a span of 18, and one place step is 6. −5.5 does not buy or lose a place by itself, so the place table stays dominant. Dense stays +2 / +3 / −0.5.
+
+### Feature index ranges
+
+`feature_ranges()` is the 348-vector split by purpose. `start` is inclusive and `end` is exclusive. The spans tile `feature_names()`.
+
+| Purpose | Indexes | What |
+| --- | --- | --- |
+| tick | 0:1 | match clock |
+| loadout | 1:5 | shield, boost, pierce, cloak |
+| self | 5:30 | position, facing, hp, ammo, cooldowns, effects, score |
+| rivals | 30:69 | three nearest rivals, 13 values each |
+| pickups | 69:117 | eight nearest pickups |
+| shells | 117:159 | six nearest shells |
+| bombs | 159:175 | four nearest bombs |
+| tiles | 175:325 | 5×5 terrain, six tile types |
+| board | 325:341 | four seats |
+| events | 341:348 | the seven event kinds |
+
+The trunk that reads this vector is 348 → 128 → 128.
+
 ## What v8.7 changes, and why
+
+v8.7 is the escape hatch `--curriculum v87` (the same plan as `--curriculum stages`). It is stacked on v8.6 (`cursor/tank-v8-6-bench-teachers-4d8d`, PR #65, `3ec746c`). The league, the reward, the fire guard, the wasted-shot charge, the simulator, the maps, the features, the trunk, the export, and the seat budget stay v8.6's. The star schedule changes.
+
+- **Three stages over the 10000 rounds.** A is 1000 rounds at 5 stars, B is 5000 at 3, C is 4000 at the platform's one star. Weights continue. Adam is not rebuilt.
+- **A small learning-rate re-warm at A→B and at B→C.** Entropy uses the same shape. The fractions are 1, then 1/2, then 1/4, not the v8.8 full peak. Stage C pays +2 per star from its first round, with one live star on any of the five sites: the game a tip plays.
+- **Each stage saves every bot.** `checkpoints/stageA/net_XX.pt` (and B, and C), plus that bot's Adam state. A later stage writes a different directory.
+
+The v8.6 league stays: `--farmers 0`, twelve locked nets, three of each loadout, skill tables, `--breadcrumb star`, `--breadcrumb-full 0.1`, `--place-key points`, fire guard on, wasted shot 0.05, trunk 348 → 128 → 128. [What v8.6 changes, and why](#what-v86-changes-and-why) is the previous cut.
 
 ### The v8.6 run contests stars, then they collapse
 
@@ -285,15 +352,25 @@ From the repo root on the 4060 box:
 bash tank/v8/run.sh --full
 ```
 
-That plays exactly 10000 rounds of 1200 ticks on the 348 → 128 → 128 trunk, on the platform engine and the 32 recorded maps, with the fire guard on, the wasted-shot charge at 0.05, the star-path breadcrumb, and the place reward on points. The league is twelve locked nets on skill tables, with no teacher. The 10000 rounds are the [three star stages](#the-schedule): 1000 at 5 stars, 5000 at 3, 4000 at one. Learning rate and entropy re-warm at the two boundaries. Weights and Adam moments continue. There is no early stop. Held checks run every 20 full rounds. Each of the twelve nets keeps its own best 3 weight files, and `best.js` is the single best of those files. The end of each stage also writes `checkpoints/stageA`, `stageB`, and `stageC`, one weight file and one Adam file per net.
+That plays 50000 rounds of 1200 ticks on the 348 → 128 → 128 trunk, on the platform engine and the 32 recorded maps. The first 2000 rounds are the warm wave 5 → 4 → 3 → 2. Rounds 2001–40000 are the platform's one star, four nets. The last 10000 copy those nets to eight, shuffle in the edge clearer, kill-focus, v5, and v6, and play three matches a round. The learning rate re-warms at each warm boundary and every 5000 rounds after that, back to the full peak. Weights are not reset. Nothing is checkpointed during warm. A held check in the 38000 one-star rounds does not write `tip.json`. The tip comes from the last 10000 only. There is no early stop.
 
-The second log line must read `tank v8.7 … reward=rank engine=platform map=platform shell_rules=platform fire_guard=on wasted_shot=0.05 … league=v86 farmers=0 … hidden=128 features=348 … breadcrumb=star breadcrumb_full=0.1 place_key=points … curriculum=stages stage_rounds=1000,5000,4000 stage_rewarm=50`, and the next line is `skill-map 0=shield 1=boost 2=pierce 3=cloak 4=shield 5=boost 6=pierce 7=cloak 8=shield 9=boost 10=pierce 11=cloak`. A stage A round reads `stage=A … star_sites=all` with `stars_per_wave=5`. Stage B reads `star_sites=10:10,10:7,10:13` with `stars_per_wave=3`. Stage C reads `star_coef=2 stars_per_wave=1 star_sites=all`. This is a fresh start, not a resume of the collapsed v8.6 run, and that run is not a tip. v8.5 and v8.4 weights have the same trunk and would load into one net, but there is no resume flag, the v8.5 league was eight nets, and those nets had not learned the star. v8.3 weights, and those of the earlier 256 → 128 v8.4 cut, have a different trunk and do not load. `run.sh` installs `tank/v8/requirements.txt`, which pins `quickjs==1.19.4` for the budget check. Before shipping a file, check it against the seat budget:
+The second log line must read `tank v8.8` and `curriculum=v88`, with `ability_scale=on`, `idle_star_present=-1`, `useless_wall_fire=-0.15`, `useless_move_wall=-0.1`, `useless_self_bomb=-0.5`, `ability_success=2`, `ability_waste=-3`, and `v88_rounds=50000 warm=2000 real=38000 late=10000`. A warm round reads `block=warm` and `stars_per_wave=5` (then 4, 3, 2). A real round reads `block=real stars_per_wave=1`. Round 40001 logs `true-copy 4→8`. This is a fresh start. Do not tip the warm traces `docs/tank/traces/2026-10-18_v3_e2a26cd7c0db_*` (average score 0.30, about 67% wallish shots, stars 2 against about 88).
+
+`run.sh` installs `tank/v8/requirements.txt`, which pins `quickjs==1.19.4` for the budget check. Before shipping a file, check it against the seat budget:
 
 ```bash
 python3 -m tank.v8.budget --module tank/v8/exports/best.js
 ```
 
 It must print `ok` and exit 0. A CPU smoke export of this trunk prints `platform 1.54 s, seat 2.31 s of 10 … ok`.
+
+To train the v8.7 stages on this branch (10000 rounds, A/B/C, the half and quarter re-warm, a stage final in `checkpoints/stageA`, `stageB`, and `stageC`):
+
+```bash
+bash tank/v8/run.sh --full --curriculum v87
+```
+
+`--curriculum stages` is the same plan. The second log line then reads `tank v8.7` and `curriculum=v87` (or `curriculum=stages`). A stage A round reads `stage=A … star_sites=all` with `stars_per_wave=5`. Stage B reads `star_sites=10:10,10:7,10:13` with `stars_per_wave=3`. Stage C reads `star_coef=2 stars_per_wave=1 star_sites=all`. The skill map is the twelve-net v8.6 map.
 
 To train the v8.6 schedule on this branch (50 warm rounds, then the 200-round bridge, same league and reward):
 
@@ -1404,7 +1481,7 @@ Training maps are 21×21. The characters are exactly `. g w s b m`, in that orde
 - The border is steel. `--map platform`, the default on the platform engine, draws one of the 32 recorded AGX maps (`tank/v8/platform_maps.json`) and transposes it half the time. All 32 are 4-fold symmetric with open spawn and star cells, so the transpose is too. `--map arena` is the local generator and `--map iron` the v3 replay's fixed map, both 4-fold symmetric. The generator is not the official Arena RNG, and it never places interior steel (0% of interior cells, against 4.4% on the recorded maps).
 - Spawns are `(2, 2)` and its three clockwise rotations, `(18, 2)`, `(18, 18)`, `(2, 18)`. On the platform engine seat `s` uses index `(s + k) % 4`, with `k` drawn once per match (32 of 32 traced rosters). The v8.2 engine keeps `(s + 2) % 4`. The tank stands on the cell center, so the coordinates are `(2.5, 2.5)` and the matching rotations.
 - Star sites are the floored center `(10, 10)` plus the axial ring of 3: `(10, 7)`, `(13, 10)`, `(10, 13)`, `(7, 10)`. Under rank, a star spawns at the 50-tick check only while fewer than `stars_per_wave` are live, and only on a site with no live tank, bomb, or pickup on it. The full game keeps one live star, the curriculum up to five, and the bridge steps between them. Pickup needs a stationary tank. Under the v8.2 modes each check adds `stars_per_wave` stars on sites without a pickup, whether or not stars are already live, and a moving tank picks up.
-- The network input is 348 floats. The groups, in order, are in [Net inputs](#net-inputs).
+- The network input is 348 floats. The groups, in order, are in [Net inputs](#net-inputs). v8.8 names the same spans as exclusive ends in `feature_ranges()`: tick 0:1, loadout 1:5, self 5:30, rivals 30:69, pickups 69:117, shells 117:159, bombs 159:175, tiles 175:325, board 325:341, events 341:348.
 
 The JS encoder used to leave an unknown tile on the mound channel. It now uses steel, matching `encode_obs`.
 

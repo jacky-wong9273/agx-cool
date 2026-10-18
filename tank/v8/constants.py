@@ -115,8 +115,36 @@ IDLE_PENALTY = 0.5  # per 50-tick window alive, unengaged, and with no star, kil
 IDLE_NEAR = 3  # Chebyshev cells to a live star or a living rival that counts as engaged
 STAR_DENIED = 0.25  # per star a rival picks up while this seat still has lives
 # v8.4 (``--wasted-shot``): per shell that ends without touching a rival tank
-# or cancelling a rival shell. A fortieth of a star.
+# or cancelling a rival shell. A fortieth of a star. v8.8 keeps this for a
+# miss that is not steel or the border; those pay USELESS_WALL_FIRE instead.
 WASTED_SHOT = 0.05
+
+# LOCK — AD hard-block. v8.8 shaping charges. They are not command-line
+# flags. ``--curriculum v88`` (the ``--full`` default) uses them as written.
+# ``--curriculum v87`` / ``stages`` and ``v86`` keep the v8.5 idle penalty
+# and one wasted-shot charge for every miss.
+# A full idle window with a live star, while the seat is not standing on
+# that star and did not walk closer to it, costs IDLE_STAR_PRESENT. Grass
+# with no live star costs IDLE_NO_STAR (0): idling there is fine.
+IDLE_STAR_PRESENT = -1.0
+IDLE_NO_STAR = 0.0
+# A shell that dies on steel or the border. Replaces WASTED_SHOT for that
+# shell. A brick or mound that absorbs the shell stays an ordinary miss.
+USELESS_WALL_FIRE = -0.15
+# A go the executor rejects as blocked_terrain.
+USELESS_MOVE_WALL = -0.10
+# A bomb whose blast damages the owner and no rival.
+USELESS_SELF_BOMB = -0.5
+# One payment per skill cast. Success if the cast matters inside
+# ABILITY_HORIZON ticks, otherwise the waste charge at the horizon.
+ABILITY_SUCCESS = 2.0
+ABILITY_WASTE = -3.0
+ABILITY_HORIZON = 40
+# Place table is +9 / +3 / −3 / −9. The span is 18. One step is 6.
+# A typical shaping pile (see reward.shaping_budget_typical) is −5.5,
+# under one place step, so the place table stays dominant.
+PLACE_STEP = 6.0
+PLACE_SPAN = 18.0
 
 # v8.3 rank reward (``--reward rank``). Every term is in official points.
 # A death costs its life (SCORE_LIFE) plus what a live seat earns in the
@@ -238,6 +266,33 @@ STAGE_WAVES = (5, 3, 1)
 STAGE_REWARM_FRAC = (1.0, 0.5, 0.25)
 STAGE_REWARM_ROUNDS = 50
 STAGE_B_SITES = ((10, 10), (10, 7), (10, 13))
+
+# LOCK — AD hard-block. v8.8 lengths. ``--full`` is this plan: 50000 rounds.
+# Warm is the first 2000 (stars 5, 4, 3, 2, dropping one every 500). Real
+# is the next 38000, platform one-star, from round 2001. Late is the last
+# 10000, from round 40001. Learning rate re-warms at each warm boundary
+# and every 5000 rounds after that. Weights and Adam moments are not reset.
+# The tip is chosen only from late-block held checks.
+V88_ROUNDS = 50_000
+V88_WARM_ROUNDS = 2_000
+V88_WARM_STEP = 500
+V88_WARM_WAVES = (5, 4, 3, 2)
+V88_REAL_ROUNDS = 38_000
+V88_LATE_ROUNDS = 10_000
+V88_REAL_START = V88_WARM_ROUNDS + 1  # 2001
+V88_LATE_START = V88_WARM_ROUNDS + V88_REAL_ROUNDS + 1  # 40001
+V88_REWARM_EVERY = 5_000
+V88_EVAL_REAL = 500
+V88_EVAL_LATE = 200
+V88_N_EARLY = 4
+V88_N_LATE = 8
+# Teacher ids sit above the eight late nets. edge.js is the edge clearer.
+# hunter.js is the kill-focus bot. v5 and v6 stay the star farmers.
+V88_EDGE = 8
+V88_HUNTER = 9
+V88_V5 = 10
+V88_V6 = 11
+V88_SKILLS = ("shield", "boost", "pierce", "cloak")
 
 # Heads
 N_MOVE = 5  # wait, face N, E, S, W

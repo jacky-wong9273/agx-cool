@@ -1,4 +1,16 @@
-"""Self-play league, v8.7. Twelve locked nets, three of each loadout, PPO.
+"""Self-play league, v8.8. Four nets, then a true copy to eight, PPO.
+
+v8.8 is the ``--full`` default. 50000 rounds: 2000 warm rounds drop the
+star wave 5, 4, 3, 2, then 38000 rounds of the platform's one star, then
+10000 rounds with the four nets copied to eight (separate Adam states),
+three matches a round, and the edge-clearer, kill-focus, v5, and v6
+teachers shuffled in. The learning rate re-warms at each warm boundary
+and every 5000 rounds after warm. Weights are not reset. Nothing is
+checkpointed or evaluated during warm, and the tip is taken only from
+the last 10000 rounds. ``--curriculum v87`` (or ``stages``) is the v8.7
+10000-round A/B/C plan. ``--curriculum v86`` is the bridge.
+
+Self-play league, v8.7. Twelve locked nets, three of each loadout, PPO.
 
 v8.7 keeps the v8.6 league and the v8.5 reward, and replaces the 50-round
 warm-up plus the 200-round bridge with a staged star curriculum over the
@@ -115,6 +127,7 @@ from __future__ import annotations
 
 import atexit
 import argparse
+import copy
 import json
 import math
 import random
@@ -132,6 +145,9 @@ from torch.distributions import Categorical
 
 from tank.v8.actions import commands_from_heads, fallback_act, guarded_fire, masks, sanitize_commands
 from tank.v8.constants import (
+    ABILITY_HORIZON,
+    ABILITY_SUCCESS,
+    ABILITY_WASTE,
     BOT_EDGE,
     BOT_HUNTER,
     BOT_V5,
@@ -145,7 +161,9 @@ from tank.v8.constants import (
     FORFEIT_RATE_MIN,
     FULL_ROUNDS,
     HIDDEN,
+    IDLE_NO_STAR,
     IDLE_PENALTY,
+    IDLE_STAR_PRESENT,
     LOADOUTS,
     N_AIM,
     N_BOTS,
@@ -179,6 +197,27 @@ from tank.v8.constants import (
     STAGE_ROUNDS,
     STAGE_WAVES,
     STARS_PER_WAVE,
+    USELESS_MOVE_WALL,
+    USELESS_SELF_BOMB,
+    USELESS_WALL_FIRE,
+    V88_EVAL_LATE,
+    V88_EVAL_REAL,
+    V88_LATE_ROUNDS,
+    V88_LATE_START,
+    V88_N_EARLY,
+    V88_N_LATE,
+    V88_REAL_ROUNDS,
+    V88_REAL_START,
+    V88_REWARM_EVERY,
+    V88_ROUNDS,
+    V88_SKILLS,
+    V88_WARM_ROUNDS,
+    V88_WARM_STEP,
+    V88_WARM_WAVES,
+    V88_EDGE,
+    V88_HUNTER,
+    V88_V5,
+    V88_V6,
     VALUE_SCALE,
     VALUE_SCALE_RANK,
     WASTED_SHOT,
@@ -277,9 +316,42 @@ def _league(name, n_nets, n_locked, n_bots, skills, edge, hunter, v5, v6) -> Lea
     )
 
 
-# v8.6 is the default. v8.5 is ``--league v85``.
+# v8.6 is the default league flag. v8.5 is ``--league v85``.
 V86 = _league("v86", N_NETS, N_LOCKED, N_BOTS, SEAT_SKILLS, BOT_EDGE, BOT_HUNTER, BOT_V5, BOT_V6)
 V85 = _league("v85", V85_N_NETS, V85_N_LOCKED, V85_N_BOTS, V85_SKILLS, V85_EDGE, V85_HUNTER, V85_V5, V85_V6)
+
+
+def _v88_league(n_nets: int, n_bots: int, skills) -> League:
+    """v8.8 roster. Teachers keep the frozen files; the names say what they do.
+
+    edge.js patrols the outer ring and shoots (the edge clearer). hunter.js
+    chases the scoreboard leader (kill-focus). v5 and v6 farm stars. Early
+    rounds seat only the four learning nets. The late block seats eight
+    nets plus these four, twelve seats.
+    """
+    teachers = {
+        V88_EDGE: ("edge-cleaner", "pierce", "edge.js"),
+        V88_HUNTER: ("kill-focus", "boost", "hunter.js"),
+        V88_V5: ("v5", "shield", "v5.js"),
+        V88_V6: ("v6", "shield", "v6.js"),
+    }
+    return League(
+        name="v88",
+        n_nets=n_nets,
+        n_locked=n_nets,
+        n_bots=n_bots,
+        skills=tuple(skills),
+        teachers=teachers,
+        edge=V88_EDGE,
+        hunter=V88_HUNTER,
+        v5=V88_V5,
+        v6=V88_V6,
+    )
+
+
+# Early: one of each skill. Late: a true copy of each, so two nets per skill.
+V88_EARLY = _v88_league(V88_N_EARLY, V88_N_EARLY, V88_SKILLS)
+V88_LATE = _v88_league(V88_N_LATE, V88_N_LATE + 4, V88_SKILLS + V88_SKILLS)
 EDGE = V86.edge
 HUNTER = V86.hunter
 V5 = V86.v5
@@ -293,6 +365,13 @@ def league_of(name: str) -> League:
     if name == "v85":
         return V85
     raise SystemExit(f"--league must be v86 or v85, got {name}")
+
+
+def is_stage_curriculum(name: str | None) -> bool:
+    """``v87`` and ``stages`` are the v8.7 10000-round A/B/C plan."""
+    return name in ("stages", "v87")
+
+
 # Lower is better. One place is the unit. 20 official points, or about 7 kills
 # of score-plus-kill-term, match one place. See docs/tank/v8/TRAINING.md.
 SCORE_WEIGHT = 0.05
@@ -343,10 +422,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     p.add_argument(
         "--curriculum",
-        choices=("stages", "v86"),
+        choices=("v88", "v87", "stages", "v86"),
         default=None,
         help=(
-            "stages: v8.7 star stages A/B/C over the full budget (default for --full rank on the v86 league). "
+            "v88: 50000 rounds, warm 5→4→3→2 then 38000 one-star rounds then a late block "
+            "(default for --full rank on the v86 league). "
+            "v87 or stages: the v8.7 10000-round A/B/C plan. "
             "v86: the 50-round warm-up and the bridge"
         ),
     )
@@ -752,6 +833,133 @@ def stage_round_settings(round_no: int, args) -> dict:
     }
 
 
+def v88_blocks() -> list[dict]:
+    """The v8.8 blocks on the 50000-round plan.
+
+    Warm is four blocks of 500, waves 5 then 4 then 3 then 2. Real is
+    38000 one-star rounds in blocks of 5000, the last of those 3000 so it
+    ends at round 40000. Late is two blocks of 5000. The first late block
+    is where the four nets are true-copied to eight.
+    """
+    blocks = []
+    for i, wave in enumerate(V88_WARM_WAVES):
+        start = 1 + i * V88_WARM_STEP
+        blocks.append(
+            {
+                "block": "warm",
+                "wave": int(wave),
+                "start": start,
+                "end": start + V88_WARM_STEP - 1,
+                "copy": False,
+            }
+        )
+    real_end = V88_LATE_START - 1
+    start = V88_REAL_START
+    while start <= real_end:
+        end = min(start + V88_REWARM_EVERY - 1, real_end)
+        blocks.append({"block": "real", "wave": 1, "start": start, "end": end, "copy": False})
+        start = end + 1
+    start = V88_LATE_START
+    first = True
+    while start <= V88_ROUNDS:
+        end = min(start + V88_REWARM_EVERY - 1, V88_ROUNDS)
+        blocks.append({"block": "late", "wave": 1, "start": start, "end": end, "copy": first})
+        first = False
+        start = end + 1
+    return blocks
+
+
+def v88_round_settings(round_no: int, args) -> dict:
+    """Star wave, bombs, learning rate, and entropy for one v8.8 round.
+
+    Each block re-warms to the original peak (fraction 1, not the v8.7
+    half and quarter) and then cosines to the floor. The first block's
+    learning rate enters at 0. Its entropy enters at the peak. Later
+    blocks enter at the previous block's last value. The optimizer object
+    is not rebuilt.
+    """
+    blocks = v88_blocks()
+    rewarm = int(args.stage_rewarm)
+    lr_entry = 0.0
+    ent_entry = float(args.entropy)
+    number = max(int(round_no), 1)
+    chosen = None
+    chosen_lr = lr_entry
+    chosen_ent = ent_entry
+    for block in blocks:
+        if block["start"] <= number <= block["end"]:
+            chosen = block
+            chosen_lr = lr_entry
+            chosen_ent = ent_entry
+            break
+        length = block["end"] - block["start"] + 1
+        lr_entry = staged_value(length, length, args.lr, args.lr_end, rewarm, 1.0, lr_entry)
+        ent_entry = staged_value(length, length, args.entropy, args.entropy_end, rewarm, 1.0, ent_entry)
+    if chosen is None:
+        chosen = blocks[-1]
+        chosen_lr = float(args.lr_end)
+        chosen_ent = float(args.entropy_end)
+    local = number - chosen["start"] + 1
+    length = chosen["end"] - chosen["start"] + 1
+    warm = chosen["block"] == "warm"
+    crumb = float(args.star_warmup_center) if warm else float(args.breadcrumb_full)
+    return {
+        "block": chosen["block"],
+        "local": local,
+        "stage_rounds": length,
+        "copy": bool(chosen["copy"] and number == chosen["start"]),
+        "star_coef": float(args.star_warmup_coef) if warm else float(STAR_COEF),
+        "stars_per_wave": int(chosen["wave"]),
+        "star_sites": STAR_CELLS,
+        "center_coef": crumb,
+        "net_bomb_ok": 0.0 if warm else 1.0,
+        "mix": 0.0 if warm else 1.0,
+        "bridge_p": 0.0 if warm else 1.0,
+        "lr": staged_value(local, length, args.lr, args.lr_end, rewarm, 1.0, chosen_lr),
+        "entropy": staged_value(local, length, args.entropy, args.entropy_end, rewarm, 1.0, chosen_ent),
+        "rewarm_frac": 1.0,
+    }
+
+
+def v88_eval_due(round_no: int) -> bool:
+    """Held checks: none in warm, every 500 real rounds, every 200 late rounds."""
+    number = int(round_no)
+    if number <= V88_WARM_ROUNDS:
+        return False
+    if number < V88_LATE_START:
+        return (number - V88_WARM_ROUNDS) % V88_EVAL_REAL == 0
+    return (number - V88_WARM_ROUNDS - V88_REAL_ROUNDS) % V88_EVAL_LATE == 0
+
+
+def v88_seating(rng: random.Random, league: League) -> tuple[str, list[list[int]]]:
+    """Early and real: the four learning nets, one match. Late: shuffle all 12."""
+    if league.n_bots <= V88_N_EARLY:
+        return "quad", [list(range(league.n_nets))]
+    seats = list(range(league.n_bots))
+    rng.shuffle(seats)
+    return "shuffle-12", [seats[0:4], seats[4:8], seats[8:12]]
+
+
+def true_copy_nets(nets: list, opts: list, dim: int, hidden, device: str) -> None:
+    """Append a true copy of each net and a separate Adam with the same moments.
+
+    The new optimizer is not the parent's object. Its moment tensors are
+    copies, so the two seats diverge after the next step. Weights match
+    on the copy round.
+    """
+    twins_n = []
+    twins_o = []
+    for net, opt in zip(list(nets), list(opts)):
+        twin = DecisionNet(dim, hidden).to(device)
+        twin.load_state_dict({k: v.detach().cpu().clone() for k, v in net.state_dict().items()})
+        twin_opt = torch.optim.Adam(twin.parameters(), lr=float(opt.param_groups[0]["lr"]))
+        twin_opt.load_state_dict(copy.deepcopy(opt.state_dict()))
+        twins_n.append(twin)
+        twins_o.append(twin_opt)
+    nets.extend(twins_n)
+    opts.extend(twins_o)
+
+
 def format_star_sites(sites) -> str:
     if tuple(sites) == tuple(STAR_CELLS):
         return "all"
@@ -813,8 +1021,6 @@ def apply_defaults(args: argparse.Namespace) -> None:
     if args.smoke:
         smoke = True
     args.smoke = smoke and not args.full
-    if args.rounds is None:
-        args.rounds = 2 if args.smoke else FULL_ROUNDS
     if args.ticks is None:
         args.ticks = 100 if args.smoke else 1200
     if args.eval_rounds is None:
@@ -827,14 +1033,23 @@ def apply_defaults(args: argparse.Namespace) -> None:
     elif int(args.farmers) not in (0, 1):
         raise SystemExit(f"--farmers must be 0 or 1, got {args.farmers}")
     if args.curriculum is None:
-        # v8.7 is the rank run on the v8.6 league. v8.5 (--league v85) and the
-        # v8.2 reward keep the bridge schedule unless --curriculum stages is set.
+        # v8.8 is the rank run on the default league. v8.5 (--league v85) and
+        # the v8.2 reward keep the bridge schedule unless a curriculum is set.
         if args.full and args.reward == "rank" and args.league == "v86":
-            args.curriculum = "stages"
+            args.curriculum = "v88"
         else:
             args.curriculum = "v86"
-    if args.curriculum not in ("stages", "v86"):
-        raise SystemExit(f"--curriculum must be stages or v86, got {args.curriculum}")
+    if args.curriculum not in ("v88", "v87", "stages", "v86"):
+        raise SystemExit(f"--curriculum must be v88, v87, stages, or v86, got {args.curriculum}")
+    if args.curriculum == "v88" and args.league != "v86":
+        raise SystemExit("--curriculum v88 has its own 4-then-8 roster. Use --curriculum v87 with --league v85.")
+    if args.rounds is None:
+        if args.smoke:
+            args.rounds = 2
+        elif args.curriculum == "v88":
+            args.rounds = V88_ROUNDS
+        else:
+            args.rounds = FULL_ROUNDS
     if args.stage_rounds is None:
         args.stage_rounds = STAGE_ROUNDS
     else:
@@ -844,7 +1059,7 @@ def apply_defaults(args: argparse.Namespace) -> None:
     if args.star_warmup is None:
         # Stage A is the multi-star warm-up, so the staged run does not add
         # another 50 rounds in front of the 10000.
-        if args.curriculum == "stages" or args.smoke:
+        if is_stage_curriculum(args.curriculum) or args.curriculum == "v88" or args.smoke:
             args.star_warmup = 0
         else:
             args.star_warmup = STAR_WARMUP_ROUNDS
@@ -885,7 +1100,7 @@ def apply_defaults(args: argparse.Namespace) -> None:
     if not (0 <= args.forfeit_ema <= 1):
         raise SystemExit(f"--forfeit-ema must be in [0, 1], got {args.forfeit_ema}")
     if args.bridge is None:
-        if args.curriculum == "stages":
+        if is_stage_curriculum(args.curriculum) or args.curriculum == "v88":
             args.bridge = 0
         else:
             args.bridge = BRIDGE_ROUNDS if args.reward == "rank" and args.star_warmup > 0 else 0
@@ -910,6 +1125,9 @@ def apply_defaults(args: argparse.Namespace) -> None:
     args.hidden = hidden_spec(args.hidden)
     if min(trunk_widths(args.hidden)) < 1:
         raise SystemExit(f"--hidden widths must be >= 1, got {hidden_text(args.hidden)}")
+    # AD hard-block: the v8.8 charges are the named constants, not flags.
+    args.ability_scale = args.curriculum == "v88" and args.reward == "rank"
+    args.skill_once = bool(args.ability_scale)
 
 
 class FrozenPool:
@@ -1200,7 +1418,7 @@ def round_settings(phase: str, phase_round: int, args) -> dict:
     (v8.5 and v8.6: 0.1, v8.4: 0). ``mix`` is the v8.5 seating coin. v8.6
     records it and does not use it.
     """
-    if phase != "warm" and getattr(args, "curriculum", "v86") == "stages":
+    if phase != "warm" and is_stage_curriculum(getattr(args, "curriculum", "v86")):
         return stage_round_settings(phase_round, args)
     crumb_full = float(getattr(args, "breadcrumb_full", 0.0) or 0.0)
     if phase == "warm":
@@ -1271,6 +1489,22 @@ def apply_net_bomb_mask(mask: dict, forbid: bool) -> dict:
     return out
 
 
+def apply_skill_once_mask(mask: dict, used: bool) -> dict:
+    """One skill cast per match. ``util`` index 1 is skill.
+
+    A late round seats each net in one match, so one cast per match is
+    one cast per round. Teachers are not passed here.
+    """
+    if not used:
+        return mask
+    out = dict(mask)
+    util = list(mask["util"])
+    if len(util) >= 2:
+        util[1] = 0
+    out["util"] = util
+    return out
+
+
 def forced_order(order: list[int], seed: int) -> random.Random:
     """Random whose first shuffle is ``order``. Match seeds stay seeded."""
     rng = random.Random(seed)
@@ -1292,6 +1526,7 @@ class SeatRT:
     loadout_once: tuple | None = None
     used_loadout: bool = False
     no_bomb: bool = False
+    skill_used: bool = False
 
 
 def play_round(
@@ -1360,6 +1595,7 @@ def play_round(
             breadcrumb=getattr(args, "breadcrumb", None) or "center",
             place_key=getattr(args, "place_key", None) or "standings",
             star_sites=star_sites,
+            ability_scale=bool(getattr(args, "ability_scale", False)),
         )
         seats = []
         for seat, bot in enumerate(bots):
@@ -1419,6 +1655,8 @@ def play_round(
                     continue
                 feat = encode_obs(obs)
                 mask = apply_net_bomb_mask(masks(obs), rt.no_bomb)
+                if getattr(args, "skill_once", False):
+                    mask = apply_skill_once_mask(mask, rt.skill_used)
                 guard = partial(guarded_fire, obs, fire=mask["fire"]) if fire_guard else None
                 actions, logp, value, ok = sample_heads(nets[rt.bot], feat, mask, device, greedy, fire_mask=guard)
                 if not ok:
@@ -1427,6 +1665,8 @@ def play_round(
                     logp, value = 0.0, 0.0
                 if guard is not None:
                     mask = dict(mask, fire=guard(actions["move"], actions["aim"]))
+                if ok and int(actions["util"]) == 1:
+                    rt.skill_used = True
                 if ok:
                     cmds = commands_from_heads(
                         obs,
@@ -2036,6 +2276,10 @@ SEAT_REWARD_COLUMNS = (
     ("star_denied", "denied"),
     ("center", "center"),
     ("wasted", "wasted"),
+    ("wall_fire", "wall"),
+    ("move_wall", "move"),
+    ("self_bomb", "bomb"),
+    ("ability", "ability"),
 )
 
 
@@ -2417,17 +2661,22 @@ def load_checkpoint(nets, out: Path, device: str) -> dict:
     return tip
 
 
-def scripted_plans(args) -> list[tuple[list[int], int]]:
+def scripted_plans(args, league: League | None = None) -> list[tuple[list[int], int]]:
     """Recorded match and match-seed for each v5/v6 scripted table.
 
     These tables are held-league probes. They are not training tables.
     A full run plays ``[i % n_nets, v5, v6, (i+1) % n_nets]``. Smoke's
     single default table is ``[0, v5, v6, 4]``. Edge and hunter are not
     in these tables. v8.6 ids are 14 and 15; v8.5 ids are 10 and 11.
+    v8.8 early ids are 10 and 11 as well, on the four-net roster.
     """
-    league = league_of(getattr(args, "league", "v86"))
+    if league is None:
+        if getattr(args, "curriculum", None) == "v88":
+            league = V88_EARLY
+        else:
+            league = league_of(getattr(args, "league", "v86"))
     n = max(0, int(args.scripted_tables))
-    if args.smoke and n == 1:
+    if args.smoke and n == 1 and league.name != "v88":
         return [([0, league.v5, league.v6, 4], args.seed + 5000)]
     plans = []
     for i in range(n):
@@ -2453,13 +2702,16 @@ def held_league(nets, pool, args, device: str, prefix: str = "", league: League 
     for i in range(n_eval):
         log(f"{head}eval round {i + 1}/{n_eval} start")
         t0 = time.perf_counter()
-        _name, groups = pick_seating("full", held, 1.0, league=league, farmers=0, round_no=i + 1)
+        if league.name == "v88":
+            _name, groups = v88_seating(held, league)
+        else:
+            _name, groups = pick_seating("full", held, 1.0, league=league, farmers=0, round_no=i + 1)
         _traj, stats = play_round(
             nets, pool, held, args, device, greedy=True, groups=groups, league=league
         )
         eval_stats.extend(stats)
         log(f"{head}eval round {i + 1}/{n_eval} end  {time.perf_counter() - t0:.2f}s")
-    plans = scripted_plans(args)
+    plans = scripted_plans(args, league)
     n_script = len(plans)
     for i, (bots, seed) in enumerate(plans):
         log(f"{head}scripted table {i + 1}/{n_script} start")
@@ -2529,13 +2781,17 @@ def main(argv: list[str] | None = None) -> dict:
     torch.manual_seed(args.seed)
     dim = feature_dim()
     assert dim == len(feature_names())
-    league = league_of(args.league)
-    if args.curriculum == "stages":
-        cut = "v8.7"
-    elif league.name == "v86":
-        cut = "v8.6"
+    if args.curriculum == "v88":
+        league = V88_EARLY
+        cut = "v8.8"
     else:
-        cut = "v8.5"
+        league = league_of(args.league)
+        if is_stage_curriculum(args.curriculum):
+            cut = "v8.7"
+        elif league.name == "v86":
+            cut = "v8.6"
+        else:
+            cut = "v8.5"
     nets = [DecisionNet(dim, args.hidden).to(device) for _ in range(league.n_nets)]
     opts = [torch.optim.Adam(net.parameters(), lr=args.lr) for net in nets]
     pool = None if args.skip_frozen else FrozenPool(league)
@@ -2560,8 +2816,18 @@ def main(argv: list[str] | None = None) -> dict:
         f"stage_rewarm={args.stage_rewarm} "
         f"value_scale={args.value_scale:g} "
         f"minibatches={args.minibatches} target_kl={args.target_kl:g}"
+        + (
+            f" ability_scale=on idle_star_present={IDLE_STAR_PRESENT:g} "
+            f"idle_no_star={IDLE_NO_STAR:g} useless_wall_fire={USELESS_WALL_FIRE:g} "
+            f"useless_move_wall={USELESS_MOVE_WALL:g} useless_self_bomb={USELESS_SELF_BOMB:g} "
+            f"ability_success={ABILITY_SUCCESS:g} ability_waste={ABILITY_WASTE:g} "
+            f"ability_horizon={ABILITY_HORIZON} skill_once=on "
+            f"v88_rounds={V88_ROUNDS} warm={V88_WARM_ROUNDS} real={V88_REAL_ROUNDS} late={V88_LATE_ROUNDS}"
+            if args.curriculum == "v88"
+            else ""
+        )
     )
-    if league.name == "v86":
+    if league.name in ("v86", "v88"):
         log("skill-map " + " ".join(f"{i}={skill}" for i, skill in enumerate(league.skills)))
     train_t0 = time.perf_counter()
     try:
@@ -2585,32 +2851,51 @@ def main(argv: list[str] | None = None) -> dict:
         for phase, cap in phases:
             for step in range(cap):
                 phase_round = step + 1
-                setting = round_settings(phase, phase_round, args)
-                if phase == "warm":
-                    warmup_ran = phase_round
-                    lr_now = args.lr * (phase_round / max(cap, 1))
-                    ent_now = args.entropy
-                    label = f"warm {phase_round}/{cap}"
-                elif args.curriculum == "stages":
+                if args.curriculum == "v88":
+                    setting = v88_round_settings(phase_round, args)
+                    if setting["copy"] and len(nets) == V88_N_EARLY:
+                        true_copy_nets(nets, opts, dim, args.hidden, device)
+                        league = V88_LATE
+                        log(
+                            f"true-copy 4→8 at round {phase_round}  "
+                            f"separate Adam  skills={','.join(league.skills)}"
+                        )
                     rounds_ran = phase_round
+                    if setting["block"] == "warm":
+                        warmup_ran = phase_round
                     lr_now = float(setting["lr"])
                     ent_now = float(setting["entropy"])
                     label = f"round {phase_round}/{cap}"
                 else:
-                    rounds_ran = phase_round
-                    warm_rounds = 0 if args.star_warmup > 0 else args.warmup
-                    lr_now = scheduled_lr(phase_round, cap, args.lr, args.lr_end, warm_rounds)
-                    ent_now = scheduled_entropy(phase_round, cap, args.entropy, args.entropy_end)
-                    label = f"round {phase_round}/{cap}"
+                    setting = round_settings(phase, phase_round, args)
+                    if phase == "warm":
+                        warmup_ran = phase_round
+                        lr_now = args.lr * (phase_round / max(cap, 1))
+                        ent_now = args.entropy
+                        label = f"warm {phase_round}/{cap}"
+                    elif is_stage_curriculum(args.curriculum):
+                        rounds_ran = phase_round
+                        lr_now = float(setting["lr"])
+                        ent_now = float(setting["entropy"])
+                        label = f"round {phase_round}/{cap}"
+                    else:
+                        rounds_ran = phase_round
+                        warm_rounds = 0 if args.star_warmup > 0 else args.warmup
+                        lr_now = scheduled_lr(phase_round, cap, args.lr, args.lr_end, warm_rounds)
+                        ent_now = scheduled_entropy(phase_round, cap, args.entropy, args.entropy_end)
+                        label = f"round {phase_round}/{cap}"
                 bench = set()
                 star_coef = setting["star_coef"]
                 stars_per_wave = setting["stars_per_wave"]
                 center_coef = setting["center_coef"]
                 net_bomb_ok = setting["net_bomb_ok"]
-                forbid_net_bomb = phase == "warm"
-                seating, groups = pick_seating(
-                    phase, rng, setting["mix"], league=league, farmers=args.farmers, round_no=phase_round
-                )
+                forbid_net_bomb = phase == "warm" or setting.get("block") == "warm"
+                if args.curriculum == "v88":
+                    seating, groups = v88_seating(rng, league)
+                else:
+                    seating, groups = pick_seating(
+                        phase, rng, setting["mix"], league=league, farmers=args.farmers, round_no=phase_round
+                    )
                 for opt in opts:
                     for group in opt.param_groups:
                         group["lr"] = lr_now
@@ -2625,12 +2910,19 @@ def main(argv: list[str] | None = None) -> dict:
                     extra += f" forfeit_rate={forfeit_rate:.4f}"
                 if phase == "full" and args.bridge > 0 and setting["bridge_p"] < 1:
                     extra += f" bridge={phase_round}/{args.bridge} p={setting['bridge_p']:.3f}"
-                if args.curriculum == "stages" and phase == "full":
+                if is_stage_curriculum(args.curriculum) and phase == "full":
                     extra += (
                         f" stage={setting['stage']} {setting['local']}/{setting['stage_rounds']}"
                         f" star_sites={format_star_sites(setting['star_sites'])}"
                     )
-                if league.name == "v86":
+                if args.curriculum == "v88":
+                    extra += (
+                        f" block={setting['block']} {setting['local']}/{setting['stage_rounds']}"
+                        f" nets={league.n_nets}"
+                        f" star_sites={format_star_sites(setting['star_sites'])}"
+                    )
+                    farmer_txt = "none" if setting["block"] != "late" else "edge-cleaner,kill-focus,v5,v6"
+                elif league.name == "v86":
                     farmer_txt = "v5" if args.farmers else "none"
                 else:
                     farmer_txt = "edge,hunter,v5,v6"
@@ -2692,7 +2984,7 @@ def main(argv: list[str] | None = None) -> dict:
                     doc["round_settings"] = sample_settings
                     sample_path = write_round_sample(out, doc)
                     log(f"sample {label} wrote {sample_path}")
-                if args.curriculum == "stages" and phase == "full" and setting.get("stage_end"):
+                if is_stage_curriculum(args.curriculum) and phase == "full" and setting.get("stage_end"):
                     sites = [list(cell) for cell in setting["star_sites"]]
                     dest = save_stage_final(
                         nets,
@@ -2716,10 +3008,37 @@ def main(argv: list[str] | None = None) -> dict:
                     )
                     stage_finals[setting["stage"]] = str(dest)
                     log(f"stage {setting['stage']} final  round {phase_round}  {dest}")
-                if phase != "full" or args.skip_eval or args.eval_every <= 0 or phase_round % args.eval_every != 0:
+                if args.curriculum == "v88":
+                    block = setting["block"]
+                    eval_due = (
+                        block != "warm"
+                        and not args.skip_eval
+                        and args.eval_every > 0
+                        and v88_eval_due(phase_round)
+                    )
+                    tip_this = eval_due and block == "late"
+                else:
+                    eval_due = not (
+                        phase != "full" or args.skip_eval or args.eval_every <= 0 or phase_round % args.eval_every != 0
+                    )
+                    tip_this = eval_due
+                if not eval_due:
                     continue
                 log(f"held round {rounds_ran} start")
                 held_report = held_league(nets, pool, args, device, prefix=f"held round {rounds_ran}", league=league)
+                if not tip_this:
+                    key = metric_key(held_report, league)
+                    row = held_report.get(str(key[-1])) or {}
+                    place_txt = "none" if row.get("mean_place") is None else f"{float(row['mean_place']):.3f}"
+                    score_txt = "none" if row.get("mean_score") is None else f"{float(row['mean_score']):.3f}"
+                    kills_txt = "none" if row.get("mean_kills") is None else f"{float(row['mean_kills']):.3f}"
+                    held_txt = "none" if key[0] >= 99 else f"{key[0]:.3f}"
+                    log(
+                        f"held round {rounds_ran} observe  not a tip  net={key[-1]:02d} "
+                        f"checkpoint={held_txt} mean_place={place_txt} mean_score={score_txt} "
+                        f"mean_kills={kills_txt} block={setting.get('block')}"
+                    )
+                    continue
                 key = metric_key(held_report, league)
                 row = held_report.get(str(key[-1])) or {}
                 place_txt = "none" if row.get("mean_place") is None else f"{float(row['mean_place']):.3f}"
@@ -2747,10 +3066,14 @@ def main(argv: list[str] | None = None) -> dict:
                 save_last(nets, out, rounds_ran, held_report, league)
                 last_round = rounds_ran
         train_seconds = time.perf_counter() - train_t0
-        if last_round != rounds_ran:
+        warm_only = args.curriculum == "v88" and rounds_ran <= V88_WARM_ROUNDS
+        if warm_only:
+            log("warm block writes no checkpoint and no eval")
+        elif last_round != rounds_ran:
             save_last(nets, out, rounds_ran, None, league)
+        warm_cap = V88_WARM_ROUNDS if args.curriculum == "v88" else args.star_warmup
         log(
-            f"training done  warmup_ran={warmup_ran}/{args.star_warmup}  "
+            f"training done  warmup_ran={warmup_ran}/{warm_cap}  "
             f"rounds_ran={rounds_ran}/{args.rounds}  last weights {out / 'checkpoints' / 'last'}"
         )
         tip_path = out / "checkpoints" / "tip.json"
@@ -2764,7 +3087,7 @@ def main(argv: list[str] | None = None) -> dict:
         else:
             log("no held-league checkpoint this run; exporting the last training weights")
         report = {}
-        if not args.skip_eval:
+        if not args.skip_eval and not warm_only:
             report = held_league(nets, pool, args, device, prefix="", league=league)
         exported = export_all(
             nets,
@@ -2809,9 +3132,13 @@ def main(argv: list[str] | None = None) -> dict:
             "skill_map": {str(i): (skill if skill is not None else "free") for i, skill in enumerate(league.skills)},
             "teacher_ids": {row[0]: bot for bot, row in league.teachers.items()},
             "teachers_in_training": (
-                ["edge", "hunter", "v5", "v6"]
-                if league.name == "v85"
-                else (["v5"] if args.farmers else [])
+                ["edge-cleaner", "kill-focus", "v5", "v6"]
+                if league.name == "v88"
+                else (
+                    ["edge", "hunter", "v5", "v6"]
+                    if league.name == "v85"
+                    else (["v5"] if args.farmers else [])
+                )
             ),
             "breadcrumb": args.breadcrumb,
             "breadcrumb_full": args.breadcrumb_full,
@@ -2841,7 +3168,7 @@ def main(argv: list[str] | None = None) -> dict:
                     "net_bomb_ok": stage["net_bomb_ok"],
                     "rewarm_frac": stage["rewarm_frac"],
                 }
-                for stage in (curriculum_stages(args) if args.curriculum == "stages" else [])
+                for stage in (curriculum_stages(args) if is_stage_curriculum(args.curriculum) else [])
             ],
             "stage_finals": stage_finals,
             "rounds": args.rounds,

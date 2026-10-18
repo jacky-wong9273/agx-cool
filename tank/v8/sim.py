@@ -20,6 +20,9 @@ from dataclasses import dataclass, field
 
 from tank.v8.arena import SPAWN_CELLS, load_map, orbit, tile_hp_grid
 from tank.v8.constants import (
+    ABILITY_HORIZON,
+    ABILITY_SUCCESS,
+    ABILITY_WASTE,
     BOMB_CD,
     BOMB_DAMAGE,
     BOMB_DAMAGE_V82,
@@ -36,6 +39,7 @@ from tank.v8.constants import (
     HEAD8,
     IDLE_NEAR,
     IDLE_PENALTY,
+    IDLE_STAR_PRESENT,
     LIVES,
     MAP_SIZE,
     MAX_AMMO,
@@ -70,6 +74,9 @@ from tank.v8.constants import (
     STAR_PERIOD,
     SUPPLY_PERIOD,
     SUPPLY_PHASE,
+    USELESS_MOVE_WALL,
+    USELESS_SELF_BOMB,
+    USELESS_WALL_FIRE,
     VISION_RANGE,
 )
 from tank.v8.reward import (
@@ -92,10 +99,37 @@ from tank.v8.reward import (
 )
 from tank.v8 import ricochet
 
-REWARD_TERMS = ("dense", "taken_out", "place", "idle", "star_denied", "wasted")
+REWARD_TERMS = (
+    "dense",
+    "taken_out",
+    "place",
+    "idle",
+    "star_denied",
+    "wasted",
+    "wall_fire",
+    "move_wall",
+    "self_bomb",
+    "ability",
+)
 # The same reward split finer for the per-seat log: dense is stars + kills
 # + hp_lost + center. Both splits sum to the reward the seat was paid.
-PART_TERMS = ("stars", "kills", "hp_lost", "taken_out", "place", "idle", "star_denied", "center", "wasted")
+# wall_fire, move_wall, self_bomb, and ability are the v8.8 charges. They
+# stay 0 unless the match was built with ``ability_scale``.
+PART_TERMS = (
+    "stars",
+    "kills",
+    "hp_lost",
+    "taken_out",
+    "place",
+    "idle",
+    "star_denied",
+    "center",
+    "wasted",
+    "wall_fire",
+    "move_wall",
+    "self_bomb",
+    "ability",
+)
 RULES = ("v8.2", "official")
 # v8.2: brick and mound bounce a shell back, steel kills it, own shells pass
 # through their owner. platform: the rsi-tank-3.1 rules page plus the trace
@@ -194,6 +228,12 @@ class Shell:
     # without either is a wasted shot.
     scored: bool = False
     counted: bool = False
+    # Died on steel or the border. v8.8 charges that shell USELESS_WALL_FIRE
+    # instead of the ordinary miss. A brick or mound is not a wall.
+    wall: bool = False
+    # A pierce shell that hit a rival or broke a brick or mound. The cast
+    # that armed it then counts as mattering.
+    useful: bool = False
 
 
 @dataclass
@@ -242,6 +282,16 @@ class Tank:
     shots: int = 0
     wasted: int = 0
     wasted_win: int = 0
+    # v8.8: steel and border deaths, counted apart from ordinary misses.
+    wall_shots: int = 0
+    wall_win: int = 0
+    move_wall: int = 0
+    move_wall_win: int = 0
+    self_bombs: int = 0
+    self_bomb_win: int = 0
+    # Shield points absorbed, and pierce shells that hit or broke terrain.
+    shield_absorbed: int = 0
+    pierce_useful: int = 0
     self_hits: int = 0
     stars: int = 0
     moving: bool = False
@@ -271,6 +321,10 @@ class Tank:
     dealt_win: int = 0
     denied_win: int = 0
     idle_windows: int = 0
+    # v8.8 idle: a star was live during the window, and the cell the window
+    # opened on (so a later star spawn is not "closing").
+    star_seen_win: bool = False
+    window_cell: tuple | None = None
     # Official standings inputs: every rival hit, absorbed or not, and the
     # tick the last life was lost.
     damage_dealt: int = 0
@@ -376,6 +430,7 @@ class Match:
         breadcrumb: str = "center",
         place_key: str = "standings",
         star_sites: tuple | None = None,
+        ability_scale: bool = False,
     ):
         self.seed = seed
         self.max_ticks = max_ticks
@@ -426,6 +481,11 @@ class Match:
         self.engine = engine
         self.platform = engine == "platform"
         self.wasted_shot = float(wasted_shot)
+        # v8.8 charges. Off unless the trainer is on ``--curriculum v88``.
+        # The v8.7 stages and the v8.6 bridge leave this false, so a steel
+        # miss stays inside the ordinary wasted-shot count.
+        self.ability_scale = bool(ability_scale)
+        self.pending_abilities: list[dict] = []
         self.terms = [{k: 0.0 for k in REWARD_TERMS} for _ in range(4)]
         self.parts = [{k: 0.0 for k in PART_TERMS} for _ in range(4)]
         self.rng = random.Random(seed)
@@ -471,6 +531,8 @@ class Match:
             grid = self._star_path_grid()
             for tank in self.tanks:
                 tank.path_mark = self._star_path_dist(tank, grid)
+        for tank in self.tanks:
+            tank.window_cell = tank.cell
         self._supply = self._choose_supply_sites()
         self.finished = False
 
@@ -1096,6 +1158,9 @@ class Match:
     def _reject(self, t: Tank, command: str = "", reason: str = "") -> None:
         """Platform event shape ``["rejected", command, reason]`` (TRACE, 60 of 60)."""
         t.events.append(["rejected", command, reason])
+        if self.ability_scale and command == "go" and reason == "blocked_terrain":
+            t.move_wall += 1
+            t.move_wall_win += 1
 
     def _start_go(self, t: Tank, hull: int | None = None) -> None:
         hull = t.hull if hull is None else hull
@@ -1154,21 +1219,23 @@ class Match:
         dx, dy = HEAD8[t.turret]
         nx, ny = t.cell[0] + dx, t.cell[1] + dy
         if not self.in_bounds(nx, ny):
-            self._waste(t)
+            self._waste(t, wall=True)
             return
         if self.solid(nx, ny):
             # Pierce keeps going through one brick or mound, including a
             # point-blank shot. Steel stops the shot and no shell is spawned.
             if t.pierce > 0 and self.tiles[ny][nx] in ("b", "m"):
                 self._damage_tile(nx, ny)
+                t.pierce_useful += 1
                 farx, fary = nx + dx, ny + dy
                 if self.in_bounds(farx, fary) and not self.solid(farx, fary):
                     self._spawn_shell(t, farx, fary)
                     return
-                self._waste(t)
+                self._waste(t, wall=False)
                 return
+            wall = self.tiles[ny][nx] == "s"
             self._damage_tile(nx, ny)
-            self._waste(t)
+            self._waste(t, wall=wall)
             return
         self._spawn_shell(t, nx, ny)
 
@@ -1209,7 +1276,16 @@ class Match:
         self._resolve_shell(shell)
         self._account(shell)
 
-    def _waste(self, t: Tank) -> None:
+    def _waste(self, t: Tank, wall: bool = False) -> None:
+        """Count a miss. v8.8 splits steel and the border out of the 0.05 miss.
+
+        With ``ability_scale`` off, every miss stays in ``wasted``, which is
+        what the v8.4 charge and the replay tests count.
+        """
+        if wall and self.ability_scale:
+            t.wall_shots += 1
+            t.wall_win += 1
+            return
         t.wasted += 1
         t.wasted_win += 1
 
@@ -1217,8 +1293,26 @@ class Match:
         if s.alive or s.counted:
             return
         s.counted = True
+        owner = self.tanks[s.owner]
         if not s.scored:
-            self._waste(self.tanks[s.owner])
+            self._waste(owner, wall=bool(s.wall))
+        if s.kind == "pierce" and (s.scored or s.useful):
+            owner.pierce_useful += 1
+
+    def _mark_wall(self, s: Shell, struck: tuple[int, int] | None, cx: int, cy: int) -> None:
+        """True when this stop is steel or the border, not a brick or a mound."""
+        cells = []
+        if struck is not None:
+            cells.append(struck)
+        else:
+            dx, dy = HEAD8[s.direc]
+            cells.append((cx + dx, cy + dy))
+            if dx and dy:
+                cells.extend(((cx + dx, cy), (cx, cy + dy)))
+        for x, y in cells:
+            if not self.in_bounds(x, y) or self.tiles[y][x] == "s":
+                s.wall = True
+                return
 
     def _spawn_shell(self, t: Tank, nx: int, ny: int) -> None:
         shell = Shell(
@@ -1250,6 +1344,8 @@ class Match:
             t.pierce = PIERCE_TIME_V82
         else:
             self._reject(t)
+            return
+        self._note_ability(t)
 
     def _skill_platform(self, t: Tank) -> None:
         """DOCS durations and cooldowns per skill (constants.SKILL_CD)."""
@@ -1268,6 +1364,28 @@ class Match:
             t.pierce = PIERCE_TIME
         else:
             t.hp = min(MAX_HP, t.hp + REPAIR_HP)
+        self._note_ability(t)
+
+    def _note_ability(self, t: Tank) -> None:
+        """Remember one cast so it can be paid once inside the 40-tick horizon."""
+        if not self.ability_scale:
+            return
+        self.pending_abilities.append(
+            {
+                "seat": t.seat,
+                "skill": t.skill,
+                "tick": self.tick,
+                "lives": t.lives,
+                "cell": t.cell,
+                "dealt": t.damage_dealt,
+                "stars": t.stars,
+                "kills": t.kills,
+                "absorbed": t.shield_absorbed,
+                "pierce": t.pierce_useful,
+                "hp": t.hp,
+                "mattered": False,
+            }
+        )
 
     def _place_bomb(self, t: Tank) -> None:
         if t.bomb_active:
@@ -1397,6 +1515,7 @@ class Match:
                 if s.kind == "pierce" and not s.pierced and self.in_bounds(sx, sy) and self.tiles[sy][sx] in ("b", "m"):
                     damage(sx, sy, PIERCE_DAMAGE)
                     s.pierced = True
+                    s.useful = True
                     self._place_shell(s, sx, sy)
                     return
                 damage(sx, sy)
@@ -1408,12 +1527,14 @@ class Match:
                     for sx, sy in sides:
                         damage(sx, sy, PIERCE_DAMAGE)
                     s.pierced = True
+                    s.useful = True
                     dx, dy = HEAD8[s.direc]
                     self._place_shell(s, cx + dx, cy + dy)
                     return
                 for sx, sy in sides:
                     damage(sx, sy)
             s.alive = False
+            self._mark_wall(s, struck, cx, cy)
             if self.platform:
                 self._log_blocked(s, cx, cy, struck)
             return
@@ -1448,10 +1569,12 @@ class Match:
         cx, cy = s.ux // CELL_UNITS, s.uy // CELL_UNITS
         if dx and dy and self.solid(cx + dx, cy) and self.solid(cx, cy + dy):
             s.alive = False
+            self._mark_wall(s, None, cx, cy)
             return
         nx, ny = cx + dx, cy + dy
         if not self.in_bounds(nx, ny):
             s.alive = False
+            s.wall = True
             return
         if self.solid(nx, ny):
             self._shell_terrain(s, nx, ny, dx, dy)
@@ -1464,6 +1587,7 @@ class Match:
         tile = self.tiles[y][x]
         if s.kind == "pierce" and tile in ("b", "m"):
             self._damage_tile(x, y)
+            s.useful = True
             farx, fary = x + dx, y + dy
             if self.in_bounds(farx, fary) and not self.solid(farx, fary):
                 s.ux = farx * CELL_UNITS + CELL_UNITS // 2
@@ -1475,6 +1599,7 @@ class Match:
         self._damage_tile(x, y)
         if tile == "s" or s.bounces >= MAX_BOUNCES:
             s.alive = False
+            s.wall = tile == "s" or not self.in_bounds(x, y)
             return
         s.bounces += 1
         s.direc = (s.direc + 4) % 8
@@ -1614,6 +1739,7 @@ class Match:
         if tank.shield > 0 and tank.shield_hp > 0:
             absorb = min(tank.shield_hp, left)
             tank.shield_hp -= absorb
+            tank.shield_absorbed += absorb
             left -= absorb
         self.hits.append((tank.seat, shooter, amount, absorb, cause, at, source))
         if left <= 0:
@@ -1782,9 +1908,15 @@ class Match:
         # platform TRACE: 420 of 420 tank-explosion pairs hit exactly the tanks
         # whose cell (the destination while moving) is in the cross.
         damage = BOMB_DAMAGE if self.platform else BOMB_DAMAGE_V82
+        victims = [t.seat for t in self.tanks if t.alive and t.cell in cells]
         for t in self.tanks:
             if t.alive and t.cell in cells:
                 self.hurt(t, damage, bomb.owner, cause="bomb", source=bomb)
+        # The blast hit the owner and nobody else. A rival in the cross,
+        # even one the spawn guard saved, means the bomb was not useless.
+        if self.ability_scale and victims and all(seat == bomb.owner for seat in victims):
+            owner.self_bombs += 1
+            owner.self_bomb_win += 1
 
     def _respawn_due(self) -> None:
         for t in self.tanks:
@@ -1824,6 +1956,11 @@ class Match:
         t.respawn_at = None
         t.events.append(["respawn", t.cell[0], t.cell[1]])
 
+    def _grid_dist(self, cell: tuple[int, int], grid: list[list[int]]) -> int:
+        x, y = cell
+        d = grid[y][x] if 0 <= y < len(grid) and 0 <= x < len(grid[y]) else -1
+        return PATH_FAR if d < 0 else min(d, PATH_FAR)
+
     def _track_engagement(self) -> None:
         """End-of-tick state: count alive ticks and mark contact for the idle term."""
         near = self.idle_near
@@ -1832,6 +1969,10 @@ class Match:
             if not t.alive:
                 continue
             t.alive_win += 1
+            if stars:
+                t.star_seen_win = True
+            if t.window_cell is None:
+                t.window_cell = t.cell
             if t.engaged_win:
                 continue
             cx, cy = t.cell
@@ -1910,6 +2051,84 @@ class Match:
                 add(t.seat, "dense", value, {"center": value})
         t.center_dist_mark = dist_now
 
+    def _idle_star_charge(self, t: Tank) -> float:
+        """−1 when a full idle window ignored a live star. 0 on grass, or while closing.
+
+        Closing is a step the seat took: the cell it holds now is strictly
+        nearer the current targets than the cell the window opened on.
+        A star that spawns closer does not count, because both distances
+        use the same targets and the same two cells. Standing on the star
+        is not charged.
+        """
+        if not t.star_seen_win:
+            return 0.0
+        stars = {p.cell for p in self.pickups if p.alive and p.kind == "star"}
+        if t.alive and t.cell in stars:
+            return 0.0
+        if self.star_path and t.window_cell is not None:
+            grid = self._star_path_grid()
+            end = t.cell if t.alive else SPAWN_CELLS[self.spawn_of(t.seat)]
+            if self._grid_dist(end, grid) < self._grid_dist(t.window_cell, grid):
+                return 0.0
+        return float(IDLE_STAR_PRESENT)
+
+    def _cloak_matters(self, t: Tank) -> bool:
+        """A rival inside vision, or an enemy shell in this cell, while the cloak can hide the seat."""
+        if not t.alive:
+            return False
+        cx, cy = t.cell
+        reach = VISION_RANGE * VISION_RANGE
+        for other in self.tanks:
+            if other.seat == t.seat or not other.alive:
+                continue
+            ox, oy = other.cell
+            if (ox - cx) * (ox - cx) + (oy - cy) * (oy - cy) <= reach:
+                return True
+        for shell in self.shells:
+            if shell.alive and shell.owner != t.seat and (shell.ux // CELL_UNITS, shell.uy // CELL_UNITS) == (cx, cy):
+                return True
+        return False
+
+    def _ability_mattered(self, t: Tank, cast: dict) -> bool:
+        """Whether this cast has already done the thing that skill is for."""
+        skill = cast["skill"]
+        if skill == "shield":
+            return t.shield_absorbed > cast["absorbed"]
+        if skill == "boost":
+            moved = t.lives == cast["lives"] and t.cell != cast["cell"]
+            return moved or t.damage_dealt > cast["dealt"] or t.stars > cast["stars"] or t.kills > cast["kills"]
+        if skill == "pierce":
+            return t.pierce_useful > cast["pierce"]
+        if skill == "cloak":
+            return self._cloak_matters(t)
+        return t.hp > cast["hp"]
+
+    def _pay_v88_events(self, add) -> None:
+        """Move-into-wall, self-bomb, and the one-shot ability payment, on this tick."""
+        for t in self.tanks:
+            if t.move_wall_win:
+                add(t.seat, "move_wall", USELESS_MOVE_WALL * t.move_wall_win)
+                t.move_wall_win = 0
+            if t.self_bomb_win:
+                add(t.seat, "self_bomb", USELESS_SELF_BOMB * t.self_bomb_win)
+                t.self_bomb_win = 0
+        horizon = ABILITY_HORIZON
+        over = self._contest_over()
+        still = []
+        for cast in self.pending_abilities:
+            tank = self.tanks[cast["seat"]]
+            if not cast["mattered"]:
+                cast["mattered"] = self._ability_mattered(tank, cast)
+            age = self.tick - int(cast["tick"])
+            if cast["mattered"]:
+                add(cast["seat"], "ability", ABILITY_SUCCESS)
+                continue
+            if age >= horizon or over:
+                add(cast["seat"], "ability", ABILITY_WASTE)
+                continue
+            still.append(cast)
+        self.pending_abilities = still
+
     def _rewards(self) -> list[float]:
         r = [0.0] * 4
         terms = self.terms
@@ -1933,6 +2152,8 @@ class Match:
                     "taken_out",
                     forfeit_penalty(when, self.max_ticks, final, self.forfeit_rate, self.window),
                 )
+        if self.ability_scale:
+            self._pay_v88_events(add)
         if self.star_path and self.center_coef and uses_dense(self.reward_mode):
             # Paid on the tick the distance changes, so a match sums to
             # coef × (start distance − end distance) whatever the route.
@@ -1966,11 +2187,20 @@ class Match:
                         add(t.seat, "star_denied", -per_star * t.denied_win)
                     if window_idle(t.alive_win, self.window, t.engaged_win, d_stars, d_kills, t.dealt_win):
                         t.idle_windows += 1
-                        if self.idle_penalty:
+                        if self.ability_scale:
+                            charge = self._idle_star_charge(t)
+                            if charge:
+                                add(t.seat, "idle", charge)
+                        elif self.idle_penalty:
                             add(t.seat, "idle", -self.idle_penalty)
                 if self.wasted_shot and t.wasted_win:
                     add(t.seat, "wasted", -self.wasted_shot * t.wasted_win)
+                if self.ability_scale and t.wall_win:
+                    add(t.seat, "wall_fire", USELESS_WALL_FIRE * t.wall_win)
                 t.wasted_win = 0
+                t.wall_win = 0
+                t.star_seen_win = False
+                t.window_cell = t.cell if t.alive else t.window_cell
                 t.stars_mark = t.stars
                 t.kills_mark = t.kills
                 t.hp_lost_win = 0.0
