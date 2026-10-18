@@ -15,6 +15,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-10-18 | TEST tip v3 soft-watch `e2a26cd7c0db` | warm multi-star | `docs/tank/traces/2026-10-18_v3_e2a26cd7c0db_*` | warm ≠ tip: avg score 0.30, ~67% wall-fire, stars 2 against ~88. Pointer only; not in this tree. |
 | 2026-10-14 | v3 `4feadae11754` | `085e7fd3-c0d6-497e-8003-548378fc88cc` | `traces/2026-10-14_v3_4feadae11754_085e7fd3-c0d6-497e-8003-548378fc88cc_*` | Version 3 gate miss, seat 2: stars 1, early death tick 352, faults 0/271 |
 | 2026-10-14 | v3 `4feadae11754` | `7b9315ca-b560-4108-8d83-b0b52cb243b8` | `traces/2026-10-14_v3_4feadae11754_7b9315ca-b560-4108-8d83-b0b52cb243b8_*` | Version 3 gate miss, seat 2: stars 1, early deaths 0, wait-only 86%, idle t596–1200 at `[4,17]`, faults 0/467 |
 | 2026-10-14 | v3 `4feadae11754` | `f7e29dc2-1f48-4379-be89-ddd3736ac237` | `traces/2026-10-14_v3_4feadae11754_f7e29dc2-1f48-4379-be89-ddd3736ac237_*` | Version 3 gate miss, seat 0: stars 4, early death tick 384, faults 0/246 |
@@ -26,6 +27,15 @@ For every change that affects this competition (especially each `main` push that
 Raw exports for version 3 live on `main` under `traces/` (the version-3 ship commit). This `dev` cut cites them and does not re-post. The 2026-10-16 TEST exports are in `docs/tank/traces/`, and the 30 later MAIN and TEST jobs in `docs/tank/traces/platform/`, on the v8.4 branch. All were read with GET only. Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-18 — tank v8.8 ability-scale and 50k curriculum (train branch, not a tip)
+
+Minor cut under v8. Source is PR #75 @ `4f7a2a4`. AD HARD-BLOCK PASS #75 @ 4f7a2a4.
+
+- **Why:** A warm multi-star file is not the one-star ladder. Warm TEST tip v3 soft-watch `2026-10-18_v3_e2a26cd7c0db` failed: average score 0.30, about 67% wall-fire, 2 stars against about 88. That is why warm ≠ tip.
+- **What changed:** `--full` is 50000 rounds on the 348 → 128 → 128 trunk. Warm 2000 drops the wave 5 → 4 → 3 → 2 and writes no checkpoint. The next 38000 are platform one-star rounds; held checks observe and do not write `tip.json`. The last 10000 true-copy 4 → 8 nets and shuffle in the teachers. Shaping constants stay `LOCK — AD hard-block` (idle-with-star −1, wall fire −0.15, blocked move −0.10, self-bomb −0.5, ability success +2, ability waste −3, ordinary miss −0.05). The tip is that late block only, and only after v8.7. `tank/runscript.js` is untouched.
+- **Data-driven results:** No trained v8.8 net. Nothing posted. The soft-watch is the evidence that a warm file is not a tip.
+- **Traces:** `docs/tank/traces/2026-10-18_v3_e2a26cd7c0db_*` (pointer; not in this tree). Detail in `docs/tank/v8/README.md` and `docs/tank/v8/TRAINING.md`.
 
 ### 2026-10-17 — tank v8.6 bench the teachers and lock three seats per loadout (training branch only, not tipped)
 

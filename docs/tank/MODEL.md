@@ -23,10 +23,18 @@ Shipping runscript: `tank/runscript.js` · branch policy: develop on `dev`, ship
 - **Loadout:** cloak only.
 - **Tip-v4 targets (not measured):** early `died` ≤ 1/4 · stars median ≥ 3 · wait ≤ 45% · grass ≥ 15% · no idle span ≥ 50 ticks with lives left · place median ≤ 2 · faults 0.
 
+## v8
+
+v8.8 is a minor cut under v8, on `train/tank-v8.8`. It is not the shipping model.
+
+- **Why:** Ability-scale charges and a 50000-round curriculum. Warm TEST tip v3 soft-watch `2026-10-18_v3_e2a26cd7c0db` failed (avg 0.30 / wall-fire), which is why warm ≠ tip.
+- **What:** PR #75 @ `4f7a2a4`. AD HARD-BLOCK PASS #75 @ 4f7a2a4. Warm 2000 writes nothing. The next 38000 one-star rounds observe and do not write `tip.json`. The tip is the last 10000 only, after v8.7. Detail is `docs/tank/v8/TRAINING.md`.
+
 ## Model history
 
 | Version | Branch tip | Hypothesis | Notes |
 | --- | --- | --- | --- |
+| v8.8 | `train/tank-v8.8` (PR #75 `4f7a2a4`) | Ability-scale charges, 50000-round curriculum | Minor under v8. AD HARD-BLOCK PASS #75 @ 4f7a2a4. Late-block tip only, after v8.7. Warm TEST tip v3 soft-watch fail (avg 0.30 / wall-fire) is why warm ≠ tip. |
 | H1.0.z | this `dev` branch | Cloak Ambush, five-cell star clock, mid-ring grass | Not posted. Replaces shield. Tip v4 waits on PA. |
 | H1.0.x | `main` version 3 / `dev` `c8cb4ef` | Naked star abort at range 4, critical `hp ≤ 1`, center pre-cast | Posted as version 3. Gate miss: kill-gate 3/4, stars median 1.5. |
 | H1.0-shield | version 2 | Shield, survive, short star bursts | Superseded. Version 2 kill-gate was 1/4, stars median 4. |
