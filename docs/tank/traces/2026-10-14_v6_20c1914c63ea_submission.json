@@ -1,0 +1,61 @@
+{
+  "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+  "version": 5,
+  "code_hash": "20c1914c63ead5647cc2fddb1b4077055036f2e8e5d3aec9ee81e45dee365257",
+  "code_hash_short": "20c1914c63ea",
+  "request_id": "a0b5a142-0ff6-55d4-a10b-de649dede7ee",
+  "version_id": "919100d1-db56-426f-9aa9-2bb51194528a",
+  "created_at": "2026-10-14T11:45:02.583713+00:00",
+  "sha": "a8f39f54b89b13abf9d84cfbb7949ffca04092fa",
+  "byte_identical_to": "a724e25f771563fefe360e0ef0ba4116740a83a7",
+  "git_blob": "847ca076f91201ce2d027fda0edeefc7f5dca1af",
+  "source_bytes": 24681,
+  "notes": "v6 shield star-farm from a8f39f5 (Opus plan; Expert+AD pass)",
+  "entry": {
+    "state": "active",
+    "effective": "next_round",
+    "auto_match": true
+  },
+  "idempotency_key": "ead44da0-bb9a-45f0-a9b8-37b53456c8a0",
+  "post_202_x_request_id": "b3bfc65f5a9e4ab48e44c729fbe4eb65",
+  "status_passed_x_request_id": "0e4bf2482aac43a482776fb9ee39303c",
+  "confirm_201_x_request_id": "aeef6e47fd78437184f1a5e8b3ef9d7f",
+  "versions_x_request_id": "41942a0c2f444847be20bb737876a6b4",
+  "version_id_x_request_id": "9ecfe18a92c34b66b4344c9db214aea2",
+  "status_url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submission-check?source_sha256=20c1914c63ead5647cc2fddb1b4077055036f2e8e5d3aec9ee81e45dee365257",
+  "poker_posted": false,
+  "poker_current_version": 5,
+  "poker_code_hash_short": "4a0008f6fca3",
+  "git_main_updated": false,
+  "gate": "PASS",
+  "early_death_warning": "2/3",
+  "jobs": [
+    {
+      "job_id": "7a873244-d5c5-44cc-8274-27ce7334c137",
+      "seat": 2,
+      "created_at": "2026-10-14T11:50:00.400807+00:00",
+      "finished_at": "2026-10-14T11:50:11.826027+00:00",
+      "training": "2026-10-14_v6_7a873244-d5c5-44cc-8274-27ce7334c137_training.jsonl",
+      "replay": "2026-10-14_v6_7a873244-d5c5-44cc-8274-27ce7334c137_replay.json",
+      "job": "2026-10-14_v6_7a873244-d5c5-44cc-8274-27ce7334c137_job.json"
+    },
+    {
+      "job_id": "0fb4a326-a14e-443e-a250-7975a4b1c5fb",
+      "seat": 2,
+      "created_at": "2026-10-14T11:55:00.580337+00:00",
+      "finished_at": "2026-10-14T11:55:07.958881+00:00",
+      "training": "2026-10-14_v6_0fb4a326-a14e-443e-a250-7975a4b1c5fb_training.jsonl",
+      "replay": "2026-10-14_v6_0fb4a326-a14e-443e-a250-7975a4b1c5fb_replay.json",
+      "job": "2026-10-14_v6_0fb4a326-a14e-443e-a250-7975a4b1c5fb_job.json"
+    },
+    {
+      "job_id": "5763ebf1-4f56-43c0-b438-3e9057a0ca9d",
+      "seat": 2,
+      "created_at": "2026-10-14T12:00:00.517540+00:00",
+      "finished_at": "2026-10-14T12:00:09.893254+00:00",
+      "training": "2026-10-14_v6_5763ebf1-4f56-43c0-b438-3e9057a0ca9d_training.jsonl",
+      "replay": "2026-10-14_v6_5763ebf1-4f56-43c0-b438-3e9057a0ca9d_replay.json",
+      "job": "2026-10-14_v6_5763ebf1-4f56-43c0-b438-3e9057a0ca9d_job.json"
+    }
+  ]
+}
