@@ -23,6 +23,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-19 | Job `ce35b1b7-3c3f-45c4-a576-e8c7a6d47b7c` hand 111; TEST tip v3 `799ebfe6…` | `CORR_SOFTWATCH_TESTv3_799ebfe6_qqfold.md` | Retracts “NORMAL / looking good” from `SOFTWATCH_TESTv3_799ebfe6_fold.md` + deep note EV-only framing. Jacky catch: BB QQ fold vs open to 220. Mask: No — AD confirmed tip mask does not coerce fold. KEEP TEST tip v3 (`799ebfe6…`) as broken probe only; HOLD MAIN v9; full ~20M retrain required. No tip/runscript. |
 | 2026-10-19 | TEST v3 jobs `44b5a9a1-1e09-4a8f-a658-52c0a5af29cb`, `926f497e-7fbb-473f-8245-db459e0b3573`, `3a52fb81-c1d4-4b60-a0be-69b0abc94024`; `code_hash` `799ebfe6…` | `SOFTWATCH_TESTv3_799ebfe6_deep.md`; cites PR #81 `data/poker/version_3_799ebfe66d31_consolidated.json` | Deep soft-watch: KEEP TEST / HOLD MAIN v9 / ~20M retrain required. Mean −216.7 mbb vs MAIN −52.7. Legal, VPIP/PFR, size PASS; EV FAIL for MAIN tip. No tip/runscript. |
 | 2026-10-19 | same 3 TEST v3 jobs; named `44b5a9a1-1e09-4a8f-a658-52c0a5af29cb` | `SOFTWATCH_TESTv3_799ebfe6_fold.md` | Fold dig NORMAL (not foldbot). VPIP 19.58% / PFR 16.25%. No tip/runscript. |
 | 2026-10-19 | PR #79 tip SHA `b86af91b`; live job `44b5a9a1-1e09-4a8f-a658-52c0a5af29cb` | `RESMOKE_TEST_v10_midabort_799ebfe6.md` | Expert re-smoke PASS-with-soft of mid-abort tip `799ebfe6…`. MAIN `c85b255a…` unchanged. No tip/runscript. |
@@ -37,6 +38,12 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-19 — CORR TEST tip v3 `799ebfe6…` QQ fold (retract softwatch confidence)
+
+- **Why:** This correction **retracts** “NORMAL / looking good” confidence from `SOFTWATCH_TESTv3_799ebfe6_fold.md` + deep note EV-only framing. `docs/poker/CORR_SOFTWATCH_TESTv3_799ebfe6_qqfold.md`.
+- **What:** Jacky catch job `ce35b1b7-3c3f-45c4-a576-e8c7a6d47b7c` hand **111**: BB **QQ** fold vs open to **220**. Mask coerces fold: **No — AD confirmed tip mask does not coerce fold.** Mid-abort TRAINING policy remains primary.
+- **Tip:** KEEP TEST tip v3 (`799ebfe6…`) as broken probe only; HOLD MAIN v9; full ~20M retrain required. No tip / no runscript / no `data/` change.
 
 ### 2026-10-19 — TEST tip v3 `799ebfe6…` soft-watch + mid-abort re-smoke
 
