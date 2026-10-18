@@ -258,7 +258,6 @@ from tank.v8.constants import (
     V89_ACTIVE_KILL,
     V89_ACTIVE_STAR,
     V89_CORE_MISS,
-    V89_LIFE3_COEF,
     V89_LIFE_LOSS,
     V89_MOVE_STAR,
     V89_RANK_TABLE,
@@ -2819,11 +2818,7 @@ SEAT_REWARD_COLUMNS = (
     ("self_bomb", "bomb"),
     ("ability", "ability"),
     ("rank_move", "rank_m"),
-    ("rank_shoot", "rank_s"),
-    ("rank_ability", "rank_a"),
     ("wave_move", "wave_m"),
-    ("wave_shoot", "wave_s"),
-    ("wave_ability", "wave_a"),
     ("idle_move", "idle_m"),
     ("idle_shoot", "idle_s"),
     ("idle_ability", "idle_a"),
@@ -3388,8 +3383,9 @@ def main(argv: list[str] | None = None) -> dict:
             f" split=on rank={V89_RANK_TABLE} wave={V89_WAVE:g} "
             f"idle={V89_ABILITY_IDLE_COEF:g}*exp(t/{V89_ABILITY_IDLE_TAU:g}) "
             f"active_star={V89_ACTIVE_STAR:g} active_hit={V89_ACTIVE_HIT:g} active_kill={V89_ACTIVE_KILL:g} "
-            f"move_star={V89_MOVE_STAR:g} life={V89_LIFE_LOSS:g} life3={V89_LIFE3_COEF:g} "
-            f"core={V89_CORE_MISS:g} unseen={V89_UNSEEN_ENTER:g}/{V89_UNSEEN_CANCEL:g} "
+            f"move_star={V89_MOVE_STAR:g} life={V89_LIFE_LOSS:g} "
+            f"core={V89_CORE_MISS:g}/wave rank_book=move wave_book=move "
+            f"unseen={V89_UNSEEN_ENTER:g}/{V89_UNSEEN_CANCEL:g} "
             f"repair_base={V89_REPAIR_BASE:g} shoot_kill={V89_SHOOT_KILL:g} "
             f"shoot_hit={V89_SHOOT_HIT:g} shoot_break={V89_SHOOT_BREAK:g} ricochet={V89_RICOCHET:g} "
             f"v89_rounds={V89_ROUNDS} early={V89_EARLY_ROUNDS} late={V89_LATE_ROUNDS}"

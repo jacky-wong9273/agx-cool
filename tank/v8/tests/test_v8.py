@@ -74,7 +74,6 @@ from tank.v8.constants import (
     V89_ACTIVE_KILL,
     V89_ACTIVE_STAR,
     V89_CORE_MISS,
-    V89_LIFE3_COEF,
     V89_LIFE_LOSS,
     V89_MOVE_STAR,
     V89_RANK_TABLE,
@@ -123,6 +122,7 @@ from tank.v8.reward import (
     ability_idle_penalty,
     dense_rank_bonus,
     life_loss_penalty,
+    v89_role_rewards,
     repair_pickup_bonus,
     window_center,
     window_dense,
@@ -2542,7 +2542,7 @@ class RankRewardTests(unittest.TestCase):
         self.assertIn("bridge=2/2 p=0.500", text)
         self.assertNotIn("bridge=3/2", text)
         self.assertIn(
-            "| Seat | Bot | stars | kills | hp_lost | taken_out | place | idle | denied | center | wasted | wall | move | bomb | ability | rank_m | rank_s | rank_a | wave_m | wave_s | wave_a | idle_m | idle_s | idle_a | act_m | act_s | act_a | mv_star | mv_life | mv_core | mv_hide | mv_kit | sh_kill | sh_hit | sh_brk | sh_rico | Total |",
+            "| Seat | Bot | stars | kills | hp_lost | taken_out | place | idle | denied | center | wasted | wall | move | bomb | ability | rank_m | wave_m | idle_m | idle_s | idle_a | act_m | act_s | act_a | mv_star | mv_life | mv_core | mv_hide | mv_kit | sh_kill | sh_hit | sh_brk | sh_rico | Total |",
             sample,
         )
         self.assertEqual((summary["cut"], summary["reward"], summary["bridge"]), ("v8.6", "rank", 2))
@@ -4860,11 +4860,12 @@ class V89Tests(unittest.TestCase):
         self.assertEqual(dense_rank_bonus([9, 4, 2, 0]), [0.15, 0.05, 0.0, 0.0])
         self.assertEqual(dense_rank_bonus([5, 5, 1, 0]), [0.10, 0.10, 0.0, 0.0])
         self.assertTrue(all(abs(v - 0.05) < 1e-12 for v in dense_rank_bonus([3, 3, 3, 3])))
-        self.assertEqual(life_loss_penalty(2, 10), V89_LIFE_LOSS)
-        self.assertEqual(life_loss_penalty(1, 400), V89_LIFE_LOSS)
-        self.assertAlmostEqual(life_loss_penalty(0, 0), V89_LIFE3_COEF * 1200 / 50)
-        self.assertAlmostEqual(life_loss_penalty(0, 600), V89_LIFE3_COEF * (1200 - 600) / 50)
-        self.assertAlmostEqual(life_loss_penalty(0, 1200), 0.0)
+        self.assertEqual(V89_LIFE_LOSS, -2.0)
+        self.assertEqual(V89_CORE_MISS, -1.0)
+        self.assertEqual(V89_SHOOT_BREAK, 0.05)
+        self.assertEqual(V89_WAVE, -0.5)
+        for lives_left, tick in ((2, 10), (1, 400), (0, 0), (0, 600), (0, 1200)):
+            self.assertEqual(life_loss_penalty(lives_left, tick), -2.0)
         self.assertEqual(ability_idle_penalty(0), 0.0)
         self.assertAlmostEqual(ability_idle_penalty(1), V89_ABILITY_IDLE_COEF * math.exp(1 / V89_ABILITY_IDLE_TAU))
         self.assertAlmostEqual(ability_idle_penalty(80), V89_ABILITY_IDLE_COEF * math.e)
@@ -4876,21 +4877,40 @@ class V89Tests(unittest.TestCase):
     def test_sim_pays_rank_ties_life3_idle_core_and_unseen(self):
         tied = _open_match(reward_mode="v89", max_ticks=50)
         tied.tick = 50
+        for tank in tied.tanks:
+            tank.v89_core = True
+            tank.v89_opp_w = True
+            tank.skill_cd = 1
         paid = tied._rewards_v89()
         for seat in range(4):
             self.assertAlmostEqual(tied.parts[seat]["rank_move"], 0.05)
-            self.assertAlmostEqual(tied.parts[seat]["rank_shoot"], 0.05)
-            self.assertAlmostEqual(tied.parts[seat]["rank_ability"], 0.05)
+            self.assertNotIn("rank_shoot", tied.parts[seat])
+            self.assertNotIn("rank_ability", tied.parts[seat])
+            self.assertNotIn("wave_shoot", tied.parts[seat])
+            self.assertNotIn("wave_ability", tied.parts[seat])
             self.assertEqual(tied.parts[seat]["place"], 0.0)
+            self.assertAlmostEqual(tied.last_roles[seat]["move"], 0.05)
+            self.assertEqual(tied.last_roles[seat]["shoot"], 0.0)
+            self.assertEqual(tied.last_roles[seat]["ability"], 0.0)
             self.assertAlmostEqual(sum(tied.last_roles[seat].values()), paid[seat])
         ahead = _open_match(reward_mode="v89", max_ticks=50)
         ahead.tick = 50
         ahead.tanks[0].kills = 1
+        for tank in ahead.tanks:
+            tank.v89_core = True
+            tank.v89_opp_w = True
+            tank.skill_cd = 1
         ahead._rewards_v89()
         share = (0.05 + 0.0 + 0.0) / 3
         self.assertAlmostEqual(ahead.parts[0]["rank_move"], 0.15)
+        self.assertAlmostEqual(ahead.last_roles[0]["move"], 0.15)
+        self.assertEqual(ahead.last_roles[0]["shoot"], 0.0)
+        self.assertEqual(ahead.last_roles[0]["ability"], 0.0)
         for seat in (1, 2, 3):
-            self.assertAlmostEqual(ahead.parts[seat]["rank_ability"], share)
+            self.assertAlmostEqual(ahead.parts[seat]["rank_move"], share)
+            self.assertAlmostEqual(ahead.last_roles[seat]["move"], share)
+            self.assertEqual(ahead.last_roles[seat]["shoot"], 0.0)
+            self.assertEqual(ahead.last_roles[seat]["ability"], 0.0)
 
         dead = _open_match(reward_mode="v89", max_ticks=5, loadouts=["shield"] * 4)
         victim = dead.tanks[0]
@@ -4901,7 +4921,7 @@ class V89Tests(unittest.TestCase):
         dead.hurt(victim, 1, shooter=1, cause="shell")
         dead.finish({})
         self.assertEqual(victim.lives, 0)
-        self.assertAlmostEqual(dead.parts[0]["move_life"], life_loss_penalty(0, 1))
+        self.assertAlmostEqual(dead.parts[0]["move_life"], -2.0)
         self.assertAlmostEqual(dead.parts[1]["shoot_kill"], V89_SHOOT_KILL)
         self.assertAlmostEqual(dead.parts[1]["shoot_hit"], V89_SHOOT_HIT)
         self.assertEqual(dead.parts[1]["ability"], 0.0)
@@ -4920,13 +4940,13 @@ class V89Tests(unittest.TestCase):
         _step(core)
         for seat in range(4):
             self.assertFalse(core.tanks[seat].v89_core)
-            self.assertAlmostEqual(core.parts[seat]["move_core"], V89_CORE_MISS)
+            self.assertEqual(core.parts[seat]["move_core"], 0.0)
         entered = _open_match(reward_mode="v89", max_ticks=1)
         _put(entered.tanks[0], 10, 10)
         _step(entered)
         self.assertTrue(entered.tanks[0].v89_core)
         self.assertEqual(entered.parts[0]["move_core"], 0.0)
-        self.assertAlmostEqual(entered.parts[1]["move_core"], V89_CORE_MISS)
+        self.assertEqual(entered.parts[1]["move_core"], 0.0)
 
         missed = _open_match(reward_mode="v89", max_ticks=1)
         _set_tile(missed, 1, 1, "g")
@@ -4943,6 +4963,77 @@ class V89Tests(unittest.TestCase):
         self.assertFalse(kept.tanks[0].v89_cancel_paid)
         self.assertAlmostEqual(kept.parts[0]["move_unseen"], V89_UNSEEN_ENTER)
         self.assertAlmostEqual(kept.parts[0]["move_star"], V89_MOVE_STAR)
+
+    def test_dial_life_core_break_and_move_only_rank(self):
+        """Locked v8.9 dial: flat −2 lives, −1 never-mid per wave, +0.05 break, rank/wave on move."""
+        self.assertEqual((V89_LIFE_LOSS, V89_CORE_MISS, V89_SHOOT_BREAK), (-2.0, -1.0, 0.05))
+        for start, left in ((3, 2), (2, 1), (1, 0)):
+            match = _open_match(reward_mode="v89", max_ticks=5, loadouts=["shield"] * 4)
+            victim = match.tanks[0]
+            victim.lives = start
+            victim.hp = 1
+            victim.spawn_guard = 0
+            match.begin()
+            match.hurt(victim, 1, shooter=1, cause="shell")
+            match.finish({})
+            self.assertEqual(victim.lives, left)
+            self.assertAlmostEqual(match.parts[0]["move_life"], -2.0)
+
+        early = _open_match(reward_mode="v89", max_ticks=49)
+        while not early.finished:
+            _step(early)
+        self.assertEqual(early.tick, 49)
+        for seat in range(4):
+            self.assertEqual(early.parts[seat]["move_core"], 0.0)
+            self.assertEqual(early.parts[seat]["rank_move"], 0.0)
+            self.assertEqual(early.parts[seat]["wave_move"], 0.0)
+
+        gone = _open_match(reward_mode="v89", max_ticks=50)
+        gone.tanks[0].alive = False
+        gone.tanks[0].lives = 0
+        gone.tanks[0].hp = 0
+        for _ in range(50):
+            _step(gone)
+        self.assertAlmostEqual(gone.parts[0]["move_core"], -1.0)
+        self.assertAlmostEqual(gone.parts[1]["move_core"], -1.0)
+
+        wave = _open_match(reward_mode="v89", max_ticks=100)
+        _put(wave.tanks[0], 8, 12)
+        _put(wave.tanks[1], 7, 8)
+        for _ in range(50):
+            _step(wave)
+        self.assertEqual(wave.tick, 50)
+        self.assertEqual(wave.parts[0]["move_core"], 0.0)
+        for seat in (1, 2, 3):
+            self.assertAlmostEqual(wave.parts[seat]["move_core"], -1.0)
+            self.assertNotIn("rank_shoot", wave.parts[seat])
+            self.assertNotIn("rank_ability", wave.parts[seat])
+            self.assertNotIn("wave_shoot", wave.parts[seat])
+            self.assertNotIn("wave_ability", wave.parts[seat])
+            self.assertAlmostEqual(wave.parts[seat]["rank_move"], 0.05)
+            self.assertAlmostEqual(wave.parts[seat]["wave_move"], V89_WAVE)
+            self.assertAlmostEqual(
+                wave.last_roles[seat]["move"] - wave.last_roles[seat]["shoot"],
+                0.05 + V89_WAVE + V89_CORE_MISS,
+            )
+            self.assertAlmostEqual(wave.last_roles[seat]["shoot"], wave.last_roles[seat]["ability"])
+        self.assertAlmostEqual(wave.last_roles[0]["move"] - wave.last_roles[0]["shoot"], 0.05 + V89_WAVE)
+        self.assertLess(wave.parts[0]["idle_ability"], 0.0)
+        self.assertAlmostEqual(wave.parts[0]["idle_move"], wave.parts[0]["idle_shoot"])
+        self.assertAlmostEqual(wave.parts[0]["idle_shoot"], wave.parts[0]["idle_ability"])
+        self.assertFalse(wave.tanks[0].v89_core)
+
+        _put(wave.tanks[0], 1, 1)
+        for _ in range(50):
+            _step(wave)
+        self.assertEqual(wave.tick, 100)
+        self.assertAlmostEqual(wave.parts[0]["move_core"], -1.0)
+        self.assertAlmostEqual(wave.parts[1]["move_core"], -2.0)
+
+        booked = v89_role_rewards({"rank": 0.15, "wave": -0.5, "idle": -0.1, "breaks": 2, "active_stars": 1})
+        self.assertAlmostEqual(booked["move"], 0.15 - 0.5 - 0.1 + V89_ACTIVE_STAR)
+        self.assertAlmostEqual(booked["shoot"], -0.1 + V89_ACTIVE_STAR + 2 * 0.05)
+        self.assertAlmostEqual(booked["ability"], -0.1 + V89_ACTIVE_STAR)
 
     def test_repair_break_ricochet_and_active_effect(self):
         repair = _open_match(reward_mode="v89", max_ticks=1)
@@ -4961,7 +5052,8 @@ class V89Tests(unittest.TestCase):
         brick._damage_tile(5, 5, owner=0)
         self.assertEqual(brick.tanks[0].v89_tick_breaks, 1)
         brick.finish({})
-        self.assertAlmostEqual(brick.parts[0]["shoot_break"], V89_SHOOT_BREAK)
+        self.assertAlmostEqual(brick.parts[0]["shoot_break"], 0.05)
+        self.assertEqual(V89_SHOOT_BREAK, 0.05)
 
         bounce = _open_match(reward_mode="v89", max_ticks=1)
         bounce.tanks[0].spawn_guard = 0

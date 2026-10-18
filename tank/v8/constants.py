@@ -314,8 +314,10 @@ V89_SKILLS = V88_SKILLS
 
 # LOCK — AD hard-block. v8.9 reward magnitudes. Not command-line flags.
 # Dense points-rank, every 50 ticks, on official score. Ties share.
+# Booked once, on the move trunk. Not copied onto shoot or ability.
 V89_RANK_TABLE = (0.15, 0.05, 0.0, 0.0)
 # Once per full 50-tick wave with no rival hit, no star, and no repair kit.
+# Move trunk only, same as the points-rank.
 V89_WAVE = -0.5
 # Consecutive ticks with skillCd == 0 and the effect down: −0.1 · exp(t/80).
 # t is the streak length and starts at 1. A cast resets it.
@@ -327,9 +329,11 @@ V89_ACTIVE_HIT = 0.5
 V89_ACTIVE_KILL = 3.0
 # Move net only.
 V89_MOVE_STAR = 2.0
-V89_LIFE_LOSS = -2.0  # life 1 and life 2
-V89_LIFE3_COEF = -2.0  # times (1200 − t) / 50 on the eliminating death
-V89_CORE_MISS = -2.0  # never entered [8..12]²
+# Life 1, life 2, and the eliminating death. Flat. No (1200 − t) / 50 curve.
+V89_LIFE_LOSS = -2.0
+# Never entered the 5×5 mid [8..12]² during this 50-tick wave. Not a
+# charge for standing in the mid. Same close as rank and the empty wave.
+V89_CORE_MISS = -1.0
 V89_CORE_LO = 8
 V89_CORE_HI = 12
 V89_UNSEEN_ENTER = 1.0
@@ -338,7 +342,7 @@ V89_REPAIR_BASE = 2.5  # +(2.5 − hp_before), MAX_HP is 3
 # Shoot net only.
 V89_SHOOT_KILL = 3.0
 V89_SHOOT_HIT = 1.0
-V89_SHOOT_BREAK = 0.25
+V89_SHOOT_BREAK = 0.05  # a brick or mound that reaches 0; kept small so it cannot farm past a star
 V89_RICOCHET = -3.0
 # Trunk widths that land near 60% / 30% / 10% of ~64k. See model.split_param_counts.
 V89_MOVE_HIDDEN = (87, 84)
