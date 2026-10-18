@@ -1,0 +1,24 @@
+
+## Penumbra n=16 wins 9 (56%) place 1.81 loadout {'shield': 16}
+ /match score 23.0 stars 5.0 kills 3.4 deaths 1.56 early 0.62 DMG TAKEN 6.8 blocks 3.2 casts 6.4 shots 42 hit 35%
+ shielded share of incoming 33% incoming/match 9.7 | threats/match 18.3: hit 32% blocked 2% avoided 66% | casts reactive(threat<=3t) 23% during star window 32% | shield-up time 18% at own pickup 20%
+ center 48% grass 11% idle 47% idle-open 41% mean nearest rival 5.0 rival<=3 34% exposed(LOS<=8) 23% alive/match 939
+ fav 72 appr 78% won 71% | unfav 195 appr 49% won 14% | lost cont 73 deaths 2 | dmg in star windows 6.1/match
+ NET hp lost/match 6.8 hits on them 9.7 | real (unblocked) hits dealt 10.6 of 14.7 | repair 1.4 ammo 0.9 | mean hp at own star pickup 2.38 pickups at hp1 15% | time at hp<=1 13% of which in center 52%
+ jobs [('2309895e', 4, 9), ('79d3f280', 2, 11), ('a1113fde', 1, 3), ('5e772834', 1, 6), ('c3d44407', 1, 9), ('933111ca', 1, 2), ('61f39d8c', 4, 7), ('67e89a6b', 4, 9), ('21d4244d', 1, 7), ('8a8178c5', 2, 10), ('e09c9b10', 1, 5), ('05b15fef', 1, 4), ('1cec482b', 1, 11), ('e0841e5b', 2, 5), ('79615727', 2, 5), ('3e520c98', 1, 5)]
+
+## Jacky Wong n=14 wins 11 (79%) place 1.21 loadout {'shield': 14}
+ /match score 31.1 stars 9.5 kills 3.6 deaths 2.43 early 1.43 DMG TAKEN 8.4 blocks 4.9 casts 5.9 shots 40 hit 37%
+ shielded share of incoming 38% incoming/match 12.8 | threats/match 23.2: hit 35% blocked 6% avoided 59% | casts reactive(threat<=3t) 23% during star window 43% | shield-up time 20% at own pickup 26%
+ center 79% grass 21% idle 37% idle-open 24% mean nearest rival 4.4 rival<=3 42% exposed(LOS<=8) 33% alive/match 750
+ fav 98 appr 94% won 94% | unfav 89 appr 69% won 45% | lost cont 21 deaths 2 | dmg in star windows 8.4/match
+ NET hp lost/match 8.4 hits on them 12.8 | real (unblocked) hits dealt 12.7 of 14.8 | repair 0.7 ammo 0.9 | mean hp at own star pickup 2.15 pickups at hp1 26% | time at hp<=1 27% of which in center 82%
+ jobs [('a1113fde', 2, 9), ('0c7e2535', 1, 10), ('8aa593db', 1, 10), ('3331114b', 1, 9), ('9e876efa', 1, 7), ('5665bd1b', 1, 9), ('c20f9b1b', 2, 10), ('1cc796fd', 1, 4), ('8300a62a', 2, 9), ('f176c9ce', 1, 9), ('94c97f5c', 1, 8), ('5763ebf1', 1, 9), ('0fb4a326', 1, 7), ('7a873244', 1, 8)]
+
+## Anoxia D n=19 wins 12 (63%) place 1.89 loadout {'shield': 19}
+ /match score 30.4 stars 9.2 kills 3.4 deaths 2.00 early 0.95 DMG TAKEN 7.7 blocks 5.6 casts 6.3 shots 50 hit 35%
+ shielded share of incoming 42% incoming/match 13.3 | threats/match 26.8: hit 25% blocked 4% avoided 71% | casts reactive(threat<=3t) 31% during star window 45% | shield-up time 17% at own pickup 17%
+ center 74% grass 14% idle 36% idle-open 29% mean nearest rival 4.0 rival<=3 50% exposed(LOS<=8) 27% alive/match 907
+ fav 138 appr 95% won 95% | unfav 196 appr 69% won 22% | lost cont 93 deaths 4 | dmg in star windows 9.5/match
+ NET hp lost/match 7.7 hits on them 13.3 | real (unblocked) hits dealt 11.9 of 17.4 | repair 1.4 ammo 1.1 | mean hp at own star pickup 2.30 pickups at hp1 19% | time at hp<=1 20% of which in center 67%
+ jobs [('6ad18cf2', 1, 7), ('b0837ff1', 3, 11), ('c031f499', 1, 7), ('7fc859a7', 1, 9), ('ea7a7d7e', 4, 10), ('122c2175', 2, 11), ('b891dfff', 3, 9), ('6d6e5931', 4, 10), ('ce03fe4d', 4, 10), ('a69975fa', 1, 6), ('99ac6236', 1, 5), ('7bea3250', 1, 5), ('66b92f59', 1, 9), ('cbb1511c', 1, 3), ('475609d9', 1, 7), ('c8654da5', 4, 9), ('4188714b', 1, 6), ('d7262e01', 1, 6), ('dc40456b', 1, 6)]

@@ -24,6 +24,13 @@ Raw exports live on `main` under `traces/` (the version-3 ship commit). This `de
 
 ## Change + results log (newest first)
 
+### 2026-10-14 — Penumbra analysis
+
+- **Why:** Penumbra beat v6 in a1113fde (20:55 HKT) losing only 3 hp.
+- **What changed:** Their low damage comes from less exposure and retreating to repair at low hp, not from better shielding (n=16 vs v6 n=14 vs Anoxia D n=19). Also corrects earlier damage figures to net hp.
+- **Data-driven results:** [analysis/2026-10-14_penumbra.md](analysis/2026-10-14_penumbra.md). `scripts/pen.py`, `data/penumbra_*`.
+- **Traces:** none
+
 ### 2026-10-14 — H1.0.z cloak Ambush (`dev` only, tip-v4 candidate)
 
 - **Why:** Expert locked Ambush v4 after the version-3 shield tip missed. Roll-up of the four `2026-10-14_v3_4feadae11754_*` matches: kill-gate **3/4** (version 2 was **1/4**), stars **1, 1, 4, 2 median 1.5** (bar was ≥ 3), faults **0**, wait **~71%**, grass **≤ 2.2%**. `7b9315ca` still had 3 lives and spent ticks 596–1200 waiting on open `[4, 17]`. `8f76e226` tick 121 fired while cloak was ready and the hull was at 1 hp. H1.0.x range-4 naked abort plus critical waits produced that miss. Jacky’s override drops shield. The platform axis is Ambusher (grass and cloak); `tank/baselines/ambusher.js` is the in-repo pattern. The live rules panel supplies the star ring, stationary pickups, arena symmetry, fire reveal, and the supply orbit. H1.1 stays parked.
