@@ -10,6 +10,10 @@ Train-only cuts (defaults on, tip schema untouched): a GAE winsorize, a
 post-mask heat nudge on 4bet+ spots, escalator scripts in the frozen pool,
 and small aux bonuses for tiny postflop sizes, check-backs, and call-downs.
 AA/KK/QQ skip the heat nudge and the winsorize. feat-bump stays 0.
+The heat nudge anneals 0.15 → 0.03 on hands/target. Entropy and ε end at
+0.008 and 0.05 (temperature still ends at 1.0). After 5M table-hands, three
+consecutive log windows with fold mass ≥ 0.85 stop the run
+(stop_reason=fold_dist_abort) and do not promote the live nets.
 
 --hands counts table-hands. Each pair is two table-hands and seats every
 learnable bot once, so seat-hands per bot = --hands / 2 (even). The 10M
@@ -61,6 +65,25 @@ from league import observe_table
 from model import PokerNet
 from poker import ALLIN, CHECK_CALL, RAISE
 from reward_xform import train_chip_delta
+from schedule import (
+    ENT0,
+    ENT1,
+    EPS0,
+    EPS1,
+    FOLD_DIST_K,
+    FOLD_DIST_MIN_HANDS,
+    FOLD_DIST_THRESH,
+    HEAT0,
+    HEAT1,
+    TEMP0,
+    TEMP1,
+    aux_coef,
+    checkpoint_blocks_resume,
+    explore_schedule,
+    fold_abort_message,
+    heat_fold_bias,
+    observe_fold_window,
+)
 from tables import learnable_returns, play_tables
 
 
@@ -88,17 +111,18 @@ p.add_argument("--gamma", type=float, default=1.0, help="discount; 1.0 matches o
 p.add_argument("--ppo-epochs", type=int, default=3)
 p.add_argument("--minibatch", type=int, default=512)
 p.add_argument("--vcoef", type=float, default=0.5)
-p.add_argument("--ent0", type=float, default=0.02)
-p.add_argument("--ent1", type=float, default=0.002)
-p.add_argument("--temp0", type=float, default=1.3)
-p.add_argument("--temp1", type=float, default=1.0)
-p.add_argument("--eps0", type=float, default=0.15)
-p.add_argument("--eps1", type=float, default=0.01)
+p.add_argument("--ent0", type=float, default=ENT0)
+p.add_argument("--ent1", type=float, default=ENT1)
+p.add_argument("--temp0", type=float, default=TEMP0)
+p.add_argument("--temp1", type=float, default=TEMP1)
+p.add_argument("--eps0", type=float, default=EPS0)
+p.add_argument("--eps1", type=float, default=EPS1)
 p.add_argument("--reward-scale", type=float, default=1000.0, help="GAE reward = train chip delta / scale. Logs stay on the raw delta.")
 p.add_argument("--reward-cap-bb", type=float, default=80.0, help="GAE winsorize |delta| at this many bb; 0=off. True mbb stays raw. AA/KK/QQ exempt.")
 p.add_argument("--spr-jam-cap-bb", type=float, default=40.0, help="tighter GAE cap when the hand ended all-in and eff SPR > --spr-jam-thr; 0=off. AA/KK/QQ exempt.")
 p.add_argument("--spr-jam-thr", type=float, default=6.0, help="effective SPR above this is a deep jam, and the high-SPR check-back gate")
-p.add_argument("--heat-fold-bias", type=float, default=0.15, help="nats. Train-only post-mask nudge toward fold/call when pf_raise_n>=2. Not on the first 3bet. 0=off. AA/KK/QQ get 0.")
+p.add_argument("--heat-fold-bias", type=float, default=HEAT0, help="nats at frac=0. Train-only post-mask nudge toward fold/call when pf_raise_n>=2. Anneals linearly to --heat-fold-bias-end on hands/target. Not on the first 3bet. 0=off. AA/KK/QQ get 0.")
+p.add_argument("--heat-fold-bias-end", type=float, default=HEAT1, help="nats at frac=1. Residual anti-war floor for the heat nudge. Must stay > 0 when --heat-fold-bias > 0.")
 p.add_argument("--min-post-potfrac", type=float, default=0.25, help="postflop raise pot fraction below this takes the size aux. Does not change latent_to_chips.")
 p.add_argument("--size-aux-coef", type=float, default=0.03, help="size-too-small aux, annealed toward one fifth of this value. Must be in [0, 0.05].")
 p.add_argument("--checkback-bonus", type=float, default=0.02, help="GAE bonus for an IP multiway high-SPR weak-made postflop check. Not blanket. [0, 0.05].")
@@ -148,6 +172,13 @@ for _name, _val in (
         raise SystemExit(f"--{_name} must be in [0, 0.05] (signed aux cap)")
 if a.heat_fold_bias < 0:
     raise SystemExit("--heat-fold-bias must be >= 0")
+if a.heat_fold_bias > 0 and a.heat_fold_bias_end <= 0:
+    raise SystemExit(
+        "--heat-fold-bias-end must be > 0 when heat is on "
+        "(residual anti-war floor; heat1=0 is not this schedule)"
+    )
+if a.heat_fold_bias > 0 and a.heat_fold_bias_end > a.heat_fold_bias:
+    raise SystemExit("--heat-fold-bias-end must be <= --heat-fold-bias (the bias never increases)")
 if a.reward_cap_bb < 0 or a.spr_jam_cap_bb < 0:
     raise SystemExit("reward caps must be >= 0 (0 disables that cap)")
 if a.escalator_floor <= 0 or a.escalator_cap < a.escalator_floor:
@@ -231,10 +262,6 @@ def lr_at(u):
     return a.lr_min + 0.5 * (a.lr - a.lr_min) * (1 + math.cos(math.pi * min(1.0, t)))
 
 
-def lin(x0, x1, frac):
-    return x0 + (x1 - x0) * frac
-
-
 roll = [collections.deque(maxlen=a.roll_window) for _ in range(6)]
 roll_train = [collections.deque(maxlen=a.roll_window) for _ in range(6)]
 tops = [[] for _ in range(6)]
@@ -311,6 +338,11 @@ if a.resume and os.path.exists(a.out + "/latest.pt"):
     feat_why = checkpoint_feat_mismatch(ck, D)
     if feat_why:
         raise SystemExit(f"refusing to resume: {feat_why}")
+    if checkpoint_blocks_resume(ck):
+        raise SystemExit(
+            f"refusing to resume {a.out}/latest.pt stop_reason={ck.get('stop_reason')!r}. "
+            "fold_dist_abort is fail-closed: the live nets are not tippable and the run does not continue."
+        )
     for i in range(6):
         nets[i].load_state_dict(ck["nets"][i])
         opts[i].load_state_dict(ck["opts"][i])
@@ -339,15 +371,12 @@ if not pool_ids():
     raise SystemExit("frozen pool is empty; leave H1-v7 on, or pass a v8 / discrete checkpoint")
 
 
-def aux_coef(base, frac):
-    """Linear anneal from the flag down to 20% of it. Stays inside [0, 0.05]."""
-    return lin(base, base * 0.2, frac)
-
-
 def update(buf):
     frac = min(1.0, st["hands"] / target)
-    ent_c = lin(a.ent0, a.ent1, frac)
+    sched = explore_schedule(frac, a.ent0, a.ent1, a.eps0, a.eps1, a.temp0, a.temp1)
+    ent_c = sched["ent_c"]
     size_c = aux_coef(a.size_aux_coef, frac)
+    heat_b = heat_fold_bias(frac, a.heat_fold_bias, a.heat_fold_bias_end)
     lr = lr_at(st["upd"])
     infos = []
     for i in range(6):
@@ -381,8 +410,8 @@ def update(buf):
                     logp, logp_old[idx], v, ret[idx], adv[idx], lg, sz, msk[idx],
                     a.clip_eps, a.vcoef, ent_c,
                 )
-                if a.heat_fold_bias > 0:
-                    loss = loss + heat_fold_loss(lg, msk[idx], a.heat_fold_bias, heat_t[idx])
+                if heat_b > 0:
+                    loss = loss + heat_fold_loss(lg, msk[idx], heat_b, heat_t[idx])
                 if size_c > 0:
                     loss = loss + size_shortfall_loss(
                         sz[:, 0], pfrac_t[idx], small_t[idx], a.min_post_potfrac, size_c,
@@ -403,7 +432,7 @@ def update(buf):
 
 
 def save_latest():
-    torch.save({
+    payload = {
         "nets": [n.state_dict() for n in nets],
         "opts": [o.state_dict() for o in opts],
         "st": st,
@@ -422,7 +451,28 @@ def save_latest():
         "feat_bump": 0,
         "frozen_paths": frozen_paths,
         "counters": counter_semantics(st["hands"]) if st["hands"] % 2 == 0 else None,
-    }, a.out + "/latest.pt")
+    }
+    if st.get("stop_reason"):
+        payload["stop_reason"] = st["stop_reason"]
+        payload["tippable"] = False
+    torch.save(payload, a.out + "/latest.pt")
+
+
+def _fail_closed_fold_abort(decision):
+    """Stop the run. Leave checkpoints. Do not export or promote live nets."""
+    if (
+        decision["exit_code"] == 0
+        or decision.get("tippable")
+        or decision.get("write_export")
+        or decision.get("promote_latest")
+    ):
+        raise SystemExit("fold_dist_abort decision is not fail-closed")
+    st["stop_reason"] = decision["stop_reason"]
+    st["tippable"] = False
+    save_latest()
+    msg = fold_abort_message(decision)
+    print(msg, flush=True)
+    raise SystemExit(msg)
 
 
 def play_seatings(seatings, seeds, greedy):
@@ -523,7 +573,10 @@ print(
     f"pool={pool_ids()} clip_eps={a.clip_eps} gae_lambda={a.gae_lambda} gamma={a.gamma} "
     f"ppo_epochs={a.ppo_epochs} updates≈{total_updates} stack=10000 reward=raw-chip-delta "
     f"feat_bump=0 d_in={D} reward_cap_bb={a.reward_cap_bb} spr_jam_cap_bb={a.spr_jam_cap_bb} "
-    f"spr_jam_thr={a.spr_jam_thr} heat_fold_bias={a.heat_fold_bias} escalators={int(use_escalators)} "
+    f"spr_jam_thr={a.spr_jam_thr} heat_fold_bias={a.heat_fold_bias}->{a.heat_fold_bias_end} "
+    f"ent={a.ent0}->{a.ent1} eps={a.eps0}->{a.eps1} temp={a.temp0}->{a.temp1} "
+    f"fold_dist_abort>={FOLD_DIST_THRESH} x{FOLD_DIST_K} after {FOLD_DIST_MIN_HANDS} "
+    f"escalators={int(use_escalators)} "
     f"esc_floor={a.escalator_floor} esc_cap={a.escalator_cap} size_aux={a.size_aux_coef} "
     f"min_post_potfrac={a.min_post_potfrac} checkback={a.checkback_bonus} calldown={a.calldown_bonus}",
     flush=True,
@@ -577,7 +630,9 @@ last_ckpt = st["hands"]
 win_counts, win_fracs, post_fracs = [0, 0, 0, 0], [], []
 while st["hands"] < target:
     frac = st["hands"] / target
-    temp, eps = lin(a.temp0, a.temp1, frac), lin(a.eps0, a.eps1, frac)
+    sched = explore_schedule(frac, a.ent0, a.ent1, a.eps0, a.eps1, a.temp0, a.temp1)
+    temp, eps = sched["temp"], sched["eps"]
+    heat_b = heat_fold_bias(frac, a.heat_fold_bias, a.heat_fold_bias_end)
     check_b = aux_coef(a.checkback_bonus, frac)
     call_b = aux_coef(a.calldown_bonus, frac)
     k_tables = min(a.tables, target - st["hands"])
@@ -630,7 +685,7 @@ while st["hands"] < target:
                     if step["a"] == CHECK_CALL:
                         st["calldown_calls"] += 1
                         bonus += call_b
-                if step.get("facing_heat") and not step.get("premium") and a.heat_fold_bias > 0:
+                if step.get("facing_heat") and not step.get("premium") and heat_b > 0:
                     st["heat_spots"] += 1
                 if step.get("premium"):
                     st["premium_spots"] += 1
@@ -664,8 +719,16 @@ while st["hands"] < target:
         )
         logf.flush()
         if st["hands"] % 1000 < k_tables or st["hands"] >= target:
-            tot = sum(win_counts) or 1
-            dist = " ".join(f"{n / tot:.2f}" for n in win_counts)
+            tot_n = sum(win_counts)
+            tot = tot_n or 1
+            dist_vals = [n / tot for n in win_counts]
+            dist = " ".join(f"{x:.2f}" for x in dist_vals)
+            streak = st.get("fold_dist_streak", 0)
+            if tot_n > 0:
+                streak, decision = observe_fold_window(st["hands"], dist_vals, streak)
+                st["fold_dist_streak"] = streak
+                if decision is not None:
+                    _fail_closed_fold_abort(decision)
             mf = (sum(win_fracs) / len(win_fracs)) if win_fracs else float("nan")
             wsum = sum(weights) or 1.0
             pf = " ".join(f"{fid}:{w / wsum:.2f}" for fid, w in zip(ids, weights))
@@ -677,7 +740,7 @@ while st["hands"] < target:
                 f"roll_mbb_train=[" + " ".join(f"{x:+.0f}" for x in rmt) + "] "
                 f"lr={lr:.1e} T={temp:.2f} eps={eps:.3f} ent_c={ent_c:.4f} "
                 f"clip={a.clip_eps:.2f} lam={a.gae_lambda:.2f} g={a.gamma:.2f} "
-                f"dist[f,c,r,a]={dist} raise_potx={mf:.2f} illegal={st['illegal']} pfsp=[{pf}]",
+                f"dist[f,c,r,a]={dist} fold_streak={streak} raise_potx={mf:.2f} illegal={st['illegal']} pfsp=[{pf}]",
                 flush=True,
             )
             print(

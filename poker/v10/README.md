@@ -36,7 +36,7 @@ Stdout prints `table=` and `seat/bot=` on the same line. `eval.csv` has both col
 
 PFSP weights an opponent by how often the learnable seats lose to it and by how negative their mbb is against it. Unseen opponents start at weight 1. Flags: `--pfsp-floor` (0.05), `--pfsp-power` (1), `--pfsp-mbb-scale` (100).
 
-The learnable update is GAE(λ) + clipped PPO. Flags: `--clip-eps` (0.2), `--gae-lambda` (0.95), `--gamma` (1), `--ppo-epochs` (3), `--vcoef` (0.5), plus the continuous-v1 entropy / temperature / ε anneal. The raise head is the continuous latent. `z = 0` is a 1× pot size. Discrete 0.5 / 1 / 2 pot buckets are not used for training or export.
+The learnable update is GAE(λ) + clipped PPO. Flags: `--clip-eps` (0.2), `--gae-lambda` (0.95), `--gamma` (1), `--ppo-epochs` (3), `--vcoef` (0.5), plus the entropy / temperature / ε anneal. Schedule ends are entropy 0.008, ε 0.05, temperature 1.0. The raise head is the continuous latent. `z = 0` is a 1× pot size. Discrete 0.5 / 1 / 2 pot buckets are not used for training or export.
 
 Best-3 is still greedy fixed-deal self-play. The same line prints greedy mbb vs v8, vs H1-v7, and vs discrete v1. A score is flagged (not saved, not used as an opponent) when hands are under `--spike-min-hands` (50,000) or when mbb is above `--spike-mbb` (80) before `--spike-mature-hands` (200,000). That is the net4-at-5k trap.
 
@@ -48,7 +48,7 @@ Defaults are the signed cuts. Details and the tip-versus-train table: [DESIGN.md
 | --- | --- | --- |
 | `--reward-cap-bb` | 80 (0 = off) | GAE winsorize. Logs stay on the raw delta. AA/KK/QQ skip it. |
 | `--spr-jam-cap-bb` | 40 (0 = off) | Tighter GAE cap when the hand ended all-in and effective SPR > `--spr-jam-thr` (6). Mild winsorize. AA/KK/QQ skip it. |
-| `--heat-fold-bias` | 0.15 nats (0 = off) | Post-mask nudge toward fold/call when `pf_raise_n >= 2`. Not on the first 3bet. AA/KK/QQ get 0. |
+| `--heat-fold-bias` / `--heat-fold-bias-end` | 0.15 → 0.03 nats (0 = off) | Post-mask nudge toward fold/call when `pf_raise_n >= 2`. Anneals on `hands/target` to a 0.03 residual. Not on the first 3bet. AA/KK/QQ get 0. |
 | `--escalators` / `--no-escalators` | on | Adds esc3, esc4, esc5. Does not remove best3, v8, discrete v1, or H1-v7. |
 | `--escalator-floor` / `--escalator-cap` | 0.40 / 1.50 | Unseen escalator prior, then a clamp so they cannot fill the pool. |
 | `--min-post-potfrac` / `--size-aux-coef` | 0.25 / 0.03 | Size-mean push when a taken postflop raise is under 0.25 pot. Does not change `latent_to_chips`. |
@@ -56,7 +56,7 @@ Defaults are the signed cuts. Details and the tip-versus-train table: [DESIGN.md
 | `--calldown-bonus` | 0.02 | Call facing a postflop bet with made ≥ pair. |
 | `--feat-bump` | 0 | Any other value aborts. Resume aborts on a mismatched checkpoint. |
 
-Stdout keeps `roll_mbb` as the true rolling mbb and adds `roll_mbb_train` plus `train_cap_hit`, `heat_spots`, `post_potfrac_p50`, `checkback_rate`, `call_facing_bet_rate`, `premium_allin_rate`, `premium_raise_rate`. Aux coefficients anneal from the flag to one fifth of it. They must be ≤ 0.05.
+Stdout keeps `roll_mbb` as the true rolling mbb and adds `roll_mbb_train` plus `train_cap_hit`, `heat_spots`, `post_potfrac_p50`, `checkback_rate`, `call_facing_bet_rate`, `premium_allin_rate`, `premium_raise_rate`, and `fold_streak`. Size, check-back, and call-down aux anneal from the flag to one fifth of it. They must be ≤ 0.05. The heat bias anneals on its own line from 0.15 to 0.03. After 5M table-hands, three consecutive log windows with fold mass ≥ 0.85 exit non-zero (`stop_reason=fold_dist_abort`), mark `latest.pt` not tippable, and skip `export_net0.pt`. `--resume` of that file is refused.
 
 ## Run (RTX 4080)
 

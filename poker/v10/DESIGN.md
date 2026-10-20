@@ -69,7 +69,7 @@ Frozen nets play greedy. The rule bot is deterministic. Only learnable seats are
 
 “6 bots × 10M seat-hands” is 60M learnable seat-hands. Divided by 3 learnable seats per table on average, that is 20M table-hands. The per-bot figure does not depend on the 3-and-3 split: each bot is seated once per pair, so seat-hands per bot = table-hands / 2 exactly.
 
-Annealing (learning rate, entropy, temperature, ε) uses `table_hands / --hands`. A 400-hand smoke is not a prefix of the 20M schedule.
+Annealing (learning rate, entropy, temperature, ε, and the heat-fold bias) uses `table_hands / --hands`. A 400-hand smoke is not a prefix of the 20M schedule.
 
 ## PFSP
 
@@ -102,7 +102,7 @@ L_clip = -mean( min(ratio A, clip(ratio, 1-ε, 1+ε) A) )
 L = L_clip + vcoef (V - R)^2 - ent_coef H
 ```
 
-The log-ratio clamp is a numeric guard. ε ≈ 0.2 is the PPO clip. `H` is the masked class entropy plus half the Gaussian size entropy, with the class probability of raising detached so the bonus does not pay the net just for opening the raise class. Defaults match continuous-v1’s scale: AdamW 3e-4 → 3e-5, entropy coef 0.02 → 0.002, temperature 1.3 → 1.0, ε 0.15 → 0.01, value coef 0.5, grad clip 1, `--ppo-epochs 3`.
+The log-ratio clamp is a numeric guard. ε ≈ 0.2 is the PPO clip. `H` is the masked class entropy plus half the Gaussian size entropy, with the class probability of raising detached so the bonus does not pay the net just for opening the raise class. Defaults: AdamW 3e-4 → 3e-5, entropy coef 0.02 → 0.008, temperature 1.3 → 1.0, ε 0.15 → 0.05, value coef 0.5, grad clip 1, `--ppo-epochs 3`. The entropy and ε ends are residual explore floors (the previous ends were 0.002 and 0.01). Temperature still ends at 1.0. Fold mass does not add a further entropy bonus.
 
 ## Pick gate
 
@@ -149,7 +149,7 @@ For every other seat:
 
 Packed at trajectory time from actions already on the view: `pf_raise_n`, `st_raise_n`, `pot_commit`, `facing_heat`. `facing_heat` is preflop and `pf_raise_n >= 2` (the next raise is a 4bet). One open is a 3bet spot and is not heat. There is no extra penalty on the 3bet itself. Cooling light 3bets is this nudge plus the escalators, which is cuts 2 and 3 in the Expert note.
 
-`--heat-fold-bias` (default 0.15 nats, 0 = off) is a batch-mean gap, inside the PPO loss, between masked raise/allin log-mass and masked fold/call log-mass. Illegal classes stay at −1e9. A row is skipped unless both a passive class and an aggressive class are legal. AA/KK/QQ are not in the gap. The sampler is unchanged, so export `act` does not add the bias. `heat_spots` counts decisions where the nudge applied.
+`--heat-fold-bias` (default 0.15 nats at frac 0, 0 = off) is a batch-mean gap, inside the PPO loss, between masked raise/allin log-mass and masked fold/call log-mass. Each PPO step uses `heat_fold_bias(t) = lin(0.15, 0.03, frac)` with `frac = table_hands / --hands`, the same clock as the aux terms. `--heat-fold-bias-end` is that 0.03 residual. The line is its own `lin(heat0, heat1)`, so the end stays 0.03 when the start flag changes, and a zero end is refused while the nudge is on. The bias decreases toward that floor and does not increase mid-run. The residual stays on so non-premium `pf_raise_n >= 2` rows keep a thin anti-war nudge. Illegal classes stay at −1e9. A row is skipped unless both a passive class and an aggressive class are legal. AA/KK/QQ are not in the gap. The sampler is unchanged, so export `act` does not add the bias. `heat_spots` counts decisions where the nudge applied.
 
 ### Escalators
 
@@ -165,7 +165,7 @@ PFSP prior: an unseen escalator weighs `--escalator-floor` (default 0.40) instea
 
 ### Aux
 
-`--size-aux-coef`, `--checkback-bonus`, and `--calldown-bonus` must sit in [0, 0.05]. Each anneals linearly from the flag to one fifth of the flag across `table_hands / --hands`. The heat bias does not anneal.
+`--size-aux-coef`, `--checkback-bonus`, and `--calldown-bonus` must sit in [0, 0.05]. Each anneals linearly from the flag to one fifth of the flag across `table_hands / --hands`. The heat bias anneals on its own line from 0.15 to a 0.03 residual across that same `frac`.
 
 - `--min-post-potfrac` 0.25 and `--size-aux-coef` 0.03. A taken postflop raise under that fraction pushes the size mean up toward 0, the 1× pot anchor. `latent_to_chips` is not edited. `post_potfrac_p50` is the median pot fraction of learnable postflop raises in the log window.
 - `--checkback-bonus` 0.02, on that decision only, and only when the seat checks with all of: postflop, toCall = 0, in position among seats that can still act, three or more players not folded, effective SPR above `--spr-jam-thr`, weak-made (high card, or one pair that is not top pair, from the same `made()` the features use). Not a blanket check. An overpair is not paid to check. `checkback_rate` is checks / those spots.
@@ -174,6 +174,10 @@ PFSP prior: an unseen escalator weighs `--escalator-floor` (default 0.40) instea
 `premium_allin_rate` and `premium_raise_rate` are AA/KK/QQ decisions that jammed or sized-raised, over AA/KK/QQ decisions. They are the smoke check that the strength gate did not turn monsters into folders.
 
 An illegal action still aborts the run. The end-of-run check still requires `illegal == 0`.
+
+### Fold-dist abort
+
+After `table_hands >= 5_000_000`, if the rolling action mass the train log already prints has `dist[f] >= 0.85` for 3 consecutive log windows, the run stops fail-closed. `stop_reason=fold_dist_abort`, the process exits non-zero, and the live nets are not promoted. Checkpoints already on disk stay. `latest.pt` is written with `tippable` false so a later `--resume` is refused. `export_net0.pt` is not written on that path. Salvage stays with the last pre-abort best3 snapshot. A window under 5M hands, a fold mass of 0.84, or a fold mass of 0.50 does not stop the run. One hot window is not enough: the streak resets when a window falls under 0.85.
 
 ```bash
 python train.py --hands 20000000 --seats 6 --device cuda --out runs/full_4080_v10_10m_cuts
