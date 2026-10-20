@@ -1,7 +1,12 @@
-"""Train-only cuts: clamp, heat gate, escalators, aux, resume feat-bump, illegal abort."""
+"""Train-only cuts: clamp, heat gate, escalators, aux, resume feat-bump, illegal abort.
+
+Also the foldbot retrain cuts: fold-dist abort, heat-bias anneal, explore floors.
+"""
+import ast
 import random
 import subprocess
 import sys
+from pathlib import Path
 
 import torch
 
@@ -26,6 +31,20 @@ from league import checkpoint_feat_mismatch, pfsp_weights
 from model import PokerNet
 from poker import play_hand
 from reward_xform import spr_of, train_chip_delta
+import schedule
+from schedule import (
+    ENT1,
+    EPS1,
+    HEAT0,
+    HEAT1,
+    TEMP1,
+    aux_coef,
+    checkpoint_blocks_resume,
+    explore_schedule,
+    fold_abort_message,
+    heat_fold_bias,
+    observe_fold_window,
+)
 from sizing import latent_to_chips, pot_fraction
 from spots import (
     calldown_spot,
@@ -382,6 +401,206 @@ def test_feat_bump_flag_refuses():
     assert "feat-bump" in text.lower()
 
 
+HOT_DIST = [0.90, 0.02, 0.05, 0.03]
+
+
+def _fold_windows(hands, dist, n):
+    streak = 0
+    decision = None
+    for _ in range(n):
+        streak, decision = observe_fold_window(hands, dist, streak)
+        if decision is not None:
+            return streak, decision
+    return streak, decision
+
+
+def test_fold_dist_abort_fires_at_6m_for_k3():
+    # (1) dist f=0.90 for K=3 at 6M → fail-closed stop.
+    streak, decision = _fold_windows(6_000_000, HOT_DIST, 3)
+    assert streak == 3
+    assert decision is not None
+    assert decision["stop_reason"] == "fold_dist_abort"
+    assert decision["exit_code"] != 0
+    assert decision["tippable"] is False
+    assert decision["promote_latest"] is False
+    assert decision["write_export"] is False
+    msg = fold_abort_message(decision)
+    assert msg.startswith("stop_reason=fold_dist_abort")
+    assert "tippable=0" in msg
+    try:
+        raise SystemExit(msg)
+    except SystemExit as err:
+        assert err.code != 0
+        assert "stop_reason=fold_dist_abort" in str(err.code)
+    assert checkpoint_blocks_resume({
+        "stop_reason": decision["stop_reason"],
+        "tippable": decision["tippable"],
+    })
+    # Two hot windows are not enough.
+    _, early = _fold_windows(6_000_000, HOT_DIST, 2)
+    assert early is None
+    # The floor itself is included.
+    _, at_floor = _fold_windows(5_000_000, HOT_DIST, 3)
+    assert at_floor["stop_reason"] == "fold_dist_abort"
+    # Exactly 0.85 counts. A dip clears the streak.
+    streak, decision = observe_fold_window(8_000_000, [0.85, 0.05, 0.05, 0.05], 0)
+    streak, decision = observe_fold_window(8_000_000, [0.85, 0.05, 0.05, 0.05], streak)
+    streak, decision = observe_fold_window(8_000_000, [0.50, 0.20, 0.20, 0.10], streak)
+    assert decision is None and streak == 0
+    streak, decision = observe_fold_window(8_000_000, HOT_DIST, streak)
+    streak, decision = observe_fold_window(8_000_000, HOT_DIST, streak)
+    streak, decision = observe_fold_window(8_000_000, HOT_DIST, streak)
+    assert decision["stop_reason"] == "fold_dist_abort" and streak == 3
+
+
+def test_fold_dist_abort_does_not_fire_at_4m():
+    # (2) same dist under the 5M floor → continue.
+    _, decision = _fold_windows(4_000_000, HOT_DIST, 3)
+    assert decision is None
+    _, just_under = _fold_windows(4_999_999, HOT_DIST, 5)
+    assert just_under is None
+
+
+def test_fold_dist_abort_does_not_fire_at_0_84():
+    # (3) dist[f]=0.84 at 10M → no abort.
+    _, decision = _fold_windows(10_000_000, [0.84, 0.06, 0.05, 0.05], 3)
+    assert decision is None
+    _, longer = _fold_windows(10_000_000, 0.84, 6)
+    assert longer is None
+
+
+def test_fold_dist_continues_when_fold_mass_is_half():
+    # (4) opposite: dist[f]=0.50 at 10M → continue.
+    streak, decision = _fold_windows(10_000_000, [0.50, 0.20, 0.20, 0.10], 5)
+    assert decision is None
+    assert streak == 0
+    assert checkpoint_blocks_resume({"arch": "poker-v10", "version": "v10"}) is False
+
+
+def test_heat_fold_bias_anneals_to_residual():
+    # frac=0 ≈ 0.15, frac=1 ≈ 0.03, and the end stays below the start.
+    assert abs(heat_fold_bias(0.0) - 0.15) < 1e-12
+    assert abs(heat_fold_bias(1.0) - 0.03) < 1e-12
+    assert abs(heat_fold_bias(0.5) - 0.09) < 1e-12
+    assert HEAT1 < HEAT0
+    prev = heat_fold_bias(0.0)
+    for frac in (0.25, 0.5, 0.75, 1.0):
+        cur = heat_fold_bias(frac)
+        assert cur < prev
+        prev = cur
+    # Opposite: a constant 0.15 for every frac fails this term.
+    assert heat_fold_bias(1.0) != heat_fold_bias(0.0)
+    assert abs(heat_fold_bias(1.0) - 0.15) > 1e-9
+    # Opposite: heat1=0.0 fails the locked pick.
+    assert HEAT1 == 0.03
+    assert HEAT1 != 0.0
+    assert abs(heat_fold_bias(1.0) - 0.0) > 1e-9
+    # Own lin. aux_coef(0.10) ends at 0.02; heat still ends at the residual 0.03.
+    assert abs(heat_fold_bias(1.0, heat0=0.10) - 0.03) < 1e-12
+    assert abs(aux_coef(0.10, 1.0) - 0.02) < 1e-12
+    assert abs(heat_fold_bias(1.0, heat0=0.10) - aux_coef(0.10, 1.0)) > 1e-9
+    # 0 disables the nudge. It does not climb up to the residual.
+    assert heat_fold_bias(0.0, heat0=0.0) == 0.0
+    assert heat_fold_bias(1.0, heat0=0.0) == 0.0
+
+
+def test_explore_floors_at_end_of_schedule():
+    end = explore_schedule(1.0)
+    assert abs(end["ent_c"] - 0.008) < 1e-12
+    assert abs(end["eps"] - 0.05) < 1e-12
+    assert abs(end["temp"] - 1.0) < 1e-12
+    assert ENT1 == 0.008 and EPS1 == 0.05 and TEMP1 == 1.0
+    # Opposite: the old 0.002 / 0.01 ends must not remain.
+    assert end["ent_c"] != 0.002
+    assert end["eps"] != 0.01
+    assert end["ent_c"] > 0.002
+    assert end["eps"] > 0.01
+    start = explore_schedule(0.0)
+    assert abs(start["ent_c"] - 0.02) < 1e-12
+    assert abs(start["eps"] - 0.15) < 1e-12
+    assert abs(start["temp"] - 1.3) < 1e-12
+    # The clock still honors an explicit end, so the locked floors are the defaults.
+    old = explore_schedule(1.0, ent1=0.002, eps1=0.01, temp1=1.0)
+    assert abs(old["ent_c"] - 0.002) < 1e-12
+    assert abs(old["eps"] - 0.01) < 1e-12
+    assert abs(explore_schedule(1.0)["ent_c"] - old["ent_c"]) > 1e-9
+    # No fold-mass argument: a high fold share cannot raise the entropy coef.
+    assert explore_schedule.__code__.co_varnames[:explore_schedule.__code__.co_argcount] == (
+        "frac", "ent0", "ent1", "eps0", "eps1", "temp0", "temp1",
+    )
+
+
+def _train_arg_default(flag):
+    src = Path(__file__).with_name("train.py").read_text()
+    tree = ast.parse(src)
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        if not isinstance(func, ast.Attribute) or func.attr != "add_argument":
+            continue
+        if not node.args or not isinstance(node.args[0], ast.Constant):
+            continue
+        if node.args[0].value != flag:
+            continue
+        for kw in node.keywords:
+            if kw.arg != "default":
+                continue
+            if isinstance(kw.value, ast.Constant):
+                return kw.value.value
+            if isinstance(kw.value, ast.Name):
+                return getattr(schedule, kw.value.id)
+    raise AssertionError(f"no default for {flag}")
+
+
+def test_train_defaults_and_wiring_match_the_locked_cuts():
+    assert _train_arg_default("--ent1") == 0.008
+    assert _train_arg_default("--eps1") == 0.05
+    assert _train_arg_default("--temp1") == 1.0
+    assert _train_arg_default("--heat-fold-bias") == 0.15
+    assert _train_arg_default("--heat-fold-bias-end") == 0.03
+    assert _train_arg_default("--ent1") != 0.002
+    assert _train_arg_default("--eps1") != 0.01
+    src = Path(__file__).with_name("train.py").read_text()
+    assert "explore_schedule(" in src
+    assert "heat_fold_bias(" in src
+    assert "heat_fold_loss(lg, msk[idx], heat_b, heat_t[idx])" in src
+    assert "heat_fold_loss(lg, msk[idx], a.heat_fold_bias," not in src
+    call = src.index("observe_fold_window(")
+    fail_call = src.index("_fail_closed_fold_abort(decision)", call)
+    export = src.index('a.out + "/export_net0.pt"')
+    assert call < fail_call < export
+    handler = src[src.index("def _fail_closed_fold_abort"):src.index("def play_seatings")]
+    assert "raise SystemExit(msg)" in handler
+    assert "save_latest()" in handler
+    assert "export_net0" not in handler
+    assert 'payload["tippable"] = False' in src
+    assert "checkpoint_blocks_resume" in src
+    design = Path(__file__).with_name("DESIGN.md").read_text().lower()
+    assert "does not anneal" not in design
+    assert "0.03" in design
+    assert "fold_dist_abort" in design or "fold-dist" in design
+
+
+def test_heat_end_zero_is_refused():
+    proc = subprocess.run(
+        [sys.executable, "train.py", "--heat-fold-bias-end", "0", "--hands", "2",
+         "--out", "runs/no_heat_zero"],
+        capture_output=True, text=True,
+    )
+    text = proc.stderr + proc.stdout
+    assert proc.returncode != 0
+    assert "heat-fold-bias-end" in text
+    proc_up = subprocess.run(
+        [sys.executable, "train.py", "--heat-fold-bias", "0.15", "--heat-fold-bias-end", "0.20",
+         "--hands", "2", "--out", "runs/no_heat_up"],
+        capture_output=True, text=True,
+    )
+    text_up = proc_up.stderr + proc_up.stdout
+    assert proc_up.returncode != 0
+    assert "never increases" in text_up
+
+
 if __name__ == "__main__":
     test_clamp_is_gae_only_and_spares_premiums()
     test_spr_uses_effective_stack()
@@ -396,4 +615,12 @@ if __name__ == "__main__":
     test_illegal_action_still_aborts()
     test_escalators_finish_hands_with_zero_illegal()
     test_feat_bump_flag_refuses()
+    test_fold_dist_abort_fires_at_6m_for_k3()
+    test_fold_dist_abort_does_not_fire_at_4m()
+    test_fold_dist_abort_does_not_fire_at_0_84()
+    test_fold_dist_continues_when_fold_mass_is_half()
+    test_heat_fold_bias_anneals_to_residual()
+    test_explore_floors_at_end_of_schedule()
+    test_train_defaults_and_wiring_match_the_locked_cuts()
+    test_heat_end_zero_is_refused()
     print("cuts ok")
