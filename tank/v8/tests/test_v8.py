@@ -88,6 +88,22 @@ from tank.v8.constants import (
     V89_UNSEEN_CANCEL,
     V89_UNSEEN_ENTER,
     V89_WAVE,
+    V810_EVAL_NETS,
+    V810_LATE_ROUNDS,
+    V810_LATE_START,
+    V810_N_NETS,
+    V810_NETS_ROUNDS,
+    V810_NETS_START,
+    V810_PATH_CLOSER_WARM,
+    V810_PATH_FARTHER_WARM,
+    V810_POOL,
+    V810_REWARM_EVERY,
+    V810_ROUNDS,
+    V810_V5,
+    V810_V6,
+    V810_WARM_LR,
+    V810_WARM_LR_END,
+    V810_WARM_ROUNDS,
     WASTED_SHOT,
 )
 from tank.v8.export_js import render_module
@@ -190,6 +206,8 @@ from tank.v8.train import (
     V88_LATE,
     V89_EARLY,
     V89_LATE,
+    V810_EARLY,
+    V810_LATE,
     apply_skill_once_mask,
     true_copy_nets,
     v88_blocks,
@@ -199,6 +217,12 @@ from tank.v8.train import (
     v89_blocks,
     v89_eval_due,
     v89_round_settings,
+    v810_blocks,
+    v810_eval_due,
+    v810_late_cycle,
+    v810_path_dial,
+    v810_round_settings,
+    v810_seating,
     write_round_sample,
 )
 
@@ -1159,8 +1183,8 @@ class TrainScheduleTests(unittest.TestCase):
         full = parse_args(["--full"])
         apply_defaults(full)
         self.assertFalse(full.smoke)
-        self.assertEqual(full.rounds, V89_ROUNDS)
-        self.assertEqual(full.curriculum, "v89")
+        self.assertEqual(full.rounds, V810_ROUNDS)
+        self.assertEqual(full.curriculum, "v810")
         self.assertFalse(full.ability_scale)
         self.assertFalse(full.skill_once)
         self.assertTrue(full.split_reward)
@@ -1176,8 +1200,14 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertEqual(full.stage_rounds, (1000, 5000, 4000))
         self.assertEqual(sum(full.stage_rounds), 10_000)
         self.assertEqual(full.stage_rewarm, 50)
-        # The warm block is inside the 50000, not an extra 50 rounds in front.
+        # The warm block is inside the 80000, not an extra 50 rounds in front.
         self.assertEqual(full.star_warmup, 0)
+        v89 = parse_args(["--full", "--curriculum", "v89"])
+        apply_defaults(v89)
+        self.assertEqual(v89.curriculum, "v89")
+        self.assertEqual(v89.rounds, V89_ROUNDS)
+        self.assertTrue(v89.split_reward)
+        self.assertEqual(v89.wasted_shot, 0.0)
         self.assertEqual(full.bridge, 0)
         staged = parse_args(["--full", "--curriculum", "stages"])
         apply_defaults(staged)
@@ -1247,6 +1277,10 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertEqual(len(plans), 3)
         self.assertEqual(
             [bots for bots, _seed in plans],
+            [[0, V810_EARLY.v5, V810_EARLY.v6, 1], [1, V810_EARLY.v5, V810_EARLY.v6, 2], [2, V810_EARLY.v5, V810_EARLY.v6, 3]],
+        )
+        self.assertEqual(
+            [bots for bots, _seed in scripted_plans(v89)],
             [[0, V89_EARLY.v5, V89_EARLY.v6, 1], [1, V89_EARLY.v5, V89_EARLY.v6, 2], [2, V89_EARLY.v5, V89_EARLY.v6, 3]],
         )
         self.assertEqual(
@@ -1437,7 +1471,7 @@ class TrainScheduleTests(unittest.TestCase):
         losses = [{"loss": 1.234, "n": 10}] + [{"skipped": 1}] * 9
         doc = round_sample(20, stats, losses, 3e-4, 0.0091, args)
         text = render_round_md(doc)
-        self.assertIn("Round 20 / 50000", text)
+        self.assertIn(f"Round 20 / {V810_ROUNDS}", text)
         self.assertIn("4 net 4 free", text)
         self.assertIn("P2", text)
         self.assertIn("0:1.234", text)
@@ -3713,6 +3747,7 @@ class BudgetTests(unittest.TestCase):
         tip = _tip_source()
         if tip is None:
             self.skipTest(f"{TIP_REF} is not fetched")
+        _need_trace(TRACES / "2026-10-16_test_v2_2e509701829d_58ceb87b-24ec-4b04-9d61-94549681742a_training.jsonl")
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "tip.js"
             path.write_text(tip)
@@ -5358,6 +5393,305 @@ class V89Tests(unittest.TestCase):
         self.assertIsInstance(back, SplitNet)
         for name, tensor in net.state_dict().items():
             self.assertTrue(torch.equal(back.state_dict()[name], tensor), name)
+
+
+class V810Tests(unittest.TestCase):
+    """v8.10 curriculum: 10k warm, 60k nets-only, 10k late. v8.9 reward stays."""
+
+    def _args(self, extra=None):
+        flags = ["--full", "--curriculum", "v810"]
+        if extra:
+            flags.extend(extra)
+        args = parse_args(flags)
+        apply_defaults(args)
+        return args
+
+    def test_schedule_lengths_are_10k_60k_10k(self):
+        blocks = v810_blocks()
+        self.assertEqual(blocks[0]["start"], 1)
+        self.assertEqual(blocks[-1]["end"], V810_ROUNDS)
+        self.assertEqual(sum(block["end"] - block["start"] + 1 for block in blocks), 80_000)
+        for left, right in zip(blocks, blocks[1:]):
+            self.assertEqual(left["end"] + 1, right["start"])
+        warm = [block for block in blocks if block["block"] == "warm"]
+        nets = [block for block in blocks if block["block"] == "nets"]
+        late = [block for block in blocks if block["block"] == "late"]
+        self.assertEqual(sum(block["end"] - block["start"] + 1 for block in warm), V810_WARM_ROUNDS)
+        self.assertEqual(sum(block["end"] - block["start"] + 1 for block in nets), V810_NETS_ROUNDS)
+        self.assertEqual(sum(block["end"] - block["start"] + 1 for block in late), V810_LATE_ROUNDS)
+        self.assertEqual(V810_WARM_ROUNDS + V810_NETS_ROUNDS + V810_LATE_ROUNDS, V810_ROUNDS)
+        self.assertEqual(warm[0]["start"], 1)
+        self.assertEqual(warm[-1]["end"], V810_NETS_START - 1)
+        self.assertEqual(nets[0]["start"], V810_NETS_START)
+        self.assertEqual(nets[-1]["end"], V810_LATE_START - 1)
+        self.assertEqual(late[0]["start"], V810_LATE_START)
+        self.assertEqual(late[-1]["end"], 80_000)
+        self.assertTrue(all(block["end"] - block["start"] + 1 == V810_REWARM_EVERY for block in blocks))
+        self.assertTrue(all(block["wave"] == 1 for block in blocks))
+        self.assertFalse(any(block["copy"] for block in blocks))
+        self.assertTrue(all(block["schedule"] == "warm" for block in warm))
+        self.assertTrue(all(block["schedule"] == "train" for block in nets + late))
+        self.assertTrue(warm[0]["reset"])
+        self.assertFalse(warm[1]["reset"])
+        self.assertTrue(nets[0]["reset"])
+        self.assertFalse(any(block["reset"] for block in nets[1:] + late))
+        full = self._args()
+        self.assertEqual(full.rounds, 80_000)
+        self.assertEqual(full.star_warmup, 0)
+        self.assertEqual(v810_round_settings(1, full)["stars_per_wave"], 1)
+        self.assertEqual(v810_round_settings(1, full)["block"], "warm")
+        self.assertNotEqual(v810_round_settings(1, full)["stars_per_wave"], 5)
+        self.assertEqual(v810_round_settings(V810_NETS_START, full)["block"], "nets")
+        self.assertEqual(v810_round_settings(V810_LATE_START, full)["block"], "late")
+        self.assertFalse(v810_round_settings(V810_LATE_START, full)["copy"])
+
+    def test_late_pool_is_v5_v6_and_four_nets(self):
+        names = {row[0] for row in V810_LATE.teachers.values()}
+        files = {row[2] for row in V810_LATE.teachers.values()}
+        self.assertEqual(names, {"v5", "v6"})
+        self.assertEqual(files, {"v5.js", "v6.js"})
+        self.assertNotIn("edge-cleaner", names)
+        self.assertNotIn("kill-focus", names)
+        self.assertNotIn("edge", names)
+        self.assertNotIn("hunter", names)
+        self.assertNotIn("edge.js", files)
+        self.assertNotIn("hunter.js", files)
+        self.assertEqual(V810_LATE.n_nets, 4)
+        self.assertEqual(V810_LATE.n_bots, 6)
+        self.assertEqual(set(V810_LATE.teachers), {V810_V5, V810_V6})
+        self.assertEqual(V810_POOL, (0, 1, 2, 3, V810_V5, V810_V6))
+        self.assertNotIn(V810_LATE.edge, V810_LATE.teachers)
+        self.assertNotIn(V810_LATE.hunter, V810_LATE.teachers)
+        early_names = {row[0] for row in V810_EARLY.teachers.values()}
+        self.assertEqual(early_names, {"v5", "v6"})
+        self.assertEqual(V810_N_NETS, 4)
+
+    def test_late_seating_is_four_of_six_balanced_and_one_match(self):
+        cycle = v810_late_cycle(V810_LATE)
+        self.assertEqual(len(cycle), 15)
+        self.assertEqual(len(set(cycle)), 15)
+        counts = [0, 0, 0, 0]
+        with_farmer = [0, 0, 0, 0]
+        farmers = {V810_V5, V810_V6}
+        for step, combo in enumerate(cycle):
+            name, groups = v810_seating(step + 1, V810_LATE)
+            self.assertEqual(name, "balanced-4of6")
+            self.assertEqual(len(groups), 1)
+            seats = groups[0]
+            self.assertEqual(len(seats), 4)
+            self.assertEqual(len(set(seats)), 4)
+            self.assertEqual(tuple(sorted(seats)), combo)
+            self.assertTrue(set(seats) <= set(V810_POOL))
+            for bot in seats:
+                self.assertNotIn(bot, (-1, 8, 9, 10, 11))
+            for net in range(4):
+                if net in seats:
+                    counts[net] += 1
+                    if farmers & set(seats):
+                        with_farmer[net] += 1
+            again, again_groups = v810_seating(step + 1, V810_LATE)
+            self.assertEqual(again, name)
+            self.assertEqual(again_groups, groups)
+        self.assertEqual(counts, [10, 10, 10, 10])
+        self.assertEqual(with_farmer, [9, 9, 9, 9])
+        # Four cycles. A pure shuffle of 4-of-6 does not land on this count.
+        many = [0, 0, 0, 0]
+        for step in range(60):
+            _name, groups = v810_seating(step + 1, V810_LATE)
+            self.assertEqual(len(groups), 1)
+            self.assertEqual(len(set(groups[0])), 4)
+            for net in range(4):
+                if net in groups[0]:
+                    many[net] += 1
+        self.assertEqual(many, [40, 40, 40, 40])
+        # The late block itself starts the cycle over, still one match.
+        _name, opened = v810_seating(V810_LATE_START, V810_LATE)
+        self.assertEqual(len(opened), 1)
+        self.assertEqual(tuple(sorted(opened[0])), cycle[0])
+        quad_name, quad = v810_seating(1, V810_EARLY)
+        self.assertEqual(quad_name, "quad")
+        self.assertEqual(quad, [[0, 1, 2, 3]])
+        self.assertEqual(v810_seating(V810_NETS_START, V810_EARLY)[1], [[0, 1, 2, 3]])
+
+    def test_warm_path_anneals_and_the_wave_cap_stays_one(self):
+        start = v810_path_dial(1)
+        mid = v810_path_dial(5_000)
+        end = v810_path_dial(V810_WARM_ROUNDS)
+        after = v810_path_dial(V810_NETS_START)
+        late = v810_path_dial(V810_LATE_START)
+        self.assertEqual(start, (V810_PATH_CLOSER_WARM, V810_PATH_FARTHER_WARM, 1.0))
+        self.assertGreater(start[0], V89_PATH_CLOSER)
+        self.assertGreater(start[1], V89_PATH_FARTHER)
+        self.assertGreater(start[0], mid[0])
+        self.assertGreater(mid[0], end[0])
+        self.assertGreater(start[1], mid[1])
+        self.assertGreater(mid[1], end[1])
+        self.assertEqual(end, (V89_PATH_CLOSER, V89_PATH_FARTHER, V89_PATH_WAVE_CAP))
+        self.assertEqual(after, end)
+        self.assertEqual(late, end)
+        for dial in (start, mid, end, after, late):
+            self.assertEqual(dial[2], 1.0)
+            self.assertNotEqual(dial[2], 1.5)
+            self.assertLess(dial[2], abs(V89_LIFE_LOSS))
+        args = self._args()
+        for rnd in (1, 5_000, V810_WARM_ROUNDS, V810_NETS_START, V810_LATE_START):
+            row = v810_round_settings(rnd, args)
+            closer, farther, cap = v810_path_dial(rnd)
+            self.assertEqual((row["path_closer"], row["path_farther"], row["path_wave_cap"]), (closer, farther, cap))
+            self.assertEqual(row["stars_per_wave"], 1)
+        # The elevated step is what the match pays. The cap does not become 1.5.
+        warm = _open_match(
+            reward_mode="v89",
+            max_ticks=20,
+            path_closer=V810_PATH_CLOSER_WARM,
+            path_farther=V810_PATH_FARTHER_WARM,
+            path_wave_cap=1.0,
+        )
+        self.assertEqual(warm.path_wave_cap, 1.0)
+        self.assertNotEqual(warm.path_wave_cap, 1.5)
+        _put(warm.tanks[0], 10, 14)
+        _step(warm)
+        warm.begin()
+        _put(warm.tanks[0], 10, 13)
+        warm.finish({})
+        self.assertAlmostEqual(warm.last_roles[0]["move"] - warm.last_roles[0]["shoot"], V810_PATH_CLOSER_WARM)
+        self.assertGreater(warm.last_roles[0]["move"] - warm.last_roles[0]["shoot"], V89_PATH_CLOSER)
+        jump = _open_match(
+            reward_mode="v89",
+            max_ticks=5,
+            path_closer=V810_PATH_CLOSER_WARM,
+            path_farther=V810_PATH_FARTHER_WARM,
+            path_wave_cap=1.0,
+        )
+        _put(jump.tanks[0], 10, 10)
+        jump.tanks[0].v89_path_mark = PATH_FAR
+        jump.tanks[0].v89_path_wave = 0.0
+        _step(jump)
+        self.assertGreater(path_shaping(PATH_FAR, 0, V810_PATH_CLOSER_WARM, V810_PATH_FARTHER_WARM), 1.5)
+        self.assertAlmostEqual(jump.parts[0]["move_path"], 1.0)
+        self.assertNotAlmostEqual(jump.parts[0]["move_path"], 1.5)
+        self.assertLess(jump.parts[0]["move_path"], abs(V89_LIFE_LOSS))
+
+    def test_dual_lr_warm_5e3_rewarm_and_separate_train_schedule(self):
+        args = self._args()
+        row = v810_round_settings
+        self.assertAlmostEqual(row(1, args)["lr"], V810_WARM_LR / 50)
+        self.assertAlmostEqual(row(50, args)["lr"], V810_WARM_LR)
+        self.assertAlmostEqual(row(50, args)["lr"], 5e-3)
+        self.assertAlmostEqual(row(5_000, args)["lr"], V810_WARM_LR_END)
+        self.assertAlmostEqual(row(5_000, args)["lr"], 5e-4)
+        self.assertGreater(row(5_001, args)["lr"], row(5_000, args)["lr"])
+        self.assertAlmostEqual(row(5_050, args)["lr"], 5e-3)
+        self.assertAlmostEqual(row(10_000, args)["lr"], 5e-4)
+        self.assertAlmostEqual(row(1, args)["entropy"], 0.01)
+        self.assertAlmostEqual(row(5_000, args)["entropy"], 0.001)
+        self.assertAlmostEqual(row(5_050, args)["entropy"], 0.01)
+        self.assertAlmostEqual(row(10_000, args)["entropy"], 0.001)
+        # Train+real cold-starts. It does not keep the warm peak or the warm floor.
+        self.assertAlmostEqual(row(V810_NETS_START, args)["lr"], 1e-3 / 50)
+        self.assertAlmostEqual(row(V810_NETS_START, args)["entropy"], 0.01)
+        self.assertAlmostEqual(row(10_050, args)["lr"], 1e-3)
+        self.assertNotAlmostEqual(row(10_050, args)["lr"], 5e-3)
+        self.assertAlmostEqual(row(15_000, args)["lr"], 1e-4)
+        self.assertGreater(row(15_001, args)["lr"], 1e-4)
+        self.assertAlmostEqual(row(15_050, args)["lr"], 1e-3)
+        # Late continues that schedule. It does not cold-start and it does not return to 5e-3.
+        self.assertGreater(row(V810_LATE_START, args)["lr"], 1e-4)
+        self.assertLess(row(V810_LATE_START, args)["lr"], 1e-3)
+        self.assertAlmostEqual(row(V810_LATE_START + 49, args)["lr"], 1e-3)
+        self.assertLess(row(V810_LATE_START, args)["entropy"], 0.01)
+        self.assertGreater(row(V810_LATE_START, args)["entropy"], 0.001)
+        custom = self._args(["--lr", "3e-4", "--lr-end", "3e-5"])
+        self.assertAlmostEqual(row(50, custom)["lr"], 5e-3)
+        self.assertAlmostEqual(row(10_050, custom)["lr"], 3e-4)
+        self.assertFalse(v810_eval_due(1))
+        self.assertFalse(v810_eval_due(V810_WARM_ROUNDS))
+        self.assertTrue(v810_eval_due(V810_WARM_ROUNDS + V810_EVAL_NETS))
+        self.assertFalse(v810_eval_due(V810_LATE_START))
+        self.assertTrue(v810_eval_due(V810_LATE_START + 199))
+        self.assertTrue(v810_eval_due(V810_ROUNDS))
+
+    def test_v89_reward_invariants_still_hold(self):
+        self.assertEqual(V89_LIFE_LOSS, -2.0)
+        self.assertEqual(V89_RANK_TABLE, (0.15, 0.05, 0.0, 0.0))
+        self.assertEqual((V89_PATH_CLOSER, V89_PATH_FARTHER, V89_PATH_WAVE_CAP), (0.05, 0.02, 1.0))
+        self.assertAlmostEqual(path_shaping(10, 7), 0.15)
+        self.assertGreater(path_shaping(10, 7), 0.0)
+        self.assertAlmostEqual(path_shaping(7, 10), -0.06)
+        self.assertLess(path_shaping(7, 10), 0.0)
+        self.assertEqual(path_shaping(4, 4), 0.0)
+        for lives_left, tick in ((2, 10), (1, 400), (0, 1200)):
+            self.assertEqual(life_loss_penalty(lives_left, tick), -2.0)
+        booked = v89_role_rewards({"rank": 0.15, "wave": -0.5, "breaks": 1, "path": 0.05})
+        self.assertAlmostEqual(booked["move"], 0.15 - 0.5 + 0.05)
+        self.assertAlmostEqual(booked["shoot"], V89_SHOOT_BREAK)
+        self.assertEqual(booked["ability"], 0.0)
+        args = self._args()
+        self.assertTrue(args.split_reward)
+        self.assertEqual(args.wasted_shot, 0.0)
+        self.assertFalse(args.ability_scale)
+        root = Path(__file__).resolve().parents[1]
+        self.assertTrue(root.is_dir())
+        self.assertFalse(root.is_symlink())
+        self.assertFalse((root / "train.py").is_symlink())
+        torch.manual_seed(0)
+        net = SplitNet(feature_dim())
+        out = net(torch.zeros(1, feature_dim()), torch.ones(1))
+        self.assertIn("bomb", out)
+        self.assertEqual(tuple(out["bomb"].shape), (1, 2))
+        self.assertEqual((V89_ABILITY_IDLE_COEF, V89_ABILITY_IDLE_TAU), (-0.1, 80.0))
+        self.assertEqual((V89_ACTIVE_STAR, V89_ACTIVE_HIT, V89_ACTIVE_KILL), (2.0, 0.5, 3.0))
+
+    def test_short_run_writes_no_tip_during_warm(self):
+        import tank.v8.train as train
+
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = Path(tmp) / "train.txt"
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    summary = train.main(
+                        [
+                            "--full",
+                            "--curriculum",
+                            "v810",
+                            "--rounds",
+                            "2",
+                            "--ticks",
+                            "12",
+                            "--skip-frozen",
+                            "--skip-eval",
+                            "--sample-every",
+                            "0",
+                            "--out",
+                            tmp,
+                            "--log",
+                            str(log_path),
+                        ]
+                    )
+                finally:
+                    stop_train_log()
+            text = log_path.read_text()
+            root = Path(tmp)
+        self.assertEqual(summary["cut"], "v8.10")
+        self.assertEqual(summary["curriculum"], "v810")
+        self.assertEqual(summary["rounds_ran"], 2)
+        self.assertEqual(summary["star_warmup_ran"], 2)
+        self.assertIsNone(summary["best_round"])
+        self.assertEqual(summary["teachers_in_training"], ["v5", "v6"])
+        self.assertNotIn("edge-cleaner", summary["teachers_in_training"])
+        self.assertNotIn("kill-focus", summary["teachers_in_training"])
+        self.assertEqual(summary["wasted_shot"], 0.0)
+        self.assertEqual(summary["params"], 64109)
+        self.assertIn("tank v8.10", text)
+        self.assertIn("block=warm", text)
+        self.assertIn("stars_per_wave=1", text)
+        self.assertIn("seating=quad", text)
+        self.assertIn("farmers=none", text)
+        self.assertIn("cap=±1", text)
+        self.assertNotIn("block=late", text)
+        self.assertNotIn("stars_per_wave=5", text)
+        self.assertFalse((root / "checkpoints" / "tip.json").exists())
+        self.assertFalse(any(root.rglob("tip.json")))
 
 
 if __name__ == "__main__":

@@ -352,6 +352,44 @@ V89_MOVE_HIDDEN = (87, 84)
 V89_SHOOT_HIDDEN = (47, 45)
 V89_ABILITY_HIDDEN = (17, 19)
 
+# LOCK — AD hard-block. v8.10 lengths. ``--full`` is this plan: 80000 rounds.
+# Warm is the first 10000. It still plays the platform's one star (not a
+# multi-star populate). Nets-only is the next 60000, four nets, one match,
+# path at the v8.9 dial. Late is the last 10000, from round 70001. The late
+# pool is v5, v6, and the four nets. Edge-cleaner and kill-focus are not in
+# it. Each late round seats 4 of those 6, one match. The tip is still only
+# the late block.
+V810_ROUNDS = 80_000
+V810_WARM_ROUNDS = 10_000
+V810_NETS_ROUNDS = 60_000
+V810_LATE_ROUNDS = 10_000
+V810_NETS_START = V810_WARM_ROUNDS + 1  # 10001
+V810_LATE_START = V810_WARM_ROUNDS + V810_NETS_ROUNDS + 1  # 70001
+V810_REWARM_EVERY = 5_000
+V810_EVAL_NETS = 500
+V810_EVAL_LATE = 200
+V810_N_NETS = 4
+# Teacher ids sit just above the four nets. There is no edge slot and no
+# kill-focus slot. v5 and v6 are the only farmers.
+V810_V5 = 4
+V810_V6 = 5
+V810_POOL = (0, 1, 2, 3, V810_V5, V810_V6)
+# Warm learning rate. Separate from ``--lr`` (the train+real peak, 1e-3).
+# The floor is 10× under the peak, the same ratio as 1e-3 to 1e-4.
+# Re-warm every 5000 warm rounds. Train+real (nets-only then late) does
+# not inherit this peak or this floor.
+V810_WARM_LR = 5e-3
+V810_WARM_LR_END = 5e-4
+# Warm path dial. Round 1 is this pair. It anneals linearly to
+# ``V89_PATH_CLOSER`` / ``V89_PATH_FARTHER`` by the last warm round, and
+# stays there. Four times the v8.9 step: five cells of closing fill the
+# ±1 wave cap (0.20 × 5 = 1), so the opening of a walk is louder than
+# 0.05 × 16 ≈ 0.80. β stays at the same ratio (0.08 / 0.20 = 0.02 / 0.05).
+# The wave cap is NOT raised. ±1.5 was rejected: one wave of path must
+# stay under the flat −2 life.
+V810_PATH_CLOSER_WARM = 0.20
+V810_PATH_FARTHER_WARM = 0.08
+
 # Heads
 N_MOVE = 5  # wait, face N, E, S, W
 N_AIM = 8

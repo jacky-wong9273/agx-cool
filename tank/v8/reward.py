@@ -321,7 +321,12 @@ def repair_pickup_bonus(hp_before: float) -> float:
     return float(V89_REPAIR_BASE) - float(hp_before)
 
 
-def path_shaping(dist_before: float, dist_after: float) -> float:
+def path_shaping(
+    dist_before: float,
+    dist_after: float,
+    closer: float | None = None,
+    farther: float | None = None,
+) -> float:
     """Signed path potential for one tick. Closer is +α, farther is −β, else 0.
 
     ``dist_*`` is the open-tile BFS length to the live star, or to the map
@@ -330,40 +335,53 @@ def path_shaping(dist_before: float, dist_after: float) -> float:
     the mid does not enter this function as a penalty. A round trip of N
     cells nets ``+(α − β) · N``, because walking away is cheaper than
     walking in; the walk back is still paid on the ticks it happens.
+
+    ``closer`` and ``farther`` default to the v8.9 dial. v8.10 warm passes
+    the elevated pair; the signs stay the same.
     """
+    alpha = float(V89_PATH_CLOSER if closer is None else closer)
+    beta = float(V89_PATH_FARTHER if farther is None else farther)
     before = float(dist_before)
     after = float(dist_after)
-    closer = before - after
-    if closer > 0.0:
-        return float(V89_PATH_CLOSER) * closer
-    farther = after - before
-    if farther > 0.0:
-        return -float(V89_PATH_FARTHER) * farther
+    closed = before - after
+    if closed > 0.0:
+        return alpha * closed
+    opened = after - before
+    if opened > 0.0:
+        return -beta * opened
     return 0.0
 
 
-def path_wave_pay(dist_before: float, dist_after: float, wave_sum: float) -> tuple[float, float]:
+def path_wave_pay(
+    dist_before: float,
+    dist_after: float,
+    wave_sum: float,
+    closer: float | None = None,
+    farther: float | None = None,
+    cap: float | None = None,
+) -> tuple[float, float]:
     """``path_shaping`` clipped so the wave's running sum stays within ±cap.
 
     Returns ``(this tick's pay, the new running sum)``. The cap is on the
     sum, so a later step the other way spends room the clip held back.
     A zero distance change pays 0. A step that would push further past the
-    cap pays 0 and does not flip sign.
+    cap pays 0 and does not flip sign. The default cap is ±1. v8.10 warm
+    elevates α and β and leaves this cap at ±1 (not ±1.5).
     """
-    raw = path_shaping(dist_before, dist_after)
+    raw = path_shaping(dist_before, dist_after, closer, farther)
     total = float(wave_sum)
     if raw == 0.0:
         return 0.0, total
-    cap = float(V89_PATH_WAVE_CAP)
-    if raw > 0.0 and total >= cap:
+    limit = float(V89_PATH_WAVE_CAP if cap is None else cap)
+    if raw > 0.0 and total >= limit:
         return 0.0, total
-    if raw < 0.0 and total <= -cap:
+    if raw < 0.0 and total <= -limit:
         return 0.0, total
     updated = total + raw
-    if updated > cap:
-        updated = cap
-    elif updated < -cap:
-        updated = -cap
+    if updated > limit:
+        updated = limit
+    elif updated < -limit:
+        updated = -limit
     return updated - total, updated
 
 

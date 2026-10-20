@@ -1,16 +1,72 @@
-# Tank v8.9 training
+# Tank v8.10 training
 
-This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.9 cut. The package is the real directory `tank/v8`. `tank/runscript.js` is not part of this cut. Nothing here is tipped, and this branch does not merge to `main`.
+This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.10 cut. The package is the real directory `tank/v8` (not a symlink). `tank/runscript.js` is not part of this cut. Nothing here is tipped, and this branch does not merge to `main`.
 
-`--full` is the v8.9 plan. `--curriculum v88` is the previous 50000-round plan (one shared trunk, warm block, ability-scale charges). `--curriculum v87` (or `stages`) is the v8.7 10000-round A/B/C plan. `--curriculum v86` is the 50-round warm-up and the 200-round bridge.
+`--full` is the v8.10 plan: 80000 rounds. `--curriculum v89` is the previous 50000-round plan (no warm, 4→8 copy, four teachers). `--curriculum v88` is the 50000-round plan with the multi-star warm. `--curriculum v87` (or `stages`) is the v8.7 10000-round A/B/C plan. `--curriculum v86` is the 50-round warm-up and the 200-round bridge.
 
 ```bash
-bash tank/v8/run.sh --full                         # v8.9: 50000 rounds, three trunks, no warm
+bash tank/v8/run.sh --full                         # v8.10: 10000 warm, 60000 nets-only, 10000 late
+bash tank/v8/run.sh --full --curriculum v89        # v8.9: 50000 rounds, three trunks, no warm
 bash tank/v8/run.sh --full --curriculum v88        # v8.8: warm, then one star, then the late tip
 bash tank/v8/run.sh --full --curriculum v87        # v8.7 stages (stages is the same plan)
 bash tank/v8/run.sh --full --curriculum v86        # v8.6: 50 warm rounds, then the 200-round bridge
 bash tank/v8/run.sh --full --league v85            # v8.5 exactly
 ```
+
+## What v8.10 changes, and why
+
+v8.9's live `--full` (`tank/v8/exports/samples/`, commit `3b1b5467`) already plays one star and pays the path, and the nets still lose the star to the farmers.
+
+- Pre-late, four nets share the one star but the count stays low. `r39000` match 1 ends with stars 3, 3, 0, 3. `r39540` is 1, 4, 0, 3. `r39800` is 2, 2, 1, 1. Mean `move_path` on those rounds is +4.29, +4.66, and +4.86, next to `move_life` −5.50. The walk is paid. The star is not taken often enough.
+- Late, v5 and v6 take the board. `r49880` match 1: v6 (bot 11) finishes on 15 stars; the three nets finish on 1, 1, and 0, each with `mv_life` −6.00 and `mv_path` +5.60, +4.78, +5.85. Tick 317 kills net 4 (seat 3). Tick 318 v6 picks up the star. Match 2: v5 finishes on 10 stars and three lives; the nets are on 1, 1, and 0.
+- Edge-cleaner and kill-focus do not teach that contest. `r40660` match 1: edge-cleaner 0 stars, kill-focus 0 stars, and the idle term is −89269 and −37177. `r49880` match 3: kill-focus 0 stars, edge-cleaner 0 stars. `r46760`'s mean idle is about −2.2e6, which is those two teachers, not the nets.
+
+So the next run is longer, the path is louder only while the nets are learning the walk, and the late table is the two farmers that actually take stars.
+
+### Curriculum `v810`
+
+The platform rule does not change. Every block is still one live star per 50 ticks, on the five sites. Warm is not the v8.8 multi-star populate.
+
+| Block | Global rounds | Who sits | Path α / β | Learning rate | Held check |
+| --- | --- | --- | --- | --- | --- |
+| Warm | 1–10000, two blocks of 5000 | 4 nets, one match | 0.20 / 0.08 annealing to 0.05 / 0.02 | peak 5e-3, floor 5e-4, re-warm at round 5001 | none, and no `tip.json` |
+| Nets-only | 10001–70000, twelve blocks of 5000 | 4 nets, one match, no teacher | 0.05 / 0.02 | separate schedule, peak `--lr` 1e-3, floor 1e-4, cold start at 10001, re-warm every 5000 | every 500 rounds, observe only |
+| Late | 70001–80000, two blocks of 5000 | 4 of 6: the four nets plus v5 and v6 | 0.05 / 0.02 | same train schedule, re-warm at 70001 from the nets-only floor, not a third peak | every 200 rounds, this block can tip |
+
+There is no 4→8 copy and no second match. Edge-cleaner (`edge.js`) and kill-focus (`hunter.js`) are not in the pool.
+
+Late membership is every 4-subset of `(0, 1, 2, 3, v5, v6)`, in lexicographic order, fifteen blocks, then it repeats. Each id sits in ten of the fifteen, so each net gets the same number of seats and the same number of seats beside a farmer (nine of its ten). Seat order rotates inside the four. It is not a fresh shuffle each round.
+
+### Why the path dial moves, and why the cap does not
+
+Life stays **−2** flat, and one wave of path stays clipped at **±1**. ±1.5 would let a wave of walking approach a life, so the cap is not raised. Warm only raises the per-cell step: α 0.20 and β 0.08, four times 0.05 and 0.02, same ratio. Five cells of closing fill the +1 cap (0.20 × 5 = 1), instead of a 16-cell walk paying about 0.80 and never binding. The step anneals linearly across the 10000 warm rounds and is the v8.9 dial from round 10000 on. Signs stay closer-positive, farther-negative, unchanged 0. The target is still the open-tile BFS to the live star, else cell (10, 10). Standing in the mid is still not a penalty. The term is still move-only.
+
+Warm's Adam is its own schedule. Round 1 is 5e-3 / 50. Round 50 is 5e-3. Round 5000 is 5e-4. Round 5050 is 5e-3 again. Round 10001 starts the train schedule at 1e-3 / 50, not at 5e-3 and not by continuing 5e-4 up toward 5e-3. `--lr` changes the train peak only. Weights and Adam moments are not reset at either boundary.
+
+### What stays from v8.9
+
+Three trunks, bomb on the shoot head, dense rank +0.15 / +0.05 / 0 / 0 on the move trunk only, life −2 on lives 1, 2, and 3, ability idle −0.1 · exp(t/80) and the effect additives, no ammo-waste charge. `tank/v8` stays a real directory.
+
+The tip gate is unchanged: a held check can write `tip.json` only in the late block. A 2-round smoke is warm and writes none. `tank/runscript.js` is not written.
+
+### Input features
+
+`feature_ranges()` is the 348-vector. `split_input_ranges()` adds the two ability-ahead inputs that move and shoot read. `start` is inclusive and `end` is exclusive.
+
+| Purpose | Indexes | What |
+| --- | --- | --- |
+| tick | 0:1 | match clock, tick / 1200 |
+| loadout | 1:5 | shield, boost, pierce, cloak one-hot |
+| self | 5:30 | position, facing, hp, ammo, cooldowns, effects, score, center offset |
+| rivals | 30:69 | three nearest rivals, 13 values each |
+| pickups | 69:117 | eight nearest pickups, star / repair / ammo |
+| shells | 117:159 | six nearest shells, including whether the shell is closing |
+| bombs | 159:175 | four nearest bombs and their fuses |
+| tiles | 175:325 | 5×5 terrain, six tile types |
+| board | 325:341 | four seats: score, lives, alive, and whether it is me |
+| events | 341:348 | hit taken, hit dealt, pickup, died, respawn, kill, rejected |
+| ability gate | 348:349 | 1 when `skillCd` is 0 and cast p>0.5, else 0. Not part of `encode_obs` |
+| ability logit | 349:350 | raw cast logit, cast minus none, detached. Not part of `encode_obs` |
 
 ## What v8.9 changes, and why
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# tank v8.9 three-trunk trainer. NOT a tip. Does not post and does not edit tank/runscript.js.
+# tank v8.10 three-trunk trainer. NOT a tip. Does not post and does not edit tank/runscript.js.
 #
 # Copying the tank/ folder is enough. Submit from this version folder:
 #   mkdir -p runs/slurm
@@ -8,7 +8,7 @@
 # REQUIRED before the first submit:
 #   Replace EDIT_PARTITION with the GPU partition. Not a login node.
 #
-#SBATCH --job-name=tank-v8.9
+#SBATCH --job-name=tank-v8.10
 #SBATCH --partition=EDIT_PARTITION
 ##SBATCH --account=EDIT_ACCOUNT
 #SBATCH --gres=gpu:1
@@ -18,7 +18,7 @@
 #SBATCH --output=runs/slurm/%x-%j.out
 #SBATCH --error=runs/slurm/%x-%j.err
 
-echo "======== VERSION tank-v8.9 ========"
+echo "======== VERSION tank-v8.10 ========"
 set -euo pipefail
 if [[ -n "${SLURM_SUBMIT_DIR:-}" ]]; then
   cd "${SLURM_SUBMIT_DIR}"

@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
-# Jacky's one command for tank v8.9. The full run is:
+# Jacky's one command for tank v8.10. The full run is:
 #   bash tank/v8/run.sh --full
-# --full plays 50000 rounds x 1200 ticks. There is no warm block. Rounds
-# 1-40000 are the platform's one star, four learning nets, one match, and
-# the learning rate re-warms every 5000 rounds. Weights are not reset.
-# Rounds 40001-50000 true-copy those nets to eight, each with its own Adam,
-# and shuffle in the edge clearer (edge.js), kill-focus (hunter.js), v5,
-# and v6: three matches a round. The tip is taken only from that last
-# block. Each bot is three trunks (move / shoot / ability, about 60/30/10
-# of ~64k parameters). The ability trunk runs first and feeds a gate into
-# the other two. CUDA when present, CPU otherwise. There is no early stop.
+# --full plays 80000 rounds x 1200 ticks. Rounds 1-10000 are warm on the
+# platform's one star (not a multi-star populate). Path α/β start at
+# 0.20/0.08 and anneal to 0.05/0.02. The wave cap stays ±1. Adam peaks at
+# 5e-3 and re-warms every 5000 warm rounds. Rounds 10001-70000 are four
+# nets, one match, no teacher, on a separate learning-rate schedule that
+# peaks at --lr (1e-3). Rounds 70001-80000 seat 4 of 6 from v5, v6, and
+# the four nets, one match. Edge-cleaner and kill-focus are not in that
+# pool. The tip is taken only from that last block. Each bot is three
+# trunks (move / shoot / ability, about 60/30/10 of ~64k parameters).
+# CUDA when present, CPU otherwise. There is no early stop.
+# v8.9 exactly: bash tank/v8/run.sh --full --curriculum v89
 # Without --full a CPU-only torch runs the 2-round x 100-tick smoke.
 # v8.8 exactly: bash tank/v8/run.sh --full --curriculum v88
 # v8.7 exactly: bash tank/v8/run.sh --full --curriculum v87
@@ -69,7 +71,7 @@
 # are not rebuilt, except the four new ones at the v8.8 4-to-8 copy.
 # See docs/tank/v8/TRAINING.md.
 set -euo pipefail
-echo "======== VERSION tank-v8.9 ========"
+echo "======== VERSION tank-v8.10 ========"
 VER="$(cd "$(dirname "$0")" && pwd)"
 # Parent of the tank/ package. Copying tank/ is enough; no other repo path is required.
 ROOT="$(cd "$VER/../.." && pwd)"

@@ -81,6 +81,9 @@ from tank.v8.constants import (
     V89_ACTIVE_KILL,
     V89_ACTIVE_STAR,
     V89_MOVE_STAR,
+    V89_PATH_CLOSER,
+    V89_PATH_FARTHER,
+    V89_PATH_WAVE_CAP,
     V89_RICOCHET,
     V89_SHOOT_BREAK,
     V89_SHOOT_HIT,
@@ -501,6 +504,9 @@ class Match:
         place_key: str = "standings",
         star_sites: tuple | None = None,
         ability_scale: bool = False,
+        path_closer: float | None = None,
+        path_farther: float | None = None,
+        path_wave_cap: float | None = None,
     ):
         self.seed = seed
         self.max_ticks = max_ticks
@@ -555,6 +561,11 @@ class Match:
         # The v8.7 stages and the v8.6 bridge leave this false, so a steel
         # miss stays inside the ordinary wasted-shot count.
         self.ability_scale = bool(ability_scale)
+        # v8.9 path dial unless the trainer passes the v8.10 warm pair.
+        # The wave cap stays ±1 unless a caller overrides it. Warm does not.
+        self.path_closer = float(V89_PATH_CLOSER if path_closer is None else path_closer)
+        self.path_farther = float(V89_PATH_FARTHER if path_farther is None else path_farther)
+        self.path_wave_cap = float(V89_PATH_WAVE_CAP if path_wave_cap is None else path_wave_cap)
         # v8.9 three-role reward. Off for rank, default, and the v8.8 charges.
         self.split_reward = reward_mode == "v89"
         self.role_totals = [{"move": 0.0, "shoot": 0.0, "ability": 0.0} for _ in range(4)]
@@ -774,7 +785,14 @@ class Match:
         t.v89_path_mark = d_now
         if prev is None:
             return 0.0
-        pay, t.v89_path_wave = path_wave_pay(prev, d_now, t.v89_path_wave)
+        pay, t.v89_path_wave = path_wave_pay(
+            prev,
+            d_now,
+            t.v89_path_wave,
+            closer=self.path_closer,
+            farther=self.path_farther,
+            cap=self.path_wave_cap,
+        )
         return pay
 
     def in_bounds(self, x: int, y: int) -> bool:
