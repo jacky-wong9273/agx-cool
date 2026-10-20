@@ -23,6 +23,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-20 | PR #91 land tip train/poker-v10 @ 5cc38749… | RESMOKE_PR91_foldbot_retrain_cuts.md | Expert re-smoke PASS Terms A/B/C. Jacky cleared to train. No tip. MAIN v9 held. |
 | 2026-10-20 | Jacky RTX 4080 full train ~19.2M table-hands (target 20M); league-ppo @ `06c2c989…` | `DIG_v10_foldbot_collapse_19m.md` | v10 foldbot collapse @~19.2M. No tip. MAIN v9 held. |
 | 2026-10-19 | Job `ce35b1b7-3c3f-45c4-a576-e8c7a6d47b7c` hand 111; TEST tip v3 `799ebfe6…` | `CORR_SOFTWATCH_TESTv3_799ebfe6_qqfold.md` | Retracts “NORMAL / looking good” from `SOFTWATCH_TESTv3_799ebfe6_fold.md` + deep note EV-only framing. Jacky catch: BB QQ fold vs open to 220. Mask: No — AD confirmed tip mask does not coerce fold. KEEP TEST tip v3 (`799ebfe6…`) as broken probe only; HOLD MAIN v9; full ~20M retrain required. No tip/runscript. |
 | 2026-10-19 | TEST v3 jobs `44b5a9a1-1e09-4a8f-a658-52c0a5af29cb`, `926f497e-7fbb-473f-8245-db459e0b3573`, `3a52fb81-c1d4-4b60-a0be-69b0abc94024`; `code_hash` `799ebfe6…` | `SOFTWATCH_TESTv3_799ebfe6_deep.md`; cites PR #81 `data/poker/version_3_799ebfe66d31_consolidated.json` | Deep soft-watch: KEEP TEST / HOLD MAIN v9 / ~20M retrain required. Mean −216.7 mbb vs MAIN −52.7. Legal, VPIP/PFR, size PASS; EV FAIL for MAIN tip. No tip/runscript. |
@@ -39,6 +40,12 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-20 — Expert re-smoke PASS PR #91 foldbot retrain cuts
+
+- **Why:** Expert re-smoke of PR #91 foldbot retrain cuts after PA land on live tip `train/poker-v10`. `docs/poker/RESMOKE_PR91_foldbot_retrain_cuts.md`.
+- **What:** Terms A/B/C PASS (fold_dist_abort, heat_fold_bias anneal, explore floors + ent-bonus OFF). Live tip `train/poker-v10` @ `5cc38749828abb2037c399c4ff64e36cb2b260e9`. Jacky cleared to train.
+- **Tip:** No tip. MAIN v9 held. `poker/runscript.js` untouched. No tip / no runscript / no `data/` change.
 
 ### 2026-10-20 — DIG v10 foldbot collapse @~19.2M
 
