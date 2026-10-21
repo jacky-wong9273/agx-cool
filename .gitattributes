@@ -1,3 +1,5 @@
 *.sbatch text eol=lf
 *.sh text eol=lf
 data/tank/version_7_f3cc65aa0dbb_consolidated.json filter=lfs diff=lfs merge=lfs -text
+data/tank/version_2_2e509701829d_consolidated.json filter=lfs diff=lfs merge=lfs -text
+data/tank/version_3_e2a26cd7c0db_consolidated.json filter=lfs diff=lfs merge=lfs -text
