@@ -5728,8 +5728,9 @@ class StandingOpsTests(unittest.TestCase):
         self.assertEqual(late, [2000, 3000, 4000, 5000])
         for rnd in range(1001, 8001):
             self.assertEqual(sample_due(rnd, None), rnd % 1000 == 0, rnd)
-        for rnd in (1100, 1200, 1500, 1900, 2001, 2500, 7000):
+        for rnd in (1100, 1200, 1500, 1900, 2001, 2500, 7100):
             self.assertFalse(sample_due(rnd, None), rnd)
+        self.assertTrue(sample_due(7000, None))
         self.assertTrue(sample_due(1000, None))
         self.assertTrue(sample_due(2000, None))
         self.assertTrue(sample_due(80000, None))
