@@ -23,6 +23,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-21 | PR #98 land train/poker-v10 @ b19d0e32… | RESMOKE_PR98_rnn_constant_fold.md; DESIGN_v10_rnn_constant_fold.md; INTENT_v10_rnn_constant_fold.md | Expert re-smoke PASS GRU H=128 + constant-fold. HARD-BLOCK PASS. No tip. MAIN v9 held. |
 | 2026-10-20 | PR #91 land tip train/poker-v10 @ 5cc38749… | RESMOKE_PR91_foldbot_retrain_cuts.md | Expert re-smoke PASS Terms A/B/C. Jacky cleared to train. No tip. MAIN v9 held. |
 | 2026-10-20 | Jacky RTX 4080 full train ~19.2M table-hands (target 20M); league-ppo @ `06c2c989…` | `DIG_v10_foldbot_collapse_19m.md` | v10 foldbot collapse @~19.2M. No tip. MAIN v9 held. |
 | 2026-10-19 | Job `ce35b1b7-3c3f-45c4-a576-e8c7a6d47b7c` hand 111; TEST tip v3 `799ebfe6…` | `CORR_SOFTWATCH_TESTv3_799ebfe6_qqfold.md` | Retracts “NORMAL / looking good” from `SOFTWATCH_TESTv3_799ebfe6_fold.md` + deep note EV-only framing. Jacky catch: BB QQ fold vs open to 220. Mask: No — AD confirmed tip mask does not coerce fold. KEEP TEST tip v3 (`799ebfe6…`) as broken probe only; HOLD MAIN v9; full ~20M retrain required. No tip/runscript. |
@@ -40,6 +41,12 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-21 — Expert re-smoke PASS PR #98 RNN + constant-fold
+
+- **Why:** Local GAE still made fold safest after the PR #91 heat cuts. Revised paradigm: single-layer GRU trunk, heat dropped as the primary anti-war tool, constant-neg fold in GAE. `docs/poker/DESIGN_v10_rnn_constant_fold.md`, `docs/poker/INTENT_v10_rnn_constant_fold.md`, `docs/poker/RESMOKE_PR98_rnn_constant_fold.md`.
+- **What:** GRU H=128 + GELU; heat off; constant-neg fold GAE (R1=−0.02, R2=−0.20, R3=+0.01); raw chip GAE; tip JS runs the RNN. HARD-BLOCK + Expert re-smoke PASS. `train/poker-v10` @ `b19d0e324776ec91e1bd217dfce08ae593d5020b` (PR #98). Jacky cleared to train.
+- **Tip:** No tip. MAIN v9 held. `poker/runscript.js` untouched. No tip / no runscript / no `data/` change.
 
 ### 2026-10-20 — Expert re-smoke PASS PR #91 foldbot retrain cuts
 
