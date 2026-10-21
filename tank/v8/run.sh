@@ -11,6 +11,10 @@
 # pool. The tip is taken only from that last block. Each bot is three
 # trunks (move / shoot / ability, about 60/30/10 of ~64k parameters).
 # CUDA when present, CPU otherwise. There is no early stop.
+# Samples (Jacky 2026-10-21): the default is staged, not --sample-every 20.
+# Rounds 1-1000 write at most one sample per 100 rounds. Later rounds write
+# one sample per 1000. --sample-every 0 writes none. A positive
+# --sample-every N is a flat override.
 # v8.9 exactly: bash tank/v8/run.sh --full --curriculum v89
 # Without --full a CPU-only torch runs the 2-round x 100-tick smoke.
 # v8.8 exactly: bash tank/v8/run.sh --full --curriculum v88

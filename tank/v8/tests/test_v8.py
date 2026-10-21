@@ -104,6 +104,9 @@ from tank.v8.constants import (
     V810_WARM_LR,
     V810_WARM_LR_END,
     V810_WARM_ROUNDS,
+    SAMPLE_EARLY_EVERY,
+    SAMPLE_EARLY_ROUNDS,
+    SAMPLE_LATE_EVERY,
     WASTED_SHOT,
 )
 from tank.v8.export_js import render_module
@@ -190,6 +193,7 @@ from tank.v8.train import (
     resolve_train_log,
     reward_term_means,
     round_sample,
+    sample_due,
     save_checkpoint,
     save_last,
     summarize_eval,
@@ -1252,7 +1256,7 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertEqual(full.warmup, 20)
         self.assertEqual(full.entropy, 0.01)
         self.assertEqual(full.entropy_end, 0.001)
-        self.assertEqual(full.sample_every, 20)
+        self.assertIsNone(full.sample_every)
         self.assertIsNone(full.log)
         stamped = resolve_train_log(full)
         self.assertEqual(stamped.parent, Path(full.out) / "logs")
@@ -5692,6 +5696,127 @@ class V810Tests(unittest.TestCase):
         self.assertNotIn("stars_per_wave=5", text)
         self.assertFalse((root / "checkpoints" / "tip.json").exists())
         self.assertFalse(any(root.rglob("tip.json")))
+
+
+class StandingOpsTests(unittest.TestCase):
+    """Jacky 2026-10-21 sample cadence and train.sbatch.
+
+    Fail closed on the opposite: a flat every-20 default, a schedule that
+    samples more often than the staged windows, ``--sample-every 0`` still
+    writing a dump, or ``tank/v8/train.sbatch`` missing or a symlink.
+    """
+
+    def test_default_staged_windows_are_not_flat_every_20(self):
+        self.assertEqual((SAMPLE_EARLY_ROUNDS, SAMPLE_EARLY_EVERY, SAMPLE_LATE_EVERY), (1000, 100, 1000))
+        for flags in ([], ["--full"], ["--smoke"], ["--full", "--curriculum", "v810"]):
+            args = parse_args(flags)
+            apply_defaults(args)
+            self.assertIsNone(args.sample_every)
+            self.assertNotEqual(args.sample_every, 20)
+        early = [rnd for rnd in range(1, 1001) if sample_due(rnd, None)]
+        flat_20 = [rnd for rnd in range(1, 1001) if rnd % 20 == 0]
+        self.assertNotEqual(early, flat_20)
+        self.assertEqual(early, list(range(100, 1001, 100)))
+        self.assertLessEqual(len(early), 10)
+        for left, right in zip(early, early[1:]):
+            self.assertGreaterEqual(right - left, 100)
+        for rnd in range(1, 1001):
+            self.assertEqual(sample_due(rnd, None), rnd % 100 == 0, rnd)
+        for rnd in (1, 20, 40, 50, 99, 101, 150, 999):
+            self.assertFalse(sample_due(rnd, None), rnd)
+        late = [rnd for rnd in range(1001, 5001) if sample_due(rnd, None)]
+        self.assertEqual(late, [2000, 3000, 4000, 5000])
+        for rnd in range(1001, 8001):
+            self.assertEqual(sample_due(rnd, None), rnd % 1000 == 0, rnd)
+        for rnd in (1100, 1200, 1500, 1900, 2001, 2500, 7000):
+            self.assertFalse(sample_due(rnd, None), rnd)
+        self.assertTrue(sample_due(1000, None))
+        self.assertTrue(sample_due(2000, None))
+        self.assertTrue(sample_due(80000, None))
+        self.assertFalse(sample_due(0, None))
+        self.assertFalse(sample_due(20, None))
+        # A positive flag is the flat override. It is not what omit-the-flag does.
+        self.assertTrue(sample_due(20, 20))
+        self.assertTrue(sample_due(1100, 100))
+        self.assertFalse(sample_due(1100, None))
+        override = parse_args(["--full", "--sample-every", "20"])
+        apply_defaults(override)
+        self.assertEqual(override.sample_every, 20)
+        self.assertNotEqual(
+            [rnd for rnd in range(1, 2001) if sample_due(rnd, None)],
+            [rnd for rnd in range(1, 2001) if sample_due(rnd, override.sample_every)],
+        )
+
+    def test_sample_every_zero_disables_and_writes_none(self):
+        import tank.v8.train as train
+
+        for rnd in (1, 20, 100, 1000, 1100, 2000, 80000):
+            self.assertFalse(sample_due(rnd, 0), rnd)
+            self.assertFalse(train.sample_due(rnd, 0), rnd)
+        self.assertFalse(any(sample_due(rnd, 0) for rnd in range(1, 8001)))
+        off = parse_args(["--full", "--sample-every", "0"])
+        apply_defaults(off)
+        self.assertEqual(off.sample_every, 0)
+        self.assertEqual(train.sample_cadence_text(0), "off")
+        self.assertEqual(train.sample_cadence_text(None), "staged(100 through 1000, then 1000)")
+        body = Path(train.__file__).read_text()
+        self.assertIn("if sample_due(phase_round, args.sample_every):", body)
+        self.assertNotIn("phase_round % args.sample_every", body)
+        self.assertNotIn("phase_round % 20", body)
+
+        calls = []
+        real_due = train.sample_due
+
+        def wrapped(round_no, sample_every):
+            calls.append((int(round_no), sample_every))
+            return real_due(round_no, sample_every)
+
+        train.sample_due = wrapped
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                log_path = Path(tmp) / "train.txt"
+                with contextlib.redirect_stdout(io.StringIO()):
+                    try:
+                        summary = train.main(
+                            [
+                                "--full",
+                                "--curriculum",
+                                "v810",
+                                "--rounds",
+                                "2",
+                                "--ticks",
+                                "12",
+                                "--skip-frozen",
+                                "--skip-eval",
+                                "--sample-every",
+                                "0",
+                                "--out",
+                                tmp,
+                                "--log",
+                                str(log_path),
+                            ]
+                        )
+                    finally:
+                        stop_train_log()
+                root = Path(tmp)
+                self.assertEqual(calls, [(1, 0), (2, 0)])
+                self.assertEqual(summary["sample_every"], 0)
+                self.assertEqual(summary["sample_cadence"], "off")
+                self.assertFalse(root.joinpath("samples").exists())
+                self.assertEqual(list(root.rglob("round.md")), [])
+                self.assertEqual(list(root.rglob("round.json")), [])
+                self.assertNotIn("sample round", log_path.read_text())
+        finally:
+            train.sample_due = real_due
+
+    def test_train_sbatch_exists_and_is_not_a_symlink(self):
+        path = Path(__file__).resolve().parents[1] / "train.sbatch"
+        self.assertEqual(path.parent.name, "v8")
+        self.assertTrue(path.exists() or path.is_symlink())
+        self.assertFalse(path.is_symlink())
+        self.assertTrue(path.is_file())
+        self.assertGreater(path.stat().st_size, 0)
+        self.assertIn("run.sh", path.read_text())
 
 
 if __name__ == "__main__":
