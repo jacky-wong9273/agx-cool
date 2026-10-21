@@ -165,6 +165,7 @@ def context_from_view(view, spr_thr):
         "pot_commit": pot_commit(view),
         "facing_heat": facing_heat(view),
         "to_call": int(view.get("toCall") or 0),
+        "check_legal": "check" in (view.get("legal") or []),
         "post": (view.get("street") or "preflop") != "preflop",
         "made_cat": int(cat),
         "top_pair": bool(top_pair),

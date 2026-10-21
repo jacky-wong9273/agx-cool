@@ -1,25 +1,66 @@
-"""Train-only chip target for GAE. True chip delta is not modified here.
+"""Train-only chip target and step shaping for GAE.
 
-PFSP, the rolling CSV, greedy baselines, and eval honesty all keep the raw
-per-hand delta (mbb = delta/10 with bb = 100). The number returned from
+True chip delta is not modified here. PFSP, the rolling CSV, greedy
+baselines, and eval honesty all keep the raw per-hand delta
+(`raw_mbb` = delta/10 with bb = 100). R1–R3 never enter that number.
+
 `train_chip_delta` is the copy that becomes the terminal GAE reward, after
-`/ reward_scale`.
+`/ reward_scale` (default 1000). Defaults are raw: `--reward-cap-bb 0` and
+`--spr-jam-cap-bb 0`. The winsorize functions stay so a later soft clamp
+can be turned on, but they are not the primary path.
 
-Two mild winsorizes, both in big blinds of chips:
+Step shaping is already in GAE units (the same units as chip_delta /
+reward_scale). It is added on the decision that took the action:
 
-- `--reward-cap-bb` (default 80, 0 = off) clamps |delta| on every non-premium
-  hand.
-- `--spr-jam-cap-bb` (default 40, 0 = off) tightens that clamp when the hand
-  ended all-in and effective SPR at the all-in decision is above
-  `--spr-jam-thr` (default 6). The sign is kept and up to 40bb still trains.
-  It is not a multiplier that can zero the pot. Deeper SPR does not shrink
-  the cap further — the signed default is already the mild setting.
+- R1 `fold_penalty` −0.02 on an ordinary fold (`to_call > 0`, or check
+  is not legal).
+- R2 `free_check_fold_penalty` −0.20 when the seat folds with `to_call == 0`
+  and check is legal. R1 is not also added.
+- R3 `check_bonus` +0.01 on a check. A call (`to_call > 0`) does not get it.
+- R4 raise / all-in / call: 0 here. The raw terminal chip delta flows back
+  through GAE only.
 
-AA / KK / QQ skip both clamps. A monster jam has to keep its full chip
-delta in the advantage, or the cap teaches the net to give up the nuts.
+AA / KK / QQ skip a clamp when one is on. A monster jam has to keep its
+full chip delta in the advantage.
 """
 import bootstrap  # noqa: F401
 from poker import BB as BB_CHIPS
+from poker import CHECK_CALL, FOLD
+
+# GAE units after / reward_scale. 1 bb = 100 chips = 0.1 GAE at scale 1000.
+# |R2| = 10 × |R1|, |R3| = 0.5 × |R1|.
+FOLD_PENALTY = -0.02
+FREE_CHECK_FOLD_PENALTY = -0.20
+CHECK_BONUS = 0.01
+
+
+def raw_mbb(delta):
+    """Logged mbb. R1–R3 are not added. bb = 100 chips, mbb = delta/10."""
+    return float(delta) / 10.0
+
+
+def shape_step_reward(
+    action,
+    to_call,
+    check_legal,
+    fold_penalty=FOLD_PENALTY,
+    free_check_fold_penalty=FREE_CHECK_FOLD_PENALTY,
+    check_bonus=CHECK_BONUS,
+):
+    """Constant step reward in GAE units for the action that was taken.
+
+    Raise, all-in, and call return 0. There is no second, untaken fold
+    outcome mixed in.
+    """
+    action = int(action)
+    to_call = int(to_call or 0)
+    if action == FOLD:
+        if to_call == 0 and check_legal:
+            return float(free_check_fold_penalty)
+        return float(fold_penalty)
+    if action == CHECK_CALL and to_call == 0:
+        return float(check_bonus)
+    return 0.0
 
 
 def spr_of(view):

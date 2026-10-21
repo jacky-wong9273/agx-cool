@@ -28,7 +28,7 @@ from features import feat_dim
 from gae import heat_fold_loss, size_shortfall_loss
 from h1v7 import mix_unit
 from league import checkpoint_feat_mismatch, pfsp_weights
-from model import PokerNet
+from model import PokerNet, trunk_param_count
 from poker import play_hand
 from reward_xform import spr_of, train_chip_delta
 import schedule
@@ -256,8 +256,9 @@ def test_size_map_anchor_unchanged():
     to = latent_to_chips(0.0, view)
     assert abs(pot_fraction(to, view) - 1.0) < 0.02
     assert feat_dim() == 120
-    net = PokerNet(120, 256)
-    assert sum(p.numel() for p in net.parameters()) == 98567
+    net = PokerNet(120)
+    assert net.hidden == 128
+    assert sum(p.numel() for p in net.parameters()) == trunk_param_count(120, 128) == 113415
 
 
 def _sample_views(n, actions, seat=0, cards=None):
@@ -344,7 +345,7 @@ def test_resume_refuses_feat_bump():
 
 def test_illegal_action_still_aborts():
     class Bad:
-        def act(self, feats, masks, views, temp, eps, greedy, collect_logp):
+        def act(self, feats, masks, views, temp, eps, greedy, collect_logp, h=None):
             return [{
                 "cls": 2, "to": 1, "z": 0.0, "logp": 0.0, "value": 0.0,
                 "illegal": True, "pot_frac": None,
@@ -548,6 +549,9 @@ def _train_arg_default(flag):
                 continue
             if isinstance(kw.value, ast.Constant):
                 return kw.value.value
+            if isinstance(kw.value, ast.UnaryOp) and isinstance(kw.value.op, ast.USub):
+                if isinstance(kw.value.operand, ast.Constant):
+                    return -kw.value.operand.value
             if isinstance(kw.value, ast.Name):
                 return getattr(schedule, kw.value.id)
     raise AssertionError(f"no default for {flag}")
@@ -557,14 +561,20 @@ def test_train_defaults_and_wiring_match_the_locked_cuts():
     assert _train_arg_default("--ent1") == 0.008
     assert _train_arg_default("--eps1") == 0.05
     assert _train_arg_default("--temp1") == 1.0
-    assert _train_arg_default("--heat-fold-bias") == 0.15
+    assert _train_arg_default("--heat-fold-bias") == 0.0
     assert _train_arg_default("--heat-fold-bias-end") == 0.03
+    assert _train_arg_default("--reward-cap-bb") == 0.0
+    assert _train_arg_default("--spr-jam-cap-bb") == 0.0
+    assert _train_arg_default("--fold-penalty") == -0.02
+    assert _train_arg_default("--free-check-fold-penalty") == -0.20
+    assert _train_arg_default("--check-bonus") == 0.01
     assert _train_arg_default("--ent1") != 0.002
     assert _train_arg_default("--eps1") != 0.01
     src = Path(__file__).with_name("train.py").read_text()
     assert "explore_schedule(" in src
     assert "heat_fold_bias(" in src
-    assert "heat_fold_loss(lg, msk[idx], heat_b, heat_t[idx])" in src
+    assert "if heat_applied(heat_b):" in src
+    assert "heat_fold_loss(" in src
     assert "heat_fold_loss(lg, msk[idx], a.heat_fold_bias," not in src
     call = src.index("observe_fold_window(")
     fail_call = src.index("_fail_closed_fold_abort(decision)", call)
@@ -584,8 +594,8 @@ def test_train_defaults_and_wiring_match_the_locked_cuts():
 
 def test_heat_end_zero_is_refused():
     proc = subprocess.run(
-        [sys.executable, "train.py", "--heat-fold-bias-end", "0", "--hands", "2",
-         "--out", "runs/no_heat_zero"],
+        [sys.executable, "train.py", "--heat-fold-bias", "0.15", "--heat-fold-bias-end", "0",
+         "--hands", "2", "--out", "runs/no_heat_zero"],
         capture_output=True, text=True,
     )
     text = proc.stderr + proc.stdout

@@ -3,7 +3,9 @@ import torch
 
 import bootstrap  # noqa: F401
 from gae import generalized_advantage, ppo_policy_loss
-from model import PokerNet
+import torch.nn as nn
+
+from model import HIDDEN, PokerNet, recurrent_layers, trunk_param_count
 from features import feat_dim
 
 
@@ -36,11 +38,16 @@ def test_ppo_clip_caps_a_large_positive_ratio():
 
 
 def test_trunk_stays_export_sized():
-    net = PokerNet(feat_dim(), 256)
+    net = PokerNet(feat_dim())
     n = sum(p.numel() for p in net.parameters())
     assert feat_dim() == 120
-    assert n == 98567
+    assert net.hidden == HIDDEN == 128
+    assert n == trunk_param_count(120, 128) == 113415
     assert net.pi.out_features == 4 and net.size.out_features == 2
+    layers = recurrent_layers(net)
+    assert len(layers) == 1 and isinstance(layers[0], nn.GRU) and layers[0].num_layers == 1
+    assert any(isinstance(m, nn.GELU) for m in net.modules())
+    assert not any(isinstance(m, nn.ReLU) for m in net.modules())
 
 
 if __name__ == "__main__":

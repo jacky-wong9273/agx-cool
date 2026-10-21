@@ -1,9 +1,14 @@
 """Learnable continuous actors and frozen opponents (v8, discrete v1, H1-v7, best3, escalators).
 
-The learnable policy is the continuous-v1 trunk: 4-way class plus a latent
-raise size. Illegal classes are probability 0. A sampled raise is mapped with
-the same z→chips function the exporter uses, which clamps into
-[minRaiseTo, maxRaiseTo - 1].
+The learnable policy is the GRU trunk: 4-way class plus a latent raise size.
+Hidden state is per hand and is passed in by the table loop; this module
+does not keep it on the actor. Illegal classes are probability 0. A sampled
+raise is mapped with the same z→chips function the exporter uses, which
+clamps into [minRaiseTo, maxRaiseTo - 1].
+
+Frozen MAIN v8 snapshots are the old ReLU MLP (`ContinuousMLP`). A GRU
+best3 snapshot stays recurrent and carries h the same way a learnable net
+does.
 
 Frozen continuous opponents play greedy (argmax, z = μ), which is how the
 MAIN v8 tip acts. The discrete TEST v1 net stays a 6-way head and is only an
@@ -18,7 +23,7 @@ import torch
 import bootstrap  # noqa: F401
 import h1v7
 from gae import legal_behavior_probs
-from model import PokerNet, masked_logits
+from model import ContinuousMLP, PokerNet, masked_logits
 from poker import ALLIN, CHECK_CALL, FOLD, RAISE
 from sizing import EXPLORE_STD, behavior_size_log_prob, latent_to_chips, pot_fraction, split_size
 
@@ -120,17 +125,40 @@ def _raise_to_or_none(cls, z, view, mask):
     return to
 
 
-def act_continuous(net, feats, masks, views, temp, eps, greedy, collect_logp):
+def _stack_hidden(net, h, batch):
+    """[B, H] float32 on CPU. None rows are the hand reset (zeros)."""
+    rows = []
+    items = h if h is not None else [None] * batch
+    if len(items) != batch:
+        raise RuntimeError(f"hidden batch {len(items)} != decisions {batch}")
+    for item in items:
+        if item is None:
+            rows.append(torch.zeros(net.hidden))
+        else:
+            rows.append(item.detach().float().cpu().view(-1))
+    return torch.stack(rows, 0)
+
+
+def act_continuous(net, feats, masks, views, temp, eps, greedy, collect_logp, h=None):
     """One batched continuous forward. Returns a list of decision dicts.
 
     A decision the mask cannot legally send has 'illegal': True. The table
     loop aborts on that. collect_logp stores the behavior log-prob of the
     sampled (class, z), which PPO uses as log π_old.
+
+    Recurrent nets consume `h` (one vector per row, or None for a new hand)
+    and return the next h on the decision. MLP opponents ignore h.
     """
     x = torch.from_numpy(np.stack(feats))
     m = torch.tensor(np.asarray(masks, dtype=bool))
+    recurrent = bool(getattr(net, "recurrent", False))
+    h_tensor = _stack_hidden(net, h, len(feats)) if recurrent else None
     with torch.no_grad():
-        logits, size, value = net(x)
+        if recurrent:
+            logits, size, value, h_out = net(x, h_tensor)
+        else:
+            logits, size, value = net(x)
+            h_out = None
         mu, std = split_size(size)
         probs = legal_behavior_probs(logits, m, float(temp), float(eps))
         if float(probs[~m].abs().sum()) != 0.0:
@@ -156,7 +184,7 @@ def act_continuous(net, feats, masks, views, temp, eps, greedy, collect_logp):
         zj = float(z[j])
         to = _raise_to_or_none(ai, zj, view, masks[j])
         illegal = (ai == RAISE and to is None) or (ai != RAISE and not masks[j][ai])
-        out.append({
+        rec = {
             "cls": ai,
             "to": to,
             "z": zj if ai == RAISE else 0.0,
@@ -164,7 +192,10 @@ def act_continuous(net, feats, masks, views, temp, eps, greedy, collect_logp):
             "value": float(value[j]),
             "illegal": illegal,
             "pot_frac": pot_fraction(to, view) if (ai == RAISE and to is not None) else None,
-        })
+        }
+        if h_out is not None:
+            rec["h"] = h_out[j].detach().cpu()
+        out.append(rec)
     return out
 
 
@@ -176,8 +207,10 @@ class LearnableActor:
     def sync_from(self, device_net):
         self.net.load_state_dict({k: v.detach().cpu() for k, v in device_net.state_dict().items()})
 
-    def act(self, feats, masks, views, temp, eps, greedy, collect_logp):
-        return act_continuous(self.net, feats, masks, views, temp, eps, greedy, collect_logp and not greedy)
+    def act(self, feats, masks, views, temp, eps, greedy, collect_logp, h=None):
+        return act_continuous(
+            self.net, feats, masks, views, temp, eps, greedy, collect_logp and not greedy, h,
+        )
 
 
 class FrozenContinuousActor:
@@ -188,8 +221,8 @@ class FrozenContinuousActor:
         self.net.eval()
         self.name = name
 
-    def act(self, feats, masks, views, temp, eps, greedy, collect_logp):
-        return act_continuous(self.net, feats, masks, views, 1.0, 0.0, True, False)
+    def act(self, feats, masks, views, temp, eps, greedy, collect_logp, h=None):
+        return act_continuous(self.net, feats, masks, views, 1.0, 0.0, True, False, h)
 
 
 class FrozenDiscreteActor:
@@ -198,7 +231,7 @@ class FrozenDiscreteActor:
         self.net.eval()
         self.name = name
 
-    def act(self, feats, masks, views, temp, eps, greedy, collect_logp):
+    def act(self, feats, masks, views, temp, eps, greedy, collect_logp, h=None):
         x = torch.from_numpy(np.stack(feats))
         with torch.no_grad():
             logits = self.net(x)
@@ -250,7 +283,7 @@ class RuleActor:
         self.name = name
         self.act_fn = act_fn or h1v7.act
 
-    def act(self, feats, masks, views, temp, eps, greedy, collect_logp):
+    def act(self, feats, masks, views, temp, eps, greedy, collect_logp, h=None):
         out = []
         for view, mask in zip(views, masks):
             js = self.act_fn(view)
@@ -275,18 +308,35 @@ class RuleActor:
         return out
 
 
+def _gru_shapes(sd):
+    w = sd["gru.weight_ih_l0"]
+    hidden = int(w.shape[0] // 3)
+    d_in = int(w.shape[1])
+    return d_in, hidden
+
+
 def load_continuous(path):
     path = str(path)
     if path.endswith(".js"):
         net = net_from_js(path)
-        return net, {"arch": "continuous-js", "source": path, "rounded": True}
+        trunk = "gru" if getattr(net, "recurrent", False) else "mlp"
+        return net, {"arch": "continuous-js", "source": path, "rounded": True, "trunk": trunk}
     ck = torch.load(path, map_location="cpu", weights_only=False)
     sd = ck["state_dict"] if isinstance(ck, dict) and "state_dict" in ck else ck
     if "size.weight" not in sd or tuple(sd["pi.weight"].shape)[0] != 4:
         raise ValueError(f"{path} is not a continuous 4-way net (refusing a discrete head)")
-    d_in = int(ck.get("d_in", sd["fc1.weight"].shape[1])) if isinstance(ck, dict) else int(sd["fc1.weight"].shape[1])
-    hidden = int(ck.get("hidden", sd["fc1.weight"].shape[0])) if isinstance(ck, dict) else int(sd["fc1.weight"].shape[0])
-    net = PokerNet(d_in, hidden)
+    if "gru.weight_ih_l0" in sd:
+        d_in, hidden = _gru_shapes(sd)
+        if isinstance(ck, dict):
+            d_in = int(ck.get("d_in", d_in))
+            hidden = int(ck.get("hidden", hidden))
+        net = PokerNet(d_in, hidden)
+    elif "fc1.weight" in sd:
+        d_in = int(ck.get("d_in", sd["fc1.weight"].shape[1])) if isinstance(ck, dict) else int(sd["fc1.weight"].shape[1])
+        hidden = int(ck.get("hidden", sd["fc1.weight"].shape[0])) if isinstance(ck, dict) else int(sd["fc1.weight"].shape[0])
+        net = ContinuousMLP(d_in, hidden)
+    else:
+        raise ValueError(f"{path} is neither a GRU trunk nor a continuous MLP")
     net.load_state_dict(sd)
     net.eval()
     return net, ck if isinstance(ck, dict) else {"state_dict": sd}
@@ -314,17 +364,31 @@ def net_from_js(path):
     j = text.index(";", i)
     W = json.loads(text[i + len("const W = "):j])
     hidden = int(W["h"])
-    d_in = len(W["w1"]) // hidden
-    net = PokerNet(d_in, hidden)
     with torch.no_grad():
-        net.fc1.weight.copy_(torch.tensor(W["w1"], dtype=torch.float32).reshape(hidden, d_in))
-        net.fc1.bias.copy_(torch.tensor(W["b1"], dtype=torch.float32))
-        net.fc2.weight.copy_(torch.tensor(W["w2"], dtype=torch.float32).reshape(hidden, hidden))
-        net.fc2.bias.copy_(torch.tensor(W["b2"], dtype=torch.float32))
-        net.pi.weight.copy_(torch.tensor(W["wp"], dtype=torch.float32).reshape(4, hidden))
-        net.pi.bias.copy_(torch.tensor(W["bp"], dtype=torch.float32))
-        net.size.weight.copy_(torch.tensor(W["ws"], dtype=torch.float32).reshape(2, hidden))
-        net.size.bias.copy_(torch.tensor(W["bs"], dtype=torch.float32))
+        if "w_ih" in W:
+            d_in = len(W["w_ih"]) // (3 * hidden)
+            net = PokerNet(d_in, hidden)
+            net.gru.weight_ih_l0.copy_(torch.tensor(W["w_ih"], dtype=torch.float32).reshape(3 * hidden, d_in))
+            net.gru.weight_hh_l0.copy_(torch.tensor(W["w_hh"], dtype=torch.float32).reshape(3 * hidden, hidden))
+            net.gru.bias_ih_l0.copy_(torch.tensor(W["b_ih"], dtype=torch.float32))
+            net.gru.bias_hh_l0.copy_(torch.tensor(W["b_hh"], dtype=torch.float32))
+            net.proj.weight.copy_(torch.tensor(W["w_proj"], dtype=torch.float32).reshape(hidden, hidden))
+            net.proj.bias.copy_(torch.tensor(W["b_proj"], dtype=torch.float32))
+            net.pi.weight.copy_(torch.tensor(W["wp"], dtype=torch.float32).reshape(4, hidden))
+            net.pi.bias.copy_(torch.tensor(W["bp"], dtype=torch.float32))
+            net.size.weight.copy_(torch.tensor(W["ws"], dtype=torch.float32).reshape(2, hidden))
+            net.size.bias.copy_(torch.tensor(W["bs"], dtype=torch.float32))
+        else:
+            d_in = len(W["w1"]) // hidden
+            net = ContinuousMLP(d_in, hidden)
+            net.fc1.weight.copy_(torch.tensor(W["w1"], dtype=torch.float32).reshape(hidden, d_in))
+            net.fc1.bias.copy_(torch.tensor(W["b1"], dtype=torch.float32))
+            net.fc2.weight.copy_(torch.tensor(W["w2"], dtype=torch.float32).reshape(hidden, hidden))
+            net.fc2.bias.copy_(torch.tensor(W["b2"], dtype=torch.float32))
+            net.pi.weight.copy_(torch.tensor(W["wp"], dtype=torch.float32).reshape(4, hidden))
+            net.pi.bias.copy_(torch.tensor(W["bp"], dtype=torch.float32))
+            net.size.weight.copy_(torch.tensor(W["ws"], dtype=torch.float32).reshape(2, hidden))
+            net.size.bias.copy_(torch.tensor(W["bs"], dtype=torch.float32))
     net.eval()
     return net
 
@@ -336,5 +400,5 @@ class Population:
     def put(self, kind, ident, actor):
         self.actors[(kind, ident)] = actor
 
-    def act(self, key, feats, masks, views, temp, eps, greedy, collect_logp):
-        return self.actors[key].act(feats, masks, views, temp, eps, greedy, collect_logp)
+    def act(self, key, feats, masks, views, temp, eps, greedy, collect_logp, h=None):
+        return self.actors[key].act(feats, masks, views, temp, eps, greedy, collect_logp, h)

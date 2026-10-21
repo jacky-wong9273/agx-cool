@@ -1,8 +1,25 @@
-# poker-v10 — league, GAE/PPO, two tables of 6
+# poker-v10 — league, GAE/PPO, GRU trunk
 
-Offline trainer for Jacky's compute node. **Not a tip.** Does not replace `poker/runscript.js`, does not post to agx.cool, and does not move MAIN or TEST.
+Offline trainer for Jacky's compute node. **Not a tip.** Does not replace `poker/runscript.js`, does not post to agx.cool, and does not move MAIN or TEST. MAIN v9 stays the live tip.
 
-Why this paradigm exists: [docs/poker/v10/README.md](../../docs/poker/v10/README.md). Formulas: [DESIGN.md](DESIGN.md). The Expert why for the train-only cuts is [docs/poker/DESIGN_v10_anti_allin_war.md](../../docs/poker/DESIGN_v10_anti_allin_war.md) (MAIN v8 LEARN + anti-war notes). Tip held. `--feat-bump 0`. True mbb is the raw chip delta. No match-standing in the reward or the features.
+## Why
+
+PR #91 fail-closed a foldbot with a heat anneal, higher explore floors, and `fold_dist_abort`. The local GAE still made fold the safest action: a mild fold value, a heat nudge toward fold/call, and a heavy clamp on continues. This revision changes that credit assignment and gives the policy one recurrent layer, so a multi-street hand is state instead of a deeper feed-forward stack. Heat is no longer the anti-war tool.
+
+## What
+
+- **Trunk.** Single-layer GRU, hidden 128, then `Linear(128→128) → GELU` and the same heads (4-way class, size μ/log σ, value). Input stays the 120-d continuous-v1 vector. `--feat-bump` stays 0. Hidden state resets at every hand boundary. There is no cross-hand state on the tip path.
+- **Step rewards, in GAE units** (`--reward-scale 1000`, so 1 bb = 0.1). Ordinary fold **−0.02**. Free-check fold (`toCall = 0` and check is legal) **−0.20**. Check **+0.01**. Raise, reraise, and call keep the raw chip delta through the existing GAE (γ = 1, λ = 0.95). The chip delta is added on the last decision only.
+- **Clamp off.** `--reward-cap-bb` and `--spr-jam-cap-bb` default to 0. Logged `roll_mbb` is always the raw chip delta / 10. The fold and check constants are not added to it.
+- **Heat off.** `--heat-fold-bias` defaults to 0, and `heat_fold_loss` is not added. A positive bias is an opt-in leftover, not the war fix.
+- **Kept.** `fold_dist_abort` at 5M table-hands, fold mass ≥ 0.85, K = 3. Explore floors `ent1 = 0.008`, `eps1 = 0.05`, `temp1 = 1.0`.
+- **Tip math, still not a tip.** The exported `act(view)` runs the same GRU and GELU in JS. Each call rebuilds this seat's decision sequence from the hand history and replays from h = 0. The platform does not store h. Measured Gaussian export: **1163 KiB** against the only source cap in this tree, **4096 KiB** (`docs/poker` is not on this branch; no tighter KiB cap is recorded here). `--check` on 718 views: feature max-abs 2.29e-7, sequence max-abs 2.29e-7, logit max-abs 1.20e-7, size max-abs 5.00e-7, hidden max-abs 1.34e-6, 0 illegal, act mean **0.159 ms**, worst **6.677 ms**. Production gates used by the tests are 20 ms mean and 50 ms worst. H = 128 fits both gates, so it was not reduced.
+
+Formulas: [DESIGN.md](DESIGN.md). The older Expert note for the PR #61 cuts remains historical: [docs/poker/DESIGN_v10_anti_allin_war.md](../../docs/poker/DESIGN_v10_anti_allin_war.md) is not in this branch. True mbb is the raw chip delta. No match-standing in the reward or the features.
+
+## Checkpoint migration
+
+A ReLU MLP `.pt` from before this trunk **does not load**. `PokerNet` weights are `gru.*` and `proj.*`, not `fc1` / `fc2`. `--resume` of an MLP `latest.pt` exits with a migrate error. Start a fresh `--out`. Frozen MAIN v8 is still loaded as an opponent through `ContinuousMLP`; it is not a resume source and it is not this tip.
 
 ## Version names
 
@@ -36,7 +53,7 @@ Stdout prints `table=` and `seat/bot=` on the same line. `eval.csv` has both col
 
 PFSP weights an opponent by how often the learnable seats lose to it and by how negative their mbb is against it. Unseen opponents start at weight 1. Flags: `--pfsp-floor` (0.05), `--pfsp-power` (1), `--pfsp-mbb-scale` (100).
 
-The learnable update is GAE(λ) + clipped PPO. Flags: `--clip-eps` (0.2), `--gae-lambda` (0.95), `--gamma` (1), `--ppo-epochs` (3), `--vcoef` (0.5), plus the entropy / temperature / ε anneal. Schedule ends are entropy 0.008, ε 0.05, temperature 1.0. The raise head is the continuous latent. `z = 0` is a 1× pot size. Discrete 0.5 / 1 / 2 pot buckets are not used for training or export.
+The learnable update is GAE(λ) + clipped PPO on whole hands, so the GRU is replayed from h = 0 on each hand inside the update. Flags: `--clip-eps` (0.2), `--gae-lambda` (0.95), `--gamma` (1), `--ppo-epochs` (3), `--vcoef` (0.5), plus the entropy / temperature / ε anneal. Schedule ends are entropy 0.008, ε 0.05, temperature 1.0. The raise head is the continuous latent. `z = 0` is a 1× pot size. Discrete 0.5 / 1 / 2 pot buckets are not used for training or export. Hidden size defaults to 128.
 
 Best-3 is still greedy fixed-deal self-play. The same line prints greedy mbb vs v8, vs H1-v7, and vs discrete v1. A score is flagged (not saved, not used as an opponent) when hands are under `--spike-min-hands` (50,000) or when mbb is above `--spike-mbb` (80) before `--spike-mature-hands` (200,000). That is the net4-at-5k trap.
 
@@ -46,9 +63,12 @@ Defaults are the signed cuts. Details and the tip-versus-train table: [DESIGN.md
 
 | Flag | Default | What it does |
 | --- | --- | --- |
-| `--reward-cap-bb` | 80 (0 = off) | GAE winsorize. Logs stay on the raw delta. AA/KK/QQ skip it. |
-| `--spr-jam-cap-bb` | 40 (0 = off) | Tighter GAE cap when the hand ended all-in and effective SPR > `--spr-jam-thr` (6). Mild winsorize. AA/KK/QQ skip it. |
-| `--heat-fold-bias` / `--heat-fold-bias-end` | 0.15 → 0.03 nats (0 = off) | Post-mask nudge toward fold/call when `pf_raise_n >= 2`. Anneals on `hands/target` to a 0.03 residual. Not on the first 3bet. AA/KK/QQ get 0. |
+| `--fold-penalty` | −0.02 | R1. GAE units on an ordinary fold (`toCall > 0`). |
+| `--free-check-fold-penalty` | −0.20 | R2. GAE units when the seat folds with `toCall = 0` and check legal. |
+| `--check-bonus` | +0.01 | R3. GAE units on a check. A call does not get it. |
+| `--reward-cap-bb` | 0 (off) | Optional GAE winsorize. Logs stay on the raw delta. AA/KK/QQ skip it when it is on. |
+| `--spr-jam-cap-bb` | 0 (off) | Optional tighter GAE cap on a deep all-in. Off with the outer cap. |
+| `--heat-fold-bias` / `--heat-fold-bias-end` | 0 → 0.03 nats, and the loss is not applied | Opt-in only. Default 0 does not add `heat_fold_loss`. |
 | `--escalators` / `--no-escalators` | on | Adds esc3, esc4, esc5. Does not remove best3, v8, discrete v1, or H1-v7. |
 | `--escalator-floor` / `--escalator-cap` | 0.40 / 1.50 | Unseen escalator prior, then a clamp so they cannot fill the pool. |
 | `--min-post-potfrac` / `--size-aux-coef` | 0.25 / 0.03 | Size-mean push when a taken postflop raise is under 0.25 pot. Does not change `latent_to_chips`. |
@@ -56,7 +76,7 @@ Defaults are the signed cuts. Details and the tip-versus-train table: [DESIGN.md
 | `--calldown-bonus` | 0.02 | Call facing a postflop bet with made ≥ pair. |
 | `--feat-bump` | 0 | Any other value aborts. Resume aborts on a mismatched checkpoint. |
 
-Stdout keeps `roll_mbb` as the true rolling mbb and adds `roll_mbb_train` plus `train_cap_hit`, `heat_spots`, `post_potfrac_p50`, `checkback_rate`, `call_facing_bet_rate`, `premium_allin_rate`, `premium_raise_rate`, and `fold_streak`. Size, check-back, and call-down aux anneal from the flag to one fifth of it. They must be ≤ 0.05. The heat bias anneals on its own line from 0.15 to 0.03. After 5M table-hands, three consecutive log windows with fold mass ≥ 0.85 exit non-zero (`stop_reason=fold_dist_abort`), mark `latest.pt` not tippable, and skip `export_net0.pt`. `--resume` of that file is refused.
+Stdout keeps `roll_mbb` as the true rolling mbb and adds `roll_mbb_train` plus `train_cap_hit`, `heat_spots`, `post_potfrac_p50`, `checkback_rate`, `call_facing_bet_rate`, `premium_allin_rate`, `premium_raise_rate`, and `fold_streak`. Size, check-back, and call-down aux anneal from the flag to one fifth of it. They must be ≤ 0.05. Heat is off unless `--heat-fold-bias` is positive; that opt-in still anneals toward 0.03 and does not increase. After 5M table-hands, three consecutive log windows with fold mass ≥ 0.85 exit non-zero (`stop_reason=fold_dist_abort`), mark `latest.pt` not tippable, and skip `export_net0.pt`. `--resume` of that file is refused. `--resume` of a ReLU MLP checkpoint is also refused.
 
 ## Run (RTX 4080)
 
@@ -121,8 +141,8 @@ sbatch train.sbatch
 
 ## Size
 
-- Params per net: **98,567**. Exported policy + size: **98,310**. Value head stays out of the JS.
-- Gaussian smoke export: **982 KiB** (source cap 4096 KiB). `--check` on that file: 718 views, feature max-abs 2.29e-7, logit max-abs 7.21e-7, size max-abs 9.34e-7, 0 size-map mismatches, 0 action mismatches, **0 illegal**, 0.176 ms/act.
+- Params per net: **113,415** at H = 128 (one GRU, GELU projection, value head included). Value head stays out of the JS.
+- Gaussian smoke export: **1163 KiB** (production source cap 4096 KiB). `--check`: 718 views, feature max-abs 2.29e-7, sequence max-abs 2.29e-7, logit max-abs 1.20e-7, size max-abs 5.00e-7, hidden max-abs 1.34e-6, 0 size-map mismatches, 0 action mismatches, **0 illegal**, act mean 0.159 ms, worst 6.677 ms. Gates are 20 ms mean and 50 ms worst. H = 128 was kept.
 - CPU smoke: 400 table-hands, 200 seat-hands/bot, 2,953 decisions, 1,641 learnable, **illegal 0**, behavior `raise_potx` 1.08–1.33. Greedy at h=400 flagged `early hands 400 < 50000` for every net (`saved=[]`, `league_best=0`) and still printed `vs_v8` / `vs_h1v7` / `vs_discrete`. A `--resume` to 408 table-hands stayed at illegal 0. A continuous-v1 `latest.pt` is refused.
 
 ## Tests
@@ -134,6 +154,7 @@ python test_gae.py
 python test_league.py
 python test_h1v7.py
 python test_cuts.py
+python test_rnn_fold.py
 node test_mask.js
 ```
 

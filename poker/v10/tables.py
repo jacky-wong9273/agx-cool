@@ -10,7 +10,13 @@ import random
 import bootstrap  # noqa: F401
 from features import featurize
 from poker import ALLIN, RAISE, play_hand
-from reward_xform import spr_of
+from reward_xform import (
+    CHECK_BONUS,
+    FOLD_PENALTY,
+    FREE_CHECK_FOLD_PENALTY,
+    shape_step_reward,
+    spr_of,
+)
 from spots import context_from_view
 
 
@@ -37,6 +43,9 @@ def play_tables(population, seatings, seeds_rng, temp, eps, greedy, collect, spr
         play_hand(n, seeds_rng.randrange(n), random.Random(seeds_rng.getrandbits(48)))
         for _ in range(k_n)
     ]
+    # One hand per table. Hidden state starts at zero here and is dropped
+    # when play_tables returns, so the next hand cannot see this h.
+    h_bank = [[None for _ in range(n)] for _ in range(k_n)]
     req = [None] * k_n
     res = [None] * k_n
     traj = [[[] for _ in range(n)] for _ in range(k_n)]
@@ -56,17 +65,20 @@ def play_tables(population, seatings, seeds_rng, temp, eps, greedy, collect, spr
                 continue
             seat, view, mask = req[k]
             key = seatings[k][seat]
-            groups[key].append((k, seat, featurize(view), list(mask), view))
+            groups[key].append((k, seat, featurize(view), list(mask), view, h_bank[k][seat]))
         for key, items in groups.items():
             feats = [it[2] for it in items]
             masks = [it[3] for it in items]
             views = [it[4] for it in items]
+            hiddens = [it[5] for it in items]
             kind, ident = key
             want_logp = collect and kind == "learn" and not greedy
-            decided = population.act(key, feats, masks, views, temp, eps, greedy, want_logp)
+            decided = population.act(key, feats, masks, views, temp, eps, greedy, want_logp, hiddens)
             if len(decided) != len(items):
                 raise RuntimeError(f"actor {key} returned {len(decided)} actions for {len(items)} spots")
-            for (k, seat, feat, mask, view), dec in zip(items, decided):
+            for (k, seat, feat, mask, view, _h_in), dec in zip(items, decided):
+                if dec.get("h") is not None:
+                    h_bank[k][seat] = dec["h"]
                 if dec.get("illegal") or not mask[dec["cls"]]:
                     raise RuntimeError(
                         f"illegal action actor={key} cls={dec.get('cls')} to={dec.get('to')} "
@@ -135,19 +147,43 @@ def play_tables(population, seatings, seeds_rng, temp, eps, greedy, collect, spr
     }
 
 
-def learnable_returns(traj_seat, delta, reward_scale, gamma, lam, train_delta=None, min_post_potfrac=0.25):
+def learnable_returns(
+    traj_seat,
+    delta,
+    reward_scale,
+    gamma,
+    lam,
+    train_delta=None,
+    min_post_potfrac=0.25,
+    fold_penalty=FOLD_PENALTY,
+    free_check_fold_penalty=FREE_CHECK_FOLD_PENALTY,
+    check_bonus=CHECK_BONUS,
+):
     """GAE for one learnable seat. Empty if that seat never acted.
 
-    The terminal target is `train_delta` when given, else the raw chip delta.
-    Per-decision `bonus` (check-back / call-down) is added on that step only.
-    Neither bonus nor the clamp is the logged mbb. Heat and size-shortfall
-    flags ride along for the PPO aux; they are not features.
+    The terminal target is `train_delta` when given, else the raw chip delta,
+    and it is added only on the last decision. R1–R3 (and any aux `bonus`)
+    sit on the decision that took the action. Neither shaping nor a clamp
+    is the logged mbb. Heat and size-shortfall flags ride along for the PPO
+    aux; they are not features.
     """
     from gae import generalized_advantage
     if not traj_seat:
         return []
     used = float(delta if train_delta is None else train_delta)
-    rewards = [float(step.get("bonus") or 0.0) for step in traj_seat]
+    rewards = []
+    for step in traj_seat:
+        rewards.append(
+            float(step.get("bonus") or 0.0)
+            + shape_step_reward(
+                step["a"],
+                step.get("to_call") or 0,
+                bool(step.get("check_legal")),
+                fold_penalty=fold_penalty,
+                free_check_fold_penalty=free_check_fold_penalty,
+                check_bonus=check_bonus,
+            )
+        )
     rewards[-1] += used / float(reward_scale)
     values = [step["v"] for step in traj_seat]
     adv, ret = generalized_advantage(rewards, values, gamma, lam)
