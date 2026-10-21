@@ -300,6 +300,9 @@ from tank.v8.constants import (
     V810_WARM_LR,
     V810_WARM_LR_END,
     V810_WARM_ROUNDS,
+    SAMPLE_EARLY_EVERY,
+    SAMPLE_EARLY_ROUNDS,
+    SAMPLE_LATE_EVERY,
     VALUE_SCALE,
     VALUE_SCALE_RANK,
     WASTED_SHOT,
@@ -716,8 +719,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument(
         "--sample-every",
         type=int,
-        default=20,
-        help="write a readable dump of that training round; 0 disables",
+        default=None,
+        help=(
+            "readable round dump. Omit for the staged default (Jacky 2026-10-21): "
+            "at most one sample per 100 rounds through round 1000, then one per 1000. "
+            "0 disables. A positive N dumps every N rounds and is not the default"
+        ),
     )
     for flag in REMOVED_FLAGS:
         p.add_argument(flag, dest=_removed_dest(flag), default=None, help=argparse.SUPPRESS)
@@ -818,6 +825,42 @@ def log_this_round(round_no: int, cap: int) -> bool:
         return True
     number = int(round_no)
     return number % LOG_EVERY_ROUNDS == 0 or number == int(cap)
+
+
+def sample_due(round_no: int, sample_every: int | None) -> bool:
+    """Whether this training round writes a readable sample.
+
+    Jacky 2026-10-21: the built-in default is staged, not a flat dump every
+    20 rounds. Rounds 1 through ``SAMPLE_EARLY_ROUNDS`` (1000) are due at
+    most once per ``SAMPLE_EARLY_EVERY`` (100) rounds. Later rounds are due
+    once per ``SAMPLE_LATE_EVERY`` (1000) rounds. ``sample_every`` of 0, or
+    any other non-positive value, writes nothing. A positive ``sample_every``
+    is a flat override.
+    """
+    number = int(round_no)
+    if number <= 0:
+        return False
+    if sample_every is None:
+        if number <= SAMPLE_EARLY_ROUNDS:
+            return number % SAMPLE_EARLY_EVERY == 0
+        return number % SAMPLE_LATE_EVERY == 0
+    every = int(sample_every)
+    if every <= 0:
+        return False
+    return number % every == 0
+
+
+def sample_cadence_text(sample_every: int | None) -> str:
+    """Log and summary label for the sample schedule."""
+    if sample_every is None:
+        return (
+            f"staged({SAMPLE_EARLY_EVERY} through {SAMPLE_EARLY_ROUNDS}, "
+            f"then {SAMPLE_LATE_EVERY})"
+        )
+    every = int(sample_every)
+    if every <= 0:
+        return "off"
+    return str(every)
 
 
 def round_log(msg: str) -> None:
@@ -3607,7 +3650,7 @@ def main(argv: list[str] | None = None) -> dict:
         f"star_warmup_coef={args.star_warmup_coef:g} star_warmup_wave={args.star_warmup_wave} "
         f"star_warmup_center={args.star_warmup_center:g} breadcrumb={args.breadcrumb} "
         f"breadcrumb_full={args.breadcrumb_full:g} place_key={args.place_key} "
-        f"sample_every={args.sample_every} "
+        f"sample_every={sample_cadence_text(args.sample_every)} "
         f"idle_penalty={args.idle_penalty:g} star_denied={args.star_denied:g} "
         f"forfeit_rate={args.forfeit_rate:g} forfeit_ema={args.forfeit_ema:g} bridge={args.bridge} "
         f"curriculum={args.curriculum} stage_rounds={','.join(str(n) for n in args.stage_rounds)} "
@@ -3846,7 +3889,7 @@ def main(argv: list[str] | None = None) -> dict:
                         forfeit_rate = next_forfeit_rate(forfeit_rate, measured, args.forfeit_ema)
                     league_txt = "none" if measured is None else f"{measured:.4f}"
                     round_log(f"  forfeit-rate used={used_rate:.4f} league={league_txt} next={forfeit_rate:.4f}")
-                if args.sample_every > 0 and phase_round % args.sample_every == 0:
+                if sample_due(phase_round, args.sample_every):
                     doc = round_sample(phase_round, stats, loss_rows, lr_now, ent_now, args)
                     doc["phase"] = phase
                     doc["rounds_cap"] = cap
@@ -4096,6 +4139,7 @@ def main(argv: list[str] | None = None) -> dict:
             "entropy": args.entropy,
             "entropy_end": args.entropy_end,
             "sample_every": args.sample_every,
+            "sample_cadence": sample_cadence_text(args.sample_every),
             "log_file": args.log_file,
             "last_checkpoint": str(out / "checkpoints" / "last"),
             "ticks": args.ticks,

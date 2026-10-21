@@ -49,6 +49,14 @@ Three trunks, bomb on the shoot head, dense rank +0.15 / +0.05 / 0 / 0 on the mo
 
 The tip gate is unchanged: a held check can write `tip.json` only in the late block. A 2-round smoke is warm and writes none. `tank/runscript.js` is not written.
 
+### Standing ops (Jacky 2026-10-21)
+
+**Why.** A flat `--sample-every 20` on an 80000-round run writes about 4000 readable dumps. Jacky reads those by hand. The standing cadence keeps a look at the opening and then thins out. `tank/v8/train.sbatch` is how a copied `tank/` folder is submitted. A train branch that drops that file, or replaces it with a symlink, does not submit.
+
+**What.** Omit `--sample-every` and the trainer uses the built-in staged default. Rounds 1–1000 write a sample on 100, 200, …, 1000 (at most one per 100 rounds). After round 1000 the trainer writes one sample per 1000 rounds (2000, 3000, …). `--sample-every 0` writes no samples. A positive `--sample-every N` is a flat override and is not the default. The round number is the phase round the log already prints (`round N/cap`, or `warm N/cap` when that phase exists).
+
+`tank/v8/train.sbatch` stays a real file in `tank/v8` on train branches, not a symlink. Copy `tank/` and submit from that folder. This does not change the tip gate: a held check can write `tip.json` only in the late block.
+
 ### Input features
 
 `feature_ranges()` is the 348-vector. `split_input_ranges()` adds the two ability-ahead inputs that move and shoot read. `start` is inclusive and `end` is exclusive.
@@ -1539,7 +1547,7 @@ PPO is factored across move, aim, fire, and util. Under v8.6 every seat is locke
 | `--eval-every` | 20 | 20 | Held-league period, full phase only. `0` disables periodic checks. |
 | `--eval-rounds` | 3 | 1 | Greedy partitions inside each held league. |
 | `--scripted-tables` | 3 | 1 | v5/v6 tables inside each held league. |
-| `--sample-every` | 20 | 20 | Readable dump of that training round. `0` disables. |
+| `--sample-every` | staged | staged | Jacky 2026-10-21. Omit the flag: at most one sample per 100 rounds through round 1000, then one sample per 1000 rounds. `0` writes nothing. A positive N is a flat override. The old default of 20 is not the default. |
 | `--device` | `auto` | `auto` | `cuda` when present, else `cpu`. |
 | `--seed` | 20261015 | 20261015 | |
 | `--out` | `tank/v8/exports` | same | Exports, checkpoints, samples, logs. |
@@ -1619,12 +1627,19 @@ Under the old default init, the std and trunk-scale checks fail.
 
 Jacky reads these by hand and sends them back for strategy notes. They are not a score.
 
-Every `--sample-every` training rounds (default 20) the trainer writes that round under `tank/v8/exports/samples/rNNNN/`:
+Jacky 2026-10-21 replaced the flat default of one sample every 20 rounds. That rate writes thousands of dumps on an 80000-round run. Omit `--sample-every` and the built-in schedule is staged:
+
+- Rounds 1–1000: at most one sample per 100 rounds, written on 100, 200, …, 1000.
+- After round 1000: one sample per 1000 rounds, written on 2000, 3000, and so on.
+
+`--sample-every 0` writes nothing. A positive `--sample-every N` is a flat override (every N rounds of that phase) and is not the default. The round number is the phase round in the log.
+
+The trainer writes that round under `tank/v8/exports/samples/rNNNN/`:
 
 - `round.md` — the page to read. The header line names the shell rules, the fire guard, and the wasted-shot charge. A reward-terms line (the same means as the console `reward-terms` line), then three matches. Each match opens with the same board line as the console (`1/boost P1 6 (k0 s0 L3 d0)`) and a tally of `kills`, `deaths`, and `suicides`. Then a table: bot, loadout, place, official points, kills, stars, lives, deaths, suicides, shots, wasted shots, self-hits, ending hp, idle windows, and that seat's training return for the match (all reward terms, undiscounted). Then a per-term table with the same columns as the console `seat-reward` block (`| Seat | Bot | stars | kills | hp_lost | taken_out | place | idle | denied | center | wasted | Total |`). Then a short highlight list: kills, deaths (an own-bomb death is marked `own_bomb`, an own-shell death `own_shell`), and the first 8 star pickups.
 - `round.json` — the same facts, plus the training seed, the reward mode, the shell rules, the fire guard, and shaping magnitudes, the three-match partition, each match seed, each seat's reward split by term (`terms`) and by part (`parts`, named in `part_terms`), the round's `forfeit_rate` and `round_settings` (star coef, wave, center coef, net-bomb probability, mix, bridge p, seating), the PPO line (`skip` when a net had fewer than two transitions), and the round's learning rate and entropy.
 
-`P1` is first. The directory is under `tank/v8/exports/`, which is gitignored. `--sample-every 0` writes nothing. A smoke run of 2 rounds does not hit the default of 20, so it does not write a sample unless you pass `--sample-every 1`.
+`P1` is first. The directory is under `tank/v8/exports/`, which is gitignored. `--sample-every 0` writes nothing. A smoke run of 2 rounds does not reach round 100, so it does not write a sample unless you pass a positive `--sample-every` that divides one of those rounds (for example `--sample-every 1`).
 
 The log line is `sample round N wrote <path>`. The dump is one round's three matches. It does not keep a tick trace. Hits that do not kill are omitted. Star pickups after the first 8 are omitted, and the markdown says so.
 

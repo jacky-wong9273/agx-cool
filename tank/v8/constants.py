@@ -390,6 +390,15 @@ V810_WARM_LR_END = 5e-4
 V810_PATH_CLOSER_WARM = 0.20
 V810_PATH_FARTHER_WARM = 0.08
 
+# Jacky 2026-10-21 standing sample cadence. Not a flat --sample-every 20.
+# Rounds 1-1000: at most one sample per 100 rounds (due on multiples of 100,
+# including round 1000). After round 1000: one sample per 1000 rounds (due
+# on 2000, 3000, ...). --sample-every 0 writes nothing. A positive
+# --sample-every N is a flat override and is not the default.
+SAMPLE_EARLY_ROUNDS = 1000
+SAMPLE_EARLY_EVERY = 100
+SAMPLE_LATE_EVERY = 1000
+
 # Heads
 N_MOVE = 5  # wait, face N, E, S, W
 N_AIM = 8

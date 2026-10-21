@@ -5,6 +5,9 @@
 #   mkdir -p runs/slurm
 #   sbatch train.sbatch
 #
+# Standing rule (Jacky 2026-10-21): ship this file with tank/v8 on train
+# branches. It is a real file in this folder, not a symlink.
+#
 # REQUIRED before the first submit:
 #   Replace EDIT_PARTITION with the GPU partition. Not a login node.
 #
