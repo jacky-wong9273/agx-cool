@@ -1,8 +1,14 @@
 # poker-v10 design
 
-Not the tip. The engine, features, trunk, and size map are continuous-v1 (`poker/v9nn/DESIGN.md`). This file is the part that changed: who sits, how credit is assigned, and which snapshots are allowed into the frozen pool.
+Not the tip. MAIN v9 is held. This file is the train paradigm on `train/poker-v10` after the GRU + constant-fold revision.
 
-Train-only cuts (reward winsorize, 4bet+ heat nudge, escalators, mild aux) implement [docs/poker/DESIGN_v10_anti_allin_war.md](../../docs/poker/DESIGN_v10_anti_allin_war.md). That Expert note is the why. The v8 LEARN it cites is [docs/poker/LEARN_MAINv8_continuous_87jobs.md](../../docs/poker/LEARN_MAINv8_continuous_87jobs.md). Thresholds below are train config, not tip JS.
+## Why / what
+
+**Why.** PR #91 stopped a foldbot with heat, explore floors, and `fold_dist_abort`, and left the GAE geometry that made fold safest: mild fold value, a heat nudge toward fold/call, and a heavy clamp on continues.
+
+**What.** One GRU layer (H = 128) plus GELU replaces the ReLU MLP. Ordinary fold is −0.02 GAE, a free-check fold is −0.20, a check is +0.01, and raise/call credit is the raw chip delta through GAE. Clamps default off. Heat defaults off. `fold_dist_abort` and the explore floors stay. The JS tip recomputes the decision sequence from the hand history. Old MLP checkpoints do not load.
+
+The earlier anti-war note [docs/poker/DESIGN_v10_anti_allin_war.md](../../docs/poker/DESIGN_v10_anti_allin_war.md) is historical and is not in this branch. Thresholds below are train config, not a posted tip.
 
 ## Table
 
@@ -32,7 +38,9 @@ t = int(curbet + frac * (pot + toCall));  t = max(t, minRaiseTo);  legal if t < 
 
 `curbet` is `me.bet + toCall` on a spot where `canRaise` is true.
 
-Params stay **98,567** (value head included) and the export stays **98,310** weights. Same 120 → 256 → 256 trunk.
+Learnable trunk is one `nn.GRU` (120 → 128, `num_layers=1`), then `Linear(128→128)` and `GELU`, then the heads. Params are **113,415** with the value head. The export inlines the GRU, the projection, and the policy/size heads, and leaves the value head out. A Gaussian init export measured **1163 KiB** (source cap 4096 KiB) and act mean 0.159 ms / worst 6.677 ms on 718 views, inside the 20 ms / 50 ms production gates, so H stays 128. There is no second recurrent layer and no ReLU in this trunk. `ContinuousMLP` exists only so frozen MAIN v8 can sit in the pool.
+
+Each `act(view)` rebuilds hero's 120-d decisions from `view.actions` and the current public cards, starting at h = 0. Training carries h inside `play_tables` and drops it when that call returns, which is one hand. The two sequences match.
 
 ## Who sits
 
@@ -86,7 +94,7 @@ Defaults: floor 0.05, power 1, mbb scale 100. An opponent the learners lose to, 
 
 ## GAE(λ) and clipped PPO
 
-A learnable seat’s decisions in one hand are `t = 0 .. T-1`. Reward is 0 until the last decision, which receives `delta / reward_scale`. The value after the hand is 0.
+A learnable seat’s decisions in one hand are `t = 0 .. T-1`. The GRU starts at h = 0 for that hand. Step t gets R1, R2, or R3 when that action was a fold or a check, plus any narrow aux bonus. The last decision also receives `train_delta / reward_scale`. With the default caps, `train_delta` is the raw chip delta. The value after the hand is 0. The full delta is not written onto t = 0 as well.
 
 ```
 δ_t = r_t + γ V_{t+1} - V_t
@@ -127,10 +135,10 @@ True mbb is always raw chip delta / 10. PFSP `observe_table`, `roll_mbb`, greedy
 
 | | Tip, logs, PFSP, greedy | Train only |
 | --- | --- | --- |
-| Reward | raw delta, mbb = delta/10 | winsorize, then `/ --reward-scale` |
-| Features | 120-d continuous-v1, `--feat-bump 0` | same vector. Heat labels are packed beside the trajectory, not into the vector |
+| Reward | raw delta, mbb = delta/10 | R1–R3 on the step, raw chips `/ --reward-scale` on the last step. Caps default off |
+| Features | 120-d continuous-v1, `--feat-bump 0` | same vector. The GRU sees that sequence. Heat labels are not features |
 | Size map | `latent_to_chips` unchanged (`z = 0` is 1× pot) | aux on the size mean when a taken postflop raise is under `--min-post-potfrac` |
-| Heat | not in exported `act` | post-mask nudge when `pf_raise_n >= 2` |
+| Heat | not in exported `act` | default off. `heat_fold_loss` is added only when `--heat-fold-bias` > 0 |
 | Premiums | n/a | AA/KK/QQ: heat nudge is 0, winsorize skipped |
 | Opponents | best3, v8, discrete v1, H1-v7 stay | esc3 / esc4 / esc5 added |
 
@@ -140,8 +148,10 @@ True mbb is always raw chip delta / 10. PFSP `observe_table`, `roll_mbb`, greedy
 
 For every other seat:
 
-- `--reward-cap-bb` (default 80, 0 = off) clamps the GAE chip target to ± that many bb. bb = 100 chips.
-- `--spr-jam-cap-bb` (default 40, 0 = off) tightens the cap when the hand shipped an all-in and that seat's effective SPR at the jam decision is above `--spr-jam-thr` (default 6). Effective SPR is min(hero stack, largest non-folded opponent stack) / pot. The sign is kept. Deeper SPR does not shrink the 40bb cap further. This is a mild winsorize, not a multiplier that can zero the pot.
+Defaults are off (`--reward-cap-bb 0`, `--spr-jam-cap-bb 0`), so the terminal GAE target is the raw chip delta. The winsorize is still in `train_chip_delta` for an explicit opt-in:
+
+- `--reward-cap-bb` (default 0) clamps the GAE chip target to ± that many bb when it is positive. bb = 100 chips.
+- `--spr-jam-cap-bb` (default 0) tightens the cap when the hand shipped an all-in and that seat's effective SPR at the jam decision is above `--spr-jam-thr` (default 6). Effective SPR is min(hero stack, largest non-folded opponent stack) / pot. The sign is kept. Deeper SPR does not shrink the cap further.
 
 `train_cap_hit` counts learnable seat-hands whose GAE target differed from the raw delta. `roll_mbb_train` is the same rolling window on the clamped chips. It is a sanity column. It is not the score.
 
@@ -149,7 +159,7 @@ For every other seat:
 
 Packed at trajectory time from actions already on the view: `pf_raise_n`, `st_raise_n`, `pot_commit`, `facing_heat`. `facing_heat` is preflop and `pf_raise_n >= 2` (the next raise is a 4bet). One open is a 3bet spot and is not heat. There is no extra penalty on the 3bet itself. Cooling light 3bets is this nudge plus the escalators, which is cuts 2 and 3 in the Expert note.
 
-`--heat-fold-bias` (default 0.15 nats at frac 0, 0 = off) is a batch-mean gap, inside the PPO loss, between masked raise/allin log-mass and masked fold/call log-mass. Each PPO step uses `heat_fold_bias(t) = lin(0.15, 0.03, frac)` with `frac = table_hands / --hands`, the same clock as the aux terms. `--heat-fold-bias-end` is that 0.03 residual. The line is its own `lin(heat0, heat1)`, so the end stays 0.03 when the start flag changes, and a zero end is refused while the nudge is on. The bias decreases toward that floor and does not increase mid-run. The residual stays on so non-premium `pf_raise_n >= 2` rows keep a thin anti-war nudge. Illegal classes stay at −1e9. A row is skipped unless both a passive class and an aggressive class are legal. AA/KK/QQ are not in the gap. The sampler is unchanged, so export `act` does not add the bias. `heat_spots` counts decisions where the nudge applied.
+`--heat-fold-bias` defaults to **0**. `heat_fold_loss` is not added, and `heat_spots` stays 0. That replaces the old 0.15 → 0.03 anneal as the anti-war tool. The helper `heat_fold_bias(frac)` is still `lin(heat0, heat1, frac)` with end default 0.03, so an explicit positive start still anneals toward 0.03 and a zero end is refused while the nudge is on. The bias does not increase mid-run. Illegal classes stay at −1e9. A row is skipped unless both a passive class and an aggressive class are legal. AA/KK/QQ are not in the gap. The sampler is unchanged, so export `act` does not add the bias.
 
 ### Escalators
 
@@ -165,7 +175,9 @@ PFSP prior: an unseen escalator weighs `--escalator-floor` (default 0.40) instea
 
 ### Aux
 
-`--size-aux-coef`, `--checkback-bonus`, and `--calldown-bonus` must sit in [0, 0.05]. Each anneals linearly from the flag to one fifth of the flag across `table_hands / --hands`. The heat bias anneals on its own line from 0.15 to a 0.03 residual across that same `frac`.
+`--size-aux-coef`, `--checkback-bonus`, and `--calldown-bonus` must sit in [0, 0.05]. Each anneals linearly from the flag to one fifth of the flag across `table_hands / --hands`. A heat bias, only when the start flag is positive, anneals on its own line toward the 0.03 end across that same `frac`.
+
+R1–R3 are fixed GAE-unit constants, not part of that anneal. R1 is −0.02 on an ordinary fold. R2 is −0.20 on a fold when `toCall` is 0 and check is legal, and R1 is not added on top. R3 is +0.01 on a check. `|R2| = 10 × |R1|` and `|R3| = 0.5 × |R1|`. A call, raise, or all-in gets none of these. The check-back and call-down bonuses above are unchanged narrow aux on top of that.
 
 - `--min-post-potfrac` 0.25 and `--size-aux-coef` 0.03. A taken postflop raise under that fraction pushes the size mean up toward 0, the 1× pot anchor. `latent_to_chips` is not edited. `post_potfrac_p50` is the median pot fraction of learnable postflop raises in the log window.
 - `--checkback-bonus` 0.02, on that decision only, and only when the seat checks with all of: postflop, toCall = 0, in position among seats that can still act, three or more players not folded, effective SPR above `--spr-jam-thr`, weak-made (high card, or one pair that is not top pair, from the same `made()` the features use). Not a blanket check. An overpair is not paid to check. `checkback_rate` is checks / those spots.

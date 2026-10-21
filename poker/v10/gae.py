@@ -1,9 +1,11 @@
 """GAE(λ) and clipped PPO for one episodic chip-delta hand.
 
-Each learnable seat has a short decision sequence. Intermediate rewards are 0.
-The last decision of the hand receives the train chip target / reward scale.
-The trainer may winsorize that target first, and may add a per-decision
-bonus. This module does not see the raw chip delta. True mbb stays outside.
+Each learnable seat has a short decision sequence. Step rewards are the
+R1–R3 constants (and any narrow aux bonus) on that decision. The last
+decision also receives the train chip target / reward scale. The trainer
+may winsorize that chip target first; the default caps are off. This
+module does not see the raw chip delta. True mbb stays outside. The full
+chip delta is not pasted onto t = 0.
 The hand ends there, so the bootstrap value after the last step is 0.
 
 γ defaults to 1 because the episode is one hand and the score is the terminal

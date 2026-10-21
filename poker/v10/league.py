@@ -214,4 +214,8 @@ def checkpoint_feat_mismatch(ck, d_in):
         width = int(nets[0]["fc1.weight"].shape[1])
         if width != int(d_in):
             return f"fc1 in_features={width} != {d_in}"
+    if nets and isinstance(nets[0], dict) and nets[0].get("gru.weight_ih_l0") is not None:
+        width = int(nets[0]["gru.weight_ih_l0"].shape[1])
+        if width != int(d_in):
+            return f"gru in_features={width} != {d_in}"
     return None

@@ -37,6 +37,16 @@ def _frac(frac):
     return frac
 
 
+def heat_applied(bias):
+    """True only when a caller opted into a positive heat nudge.
+
+    The train default is 0, so the primary anti-war path does not add
+    `heat_fold_loss`. A positive bias is still the old anneal helper, not
+    the default.
+    """
+    return bias is not None and float(bias) > 0.0
+
+
 def heat_fold_bias(frac, heat0=HEAT0, heat1=HEAT1):
     """Own linear clock: lin(heat0, heat1, frac). Default 0.15 → 0.03.
 

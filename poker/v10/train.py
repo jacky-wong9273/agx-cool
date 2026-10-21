@@ -6,13 +6,16 @@ learnable seats only, and the update is clipped PPO. The raise head is the
 continuous-v1 latent (not 0.5/1/2 pot buckets). Stacks reset to 100bb inside
 play_hand. Logged reward is the raw chip delta (true mbb = delta/10).
 
-Train-only cuts (defaults on, tip schema untouched): a GAE winsorize, a
-post-mask heat nudge on 4bet+ spots, escalator scripts in the frozen pool,
-and small aux bonuses for tiny postflop sizes, check-backs, and call-downs.
-AA/KK/QQ skip the heat nudge and the winsorize. feat-bump stays 0.
-The heat nudge anneals 0.15 → 0.03 on hands/target. Entropy and ε end at
-0.008 and 0.05 (temperature still ends at 1.0). After 5M table-hands, three
-consecutive log windows with fold mass ≥ 0.85 stop the run
+The learnable trunk is one GRU layer (H=128) plus a GELU projection.
+Hidden state resets every hand. Old MLP ReLU checkpoints do not load.
+
+Train-only shaping (GAE units, reward_scale=1000): ordinary fold −0.02,
+free-check fold −0.20, check +0.01. Raise and call keep the raw chip
+delta through GAE. Reward clamps default off. Heat is not applied unless
+`--heat-fold-bias` is set above 0. Escalators and the narrow check-back /
+call-down aux stay. feat-bump stays 0. Entropy and ε end at 0.008 and 0.05
+(temperature still ends at 1.0). After 5M table-hands, three consecutive
+log windows with fold mass ≥ 0.85 stop the run
 (stop_reason=fold_dist_abort) and do not promote the live nets.
 
 --hands counts table-hands. Each pair is two table-hands and seats every
@@ -62,9 +65,9 @@ from league import (
     spike_reason,
 )
 from league import observe_table
-from model import PokerNet
+from model import HIDDEN, PokerNet, trunk_param_count
 from poker import ALLIN, CHECK_CALL, RAISE
-from reward_xform import train_chip_delta
+from reward_xform import raw_mbb, train_chip_delta
 from schedule import (
     ENT0,
     ENT1,
@@ -73,7 +76,6 @@ from schedule import (
     FOLD_DIST_K,
     FOLD_DIST_MIN_HANDS,
     FOLD_DIST_THRESH,
-    HEAT0,
     HEAT1,
     TEMP0,
     TEMP1,
@@ -81,6 +83,7 @@ from schedule import (
     checkpoint_blocks_resume,
     explore_schedule,
     fold_abort_message,
+    heat_applied,
     heat_fold_bias,
     observe_fold_window,
 )
@@ -90,7 +93,7 @@ from tables import learnable_returns, play_tables
 p = argparse.ArgumentParser(description="poker-v10 league + GAE/PPO trainer (not a tip)")
 p.add_argument("--hands", type=int, default=20000, help="table-hands (even). 20000000 = 10M seat-hands per learnable bot")
 p.add_argument("--seats", type=int, default=6, choices=(6,), help="live 6-max; two tables of 6")
-p.add_argument("--hidden", type=int, default=256)
+p.add_argument("--hidden", type=int, default=HIDDEN, help="GRU hidden size. 128 is the provisional width that fits the AGX tip budget.")
 p.add_argument("--device", default="auto", help="auto|cpu|cuda|cuda:0 (optimizer device; acting is CPU)")
 p.add_argument("--tables", type=int, default=8, help="table-hands per lockstep iteration; must be even")
 p.add_argument("--accum", type=int, default=4, help="iterations of experience per PPO update")
@@ -118,11 +121,14 @@ p.add_argument("--temp1", type=float, default=TEMP1)
 p.add_argument("--eps0", type=float, default=EPS0)
 p.add_argument("--eps1", type=float, default=EPS1)
 p.add_argument("--reward-scale", type=float, default=1000.0, help="GAE reward = train chip delta / scale. Logs stay on the raw delta.")
-p.add_argument("--reward-cap-bb", type=float, default=80.0, help="GAE winsorize |delta| at this many bb; 0=off. True mbb stays raw. AA/KK/QQ exempt.")
-p.add_argument("--spr-jam-cap-bb", type=float, default=40.0, help="tighter GAE cap when the hand ended all-in and eff SPR > --spr-jam-thr; 0=off. AA/KK/QQ exempt.")
+p.add_argument("--reward-cap-bb", type=float, default=0.0, help="GAE winsorize |delta| at this many bb; 0=off (default). True mbb stays raw. AA/KK/QQ exempt when a cap is on.")
+p.add_argument("--spr-jam-cap-bb", type=float, default=0.0, help="tighter GAE cap when the hand ended all-in and eff SPR > --spr-jam-thr; 0=off (default). AA/KK/QQ exempt when a cap is on.")
 p.add_argument("--spr-jam-thr", type=float, default=6.0, help="effective SPR above this is a deep jam, and the high-SPR check-back gate")
-p.add_argument("--heat-fold-bias", type=float, default=HEAT0, help="nats at frac=0. Train-only post-mask nudge toward fold/call when pf_raise_n>=2. Anneals linearly to --heat-fold-bias-end on hands/target. Not on the first 3bet. 0=off. AA/KK/QQ get 0.")
-p.add_argument("--heat-fold-bias-end", type=float, default=HEAT1, help="nats at frac=1. Residual anti-war floor for the heat nudge. Must stay > 0 when --heat-fold-bias > 0.")
+p.add_argument("--heat-fold-bias", type=float, default=0.0, help="nats at frac=0. Default 0: heat_fold_loss is not applied. A positive value is an opt-in post-mask nudge on pf_raise_n>=2 that anneals to --heat-fold-bias-end. Not the anti-war tool.")
+p.add_argument("--heat-fold-bias-end", type=float, default=HEAT1, help="nats at frac=1 when heat is opted in. Must stay > 0 when --heat-fold-bias > 0. Ignored while the start bias is 0.")
+p.add_argument("--fold-penalty", type=float, default=-0.02, help="R1, GAE units, ordinary fold (toCall>0).")
+p.add_argument("--free-check-fold-penalty", type=float, default=-0.20, help="R2, GAE units, fold when toCall=0 and check is legal. More negative than R1.")
+p.add_argument("--check-bonus", type=float, default=0.01, help="R3, GAE units, on a check. Positive and smaller than |R1|.")
 p.add_argument("--min-post-potfrac", type=float, default=0.25, help="postflop raise pot fraction below this takes the size aux. Does not change latent_to_chips.")
 p.add_argument("--size-aux-coef", type=float, default=0.03, help="size-too-small aux, annealed toward one fifth of this value. Must be in [0, 0.05].")
 p.add_argument("--checkback-bonus", type=float, default=0.02, help="GAE bonus for an IP multiway high-SPR weak-made postflop check. Not blanket. [0, 0.05].")
@@ -181,6 +187,10 @@ if a.heat_fold_bias > 0 and a.heat_fold_bias_end > a.heat_fold_bias:
     raise SystemExit("--heat-fold-bias-end must be <= --heat-fold-bias (the bias never increases)")
 if a.reward_cap_bb < 0 or a.spr_jam_cap_bb < 0:
     raise SystemExit("reward caps must be >= 0 (0 disables that cap)")
+if not (a.free_check_fold_penalty < a.fold_penalty < 0):
+    raise SystemExit("R2 must be more negative than R1, and R1 must be negative")
+if not (0 < a.check_bonus < abs(a.fold_penalty)):
+    raise SystemExit("R3 must be positive and smaller than |R1|")
 if a.escalator_floor <= 0 or a.escalator_cap < a.escalator_floor:
     raise SystemExit("--escalator-floor must be > 0 and --escalator-cap must be >= floor")
 use_escalators = bool(a.escalators) and not a.no_escalators
@@ -197,8 +207,12 @@ D = feat_dim()
 nets = [PokerNet(D, a.hidden).to(dev) for _ in range(6)]
 opts = [torch.optim.AdamW(n.parameters(), lr=a.lr, weight_decay=a.wd) for n in nets]
 n_params = sum(x.numel() for x in nets[0].parameters())
-if a.hidden == 256 and (n_params != 98567 or D != 120):
-    raise SystemExit(f"unexpected arch params={n_params} d_in={D}; v10 stays on the continuous-v1 trunk")
+expect_params = trunk_param_count(D, a.hidden)
+if n_params != expect_params or D != 120:
+    raise SystemExit(
+        f"unexpected arch params={n_params} expected={expect_params} d_in={D}; "
+        "v10 learnable trunk is one GRU + GELU projection"
+    )
 
 pop = Population()
 learn_actors = []
@@ -311,6 +325,8 @@ def pack_net(net, hands, score, eligible, extra=None):
         "seats": 6,
         "arch": "poker-v10",
         "version": "v10",
+        "trunk": "gru",
+        "activation": "gelu",
         "n_actions": 4,
         "feat_bump": 0,
         "pick_eligible": bool(eligible),
@@ -335,6 +351,18 @@ if a.resume and os.path.exists(a.out + "/latest.pt"):
     pi = ck["nets"][0]["pi.weight"]
     if tuple(pi.shape) != tuple(nets[0].pi.weight.shape) or "size.weight" not in ck["nets"][0]:
         raise SystemExit("refusing to resume: learnable head is not the continuous 4-way + size head")
+    gru_w = ck["nets"][0].get("gru.weight_ih_l0")
+    if gru_w is None:
+        raise SystemExit(
+            "refusing to resume: checkpoint has no GRU trunk. "
+            "poker-v10 ReLU MLP checkpoints are incompatible with the GRU+GELU trunk. "
+            "Start a fresh --out. Do not load an old .pt into this run."
+        )
+    if int(gru_w.shape[1]) != D or int(gru_w.shape[0]) != 3 * a.hidden:
+        raise SystemExit(
+            f"refusing to resume: GRU shape {tuple(gru_w.shape)} does not match "
+            f"d_in={D} hidden={a.hidden}"
+        )
     feat_why = checkpoint_feat_mismatch(ck, D)
     if feat_why:
         raise SystemExit(f"refusing to resume: {feat_why}")
@@ -371,6 +399,61 @@ if not pool_ids():
     raise SystemExit("frozen pool is empty; leave H1-v7 on, or pass a v8 / discrete checkpoint")
 
 
+def _normalize_episodes(episodes):
+    """Standardize advantages across every timestep. Keep each hand intact."""
+    flat = [float(row[7]) for ep in episodes for row in ep]
+    adv = torch.tensor(flat, dtype=torch.float32)
+    adv = (adv - adv.mean()) / (adv.std() + 1e-6)
+    out = []
+    k = 0
+    for ep in episodes:
+        rows = []
+        for row in ep:
+            row = list(row)
+            row[7] = float(adv[k])
+            k += 1
+            rows.append(tuple(row))
+        out.append(rows)
+    return out
+
+
+def _pack_episodes(episodes):
+    """Pad hands into [B, T, ...]. h is reset inside the GRU forward (h=None)."""
+    lengths = [len(ep) for ep in episodes]
+    tmax = max(lengths)
+    batch = len(episodes)
+    d_in = len(episodes[0][0][0])
+    x = torch.zeros(batch, tmax, d_in, device=dev)
+    msk = torch.zeros(batch, tmax, 4, dtype=torch.bool, device=dev)
+    ac = torch.zeros(batch, tmax, dtype=torch.long, device=dev)
+    z = torch.zeros(batch, tmax, device=dev)
+    logp_old = torch.zeros(batch, tmax, device=dev)
+    temp_t = torch.zeros(batch, tmax, device=dev)
+    eps_t = torch.zeros(batch, tmax, device=dev)
+    adv = torch.zeros(batch, tmax, device=dev)
+    ret = torch.zeros(batch, tmax, device=dev)
+    heat_t = torch.zeros(batch, tmax, device=dev)
+    small_t = torch.zeros(batch, tmax, device=dev)
+    pfrac_t = torch.zeros(batch, tmax, device=dev)
+    valid = torch.zeros(batch, tmax, dtype=torch.bool, device=dev)
+    for b, ep in enumerate(episodes):
+        for t, row in enumerate(ep):
+            x[b, t] = torch.as_tensor(row[0], dtype=torch.float32, device=dev)
+            msk[b, t] = torch.as_tensor(row[1], dtype=torch.bool, device=dev)
+            ac[b, t] = int(row[2])
+            z[b, t] = float(row[3])
+            logp_old[b, t] = float(row[4])
+            temp_t[b, t] = float(row[5])
+            eps_t[b, t] = float(row[6])
+            adv[b, t] = float(row[7])
+            ret[b, t] = float(row[8])
+            heat_t[b, t] = float(row[9])
+            small_t[b, t] = float(row[10])
+            pfrac_t[b, t] = float(row[11])
+            valid[b, t] = True
+    return x, msk, ac, z, logp_old, temp_t, eps_t, adv, ret, heat_t, small_t, pfrac_t, valid
+
+
 def update(buf):
     frac = min(1.0, st["hands"] / target)
     sched = explore_schedule(frac, a.ent0, a.ent1, a.eps0, a.eps1, a.temp0, a.temp1)
@@ -380,41 +463,49 @@ def update(buf):
     lr = lr_at(st["upd"])
     infos = []
     for i in range(6):
-        rows = buf[i]
-        if len(rows) < 2:
+        episodes = [ep for ep in buf[i] if ep]
+        n_steps = sum(len(ep) for ep in episodes)
+        if n_steps < 2:
             continue
-        x = torch.from_numpy(np.stack([r[0] for r in rows])).to(dev)
-        msk = torch.tensor(np.asarray([r[1] for r in rows], dtype=bool), device=dev)
-        ac = torch.tensor([r[2] for r in rows], dtype=torch.long, device=dev)
-        z = torch.tensor([r[3] for r in rows], dtype=torch.float32, device=dev)
-        logp_old = torch.tensor([r[4] for r in rows], dtype=torch.float32, device=dev)
-        temp_t = torch.tensor([r[5] for r in rows], dtype=torch.float32, device=dev)
-        eps_t = torch.tensor([r[6] for r in rows], dtype=torch.float32, device=dev)
-        adv = torch.tensor([r[7] for r in rows], dtype=torch.float32, device=dev)
-        ret = torch.tensor([r[8] for r in rows], dtype=torch.float32, device=dev)
-        heat_t = torch.tensor([r[9] for r in rows], dtype=torch.float32, device=dev)
-        small_t = torch.tensor([r[10] for r in rows], dtype=torch.float32, device=dev)
-        pfrac_t = torch.tensor([r[11] for r in rows], dtype=torch.float32, device=dev)
-        adv = (adv - adv.mean()) / (adv.std() + 1e-6)
-        n = x.shape[0]
-        mb = max(1, min(a.minibatch, n))
+        episodes = _normalize_episodes(episodes)
+        mb = max(1, min(a.minibatch, n_steps))
         last = None
         nets[i].train()
         for _epoch in range(a.ppo_epochs):
-            perm = torch.randperm(n, device=dev)
-            for start in range(0, n, mb):
-                idx = perm[start:start + mb]
-                lg, sz, v = nets[i](x[idx])
-                logp = behavior_logp(lg, sz, msk[idx], ac[idx], z[idx], temp_t[idx], eps_t[idx])
-                loss, info = policy_value_loss(
-                    logp, logp_old[idx], v, ret[idx], adv[idx], lg, sz, msk[idx],
-                    a.clip_eps, a.vcoef, ent_c,
+            perm = torch.randperm(len(episodes), device=dev).tolist()
+            chunk = []
+            steps = 0
+            batches = []
+            for ei in perm:
+                chunk.append(episodes[ei])
+                steps += len(episodes[ei])
+                if steps >= mb:
+                    batches.append(chunk)
+                    chunk = []
+                    steps = 0
+            if chunk:
+                batches.append(chunk)
+            for chunk in batches:
+                x, msk, ac, z, logp_old, temp_t, eps_t, adv, ret, heat_t, small_t, pfrac_t, valid = _pack_episodes(chunk)
+                # h=None: each hand starts at zero. Do not shuffle timesteps apart.
+                lg_seq, sz_seq, v_seq, _h = nets[i](x)
+                b_idx, t_idx = valid.nonzero(as_tuple=True)
+                lg = lg_seq[b_idx, t_idx]
+                sz = sz_seq[b_idx, t_idx]
+                v = v_seq[b_idx, t_idx]
+                logp = behavior_logp(
+                    lg, sz, msk[b_idx, t_idx], ac[b_idx, t_idx], z[b_idx, t_idx],
+                    temp_t[b_idx, t_idx], eps_t[b_idx, t_idx],
                 )
-                if heat_b > 0:
-                    loss = loss + heat_fold_loss(lg, msk[idx], heat_b, heat_t[idx])
+                loss, info = policy_value_loss(
+                    logp, logp_old[b_idx, t_idx], v, ret[b_idx, t_idx], adv[b_idx, t_idx],
+                    lg, sz, msk[b_idx, t_idx], a.clip_eps, a.vcoef, ent_c,
+                )
+                if heat_applied(heat_b):
+                    loss = loss + heat_fold_loss(lg, msk[b_idx, t_idx], heat_b, heat_t[b_idx, t_idx])
                 if size_c > 0:
                     loss = loss + size_shortfall_loss(
-                        sz[:, 0], pfrac_t[idx], small_t[idx], a.min_post_potfrac, size_c,
+                        sz[:, 0], pfrac_t[b_idx, t_idx], small_t[b_idx, t_idx], a.min_post_potfrac, size_c,
                     )
                 for g in opts[i].param_groups:
                     g["lr"] = lr
@@ -447,6 +538,8 @@ def save_latest():
         "args": vars(a),
         "arch": "poker-v10",
         "version": "v10",
+        "trunk": "gru",
+        "activation": "gelu",
         "d_in": D,
         "feat_bump": 0,
         "frozen_paths": frozen_paths,
@@ -572,8 +665,10 @@ print(
     f"learnable_seat_hands={counts_sem['learnable_seat_hands']} "
     f"pool={pool_ids()} clip_eps={a.clip_eps} gae_lambda={a.gae_lambda} gamma={a.gamma} "
     f"ppo_epochs={a.ppo_epochs} updates≈{total_updates} stack=10000 reward=raw-chip-delta "
-    f"feat_bump=0 d_in={D} reward_cap_bb={a.reward_cap_bb} spr_jam_cap_bb={a.spr_jam_cap_bb} "
-    f"spr_jam_thr={a.spr_jam_thr} heat_fold_bias={a.heat_fold_bias}->{a.heat_fold_bias_end} "
+    f"feat_bump=0 trunk=gru d_in={D} reward_cap_bb={a.reward_cap_bb} spr_jam_cap_bb={a.spr_jam_cap_bb} "
+    f"spr_jam_thr={a.spr_jam_thr} fold_penalty={a.fold_penalty} "
+    f"free_check_fold_penalty={a.free_check_fold_penalty} check_bonus={a.check_bonus} "
+    f"heat_fold_bias={a.heat_fold_bias}->{a.heat_fold_bias_end} "
     f"ent={a.ent0}->{a.ent1} eps={a.eps0}->{a.eps1} temp={a.temp0}->{a.temp1} "
     f"fold_dist_abort>={FOLD_DIST_THRESH} x{FOLD_DIST_K} after {FOLD_DIST_MIN_HANDS} "
     f"escalators={int(use_escalators)} "
@@ -658,7 +753,7 @@ while st["hands"] < target:
             if kind != "learn":
                 continue
             d = result["deltas"][k][s]
-            roll[ident].append(d / 10.0)
+            roll[ident].append(raw_mbb(d))
             traj = result["traj"][k][s]
             premium = bool(traj and traj[0].get("premium"))
             train_d, capped = train_chip_delta(
@@ -672,7 +767,7 @@ while st["hands"] < target:
             )
             if capped:
                 st["train_cap_hit"] += 1
-            roll_train[ident].append(train_d / 10.0)
+            roll_train[ident].append(raw_mbb(train_d))
             for step in traj:
                 bonus = 0.0
                 if step.get("checkback_ok"):
@@ -696,11 +791,15 @@ while st["hands"] < target:
                 if step.get("post") and step["a"] == RAISE and step.get("pot_frac") is not None:
                     post_fracs.append(float(step["pot_frac"]))
                 step["bonus"] = bonus
-            for row in learnable_returns(
+            episode = learnable_returns(
                 traj, d, a.reward_scale, a.gamma, a.gae_lambda,
                 train_delta=train_d, min_post_potfrac=a.min_post_potfrac,
-            ):
-                buf[ident].append(row)
+                fold_penalty=a.fold_penalty,
+                free_check_fold_penalty=a.free_check_fold_penalty,
+                check_bonus=a.check_bonus,
+            )
+            if episode:
+                buf[ident].append(episode)
     st["hands"] += k_tables
     st["it"] += 1
     if st["it"] % a.accum == 0:
