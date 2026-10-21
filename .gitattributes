@@ -1,3 +1,5 @@
 *.sbatch text eol=lf
 *.sh text eol=lf
 data/poker/version_9_c85b255a1ced_consolidated.json filter=lfs diff=lfs merge=lfs -text
+data/poker/version_3_799ebfe66d31_consolidated.json filter=lfs diff=lfs merge=lfs -text
+data/poker/version_8_98f0bbd2c6d1_consolidated.json filter=lfs diff=lfs merge=lfs -text
