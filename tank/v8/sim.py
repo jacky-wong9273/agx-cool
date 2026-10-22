@@ -774,8 +774,10 @@ class Match:
         """This tick's move-trunk path potential, after the wave cap.
 
         A dead seat pays 0 and drops the mark, so the jump to spawn is not
-        a path event. Unchanged distance pays 0. Visiting the mid is not
-        an input.
+        a path event. Unchanged distance pays 0. There is no flat distance
+        wage. β is 0 while this cell is inside the near-middle box, and
+        scales up toward the map edge. α is not scaled. The cell is the
+        one occupied when the Δ is booked.
         """
         if not t.alive:
             t.v89_path_mark = None
@@ -792,6 +794,7 @@ class Match:
             closer=self.path_closer,
             farther=self.path_farther,
             cap=self.path_wave_cap,
+            cell=t.cell,
         )
         return pay
 

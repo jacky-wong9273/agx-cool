@@ -332,13 +332,24 @@ V89_MOVE_STAR = 2.0
 # Life 1, life 2, and the eliminating death. Flat. No (1200 − t) / 50 curve.
 V89_LIFE_LOSS = -2.0
 # LOCK (soft). Path-distance shaping on the move trunk. Not command-line flags.
-# α per cell the true open-tile walk shortens, β per cell it lengthens.
-# The never-mid wave tax is gone: standing in the mid is not a charge.
+# α per cell the true open-tile walk shortens. β per cell it lengthens,
+# then multiplied by ``path_farther_scale`` (0 in the near-middle box, 1
+# at the map edge). α is not scaled. The never-mid wave tax is gone.
 # |sum| of this term over one 50-tick wave. α × PATH_FAR = 0.05 × 42 = 2.1
-# would match a star; the cap stays under +2 star / +3 kill.
+# would match a star; the cap stays under +2 star / −2 life.
 V89_PATH_CLOSER = 0.05
 V89_PATH_FARTHER = 0.02
 V89_PATH_WAVE_CAP = 1.0
+# Near-middle window for β only. Map mid is cell (PATH_MID_CELL, PATH_MID_CELL)
+# which is (10, 10) on the 21-map. β scale is 0 when Chebyshev distance to
+# that cell is <= PATH_MID_HALF: the centered box [5, 15] × [5, 15], 11×11.
+# A 10×10 box cannot sit on one cell; this is the ~10×10 window. Outside,
+# the scale rises linearly with that same distance and is 1 at Chebyshev
+# PATH_EDGE_CHEBYSHEV (the map border, cell 0 or 20). The two 10s are
+# different jobs: the mid coordinate, and the border radius.
+PATH_MID_CELL = MAP_SIZE // 2
+PATH_MID_HALF = 5
+PATH_EDGE_CHEBYSHEV = MAP_SIZE // 2
 V89_UNSEEN_ENTER = 1.0
 V89_UNSEEN_CANCEL = -1.0  # cancels the +1 when unseen never converts
 V89_REPAIR_BASE = 2.5  # +(2.5 − hp_before), MAX_HP is 3
@@ -386,7 +397,8 @@ V810_WARM_LR_END = 5e-4
 # ±1 wave cap (0.20 × 5 = 1), so the opening of a walk is louder than
 # 0.05 × 16 ≈ 0.80. β stays at the same ratio (0.08 / 0.20 = 0.02 / 0.05).
 # The wave cap is NOT raised. ±1.5 was rejected: one wave of path must
-# stay under the flat −2 life.
+# stay under the flat −2 life. The mid-zero scale and that ±1 cap sit on
+# top of these annealed knobs. α is not scaled by the mid window.
 V810_PATH_CLOSER_WARM = 0.20
 V810_PATH_FARTHER_WARM = 0.08
 

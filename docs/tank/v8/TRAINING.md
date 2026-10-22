@@ -39,9 +39,27 @@ Late membership is every 4-subset of `(0, 1, 2, 3, v5, v6)`, in lexicographic or
 
 ### Why the path dial moves, and why the cap does not
 
-Life stays **−2** flat, and one wave of path stays clipped at **±1**. ±1.5 would let a wave of walking approach a life, so the cap is not raised. Warm only raises the per-cell step: α 0.20 and β 0.08, four times 0.05 and 0.02, same ratio. Five cells of closing fill the +1 cap (0.20 × 5 = 1), instead of a 16-cell walk paying about 0.80 and never binding. The step anneals linearly across the 10000 warm rounds and is the v8.9 dial from round 10000 on. Signs stay closer-positive, farther-negative, unchanged 0. The target is still the open-tile BFS to the live star, else cell (10, 10). Standing in the mid is still not a penalty. The term is still move-only.
+Life stays **−2** flat, and one wave of path stays clipped at **±1**. ±1.5 would let a wave of walking approach a life, so the cap is not raised. Warm only raises the per-cell step: α 0.20 and β 0.08, four times 0.05 and 0.02, same ratio. Five cells of closing fill the +1 cap (0.20 × 5 = 1), instead of a 16-cell walk paying about 0.80 and never binding. The step anneals linearly across the 10000 warm rounds and is the v8.9 dial from round 10000 on. Signs stay closer-positive, farther-negative, unchanged 0. The target is still the open-tile BFS to the live star, else cell (10, 10). Standing in the mid is still not a penalty. β is additionally 0 inside the near-middle box and scaled up toward the edge (see Path-farther (β) is zero in the near middle). The term is still move-only.
 
 Warm's Adam is its own schedule. Round 1 is 5e-3 / 50. Round 50 is 5e-3. Round 5000 is 5e-4. Round 5050 is 5e-3 again. Round 10001 starts the train schedule at 1e-3 / 50, not at 5e-3 and not by continuing 5e-4 up toward 5e-3. `--lr` changes the train peak only. Weights and Adam moments are not reset at either boundary.
+
+### Path-farther (β) is zero in the near middle
+
+**Why.** Mid samples `r44760`, `r44800`, and `r44820` pay path without a convert. An orbit or a wobble around the middle still nets +path. Farther (β) was charging those local steps the same as a walk off the map edge, so the shaping farmed a walk that did not become a star. Life stays **−2**. One star stays **+2**. One wave of path has to stay under both.
+
+**What.** α is unchanged: `V89_PATH_CLOSER` is 0.05, and the warm start `V810_PATH_CLOSER_WARM` is 0.20. The base β knobs are unchanged too (`V89_PATH_FARTHER` 0.02, warm `V810_PATH_FARTHER_WARM` 0.08) and still anneal linearly across the 10000 warm rounds. On top of that annealed knob, β is multiplied by Chebyshev distance from map mid `(10, 10)`:
+
+| Distance from (10, 10) | β scale |
+| --- | --- |
+| Chebyshev `d ≤ PATH_MID_HALF` (5) | **0**. Box `[5, 15] × [5, 15]`, 11×11 |
+| `5 < d < 10` | `(d − 5) / 5`, monotone |
+| `d = PATH_EDGE_CHEBYSHEV` (10), the map border | **1** (full annealed β) |
+
+`PATH_MID_CELL` is 10. `PATH_MID_HALF` is 5. `PATH_EDGE_CHEBYSHEV` is 10. The two 10s are different jobs: the mid coordinate, and the border radius. A 10×10 box cannot sit on cell 10, so the window is the centered 11×11. An edgeward step that stays inside the box pays 0 on β. The cell is the one the tank occupies when the Δ is booked.
+
+Path still pays only on a true open-walk Δ (the BFS length change). Unchanged distance pays 0 at every level. There is no flat or level distance wage. Closer stays `+α` per cell, inside the box and at the edge. The wave cap stays **±1** (`V89_PATH_WAVE_CAP`). Warm does not raise it. The sum of path gains in a wave is at most +1, which is under `|life|` (−2) and under a star (+2).
+
+This cut does not interrupt a live `--full`. Cold-restart onto a new tip only if Jacky asks. The tip gate is still the late block, and it is a TEST tip. No MAIN tip. `v810_eval_due` and `tip.json` are unchanged.
 
 ### What stays from v8.9
 
@@ -149,12 +167,12 @@ In place of the never-mid tax, the move trunk gets a path potential each tick. T
 
 | This tick | Pay |
 | --- | --- |
-| True open-path length decreased | **+0.05** × cells closer (`V89_PATH_CLOSER`) |
-| True open-path length increased | **−0.02** × cells farther (`V89_PATH_FARTHER`) |
-| Distance unchanged | 0 |
-| Visited the mid, or stood in the mid | not a penalty. This term has no visit input |
+| True open-path length decreased | **+0.05** × cells closer (`V89_PATH_CLOSER`). Not scaled by the mid window |
+| True open-path length increased | **−0.02** × mid-scale × cells farther (`V89_PATH_FARTHER`). Scale is 0 for Chebyshev ≤ 5 of (10, 10), and 1 on the map border |
+| Distance unchanged | 0. No flat or level distance wage |
+| Visited the mid, or stood in the mid | not a penalty. Walking farther inside the near-middle box is also 0 on β |
 
-The sum of the term over one 50-tick wave is clipped to **±1** (`V89_PATH_WAVE_CAP`). One tick can shorten the path by `PATH_FAR` when a wall opens or a star appears: 0.05 × 42 = 2.1, which would match a star. The cap stays under the +2 star and the +3 kill. A later step the other way spends the room the clip held back, and the sum resets when the 50-tick window closes. A round trip of N cells nets +(0.05 − 0.02) × N rather than zero, because walking away is cheaper than walking in. The walk back is still paid on the ticks it happens. Standing in the mid adds nothing.
+The sum of the term over one 50-tick wave is clipped to **±1** (`V89_PATH_WAVE_CAP`). One tick can shorten the path by `PATH_FAR` when a wall opens or a star appears: 0.05 × 42 = 2.1, which would match a star. The cap stays under the +2 star and the −2 life. A later step the other way spends the room the clip held back, and the sum resets when the 50-tick window closes. A round trip of N cells on the map edge nets +(0.05 − 0.02) × N. The same trip inside the near-middle box nets +0.05 × N, because β is 0 there. Standing still adds nothing. The v8.10 section above is the dial that put this scale on the shared term.
 
 It is booked once, on the move trunk (`move_path`, logged as `mv_path`). It is not copied onto shoot or ability. A dead seat is not measured, so the death and the respawn do not pay the jump from the death cell to the spawn. The next slide starts from a fresh baseline at the spawn. A star that appears or disappears changes the path on that tick, and the same signs apply. Collecting the last live star counts as arriving (distance 0 on that tick) so the pickup itself is not measured as a walk to the center.
 
@@ -181,7 +199,7 @@ Ability idle and the effect additives are paid to move, shoot, and ability, so e
 | effect kill | all three | +3 | a kill while the effect is up, on top of the shoot kill |
 | star | move | +2 | each star |
 | life 1, life 2, or life 3 | move | −2 | each death, including the eliminating one. No time curve |
-| path | move | +0.05 per cell closer, −0.02 per cell farther, 0 if unchanged, ±1 per 50-tick wave | each tick. True walk to the live star, else (10, 10). Visited mid is not a penalty. Not copied to shoot or ability |
+| path | move | +0.05 per cell closer; −0.02 × mid-scale per cell farther (0 inside Chebyshev ≤ 5 of (10, 10), 1 at the map edge); 0 if unchanged; ±1 per 50-tick wave | each tick, true walk Δ only. Not copied to shoot or ability |
 | unseen enter | move | +1 | ever stood on grass or under cloak |
 | unseen cancel | move | −1 | that entry never became an opponent hit or a star |
 | repair kit | move | +(2.5 − hp_before) | pickup, `MAX_HP` is 3 |

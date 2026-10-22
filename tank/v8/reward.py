@@ -74,6 +74,9 @@ from tank.v8.constants import (
     V89_ACTIVE_STAR,
     V89_LIFE_LOSS,
     V89_MOVE_STAR,
+    PATH_EDGE_CHEBYSHEV,
+    PATH_MID_CELL,
+    PATH_MID_HALF,
     V89_PATH_CLOSER,
     V89_PATH_FARTHER,
     V89_PATH_WAVE_CAP,
@@ -321,23 +324,53 @@ def repair_pickup_bonus(hp_before: float) -> float:
     return float(V89_REPAIR_BASE) - float(hp_before)
 
 
+def path_farther_scale(
+    x: int,
+    y: int,
+    mid: int = PATH_MID_CELL,
+    half: int = PATH_MID_HALF,
+    edge: int = PATH_EDGE_CHEBYSHEV,
+) -> float:
+    """β multiplier from Chebyshev distance to map mid. α is not scaled.
+
+    0 when ``max(|x − mid|, |y − mid|) <= half`` (the centered near-middle
+    box). Rises linearly to 1 at ``edge`` (the map border). Monotone in
+    that distance. A cell past the border stays at 1.
+    """
+    dist = max(abs(int(x) - int(mid)), abs(int(y) - int(mid)))
+    if dist <= int(half):
+        return 0.0
+    span = float(edge) - float(half)
+    if span <= 0.0:
+        return 1.0
+    return min(1.0, (float(dist) - float(half)) / span)
+
+
 def path_shaping(
     dist_before: float,
     dist_after: float,
     closer: float | None = None,
     farther: float | None = None,
+    *,
+    cell: tuple[int, int] | None = None,
 ) -> float:
-    """Signed path potential for one tick. Closer is +α, farther is −β, else 0.
+    """Signed path potential for one tick. Closer is +α, farther is −β·scale, else 0.
 
     ``dist_*`` is the open-tile BFS length to the live star, or to the map
-    center when no star is live. The result is ``+α · max(0, d_prev − d_now)``
-    or ``−β · max(0, d_now − d_prev)``. There is no visit input: standing in
-    the mid does not enter this function as a penalty. A round trip of N
-    cells nets ``+(α − β) · N``, because walking away is cheaper than
-    walking in; the walk back is still paid on the ticks it happens.
+    center when no star is live. Pay is only that change. An unchanged
+    length pays 0 at every level: there is no flat distance wage. The
+    result is ``+α · max(0, d_prev − d_now)`` or
+    ``−β · scale · max(0, d_now − d_prev)``.
+
+    ``cell`` is the tank cell when the Δ is booked. ``scale`` is
+    ``path_farther_scale`` of that cell: 0 inside the near-middle box, 1
+    at the map edge. Omitting ``cell`` uses scale 1, the raw β knob.
+    The match always passes the cell. α is not scaled. A round trip of N
+    cells at the edge nets ``+(α − β) · N``. The same trip inside the box
+    nets ``+α · N``, because the farther half is 0.
 
     ``closer`` and ``farther`` default to the v8.9 dial. v8.10 warm passes
-    the elevated pair; the signs stay the same.
+    the elevated pair; the signs, the mid-zero, and the wave cap stay.
     """
     alpha = float(V89_PATH_CLOSER if closer is None else closer)
     beta = float(V89_PATH_FARTHER if farther is None else farther)
@@ -348,7 +381,10 @@ def path_shaping(
         return alpha * closed
     opened = after - before
     if opened > 0.0:
-        return -beta * opened
+        scale = 1.0 if cell is None else path_farther_scale(cell[0], cell[1])
+        if scale == 0.0:
+            return 0.0
+        return -beta * scale * opened
     return 0.0
 
 
@@ -359,16 +395,19 @@ def path_wave_pay(
     closer: float | None = None,
     farther: float | None = None,
     cap: float | None = None,
+    *,
+    cell: tuple[int, int] | None = None,
 ) -> tuple[float, float]:
     """``path_shaping`` clipped so the wave's running sum stays within ±cap.
 
     Returns ``(this tick's pay, the new running sum)``. The cap is on the
     sum, so a later step the other way spends room the clip held back.
     A zero distance change pays 0. A step that would push further past the
-    cap pays 0 and does not flip sign. The default cap is ±1. v8.10 warm
-    elevates α and β and leaves this cap at ±1 (not ±1.5).
+    cap pays 0 and does not flip sign. The default cap is ±1, so a wave of
+    path gains sums to at most +1. v8.10 warm elevates α and β and leaves
+    this cap at ±1 (not ±1.5). ``cell`` is forwarded to the β scale.
     """
-    raw = path_shaping(dist_before, dist_after, closer, farther)
+    raw = path_shaping(dist_before, dist_after, closer, farther, cell=cell)
     total = float(wave_sum)
     if raw == 0.0:
         return 0.0, total
