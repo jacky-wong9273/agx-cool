@@ -28,6 +28,15 @@ Raw exports for version 3 live on `main` under `traces/` (the version-3 ship com
 
 ## Change + results log (newest first)
 
+### 2026-10-22 — tank path-farther (β) dial (train/tank-v8.10, not a tip)
+
+Follow-up on `train/tank-v8.10` @ `ffa8e065`. Not merged to `main`. Not a MAIN tip. `tank/runscript.js` is untouched. Poker is untouched.
+
+- **Why:** Mid samples `r44760`, `r44800`, and `r44820` pay path without a convert. Orbit and wobble around the middle net +path. Farther (β) was charging those local steps the same as a walk off the map edge, so the shaping farmed a walk that did not become a star.
+- **What changed:** `tank/v8` path reward only. β is multiplied by Chebyshev distance from cell (10, 10): 0 inside `[5, 15] × [5, 15]` (`PATH_MID_CELL = 10`, `PATH_MID_HALF = 5`), rising linearly to the full base knob at the map border (`PATH_EDGE_CHEBYSHEV = 10`). α stays 0.05 (warm start 0.20). The base β knobs stay 0.02 and warm 0.08 and still anneal across warm; the mid-zero and the ±1 wave cap sit on top. Path still pays only on a true open-walk Δ. Life stays −2. One star stays +2. One wave of path stays at most +1. Curriculum W/N/L, the late pool, `v810_eval_due`, and `tip.json` are unchanged. A live `--full` is not interrupted. Cold-restart onto the tip only if Jacky asks. The tip stays the late block, TEST only.
+- **Data-driven results:** No new trained net. Nothing posted. Unit tests cover the mid zero and its outside opposite, the monotone edge scale, a wave of path gains capped at +1, life and star above that cap, Δ-only pay, and unchanged α.
+- **Traces:** Cited samples `r44760`, `r44800`, `r44820` (not in this tree). Detail in `docs/tank/v8/TRAINING.md`.
+
 ### 2026-10-18 — tank v8.9 three trunks, no warm (train branch, not a tip)
 
 Minor cut under v8. Branched from `train/tank-v8.8` @ `31484ec` (PR #75 lineage, parent `4f7a2a4`). Not merged. Not tipped. `tank/runscript.js` is untouched.

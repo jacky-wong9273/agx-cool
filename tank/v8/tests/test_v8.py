@@ -39,7 +39,10 @@ from tank.v8.constants import (
     MAX_BOUNCES,
     MAX_HP,
     PASSABLE,
+    PATH_EDGE_CHEBYSHEV,
     PATH_FAR,
+    PATH_MID_CELL,
+    PATH_MID_HALF,
     PIERCE_TIME,
     PLACE_DEFAULT,
     PLACE_JACKY,
@@ -143,6 +146,7 @@ from tank.v8.reward import (
     ability_idle_penalty,
     dense_rank_bonus,
     life_loss_penalty,
+    path_farther_scale,
     path_shaping,
     path_wave_pay,
     v89_role_rewards,
@@ -5063,7 +5067,7 @@ class V89Tests(unittest.TestCase):
                 d = path_field(match.tiles, sources)[cell[1]][cell[0]]
                 return PATH_FAR if d < 0 else min(d, PATH_FAR)
 
-            pay, _total = path_wave_pay(dist(center), dist(stars), 0.0)
+            pay, _total = path_wave_pay(dist(center), dist(stars), 0.0, cell=cell)
             return pay
 
         self.assertAlmostEqual(gone.parts[1]["move_path"], star_jump(gone, gone.tanks[1].cell))
@@ -5116,28 +5120,34 @@ class V89Tests(unittest.TestCase):
         self.assertAlmostEqual(booked["ability"], -0.1 + V89_ACTIVE_STAR)
 
     def test_path_pays_closer_positive_and_farther_negative(self):
-        """One cell closer is +α, one cell farther is −β, an unchanged cell is 0. Move trunk only."""
+        """One cell closer is +α, one cell farther at the map edge is −β, an unchanged cell is 0.
+
+        The step is on the border, where the β scale is 1. Move trunk only.
+        """
         m = _open_match(reward_mode="v89", max_ticks=20)
         self.assertEqual(m.v89_path_targets(), ((10, 10),))
         self.assertEqual(m.star_path_targets(), tuple(STAR_CELLS))
-        _put(m.tanks[0], 10, 14)
-        self.assertEqual(m._v89_walk_dist(m.tanks[0]), 4)
+        _set_tile(m, 0, 10, ".")
+        _set_tile(m, 0, 11, ".")
+        _put(m.tanks[0], 0, 11)
+        self.assertEqual(path_farther_scale(0, 11), 1.0)
+        self.assertEqual(m._v89_walk_dist(m.tanks[0]), 11)
         self.assertNotEqual(m._v89_walk_dist(m.tanks[0]), m._star_path_dist(m.tanks[0]))
         _step(m)
-        self.assertEqual(m.tanks[0].v89_path_mark, 4)
+        self.assertEqual(m.tanks[0].v89_path_mark, 11)
         self.assertEqual(m.parts[0]["move_path"], 0.0)
         self.assertEqual(m.last_roles[0]["move"] - m.last_roles[0]["shoot"], 0.0)
 
         m.begin()
-        _put(m.tanks[0], 10, 13)
+        _put(m.tanks[0], 0, 10)
         m.finish({})
-        self.assertEqual(m._v89_walk_dist(m.tanks[0]), 3)
+        self.assertEqual(m._v89_walk_dist(m.tanks[0]), 10)
         self.assertAlmostEqual(m.last_roles[0]["move"] - m.last_roles[0]["shoot"], V89_PATH_CLOSER)
         self.assertGreater(m.last_roles[0]["move"] - m.last_roles[0]["shoot"], 0.0)
         self.assertAlmostEqual(m.last_roles[0]["shoot"], m.last_roles[0]["ability"])
 
         m.begin()
-        _put(m.tanks[0], 10, 14)
+        _put(m.tanks[0], 0, 11)
         m.finish({})
         self.assertAlmostEqual(m.last_roles[0]["move"] - m.last_roles[0]["shoot"], -V89_PATH_FARTHER)
         self.assertLess(m.last_roles[0]["move"] - m.last_roles[0]["shoot"], 0.0)
@@ -5150,43 +5160,56 @@ class V89Tests(unittest.TestCase):
         self.assertAlmostEqual(m.parts[0]["move_path"], V89_PATH_CLOSER - V89_PATH_FARTHER)
 
     def test_path_distance_is_the_open_walk_not_manhattan_through_steel(self):
-        """A step toward the star through a steel wall lengthens the walk and pays −β."""
+        """A step toward the star through a steel wall lengthens the walk and pays −β × scale.
+
+        The pocket sits outside the near-middle box, so the farther step is
+        not the mid zero. α on the walk back is the full closer knob.
+        """
         m = _open_match(reward_mode="v89", max_ticks=20)
         for x in range(7, 14):
-            _set_tile(m, x, 4, "s")
-        for y in range(4, 7):
+            _set_tile(m, x, 16, "s")
+        for y in range(16, 19):
             _set_tile(m, 7, y, "s")
             _set_tile(m, 13, y, "s")
-        m.pickups.append(Pickup("star", *_center((10, 2))))
-        _put(m.tanks[0], 10, 6)
-        self.assertEqual(m.v89_path_targets(), ((10, 2),))
+        m.pickups.append(Pickup("star", *_center((10, 14))))
+        _put(m.tanks[0], 10, 18)
+        self.assertEqual(m.v89_path_targets(), ((10, 14),))
         self.assertEqual(m._v89_walk_dist(m.tanks[0]), 14)
-        self.assertEqual(abs(10 - 10) + abs(6 - 2), 4)
+        self.assertEqual(abs(10 - 10) + abs(18 - 14), 4)
         self.assertGreater(m._v89_walk_dist(m.tanks[0]), 4)
+        self.assertGreater(path_farther_scale(10, 18), 0.0)
         _step(m)
         self.assertEqual(m.tanks[0].v89_path_mark, 14)
         self.assertEqual(m.parts[0]["move_path"], 0.0)
 
         m.begin()
-        _put(m.tanks[0], 10, 5)
+        _put(m.tanks[0], 10, 17)
         m.finish({})
         self.assertEqual(m._v89_walk_dist(m.tanks[0]), 15)
-        self.assertEqual(abs(5 - 2), 3)
-        self.assertAlmostEqual(m.last_roles[0]["move"] - m.last_roles[0]["shoot"], -V89_PATH_FARTHER)
+        self.assertEqual(abs(17 - 14), 3)
+        self.assertGreater(path_farther_scale(10, 17), 0.0)
+        self.assertAlmostEqual(
+            m.last_roles[0]["move"] - m.last_roles[0]["shoot"],
+            -path_farther_scale(10, 17) * V89_PATH_FARTHER,
+        )
         self.assertLess(m.parts[0]["move_path"], 0.0)
         self.assertAlmostEqual(m.last_roles[0]["shoot"], m.last_roles[0]["ability"])
 
         m.begin()
-        _put(m.tanks[0], 10, 7)
+        _put(m.tanks[0], 10, 19)
         m.finish({})
         self.assertEqual(m._v89_walk_dist(m.tanks[0]), 13)
-        self.assertEqual(abs(7 - 2), 5)
+        self.assertEqual(abs(19 - 14), 5)
         self.assertAlmostEqual(m.last_roles[0]["move"] - m.last_roles[0]["shoot"], 2 * V89_PATH_CLOSER)
         self.assertGreater(m.last_roles[0]["move"] - m.last_roles[0]["shoot"], 0.0)
         self.assertAlmostEqual(m.last_roles[0]["shoot"], m.last_roles[0]["ability"])
 
     def test_standing_in_the_mid_is_not_a_path_penalty(self):
-        """Visiting or standing in [8..12]² does not charge the path term. Walking farther does, at β."""
+        """Standing in the mid, or walking farther while still inside it, pays 0 on β.
+
+        The old [8..12]² visit tax is still gone. An edgeward step that stays
+        inside Chebyshev ≤ PATH_MID_HALF of (10, 10) does not pay β.
+        """
         held = _open_match(reward_mode="v89", max_ticks=49)
         _put(held.tanks[0], 10, 10)
         _put(held.tanks[1], 8, 12)
@@ -5205,8 +5228,10 @@ class V89Tests(unittest.TestCase):
         _put(step.tanks[0], 10, 12)
         step.finish({})
         self.assertEqual(step.tick, 2)
-        self.assertAlmostEqual(step.last_roles[0]["move"] - step.last_roles[0]["shoot"], -2 * V89_PATH_FARTHER)
-        self.assertGreater(step.parts[0]["move_path"], -1.0)
+        self.assertEqual(step._v89_walk_dist(step.tanks[0]), 2)
+        self.assertEqual(path_farther_scale(10, 12), 0.0)
+        self.assertEqual(step.last_roles[0]["move"] - step.last_roles[0]["shoot"], 0.0)
+        self.assertEqual(step.parts[0]["move_path"], 0.0)
         self.assertAlmostEqual(step.last_roles[0]["shoot"], step.last_roles[0]["ability"])
 
     def test_path_wave_cap_is_move_only_and_under_a_star(self):
@@ -5696,6 +5721,205 @@ class V810Tests(unittest.TestCase):
         self.assertNotIn("stars_per_wave=5", text)
         self.assertFalse((root / "checkpoints" / "tip.json").exists())
         self.assertFalse(any(root.rglob("tip.json")))
+
+
+class PathFartherDialTests(unittest.TestCase):
+    """HARD-BLOCK: β scale, wave +1 cap, Δ-only pay. Sign, trigger, and opposite.
+
+    Mid window is Chebyshev ≤ PATH_MID_HALF of (PATH_MID_CELL, PATH_MID_CELL):
+    the centered box [5, 15] × [5, 15]. α is not scaled. The warm anneal
+    still moves the base knobs; the window and the cap sit on top.
+    """
+
+    def test_mid_window_constants_are_the_centered_box(self):
+        self.assertEqual(PATH_MID_CELL, 10)
+        self.assertEqual(PATH_MID_HALF, 5)
+        self.assertEqual(PATH_EDGE_CHEBYSHEV, 10)
+        self.assertEqual(PATH_MID_CELL, MAP_SIZE // 2)
+        self.assertEqual(PATH_EDGE_CHEBYSHEV, MAP_SIZE // 2)
+        lo = PATH_MID_CELL - PATH_MID_HALF
+        hi = PATH_MID_CELL + PATH_MID_HALF
+        self.assertEqual((lo, hi), (5, 15))
+        self.assertEqual(hi - lo + 1, 11)
+
+    def test_farther_is_zero_inside_the_mid_and_positive_outside(self):
+        lo = PATH_MID_CELL - PATH_MID_HALF
+        hi = PATH_MID_CELL + PATH_MID_HALF
+        for x in range(lo, hi + 1):
+            for y in range(lo, hi + 1):
+                self.assertEqual(path_farther_scale(x, y), 0.0, (x, y))
+                self.assertEqual(path_shaping(4, 7, cell=(x, y)), 0.0, (x, y))
+                self.assertEqual(path_wave_pay(4, 7, 0.0, cell=(x, y)), (0.0, 0.0), (x, y))
+        # Edgeward step that stays inside the box: walk lengthens, β stays 0.
+        self.assertEqual(path_shaping(0, 2, cell=(10, 12)), 0.0)
+        self.assertEqual(path_shaping(2, 4, cell=(15, 15)), 0.0)
+        self.assertEqual(path_shaping(1, 2, cell=(5, 5)), 0.0)
+        # Opposite: just outside the box, the scale is positive and the term is negative.
+        outside = (
+            (lo - 1, PATH_MID_CELL),
+            (hi + 1, PATH_MID_CELL),
+            (PATH_MID_CELL, lo - 1),
+            (PATH_MID_CELL, hi + 1),
+            (4, 4),
+            (16, 16),
+        )
+        for cell in outside:
+            self.assertGreater(path_farther_scale(*cell), 0.0, cell)
+            self.assertLess(path_shaping(3, 5, cell=cell), 0.0, cell)
+
+    def test_edge_scale_is_monotone_and_full_on_the_border(self):
+        previous = -1.0
+        for dist in range(0, PATH_EDGE_CHEBYSHEV + 1):
+            scale = path_farther_scale(PATH_MID_CELL, PATH_MID_CELL + dist)
+            self.assertGreaterEqual(scale, previous)
+            if dist <= PATH_MID_HALF:
+                self.assertEqual(scale, 0.0)
+            else:
+                self.assertGreater(scale, previous)
+                self.assertAlmostEqual(scale, (dist - PATH_MID_HALF) / (PATH_EDGE_CHEBYSHEV - PATH_MID_HALF))
+            previous = scale
+        self.assertAlmostEqual(path_farther_scale(0, 0), 1.0)
+        self.assertAlmostEqual(path_farther_scale(0, PATH_MID_CELL), 1.0)
+        self.assertAlmostEqual(path_farther_scale(MAP_SIZE - 1, MAP_SIZE - 1), 1.0)
+        self.assertAlmostEqual(path_farther_scale(PATH_MID_CELL, 0), 1.0)
+        self.assertAlmostEqual(path_farther_scale(10, 16), path_farther_scale(16, 10))
+        self.assertLess(path_farther_scale(10, 16), path_farther_scale(10, 19))
+        self.assertLess(path_farther_scale(10, 19), path_farther_scale(0, 10))
+        self.assertAlmostEqual(
+            path_shaping(8, 9, cell=(0, 10)),
+            -V89_PATH_FARTHER,
+        )
+        self.assertAlmostEqual(
+            path_shaping(8, 11, cell=(0, PATH_MID_CELL)),
+            -3 * V89_PATH_FARTHER,
+        )
+
+    def test_wave_of_path_gains_is_capped_at_plus_one(self):
+        wave = 0.0
+        total = 0.0
+        for _ in range(40):
+            pay, wave = path_wave_pay(12, 11, wave, cell=(1, 1))
+            total += pay
+            self.assertLessEqual(wave, 1.0)
+        self.assertAlmostEqual(total, V89_PATH_WAVE_CAP)
+        self.assertAlmostEqual(wave, 1.0)
+        self.assertLessEqual(total, 1.0)
+        stopped, stopped_sum = path_wave_pay(11, 10, wave, cell=(1, 1))
+        self.assertEqual(stopped, 0.0)
+        self.assertAlmostEqual(stopped_sum, 1.0)
+        # Warm α is louder. The cap is still +1, not 1.5.
+        warm = 0.0
+        warm_sum = 0.0
+        for _ in range(20):
+            pay, warm_sum = path_wave_pay(
+                9,
+                8,
+                warm_sum,
+                closer=V810_PATH_CLOSER_WARM,
+                farther=V810_PATH_FARTHER_WARM,
+                cell=(0, 0),
+            )
+            warm += pay
+        self.assertAlmostEqual(warm, 1.0)
+        self.assertNotAlmostEqual(warm, 1.5)
+        self.assertGreater(path_shaping(9, 8, closer=V810_PATH_CLOSER_WARM, farther=V810_PATH_FARTHER_WARM), 0.15)
+
+    def test_life_and_star_dominate_the_path_cap(self):
+        self.assertEqual(V89_LIFE_LOSS, -2.0)
+        self.assertEqual(V89_MOVE_STAR, 2.0)
+        self.assertEqual(V89_PATH_WAVE_CAP, 1.0)
+        self.assertLess(V89_PATH_WAVE_CAP, abs(V89_LIFE_LOSS))
+        self.assertLess(V89_PATH_WAVE_CAP, V89_MOVE_STAR)
+        self.assertLess(V89_PATH_WAVE_CAP, V89_SHOOT_KILL)
+        match = _open_match(
+            reward_mode="v89",
+            max_ticks=20,
+            path_closer=V810_PATH_CLOSER_WARM,
+            path_farther=V810_PATH_FARTHER_WARM,
+            path_wave_cap=1.0,
+        )
+        _put(match.tanks[0], 1, 10)
+        _step(match)
+        for step in range(1, 9):
+            match.begin()
+            _put(match.tanks[0], 1 + step, 10)
+            match.finish({})
+        self.assertAlmostEqual(match.parts[0]["move_path"], 1.0)
+        self.assertLess(match.parts[0]["move_path"], abs(V89_LIFE_LOSS))
+        self.assertLess(match.parts[0]["move_path"], V89_MOVE_STAR)
+
+    def test_path_pays_only_on_a_true_distance_delta(self):
+        for level in (0, 1, 5, 10, 21, PATH_FAR):
+            self.assertEqual(path_shaping(level, level, cell=(1, 1)), 0.0)
+            self.assertEqual(path_shaping(level, level, cell=(10, 10)), 0.0)
+            self.assertEqual(path_wave_pay(level, level, 0.4, cell=(0, 0)), (0.0, 0.4))
+        # The level is not a wage. A one-cell close pays α at every level.
+        self.assertAlmostEqual(path_shaping(21, 20, cell=(1, 1)), path_shaping(3, 2, cell=(1, 1)))
+        self.assertAlmostEqual(path_shaping(3, 2, cell=(1, 1)), V89_PATH_CLOSER)
+        self.assertAlmostEqual(path_shaping(3, 2, cell=(10, 10)), V89_PATH_CLOSER)
+        stood = _open_match(reward_mode="v89", max_ticks=4)
+        _put(stood.tanks[0], 1, 1)
+        for _ in range(4):
+            _step(stood)
+        self.assertEqual(stood.parts[0]["move_path"], 0.0)
+        self.assertGreater(stood._v89_walk_dist(stood.tanks[0]), 0)
+
+    def test_alpha_is_unscaled_and_warm_beta_still_anneals_under_the_window(self):
+        self.assertEqual(V89_PATH_CLOSER, 0.05)
+        self.assertEqual(V810_PATH_CLOSER_WARM, 0.20)
+        self.assertEqual(V89_PATH_FARTHER, 0.02)
+        self.assertEqual(V810_PATH_FARTHER_WARM, 0.08)
+        self.assertAlmostEqual(path_shaping(6, 4, cell=(10, 10)), 2 * V89_PATH_CLOSER)
+        self.assertAlmostEqual(path_shaping(6, 4, cell=(0, 0)), 2 * V89_PATH_CLOSER)
+        self.assertAlmostEqual(
+            path_shaping(6, 4, closer=V810_PATH_CLOSER_WARM, farther=V810_PATH_FARTHER_WARM, cell=(10, 12)),
+            2 * V810_PATH_CLOSER_WARM,
+        )
+        self.assertEqual(
+            path_shaping(4, 6, closer=V810_PATH_CLOSER_WARM, farther=V810_PATH_FARTHER_WARM, cell=(10, 10)),
+            0.0,
+        )
+        self.assertAlmostEqual(
+            path_shaping(4, 5, closer=V810_PATH_CLOSER_WARM, farther=V810_PATH_FARTHER_WARM, cell=(0, 10)),
+            -V810_PATH_FARTHER_WARM,
+        )
+        # Omitting the cell is the raw knob. The match passes the cell.
+        self.assertAlmostEqual(path_shaping(7, 10), -3 * V89_PATH_FARTHER)
+        self.assertEqual(path_shaping(7, 10, cell=(10, 10)), 0.0)
+
+    def test_match_zeroes_farther_in_the_mid_and_pays_it_outside(self):
+        mid = _open_match(reward_mode="v89", max_ticks=20)
+        _put(mid.tanks[0], 10, 10)
+        _step(mid)
+        mid.begin()
+        _put(mid.tanks[0], 12, 14)
+        mid.finish({})
+        self.assertLessEqual(path_farther_scale(12, 14), 0.0)
+        self.assertGreater(mid._v89_walk_dist(mid.tanks[0]), 0)
+        self.assertEqual(mid.last_roles[0]["move"] - mid.last_roles[0]["shoot"], 0.0)
+        self.assertEqual(mid.parts[0]["move_path"], 0.0)
+
+        edge = _open_match(reward_mode="v89", max_ticks=20)
+        _set_tile(edge, 0, 10, ".")
+        _set_tile(edge, 0, 11, ".")
+        _put(edge.tanks[0], 0, 10)
+        _step(edge)
+        edge.begin()
+        _put(edge.tanks[0], 0, 11)
+        edge.finish({})
+        self.assertGreater(path_farther_scale(0, 11), 0.0)
+        self.assertAlmostEqual(edge.last_roles[0]["move"] - edge.last_roles[0]["shoot"], -V89_PATH_FARTHER)
+        self.assertLess(edge.parts[0]["move_path"], 0.0)
+
+    def test_tip_gate_constants_are_untouched(self):
+        self.assertFalse(v810_eval_due(1))
+        self.assertFalse(v810_eval_due(V810_WARM_ROUNDS))
+        self.assertTrue(v810_eval_due(V810_WARM_ROUNDS + V810_EVAL_NETS))
+        self.assertFalse(v810_eval_due(V810_LATE_START))
+        self.assertTrue(v810_eval_due(V810_LATE_START + 199))
+        self.assertTrue(v810_eval_due(V810_ROUNDS))
+        self.assertEqual(v810_path_dial(1)[2], 1.0)
+        self.assertEqual(v810_path_dial(V810_LATE_START), (V89_PATH_CLOSER, V89_PATH_FARTHER, V89_PATH_WAVE_CAP))
 
 
 class StandingOpsTests(unittest.TestCase):
