@@ -402,6 +402,59 @@ V810_WARM_LR_END = 5e-4
 V810_PATH_CLOSER_WARM = 0.20
 V810_PATH_FARTHER_WARM = 0.08
 
+# LOCK — AD hard-block. v8.11 reward sheet (Jacky GO 2026-10-23). Not flags.
+# Trunk-isolated. No dense points-rank. No copy of one term onto every trunk.
+# The v8.10 schedule (10k/60k/10k, late tip only) stays. The path dial does not:
+# flat α/β, delta only, no mid-zero scale, no wave cap.
+# Life is stepped and sums to −2: the first life lost (lives_left 2) is −0.25,
+# the second (lives_left 1) is −0.75, the third (lives_left 0) is −1.
+V811_LIFE_1 = -0.25
+V811_LIFE_2 = -0.75
+V811_LIFE_3 = -1.0
+V811_INVALID_MOVE = -0.5
+V811_MOVE_STAR = 2.0
+V811_REPAIR_BASE = V89_REPAIR_BASE  # +(2.5 − hp_before); ability-forced repair is not a kit
+V811_TICK_IDLE = -0.05
+V811_GRASS_BASE = 0.5  # +0.5 − 0.5·exp(t/50) on grass; replaces the −0.05 tick
+V811_IDLE_TAU = 50.0
+V811_WAVE = -1.0  # full 50-tick wave, alive, no kill and no star and no kit
+V811_PATH_CLOSER = 0.04
+V811_PATH_FARTHER = 0.06
+# Ability trunk only. −0.2·exp(t/50), t starts at 1. Not copied onto move or shoot.
+V811_ABILITY_IDLE_COEF = -0.2
+V811_ABILITY_IDLE_TAU = 50.0
+# −2 once, on the cast tick that turns the effect on. +2/star and +3/kill on
+# the tick they happen while that effect is still up. Not per tick of the
+# duration: a 30-tick shield would otherwise be −60 and could not pay for itself.
+V811_ACTIVE_BASE = -2.0
+V811_ACTIVE_STAR = 2.0
+V811_ACTIVE_KILL = 3.0
+# Move's half of the active additives, same tick, effect up. Not half of −2.
+# The move trunk still books its own +2 star. Shoot still books its own +3 kill.
+V811_MOVE_STAR_SHARE = 1.0
+V811_MOVE_KILL_SHARE = 1.5
+V811_SHOOT_KILL = 3.0
+V811_SHOOT_BREAK = 0.05
+V811_SHOOT_HIT = 0.0  # no rival-hit chip
+V811_RICOCHET = -3.0  # own bounced shell only
+# Shared encoder, then three trunks. Move and shoot read one extra number
+# (ability-on) after the encoder, not a cast logit. Widths are the encoder,
+# then move, shoot, ability. See model.parallel_param_counts.
+V811_ENC_HIDDEN = (96, 64)
+V811_MOVE_HIDDEN = (72, 64)
+V811_SHOOT_HIDDEN = (48, 40)
+V811_ABILITY_HIDDEN = (24, 20)
+# Same lengths and the same late tip gate as v8.10. Path is not annealed.
+V811_ROUNDS = V810_ROUNDS
+V811_WARM_ROUNDS = V810_WARM_ROUNDS
+V811_NETS_ROUNDS = V810_NETS_ROUNDS
+V811_LATE_ROUNDS = V810_LATE_ROUNDS
+V811_NETS_START = V810_NETS_START
+V811_LATE_START = V810_LATE_START
+V811_REWARM_EVERY = V810_REWARM_EVERY
+V811_EVAL_NETS = V810_EVAL_NETS
+V811_EVAL_LATE = V810_EVAL_LATE
+
 # Jacky 2026-10-21 standing sample cadence. Not a flat --sample-every 20.
 # Rounds 1-1000: at most one sample per 100 rounds (due on multiples of 100,
 # including round 1000). After round 1000: one sample per 1000 rounds (due

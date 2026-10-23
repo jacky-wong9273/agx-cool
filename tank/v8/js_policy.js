@@ -483,15 +483,25 @@ var SPLIT_LAYER_NAMES = [
   "move_fc1", "move_fc2", "move", "value_move",
   "shoot_fc1", "shoot_fc2", "aim", "fire", "bomb", "value_shoot"
 ];
+var V811_LAYER_NAMES = [
+  "enc_fc1", "enc_fc2",
+  "ability_fc1", "ability_fc2", "cast", "loadout", "value_ability",
+  "move_fc1", "move_fc2", "move", "value_move",
+  "shoot_fc1", "shoot_fc2", "aim", "fire", "bomb", "value_shoot"
+];
 var LAYERS = null;
 
 function splitArch() {
   return typeof WEIGHTS !== "undefined" && WEIGHTS && WEIGHTS.arch === "v89";
 }
 
+function parallelArch() {
+  return typeof WEIGHTS !== "undefined" && WEIGHTS && WEIGHTS.arch === "v811";
+}
+
 function layers() {
   if (LAYERS === null) {
-    var names = splitArch() ? SPLIT_LAYER_NAMES : LAYER_NAMES;
+    var names = parallelArch() ? V811_LAYER_NAMES : (splitArch() ? SPLIT_LAYER_NAMES : LAYER_NAMES);
     var out = {};
     for (var i = 0; i < names.length; i++) out[names[i]] = prepLayer(names[i]);
     LAYERS = out;
@@ -590,7 +600,78 @@ function forwardSplit(x, skillReady) {
   };
 }
 
+function effectOn(me) {
+  var ef = (me && me.effects) || {};
+  if ((+ef.shield || 0) > 0 || (+ef.cloak || 0) > 0 || (+ef.boost || 0) > 0 || (+ef.pierce || 0) > 0) return 1;
+  if (me && me.pierce) return 1;
+  return 0;
+}
+
+function zeros(n) {
+  var y = new Array(n);
+  for (var i = 0; i < n; i++) y[i] = 0;
+  return y;
+}
+
+function forwardParallel(x, skillReady, abilityOn) {
+  if (!finiteArr(x)) return null;
+  var L = layers();
+  var e1 = relu(linear(x, L.enc_fc1));
+  if (!e1) return null;
+  var e2 = relu(linear(e1, L.enc_fc2));
+  if (!e2) return null;
+  var on = (abilityOn === undefined || abilityOn === null) ? 0 : +abilityOn;
+  if (on - on !== 0) return null;
+  var body = e2.concat([on]);
+  var m1 = relu(linear(body, L.move_fc1));
+  if (!m1) return null;
+  var m2 = relu(linear(m1, L.move_fc2));
+  if (!m2) return null;
+  var s1 = relu(linear(body, L.shoot_fc1));
+  if (!s1) return null;
+  var s2 = relu(linear(s1, L.shoot_fc2));
+  if (!s2) return null;
+  var move = linear(m2, L.move);
+  var aim = linear(s2, L.aim);
+  var fire = linear(s2, L.fire);
+  var bomb = linear(s2, L.bomb);
+  var valueM = linear(m2, L.value_move);
+  var valueS = linear(s2, L.value_shoot);
+  if (!move || !aim || !fire || !bomb || !valueM || !valueS) return null;
+  var ready = (skillReady === undefined || skillReady === null) ? 1 : +skillReady;
+  var cast, loadout, valueA;
+  if (!(ready > 0.5)) {
+    cast = zeros(L.cast.rows);
+    loadout = zeros(L.loadout.rows);
+    valueA = [0];
+  } else {
+    var a1 = relu(linear(e2, L.ability_fc1));
+    if (!a1) return null;
+    var a2 = relu(linear(a1, L.ability_fc2));
+    if (!a2) return null;
+    cast = linear(a2, L.cast);
+    loadout = linear(a2, L.loadout);
+    valueA = linear(a2, L.value_ability);
+    if (!cast || !loadout || !valueA) return null;
+  }
+  return {
+    move: move,
+    aim: aim,
+    fire: fire,
+    bomb: bomb,
+    cast: cast,
+    loadout: loadout,
+    value_move: valueM[0],
+    value_shoot: valueS[0],
+    value_ability: valueA[0],
+    ability_on: on,
+    fc1: e1,
+    fc2: e2
+  };
+}
+
 function forwardNet(x, skillReady) {
+  if (parallelArch()) return forwardParallel(x, skillReady, 0);
   if (splitArch()) return forwardSplit(x, skillReady);
   if (!finiteArr(x)) return null;
   var L = layers();
@@ -627,6 +708,7 @@ function act(o) {
     }
     var feat = encodeObs(obs);
     if (!finiteArr(feat)) return { commands: [{ type: "wait" }], speech: [] };
+    if (parallelArch()) return actParallel(obs, o, feat);
     if (splitArch()) return actSplit(obs, o, feat);
     var logits = forwardNet(feat);
     if (!logits || !finiteArr(logits.fc1) || !finiteArr(logits.fc2) || !finiteArr(logits.move) || !finiteArr(logits.aim) || !finiteArr(logits.fire) || !finiteArr(logits.util) || !finiteArr(logits.loadout) || !finiteNum(logits.value)) {
@@ -648,6 +730,37 @@ function act(o) {
   } catch (e) {
     return { commands: [{ type: "wait" }], speech: [] };
   }
+}
+
+function actParallel(obs, o, feat) {
+  var me = obs.me || {};
+  var ready = (+me.skillCd || 0) <= 0 ? 1 : 0;
+  var on = effectOn(me);
+  var logits = forwardParallel(feat, ready, on);
+  if (!logits || !finiteArr(logits.move) || !finiteArr(logits.aim) || !finiteArr(logits.fire) || !finiteArr(logits.bomb) || !finiteArr(logits.cast) || !finiteNum(logits.value_move) || !finiteNum(logits.value_shoot) || !finiteNum(logits.value_ability) || !finiteNum(logits.ability_on)) {
+    return { commands: [{ type: "wait" }], speech: [] };
+  }
+  var mask = legalMasks(obs);
+  var cast;
+  if (me.skill === "repair" && (+me.hp || 0) < 3 && ready > 0.5) {
+    cast = 1;
+  } else if (!(ready > 0.5)) {
+    cast = 0;
+  } else {
+    cast = argmaxMasked(logits.cast, mask.cast);
+  }
+  var move = argmaxMasked(logits.move, mask.move);
+  var aim = argmaxMasked(logits.aim, mask.aim);
+  if (move < 0 || aim < 0 || cast < 0) return { commands: [{ type: "wait" }], speech: [] };
+  var fireMask = guardOn() ? guardedFire(obs, move, aim, mask.fire) : mask.fire;
+  var fire = argmaxMasked(logits.fire, fireMask);
+  var bomb = argmaxMasked(logits.bomb, mask.bomb);
+  if (fire < 0 || bomb < 0) return { commands: [{ type: "wait" }], speech: [] };
+  var commands = commandsFromSplit(obs, move, aim, fire, bomb, cast);
+  if (!commands.length) commands = [{ type: "wait" }];
+  var out = { commands: commands, speech: [] };
+  if (o.first) out.loadout = String(LOADOUT || "shield").slice(0, 16);
+  return out;
 }
 
 function actSplit(obs, o, feat) {

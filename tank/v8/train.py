@@ -1,12 +1,14 @@
-"""Self-play league, v8.10. Three trunks per bot, warm path dial, PPO.
+"""Self-play league, v8.11. Shared encoder, three parallel trunks, PPO.
 
-v8.10 is the ``--full`` default. 80000 rounds: 10000 warm, 60000
-nets-only, 10000 late. Warm still plays one star per 50 ticks. Path α/β
-start elevated and anneal to the v8.9 dial; the wave cap stays ±1.
-Warm Adam peaks at 5e-3 and re-warms every 5000 warm rounds. Nets-only
-and late share a separate schedule at ``--lr``. Late seats 4 of 6 from
-v5, v6, and the four nets. Edge-cleaner and kill-focus are not in that
-pool. The tip is still only the late block.
+v8.11 is the ``--full`` default. Same 80000 rounds as v8.10: 10000 warm,
+60000 nets-only, 10000 late. The tip is still only that late block.
+Path α/β stay 0.04/0.06, delta only, with no mid-zero scale and no wave
+cap. Move, shoot, and ability each have their own advantage. The ability
+trunk does not run while the skill is on cooldown.
+
+``--curriculum v810`` is the previous plan: the same blocks on the v8.9
+reward sheet and the sequential trunks. Warm path α/β start elevated and
+anneal to 0.05/0.02; the wave cap stays ±1. Warm Adam peaks at 5e-3.
 
 ``--curriculum v89`` is the previous 50000-round plan (no warm, 4→8
 copy, the four v8.8 teachers, three matches).
@@ -300,6 +302,27 @@ from tank.v8.constants import (
     V810_WARM_LR,
     V810_WARM_LR_END,
     V810_WARM_ROUNDS,
+    V811_ACTIVE_BASE,
+    V811_ACTIVE_KILL,
+    V811_ACTIVE_STAR,
+    V811_ABILITY_IDLE_COEF,
+    V811_ABILITY_IDLE_TAU,
+    V811_EVAL_LATE,
+    V811_LATE_ROUNDS,
+    V811_LATE_START,
+    V811_MOVE_KILL_SHARE,
+    V811_MOVE_STAR,
+    V811_MOVE_STAR_SHARE,
+    V811_NETS_ROUNDS,
+    V811_PATH_CLOSER,
+    V811_PATH_FARTHER,
+    V811_ROUNDS,
+    V811_SHOOT_BREAK,
+    V811_SHOOT_HIT,
+    V811_SHOOT_KILL,
+    V811_TICK_IDLE,
+    V811_WAVE,
+    V811_WARM_ROUNDS,
     SAMPLE_EARLY_EVERY,
     SAMPLE_EARLY_ROUNDS,
     SAMPLE_LATE_EVERY,
@@ -308,15 +331,17 @@ from tank.v8.constants import (
     WASTED_SHOT,
 )
 from tank.v8.export_js import write_module
-from tank.v8.features import encode_obs, feature_dim, feature_names
+from tank.v8.features import ability_on_from_obs, encode_obs, feature_dim, feature_names
 from tank.v8.model import (
     DecisionNet,
+    ParallelNet,
     SplitNet,
     export_state,
     head_logp,
     hidden_spec,
     hidden_text,
     masked_logits,
+    parallel_param_counts,
     param_count,
     parse_hidden,
     split_param_counts,
@@ -324,7 +349,7 @@ from tank.v8.model import (
     weights_sha256,
 )
 from tank.v8.parity import check_features, check_forward
-from tank.v8.reward import BREADCRUMBS, PLACE_KEYS, REWARD_MODES, stops_clock
+from tank.v8.reward import BREADCRUMBS, PLACE_KEYS, REWARD_MODES, repair_force_ready, stops_clock
 from tank.v8.arena import MAP_NAMES
 from tank.v8.sim import ENGINES, PART_TERMS, REWARD_TERMS, SHELL_RULES, Match
 
@@ -445,7 +470,7 @@ V89_EARLY = _v88_league(V89_N_EARLY, V89_N_EARLY, V89_SKILLS, name="v89")
 V89_LATE = _v88_league(V89_N_LATE, V89_N_LATE + 4, V89_SKILLS + V89_SKILLS, name="v89")
 
 
-def _v810_league(n_bots: int) -> League:
+def _v810_league(n_bots: int, name: str = "v810") -> League:
     """Four learning nets, plus v5 and v6. No edge-cleaner, no kill-focus.
 
     Early and nets-only pass ``n_bots`` of 4, so seating is the four nets.
@@ -458,7 +483,7 @@ def _v810_league(n_bots: int) -> League:
         V810_V6: ("v6", "shield", "v6.js"),
     }
     return League(
-        name="v810",
+        name=name,
         n_nets=V810_N_NETS,
         n_locked=V810_N_NETS,
         n_bots=n_bots,
@@ -473,6 +498,10 @@ def _v810_league(n_bots: int) -> League:
 
 V810_EARLY = _v810_league(V810_N_NETS)
 V810_LATE = _v810_league(len(V810_POOL))
+# v8.11 uses the same 4-net roster and the same late pool. The sheet and the
+# net are the v8.11 ones. The name is v811 so a log can tell the cuts apart.
+V811_EARLY = _v810_league(V810_N_NETS, name="v811")
+V811_LATE = _v810_league(len(V810_POOL), name="v811")
 EDGE = V86.edge
 HUNTER = V86.hunter
 V5 = V86.v5
@@ -543,11 +572,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     p.add_argument(
         "--curriculum",
-        choices=("v810", "v89", "v88", "v87", "stages", "v86"),
+        choices=("v811", "v810", "v89", "v88", "v87", "stages", "v86"),
         default=None,
         help=(
-            "v810: 80000 rounds, warm 10000 then nets-only 60000 then late 10000 "
-            "(default for --full rank on the v86 league). "
+            "v811: 80000 rounds, the v8.10 blocks, parallel trunks and the v8.11 "
+            "reward sheet (default for --full rank on the v86 league). "
+            "v810: the same 80000 rounds on the v8.9 sheet and the sequential trunks. "
             "v89: 50000 rounds, no warm, one star for 40000 rounds then a late block. "
             "v88: 50000 rounds, warm 5→4→3→2 then 38000 one-star rounds then a late block. "
             "v87 or stages: the v8.7 10000-round A/B/C plan. "
@@ -1309,6 +1339,26 @@ def v810_round_settings(round_no: int, args) -> dict:
     }
 
 
+def v811_round_settings(round_no: int, args) -> dict:
+    """v8.10 blocks and learning-rate schedule, with the v8.11 path sheet.
+
+    α/β stay 0.04/0.06 for the whole run. There is no warm anneal, no
+    mid-zero scale, and no wave cap. ``sheet`` tells the match which reward
+    to book. The late tip gate is unchanged.
+    """
+    row = dict(v810_round_settings(round_no, args))
+    row["path_closer"] = float(V811_PATH_CLOSER)
+    row["path_farther"] = float(V811_PATH_FARTHER)
+    row["path_wave_cap"] = None
+    row["sheet"] = "v811"
+    return row
+
+
+def v811_eval_due(round_no: int) -> bool:
+    """Same rounds as ``v810_eval_due``. Warm writes nothing. Late is the only tip."""
+    return v810_eval_due(round_no)
+
+
 def v810_eval_due(round_no: int) -> bool:
     """No held check in warm. Every 500 nets-only rounds, every 200 late rounds."""
     number = int(round_no)
@@ -1370,7 +1420,9 @@ def true_copy_nets(nets: list, opts: list, dim: int, hidden, device: str) -> Non
     twins_n = []
     twins_o = []
     for net, opt in zip(list(nets), list(opts)):
-        if isinstance(net, SplitNet):
+        if isinstance(net, ParallelNet):
+            twin = ParallelNet(net.in_dim).to(device)
+        elif isinstance(net, SplitNet):
             twin = SplitNet(net.in_dim).to(device)
         else:
             twin = DecisionNet(dim, hidden).to(device)
@@ -1456,21 +1508,25 @@ def apply_defaults(args: argparse.Namespace) -> None:
     elif int(args.farmers) not in (0, 1):
         raise SystemExit(f"--farmers must be 0 or 1, got {args.farmers}")
     if args.curriculum is None:
-        # v8.10 is the rank run on the default league. v8.9 is --curriculum v89.
+        # v8.11 is the rank run on the default league. v8.10 and v8.9 are explicit.
         # v8.5 (--league v85) and the v8.2 reward keep the bridge unless set.
         if args.full and args.reward == "rank" and args.league == "v86":
-            args.curriculum = "v810"
+            args.curriculum = "v811"
         else:
             args.curriculum = "v86"
-    if args.curriculum not in ("v810", "v89", "v88", "v87", "stages", "v86"):
-        raise SystemExit(f"--curriculum must be v810, v89, v88, v87, stages, or v86, got {args.curriculum}")
-    if args.curriculum in ("v88", "v89", "v810") and args.league != "v86":
+    if args.curriculum not in ("v811", "v810", "v89", "v88", "v87", "stages", "v86"):
+        raise SystemExit(
+            f"--curriculum must be v811, v810, v89, v88, v87, stages, or v86, got {args.curriculum}"
+        )
+    if args.curriculum in ("v88", "v89", "v810", "v811") and args.league != "v86":
         raise SystemExit(
             f"--curriculum {args.curriculum} has its own roster. Use --curriculum v87 with --league v85."
         )
     if args.rounds is None:
         if args.smoke:
             args.rounds = 2
+        elif args.curriculum == "v811":
+            args.rounds = V811_ROUNDS
         elif args.curriculum == "v810":
             args.rounds = V810_ROUNDS
         elif args.curriculum == "v89":
@@ -1488,7 +1544,7 @@ def apply_defaults(args: argparse.Namespace) -> None:
     if args.star_warmup is None:
         # Stage A is the multi-star warm-up, so the staged run does not add
         # another 50 rounds in front of the 10000.
-        if is_stage_curriculum(args.curriculum) or args.curriculum in ("v88", "v89", "v810") or args.smoke:
+        if is_stage_curriculum(args.curriculum) or args.curriculum in ("v88", "v89", "v810", "v811") or args.smoke:
             args.star_warmup = 0
         else:
             args.star_warmup = STAR_WARMUP_ROUNDS
@@ -1529,7 +1585,7 @@ def apply_defaults(args: argparse.Namespace) -> None:
     if not (0 <= args.forfeit_ema <= 1):
         raise SystemExit(f"--forfeit-ema must be in [0, 1], got {args.forfeit_ema}")
     if args.bridge is None:
-        if is_stage_curriculum(args.curriculum) or args.curriculum in ("v88", "v89", "v810"):
+        if is_stage_curriculum(args.curriculum) or args.curriculum in ("v88", "v89", "v810", "v811"):
             args.bridge = 0
         else:
             args.bridge = BRIDGE_ROUNDS if args.reward == "rank" and args.star_warmup > 0 else 0
@@ -1557,9 +1613,15 @@ def apply_defaults(args: argparse.Namespace) -> None:
     # AD hard-block: the v8.8 charges are the named constants, not flags.
     # v8.9 replaces them. It does not take --wasted-shot, and it does not
     # pay the v8.8 ability success / waste pair.
-    args.split_reward = args.curriculum in ("v89", "v810") and args.reward == "rank"
+    args.split_reward = args.curriculum in ("v89", "v810", "v811") and args.reward == "rank"
     args.ability_scale = args.curriculum == "v88" and args.reward == "rank"
     args.skill_once = bool(args.ability_scale)
+    if args.curriculum == "v811":
+        args.reward_sheet = "v811"
+    elif args.split_reward:
+        args.reward_sheet = "v89"
+    else:
+        args.reward_sheet = args.reward
     if args.split_reward:
         args.wasted_shot = 0.0
 
@@ -1659,6 +1721,14 @@ class TR:
     reward_move: float = 0.0
     reward_shoot: float = 0.0
     reward_ability: float = 0.0
+    # v8.11. ability_on is the bit move and shoot read. ability_policy is 0
+    # when the cast was not sampled (cooldown, or a repair the env forced),
+    # so those rows stay out of the ability policy loss. ability_value is 0
+    # on cooldown, where the ability trunk did not run and the stored value
+    # is 0; GAE still carries the reward back to the last real cast.
+    ability_on: float = 0.0
+    ability_policy: int = 1
+    ability_value: int = 1
 
 
 def _finite(x: float) -> bool:
@@ -1796,6 +1866,93 @@ def sample_split(
     actions["gate"] = gate
     actions["raw_logit"] = raw
     return actions, logps, values, True
+
+
+def sample_parallel(
+    net: ParallelNet,
+    feat: list,
+    mask: dict,
+    device: str,
+    greedy: bool,
+    skill_ready: float,
+    ability_on: float,
+    force_cast: bool,
+    fire_mask=None,
+) -> tuple[dict, dict, dict, dict, bool]:
+    """Move and shoot always. The ability trunk runs only while the skill is ready.
+
+    A cooldown does not read the cast head. The returned cast is 0, its
+    log-prob is 0, and both ability flags are 0, so a later update cannot
+    sample a logit from this forward or from an older one. ``force_cast``
+    is the repair rule: the value head still runs, the cast is 1, and the
+    policy flag stays 0 because the env chose it.
+    """
+    live = float(skill_ready) > 0.5
+    ready = torch.tensor([float(skill_ready)], dtype=torch.float32, device=device)
+    on = torch.tensor([float(ability_on)], dtype=torch.float32, device=device)
+    x = torch.tensor([feat], dtype=torch.float32, device=device)
+    with torch.no_grad():
+        out = net(x, ready, on)
+        chunks = [out[h].reshape(-1) for h in ("move", "aim", "fire", "bomb")]
+        chunks.append(out["value_move"].reshape(-1))
+        chunks.append(out["value_shoot"].reshape(-1))
+        if live:
+            chunks.append(out["cast"].reshape(-1))
+            chunks.append(out["value_ability"].reshape(-1))
+        flat = torch.cat(chunks).cpu()
+    fail = {"move": 0, "aim": 0, "fire": 0, "bomb": 0, "cast": 0}
+    dead_flags = {"policy": 0, "value": 0}
+    if not torch.isfinite(flat).all():
+        return fail, {}, {}, dead_flags, False
+    actions = {}
+    logps = {"move": 0.0, "shoot": 0.0, "ability": 0.0}
+    order = (
+        ("move", N_MOVE, "move"),
+        ("aim", N_AIM, "shoot"),
+        ("fire", N_FIRE, "shoot"),
+        ("bomb", N_BOMB, "shoot"),
+    )
+    start = 0
+    for head, size, role in order:
+        logits = flat[start : start + size].unsqueeze(0)
+        start += size
+        legal = mask[head]
+        if head == "fire" and fire_mask is not None:
+            legal = fire_mask(actions["move"], actions["aim"])
+        masked = masked_logits(logits, torch.tensor([legal], dtype=torch.float32))
+        dist = Categorical(logits=masked, validate_args=False)
+        if greedy:
+            a = torch.argmax(masked.squeeze(0)).view(1)
+        else:
+            a = dist.sample()
+        actions[head] = int(a.item())
+        logps[role] += float(dist.log_prob(a).item())
+    values = {"move": float(flat[start].item()), "shoot": float(flat[start + 1].item())}
+    flags = {"policy": 0, "value": 0}
+    if not live:
+        actions["cast"] = 0
+        values["ability"] = 0.0
+    elif force_cast:
+        actions["cast"] = 1
+        values["ability"] = float(flat[start + 2 + N_CAST].item())
+        flags["value"] = 1
+    else:
+        cast_at = start + 2
+        logits = flat[cast_at : cast_at + N_CAST].unsqueeze(0)
+        masked = masked_logits(logits, torch.tensor([mask["cast"]], dtype=torch.float32))
+        dist = Categorical(logits=masked, validate_args=False)
+        if greedy:
+            a = torch.argmax(masked.squeeze(0)).view(1)
+        else:
+            a = dist.sample()
+        actions["cast"] = int(a.item())
+        logps["ability"] = float(dist.log_prob(a).item())
+        values["ability"] = float(flat[cast_at + N_CAST].item())
+        flags = {"policy": 1, "value": 1}
+    if not all(_finite(v) for v in (*logps.values(), *values.values())):
+        return fail, {}, {}, dead_flags, False
+    actions["ability_on"] = float(ability_on)
+    return actions, logps, values, flags, True
 
 
 def bot_who(bot: int, league: League | None = None) -> str:
@@ -2144,7 +2301,11 @@ def play_round(
             seed=rng.randrange(1 << 30),
             map_name=args.map,
             max_ticks=args.ticks,
-            reward_mode="v89" if getattr(args, "split_reward", False) else args.reward,
+            reward_mode=(
+                "v811"
+                if getattr(args, "reward_sheet", None) == "v811"
+                else ("v89" if getattr(args, "split_reward", False) else args.reward)
+            ),
             window=args.window,
             taken_c=args.taken_c,
             loadouts=skills,
@@ -2222,7 +2383,81 @@ def play_round(
                     mask = apply_skill_once_mask(mask, rt.skill_used)
                 guard = partial(guarded_fire, obs, fire=mask["fire"]) if fire_guard else None
                 split = bool(getattr(args, "split_reward", False))
-                if split:
+                parallel = isinstance(nets[rt.bot], ParallelNet)
+                if parallel:
+                    ready = 1.0 if int(obs["me"].get("skillCd") or 0) <= 0 else 0.0
+                    on = ability_on_from_obs(obs)
+                    me = obs.get("me") or {}
+                    force = repair_force_ready(
+                        str(me.get("skill") or ""),
+                        float(me.get("hp") or 0),
+                        int(me.get("skillCd") or 0),
+                    )
+                    actions, logps, values, flags, ok = sample_parallel(
+                        nets[rt.bot],
+                        feat,
+                        mask,
+                        device,
+                        greedy,
+                        ready,
+                        on,
+                        force,
+                        fire_mask=guard,
+                    )
+                    if not ok:
+                        cmds = fallback_act()["commands"]
+                        actions = {
+                            "move": 0,
+                            "aim": int(obs["me"].get("turret") or 0) % 8,
+                            "fire": 0,
+                            "bomb": 0,
+                            "cast": 0,
+                            "ability_on": on,
+                        }
+                        logps = {"move": 0.0, "shoot": 0.0, "ability": 0.0}
+                        values = {"move": 0.0, "shoot": 0.0, "ability": 0.0}
+                        flags = {"policy": 0, "value": 0}
+                    if guard is not None:
+                        mask = dict(mask, fire=guard(actions["move"], actions["aim"]))
+                    if ok and int(actions["cast"]) == 1:
+                        rt.skill_used = True
+                    if ok:
+                        cmds = commands_from_split(
+                            obs,
+                            actions["move"],
+                            actions["aim"],
+                            actions["fire"],
+                            actions["bomb"],
+                            actions["cast"],
+                            legal=mask,
+                        )
+                    tr = TR(
+                        feat=feat,
+                        mask_move=mask["move"],
+                        mask_aim=mask["aim"],
+                        mask_fire=mask["fire"],
+                        mask_util=mask["util"],
+                        mask_bomb=list(mask["bomb"]),
+                        mask_cast=list(mask["cast"]),
+                        move=actions["move"],
+                        aim=actions["aim"],
+                        fire=actions["fire"],
+                        util=1 if int(actions["cast"]) == 1 else (2 if int(actions["bomb"]) == 1 else 0),
+                        bomb=actions["bomb"],
+                        cast=actions["cast"],
+                        logp=float(logps["move"] + logps["shoot"] + logps["ability"]),
+                        value=float(values["move"]),
+                        logp_move=float(logps["move"]),
+                        logp_shoot=float(logps["shoot"]),
+                        logp_ability=float(logps["ability"]),
+                        value_move=float(values["move"]),
+                        value_shoot=float(values["shoot"]),
+                        value_ability=float(values["ability"]),
+                        ability_on=float(on),
+                        ability_policy=int(flags["policy"]),
+                        ability_value=int(flags["value"]),
+                    )
+                elif split:
                     ready = 1.0 if int(obs["me"].get("skillCd") or 0) <= 0 else 0.0
                     actions, logps, values, ok = sample_split(
                         nets[rt.bot], feat, mask, device, greedy, ready, fire_mask=guard
@@ -2700,15 +2935,12 @@ def loadout_advantages(trs: list[TR], value_scale: float = 1.0) -> dict[int, flo
     return {i: g[i] - float(trs[i].loadout_value) for i in rows}
 
 
-def ppo_update_split(net: SplitNet, opt, trs: list[TR], args, device: str, entropy: float | None = None) -> dict:
-    """Three PPO losses, one Adam step. Each role has its own advantage.
+def role_gae(trs: list[TR], args) -> tuple[dict, dict, dict, list]:
+    """One GAE stream per trunk. The scalar reward and value are restored.
 
-    The stored gate is replayed, so an ability update in this same step does
-    not change the move and shoot inputs. KL is on the sum of the three
-    log-probs, the same joint policy the old single-trunk update measured.
+    Move, shoot, and ability do not share a value head on the summed reward.
+    A caller that wants that sum assigns it and runs ``gae`` itself.
     """
-    if len(trs) < 2:
-        return {"skipped": 1}
     roles = ("move", "shoot", "ability")
     scale = getattr(args, "value_scale", 1.0)
     saved_reward = [t.reward for t in trs]
@@ -2737,6 +2969,20 @@ def ppo_update_split(net: SplitNet, opt, trs: list[TR], args, device: str, entro
         for t, reward, value in zip(trs, saved_reward, saved_value):
             t.reward = reward
             t.value = value
+    return role_adv, role_ret, load_adv, load_ret
+
+
+def ppo_update_split(net: SplitNet, opt, trs: list[TR], args, device: str, entropy: float | None = None) -> dict:
+    """Three PPO losses, one Adam step. Each role has its own advantage.
+
+    The stored gate is replayed, so an ability update in this same step does
+    not change the move and shoot inputs. KL is on the sum of the three
+    log-probs, the same joint policy the old single-trunk update measured.
+    """
+    if len(trs) < 2:
+        return {"skipped": 1}
+    roles = ("move", "shoot", "ability")
+    role_adv, role_ret, load_adv, load_ret = role_gae(trs, args)
 
     def _norm(advs: list[float]) -> torch.Tensor:
         adv_t = torch.tensor(advs, dtype=torch.float32, device=device)
@@ -2882,7 +3128,200 @@ def ppo_update_split(net: SplitNet, opt, trs: list[TR], args, device: str, entro
     return {"loss": last, "n": n, "nonfinite": nonfinite, "steps": steps, "kl_stop": kl_stop, **diag}
 
 
-def ppo_update(net: DecisionNet | SplitNet, opt, trs: list[TR], args, device: str, entropy: float | None = None) -> dict:
+def ppo_update_parallel(
+    net: ParallelNet, opt, trs: list[TR], args, device: str, entropy: float | None = None
+) -> dict:
+    """Three PPO losses on the parallel trunks. One Adam step.
+
+    Ability policy rows are the ones that sampled a cast. Cooldown rows and
+    env-forced repair rows contribute 0 to that loss and to the joint KL.
+    Ability value rows are the ones whose trunk ran. A cooldown stores value
+    0 and is left out of the value loss so it does not dilute the mean.
+    Move and shoot always train. Their forward reads the stored ability-on
+    bit, not a cast logit.
+    """
+    if len(trs) < 2:
+        return {"skipped": 1}
+    roles = ("move", "shoot", "ability")
+    role_adv, role_ret, load_adv, load_ret = role_gae(trs, args)
+
+    def _norm(advs: list[float]) -> torch.Tensor:
+        adv_t = torch.tensor(advs, dtype=torch.float32, device=device)
+        if float(adv_t.std()) > 1e-6:
+            adv_t = (adv_t - adv_t.mean()) / (adv_t.std() + 1e-8)
+        return adv_t
+
+    adv = {role: _norm(role_adv[role]) for role in roles}
+    ret = {role: torch.tensor(role_ret[role], dtype=torch.float32, device=device) for role in roles}
+    feat = torch.tensor([t.feat for t in trs], dtype=torch.float32, device=device)
+    ready = torch.tensor(
+        [1.0 if t.mask_cast and len(t.mask_cast) > 1 and t.mask_cast[1] else 0.0 for t in trs],
+        dtype=torch.float32,
+        device=device,
+    )
+    aon = torch.tensor([t.ability_on for t in trs], dtype=torch.float32, device=device)
+    apol = torch.tensor([1.0 if t.ability_policy else 0.0 for t in trs], dtype=torch.float32, device=device)
+    aval = torch.tensor([1.0 if t.ability_value else 0.0 for t in trs], dtype=torch.float32, device=device)
+    old = {
+        role: torch.tensor([getattr(t, f"logp_{role}") for t in trs], dtype=torch.float32, device=device)
+        for role in roles
+    }
+    mv = torch.tensor([t.move for t in trs], dtype=torch.long, device=device)
+    am = torch.tensor([t.aim for t in trs], dtype=torch.long, device=device)
+    fr = torch.tensor([t.fire for t in trs], dtype=torch.long, device=device)
+    bm = torch.tensor([t.bomb for t in trs], dtype=torch.long, device=device)
+    cs = torch.tensor([t.cast for t in trs], dtype=torch.long, device=device)
+    mm = torch.tensor([t.mask_move for t in trs], dtype=torch.float32, device=device)
+    ma = torch.tensor([t.mask_aim for t in trs], dtype=torch.float32, device=device)
+    mf = torch.tensor([t.mask_fire for t in trs], dtype=torch.float32, device=device)
+    mbomb = torch.tensor([t.mask_bomb for t in trs], dtype=torch.float32, device=device)
+    mcast = torch.tensor([t.mask_cast for t in trs], dtype=torch.float32, device=device)
+    n = len(trs)
+    mb = max(1, min(int(getattr(args, "minibatches", 1)), n // 2))
+    entropy_coef = args.entropy if entropy is None else entropy
+    load_rows = sorted(load_adv)
+
+    def policy_terms(idx):
+        out = net(feat[idx], ready[idx], aon[idx])
+        move_lp, move_ent = head_logp(out["move"], mm[idx], mv[idx])
+        aim_lp, aim_ent = head_logp(out["aim"], ma[idx], am[idx])
+        fire_lp, fire_ent = head_logp(out["fire"], mf[idx], fr[idx])
+        bomb_lp, bomb_ent = head_logp(out["bomb"], mbomb[idx], bm[idx])
+        pol = apol[idx]
+        if float(pol.sum()) < 0.5:
+            cast_lp = out["cast"].new_zeros(idx.shape[0])
+            cast_ent = cast_lp
+        else:
+            cast_lp, cast_ent = head_logp(out["cast"], mcast[idx], cs[idx])
+            zeros = torch.zeros_like(cast_lp)
+            cast_lp = torch.where(pol > 0.5, cast_lp, zeros)
+            cast_ent = torch.where(pol > 0.5, cast_ent, zeros)
+            cast_lp = torch.where(torch.isfinite(cast_lp), cast_lp, zeros)
+            cast_ent = torch.where(torch.isfinite(cast_ent), cast_ent, zeros)
+        lp = {"move": move_lp, "shoot": aim_lp + fire_lp + bomb_lp, "ability": cast_lp}
+        ent = {"move": move_ent, "shoot": aim_ent + fire_ent + bomb_ent, "ability": cast_ent}
+        return out, lp, ent
+
+    def joint(lp, idx):
+        base = lp["move"] + lp["shoot"] - (old["move"][idx] + old["shoot"][idx])
+        pol = apol[idx]
+        ability = torch.where(pol > 0.5, lp["ability"] - old["ability"][idx], torch.zeros_like(lp["ability"]))
+        return base + ability
+
+    def masked_mean(values: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+        denom = mask.sum()
+        if float(denom) < 0.5:
+            return values.sum() * 0.0
+        return (values * mask).sum() / denom
+
+    full = torch.arange(n, device=device)
+    diag = {}
+    with torch.no_grad():
+        out0, lp0, ent0 = policy_terms(full)
+        evs = []
+        for role in roles:
+            if role == "ability":
+                live = aval > 0.5
+                if int(live.sum()) < 1:
+                    evs.append(0.0)
+                    continue
+                target = ret[role][live]
+                pred = out0["value_ability"][live]
+            else:
+                target = ret[role]
+                pred = out0[f"value_{role}"]
+            var_r = float(target.var()) if target.numel() > 1 else 0.0
+            resid = float((target - pred).var()) if target.numel() > 1 else 0.0
+            evs.append(1.0 - resid / var_r if var_r > 1e-12 else 0.0)
+        diag["ev"] = sum(evs) / len(evs)
+        diag["entropy"] = float(sum(ent0[role].mean() for role in ("move", "shoot")) + masked_mean(ent0["ability"], apol))
+    last = None
+    nonfinite = 0
+    steps = 0
+    kl_stop = 0
+    target_kl = float(getattr(args, "target_kl", 0.0) or 0.0)
+    for _epoch in range(args.epochs):
+        if kl_stop:
+            break
+        order = torch.randperm(n, device=device) if mb > 1 else full
+        for idx in torch.chunk(order, mb):
+            out, lp, ent = policy_terms(idx)
+            log_r = joint(lp, idx)
+            if target_kl > 0 and steps > 0:
+                with torch.no_grad():
+                    approx = float(((torch.exp(log_r) - 1.0) - log_r).mean())
+                if approx > 1.5 * target_kl:
+                    kl_stop = 1
+                    break
+            pi_loss = lp["move"].sum() * 0.0
+            v_loss = pi_loss
+            ent_mean = pi_loss
+            for role in roles:
+                ratio = torch.exp(lp[role] - old[role][idx])
+                a = adv[role][idx]
+                chosen = torch.min(ratio * a, torch.clamp(ratio, 1.0 - args.clip, 1.0 + args.clip) * a)
+                if role == "ability":
+                    pi_loss = pi_loss + (-masked_mean(chosen, apol[idx]))
+                    err = (out["value_ability"] - ret[role][idx]) ** 2
+                    v_loss = v_loss + masked_mean(err, aval[idx])
+                    ent_mean = ent_mean + masked_mean(ent[role], apol[idx])
+                else:
+                    pi_loss = pi_loss + (-chosen.mean())
+                    v_loss = v_loss + nn.functional.mse_loss(out[f"value_{role}"], ret[role][idx])
+                    ent_mean = ent_mean + ent[role].mean()
+            loss = pi_loss + 0.5 * v_loss - entropy_coef * ent_mean
+            load_terms = []
+            if load_rows:
+                picked = set(idx.tolist()) if mb > 1 else None
+                for i in load_rows:
+                    if picked is not None and i not in picked:
+                        continue
+                    t = trs[i]
+                    lx = torch.tensor([t.loadout_feat], dtype=torch.float32, device=device)
+                    lout = net(lx)
+                    dist = Categorical(logits=lout["loadout"])
+                    choice = torch.tensor([t.loadout_index], dtype=torch.long, device=device)
+                    nlp = dist.log_prob(choice)
+                    lratio = torch.exp(nlp - t.loadout_logp)
+                    advantage = float(load_adv[i])
+                    pick = -torch.min(
+                        lratio * advantage, torch.clamp(lratio, 1.0 - args.clip, 1.0 + args.clip) * advantage
+                    )
+                    base = 0.5 * (lout["value_ability"].reshape(-1) - float(load_ret[i])) ** 2
+                    load_terms.append(pick + base)
+            if load_terms:
+                loss = loss + torch.stack(load_terms).mean()
+            opt.zero_grad()
+            if not torch.isfinite(loss):
+                nonfinite += 1
+                continue
+            loss.backward()
+            gnorm = nn.utils.clip_grad_norm_(net.parameters(), 0.5)
+            if not torch.isfinite(gnorm):
+                opt.zero_grad()
+                nonfinite += 1
+                continue
+            opt.step()
+            steps += 1
+            last = float(loss.detach().cpu())
+            diag["v_loss"] = float(v_loss.detach())
+            diag["pi_loss"] = float(pi_loss.detach())
+            diag["gnorm"] = float(gnorm)
+    if last is None:
+        return {"skipped": 1, "nonfinite": nonfinite}
+    with torch.no_grad():
+        _out1, lp1, _ent1 = policy_terms(full)
+        log_ratio = joint(lp1, full)
+        diag["kl"] = float(((torch.exp(log_ratio) - 1.0) - log_ratio).mean())
+        diag["clipfrac"] = float(((torch.exp(log_ratio) - 1.0).abs() > args.clip).float().mean())
+    return {"loss": last, "n": n, "nonfinite": nonfinite, "steps": steps, "kl_stop": kl_stop, **diag}
+
+
+def ppo_update(
+    net: DecisionNet | SplitNet | ParallelNet, opt, trs: list[TR], args, device: str, entropy: float | None = None
+) -> dict:
+    if isinstance(net, ParallelNet):
+        return ppo_update_parallel(net, opt, trs, args, device, entropy)
     if isinstance(net, SplitNet):
         return ppo_update_split(net, opt, trs, args, device, entropy)
     if len(trs) < 2:
@@ -3105,6 +3544,8 @@ SEAT_REWARD_COLUMNS = (
     ("shoot_hit", "sh_hit"),
     ("shoot_break", "sh_brk"),
     ("shoot_ricochet", "sh_rico"),
+    ("grass_move", "grass"),
+    ("move_invalid", "inv"),
 )
 
 
@@ -3502,10 +3943,12 @@ def scripted_plans(args, league: League | None = None) -> list[tuple[list[int], 
             league = V89_EARLY
         elif getattr(args, "curriculum", None) == "v810":
             league = V810_EARLY
+        elif getattr(args, "curriculum", None) == "v811":
+            league = V811_EARLY
         else:
             league = league_of(getattr(args, "league", "v86"))
     n = max(0, int(args.scripted_tables))
-    if args.smoke and n == 1 and league.name not in ("v88", "v89", "v810"):
+    if args.smoke and n == 1 and league.name not in ("v88", "v89", "v810", "v811"):
         return [([0, league.v5, league.v6, 4], args.seed + 5000)]
     plans = []
     for i in range(n):
@@ -3531,7 +3974,7 @@ def held_league(nets, pool, args, device: str, prefix: str = "", league: League 
     for i in range(n_eval):
         log(f"{head}eval round {i + 1}/{n_eval} start")
         t0 = time.perf_counter()
-        if league.name == "v810":
+        if league.name in ("v810", "v811"):
             _name, groups = v810_seating(i + 1, league)
         elif league.name in ("v88", "v89"):
             _name, groups = v88_seating(held, league)
@@ -3599,13 +4042,68 @@ def export_all(
     return {"best": best, "loadouts": chosen, "sha256": hashes}
 
 
+def _curriculum_detail(args) -> str:
+    """The reward-sheet tail of the banner line. Empty for v8.6 and v8.7."""
+    if args.curriculum == "v811":
+        return (
+            f" parallel=on ability_on=348 "
+            f"path=+{V811_PATH_CLOSER:.4f}/-{V811_PATH_FARTHER:.4f} cap=off "
+            f"idle_ability={V811_ABILITY_IDLE_COEF:g}*exp(t/{V811_ABILITY_IDLE_TAU:g}) "
+            f"active={V811_ACTIVE_BASE:g}+{V811_ACTIVE_STAR:g}/star+{V811_ACTIVE_KILL:g}/kill "
+            f"move_share=+{V811_MOVE_STAR_SHARE:g}/star+{V811_MOVE_KILL_SHARE:g}/kill "
+            f"move_star={V811_MOVE_STAR:g} tick_idle={V811_TICK_IDLE:g} wave={V811_WAVE:g} "
+            f"shoot_kill={V811_SHOOT_KILL:g} shoot_hit={V811_SHOOT_HIT:g} shoot_break={V811_SHOOT_BREAK:g} "
+            f"v811_rounds={V811_ROUNDS} warm={V811_WARM_ROUNDS} nets={V811_NETS_ROUNDS} late={V811_LATE_ROUNDS}"
+        )
+    if args.curriculum == "v89":
+        return (
+            f" split=on rank={V89_RANK_TABLE} wave={V89_WAVE:g} "
+            f"idle={V89_ABILITY_IDLE_COEF:g}*exp(t/{V89_ABILITY_IDLE_TAU:g}) "
+            f"active_star={V89_ACTIVE_STAR:g} active_hit={V89_ACTIVE_HIT:g} active_kill={V89_ACTIVE_KILL:g} "
+            f"move_star={V89_MOVE_STAR:g} life={V89_LIFE_LOSS:g} "
+            f"path=+{V89_PATH_CLOSER:g}/-{V89_PATH_FARTHER:g} cap=±{V89_PATH_WAVE_CAP:g}/wave "
+            f"rank_book=move wave_book=move "
+            f"unseen={V89_UNSEEN_ENTER:g}/{V89_UNSEEN_CANCEL:g} "
+            f"repair_base={V89_REPAIR_BASE:g} shoot_kill={V89_SHOOT_KILL:g} "
+            f"shoot_hit={V89_SHOOT_HIT:g} shoot_break={V89_SHOOT_BREAK:g} ricochet={V89_RICOCHET:g} "
+            f"v89_rounds={V89_ROUNDS} early={V89_EARLY_ROUNDS} late={V89_LATE_ROUNDS}"
+        )
+    if args.curriculum == "v810":
+        return (
+            f" split=on rank={V89_RANK_TABLE} wave={V89_WAVE:g} "
+            f"idle={V89_ABILITY_IDLE_COEF:g}*exp(t/{V89_ABILITY_IDLE_TAU:g}) "
+            f"active_star={V89_ACTIVE_STAR:g} active_hit={V89_ACTIVE_HIT:g} active_kill={V89_ACTIVE_KILL:g} "
+            f"move_star={V89_MOVE_STAR:g} life={V89_LIFE_LOSS:g} "
+            f"path_warm=+{V810_PATH_CLOSER_WARM:g}/-{V810_PATH_FARTHER_WARM:g}"
+            f"→+{V89_PATH_CLOSER:g}/-{V89_PATH_FARTHER:g} cap=±{V89_PATH_WAVE_CAP:g}/wave "
+            f"rank_book=move wave_book=move "
+            f"warm_lr={V810_WARM_LR:.3e} warm_lr_end={V810_WARM_LR_END:.3e} "
+            f"v810_rounds={V810_ROUNDS} warm={V810_WARM_ROUNDS} nets={V810_NETS_ROUNDS} late={V810_LATE_ROUNDS}"
+        )
+    if args.curriculum == "v88":
+        return (
+            f" ability_scale=on idle_star_present={IDLE_STAR_PRESENT:g} "
+            f"idle_no_star={IDLE_NO_STAR:g} useless_wall_fire={USELESS_WALL_FIRE:g} "
+            f"useless_move_wall={USELESS_MOVE_WALL:g} useless_self_bomb={USELESS_SELF_BOMB:g} "
+            f"ability_success={ABILITY_SUCCESS:g} ability_waste={ABILITY_WASTE:g} "
+            f"ability_horizon={ABILITY_HORIZON} skill_once=on "
+            f"v88_rounds={V88_ROUNDS} warm={V88_WARM_ROUNDS} real={V88_REAL_ROUNDS} late={V88_LATE_ROUNDS}"
+        )
+    return ""
+
+
 def main(argv: list[str] | None = None) -> dict:
     args = parse_args(argv)
     apply_defaults(args)
     log_path = resolve_train_log(args)
     args.log_file = str(log_path)
     start_train_log(log_path)
-    log("======== VERSION tank-v8.10 ========" if args.curriculum == "v810" else "======== VERSION tank-v8.9 ========")
+    if args.curriculum == "v811":
+        log("======== VERSION tank-v8.11 ========")
+    elif args.curriculum == "v810":
+        log("======== VERSION tank-v8.10 ========")
+    else:
+        log("======== VERSION tank-v8.9 ========")
     started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     log(f"log file {log_path} timezone=UTC started={started}")
     device = pick_device(args.device)
@@ -3613,7 +4111,10 @@ def main(argv: list[str] | None = None) -> dict:
     torch.manual_seed(args.seed)
     dim = feature_dim()
     assert dim == len(feature_names())
-    if args.curriculum == "v810":
+    if args.curriculum == "v811":
+        league = V811_EARLY
+        cut = "v8.11"
+    elif args.curriculum == "v810":
         league = V810_EARLY
         cut = "v8.10"
     elif args.curriculum == "v89":
@@ -3630,7 +4131,9 @@ def main(argv: list[str] | None = None) -> dict:
             cut = "v8.6"
         else:
             cut = "v8.5"
-    if args.curriculum in ("v89", "v810"):
+    if args.curriculum == "v811":
+        nets = [ParallelNet(dim).to(device) for _ in range(league.n_nets)]
+    elif args.curriculum in ("v89", "v810"):
         nets = [SplitNet(dim).to(device) for _ in range(league.n_nets)]
     else:
         nets = [DecisionNet(dim, args.hidden).to(device) for _ in range(league.n_nets)]
@@ -3657,43 +4160,9 @@ def main(argv: list[str] | None = None) -> dict:
         f"stage_rewarm={args.stage_rewarm} "
         f"value_scale={args.value_scale:g} "
         f"minibatches={args.minibatches} target_kl={args.target_kl:g}"
-        + (
-            f" split=on rank={V89_RANK_TABLE} wave={V89_WAVE:g} "
-            f"idle={V89_ABILITY_IDLE_COEF:g}*exp(t/{V89_ABILITY_IDLE_TAU:g}) "
-            f"active_star={V89_ACTIVE_STAR:g} active_hit={V89_ACTIVE_HIT:g} active_kill={V89_ACTIVE_KILL:g} "
-            f"move_star={V89_MOVE_STAR:g} life={V89_LIFE_LOSS:g} "
-            f"path=+{V89_PATH_CLOSER:g}/-{V89_PATH_FARTHER:g} cap=±{V89_PATH_WAVE_CAP:g}/wave "
-            f"rank_book=move wave_book=move "
-            f"unseen={V89_UNSEEN_ENTER:g}/{V89_UNSEEN_CANCEL:g} "
-            f"repair_base={V89_REPAIR_BASE:g} shoot_kill={V89_SHOOT_KILL:g} "
-            f"shoot_hit={V89_SHOOT_HIT:g} shoot_break={V89_SHOOT_BREAK:g} ricochet={V89_RICOCHET:g} "
-            f"v89_rounds={V89_ROUNDS} early={V89_EARLY_ROUNDS} late={V89_LATE_ROUNDS}"
-            if args.curriculum == "v89"
-            else (
-                f" split=on rank={V89_RANK_TABLE} wave={V89_WAVE:g} "
-                f"idle={V89_ABILITY_IDLE_COEF:g}*exp(t/{V89_ABILITY_IDLE_TAU:g}) "
-                f"active_star={V89_ACTIVE_STAR:g} active_hit={V89_ACTIVE_HIT:g} active_kill={V89_ACTIVE_KILL:g} "
-                f"move_star={V89_MOVE_STAR:g} life={V89_LIFE_LOSS:g} "
-                f"path_warm=+{V810_PATH_CLOSER_WARM:g}/-{V810_PATH_FARTHER_WARM:g}"
-                f"→+{V89_PATH_CLOSER:g}/-{V89_PATH_FARTHER:g} cap=±{V89_PATH_WAVE_CAP:g}/wave "
-                f"rank_book=move wave_book=move "
-                f"warm_lr={V810_WARM_LR:.3e} warm_lr_end={V810_WARM_LR_END:.3e} "
-                f"v810_rounds={V810_ROUNDS} warm={V810_WARM_ROUNDS} nets={V810_NETS_ROUNDS} late={V810_LATE_ROUNDS}"
-                if args.curriculum == "v810"
-                else (
-                f" ability_scale=on idle_star_present={IDLE_STAR_PRESENT:g} "
-                f"idle_no_star={IDLE_NO_STAR:g} useless_wall_fire={USELESS_WALL_FIRE:g} "
-                f"useless_move_wall={USELESS_MOVE_WALL:g} useless_self_bomb={USELESS_SELF_BOMB:g} "
-                f"ability_success={ABILITY_SUCCESS:g} ability_waste={ABILITY_WASTE:g} "
-                f"ability_horizon={ABILITY_HORIZON} skill_once=on "
-                f"v88_rounds={V88_ROUNDS} warm={V88_WARM_ROUNDS} real={V88_REAL_ROUNDS} late={V88_LATE_ROUNDS}"
-                if args.curriculum == "v88"
-                else ""
-            )
-            )
-        )
+        + _curriculum_detail(args)
     )
-    if league.name in ("v86", "v88", "v89", "v810"):
+    if league.name in ("v86", "v88", "v89", "v810", "v811"):
         log("skill-map " + " ".join(f"{i}={skill}" for i, skill in enumerate(league.skills)))
     train_t0 = time.perf_counter()
     try:
@@ -3718,10 +4187,15 @@ def main(argv: list[str] | None = None) -> dict:
             for step in range(cap):
                 phase_round = step + 1
                 round_log.enabled = log_this_round(phase_round, cap)
-                if args.curriculum == "v810":
-                    setting = v810_round_settings(phase_round, args)
-                    if setting["block"] == "late" and league is not V810_LATE:
-                        league = V810_LATE
+                if args.curriculum in ("v810", "v811"):
+                    if args.curriculum == "v811":
+                        setting = v811_round_settings(phase_round, args)
+                        late_league = V811_LATE
+                    else:
+                        setting = v810_round_settings(phase_round, args)
+                        late_league = V810_LATE
+                    if setting["block"] == "late" and league is not late_league:
+                        league = late_league
                         log(
                             f"late pool at round {phase_round}  "
                             "v5+v6+4 nets  edge-cleaner and kill-focus out  one match"
@@ -3783,11 +4257,11 @@ def main(argv: list[str] | None = None) -> dict:
                 stars_per_wave = setting["stars_per_wave"]
                 center_coef = setting["center_coef"]
                 net_bomb_ok = setting["net_bomb_ok"]
-                # v8.8 warm turns bombs off. v8.10 warm is the live one-star game, so bombs stay legal.
+                # v8.8 warm turns bombs off. v8.10 and v8.11 warm is the live one-star game, so bombs stay legal.
                 forbid_net_bomb = phase == "warm" or (
-                    args.curriculum != "v810" and setting.get("block") == "warm"
+                    args.curriculum not in ("v810", "v811") and setting.get("block") == "warm"
                 )
-                if args.curriculum == "v810":
+                if args.curriculum in ("v810", "v811"):
                     seating, groups = v810_seating(phase_round, league)
                 elif args.curriculum in ("v88", "v89"):
                     seating, groups = v88_seating(rng, league)
@@ -3814,13 +4288,17 @@ def main(argv: list[str] | None = None) -> dict:
                         f" stage={setting['stage']} {setting['local']}/{setting['stage_rounds']}"
                         f" star_sites={format_star_sites(setting['star_sites'])}"
                     )
-                if args.curriculum == "v810":
+                if args.curriculum in ("v810", "v811"):
+                    if setting.get("path_wave_cap") is None:
+                        cap_txt = "off"
+                    else:
+                        cap_txt = f"±{setting['path_wave_cap']:g}"
                     extra += (
                         f" block={setting['block']} schedule={setting['schedule']}"
                         f" {setting['local']}/{setting['stage_rounds']}"
                         f" nets={league.n_nets}"
                         f" path=+{setting['path_closer']:.4f}/-{setting['path_farther']:.4f}"
-                        f" cap=±{setting['path_wave_cap']:g}"
+                        f" cap={cap_txt}"
                         f" star_sites={format_star_sites(setting['star_sites'])}"
                     )
                     farmer_txt = "v5,v6" if setting["block"] == "late" else "none"
@@ -3924,14 +4402,10 @@ def main(argv: list[str] | None = None) -> dict:
                     )
                     stage_finals[setting["stage"]] = str(dest)
                     log(f"stage {setting['stage']} final  round {phase_round}  {dest}")
-                if args.curriculum == "v810":
+                if args.curriculum in ("v810", "v811"):
                     block = setting["block"]
-                    eval_due = (
-                        block != "warm"
-                        and not args.skip_eval
-                        and args.eval_every > 0
-                        and v810_eval_due(phase_round)
-                    )
+                    due = v811_eval_due(phase_round) if args.curriculum == "v811" else v810_eval_due(phase_round)
+                    eval_due = block != "warm" and not args.skip_eval and args.eval_every > 0 and due
                     tip_this = eval_due and block == "late"
                 elif args.curriculum == "v89":
                     block = setting["block"]
@@ -3996,7 +4470,7 @@ def main(argv: list[str] | None = None) -> dict:
                 last_round = rounds_ran
         train_seconds = time.perf_counter() - train_t0
         warm_only = (args.curriculum == "v88" and rounds_ran <= V88_WARM_ROUNDS) or (
-            args.curriculum == "v810" and rounds_ran <= V810_WARM_ROUNDS
+            args.curriculum in ("v810", "v811") and rounds_ran <= V810_WARM_ROUNDS
         )
         if warm_only:
             log("warm block writes no checkpoint and no eval")
@@ -4004,7 +4478,7 @@ def main(argv: list[str] | None = None) -> dict:
             save_last(nets, out, rounds_ran, None, league)
         if args.curriculum == "v88":
             warm_cap = V88_WARM_ROUNDS
-        elif args.curriculum == "v810":
+        elif args.curriculum in ("v810", "v811"):
             warm_cap = V810_WARM_ROUNDS
         else:
             warm_cap = args.star_warmup
@@ -4069,7 +4543,7 @@ def main(argv: list[str] | None = None) -> dict:
             "teacher_ids": {row[0]: bot for bot, row in league.teachers.items()},
             "teachers_in_training": (
                 ["v5", "v6"]
-                if args.curriculum == "v810"
+                if args.curriculum in ("v810", "v811")
                 else (
                     ["edge-cleaner", "kill-focus", "v5", "v6"]
                     if league.name in ("v88", "v89")
@@ -4143,13 +4617,25 @@ def main(argv: list[str] | None = None) -> dict:
             "log_file": args.log_file,
             "last_checkpoint": str(out / "checkpoints" / "last"),
             "ticks": args.ticks,
-            "hidden": hidden_text(args.hidden) if args.curriculum not in ("v89", "v810") else "87,84/47,45/17,19",
-            "params": (
-                split_param_counts(dim)["total"]
-                if args.curriculum in ("v89", "v810")
-                else param_count(dim, args.hidden)
+            "hidden": (
+                "96,64/72,64/48,40/24,20"
+                if args.curriculum == "v811"
+                else ("87,84/47,45/17,19" if args.curriculum in ("v89", "v810") else hidden_text(args.hidden))
             ),
-            "params_by_trunk": split_param_counts(dim) if args.curriculum in ("v89", "v810") else None,
+            "params": (
+                parallel_param_counts(dim)["total"]
+                if args.curriculum == "v811"
+                else (
+                    split_param_counts(dim)["total"]
+                    if args.curriculum in ("v89", "v810")
+                    else param_count(dim, args.hidden)
+                )
+            ),
+            "params_by_trunk": (
+                parallel_param_counts(dim)
+                if args.curriculum == "v811"
+                else (split_param_counts(dim) if args.curriculum in ("v89", "v810") else None)
+            ),
             "feature_dim": dim,
             "smoke": args.smoke,
             "train_seconds": round(train_seconds, 3),

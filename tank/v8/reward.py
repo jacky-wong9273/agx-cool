@@ -89,6 +89,26 @@ from tank.v8.constants import (
     V89_UNSEEN_CANCEL,
     V89_UNSEEN_ENTER,
     V89_WAVE,
+    V811_ABILITY_IDLE_COEF,
+    V811_ABILITY_IDLE_TAU,
+    V811_ACTIVE_BASE,
+    V811_ACTIVE_KILL,
+    V811_ACTIVE_STAR,
+    V811_GRASS_BASE,
+    V811_IDLE_TAU,
+    V811_LIFE_1,
+    V811_LIFE_2,
+    V811_LIFE_3,
+    V811_MOVE_KILL_SHARE,
+    V811_MOVE_STAR,
+    V811_MOVE_STAR_SHARE,
+    V811_PATH_CLOSER,
+    V811_PATH_FARTHER,
+    V811_RICOCHET,
+    V811_SHOOT_BREAK,
+    V811_SHOOT_HIT,
+    V811_SHOOT_KILL,
+    MAX_HP,
     WASTED_SHOT,
 )
 
@@ -470,13 +490,131 @@ def v89_role_rewards(events: dict) -> dict[str, float]:
     return {"move": move, "shoot": shoot, "ability": shared}
 
 
+def v811_life_loss(lives_left: int) -> float:
+    """Stepped life charge. ``lives_left`` is the count after the death.
+
+    2 is the first life (−0.25), 1 the second (−0.75), 0 the third (−1).
+    The three sum to −2. Any other count is 0.
+    """
+    return {
+        2: float(V811_LIFE_1),
+        1: float(V811_LIFE_2),
+        0: float(V811_LIFE_3),
+    }.get(int(lives_left), 0.0)
+
+
+def grass_idle_pay(ticks: int) -> float:
+    """+0.5 − 0.5·exp(t/50). ``ticks`` is the consecutive grass streak and starts at 1.
+
+    For t > 0 the value is negative. The first tick is milder than the open-ground
+    −0.05. The streak growing without a bound is the camp penalty.
+    """
+    if ticks <= 0:
+        return 0.0
+    coef = float(V811_GRASS_BASE)
+    return coef - coef * math.exp(float(ticks) / float(V811_IDLE_TAU))
+
+
+def v811_ability_idle(ticks: int) -> float:
+    """−0.2 · exp(t/50). Ability trunk only. ``ticks`` starts at 1."""
+    if ticks <= 0:
+        return 0.0
+    return float(V811_ABILITY_IDLE_COEF) * math.exp(float(ticks) / float(V811_ABILITY_IDLE_TAU))
+
+
+def v811_path_shaping(
+    dist_before: float,
+    dist_after: float,
+    closer: float | None = None,
+    farther: float | None = None,
+) -> float:
+    """Δ-only path pay. +α closer, −β farther, else 0.
+
+    No mid-zero scale and no wave cap. The cell is not an argument: β is the
+    same on the map edge and in the middle. Unchanged distance pays 0.
+    """
+    alpha = float(V811_PATH_CLOSER if closer is None else closer)
+    beta = float(V811_PATH_FARTHER if farther is None else farther)
+    closed = float(dist_before) - float(dist_after)
+    if closed > 0.0:
+        return alpha * closed
+    opened = float(dist_after) - float(dist_before)
+    if opened > 0.0:
+        return -beta * opened
+    return 0.0
+
+
+def repair_force_ready(skill: str, hp: float, skill_cd: int) -> bool:
+    """True only for a repair seat below full hull with the skill off cooldown.
+
+    Shield, boost, pierce, and cloak never take this path. hp >= 3 does not.
+    A cooldown does not. The caller forces the cast and does not sample it.
+    """
+    return str(skill) == "repair" and float(hp) < float(MAX_HP) and int(skill_cd) <= 0
+
+
+def v811_active(effect: bool, cast: bool, stars: float, kills: float) -> tuple[float, float]:
+    """Ability active pay and the move half-share.
+
+    ``−2`` is booked once, on the cast tick, and only when the effect is up
+    (repair is instant and does not pay it). ``+2`` per star and ``+3`` per
+    kill are booked on the tick they happen while the effect is up. Move
+    receives half of those additives (+1 / +1.5) and not half of the −2.
+    Returns ``(ability, move_share)``.
+    """
+    if not effect:
+        return 0.0, 0.0
+    ability = (float(V811_ACTIVE_BASE) if cast else 0.0) + float(V811_ACTIVE_STAR) * float(stars) + float(
+        V811_ACTIVE_KILL
+    ) * float(kills)
+    share = float(V811_MOVE_STAR_SHARE) * float(stars) + float(V811_MOVE_KILL_SHARE) * float(kills)
+    return ability, share
+
+
+def v811_role_rewards(events: dict) -> dict[str, float]:
+    """One seat-tick of v8.11 events, split by trunk.
+
+    No dense rank and no triple copy. ``rank`` is ignored if a caller passes
+    it. ``hits`` are ignored (the rival-hit chip is 0). ``ability_idle`` is
+    added to the ability trunk only. ``effect`` gates the active formula.
+    ``cast`` gates the one-time −2. Stars and kills still book their own
+    move and shoot terms; the half share is extra and only while the effect
+    is up.
+    """
+    stars = float(events.get("stars", 0.0))
+    kills = float(events.get("kills", 0.0))
+    effect = bool(events.get("effect", False))
+    active_stars = float(events.get("active_stars", stars if effect else 0.0))
+    active_kills = float(events.get("active_kills", kills if effect else 0.0))
+    ability_active, move_share = v811_active(effect, bool(events.get("cast", False)), active_stars, active_kills)
+    move = (
+        move_share
+        + float(V811_MOVE_STAR) * stars
+        + float(events.get("life", 0.0))
+        + float(events.get("invalid", 0.0))
+        + float(events.get("repair", 0.0))
+        + float(events.get("grass", 0.0))
+        + float(events.get("idle", 0.0))
+        + float(events.get("wave", 0.0))
+        + float(events.get("path", 0.0))
+    )
+    shoot = (
+        float(V811_SHOOT_KILL) * kills
+        + float(V811_SHOOT_HIT) * float(events.get("hits", 0.0))
+        + float(V811_SHOOT_BREAK) * float(events.get("breaks", 0.0))
+        + float(V811_RICOCHET) * float(events.get("ricochets", 0.0))
+    )
+    ability = float(events.get("ability_idle", 0.0)) + ability_active
+    return {"move": move, "shoot": shoot, "ability": ability}
+
+
 def official_rules(mode: str) -> bool:
     """One live star, no spawn on an occupied site, stationary pickup, official standings.
 
     Rank mode and the v8.9 split reward play the platform rules. The v8.2
     modes keep the v8.2 simulator so their runs reproduce.
     """
-    return mode in ("rank", "v89")
+    return mode in ("rank", "v89", "v811")
 
 
 def stops_clock(mode: str) -> bool:
@@ -486,6 +624,6 @@ def stops_clock(mode: str) -> bool:
     not shrunk by γ^(ticks it spent out). Under v8.2 a seat taken out at
     t = 300 felt its place at 0.999^900 ≈ 0.41. v8.9 has no end place, and
     the same stop keeps a flat life penalty from being discounted across the
-    ticks the seat can no longer act.
+    ticks the seat can no longer act. v8.11 uses the same stop.
     """
-    return mode in ("rank", "v89")
+    return mode in ("rank", "v89", "v811")

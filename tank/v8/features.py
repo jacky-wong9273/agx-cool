@@ -307,6 +307,43 @@ def split_input_ranges() -> tuple[tuple[str, int, int, str], ...]:
     return feature_ranges() + SPLIT_EXTRA
 
 
+# v8.11 move and shoot trunks read the shared encoder of the 348-vector, then
+# this one number. It is not part of encode_obs and it is not a cast logit.
+# Index 348 is ability-on. The ability trunk does not receive it.
+ABILITY_ON_INDEX = 348
+V811_EXTRA = (
+    (
+        "ability_on",
+        348,
+        349,
+        "1 while shield, cloak, boost, or pierce is up, else 0; move and shoot only",
+    ),
+)
+
+
+def v811_input_ranges() -> tuple[tuple[str, int, int, str], ...]:
+    """348 feature spans plus ability-on at index 348 on move and shoot."""
+    return feature_ranges() + V811_EXTRA
+
+
+def ability_on_from_obs(obs: dict) -> float:
+    """Binary ability-on. 1 while any timed effect is up, else 0.
+
+    Repair is instant and does not count. Spawn guard does not count.
+    """
+    me = obs.get("me") or {}
+    effects = me.get("effects") or {}
+    for key in ("shield", "cloak", "boost", "pierce"):
+        try:
+            if float(effects.get(key) or 0) > 0:
+                return 1.0
+        except (TypeError, ValueError):
+            continue
+    if me.get("pierce"):
+        return 1.0
+    return 0.0
+
+
 def feature_ranges() -> tuple[tuple[str, int, int, str], ...]:
     """Index spans of the 348-vector, one row per purpose.
 
