@@ -28,6 +28,15 @@ Raw exports for version 3 live on `main` under `traces/` (the version-3 ship com
 
 ## Change + results log (newest first)
 
+### 2026-10-23 — tank v8.11 parallel trunks (draft on train/tank-v8.10, not a tip)
+
+Not merged to `main`. Not a MAIN tip. Not a live `--full`. `tank/runscript.js` is untouched. No trained net. Nothing posted. `tip.json` is still late-block only.
+
+- **Why:** Dig of `r43000`, `r44000`, and `r45000`. Farm about 45% of spawns and about 35% of the theoretical star rate. First star arrives late. Path pays without a pickup. Pierce and cloak sit in ability idle. About 90% of shots are wasted and the waste term is 0. Own-bomb deaths are about 19% while self-bomb was 0. About two thirds of matches end early through attrition. Combat-diverted PPO, not a dead one. v8.10's path delta and mid-zero β dial targeted a different failure.
+- **What changed:** `--full` is v8.11. Shared encoder and three parallel trunks (57,394 parameters). Ability-on is index 348 on move and shoot. The ability trunk does not run on cooldown and stale cast logits are not sampled. Three advantage streams. Repair loadout with `hp < 3` and the skill ready is forced by the env. Trunk-isolated rewards: stepped life −0.25/−0.75/−1, invalid wall or edge −0.5, kit on a pickup only, grass idle, open idle −0.05 except grass or a closer path step, empty wave −1 with a kit exclusion, path +0.04/−0.06 with the mid-zero scale and the wave cap removed, shoot kill +3 / break +0.05 / own ricochet −3 and no rival-hit +1, ability idle `−0.2·e^{t/50}` on that trunk only, active −2 once per cast that turns an effect on plus +2 per star and +3 per kill, and move's half of those additives. Sample cadence and `train.sbatch` stay. `v811_eval_due` matches the v8.10 late tip gate. `--curriculum v810` keeps the previous sheet.
+- **Data-driven results:** No new trained net. Nothing posted. Unit tests cover sign, trigger, and opposite for each new term, the cooldown skip, the repair force and its opposites, the three advantage streams, and a 2-round warm run that writes no `tip.json`.
+- **Traces:** Cited dig `r43000`, `r44000`, `r45000` (not in this tree). Detail in `docs/tank/v8/TRAINING.md` and `docs/tank/v8/INTENT_v8_11.md`.
+
 ### 2026-10-22 — tank path-farther (β) dial (train/tank-v8.10, not a tip)
 
 Follow-up on `train/tank-v8.10` @ `ffa8e065`. Not merged to `main`. Not a MAIN tip. `tank/runscript.js` is untouched. Poker is untouched.

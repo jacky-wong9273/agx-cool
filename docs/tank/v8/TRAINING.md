@@ -1,8 +1,72 @@
-# Tank v8.10 training
+# Tank v8.11 training
 
-This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.10 cut. The package is the real directory `tank/v8` (not a symlink). `tank/runscript.js` is not part of this cut. Nothing here is tipped, and this branch does not merge to `main`.
+This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.11 cut. The package is the real directory `tank/v8` (not a symlink). `tank/runscript.js` is not part of this cut. Nothing here is tipped, and this branch does not merge to `main`. Soft hold on a live `--full` and on any tip until this cut lands and Jacky says cold. Do not write an early `tip.json`.
 
-`--full` is the v8.10 plan: 80000 rounds. `--curriculum v89` is the previous 50000-round plan (no warm, 4→8 copy, four teachers). `--curriculum v88` is the 50000-round plan with the multi-star warm. `--curriculum v87` (or `stages`) is the v8.7 10000-round A/B/C plan. `--curriculum v86` is the 50-round warm-up and the 200-round bridge.
+`--full` is the v8.11 plan: 80000 rounds, the same warm / nets-only / late blocks as v8.10. `--curriculum v810` is the previous sheet (sequential trunks, annealed path, ±1 wave cap, mid-zero β). `--curriculum v89` is the 50000-round plan (no warm, 4→8 copy, four teachers). `--curriculum v88` is the 50000-round plan with the multi-star warm. `--curriculum v87` (or `stages`) is the v8.7 10000-round A/B/C plan. `--curriculum v86` is the 50-round warm-up and the 200-round bridge.
+
+## What v8.11 changes, and why
+
+Dig of the mid-net samples `r43000`, `r44000`, and `r45000` (not in this tree). The nets are farming the map and arriving at the first star late. About 45% of spawns and about 35% of the theoretical star rate sit in that farm. Path still pays when the star is not picked up. Pierce and cloak sit in ability idle. About 90% of shots are wasted, and the waste reward on this sheet is 0, so the shoot trunk is not told. Own-bomb deaths are about 19% of deaths, while the old self-bomb term was 0. About two thirds of matches end early through attrition. That is a combat-diverted PPO, not a dead one. v8.10's path delta and the mid-zero β dial were aimed at a different failure (path paid for an orbit that never became a star). v8.11 replaces the reward sheet and the trunk wiring for this dig. The 10k/60k/10k schedule, the late pool, the sample cadence, and the late-only tip stay.
+
+### Architecture
+
+Feedforward. No RNN. One shared encoder reads the 348-vector (`enc` 96, 64). Three trunks read that encoding in the same forward. Ability does not run first and does not hand a gate or a cast logit to move or shoot.
+
+| Trunk | Reads | Widths | Heads |
+| --- | --- | --- | --- |
+| Encoder | 348 map features | 96, 64 | none |
+| Move | encoder + ability-on | 72, 64 | move, value |
+| Shoot | encoder + ability-on | 48, 40 | aim, fire, bomb, value |
+| Ability | encoder only | 24, 20 | cast, loadout, value |
+
+`parallel_param_counts()` totals 57,394. The encoder is counted once. A move update reaches the encoder and the move trunk. It does not reach `ability_fc`. A cast update reaches the encoder and the ability trunk. It does not reach `move_fc`.
+
+Ability-on is index **348**. It is not part of `encode_obs`. `v811_input_ranges()` names it. The bit is 1 while shield, cloak, boost, or pierce is still counting, else 0. Repair is instant and does not count. Spawn guard does not count. Move and shoot concatenate it after the encoder. The ability trunk does not receive it.
+
+On cooldown the ability trunk is not executed. The cast logits for that row are zeros from this forward, not a buffer from the previous ready forward. The trainer does not sample them. `ability_policy` and `ability_value` are 0, so the ability policy loss and the ability value loss skip the row. GAE still runs on the ability reward stream, and the return carries back to the last tick the trunk did run.
+
+Three advantage streams, one per trunk, from `reward_move` / `reward_shoot` / `reward_ability` and the matching value head. There is no value head on the sum of the three rewards.
+
+Repair loadout only: `hp < 3` and `skill_cd <= 0` inserts a skill command in `Match.finish` before the tick runs. The trainer records cast 1 with `ability_policy` 0, so PPO does not imitate a forced action. Shield, boost, pierce, and cloak never take this path. A repair seat at full hull, or one still on cooldown, does not either. The kit bonus is the pickup only. The forced heal does not pay `+(2.5 − hp_before)`.
+
+### Reward sheet
+
+Each term is booked on one trunk. There is no dense points-rank. Idle and the active additives are not copied onto all three trunks.
+
+The active **−2** is once, on the cast tick that turns an effect on. It is not charged on every tick of the duration: a 30-tick shield at −2 a tick would be −60 and could not pay for itself. `+2` per star and `+3` per kill are booked on the tick they happen while the effect is still up. Move receives half of those additives only (`+1` per star, `+1.5` per kill), not half of the −2. Ability still books the full `+2` / `+3`. Move also books its own `+2` star pickup, and shoot its own `+3` kill. A star picked up during an effect is therefore `+2` pickup and `+1` share on move, and `+2` on ability. A repair cast does not pay −2, because repair does not leave an effect up.
+
+| Trunk | Term | Amount | When | Opposite |
+| --- | --- | --- | --- | --- |
+| Move | star | +2 | pickup | no pickup pays 0 |
+| Move | life | −0.25 / −0.75 / −1 | lives left 2, then 1, then 0. The three sum to −2 | a count other than 2, 1, 0 pays 0 |
+| Move | invalid | −0.5 | go blocked by steel or by the map edge | brick, mound, water, and a rival hull pay 0 |
+| Move | kit | +(2.5 − hp before) | repair pickup | an ability heal, including the forced repair, pays 0 |
+| Move | grass | +0.5 − 0.5·e^(t/50) | consecutive grass ticks, t starts at 1. Negative for t > 0 | off grass the grass term is 0 and the streak resets |
+| Move | idle | −0.05 per tick | alive, not on grass, and this tick's path Δ is not closer | grass, or a closer path step, pays 0. A farther step still pays −0.05 |
+| Move | empty wave | −1 | tick multiple of 50, alive, and the wave had no kill, no star, and no kit | a kill, a star, or a kit clears it. A rival hit does not. A dead seat pays 0. An early finish before the 50-tick mark pays 0 |
+| Move | path | +0.04 / −0.06 per open-walk cell | distance to the live star, else (10, 10), changed this tick | unchanged distance pays 0. Dead drops the mark and pays 0 |
+| Shoot | kill | +3 | a rival death credited to this seat | an own bomb or own shell pays 0 |
+| Shoot | break | +0.05 | a breakable tile this seat finishes | a hit that does not break pays 0 |
+| Shoot | ricochet | −3 | this seat's own shell, after at least one bounce, hits this seat | an own bomb pays 0. A fresh shell pays 0 |
+| Shoot | rival hit | 0 | a non-killing hit on a rival | there is no +1 chip |
+| Ability | idle | −0.2·e^(t/50) | skill ready, alive, effect down, t starts at 1 | cooldown, a cast, or an effect up resets it. Move and shoot do not receive this term |
+| Ability | active | −2 once, then +2 per star and +3 per kill | −2 on the cast tick with the effect up. The additives on the event tick while the effect stays up | effect down pays none of it. A later tick of the same effect does not charge −2 again |
+
+Path is Δ only. β is 0.06 in the middle and on the edge. The mid-zero scale is not called on this sheet. There is no wave cap: a long closing walk can pay more than 1 in one wave. v8.10's anneal (0.20/0.08 down to 0.05/0.02) and its ±1 cap stay on `--curriculum v810`.
+
+### Schedule and tip
+
+Blocks, seating, warm learning rate, late pool (v5 + v6 + the four nets, no edge-cleaner, no kill-focus), and `v811_eval_due` match v8.10. A held check can write `tip.json` only in the late block. Warm writes none. A 2-round run is warm and writes none. This cut does not invent an early tip and does not tip MAIN.
+
+Samples stay staged: at most one per 100 rounds through round 1000, then one per 1000. `--sample-every 0` writes none. A positive `--sample-every N` is a flat override. `tank/v8/train.sbatch` is a real file in this folder.
+
+The locked INTENT for this cut is `docs/tank/v8/INTENT_v8_11.md`.
+
+## What v8.10 changes, and why
+
+`--curriculum v810` keeps the plan below. `--full` no longer selects it.
+
+v8.9's live `--full` (`tank/v8/exports/samples/`, commit `3b1b5467`) already plays one star and pays the path, and the nets still lose the star to the farmers.
 
 ```bash
 bash tank/v8/run.sh --full                         # v8.10: 10000 warm, 60000 nets-only, 10000 late
