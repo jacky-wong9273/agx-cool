@@ -23,6 +23,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-26 | MAIN tip v10 `net3_h505000_mbb+96` land; `code_hash` `9fb1d1cdee0b6443` | `poker/runscript.js` byte copy of `train/poker-v10` `poker/v10/export/net3_h505000_mbb+96.js` | Jacky OVERRIDE despite Expert (d) soft HOLD. Skip TEST once. Not #106 +92. Tank not tipped. |
 | 2026-10-21 | PR #98 land train/poker-v10 @ b19d0e32… | RESMOKE_PR98_rnn_constant_fold.md; DESIGN_v10_rnn_constant_fold.md; INTENT_v10_rnn_constant_fold.md | Expert re-smoke PASS GRU H=128 + constant-fold. HARD-BLOCK PASS. No tip. MAIN v9 held. |
 | 2026-10-20 | PR #91 land tip train/poker-v10 @ 5cc38749… | RESMOKE_PR91_foldbot_retrain_cuts.md | Expert re-smoke PASS Terms A/B/C. Jacky cleared to train. No tip. MAIN v9 held. |
 | 2026-10-20 | Jacky RTX 4080 full train ~19.2M table-hands (target 20M); league-ppo @ `06c2c989…` | `DIG_v10_foldbot_collapse_19m.md` | v10 foldbot collapse @~19.2M. No tip. MAIN v9 held. |
@@ -41,6 +42,13 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-26 — MAIN tip v10 net3_h505000_mbb+96 land
+
+- **Why:** Jacky OVERRIDE to tip MAIN poker v10 `net3_h505000_mbb+96` despite Expert (d) soft HOLD. Skip TEST this once. Do not tip #106 +92. Do not tip tank.
+- **What changed:** `poker/runscript.js` is a byte-identical copy of `poker/v10/export/net3_h505000_mbb+96.js` from `train/poker-v10` `b8fc33d7b14f70258af258b340f869e512aecae2` (same blob as `cursor/v10-main-tip-net3-h505000-caa1` @ `e7c66f0c38a94bebb944dda25b59658cf603a192`). `sha256sum` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` (`code_hash` `9fb1d1cdee0b6443`, first 16 hex). Size 1184992 bytes / 1157 KiB. `tank/` is untouched. The export file was not edited. #106 +92 was not copied.
+- **Data-driven results:** Offline label +96 mbb at hand 505000 (net3). This entry is the git land. MAIN post uses `AGX_COOL_API_KEY` / `agx_cool_api_key` only. TEST key is not used.
+- **Traces:** none on this land.
 
 ### 2026-10-21 — Expert re-smoke PASS PR #98 RNN + constant-fold
 
