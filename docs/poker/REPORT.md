@@ -23,6 +23,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-26 | MAIN tip v10 `net3_h505000_mbb+96` land; `code_hash` `9fb1d1cdee0b6443` | `poker/runscript.js` byte copy of `train/poker-v10` `poker/v10/export/net3_h505000_mbb+96.js` | Jacky OVERRIDE despite Expert (d) soft HOLD. Skip TEST once. Not #106 +92. Tank not tipped. |
 | 2026-10-21 | PR #98 land train/poker-v10 @ b19d0e32… | RESMOKE_PR98_rnn_constant_fold.md; DESIGN_v10_rnn_constant_fold.md; INTENT_v10_rnn_constant_fold.md | Expert re-smoke PASS GRU H=128 + constant-fold. HARD-BLOCK PASS. No tip. MAIN v9 held. |
 | 2026-10-20 | PR #91 land tip train/poker-v10 @ 5cc38749… | RESMOKE_PR91_foldbot_retrain_cuts.md | Expert re-smoke PASS Terms A/B/C. Jacky cleared to train. No tip. MAIN v9 held. |
 | 2026-10-20 | Jacky RTX 4080 full train ~19.2M table-hands (target 20M); league-ppo @ `06c2c989…` | `DIG_v10_foldbot_collapse_19m.md` | v10 foldbot collapse @~19.2M. No tip. MAIN v9 held. |
@@ -41,6 +42,13 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-26 — MAIN tip v10 net3_h505000_mbb+96 land
+
+- **Why:** Jacky OVERRIDE to tip MAIN poker v10 `net3_h505000_mbb+96` despite Expert (d) soft HOLD. Skip TEST this once. Do not tip #106 +92. Do not tip tank.
+- **What changed:** `poker/runscript.js` is a byte-identical copy of `poker/v10/export/net3_h505000_mbb+96.js` from `train/poker-v10` `b8fc33d7b14f70258af258b340f869e512aecae2` (same blob as `cursor/v10-main-tip-net3-h505000-caa1` @ `e7c66f0c38a94bebb944dda25b59658cf603a192`). `sha256sum` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` (`code_hash` `9fb1d1cdee0b6443`, first 16 hex). Size 1184992 bytes / 1157 KiB. `tank/` is untouched. The export file was not edited. #106 +92 was not copied.
+- **Data-driven results:** `sha256sum poker/runscript.js` on this land is `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` (`code_hash` `9fb1d1cdee0b6443`, first 16 hex). Offline label +96 mbb at hand 505000 (net3). MAIN post used `AGX_COOL_API_KEY` from `agx_cool_api_key` only. The test key was not used. Tank was not posted. Notes `MAIN tip v10 net3_h505000_mbb+96 code_hash 9fb1d1cdee0b6443 Jacky OVERRIDE skip TEST`. POST **202** `admission_checking` (`request_id` `c8759a6f-2b67-5591-b7c4-f80c01071563`, `x-request-id` `24415d6fe5d04150b571830464c6ad6b`, `source_sha256` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc`, `status_url` `/api/v1/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/submission-check?source_sha256=9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc`). GET status **200** `passed` (`x-request-id` `da874ad0e53f4c9aa956f8bca1605d35`). Confirm POST **201** at `2026-10-26T08:08:42.275352+00:00`, version **10**, platform `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc`, `code_hash_short` `9fb1d1cdee0b`, entry `active`, `effective` `next_round`, `auto_match` true, confirm `x-request-id` `cb29d219c5d84c85b5e0523132a2f0ef`. Admission id is that same `request_id`. `GET /me/competitions` poker `current_version` number **10**, `code_hash_short` `9fb1d1cdee0b`, `created_at` `2026-10-26T08:08:42.275352+00:00` (`x-request-id` `db780a0f3b4a4bc88c2b102377340d16`). `GET .../versions/10` notes match; version `source` sha256 equals the file (`x-request-id` `b18f79349ffa41269419aea45763cd64`). The completed 08:00 round `806ce7bb-2250-45c2-aaee-f382e2a2928b` still assigned version **9** (`c85b255a1ced`). Next round starts `2026-10-26T08:10:00+00:00`. Tank `current_version` stayed **7**. No version-10 match score yet.
+- **Traces:** none. Offline +96 label only. No version-10 agx job yet.
 
 ### 2026-10-21 — Expert re-smoke PASS PR #98 RNN + constant-fold
 
