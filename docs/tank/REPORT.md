@@ -28,6 +28,15 @@ Raw exports for version 3 live on `main` under `traces/` (the version-3 ship com
 
 ## Change + results log (newest first)
 
+### 2026-10-26 — tank v8.12 break/star/path dial (draft on train/tank-v8.11, not a tip)
+
+Not merged to `main`. Not a MAIN tip. Not a live `--full`. `tank/runscript.js` is untouched. No trained net. Nothing posted. `tip.json` is still late-block only, and this change does not invent one.
+
+- **Why:** Expert LIVE soft dig, n=8, on the v8.11 TEST tip. Mean score **0.208**. Places 2×2 / 3×1 / **4ths×5** (not 5ths) against `tip.json` mean_place 1.0 — soft flags, not a paste fail. Break farm: **129/387** shots → break (37% ricochet-to-break); **29%** of those with an enemy at Chebyshev ≤ 3 (jobs such as `57e2fb3d`). Stars: **us 1 vs opp 99**. The star is under-valued and the path does not pull hard enough near it. Parallel trunks, ability-on, and trunk isolation stay. MAIN stays held.
+- **What changed:** `--full` is v8.12, 40000 rounds (4000 path-warm / 28000 nets-only / 8000 v5+v6+nets, the v8.11 late mix). Break +0.01, and an additional −0.02 per break when a living enemy is in sight (Chebyshev ≤ 3 or a clear same-row/same-column line). Star pickup +6, active star +6, move share +3. Kill additives stay +3 / +1.5. Path stays Δ-only open-tile BFS to the live star else the map center, with α = 0.04·exp(1−u) and β = 0.06·exp(u), u = clip(d/40, 0, 1), d the length after the step. No mid-zero, no wave cap. Path-warm elevates α0/β0 to 0.16/0.24 and anneals them to 0.04/0.06. The learning rate re-warms every 4000 rounds. Weights are not reset. Adam moments are not reset. `--curriculum v811` / `v810` / `v89` stay. Sample cadence and materialized `train.sbatch` stay. The tip gate is the last 8000 rounds only.
+- **Data-driven results:** No new trained net. Nothing posted. Unit tests cover break sign, the Chebyshev trigger, the axis-LOS trigger, and the walled opposite; the star scale and the unchanged kill additives; closer / farther / unchanged path pay and α rising as d goes to 0; the 40k blocks and the LR re-warm without a weight or optimizer reset; and a 2-round warm run that writes no `tip.json`.
+- **Traces:** Cited LIVE dig (mean 0.208, 4ths×5, break farm 129/387, stars 1 vs 99). Detail in `docs/tank/v8/TRAINING.md` and `docs/tank/v8/INTENT_v8_12.md`.
+
 ### 2026-10-23 — tank v8.11 parallel trunks (draft on train/tank-v8.10, not a tip)
 
 Not merged to `main`. Not a MAIN tip. Not a live `--full`. `tank/runscript.js` is untouched. No trained net. Nothing posted. `tip.json` is still late-block only.

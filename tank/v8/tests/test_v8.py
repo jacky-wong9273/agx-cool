@@ -103,6 +103,7 @@ from tank.v8.constants import (
     V810_REWARM_EVERY,
     V810_ROUNDS,
     V811_ROUNDS,
+    V812_ROUNDS,
     V810_V5,
     V810_V6,
     V810_WARM_LR,
@@ -1192,9 +1193,15 @@ class TrainScheduleTests(unittest.TestCase):
         full = parse_args(["--full"])
         apply_defaults(full)
         self.assertFalse(full.smoke)
-        self.assertEqual(full.rounds, V811_ROUNDS)
-        self.assertEqual(full.curriculum, "v811")
-        self.assertEqual(full.reward_sheet, "v811")
+        self.assertEqual(full.rounds, V812_ROUNDS)
+        self.assertEqual(full.curriculum, "v812")
+        self.assertEqual(full.reward_sheet, "v812")
+        kept_v811 = parse_args(["--full", "--curriculum", "v811"])
+        apply_defaults(kept_v811)
+        self.assertEqual(kept_v811.curriculum, "v811")
+        self.assertEqual(kept_v811.rounds, V811_ROUNDS)
+        self.assertEqual(kept_v811.reward_sheet, "v811")
+        self.assertTrue(kept_v811.split_reward)
         self.assertFalse(full.ability_scale)
         self.assertFalse(full.skill_once)
         self.assertTrue(full.split_reward)
@@ -1487,7 +1494,8 @@ class TrainScheduleTests(unittest.TestCase):
         losses = [{"loss": 1.234, "n": 10}] + [{"skipped": 1}] * 9
         doc = round_sample(20, stats, losses, 3e-4, 0.0091, args)
         text = render_round_md(doc)
-        self.assertIn(f"Round 20 / {V810_ROUNDS}", text)
+        self.assertIn(f"Round 20 / {args.rounds}", text)
+        self.assertEqual(args.rounds, V812_ROUNDS)
         self.assertIn("4 net 4 free", text)
         self.assertIn("P2", text)
         self.assertIn("0:1.234", text)
@@ -2596,7 +2604,7 @@ class RankRewardTests(unittest.TestCase):
         self.assertIn("bridge=2/2 p=0.500", text)
         self.assertNotIn("bridge=3/2", text)
         self.assertIn(
-            "| Seat | Bot | stars | kills | hp_lost | taken_out | place | idle | denied | center | wasted | wall | move | bomb | ability | rank_m | wave_m | idle_m | idle_s | idle_a | act_m | act_s | act_a | mv_star | mv_life | mv_path | mv_hide | mv_kit | sh_kill | sh_hit | sh_brk | sh_rico | grass | inv | Total |",
+            "| Seat | Bot | stars | kills | hp_lost | taken_out | place | idle | denied | center | wasted | wall | move | bomb | ability | rank_m | wave_m | idle_m | idle_s | idle_a | act_m | act_s | act_a | mv_star | mv_life | mv_path | mv_hide | mv_kit | sh_kill | sh_hit | sh_brk | sh_rico | grass | inv | sh_see | Total |",
             sample,
         )
         self.assertEqual((summary["cut"], summary["reward"], summary["bridge"]), ("v8.6", "rank", 2))
@@ -6688,6 +6696,374 @@ class V811Tests(unittest.TestCase):
         self.assertFalse((root / "checkpoints" / "tip.json").exists())
         self.assertFalse(any(root.rglob("tip.json")))
         self.assertLessEqual(summary["parity_forward_max_abs"], 1e-5)
+
+
+class V812Tests(unittest.TestCase):
+    """HARD-BLOCK: break dial, star scale, dynamic path, 40k curriculum. v8.11 stays."""
+
+    def _v812(self, **kw) -> Match:
+        kw.setdefault("reward_mode", "v812")
+        return _open_match(**kw)
+
+    def _silence(self, match: Match, *keep: int) -> None:
+        kept = set(keep)
+        for tank in match.tanks:
+            if tank.seat not in kept:
+                tank.alive = False
+                tank.lives = 0
+
+    def test_break_sign_trigger_and_opposite(self):
+        from tank.v8.constants import V812_BREAK_SIGHT, V812_SHOOT_BREAK
+        from tank.v8.reward import axis_los_clear, v812_break_pay, v812_enemy_in_sight
+
+        self.assertEqual(V812_SHOOT_BREAK, 0.01)
+        self.assertEqual(V812_BREAK_SIGHT, -0.02)
+        alone_base, alone_sight = v812_break_pay(1, 0)
+        self.assertAlmostEqual(alone_base, 0.01)
+        self.assertEqual(alone_sight, 0.0)
+        self.assertGreater(alone_base, 0.0)
+        seen_base, seen_sight = v812_break_pay(1, 1)
+        self.assertAlmostEqual(seen_base, 0.01)
+        self.assertAlmostEqual(seen_sight, -0.02)
+        self.assertLess(seen_base + seen_sight, 0.0)
+        self.assertAlmostEqual(seen_base + seen_sight, -0.01)
+        self.assertEqual(v812_break_pay(0, 1), (0.0, 0.0))
+
+        tiles = [["."] * 21 for _ in range(21)]
+        self.assertFalse(v812_enemy_in_sight((5, 10), [], tiles))
+        self.assertTrue(v812_enemy_in_sight((5, 10), [(8, 10)], tiles))
+        self.assertTrue(v812_enemy_in_sight((5, 10), [(12, 10)], tiles))
+        self.assertTrue(axis_los_clear(tiles, (5, 10), (12, 10)))
+        self.assertFalse(v812_enemy_in_sight((5, 10), [(12, 16)], tiles))
+        blocked = [row[:] for row in tiles]
+        blocked[10][8] = "b"
+        self.assertFalse(axis_los_clear(blocked, (5, 10), (12, 10)))
+        self.assertFalse(v812_enemy_in_sight((5, 10), [(12, 10)], blocked))
+        blocked[10][8] = "s"
+        self.assertFalse(v812_enemy_in_sight((5, 10), [(12, 10)], blocked))
+        blocked[10][8] = "m"
+        self.assertFalse(v812_enemy_in_sight((5, 10), [(12, 10)], blocked))
+        water = [row[:] for row in tiles]
+        water[10][8] = "w"
+        self.assertTrue(v812_enemy_in_sight((5, 10), [(12, 10)], water))
+        walled = [row[:] for row in tiles]
+        walled[10][6] = "s"
+        self.assertTrue(v812_enemy_in_sight((5, 10), [(8, 10)], walled))
+
+        quiet = self._v812()
+        self._silence(quiet, 0)
+        _put(quiet.tanks[0], 5, 10)
+        _set_tile(quiet, 5, 8, "m")
+        quiet.begin()
+        quiet._damage_tile(5, 8, owner=0)
+        quiet.finish({})
+        self.assertAlmostEqual(quiet.parts[0]["shoot_break"], V812_SHOOT_BREAK)
+        self.assertEqual(quiet.parts[0]["shoot_break_sight"], 0.0)
+        self.assertGreater(quiet.parts[0]["shoot_break"], 0.0)
+
+        near = self._v812()
+        self._silence(near, 0, 1)
+        _put(near.tanks[0], 5, 10)
+        _put(near.tanks[1], 8, 10)
+        _set_tile(near, 5, 8, "m")
+        near.begin()
+        near._damage_tile(5, 8, owner=0)
+        near.finish({})
+        self.assertAlmostEqual(near.parts[0]["shoot_break"], V812_SHOOT_BREAK)
+        self.assertAlmostEqual(near.parts[0]["shoot_break_sight"], V812_BREAK_SIGHT)
+        self.assertLess(near.parts[0]["shoot_break"] + near.parts[0]["shoot_break_sight"], 0.0)
+
+        los = self._v812()
+        self._silence(los, 0, 1)
+        _put(los.tanks[0], 5, 10)
+        _put(los.tanks[1], 12, 10)
+        _set_tile(los, 5, 8, "m")
+        los.begin()
+        los._damage_tile(5, 8, owner=0)
+        los.finish({})
+        self.assertAlmostEqual(los.parts[0]["shoot_break_sight"], V812_BREAK_SIGHT)
+        self.assertGreater(max(abs(5 - 12), abs(10 - 10)), 3)
+
+        opposite = self._v812()
+        self._silence(opposite, 0, 1)
+        _put(opposite.tanks[0], 5, 10)
+        _put(opposite.tanks[1], 12, 10)
+        _set_tile(opposite, 8, 10, "b")
+        _set_tile(opposite, 5, 8, "m")
+        opposite.begin()
+        opposite._damage_tile(5, 8, owner=0)
+        opposite.finish({})
+        self.assertAlmostEqual(opposite.parts[0]["shoot_break"], V812_SHOOT_BREAK)
+        self.assertEqual(opposite.parts[0]["shoot_break_sight"], 0.0)
+        self.assertGreater(opposite.parts[0]["shoot_break"], 0.0)
+
+        dead = self._v812()
+        self._silence(dead, 0)
+        _put(dead.tanks[0], 5, 10)
+        _put(dead.tanks[1], 6, 10)
+        dead.tanks[1].alive = False
+        dead.tanks[1].lives = 0
+        _set_tile(dead, 5, 8, "m")
+        dead.begin()
+        dead._damage_tile(5, 8, owner=0)
+        dead.finish({})
+        self.assertEqual(dead.parts[0]["shoot_break_sight"], 0.0)
+
+    def test_star_scale_and_unchanged_kills(self):
+        from tank.v8.constants import (
+            V811_ACTIVE_KILL,
+            V811_MOVE_KILL_SHARE,
+            V811_SHOOT_KILL,
+            V812_ACTIVE_BASE,
+            V812_ACTIVE_KILL,
+            V812_ACTIVE_STAR,
+            V812_MOVE_KILL_SHARE,
+            V812_MOVE_STAR,
+            V812_MOVE_STAR_SHARE,
+            V812_SHOOT_BREAK,
+            V812_SHOOT_KILL,
+        )
+        from tank.v8.reward import v812_active, v812_role_rewards
+
+        self.assertEqual((V812_MOVE_STAR, V812_ACTIVE_STAR, V812_MOVE_STAR_SHARE), (6.0, 6.0, 3.0))
+        self.assertEqual(V812_SHOOT_KILL, V811_SHOOT_KILL)
+        self.assertEqual(V812_ACTIVE_KILL, V811_ACTIVE_KILL)
+        self.assertEqual(V812_MOVE_KILL_SHARE, V811_MOVE_KILL_SHARE)
+        self.assertEqual(V812_SHOOT_KILL, 3.0)
+        self.assertEqual(V812_MOVE_KILL_SHARE, 1.5)
+
+        quiet = v812_role_rewards({"stars": 1, "kills": 1, "breaks": 1, "ricochets": 0, "hits": 4})
+        self.assertAlmostEqual(quiet["move"], V812_MOVE_STAR)
+        self.assertAlmostEqual(quiet["shoot"], V812_SHOOT_KILL + V812_SHOOT_BREAK)
+        self.assertEqual(quiet["ability"], 0.0)
+        self.assertGreater(quiet["move"], 2.0)
+
+        loud = v812_role_rewards({"stars": 1, "kills": 1, "effect": True, "cast": True})
+        ability, share = v812_active(True, True, 1, 1)
+        self.assertAlmostEqual(ability, V812_ACTIVE_BASE + V812_ACTIVE_STAR + V812_ACTIVE_KILL)
+        self.assertAlmostEqual(share, V812_MOVE_STAR_SHARE + V812_MOVE_KILL_SHARE)
+        self.assertAlmostEqual(loud["ability"], ability)
+        self.assertAlmostEqual(loud["move"], V812_MOVE_STAR + share)
+        self.assertEqual(v812_active(False, True, 1, 1), (0.0, 0.0))
+        later, later_share = v812_active(True, False, 1, 0)
+        self.assertAlmostEqual(later, V812_ACTIVE_STAR)
+        self.assertAlmostEqual(later_share, V812_MOVE_STAR_SHARE)
+        self.assertNotAlmostEqual(later, V812_ACTIVE_BASE + V812_ACTIVE_STAR)
+
+        picked = self._v812(max_ticks=20)
+        picked.begin()
+        picked.tanks[0].v89_tick_stars = 1
+        picked.finish({})
+        self.assertAlmostEqual(picked.parts[0]["move_star"], V812_MOVE_STAR)
+        self.assertGreater(picked.parts[0]["move_star"], 2.0)
+
+        live = self._v812(loadouts=["shield"] * 4, max_ticks=20)
+        live.tanks[0].shield = 5
+        live.tanks[0].shield_hp = 3
+        live.begin()
+        live.tanks[0].v89_tick_cast = True
+        live.tanks[0].v89_tick_stars = 1
+        live.tanks[0].v89_tick_kills = 1
+        live.finish({})
+        self.assertAlmostEqual(live.parts[0]["active_ability"], V812_ACTIVE_BASE + V812_ACTIVE_STAR + V812_ACTIVE_KILL)
+        self.assertAlmostEqual(live.parts[0]["active_move"], V812_MOVE_STAR_SHARE + V812_MOVE_KILL_SHARE)
+        self.assertAlmostEqual(live.parts[0]["move_star"], V812_MOVE_STAR)
+        self.assertAlmostEqual(live.parts[0]["shoot_kill"], V812_SHOOT_KILL)
+
+        forced = self._v812(loadouts=["repair"] * 4)
+        forced.tanks[0].hp = 1
+        _step(forced)
+        self.assertEqual(forced.tanks[0].hp, 2)
+        self.assertEqual(forced.parts[0]["move_repair"], 0.0)
+        shield = self._v812(loadouts=["shield"] * 4)
+        shield.tanks[0].hp = 1
+        _step(shield)
+        self.assertEqual(shield.tanks[0].hp, 1)
+
+    def test_path_is_delta_only_and_alpha_rises_as_d_falls(self):
+        import math
+
+        import tank.v8.reward as reward_mod
+        import tank.v8.sim as sim_mod
+        from tank.v8.constants import V812_PATH_ALPHA0, V812_PATH_BETA0, V812_PATH_D_MAX, V812_PATH_GAMMA
+        from tank.v8.reward import v812_path_alpha_beta, v812_path_shaping
+
+        self.assertEqual((V812_PATH_ALPHA0, V812_PATH_BETA0, V812_PATH_GAMMA, V812_PATH_D_MAX), (0.04, 0.06, 1.0, 40))
+        near_a, near_b = v812_path_alpha_beta(0)
+        far_a, far_b = v812_path_alpha_beta(V812_PATH_D_MAX)
+        mid_a, mid_b = v812_path_alpha_beta(V812_PATH_D_MAX / 2)
+        self.assertAlmostEqual(near_a, 0.04 * math.e)
+        self.assertAlmostEqual(near_b, 0.06)
+        self.assertAlmostEqual(far_a, 0.04)
+        self.assertAlmostEqual(far_b, 0.06 * math.e)
+        self.assertGreater(near_a, mid_a)
+        self.assertGreater(mid_a, far_a)
+        self.assertLess(near_b, mid_b)
+        self.assertLess(mid_b, far_b)
+        self.assertGreater(v812_path_shaping(5, 4), 0.0)
+        self.assertLess(v812_path_shaping(4, 6), 0.0)
+        self.assertEqual(v812_path_shaping(4, 4), 0.0)
+        self.assertAlmostEqual(v812_path_shaping(5, 4), v812_path_alpha_beta(4)[0])
+        self.assertAlmostEqual(v812_path_shaping(4, 6), -2 * v812_path_alpha_beta(6)[1])
+        self.assertGreater(v812_path_shaping(1, 0), v812_path_shaping(20, 19))
+        self.assertLess(abs(v812_path_shaping(0, 1)), abs(v812_path_shaping(19, 20)))
+        self.assertGreater(v812_path_shaping(40, 0), 1.0)
+
+        closer = self._v812(max_ticks=20)
+        _put(closer.tanks[0], 10, 14)
+        _step(closer)
+        closer.begin()
+        _put(closer.tanks[0], 10, 13)
+        closer.finish({})
+        self.assertGreater(closer.parts[0]["move_path"], 0.0)
+        self.assertAlmostEqual(closer.parts[0]["move_path"], v812_path_shaping(4, 3))
+
+        farther = self._v812(max_ticks=20)
+        _put(farther.tanks[0], 10, 10)
+        _step(farther)
+        farther.begin()
+        _put(farther.tanks[0], 10, 11)
+        farther.finish({})
+        self.assertLess(farther.parts[0]["move_path"], 0.0)
+        self.assertAlmostEqual(farther.parts[0]["move_path"], v812_path_shaping(0, 1))
+
+        still = self._v812(max_ticks=20)
+        _put(still.tanks[0], 10, 12)
+        _step(still)
+        still.begin()
+        still.finish({})
+        self.assertEqual(still.parts[0]["move_path"], 0.0)
+
+        probed = self._v812(max_ticks=20)
+
+        def boom(*_a, **_k):
+            raise AssertionError("v812 path called the mid-zero dial or the wave cap")
+
+        with unittest.mock.patch.object(reward_mod, "path_farther_scale", boom), unittest.mock.patch.object(
+            sim_mod, "path_wave_pay", boom
+        ):
+            _put(probed.tanks[0], 10, 12)
+            _step(probed)
+            probed.begin()
+            _put(probed.tanks[0], 10, 11)
+            probed.finish({})
+        self.assertGreater(probed.parts[0]["move_path"], 0.0)
+
+    def test_curriculum_40k_rewarm_and_late_tip(self):
+        import inspect
+
+        from tank.v8.constants import V810_WARM_LR, V810_WARM_LR_END, V812_LATE_START, V812_ROUNDS, V812_WARM_ROUNDS
+        from tank.v8.train import V812_EARLY, v812_blocks, v812_eval_due, v812_path_knobs, v812_round_settings
+
+        blocks = v812_blocks()
+        self.assertEqual(blocks[0]["start"], 1)
+        self.assertEqual(blocks[-1]["end"], V812_ROUNDS)
+        self.assertEqual(sum(block["end"] - block["start"] + 1 for block in blocks), V812_ROUNDS)
+        warm = [block for block in blocks if block["block"] == "warm"]
+        nets = [block for block in blocks if block["block"] == "nets"]
+        late = [block for block in blocks if block["block"] == "late"]
+        self.assertEqual(len(warm), 1)
+        self.assertEqual(warm[0]["end"], V812_WARM_ROUNDS)
+        self.assertEqual(len(nets), 7)
+        self.assertEqual(sum(block["end"] - block["start"] + 1 for block in nets), 28_000)
+        self.assertEqual(len(late), 2)
+        self.assertEqual(late[0]["start"], V812_LATE_START)
+        self.assertEqual(sum(block["end"] - block["start"] + 1 for block in late), 8_000)
+        self.assertTrue(all(block["end"] - block["start"] + 1 == 4_000 for block in blocks))
+        self.assertTrue(warm[0]["reset"])
+        self.assertTrue(nets[0]["reset"])
+        self.assertFalse(late[0]["reset"])
+        self.assertTrue(all(not block["copy"] for block in blocks))
+        self.assertFalse(any(block.get("reset_weights") for block in blocks))
+
+        args = parse_args(["--full", "--curriculum", "v812"])
+        apply_defaults(args)
+        self.assertEqual(args.rounds, 40_000)
+        self.assertEqual(args.reward_sheet, "v812")
+        row = v812_round_settings
+        self.assertEqual(row(1, args)["block"], "warm")
+        self.assertEqual(row(1, args)["sheet"], "v812")
+        self.assertIsNone(row(1, args)["path_wave_cap"])
+        self.assertFalse(row(1, args)["reset_weights"])
+        self.assertFalse(row(1, args)["reset_optimizer"])
+        self.assertEqual(v812_path_knobs(1), (0.16, 0.24))
+        self.assertEqual(row(V812_WARM_ROUNDS, args)["path_alpha0"], 0.04)
+        self.assertEqual(row(V812_WARM_ROUNDS, args)["path_beta0"], 0.06)
+        self.assertEqual(row(V812_LATE_START, args)["block"], "late")
+        self.assertEqual(row(V812_ROUNDS, args)["block"], "late")
+        self.assertAlmostEqual(row(1, args)["lr"], V810_WARM_LR / 50)
+        self.assertAlmostEqual(row(4_000, args)["lr"], V810_WARM_LR_END)
+        self.assertAlmostEqual(row(4_001, args)["lr"], args.lr / 50)
+        self.assertAlmostEqual(row(8_000, args)["lr"], args.lr_end)
+        rewarm = row(8_001, args)["lr"]
+        self.assertGreater(rewarm, row(8_000, args)["lr"])
+        self.assertNotAlmostEqual(rewarm, args.lr / 50)
+        self.assertAlmostEqual(rewarm, args.lr_end + (args.lr - args.lr_end) / 50)
+        self.assertFalse(v812_eval_due(1))
+        self.assertFalse(v812_eval_due(V812_WARM_ROUNDS))
+        self.assertTrue(v812_eval_due(V812_WARM_ROUNDS + 500))
+        self.assertFalse(v812_eval_due(V812_LATE_START))
+        self.assertTrue(v812_eval_due(V812_LATE_START + 199))
+        self.assertEqual(V812_EARLY.name, "v812")
+
+        import tank.v8.train as train_mod
+
+        src = inspect.getsource(train_mod.main)
+        self.assertIn("The same Adam objects for the whole run", src)
+        self.assertNotIn("opt.state.clear", src)
+        self.assertNotIn(".reset_parameters()", src)
+
+        import tank.v8.train as train
+
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = Path(tmp) / "train.txt"
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    summary = train.main(
+                        [
+                            "--full",
+                            "--curriculum",
+                            "v812",
+                            "--rounds",
+                            "2",
+                            "--ticks",
+                            "12",
+                            "--skip-frozen",
+                            "--skip-eval",
+                            "--sample-every",
+                            "0",
+                            "--out",
+                            tmp,
+                            "--log",
+                            str(log_path),
+                        ]
+                    )
+                finally:
+                    stop_train_log()
+            text = log_path.read_text()
+            root = Path(tmp)
+        self.assertEqual(summary["cut"], "v8.12")
+        self.assertEqual(summary["curriculum"], "v812")
+        self.assertEqual(summary["rounds_ran"], 2)
+        self.assertEqual(summary["star_warmup_ran"], 2)
+        self.assertIsNone(summary["best_round"])
+        self.assertEqual(summary["tip"], {})
+        self.assertEqual(summary["params"], 57394)
+        self.assertIn("encoder", summary["params_by_trunk"])
+        self.assertIn("tank v8.12", text)
+        self.assertIn("cap=off", text)
+        self.assertIn("path_a0=+0.1600/-0.2400", text)
+        self.assertIn("ability_on=348", text)
+        self.assertIn("block=warm", text)
+        self.assertNotIn("block=late", text)
+        self.assertFalse((root / "checkpoints" / "tip.json").exists())
+        self.assertFalse(any(root.rglob("tip.json")))
+        self.assertLessEqual(summary["parity_forward_max_abs"], 1e-5)
+
+        kept = parse_args(["--full", "--curriculum", "v811"])
+        apply_defaults(kept)
+        self.assertEqual(kept.rounds, V811_ROUNDS)
+        self.assertEqual(kept.reward_sheet, "v811")
 
 
 if __name__ == "__main__":

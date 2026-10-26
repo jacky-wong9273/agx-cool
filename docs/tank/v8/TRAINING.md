@@ -1,10 +1,64 @@
-# Tank v8.11 training
+# Tank v8.12 training
 
-This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.11 cut. The package is the real directory `tank/v8` (not a symlink). `tank/runscript.js` is not part of this cut. Nothing here is tipped, and this branch does not merge to `main`. Soft hold on a live `--full` and on any tip until this cut lands and Jacky says cold. Do not write an early `tip.json`.
+This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.12 cut. The package is the real directory `tank/v8` (not a symlink). `tank/runscript.js` is not part of this cut. Nothing here is tipped, and this branch does not merge to `main`. Soft hold on a live `--full` and on any tip until this cut lands and Jacky says cold. Do not write an early `tip.json`.
 
-`--full` is the v8.11 plan: 80000 rounds, the same warm / nets-only / late blocks as v8.10. `--curriculum v810` is the previous sheet (sequential trunks, annealed path, ±1 wave cap, mid-zero β). `--curriculum v89` is the 50000-round plan (no warm, 4→8 copy, four teachers). `--curriculum v88` is the 50000-round plan with the multi-star warm. `--curriculum v87` (or `stages`) is the v8.7 10000-round A/B/C plan. `--curriculum v86` is the 50-round warm-up and the 200-round bridge.
+`--full` is the v8.12 plan: 40000 rounds, 4000 path-warm, 28000 nets-only, 8000 teachers. `--curriculum v811` is the previous sheet (80000 rounds, flat path 0.04/0.06, break +0.05, star +2). `--curriculum v810` is the sheet before that (sequential trunks, annealed path, ±1 wave cap, mid-zero β). `--curriculum v89` is the 50000-round plan (no warm, 4→8 copy, four teachers). `--curriculum v88` is the 50000-round plan with the multi-star warm. `--curriculum v87` (or `stages`) is the v8.7 10000-round A/B/C plan. `--curriculum v86` is the 50-round warm-up and the 200-round bridge.
+
+## What v8.12 changes, and why
+
+Expert LIVE soft dig, n=8, on the v8.11 TEST tip. Mean score **0.208**. Places were 2×2, 3×1, and **4ths×5** — not 5ths — against `tip.json` mean_place 1.0. Those are soft flags, not a paste fail. Break farm: **129/387** shots went into a break (37% ricochet-to-break), and **29%** of those breaks had an enemy at Chebyshev ≤ 3 (jobs such as `57e2fb3d`). Stars: **us 1 vs opp 99**. The star is under-valued, and the path is not pulling hard enough when the tank is already close to it. v8.11's parallel trunks, ability-on bit, trunk isolation, repair force, three GAE streams, sample cadence, and late-only tip stay. MAIN stays held. This cut does not invent a `tip.json`.
+
+### Break dial (shoot)
+
+| Signal | Pay |
+| --- | --- |
+| Breakable finished | **+0.01** (was +0.05) |
+| That break, with a living enemy in sight | **additional −0.02** |
+
+In sight means a living rival at Chebyshev ≤ 3, or on the same row or the same column with no steel, brick, or mound strictly between. Water, grass, and open ground do not block. The check runs when the tile breaks, before that cell opens, so the wall being broken still blocks the axis line. Chebyshev does not look at the wall. A dead seat does not count. Cloak and grass do not hide a seat from this dial. Net with someone in sight: +0.01 − 0.02 = **−0.01**. Nobody in sight: **+0.01**. The two numbers are booked as `shoot_break` and `shoot_break_sight` so each sign is visible. `sh_see` is the sight column.
+
+### Star scale
+
+| Signal | v8.11 | v8.12 |
+| --- | --- | --- |
+| Star pickup (move) | +2 | **+6** |
+| Ability active per star | +2 | **+6** |
+| Move half-share per active star | +1 | **+3** |
+| Ability active per kill / move half | +3 / +1.5 | unchanged |
+| Shoot kill | +3 | unchanged |
+
+The active −2 is still once, on the cast tick that turns an effect on. A star during an effect is +6 pickup and +3 share on move, and +6 on ability.
+
+### Path
+
+Open-tile BFS to the live star, else the map center (10, 10). Pay only on a change of that length. `d` is the length **after** the step. `d_max` is 40 (the 21-map corner-to-corner Manhattan span; there is no diameter constant, and `PATH_FAR` = 42 is the unreachable sentinel). `u = clip(d / 40, 0, 1)`.
+
+```
+α(d) = 0.04 · exp(1 · (1 − u))
+β(d) = 0.06 · exp(1 · u)
+```
+
+α rises and β falls as `d` goes to 0. Closer pays `+α(d)` per cell. Farther pays `−β(d)` per cell. An unchanged length pays 0. There is no mid-zero scale and no wave cap. A long closing walk can pay more than 1 in one wave.
+
+Path-warm (rounds 1–4000) elevates α0 and β0 only. Round 1 is α0 = 0.16, β0 = 0.24, four times the locked pair, the same multiple v8.10 used on its flat dial. They anneal linearly to 0.04 / 0.06 by round 4000 and stay there. γ and `d_max` do not move. The exp formula is on for the whole run. v8.11 had no elevated path sheet. v8.10's elevated sheet included the mid-zero and the ±1 cap, which this cut does not restore.
+
+### Curriculum `v812`
+
+| Block | Rounds | Who sits | Path α0 / β0 | Learning rate | Held check |
+| --- | --- | --- | --- | --- | --- |
+| Path-warm | 1–4000 | 4 nets, one match | 0.16 / 0.24 annealing to 0.04 / 0.06 | peak 5e-3, floor 5e-4 | none, and no `tip.json` |
+| Nets-only | 4001–32000, seven blocks of 4000 | 4 nets, no teacher | 0.04 / 0.06 | train schedule, cold start at 4001, peak `--lr` 1e-3, floor 1e-4, re-warm every 4000 | every 500 rounds, observe only |
+| Teachers | 32001–40000, two blocks of 4000 | 4 of 6: the four nets plus v5 and v6, same mix as v8.11 late | 0.04 / 0.06 | same train schedule, re-warm at 32001 from the nets floor, not a third peak | every 200 rounds, this block can tip |
+
+The re-warm is the learning-rate schedule only. Round 1 of a block ramps over 50 rounds. The first block of path-warm and the first block of nets-only enter at LR 0. Each later block enters at the previous block's last LR and ramps back toward that schedule's peak. Weights are not reset. Adam moments are not reset: the trainer builds one Adam per net before the loop and only writes `param_groups["lr"]`. There is no 4→8 copy.
+
+Architecture is the v8.11 one. Shared encoder, three parallel trunks, 57,394 parameters. Ability-on is index 348. The ability trunk does not run on cooldown. Three advantage streams. Repair loadout with `hp < 3` and the skill ready is still forced by the env, and that heal is still not a kit bonus. Sample cadence is unchanged (at most one per 100 rounds through round 1000, then one per 1000). `tank/v8/train.sbatch` stays a real file. `v812_eval_due` writes nothing in path-warm. A held check can write `tip.json` only in the teachers block. A 2-round run is warm and writes none.
+
+The locked INTENT for this cut is `docs/tank/v8/INTENT_v8_12.md`.
 
 ## What v8.11 changes, and why
+
+`--curriculum v811` keeps the plan below. `--full` no longer selects it.
 
 Dig of the mid-net samples `r43000`, `r44000`, and `r45000` (not in this tree). The nets are farming the map and arriving at the first star late. About 45% of spawns and about 35% of the theoretical star rate sit in that farm. Path still pays when the star is not picked up. Pierce and cloak sit in ability idle. About 90% of shots are wasted, and the waste reward on this sheet is 0, so the shoot trunk is not told. Own-bomb deaths are about 19% of deaths, while the old self-bomb term was 0. About two thirds of matches end early through attrition. That is a combat-diverted PPO, not a dead one. v8.10's path delta and the mid-zero β dial were aimed at a different failure (path paid for an orbit that never became a star). v8.11 replaces the reward sheet and the trunk wiring for this dig. The 10k/60k/10k schedule, the late pool, the sample cadence, and the late-only tip stay.
 

@@ -455,6 +455,48 @@ V811_REWARM_EVERY = V810_REWARM_EVERY
 V811_EVAL_NETS = V810_EVAL_NETS
 V811_EVAL_LATE = V810_EVAL_LATE
 
+# LOCK — AD hard-block. v8.12 dial (Jacky GO 2026-10-26). v8.11 constants stay
+# so ``--curriculum v811`` is the previous sheet. Not flags.
+# Break is +0.01, and an extra −0.02 on that break when a living enemy is in
+# sight (Chebyshev ≤ 3, or a clear same-row / same-column line). Net −0.01
+# with someone in sight, +0.01 with nobody.
+V812_SHOOT_BREAK = 0.01
+V812_BREAK_SIGHT = -0.02
+V812_SIGHT_CHEB = 3
+# Star scale. Kill additives stay the v8.11 numbers (+3 active, +1.5 move share).
+V812_MOVE_STAR = 6.0
+V812_ACTIVE_STAR = 6.0
+V812_MOVE_STAR_SHARE = 3.0
+V812_ACTIVE_KILL = V811_ACTIVE_KILL
+V812_MOVE_KILL_SHARE = V811_MOVE_KILL_SHARE
+V812_SHOOT_KILL = V811_SHOOT_KILL
+V812_ACTIVE_BASE = V811_ACTIVE_BASE
+# Dynamic path. d is the open-tile length AFTER the step. u = clip(d / d_max, 0, 1).
+# α = α0 · exp(γ · (1 − u)), β = β0 · exp(γ · u). No mid-zero, no wave cap.
+# There is no named map-path diameter. The 21-map corner-to-corner Manhattan
+# span is 40, which is the locked fallback. PATH_FAR (42) is the unreachable
+# sentinel, not this bound.
+V812_PATH_ALPHA0 = 0.04
+V812_PATH_BETA0 = 0.06
+V812_PATH_GAMMA = 1.0
+V812_PATH_D_MAX = 40
+# Path-warm elevates α0 and β0 only, four times the locked pair (the same
+# multiple v8.10 used on its flat dial). They anneal to α0/β0 across the
+# 4000 warm rounds. γ and d_max do not move. The exp formula stays.
+V812_PATH_ALPHA0_WARM = 0.16
+V812_PATH_BETA0_WARM = 0.24
+# 4000 path-warm, 28000 nets-only, 8000 teachers. LR re-warm every 4000.
+# Weights and Adam moments are not reset.
+V812_ROUNDS = 40_000
+V812_WARM_ROUNDS = 4_000
+V812_NETS_ROUNDS = 28_000
+V812_LATE_ROUNDS = 8_000
+V812_NETS_START = V812_WARM_ROUNDS + 1  # 4001
+V812_LATE_START = V812_WARM_ROUNDS + V812_NETS_ROUNDS + 1  # 32001
+V812_REWARM_EVERY = 4_000
+V812_EVAL_NETS = V810_EVAL_NETS
+V812_EVAL_LATE = V810_EVAL_LATE
+
 # Jacky 2026-10-21 standing sample cadence. Not a flat --sample-every 20.
 # Rounds 1-1000: at most one sample per 100 rounds (due on multiples of 100,
 # including round 1000). After round 1000: one sample per 1000 rounds (due

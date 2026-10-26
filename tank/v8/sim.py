@@ -96,6 +96,10 @@ from tank.v8.constants import (
     V811_PATH_CLOSER,
     V811_PATH_FARTHER,
     V811_RICOCHET,
+    V812_MOVE_STAR,
+    V812_PATH_ALPHA0,
+    V812_PATH_BETA0,
+    V812_SHOOT_KILL,
     V811_SHOOT_BREAK,
     V811_SHOOT_KILL,
     V811_TICK_IDLE,
@@ -125,6 +129,10 @@ from tank.v8.reward import (
     v811_active,
     v811_life_loss,
     v811_path_shaping,
+    v812_active,
+    v812_break_pay,
+    v812_enemy_in_sight,
+    v812_path_shaping,
     grass_idle_pay,
     repair_force_ready,
     window_center,
@@ -161,6 +169,8 @@ _V811_PARTS = (
     "grass_move",
     "move_invalid",
 )
+# v8.12. The sight charge is the additional −0.02. It stays 0 on v8.11.
+_V812_PARTS = ("shoot_break_sight",)
 REWARD_TERMS = (
     "dense",
     "taken_out",
@@ -172,7 +182,7 @@ REWARD_TERMS = (
     "move_wall",
     "self_bomb",
     "ability",
-) + _V89_PARTS + _V811_PARTS
+) + _V89_PARTS + _V811_PARTS + _V812_PARTS
 # The same reward split finer for the per-seat log: dense is stars + kills
 # + hp_lost + center. Both splits sum to the reward the seat was paid.
 # wall_fire, move_wall, self_bomb, and ability are the v8.8 charges. They
@@ -191,7 +201,7 @@ PART_TERMS = (
     "move_wall",
     "self_bomb",
     "ability",
-) + _V89_PARTS + _V811_PARTS
+) + _V89_PARTS + _V811_PARTS + _V812_PARTS
 RULES = ("v8.2", "official")
 # v8.2: brick and mound bounce a shell back, steel kills it, own shells pass
 # through their owner. platform: the rsi-tank-3.1 rules page plus the trace
@@ -444,6 +454,8 @@ class Tank:
     v811_grass: int = 0
     v811_kill_w: bool = False
     v811_repair_forced: bool = False
+    # Breaks this tick that had a living enemy in sight. v8.12 only.
+    v812_tick_sight: int = 0
 
     @property
     def x(self) -> float:
@@ -587,18 +599,33 @@ class Match:
         self.ability_scale = bool(ability_scale)
         # v8.9 path dial unless the trainer passes the v8.10 warm pair.
         # The wave cap stays ±1 unless a caller overrides it. Warm does not.
-        self.reward_v811 = reward_mode == "v811"
-        if self.reward_v811:
+        # v8.12 shares the v8.11 mechanics (repair force, invalid move, kill
+        # wave) and replaces the path and the break/star numbers.
+        self.reward_v812 = reward_mode == "v812"
+        self.reward_v811 = reward_mode == "v811" or self.reward_v812
+        if self.reward_v812:
+            # path_closer / path_farther are this block's α0 / β0. The step
+            # pay is the exp formula of the length after the step. No cap.
+            self.path_alpha0 = float(V812_PATH_ALPHA0 if path_closer is None else path_closer)
+            self.path_beta0 = float(V812_PATH_BETA0 if path_farther is None else path_farther)
+            self.path_closer = self.path_alpha0
+            self.path_farther = self.path_beta0
+            self.path_wave_cap = None
+        elif reward_mode == "v811":
             # Flat α/β. The wave cap and the mid-zero scale are not used.
             self.path_closer = float(V811_PATH_CLOSER if path_closer is None else path_closer)
             self.path_farther = float(V811_PATH_FARTHER if path_farther is None else path_farther)
             self.path_wave_cap = None
+            self.path_alpha0 = self.path_closer
+            self.path_beta0 = self.path_farther
         else:
             self.path_closer = float(V89_PATH_CLOSER if path_closer is None else path_closer)
             self.path_farther = float(V89_PATH_FARTHER if path_farther is None else path_farther)
             self.path_wave_cap = float(V89_PATH_WAVE_CAP if path_wave_cap is None else path_wave_cap)
-        # v8.9 and v8.11 three-role rewards. Off for rank, default, and the v8.8 charges.
-        self.split_reward = reward_mode in ("v89", "v811")
+            self.path_alpha0 = self.path_closer
+            self.path_beta0 = self.path_farther
+        # v8.9, v8.11, and v8.12 three-role rewards. Off for rank, default, and the v8.8 charges.
+        self.split_reward = reward_mode in ("v89", "v811", "v812")
         self.role_totals = [{"move": 0.0, "shoot": 0.0, "ability": 0.0} for _ in range(4)]
         self.last_roles = [{"move": 0.0, "shoot": 0.0, "ability": 0.0} for _ in range(4)]
         self.v89_kill_effect: set[tuple[int, int]] = set()
@@ -844,6 +871,29 @@ class Match:
         if prev is None:
             return 0.0
         return v811_path_shaping(prev, d_now, self.path_closer, self.path_farther)
+
+    def _v812_path_pay(self, t: Tank) -> float:
+        """This tick's move-trunk path potential. Δ only, dynamic α/β, no cap.
+
+        α and β are the locked exp of the length after the step. α0 and β0
+        are the block knobs (elevated during path-warm). A dead seat pays 0
+        and drops the mark. Unchanged distance pays 0. The mid-zero scale
+        is not called.
+        """
+        if not t.alive:
+            t.v89_path_mark = None
+            return 0.0
+        d_now = self._v89_reward_dist(t)
+        prev = t.v89_path_mark
+        t.v89_path_mark = d_now
+        if prev is None:
+            return 0.0
+        return v812_path_shaping(prev, d_now, self.path_alpha0, self.path_beta0)
+
+    def _v812_enemy_in_sight(self, shooter: Tank) -> bool:
+        """Living rival at Chebyshev ≤ 3, or on a clear same-row / same-column line."""
+        enemies = [t.cell for t in self.tanks if t.alive and t.seat != shooter.seat]
+        return v812_enemy_in_sight(shooter.cell, enemies, self.tiles)
 
     def _force_repair(self, t: Tank) -> None:
         """Repair seat, hp < 3, skill ready: the env casts. Not a sampled action.
@@ -1869,11 +1919,18 @@ class Match:
         self.terrain_version += 1
         self.hp_grid[y][x] -= amount
         if self.hp_grid[y][x] <= 0:
+            # Sight is the line before this wall opens. The brick being
+            # broken still blocks axis LOS. Chebyshev does not use the wall.
+            sight = False
+            if self.reward_v812 and owner is not None and tile in ("b", "m"):
+                sight = self._v812_enemy_in_sight(self.tanks[owner])
             self.tiles[y][x] = "."
             self.hp_grid[y][x] = 0
             self.open_version += 1
             if self.split_reward and owner is not None and tile in ("b", "m"):
                 self.tanks[owner].v89_tick_breaks += 1
+                if sight:
+                    self.tanks[owner].v812_tick_sight += 1
 
     def _shell_meets(
         self, t: Tank, cell: tuple[int, int], start: tuple[int, int] | None, direc: int | None = None, box: bool = True, half: bool = True
@@ -2641,7 +2698,112 @@ class Match:
                 t.v89_path_wave = 0.0
         return r
 
+    def _rewards_v812(self) -> list[float]:
+        """v8.11 trunks with the v8.12 break, star, and path dials.
+
+        Break is +0.01, plus −0.02 when the break had a living enemy in
+        sight. Star pickup is +6, active star +6, move share +3. Kill
+        additives stay +3 / +1.5. Path is the exp formula of the length
+        after the step.
+        """
+        r = [0.0] * 4
+        self.last_roles = [{"move": 0.0, "shoot": 0.0, "ability": 0.0} for _ in range(4)]
+        terms = self.terms
+        parts = self.parts
+        roles = self.last_roles
+        totals = self.role_totals
+
+        def pay(seat: int, role: str, part: str, value: float) -> None:
+            value = float(value)
+            if value == 0.0:
+                return
+            r[seat] += value
+            roles[seat][role] += value
+            totals[seat][role] += value
+            terms[seat][part] += value
+            parts[seat][part] += value
+
+        close = self.tick % self.window == 0
+        for t in self.tanks:
+            seat = t.seat
+            life = 0.0
+            for lives_left, _when in t.v89_tick_lives:
+                life += v811_life_loss(lives_left)
+            repair = 0.0
+            for hp_before in t.v89_tick_repairs:
+                repair += repair_pickup_bonus(hp_before)
+            if t.v89_tick_cast or not t.alive or t.skill_cd != 0 or self._effect_up(t):
+                t.v89_idle = 0
+                ability_idle = 0.0
+            else:
+                t.v89_idle += 1
+                ability_idle = v811_ability_idle(t.v89_idle)
+            path = self._v812_path_pay(t)
+            on_grass = False
+            if t.alive:
+                x, y = t.cell
+                on_grass = self.in_bounds(x, y) and self.tiles[y][x] == "g"
+            if on_grass:
+                t.v811_grass += 1
+                grass = grass_idle_pay(t.v811_grass)
+            else:
+                t.v811_grass = 0
+                grass = 0.0
+            if t.alive and not on_grass and path <= 0.0:
+                idle = float(V811_TICK_IDLE)
+            else:
+                idle = 0.0
+            wave = 0.0
+            if close and t.alive and not (t.v811_kill_w or t.v89_star_w or t.v89_repair_w):
+                wave = float(V811_WAVE)
+            effect = self._effect_up(t)
+            ability_active, move_share = v812_active(
+                effect, t.v89_tick_cast, t.v89_tick_stars, t.v89_tick_kills
+            )
+            break_base, break_sight = v812_break_pay(t.v89_tick_breaks, t.v812_tick_sight)
+            pay(seat, "move", "move_star", V812_MOVE_STAR * t.v89_tick_stars)
+            pay(seat, "move", "move_life", life)
+            pay(seat, "move", "move_repair", repair)
+            pay(seat, "move", "move_path", path)
+            pay(seat, "move", "grass_move", grass)
+            pay(seat, "move", "idle_move", idle)
+            pay(seat, "move", "wave_move", wave)
+            pay(seat, "move", "move_invalid", V811_INVALID_MOVE * t.v811_invalid)
+            pay(seat, "move", "active_move", move_share)
+            pay(seat, "shoot", "shoot_kill", V812_SHOOT_KILL * t.v89_tick_kills)
+            pay(seat, "shoot", "shoot_break", break_base)
+            pay(seat, "shoot", "shoot_break_sight", break_sight)
+            pay(seat, "shoot", "shoot_ricochet", V811_RICOCHET * t.v89_tick_ricochets)
+            pay(seat, "ability", "idle_ability", ability_idle)
+            pay(seat, "ability", "active_ability", ability_active)
+            t.v89_tick_kills = 0
+            t.v89_tick_active_kills = 0
+            t.v89_tick_hits = 0
+            t.v89_tick_active_hits = 0
+            t.v89_tick_breaks = 0
+            t.v89_tick_ricochets = 0
+            t.v89_tick_stars = 0
+            t.v89_tick_active_stars = 0
+            t.v89_tick_repairs = []
+            t.v89_tick_lives = []
+            t.v89_tick_cast = False
+            t.v89_tick_hit = False
+            t.v89_tick_star = False
+            t.v811_invalid = 0
+            t.v811_repair_forced = False
+            t.v812_tick_sight = 0
+            if close:
+                t.v89_opp_w = False
+                t.v89_star_w = False
+                t.v89_repair_w = False
+                t.v89_alive_w = 0
+                t.v811_kill_w = False
+                t.v89_path_wave = 0.0
+        return r
+
     def _rewards(self) -> list[float]:
+        if self.reward_v812:
+            return self._rewards_v812()
         if self.reward_v811:
             return self._rewards_v811()
         if self.split_reward:

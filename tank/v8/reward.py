@@ -108,7 +108,22 @@ from tank.v8.constants import (
     V811_SHOOT_BREAK,
     V811_SHOOT_HIT,
     V811_SHOOT_KILL,
+    V812_ACTIVE_BASE,
+    V812_ACTIVE_KILL,
+    V812_ACTIVE_STAR,
+    V812_BREAK_SIGHT,
+    V812_MOVE_KILL_SHARE,
+    V812_MOVE_STAR,
+    V812_MOVE_STAR_SHARE,
+    V812_PATH_ALPHA0,
+    V812_PATH_BETA0,
+    V812_PATH_D_MAX,
+    V812_PATH_GAMMA,
+    V812_SHOOT_BREAK,
+    V812_SHOOT_KILL,
+    V812_SIGHT_CHEB,
     MAX_HP,
+    SOLID,
     WASTED_SHOT,
 )
 
@@ -608,13 +623,169 @@ def v811_role_rewards(events: dict) -> dict[str, float]:
     return {"move": move, "shoot": shoot, "ability": ability}
 
 
+def axis_los_clear(tiles, a: tuple[int, int], b: tuple[int, int]) -> bool:
+    """Same row or same column, and no solid or breakable wall strictly between.
+
+    Steel, brick, and mound block (``SOLID``). Water, grass, and open ground
+    do not. The end cells are not tested. A diagonal is not an axis line.
+    This is the axis case of ``Match.los``: that helper also accepts a clear
+    diagonal, which this dial does not.
+    """
+    ax, ay = int(a[0]), int(a[1])
+    bx, by = int(b[0]), int(b[1])
+    if ax != bx and ay != by:
+        return False
+    if ax == bx and ay == by:
+        return True
+    sx = 0 if bx == ax else (1 if bx > ax else -1)
+    sy = 0 if by == ay else (1 if by > ay else -1)
+    n = max(abs(bx - ax), abs(by - ay))
+    size = len(tiles)
+    for i in range(1, n):
+        x = ax + sx * i
+        y = ay + sy * i
+        if not (0 <= y < size and 0 <= x < len(tiles[y])):
+            return False
+        if tiles[y][x] in SOLID:
+            return False
+    return True
+
+
+def v812_enemy_in_sight(origin, enemies, tiles, cheb: int | None = None) -> bool:
+    """True when any living rival is Chebyshev ≤ 3 or on a clear axis line.
+
+    ``enemies`` is already the living rivals. A dead seat and the shooter
+    are the caller's job to leave out. Cloak and grass do not hide a seat
+    from this dial: it is geometry, not the platform vision check.
+    """
+    limit = int(V812_SIGHT_CHEB if cheb is None else cheb)
+    ox, oy = int(origin[0]), int(origin[1])
+    for cell in enemies:
+        ex, ey = int(cell[0]), int(cell[1])
+        if max(abs(ox - ex), abs(oy - ey)) <= limit:
+            return True
+        if axis_los_clear(tiles, (ox, oy), (ex, ey)):
+            return True
+    return False
+
+
+def v812_break_pay(breaks: float, in_sight: float) -> tuple[float, float]:
+    """``(+0.01 per break, additional −0.02 per break with an enemy in sight)``.
+
+    ``in_sight`` cannot exceed ``breaks``. No break pays (0, 0). A break
+    with nobody in sight is (+0.01, 0). A break with someone in sight is
+    (+0.01, −0.02), net −0.01.
+    """
+    n = max(0.0, float(breaks))
+    seen = min(n, max(0.0, float(in_sight)))
+    return float(V812_SHOOT_BREAK) * n, float(V812_BREAK_SIGHT) * seen
+
+
+def v812_path_u(d: float, d_max: float | None = None) -> float:
+    """``clip(d / d_max, 0, 1)``. ``d`` is the path length after the step."""
+    bound = float(V812_PATH_D_MAX if d_max is None else d_max)
+    if bound <= 0.0:
+        return 0.0
+    return min(1.0, max(0.0, float(d) / bound))
+
+
+def v812_path_alpha_beta(
+    d: float,
+    alpha0: float | None = None,
+    beta0: float | None = None,
+    gamma: float | None = None,
+    d_max: float | None = None,
+) -> tuple[float, float]:
+    """Locked α(d), β(d). α rises and β falls as ``d`` goes to 0."""
+    u = v812_path_u(d, d_max)
+    a0 = float(V812_PATH_ALPHA0 if alpha0 is None else alpha0)
+    b0 = float(V812_PATH_BETA0 if beta0 is None else beta0)
+    g = float(V812_PATH_GAMMA if gamma is None else gamma)
+    return a0 * math.exp(g * (1.0 - u)), b0 * math.exp(g * u)
+
+
+def v812_path_shaping(
+    dist_before: float,
+    dist_after: float,
+    alpha0: float | None = None,
+    beta0: float | None = None,
+    gamma: float | None = None,
+    d_max: float | None = None,
+) -> float:
+    """Δ-only path pay. α and β are the exp formula of the length AFTER the step.
+
+    Closer is ``+α(d)`` per cell closed. Farther is ``−β(d)`` per cell opened.
+    An unchanged length pays 0. There is no mid-zero scale and no wave cap.
+    The cell is not an argument.
+    """
+    alpha, beta = v812_path_alpha_beta(dist_after, alpha0, beta0, gamma, d_max)
+    closed = float(dist_before) - float(dist_after)
+    if closed > 0.0:
+        return alpha * closed
+    opened = float(dist_after) - float(dist_before)
+    if opened > 0.0:
+        return -beta * opened
+    return 0.0
+
+
+def v812_active(effect: bool, cast: bool, stars: float, kills: float) -> tuple[float, float]:
+    """Ability active pay and the move half-share, with the v8.12 star scale.
+
+    ``−2`` once on the cast tick, ``+6`` per star, ``+3`` per kill. Move's
+    share is ``+3`` per star and ``+1.5`` per kill. The kill additives match
+    v8.11. Returns ``(ability, move_share)``.
+    """
+    if not effect:
+        return 0.0, 0.0
+    ability = (float(V812_ACTIVE_BASE) if cast else 0.0) + float(V812_ACTIVE_STAR) * float(stars) + float(
+        V812_ACTIVE_KILL
+    ) * float(kills)
+    share = float(V812_MOVE_STAR_SHARE) * float(stars) + float(V812_MOVE_KILL_SHARE) * float(kills)
+    return ability, share
+
+
+def v812_role_rewards(events: dict) -> dict[str, float]:
+    """One seat-tick of v8.12 events. Same trunks as v8.11, new dials.
+
+    ``break_sight`` is how many of ``breaks`` had a living enemy in sight.
+    The +0.01 and the −0.02 are separate parts so a test can see each sign.
+    """
+    stars = float(events.get("stars", 0.0))
+    kills = float(events.get("kills", 0.0))
+    effect = bool(events.get("effect", False))
+    active_stars = float(events.get("active_stars", stars if effect else 0.0))
+    active_kills = float(events.get("active_kills", kills if effect else 0.0))
+    ability_active, move_share = v812_active(effect, bool(events.get("cast", False)), active_stars, active_kills)
+    break_base, break_sight = v812_break_pay(events.get("breaks", 0.0), events.get("break_sight", 0.0))
+    move = (
+        move_share
+        + float(V812_MOVE_STAR) * stars
+        + float(events.get("life", 0.0))
+        + float(events.get("invalid", 0.0))
+        + float(events.get("repair", 0.0))
+        + float(events.get("grass", 0.0))
+        + float(events.get("idle", 0.0))
+        + float(events.get("wave", 0.0))
+        + float(events.get("path", 0.0))
+    )
+    shoot = (
+        float(V812_SHOOT_KILL) * kills
+        + float(V811_SHOOT_HIT) * float(events.get("hits", 0.0))
+        + break_base
+        + break_sight
+        + float(V811_RICOCHET) * float(events.get("ricochets", 0.0))
+    )
+    ability = float(events.get("ability_idle", 0.0)) + ability_active
+    return {"move": move, "shoot": shoot, "ability": ability}
+
+
 def official_rules(mode: str) -> bool:
     """One live star, no spawn on an occupied site, stationary pickup, official standings.
 
     Rank mode and the v8.9 split reward play the platform rules. The v8.2
     modes keep the v8.2 simulator so their runs reproduce.
     """
-    return mode in ("rank", "v89", "v811")
+    return mode in ("rank", "v89", "v811", "v812")
 
 
 def stops_clock(mode: str) -> bool:
@@ -626,4 +797,4 @@ def stops_clock(mode: str) -> bool:
     the same stop keeps a flat life penalty from being discounted across the
     ticks the seat can no longer act. v8.11 uses the same stop.
     """
-    return mode in ("rank", "v89", "v811")
+    return mode in ("rank", "v89", "v811", "v812")

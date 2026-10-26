@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
-# Jacky's one command for tank v8.11. The full run is:
+# Jacky's one command for tank v8.12. The full run is:
 #   bash tank/v8/run.sh --full
-# --full plays 80000 rounds x 1200 ticks. Rounds 1-10000 are warm on the
-# platform's one star (not a multi-star populate). Path α/β stay 0.04/0.06,
-# delta only, with no mid-zero scale and no wave cap. Adam's warm block
-# still peaks at 5e-3 and re-warms every 5000 warm rounds. Rounds
-# 10001-70000 are four nets, one match, no teacher, on a separate
-# learning-rate schedule that peaks at --lr (1e-3). Rounds 70001-80000
-# seat 4 of 6 from v5, v6, and the four nets, one match. Edge-cleaner and
-# kill-focus are not in that pool. The tip is taken only from that last
-# block. Each bot is a shared encoder plus three parallel trunks (move /
-# shoot / ability). Move and shoot read ability-on at index 348. The
-# ability trunk does not run on cooldown. CUDA when present, CPU otherwise.
+# --full plays 40000 rounds x 1200 ticks. Rounds 1-4000 are path-warm on
+# the platform's one star (not a multi-star populate). Path α/β are
+# 0.04·exp(1-u) and 0.06·exp(u), u = clip(d/40, 0, 1), d the length after
+# the step. Warm elevates α0/β0 to 0.16/0.24 and anneals them to 0.04/0.06.
+# No mid-zero scale and no wave cap. Adam's warm block peaks at 5e-3.
+# The learning rate re-warms every 4000 rounds. Weights and Adam moments
+# are not reset. Rounds 4001-32000 are four nets, one match, no teacher,
+# on a separate learning-rate schedule that peaks at --lr (1e-3). Rounds
+# 32001-40000 seat 4 of 6 from v5, v6, and the four nets, one match.
+# Edge-cleaner and kill-focus are not in that pool. The tip is taken only
+# from that last block. Each bot is a shared encoder plus three parallel
+# trunks (move / shoot / ability). Move and shoot read ability-on at index
+# 348. The ability trunk does not run on cooldown. CUDA when present, CPU
+# otherwise.
+# v8.11 exactly: bash tank/v8/run.sh --full --curriculum v811
 # There is no early stop. This command is not a live tip. Do not post it.
 # Samples (Jacky 2026-10-21): the default is staged, not --sample-every 20.
 # Rounds 1-1000 write at most one sample per 100 rounds. Later rounds write

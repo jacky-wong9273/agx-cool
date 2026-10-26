@@ -1,6 +1,15 @@
-"""Self-play league, v8.11. Shared encoder, three parallel trunks, PPO.
+"""Self-play league, v8.12. Shared encoder, three parallel trunks, PPO.
 
-v8.11 is the ``--full`` default. Same 80000 rounds as v8.10: 10000 warm,
+v8.12 is the ``--full`` default. 40000 rounds: 4000 path-warm, 28000
+nets-only, 8000 late (v5 + v6 + the four nets). The learning rate
+re-warms every 4000 rounds. Weights and Adam moments are not reset.
+Path α/β are the exp formula of the length after the step. The tip is
+still only the late block.
+
+``--curriculum v811`` is the previous plan: 80000 rounds, flat path
+0.04/0.06, break +0.05, star +2.
+
+v8.11 is the ``--curriculum v811`` sheet. Same 80000 rounds as v8.10: 10000 warm,
 60000 nets-only, 10000 late. The tip is still only that late block.
 Path α/β stay 0.04/0.06, delta only, with no mid-zero scale and no wave
 cap. Move, shoot, and ability each have their own advantage. The ability
@@ -323,6 +332,29 @@ from tank.v8.constants import (
     V811_TICK_IDLE,
     V811_WAVE,
     V811_WARM_ROUNDS,
+    V812_EVAL_LATE,
+    V812_EVAL_NETS,
+    V812_LATE_ROUNDS,
+    V812_LATE_START,
+    V812_NETS_ROUNDS,
+    V812_NETS_START,
+    V812_PATH_ALPHA0,
+    V812_PATH_ALPHA0_WARM,
+    V812_PATH_BETA0,
+    V812_PATH_BETA0_WARM,
+    V812_PATH_D_MAX,
+    V812_PATH_GAMMA,
+    V812_REWARM_EVERY,
+    V812_ROUNDS,
+    V812_WARM_ROUNDS,
+    V812_ACTIVE_BASE,
+    V812_ACTIVE_KILL,
+    V812_ACTIVE_STAR,
+    V812_BREAK_SIGHT,
+    V812_MOVE_KILL_SHARE,
+    V812_MOVE_STAR,
+    V812_MOVE_STAR_SHARE,
+    V812_SHOOT_BREAK,
     SAMPLE_EARLY_EVERY,
     SAMPLE_EARLY_ROUNDS,
     SAMPLE_LATE_EVERY,
@@ -502,6 +534,9 @@ V810_LATE = _v810_league(len(V810_POOL))
 # net are the v8.11 ones. The name is v811 so a log can tell the cuts apart.
 V811_EARLY = _v810_league(V810_N_NETS, name="v811")
 V811_LATE = _v810_league(len(V810_POOL), name="v811")
+# v8.12 keeps the four nets and the v5+v6 late pool. The name is v812.
+V812_EARLY = _v810_league(V810_N_NETS, name="v812")
+V812_LATE = _v810_league(len(V810_POOL), name="v812")
 EDGE = V86.edge
 HUNTER = V86.hunter
 V5 = V86.v5
@@ -572,11 +607,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     p.add_argument(
         "--curriculum",
-        choices=("v811", "v810", "v89", "v88", "v87", "stages", "v86"),
+        choices=("v812", "v811", "v810", "v89", "v88", "v87", "stages", "v86"),
         default=None,
         help=(
+            "v812: 40000 rounds, 4000 path-warm, 28000 nets-only, 8000 late, "
+            "parallel trunks and the v8.12 reward sheet (default for --full rank "
+            "on the v86 league). "
             "v811: 80000 rounds, the v8.10 blocks, parallel trunks and the v8.11 "
-            "reward sheet (default for --full rank on the v86 league). "
+            "reward sheet. "
             "v810: the same 80000 rounds on the v8.9 sheet and the sequential trunks. "
             "v89: 50000 rounds, no warm, one star for 40000 rounds then a late block. "
             "v88: 50000 rounds, warm 5→4→3→2 then 38000 one-star rounds then a late block. "
@@ -1359,6 +1397,155 @@ def v811_eval_due(round_no: int) -> bool:
     return v810_eval_due(round_no)
 
 
+def v812_blocks() -> list[dict]:
+    """4000-round blocks. One path-warm, seven nets-only, two late.
+
+    ``reset`` is the learning-rate entry only. The first block of a
+    schedule starts its LR at 0. A later block of the same schedule
+    enters at the previous block's last LR and re-warms. Nothing here
+    resets weights or Adam moments.
+    """
+    blocks = []
+
+    def _fill(block: str, start: int, end: int, schedule: str, reset_first: bool) -> None:
+        first = True
+        while start <= end:
+            stop = min(start + V812_REWARM_EVERY - 1, end)
+            blocks.append(
+                {
+                    "block": block,
+                    "wave": 1,
+                    "start": start,
+                    "end": stop,
+                    "copy": False,
+                    "schedule": schedule,
+                    "reset": first and reset_first,
+                }
+            )
+            first = False
+            start = stop + 1
+
+    _fill("warm", 1, V812_WARM_ROUNDS, "warm", True)
+    _fill("nets", V812_NETS_START, V812_LATE_START - 1, "train", True)
+    _fill("late", V812_LATE_START, V812_ROUNDS, "train", False)
+    return blocks
+
+
+def v812_path_knobs(round_no: int) -> tuple[float, float]:
+    """α0, β0 for one v8.12 round.
+
+    Warm round 1 is the elevated pair. The last warm round, and every
+    round after it, is the locked pair. γ and d_max do not anneal.
+    """
+    number = max(int(round_no), 1)
+    if number >= V812_WARM_ROUNDS:
+        return float(V812_PATH_ALPHA0), float(V812_PATH_BETA0)
+    span = max(V812_WARM_ROUNDS - 1, 1)
+    t = (number - 1) / span
+    alpha0 = float(V812_PATH_ALPHA0_WARM) + t * (float(V812_PATH_ALPHA0) - float(V812_PATH_ALPHA0_WARM))
+    beta0 = float(V812_PATH_BETA0_WARM) + t * (float(V812_PATH_BETA0) - float(V812_PATH_BETA0_WARM))
+    return alpha0, beta0
+
+
+def v812_round_settings(round_no: int, args) -> dict:
+    """v8.12 blocks. Path-warm has its own LR. Nets-only cold-starts the train LR.
+
+    Late stays on the train schedule and re-warms every 4000 from the
+    previous floor. It does not cold-start and it does not reset weights
+    or Adam. ``path_closer`` / ``path_farther`` on the row are α0 / β0 for
+    the exp formula, not a flat per-cell step. ``path_wave_cap`` is None.
+    """
+    blocks = v812_blocks()
+    rewarm = int(args.stage_rewarm)
+    lr_entry = 0.0
+    ent_entry = float(args.entropy)
+    number = max(int(round_no), 1)
+    chosen = None
+    chosen_lr = lr_entry
+    chosen_ent = ent_entry
+    for block in blocks:
+        if block["reset"]:
+            lr_entry = 0.0
+            ent_entry = float(args.entropy)
+        if block["start"] <= number <= block["end"]:
+            chosen = block
+            chosen_lr = lr_entry
+            chosen_ent = ent_entry
+            break
+        length = block["end"] - block["start"] + 1
+        peak = V810_WARM_LR if block["schedule"] == "warm" else args.lr
+        floor = V810_WARM_LR_END if block["schedule"] == "warm" else args.lr_end
+        lr_entry = staged_value(length, length, peak, floor, rewarm, 1.0, lr_entry)
+        ent_entry = staged_value(length, length, args.entropy, args.entropy_end, rewarm, 1.0, ent_entry)
+    if chosen is None:
+        chosen = blocks[-1]
+        chosen_lr = float(args.lr_end)
+        chosen_ent = float(args.entropy_end)
+    local = number - chosen["start"] + 1
+    length = chosen["end"] - chosen["start"] + 1
+    peak = V810_WARM_LR if chosen["schedule"] == "warm" else args.lr
+    floor = V810_WARM_LR_END if chosen["schedule"] == "warm" else args.lr_end
+    alpha0, beta0 = v812_path_knobs(number)
+    return {
+        "block": chosen["block"],
+        "schedule": chosen["schedule"],
+        "local": local,
+        "stage_rounds": length,
+        "copy": False,
+        "star_coef": float(STAR_COEF),
+        "stars_per_wave": 1,
+        "star_sites": STAR_CELLS,
+        "center_coef": 0.0,
+        "net_bomb_ok": 1.0,
+        "mix": 1.0,
+        "bridge_p": 1.0,
+        "lr": staged_value(local, length, peak, floor, rewarm, 1.0, chosen_lr),
+        "entropy": staged_value(local, length, args.entropy, args.entropy_end, rewarm, 1.0, chosen_ent),
+        "rewarm_frac": 1.0,
+        "path_closer": alpha0,
+        "path_farther": beta0,
+        "path_alpha0": alpha0,
+        "path_beta0": beta0,
+        "path_gamma": float(V812_PATH_GAMMA),
+        "path_d_max": int(V812_PATH_D_MAX),
+        "path_wave_cap": None,
+        "sheet": "v812",
+        "reset_weights": False,
+        "reset_optimizer": False,
+    }
+
+
+def v812_eval_due(round_no: int) -> bool:
+    """No held check in path-warm. Every 500 nets-only rounds, every 200 late rounds.
+
+    Late is the only block that may tip. Warm writes nothing.
+    """
+    number = int(round_no)
+    if number <= V812_WARM_ROUNDS:
+        return False
+    if number < V812_LATE_START:
+        return (number - V812_WARM_ROUNDS) % V812_EVAL_NETS == 0
+    return (number - V812_WARM_ROUNDS - V812_NETS_ROUNDS) % V812_EVAL_LATE == 0
+
+
+def v812_seating(round_no: int, league: League) -> tuple[str, list[list[int]]]:
+    """Path-warm and nets-only: the four nets. Late: 4 of 6, same cycle as v8.11.
+
+    The cycle origin is the v8.12 late start, not the v8.10 one.
+    """
+    if int(league.n_bots) <= V810_N_NETS:
+        return "quad", [list(range(league.n_nets))]
+    cycle = v810_late_cycle(league)
+    number = max(int(round_no), 1)
+    origin = V812_LATE_START if number >= V812_LATE_START else 1
+    offset = number - origin
+    seats = list(cycle[offset % len(cycle)])
+    shift = offset % 4
+    if shift:
+        seats = seats[shift:] + seats[:shift]
+    return "balanced-4of6", [seats]
+
+
 def v810_eval_due(round_no: int) -> bool:
     """No held check in warm. Every 500 nets-only rounds, every 200 late rounds."""
     number = int(round_no)
@@ -1511,20 +1698,22 @@ def apply_defaults(args: argparse.Namespace) -> None:
         # v8.11 is the rank run on the default league. v8.10 and v8.9 are explicit.
         # v8.5 (--league v85) and the v8.2 reward keep the bridge unless set.
         if args.full and args.reward == "rank" and args.league == "v86":
-            args.curriculum = "v811"
+            args.curriculum = "v812"
         else:
             args.curriculum = "v86"
-    if args.curriculum not in ("v811", "v810", "v89", "v88", "v87", "stages", "v86"):
+    if args.curriculum not in ("v812", "v811", "v810", "v89", "v88", "v87", "stages", "v86"):
         raise SystemExit(
-            f"--curriculum must be v811, v810, v89, v88, v87, stages, or v86, got {args.curriculum}"
+            f"--curriculum must be v812, v811, v810, v89, v88, v87, stages, or v86, got {args.curriculum}"
         )
-    if args.curriculum in ("v88", "v89", "v810", "v811") and args.league != "v86":
+    if args.curriculum in ("v88", "v89", "v810", "v811", "v812") and args.league != "v86":
         raise SystemExit(
             f"--curriculum {args.curriculum} has its own roster. Use --curriculum v87 with --league v85."
         )
     if args.rounds is None:
         if args.smoke:
             args.rounds = 2
+        elif args.curriculum == "v812":
+            args.rounds = V812_ROUNDS
         elif args.curriculum == "v811":
             args.rounds = V811_ROUNDS
         elif args.curriculum == "v810":
@@ -1544,7 +1733,7 @@ def apply_defaults(args: argparse.Namespace) -> None:
     if args.star_warmup is None:
         # Stage A is the multi-star warm-up, so the staged run does not add
         # another 50 rounds in front of the 10000.
-        if is_stage_curriculum(args.curriculum) or args.curriculum in ("v88", "v89", "v810", "v811") or args.smoke:
+        if is_stage_curriculum(args.curriculum) or args.curriculum in ("v88", "v89", "v810", "v811", "v812") or args.smoke:
             args.star_warmup = 0
         else:
             args.star_warmup = STAR_WARMUP_ROUNDS
@@ -1585,7 +1774,7 @@ def apply_defaults(args: argparse.Namespace) -> None:
     if not (0 <= args.forfeit_ema <= 1):
         raise SystemExit(f"--forfeit-ema must be in [0, 1], got {args.forfeit_ema}")
     if args.bridge is None:
-        if is_stage_curriculum(args.curriculum) or args.curriculum in ("v88", "v89", "v810", "v811"):
+        if is_stage_curriculum(args.curriculum) or args.curriculum in ("v88", "v89", "v810", "v811", "v812"):
             args.bridge = 0
         else:
             args.bridge = BRIDGE_ROUNDS if args.reward == "rank" and args.star_warmup > 0 else 0
@@ -1613,10 +1802,12 @@ def apply_defaults(args: argparse.Namespace) -> None:
     # AD hard-block: the v8.8 charges are the named constants, not flags.
     # v8.9 replaces them. It does not take --wasted-shot, and it does not
     # pay the v8.8 ability success / waste pair.
-    args.split_reward = args.curriculum in ("v89", "v810", "v811") and args.reward == "rank"
+    args.split_reward = args.curriculum in ("v89", "v810", "v811", "v812") and args.reward == "rank"
     args.ability_scale = args.curriculum == "v88" and args.reward == "rank"
     args.skill_once = bool(args.ability_scale)
-    if args.curriculum == "v811":
+    if args.curriculum == "v812":
+        args.reward_sheet = "v812"
+    elif args.curriculum == "v811":
         args.reward_sheet = "v811"
     elif args.split_reward:
         args.reward_sheet = "v89"
@@ -2302,8 +2493,8 @@ def play_round(
             map_name=args.map,
             max_ticks=args.ticks,
             reward_mode=(
-                "v811"
-                if getattr(args, "reward_sheet", None) == "v811"
+                getattr(args, "reward_sheet", None)
+                if getattr(args, "reward_sheet", None) in ("v811", "v812")
                 else ("v89" if getattr(args, "split_reward", False) else args.reward)
             ),
             window=args.window,
@@ -3546,6 +3737,7 @@ SEAT_REWARD_COLUMNS = (
     ("shoot_ricochet", "sh_rico"),
     ("grass_move", "grass"),
     ("move_invalid", "inv"),
+    ("shoot_break_sight", "sh_see"),
 )
 
 
@@ -3945,10 +4137,12 @@ def scripted_plans(args, league: League | None = None) -> list[tuple[list[int], 
             league = V810_EARLY
         elif getattr(args, "curriculum", None) == "v811":
             league = V811_EARLY
+        elif getattr(args, "curriculum", None) == "v812":
+            league = V812_EARLY
         else:
             league = league_of(getattr(args, "league", "v86"))
     n = max(0, int(args.scripted_tables))
-    if args.smoke and n == 1 and league.name not in ("v88", "v89", "v810", "v811"):
+    if args.smoke and n == 1 and league.name not in ("v88", "v89", "v810", "v811", "v812"):
         return [([0, league.v5, league.v6, 4], args.seed + 5000)]
     plans = []
     for i in range(n):
@@ -3974,7 +4168,9 @@ def held_league(nets, pool, args, device: str, prefix: str = "", league: League 
     for i in range(n_eval):
         log(f"{head}eval round {i + 1}/{n_eval} start")
         t0 = time.perf_counter()
-        if league.name in ("v810", "v811"):
+        if league.name == "v812":
+            _name, groups = v812_seating(i + 1, league)
+        elif league.name in ("v810", "v811"):
             _name, groups = v810_seating(i + 1, league)
         elif league.name in ("v88", "v89"):
             _name, groups = v88_seating(held, league)
@@ -4044,6 +4240,20 @@ def export_all(
 
 def _curriculum_detail(args) -> str:
     """The reward-sheet tail of the banner line. Empty for v8.6 and v8.7."""
+    if args.curriculum == "v812":
+        return (
+            f" parallel=on ability_on=348 "
+            f"path=a0*{V812_PATH_ALPHA0:g}*exp({V812_PATH_GAMMA:g}*(1-u))"
+            f"/b0*{V812_PATH_BETA0:g}*exp({V812_PATH_GAMMA:g}*u)"
+            f" d_max={V812_PATH_D_MAX} cap=off "
+            f"path_warm_a0={V812_PATH_ALPHA0_WARM:g}/{V812_PATH_BETA0_WARM:g} "
+            f"move_star={V812_MOVE_STAR:g} active_star={V812_ACTIVE_STAR:g} "
+            f"move_share=+{V812_MOVE_STAR_SHARE:g}/star+{V812_MOVE_KILL_SHARE:g}/kill "
+            f"active={V812_ACTIVE_BASE:g}+{V812_ACTIVE_STAR:g}/star+{V812_ACTIVE_KILL:g}/kill "
+            f"shoot_break={V812_SHOOT_BREAK:g} break_sight={V812_BREAK_SIGHT:g} "
+            f"v812_rounds={V812_ROUNDS} warm={V812_WARM_ROUNDS} nets={V812_NETS_ROUNDS} late={V812_LATE_ROUNDS} "
+            f"rewarm_every={V812_REWARM_EVERY}"
+        )
     if args.curriculum == "v811":
         return (
             f" parallel=on ability_on=348 "
@@ -4098,7 +4308,9 @@ def main(argv: list[str] | None = None) -> dict:
     log_path = resolve_train_log(args)
     args.log_file = str(log_path)
     start_train_log(log_path)
-    if args.curriculum == "v811":
+    if args.curriculum == "v812":
+        log("======== VERSION tank-v8.12 ========")
+    elif args.curriculum == "v811":
         log("======== VERSION tank-v8.11 ========")
     elif args.curriculum == "v810":
         log("======== VERSION tank-v8.10 ========")
@@ -4111,7 +4323,10 @@ def main(argv: list[str] | None = None) -> dict:
     torch.manual_seed(args.seed)
     dim = feature_dim()
     assert dim == len(feature_names())
-    if args.curriculum == "v811":
+    if args.curriculum == "v812":
+        league = V812_EARLY
+        cut = "v8.12"
+    elif args.curriculum == "v811":
         league = V811_EARLY
         cut = "v8.11"
     elif args.curriculum == "v810":
@@ -4131,7 +4346,7 @@ def main(argv: list[str] | None = None) -> dict:
             cut = "v8.6"
         else:
             cut = "v8.5"
-    if args.curriculum == "v811":
+    if args.curriculum in ("v811", "v812"):
         nets = [ParallelNet(dim).to(device) for _ in range(league.n_nets)]
     elif args.curriculum in ("v89", "v810"):
         nets = [SplitNet(dim).to(device) for _ in range(league.n_nets)]
@@ -4162,7 +4377,7 @@ def main(argv: list[str] | None = None) -> dict:
         f"minibatches={args.minibatches} target_kl={args.target_kl:g}"
         + _curriculum_detail(args)
     )
-    if league.name in ("v86", "v88", "v89", "v810", "v811"):
+    if league.name in ("v86", "v88", "v89", "v810", "v811", "v812"):
         log("skill-map " + " ".join(f"{i}={skill}" for i, skill in enumerate(league.skills)))
     train_t0 = time.perf_counter()
     try:
@@ -4187,8 +4402,11 @@ def main(argv: list[str] | None = None) -> dict:
             for step in range(cap):
                 phase_round = step + 1
                 round_log.enabled = log_this_round(phase_round, cap)
-                if args.curriculum in ("v810", "v811"):
-                    if args.curriculum == "v811":
+                if args.curriculum in ("v810", "v811", "v812"):
+                    if args.curriculum == "v812":
+                        setting = v812_round_settings(phase_round, args)
+                        late_league = V812_LATE
+                    elif args.curriculum == "v811":
                         setting = v811_round_settings(phase_round, args)
                         late_league = V811_LATE
                     else:
@@ -4257,11 +4475,13 @@ def main(argv: list[str] | None = None) -> dict:
                 stars_per_wave = setting["stars_per_wave"]
                 center_coef = setting["center_coef"]
                 net_bomb_ok = setting["net_bomb_ok"]
-                # v8.8 warm turns bombs off. v8.10 and v8.11 warm is the live one-star game, so bombs stay legal.
+                # v8.8 warm turns bombs off. v8.10 and later warm is the live one-star game, so bombs stay legal.
                 forbid_net_bomb = phase == "warm" or (
-                    args.curriculum not in ("v810", "v811") and setting.get("block") == "warm"
+                    args.curriculum not in ("v810", "v811", "v812") and setting.get("block") == "warm"
                 )
-                if args.curriculum in ("v810", "v811"):
+                if args.curriculum == "v812":
+                    seating, groups = v812_seating(phase_round, league)
+                elif args.curriculum in ("v810", "v811"):
                     seating, groups = v810_seating(phase_round, league)
                 elif args.curriculum in ("v88", "v89"):
                     seating, groups = v88_seating(rng, league)
@@ -4288,16 +4508,22 @@ def main(argv: list[str] | None = None) -> dict:
                         f" stage={setting['stage']} {setting['local']}/{setting['stage_rounds']}"
                         f" star_sites={format_star_sites(setting['star_sites'])}"
                     )
-                if args.curriculum in ("v810", "v811"):
+                if args.curriculum in ("v810", "v811", "v812"):
                     if setting.get("path_wave_cap") is None:
                         cap_txt = "off"
                     else:
                         cap_txt = f"±{setting['path_wave_cap']:g}"
+                    if args.curriculum == "v812":
+                        path_txt = (
+                            f" path_a0=+{setting['path_closer']:.4f}/-{setting['path_farther']:.4f}"
+                        )
+                    else:
+                        path_txt = f" path=+{setting['path_closer']:.4f}/-{setting['path_farther']:.4f}"
                     extra += (
                         f" block={setting['block']} schedule={setting['schedule']}"
                         f" {setting['local']}/{setting['stage_rounds']}"
                         f" nets={league.n_nets}"
-                        f" path=+{setting['path_closer']:.4f}/-{setting['path_farther']:.4f}"
+                        f"{path_txt}"
                         f" cap={cap_txt}"
                         f" star_sites={format_star_sites(setting['star_sites'])}"
                     )
@@ -4402,9 +4628,14 @@ def main(argv: list[str] | None = None) -> dict:
                     )
                     stage_finals[setting["stage"]] = str(dest)
                     log(f"stage {setting['stage']} final  round {phase_round}  {dest}")
-                if args.curriculum in ("v810", "v811"):
+                if args.curriculum in ("v810", "v811", "v812"):
                     block = setting["block"]
-                    due = v811_eval_due(phase_round) if args.curriculum == "v811" else v810_eval_due(phase_round)
+                    if args.curriculum == "v812":
+                        due = v812_eval_due(phase_round)
+                    elif args.curriculum == "v811":
+                        due = v811_eval_due(phase_round)
+                    else:
+                        due = v810_eval_due(phase_round)
                     eval_due = block != "warm" and not args.skip_eval and args.eval_every > 0 and due
                     tip_this = eval_due and block == "late"
                 elif args.curriculum == "v89":
@@ -4471,7 +4702,7 @@ def main(argv: list[str] | None = None) -> dict:
         train_seconds = time.perf_counter() - train_t0
         warm_only = (args.curriculum == "v88" and rounds_ran <= V88_WARM_ROUNDS) or (
             args.curriculum in ("v810", "v811") and rounds_ran <= V810_WARM_ROUNDS
-        )
+        ) or (args.curriculum == "v812" and rounds_ran <= V812_WARM_ROUNDS)
         if warm_only:
             log("warm block writes no checkpoint and no eval")
         elif last_round != rounds_ran:
@@ -4480,6 +4711,8 @@ def main(argv: list[str] | None = None) -> dict:
             warm_cap = V88_WARM_ROUNDS
         elif args.curriculum in ("v810", "v811"):
             warm_cap = V810_WARM_ROUNDS
+        elif args.curriculum == "v812":
+            warm_cap = V812_WARM_ROUNDS
         else:
             warm_cap = args.star_warmup
         log(
@@ -4543,7 +4776,7 @@ def main(argv: list[str] | None = None) -> dict:
             "teacher_ids": {row[0]: bot for bot, row in league.teachers.items()},
             "teachers_in_training": (
                 ["v5", "v6"]
-                if args.curriculum in ("v810", "v811")
+                if args.curriculum in ("v810", "v811", "v812")
                 else (
                     ["edge-cleaner", "kill-focus", "v5", "v6"]
                     if league.name in ("v88", "v89")
@@ -4619,12 +4852,12 @@ def main(argv: list[str] | None = None) -> dict:
             "ticks": args.ticks,
             "hidden": (
                 "96,64/72,64/48,40/24,20"
-                if args.curriculum == "v811"
+                if args.curriculum in ("v811", "v812")
                 else ("87,84/47,45/17,19" if args.curriculum in ("v89", "v810") else hidden_text(args.hidden))
             ),
             "params": (
                 parallel_param_counts(dim)["total"]
-                if args.curriculum == "v811"
+                if args.curriculum in ("v811", "v812")
                 else (
                     split_param_counts(dim)["total"]
                     if args.curriculum in ("v89", "v810")
@@ -4633,7 +4866,7 @@ def main(argv: list[str] | None = None) -> dict:
             ),
             "params_by_trunk": (
                 parallel_param_counts(dim)
-                if args.curriculum == "v811"
+                if args.curriculum in ("v811", "v812")
                 else (split_param_counts(dim) if args.curriculum in ("v89", "v810") else None)
             ),
             "feature_dim": dim,
