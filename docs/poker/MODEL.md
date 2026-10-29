@@ -6,6 +6,7 @@ Shipping runscript: `poker/runscript.js` · branch policy: develop on `dev`, shi
 ## Current model
 
 - **Status (2026-10-26):** **LIVE** MAIN tip v10 `net3_h505000_mbb+96`. agx.cool poker version **10**, platform `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc`, `code_hash_short` `9fb1d1cdee0b` (`code_hash` label `9fb1d1cdee0b6443`, first 16 hex). `created_at` `2026-10-26T08:08:42.275352+00:00`. `request_id` `c8759a6f-2b67-5591-b7c4-f80c01071563`. Jacky OVERRIDE despite Expert (d) soft HOLD. Skip TEST this once. Tank was not posted. Prior LIVE tip was MAIN v9 continuous `net1_h4330000` (version **9**, `c85b255a1ced1048`).
+- **Soft-watch KEEP (2026-10-29):** n=435; mean **+806.843** mbb/hand; faults=0; VPIP/PFR 24.8%/24.4%; premium folds 0/2640; fat-tail WARN, `fat_dom` false; core abs10k<15 mean **+124.548** (n=253). `docs/poker/SOFTWATCH_MAINv10_net3_h505000_mbb96.md`. Tip unchanged (platform version **10**).
 - **Why:** Jacky OVERRIDE to ship the v10 net3 checkpoint labeled +96 mbb at hand 505000 and skip TEST. Do not tip #106 +92.
 - **What:** `act(view)` is the inlined poker-v10 net (single-layer GRU 120→128, then Linear→GELU → 4 class logits + size μ/logσ), greedy argmax, legal-action mask. Each call replays the GRU from h=0 over this seat's decision sequence. No platform-persisted hidden state. Raise/bet size is z=μ.
 - **Entrypoint:** `act(view)` in `poker/runscript.js`

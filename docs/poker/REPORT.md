@@ -23,6 +23,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-10-29 | MAIN v10 soft-watch n=435; code_hash 9fb1d1cdee0b6443 | `SOFTWATCH_MAINv10_net3_h505000_mbb96.md`; `traces/softwatch_n435_summary.json` | Expert KEEP (+806.843 mbb; fat-tail not dominating). No tip/merge. |
 | 2026-10-26 | MAIN tip v10 `net3_h505000_mbb+96` land; `code_hash` `9fb1d1cdee0b6443` | `poker/runscript.js` byte copy of `train/poker-v10` `poker/v10/export/net3_h505000_mbb+96.js` | Jacky OVERRIDE despite Expert (d) soft HOLD. Skip TEST once. Not #106 +92. Tank not tipped. |
 | 2026-10-21 | PR #98 land train/poker-v10 @ b19d0e32… | RESMOKE_PR98_rnn_constant_fold.md; DESIGN_v10_rnn_constant_fold.md; INTENT_v10_rnn_constant_fold.md | Expert re-smoke PASS GRU H=128 + constant-fold. HARD-BLOCK PASS. No tip. MAIN v9 held. |
 | 2026-10-20 | PR #91 land tip train/poker-v10 @ 5cc38749… | RESMOKE_PR91_foldbot_retrain_cuts.md | Expert re-smoke PASS Terms A/B/C. Jacky cleared to train. No tip. MAIN v9 held. |
@@ -42,6 +43,13 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-10-29 — MAIN v10 soft-watch KEEP (n=435)
+
+- **Why:** Expert soft-watch after Jacky OVERRIDE MAIN tip v10 `net3_h505000_mbb+96` (`code_hash` `9fb1d1cdee0b6443…`). Gate (d) fat-tail WARN remained; need live mbb before quieting soft-watch.
+- **What changed:** Docs only. Landed `docs/poker/SOFTWATCH_MAINv10_net3_h505000_mbb96.md` + `docs/poker/traces/softwatch_n435_summary.json`. `poker/runscript.js` / tank / tip untouched.
+- **Data-driven results:** n=435 jobs; mean **+806.843** mbb/hand; faults=0; VPIP/PFR 24.8%/24.4%; premium folds 0/2640; fat-tail WARN but not dominating (`fat_dom` false); core abs10k<15 mean **+124.548** (n=253). Recommend **KEEP**. Tip identity: `net3_h505000_mbb+96`, `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc`, platform version **10**, land #107 @ `042dbe82`. Checked 2026-10-29 16:39 HKT.
+- **Traces:** `docs/poker/traces/softwatch_n435_summary.json`; narrative `docs/poker/SOFTWATCH_MAINv10_net3_h505000_mbb96.md`.
 
 ### 2026-10-26 — MAIN tip v10 net3_h505000_mbb+96 land
 
