@@ -2,6 +2,8 @@
 
 Read-only review. Nothing was tipped, posted, or merged. `poker/runscript.js` (sha256 `9fb1d1cd…`) and `tank/runscript.js` (sha256 `e2a26cd7…`) are unchanged. No secrets or keys were read or used. The poker v11 HOLD and the MAIN tip hold both stand. Every recommendation below is a decision for Jacky.
 
+**Follow-up pre-train plans** (proposals with exact change lists, not implemented): [poker v11](poker/PLAN_v11_pretrain_2026-10-31.md) and [tank v8.12](tank/PLAN_v8_12_pretrain_2026-10-31.md).
+
 ## Summary
 
 - **Poker live is genuinely positive, but the KEEP reason is the wrong number.** MAIN v10 is +807 mbb/hand at n=435 (95% CI +569 to +1,045; v9 was −52.7). 91% of that profit comes from high-swing jobs, and the "core +124.5" used for KEEP has a CI that includes zero.
@@ -165,7 +167,7 @@ The v11 anti-war direction in DIG_v11 is not supported yet. Its two pillars (n=9
 | P1 | **Replace the best3 key with a large-n duplicate panel score.** Use fresh seeds per evaluation and ≥3,000 duplicate deals per candidate vs a fixed panel (5×H1-v7, 5×v8, mixed5). Report platform mbb with SE, and pick only on a paired lower confidence bound. `offline_rescore.py` already does this offline in about 10 s per candidate on 1 CPU core. | §1.4 points 1–4: key–panel Spearman ≈ 0, slot luck dominates | Re-run the 18 snapshots on a second, independent panel seed set. If the new panel's ranking has Spearman < 0.5 with this one, the panel itself is unstable and is no better than best3. |
 | P2 | **TEST soft-watch one panel-selected candidate** (e.g. `latest_net3`, or `net2_h7755000`) before any v11 work. TEST only, Jacky GO required, MAIN untouched. | Both beat LIVE on 5×H1-v7 by +193 ± 78 / +468 ± 88 and on 5×v8 | If TEST n≥100 is not above LIVE's same-window MAIN mean by more than 1 SE, panel strength does not transfer to the live field. Then select on live data only and treat the panel as a safety gate. |
 | P3 | **Keep v11 anti-war levers on HOLD until per-hand live data exists.** Export per-hand deltas with war tags for the n=435 jobs (or the next 100). | §1.2 point 2 and §1.4 point 7: tail = 91% of profit; the tail's sign flips with the opponent | If live war hands (≥2 all-ins including ours) are net negative in aggregate with a CI excluding 0, anti-war is right. Proceed with DIG_v11 levers 1–3. |
-| P4 | **Grow the PPO batch per net** to ≥1,024 decisions per update (e.g. `--tables 64 --accum 8`), or standardize with running statistics. A/B over 2M table-hands. | §1.5: about 18 decisions per update | If the larger-batch arm is not better on the P1 panel at equal hands (paired difference within ±1 SE), batch size is not binding. Revert. |
+| P4 | **Grow the PPO batch per net** to ≥1,024 decisions per update (e.g. `--tables 128 --accum 16`, ≈1,165; `64 × 8` gives only ≈291), or standardize with running statistics. A/B over 2M table-hands. | §1.5: about 18 decisions per update | If the larger-batch arm is not better on the P1 panel at equal hands (paired difference within ±1 SE), batch size is not binding. Revert. |
 | P5 | **Fix the trainer mbb unit** (×100) and rescale `--spike-mbb` / `--pfsp-mbb-scale` with it, so logs, `best3.json`, and docs speak platform mbb. Stop quoting best3 keys next to live targets. | §1.5 | If spike flags and PFSP weights are unchanged after rescaling both the unit and the thresholds, behaviour was never affected. The fix is still worth it for reporting. |
 | P6 | **Commit the train log and `eval.csv`** for every poker run. | §1.5; RULES §9 | None needed; this is hygiene. |
 
