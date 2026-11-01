@@ -196,6 +196,32 @@ def test_trainer_smoke_writes_panel_artifacts():
     assert math.isfinite(ck["panel_state"]["panel_s"])
 
 
+def test_init_from_v10mix_loads_six_distinct_nets():
+    ck = torch.load(HERE / "init/v10mix.pt", map_location="cpu", weights_only=False)
+    assert ck["names"][0] == "v10_live_net3_h505000" and len(ck["nets"]) == 6
+    live = _live_state()
+    assert all(torch.equal(ck["nets"][0][k], live[k]) for k in live)
+    w = [sd["proj.weight"] for sd in ck["nets"]]
+    assert all(not torch.equal(w[i], w[j]) for i in range(6) for j in range(i + 1, 6))
+    src = (HERE / "train.py").read_text()
+    assert 'p.add_argument("--init-from", default=""' in src  # opt-in; Gaussian stays the default start
+
+
+def test_running_adv_norm_moments():
+    src = (HERE / "train.py").read_text()
+    i = src.index("def running_adv_moments(")
+    j = src.index("\ndef ", i + 1)
+    ns = {"math": math}
+    exec(src[i:j], ns)
+    stat = {"m1": 0.0, "m2": 0.0, "n": 0}
+    x = torch.tensor([1.0, 3.0])
+    mean, std = ns["running_adv_moments"](stat, x, 0.99)
+    assert abs(mean - 2.0) < 1e-9 and abs(std - 1.0) < 1e-9  # bias correction makes step 1 exact
+    for _ in range(2000):
+        mean, std = ns["running_adv_moments"](stat, torch.tensor([10.0, 14.0]), 0.99)
+    assert abs(mean - 12.0) < 1e-3 and abs(std - 2.0) < 1e-2
+
+
 if __name__ == "__main__":
     test_raw_mbb_is_platform_mbb()
     test_observe_table_is_100x_v10()
@@ -208,4 +234,6 @@ if __name__ == "__main__":
     test_panel_port_reproduces_the_offline_evidence()
     test_trainer_wiring_has_no_greedy_key_and_pins_v10()
     test_trainer_smoke_writes_panel_artifacts()
+    test_init_from_v10mix_loads_six_distinct_nets()
+    test_running_adv_norm_moments()
     print("v11 ok")

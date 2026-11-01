@@ -168,6 +168,7 @@ p.add_argument("--ckpt-every", type=int, default=5000)
 p.add_argument("--seed", type=int, default=20261018)
 p.add_argument("--out", default="runs/run0")
 p.add_argument("--resume", action="store_true")
+p.add_argument("--init-from", default="", help="V11-O1, opt-in: 'v10mix' (init/v10mix.pt), a .pt with 6 'nets' state dicts, or one snapshot copied to all 6. Weights only; optimisers and schedules start fresh. Not a resume.")
 a = p.parse_args()
 t_start = time.time()
 
@@ -267,6 +268,38 @@ if n_params != expect_params or D != 120:
         f"unexpected arch params={n_params} expected={expect_params} d_in={D}; "
         "v11 learnable trunk is one GRU + GELU projection (same as v10)"
     )
+
+INIT_ALIASES = {"v10mix": "init/v10mix.pt"}
+
+
+def load_init_states(spec):
+    """Six learnable state dicts for --init-from, shape-checked against this trunk."""
+    path = find_checkpoint(INIT_ALIASES.get(spec, spec), [])
+    if not path:
+        raise SystemExit(f"--init-from {spec!r}: file not found")
+    ck = torch.load(path, map_location="cpu", weights_only=False)
+    if isinstance(ck, dict) and isinstance(ck.get("nets"), list):
+        states, names = ck["nets"], ck.get("names") or [f"{Path(path).stem}[{k}]" for k in range(len(ck["nets"]))]
+    else:
+        sd = ck["state_dict"] if isinstance(ck, dict) and "state_dict" in ck else ck
+        states, names = [sd] * 6, [Path(path).stem] * 6
+    if len(states) != 6:
+        raise SystemExit(f"--init-from {spec!r} has {len(states)} nets; need 6")
+    for k, sd in enumerate(states):
+        w = sd.get("gru.weight_ih_l0")
+        if w is None or "size.weight" not in sd or tuple(w.shape) != (3 * a.hidden, D):
+            raise SystemExit(f"--init-from {spec!r} net {k} is not the GRU {D}->{a.hidden} continuous trunk")
+    return states, names, str(path)
+
+
+init_names = None
+if a.init_from:
+    if a.resume and os.path.exists(a.out + "/latest.pt"):
+        raise SystemExit("--init-from starts a fresh run; drop it to --resume, or use a new --out")
+    _states, init_names, init_path = load_init_states(a.init_from)
+    for _net, _sd in zip(nets, _states):
+        _net.load_state_dict(_sd)
+    print(f"init-from {init_path}: " + ", ".join(f"net{k}<-{nm}" for k, nm in enumerate(init_names)), flush=True)
 
 pop = Population()
 learn_actors = []
@@ -419,7 +452,7 @@ if a.resume and os.path.exists(a.out + "/latest.pt"):
     if ck.get("arch") != "poker-v11" or ck.get("version") != "v11":
         raise SystemExit(
             f"refusing to resume {a.out}/latest.pt arch={ck.get('arch')!r}. "
-            "Only a poker-v11 latest.pt resumes here. Start a fresh --out."
+            "Only a poker-v11 latest.pt resumes here. v10 nets can seed a fresh --out via --init-from."
         )
     pi = ck["nets"][0]["pi.weight"]
     if tuple(pi.shape) != tuple(nets[0].pi.weight.shape) or "size.weight" not in ck["nets"][0]:
@@ -467,7 +500,8 @@ if a.resume and os.path.exists(a.out + "/latest.pt"):
     refresh_best()
     print("resumed", st, "pool", pool_ids(), flush=True)
 else:
-    save_torch(a.out + "/gaussian_net0.pt", pack_net(nets[0], 0, None, False, {"note": "gaussian init, not a pick"}))
+    _init_note = f"init from {a.init_from} ({init_names[0]}), not a pick" if a.init_from else "gaussian init, not a pick"
+    save_torch(a.out + "/gaussian_net0.pt", pack_net(nets[0], 0, None, False, {"note": _init_note}))
 
 if not pool_ids():
     raise SystemExit("frozen pool is empty; leave H1-v7 on, or pass a v8 / discrete checkpoint")
@@ -822,6 +856,7 @@ def panel_eval(final):
     for old in evicted_paths:
         if os.path.exists(old) and all(row["path"] != old for row in league):
             os.remove(old)
+    entered = [i for i in entered if any(r["net"] == i and r["hands"] == st["hands"] for r in league)]
     refresh_best()
     dt = time.time() - t_eval
     panel_state["evals"] = e + 1
@@ -893,7 +928,8 @@ print(
     f"esc_floor={a.escalator_floor} esc_cap={a.escalator_cap} size_aux={a.size_aux_coef} "
     f"min_post_potfrac={a.min_post_potfrac} checkback={a.checkback_bonus} calldown={a.calldown_bonus} "
     f"pfsp_mbb_scale={a.pfsp_mbb_scale} mbb=delta*10 accum={a.accum} minibatch={a.minibatch} "
-    f"adv_norm={a.adv_norm}" + (f" adv_beta={a.adv_beta}" if a.adv_norm == "running" else ""),
+    f"adv_norm={a.adv_norm}" + (f" adv_beta={a.adv_beta}" if a.adv_norm == "running" else "")
+    + f" init={a.init_from or 'gaussian'}",
     flush=True,
 )
 print(
