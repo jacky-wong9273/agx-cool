@@ -1,6 +1,8 @@
 # Tank v8.12 pre-train plan: INTENT amendment, DESIGN, reward walk (2026-10-31)
 
-**Status: PROPOSAL for Jacky's review. Nothing here is implemented.** No code changed on `train/tank-v8.12`, no job started, nothing tipped. `tank/runscript.js` is untouched. MAIN stays v7. `--full` stays on soft hold.
+**Status: APPROVED and IMPLEMENTED (2026-11-01).** Jacky GO on this PR @ `f6ab4f5`: "Approved, follow Claude recommendations and implement the training". This covers the **[amends lock]** items. The cut is amended in place as v8.12a, with a grass floor of −0.5 and R1 now. It is written up as Amendment A in `docs/tank/v8/INTENT_v8_12.md` on the train branch. Code is on [PR #111](https://github.com/jacky-wong9273/agx-cool/pull/111) into `train/tank-v8.12`: M1–M7, R1, R2, O1 done; O2 is `pilot.sbatch`; O3 is not done (no trained net to export); K1 kept. No job has started: the build VM has no GPU or Slurm. Nothing is tipped. `tank/runscript.js` is untouched. MAIN stays v7.
+
+*Original proposal status:* proposal for Jacky's review, nothing implemented.
 
 Builds on [REVIEW_training_paradigm_reward_2026-10-31.md](../REVIEW_training_paradigm_reward_2026-10-31.md) (§2, suggestions T1–T5). New evidence is in [`traces/pretrain_2026-10-31/`](traces/pretrain_2026-10-31/), with each script next to its JSON output. Code references are `train/tank-v8.12` @ `e510bbb9`. Train-log figures are from `train/tank-v8.11-261026-results` @ `a96d9d82`.
 

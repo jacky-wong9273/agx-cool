@@ -37,6 +37,20 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
+### 2026-11-01 — tank v8.12a implemented on train/tank-v8.12 (not a tip)
+
+- **Why:** Jacky GO on [PR #109](https://github.com/jacky-wong9273/agx-cool/pull/109) @ `f6ab4f5` for `docs/tank/PLAN_v8_12_pretrain_2026-10-31.md`. v8.11 nets never took stars (0.037 / 0.081 / 0.009 per match against v7's 6.01 live). Two unbounded reward terms broke the critic. The path term paid a dither cycle. Held readings of 4–5 matches per net picked a tip that went 3.375 live.
+- **What changed:** [PR #111](https://github.com/jacky-wong9273/agx-cool/pull/111) into `train/tank-v8.12`, written up as Amendment A of `docs/tank/v8/INTENT_v8_12.md` there.
+  - Reward: grass and ability-idle floors at −0.5/tick; a potential-based path term that re-baselines on target changes; idle charged unless the tank reaches a new best distance.
+  - Teachers: MAIN v7 as a frozen teacher, seated from round 1 in half the warm and middle rounds and in every late round.
+  - Start: a behaviour clone of v5/v6/v7, with a KL to it annealed out by round 8000.
+  - Pick: 40 held matches per net, chosen on an upper bound, with a fresh-seed re-score.
+  - Gate: `gate_v7.py`, the paired sim gate vs v7 that a TEST tip must pass.
+  - Launch scripts: `train.sbatch`, `pilot.sbatch` and `gate.sbatch`.
+  - `--curriculum v812` stays as the locked sheet.
+- **Data-driven results:** No trained net. No job started: the build VM has no GPU or Slurm. 211 unit tests OK. Gate calibration (a): v7 against itself gives Δ = 0 on 800 pairs. Calibration (b): the v8.11 TEST tip fails, Δ +1.229 ± 0.041 places. Sim v7 places 2.518 ± 0.056 (live 2.435) and takes 3.70 stars (live 6.01). The clone passes parity (98.2%) but takes only 0.19–0.21 stars per match (bar 3), so the strict gate stops `train.sbatch` after the clone. `pilot.sbatch` (warn) is the first job. `tank/runscript.js` is untouched. MAIN stays v7.
+- **Traces:** `docs/tank/traces/v8_12a_2026-11-01/` on `train/tank-v8.12` via PR #111. Plan evidence is in `docs/tank/traces/pretrain_2026-10-31/`.
+
 ### 2026-10-15 — v7 ring exit on the v6 star-farm (`main` → agx.cool version 7)
 
 - **Why:** Tip tank v7 from `17b0d91` (PR #38, `cursor/tank-v7-strategy-92ac`) to the main account after that file’s test-key admission hard-block pass. Live tank v6 (agx version 6, `code_hash_short` `5ad16ec5f35e`, posted 2026-10-15T00:03:56Z) missed the death gates on the eight ranked matches in PR #27: deaths per match **2.125** (17/8, bar 1.80) and 1 hp ring deaths off a star **15/17** (bar 50%). Stars median **8.5**, faults **0**. All 17 deaths were at hp 1 on open ground with the shield down; 16/17 were inside Chebyshev 3; 9/17 had a repair 5–8 cells away that was not taken. PR #28 (500 matches): a taken kit dies 19% of the time and a skipped available kit dies 62% (top10, 788 low-hp episodes). This post is that v7 script. Poker was not tipped.
