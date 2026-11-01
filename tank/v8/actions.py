@@ -315,6 +315,54 @@ def commands_from_split(
     return cmds
 
 
+def heads_from_realised(
+    go_dir: int | None, turret: int, fired: bool, cast: bool, bombed: bool
+) -> dict[str, int]:
+    """Net heads for one realised teacher step; ``commands_from_split`` is the forward map.
+
+    ``go_dir`` is the hull direction (0..3, N/E/S/W) of the first go the
+    tank started in the step, None when it started none. ``turret`` is the
+    turret when the step ended. ``fired``, ``cast`` and ``bombed`` are what
+    the simulator did, not what the queue asked for: a JS queue can span
+    several steps, and a queued fire on cooldown does nothing.
+    """
+    return {
+        "move": 0 if go_dir is None else 1 + int(go_dir) % 4,
+        "aim": int(turret) % 8,
+        "fire": 1 if fired else 0,
+        "bomb": 1 if bombed else 0,
+        "cast": 1 if cast else 0,
+    }
+
+
+def plan_intent(obs: dict, commands: list[dict]) -> dict:
+    """What a command list asks for, without timing: the first go's hull, the last aim, and the turret commands.
+
+    ``go_dir`` follows the turns in front of the first go. A go onto a
+    blocked cell has already been rewritten to a wait by the builders.
+    """
+    me = obs["me"]
+    hull = int(me.get("hull") or 0) % 4
+    turret = int(me.get("turret") or 0) % 8
+    go_dir = None
+    fired = cast = bombed = False
+    for c in commands:
+        typ = c.get("type")
+        if typ == "turn" and go_dir is None:
+            hull = (hull + (3 if c.get("side") == "left" else 1)) % 4
+        elif typ == "go" and go_dir is None:
+            go_dir = hull
+        elif typ == "aim":
+            turret = int(c.get("dir")) % 8
+        elif typ == "fire":
+            fired = True
+        elif typ == "skill":
+            cast = True
+        elif typ == "bomb":
+            bombed = True
+    return {"go_dir": go_dir, "turret": turret, "fired": fired, "cast": cast, "bombed": bombed}
+
+
 def sanitize_commands(commands, obs: dict | None = None) -> list[dict]:
     """Clamp an external command list (frozen bot or NaN path)."""
     out = []

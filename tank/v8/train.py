@@ -2556,6 +2556,53 @@ def _bank_transition(rt: SeatRT, traj: dict, done: bool = False) -> None:
     rt.gnext = 1.0
 
 
+def make_match(
+    args,
+    seed: int,
+    skills: list[str],
+    star_coef: float = STAR_COEF,
+    stars_per_wave: int = STARS_PER_WAVE,
+    center_coef: float = 0.0,
+    forfeit_rate: float = FORFEIT_RATE,
+    star_sites: tuple | None = None,
+    path_closer: float | None = None,
+    path_farther: float | None = None,
+    path_wave_cap: float | None = None,
+    match_cls=Match,
+) -> Match:
+    """The ``Match`` a training or held round plays, from the run's args. ``bc.py`` passes a recording subclass."""
+    return match_cls(
+        seed=seed,
+        map_name=args.map,
+        max_ticks=args.ticks,
+        reward_mode=(
+            getattr(args, "reward_sheet", None)
+            if getattr(args, "reward_sheet", None) in ("v811", "v812")
+            else ("v89" if getattr(args, "split_reward", False) else args.reward)
+        ),
+        window=args.window,
+        taken_c=args.taken_c,
+        loadouts=skills,
+        idle_penalty=args.idle_penalty,
+        star_denied=args.star_denied,
+        star_coef=star_coef,
+        stars_per_wave=stars_per_wave,
+        center_coef=center_coef,
+        forfeit_rate=forfeit_rate,
+        shell_rules=getattr(args, "shell_rules", None),
+        wasted_shot=float(getattr(args, "wasted_shot", 0.0) or 0.0),
+        engine=getattr(args, "engine", None),
+        breadcrumb=getattr(args, "breadcrumb", None) or "center",
+        place_key=getattr(args, "place_key", None) or "standings",
+        star_sites=star_sites,
+        ability_scale=bool(getattr(args, "ability_scale", False)),
+        path_closer=path_closer,
+        path_farther=path_farther,
+        path_wave_cap=path_wave_cap,
+        v812a=bool(getattr(args, "v812a", False)),
+    )
+
+
 def play_round(
     nets,
     pool,
@@ -2605,35 +2652,18 @@ def play_round(
         skills = []
         for bot in bots:
             skills.append(league.skill_for(bot) or "shield")
-        match = Match(
-            seed=rng.randrange(1 << 30),
-            map_name=args.map,
-            max_ticks=args.ticks,
-            reward_mode=(
-                getattr(args, "reward_sheet", None)
-                if getattr(args, "reward_sheet", None) in ("v811", "v812")
-                else ("v89" if getattr(args, "split_reward", False) else args.reward)
-            ),
-            window=args.window,
-            taken_c=args.taken_c,
-            loadouts=skills,
-            idle_penalty=args.idle_penalty,
-            star_denied=args.star_denied,
+        match = make_match(
+            args,
+            rng.randrange(1 << 30),
+            skills,
             star_coef=star_coef,
             stars_per_wave=stars_per_wave,
             center_coef=center_coef,
             forfeit_rate=forfeit_rate,
-            shell_rules=getattr(args, "shell_rules", None),
-            wasted_shot=float(getattr(args, "wasted_shot", 0.0) or 0.0),
-            engine=getattr(args, "engine", None),
-            breadcrumb=getattr(args, "breadcrumb", None) or "center",
-            place_key=getattr(args, "place_key", None) or "standings",
             star_sites=star_sites,
-            ability_scale=bool(getattr(args, "ability_scale", False)),
             path_closer=path_closer,
             path_farther=path_farther,
             path_wave_cap=path_wave_cap,
-            v812a=bool(getattr(args, "v812a", False)),
         )
         seats = []
         for seat, bot in enumerate(bots):
