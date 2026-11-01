@@ -36,6 +36,7 @@ import json
 import math
 import os
 import random
+import sys
 import time
 from pathlib import Path
 
@@ -101,7 +102,7 @@ p.add_argument("--hidden", type=int, default=HIDDEN, help="GRU hidden size. 128 
 p.add_argument("--device", default="auto", help="auto|cpu|cuda|cuda:0 (optimizer device; acting is CPU)")
 p.add_argument("--tables", type=int, default=8, help="table-hands per lockstep iteration; must be even")
 p.add_argument("--accum", type=int, default=4, help="iterations of experience per PPO update")
-p.add_argument("--eval-every", type=int, default=10)
+p.add_argument("--eval-every", type=int, default=1000, help="eval.csv row every this many table-hands (RULES 9: every 1000)")
 p.add_argument("--roll-window", type=int, default=2000, help="rolling window in seat-hands per learnable bot")
 p.add_argument("--panel-every", type=int, default=250000, help="table-hands between duplicate panel evals (V11-M2); the last hand always evals")
 p.add_argument("--panels", default=",".join(PE.MAIN_PANELS), help="composite panels, each paired against MAIN v10 on the same deals")
@@ -166,6 +167,31 @@ p.add_argument("--out", default="runs/run0")
 p.add_argument("--resume", action="store_true")
 a = p.parse_args()
 t_start = time.time()
+
+
+class _Tee:
+    """Mirror a stream into {out}/train.log (V11-M6). Appends on resume."""
+
+    def __init__(self, stream, log):
+        self.stream, self.log = stream, log
+
+    def write(self, text):
+        self.stream.write(text)
+        self.log.write(text)
+        return len(text)
+
+    def flush(self):
+        self.stream.flush()
+        self.log.flush()
+
+    def isatty(self):
+        return False
+
+
+os.makedirs(a.out, exist_ok=True)
+_train_log = open(a.out + "/train.log", "a", buffering=1)
+sys.stdout = _Tee(sys.stdout, _train_log)
+sys.stderr = _Tee(sys.stderr, _train_log)
 print("======== VERSION poker-v11 ========", flush=True)
 
 if a.tables < 2 or a.tables % 2:
