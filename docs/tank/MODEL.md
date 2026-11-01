@@ -25,6 +25,11 @@ Shipping runscript: `tank/runscript.js` · branch policy: develop on `dev`, ship
 
 ## v8
 
+v8.12a is the current training cut, on `train/tank-v8.12`. It is not the shipping model and has no trained net yet. MAIN stays v7.
+
+- **Why:** v8.11 nets never took stars (≤ 0.081 per match vs v7's 6.01 live). Two unbounded reward terms broke the critic. The path term paid a dither cycle. Held readings were too small to pick a tip (picked 1.0, live 3.375).
+- **What:** v8.12 blocks and dials, plus Amendment A of `docs/tank/v8/INTENT_v8_12.md`: grass and ability-idle floors at −0.5, a potential-based path term with re-baselines, MAIN v7 as a third teacher seated from round 1, a behaviour clone of v5/v6/v7 as the RL start, 40 held matches per net with an upper-bound pick and a fresh-seed re-score, and a paired sim gate vs v7 before any TEST tip. Detail is `docs/tank/v8/TRAINING.md`.
+
 v8.9 is a minor cut under v8, on a train branch off `train/tank-v8.8`. It is not the shipping model.
 
 - **Why:** The warm tip camped and shot walls. Splitting move, shoot, and ability, dropping the warm block, and replacing the end −9 and the force-cast charges is the next cut. Parent is PR #75 @ `4f7a2a4` (`31484ec`).
@@ -39,6 +44,7 @@ v8.8 is the previous minor cut, on `train/tank-v8.8`. It is not the shipping mod
 
 | Version | Branch tip | Hypothesis | Notes |
 | --- | --- | --- | --- |
+| v8.12a | `train/tank-v8.12` (Amendment A) | Bounded terms, potential path, clone v5/v6/v7 then RL, teachers from round 1, gate vs v7 | Not a tip. No trained net. Gate calibration (b): v8.11 TEST tip fails, Δ +1.23 ± 0.04 places. |
 | v8.9 | train branch off `train/tank-v8.8` @ `31484ec` | Three trunks, no warm, dense rank, gentle ability idle | Minor under v8. Not a tip. ~64k params per bot, 60/30/10. Parent PR #75 @ `4f7a2a4`. |
 | v8.8 | `train/tank-v8.8` (PR #75 `4f7a2a4`) | Ability-scale charges, 50000-round curriculum | Minor under v8. AD HARD-BLOCK PASS #75 @ 4f7a2a4. Late-block tip only, after v8.7. Warm TEST tip v3 soft-watch fail (avg 0.30 / wall-fire) is why warm ≠ tip. |
 | H1.0.z | this `dev` branch | Cloak Ambush, five-cell star clock, mid-ring grass | Not posted. Replaces shield. Tip v4 waits on PA. |
