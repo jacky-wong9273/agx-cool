@@ -1,161 +1,103 @@
-# poker-v10 — league, GAE/PPO, GRU trunk
+# poker-v11: v10 learner, duplicate-panel selection, MAIN v10 pinned
 
-Offline trainer for Jacky's compute node. **Not a tip.** Does not replace `poker/runscript.js`, does not post to agx.cool, and does not move MAIN or TEST. MAIN v9 stays the live tip.
+Offline trainer for Jacky's compute node. **Not a tip.** Does not replace `poker/runscript.js`, does not post to agx.cool, and does not move MAIN or TEST. MAIN v10 (`net3_h505000`) stays the live tip.
 
 ## Why
 
-PR #91 fail-closed a foldbot with a heat anneal, higher explore floors, and `fold_dist_abort`. The local GAE still made fold the safest action: a mild fold value, a heat nudge toward fold/call, and a heavy clamp on continues. This revision changes that credit assignment and gives the policy one recurrent layer, so a multi-street hand is state instead of a deeper feed-forward stack. Heat is no longer the anti-war tool.
+v10 was a real live improvement: +807 mbb/hand at n=435 against v9's −52.7 (docs/REVIEW_training_paradigm_reward_2026-10-31.md §1.2). What failed was around the learning loop, not the loop itself:
 
-## What
+- the snapshot pick, a 200-hand fixed-deal self-play key whose rank correlation with a 3,000-deal duplicate panel was 0.02–0.17 (`docs/poker/traces/pretrain_2026-10-31/panel_stability.json`);
+- a frozen pool that stopped changing at 770k of 20M hands (`pool_composition.json`);
+- about 18 decisions per PPO update per net;
+- a 100× unit error in every trainer mbb.
 
-- **Trunk.** Single-layer GRU, hidden 128, then `Linear(128→128) → GELU` and the same heads (4-way class, size μ/log σ, value). Input stays the 120-d continuous-v1 vector. `--feat-bump` stays 0. Hidden state resets at every hand boundary. There is no cross-hand state on the tip path.
-- **Step rewards, in GAE units** (`--reward-scale 1000`, so 1 bb = 0.1). Ordinary fold **−0.02**. Free-check fold (`toCall = 0` and check is legal) **−0.20**. Check **+0.01**. Raise, reraise, and call keep the raw chip delta through the existing GAE (γ = 1, λ = 0.95). The chip delta is added on the last decision only.
-- **Clamp off.** `--reward-cap-bb` and `--spr-jam-cap-bb` default to 0. Logged `roll_mbb` is always the raw chip delta / 10. The fold and check constants are not added to it.
-- **Heat off.** `--heat-fold-bias` defaults to 0, and `heat_fold_loss` is not added. A positive bias is an opt-in leftover, not the war fix.
-- **Kept.** `fold_dist_abort` at 5M table-hands, fold mass ≥ 0.85, K = 3. Explore floors `ent1 = 0.008`, `eps1 = 0.05`, `temp1 = 1.0`.
-- **Tip math, still not a tip.** The exported `act(view)` runs the same GRU and GELU in JS. Each call rebuilds this seat's decision sequence from the hand history and replays from h = 0. The platform does not store h. Measured Gaussian export: **1163 KiB** against the only source cap in this tree, **4096 KiB** (`docs/poker` is not on this branch; no tighter KiB cap is recorded here). `--check` on 718 views: feature max-abs 2.29e-7, sequence max-abs 2.29e-7, logit max-abs 1.20e-7, size max-abs 5.00e-7, hidden max-abs 1.34e-6, 0 illegal, act mean **0.159 ms**, worst **6.677 ms**. Production gates used by the tests are 20 ms mean and 50 ms worst. H = 128 fits both gates, so it was not reduced.
+v11 fixes those and keeps the v10 reward term for term. Plan and evidence: `docs/poker/PLAN_v11_pretrain_2026-10-31.md` on the docs branch (PR #109). Design: [DESIGN.md](DESIGN.md).
 
-Formulas: [DESIGN.md](DESIGN.md). The older Expert note for the PR #61 cuts remains historical: [docs/poker/DESIGN_v10_anti_allin_war.md](../../docs/poker/DESIGN_v10_anti_allin_war.md) is not in this branch. True mbb is the raw chip delta. No match-standing in the reward or the features.
+## What changed from v10
 
-## Checkpoint migration
-
-A ReLU MLP `.pt` from before this trunk **does not load**. `PokerNet` weights are `gru.*` and `proj.*`, not `fc1` / `fc2`. `--resume` of an MLP `latest.pt` exits with a migrate error. Start a fresh `--out`. Frozen MAIN v8 is still loaded as an opponent through `ContinuousMLP`; it is not a resume source and it is not this tip.
-
-## Version names
-
-- **v8** is live MAIN: continuous `net1_h1440000`, code_hash `98f0bbd2…`, agx version 8. Left alone. Loaded as a frozen opponent when the `.pt` or the export `.js` is on disk.
-- **v9** is the finish of the current continuous-v1 20M train (`poker/v9nn/`, same A2C self-play as v8). It tips after v8 when that best3 lands. This trainer does not re-implement it and will not `--resume` a continuous-v1 `latest.pt`.
-- **v10** is this directory. Train-ready. Tip held until trained weights and an AD tip-artifact.
-
-The simulator, features, trunk, and continuous size map live in this folder (`features.py`, `model.py`, `poker.py`, `sizing.py`, `cont_export.py`). Copying `poker/` is enough to train. This folder does not import `poker/v9nn`. 6-max, 100bb reset every hand, chip-delta reward, all-in legal when `canRaise` is false, export `--check` on the same greedy path.
-
-## Counters
-
-`--hands` is **table-hands**. Each pair plays two tables and seats every learnable bot once.
-
-| | Formula | 10M seat-hands / bot |
-| --- | --- | --- |
-| table-hands (`--hands`) | the flag | **20,000,000** |
-| seat-hands per learnable bot | `--hands / 2` | **10,000,000** |
-| learnable seat-hands | `6 * --hands / 2` | 60,000,000 |
-| frozen seat-hands | `6 * --hands / 2` | 60,000,000 |
-
-Stdout prints `table=` and `seat/bot=` on the same line. `eval.csv` has both columns. An odd `--hands` is rounded down so the run ends on a pair.
-
-## What a step does
-
-12 slots: the 6 learnable nets, plus 6 frozen seats drawn with replacement. Frozen pool:
-
-- H1-v7 rule bot (Python port of the version-7 chart). Always on unless `--no-rule`.
-- MAIN v8 `net1_h1440000` if `frozen/net1_h1440000_mbb+40.pt` or `frozen/net1_h1440000_cont.js` is present. `--v8-ckpt` overrides the search. The `.pt` is exact; the `.js` is rounded to 6 significant digits.
-- Discrete TEST v1 `net4_h14000` if `frozen/net4_h14000_mbb+232.pt` is present. `--discrete-ckpt` overrides. Its 6-way head is converted to a legal street total. It is never the learnable architecture.
-- Up to 3 eligible best snapshots of **this** run, once they exist. Early spikes are not in this set.
-
-PFSP weights an opponent by how often the learnable seats lose to it and by how negative their mbb is against it. Unseen opponents start at weight 1. Flags: `--pfsp-floor` (0.05), `--pfsp-power` (1), `--pfsp-mbb-scale` (100).
-
-The learnable update is GAE(λ) + clipped PPO on whole hands, so the GRU is replayed from h = 0 on each hand inside the update. Flags: `--clip-eps` (0.2), `--gae-lambda` (0.95), `--gamma` (1), `--ppo-epochs` (3), `--vcoef` (0.5), plus the entropy / temperature / ε anneal. Schedule ends are entropy 0.008, ε 0.05, temperature 1.0. The raise head is the continuous latent. `z = 0` is a 1× pot size. Discrete 0.5 / 1 / 2 pot buckets are not used for training or export. Hidden size defaults to 128.
-
-Best-3 is still greedy fixed-deal self-play. The same line prints greedy mbb vs v8, vs H1-v7, and vs discrete v1. A score is flagged (not saved, not used as an opponent) when hands are under `--spike-min-hands` (50,000) or when mbb is above `--spike-mbb` (80) before `--spike-mature-hands` (200,000). That is the net4-at-5k trap.
-
-## Train-only cuts
-
-Defaults are the signed cuts. Details and the tip-versus-train table: [DESIGN.md](DESIGN.md). Why: [docs/poker/DESIGN_v10_anti_allin_war.md](../../docs/poker/DESIGN_v10_anti_allin_war.md).
-
-| Flag | Default | What it does |
-| --- | --- | --- |
-| `--fold-penalty` | −0.02 | R1. GAE units on an ordinary fold (`toCall > 0`). |
-| `--free-check-fold-penalty` | −0.20 | R2. GAE units when the seat folds with `toCall = 0` and check legal. |
-| `--check-bonus` | +0.01 | R3. GAE units on a check. A call does not get it. |
-| `--reward-cap-bb` | 0 (off) | Optional GAE winsorize. Logs stay on the raw delta. AA/KK/QQ skip it when it is on. |
-| `--spr-jam-cap-bb` | 0 (off) | Optional tighter GAE cap on a deep all-in. Off with the outer cap. |
-| `--heat-fold-bias` / `--heat-fold-bias-end` | 0 → 0.03 nats, and the loss is not applied | Opt-in only. Default 0 does not add `heat_fold_loss`. |
-| `--escalators` / `--no-escalators` | on | Adds esc3, esc4, esc5. Does not remove best3, v8, discrete v1, or H1-v7. |
-| `--escalator-floor` / `--escalator-cap` | 0.40 / 1.50 | Unseen escalator prior, then a clamp so they cannot fill the pool. |
-| `--min-post-potfrac` / `--size-aux-coef` | 0.25 / 0.03 | Size-mean push when a taken postflop raise is under 0.25 pot. Does not change `latent_to_chips`. |
-| `--checkback-bonus` | 0.02 | Only IP, multiway, high-SPR, weak-made, toCall = 0, postflop, and only when they check. |
-| `--calldown-bonus` | 0.02 | Call facing a postflop bet with made ≥ pair. |
-| `--feat-bump` | 0 | Any other value aborts. Resume aborts on a mismatched checkpoint. |
-
-Stdout keeps `roll_mbb` as the true rolling mbb and adds `roll_mbb_train` plus `train_cap_hit`, `heat_spots`, `post_potfrac_p50`, `checkback_rate`, `call_facing_bet_rate`, `premium_allin_rate`, `premium_raise_rate`, and `fold_streak`. Size, check-back, and call-down aux anneal from the flag to one fifth of it. They must be ≤ 0.05. Heat is off unless `--heat-fold-bias` is positive; that opt-in still anneals toward 0.03 and does not increase. After 5M table-hands, three consecutive log windows with fold mass ≥ 0.85 exit non-zero (`stop_reason=fold_dist_abort`), mark `latest.pt` not tippable, and skip `export_net0.pt`. `--resume` of that file is refused. `--resume` of a ReLU MLP checkpoint is also refused.
-
-## Run (RTX 4080)
-
-From `poker/v10/` after `pip install -r requirements.txt` (CUDA torch on the 4080 box).
-
-10M seat-hands per learnable bot:
-
-```bash
-python train.py --hands 20000000 --seats 6 --device cuda --out runs/full_4080_v10_10m_cuts
-```
-
-That is the full budget with the cuts defaults. The same command with `--out runs/full_4080_v10_10m` is the same trainer. Defaults that travel with it: two tables of 6, `--tables 8`, `--greedy-every 5000`, `--baseline-hands 60`, `--ckpt-every 5000`, `--clip-eps 0.2`, `--gae-lambda 0.95`, `--gamma 1`, plus the cut flags in the table above. Annealing runs across the 20M table-hands. A shorter job is not a prefix of this schedule.
-
-Resume the same directory after a preemption:
-
-```bash
-python train.py --hands 20000000 --seats 6 --device cuda --out runs/full_4080_v10_10m --resume
-```
-
-`--device auto` picks CUDA when it is available. Acting is on CPU copies. The simulator is Python, so wall-clock is mostly the sim; CUDA helps the PPO step. A local CPU smoke of 400 table-hands took about 3 seconds (2,953 decisions). At that pace 20M table-hands is on the order of two days before greedy-eval cost, which is why the Slurm ceiling is 96 hours and `--resume` exists. Do not treat that CPU timing as a 4080 measurement.
-
-CPU smoke (a few hundred hands, then parity on the Gaussian init):
-
-```bash
-python train.py --hands 400 --tables 4 --accum 2 --greedy-every 400 --greedy-hands 20 \
-  --baseline-hands 8 --eval-every 50 --ckpt-every 400 --out runs/smoke_v10 --device cpu --seats 6
-python export_js.py --ckpt runs/smoke_v10/gaussian_net0.pt --out export/smoke_gaussian_net0.js --check
-```
-
-The 400-hand greedy scores are under the 50,000-hand spike floor, so best3 stays empty on purpose. `export_net0.pt` is the end-of-run net for a second `--check`. Neither file is a tip.
-
-A cuts smoke of that same 400-hand command (`runs/smoke_v10_cuts`) finished illegal=0, `d_in=120`, `feat_bump=0`, and printed `train_cap_hit`, `heat_spots`, `post_potfrac_p50`, `checkback_rate`, `call_facing_bet_rate`, `premium_allin_rate`, `premium_raise_rate`, plus `roll_mbb` (true) and `roll_mbb_train`. Pool was H1-v7, esc3, esc4, esc5, v8, and discrete v1. Those rates are a random-init counter check, not a strategy result.
-
-Export after a real eligible snapshot exists:
-
-```bash
-python export_js.py --ckpt runs/full_4080_v10_10m/snapshots/net0_h....pt --out export/net0.js --check
-```
-
-## Slurm
-
-`train.sbatch` sources `slurm_train_body.sh`. Partition is the placeholder `EDIT_PARTITION`. Edit it before submit, the same way as `poker/v9nn/`. Default `HANDS` is 20000000 and `OUT` is `runs/full_4080_v10_10m`. `RESUME=1` adds `--resume`.
-
-```bash
-cd poker/v10
-mkdir -p runs/slurm
-sbatch train.sbatch
-```
-
-## Where the run writes
-
-| Path | What |
+| Plan ID | Change |
 | --- | --- |
-| `runs/.../eval.csv` | rolling mbb/hand, plus `table_hands` and `seat_hands_per_bot` |
-| `runs/.../best3.json` | per-net best-3, league best, baseline mbb, `flagged_spikes` |
-| `runs/.../snapshots/netK_h*_mbb*.pt` | eligible greedy snapshots only (`arch: poker-v10`) |
-| `runs/.../latest.pt` | resume (nets, optimizers, PFSP, rng) |
-| `runs/.../gaussian_net0.pt` | init weights for `--check` |
-| `runs/.../export_net0.pt` | end-of-run net0 for `--check`, not a pick |
+| V11-M1 | Folder `poker/v11`, `arch=poker-v11`. A v10 `latest.pt` does not resume. |
+| V11-M2 | Snapshots are picked by a **duplicate panel paired against MAIN v10** (h1v7x5, v8x5, v10x5, mixed5), ranked by the confirm LCB90 of the composite. Screen 6 nets at 500 deals on fresh seeds every 250k hands; confirm up to 2 at 3,000 deals on a fixed seed set; global top-3. The greedy self-play key, the baselines, and the spike gate are gone. |
+| V11-M3 | `v10_live` (MAIN v10) is pinned in the frozen pool. `best:` refreshes from the confirmed league at every eval. |
+| V11-M4 | Platform mbb = delta × 10 (v10 logged delta / 10). `--pfsp-mbb-scale` 10,000, so PFSP weights are numerically identical. |
+| V11-M5 | A snapshot with any premium (QQ+/AK) first-action fold on any panel cannot enter `best:`. VPIP/PFR/committed share are reported. |
+| V11-M6 | `train.log` (first line `======== VERSION poker-v11 ========`), `eval.csv` every 1,000 hands, `panel.csv`. |
+| V11-M7 | `--adv-norm running`; `pilot_m7.sbatch` (arms A0/A1/A2); `pilot_compare.py`. |
+| V11-O1 | `--init-from v10mix`, opt-in. The default start stays Gaussian; O1 is pilot arm A3. |
+| held | No anti-war lever, reward cap, SPR jam cap, heat, or trimmed metric (V11-H1/H2). R1–R3, aux, escalators, GRU, features unchanged (V11-H3). |
 
-`runs/` is gitignored. Do not commit checkpoints.
+## Frozen pool
 
-## Size
+`frozen/PROVENANCE.md` has sources and sha256 for every file.
 
-- Params per net: **113,415** at H = 128 (one GRU, GELU projection, value head included). Value head stays out of the JS.
-- Gaussian smoke export: **1163 KiB** (production source cap 4096 KiB). `--check`: 718 views, feature max-abs 2.29e-7, sequence max-abs 2.29e-7, logit max-abs 1.20e-7, size max-abs 5.00e-7, hidden max-abs 1.34e-6, 0 size-map mismatches, 0 action mismatches, **0 illegal**, act mean 0.159 ms, worst 6.677 ms. Gates are 20 ms mean and 50 ms worst. H = 128 was kept.
-- CPU smoke: 400 table-hands, 200 seat-hands/bot, 2,953 decisions, 1,641 learnable, **illegal 0**, behavior `raise_potx` 1.08–1.33. Greedy at h=400 flagged `early hands 400 < 50000` for every net (`saved=[]`, `league_best=0`) and still printed `vs_v8` / `vs_h1v7` / `vs_discrete`. A `--resume` to 408 table-hands stayed at illegal 0. A continuous-v1 `latest.pt` is refused.
+- `h1v7` rule bot, `esc3`/`esc4`/`esc5` escalators (unless `--no-escalators`).
+- `v8` MAIN v8 `net1_h1440000`, `discrete_v1` TEST v1 `net4_h14000`.
+- `v10_live` MAIN v10 `net3_h505000`, pinned. Its export hashes to `poker/runscript.js` on `main`.
+- `best:` up to 3 confirmed snapshots of this run.
+
+## Order of runs
+
+1. **Pilot (V11-M7), must run first.** `sbatch pilot_m7.sbatch` runs A0, A1, A2 at 2M table-hands each. Optional `sbatch --array=3 pilot_m7.sbatch` runs the O1 arm.
+2. **Read it.** `python3 pilot_compare.py runs/pilot_m7_A0 runs/pilot_m7_A1 runs/pilot_m7_A2 --fresh --workers 8 --out runs/pilot_m7_compare.json`. It prints the adopted arm (A1/A2 only if paired LCB90 vs A0 > 0), wall-clock per arm, and the M2 overfit falsifier.
+3. **Full run (HOLD until Jacky's go).** `ARM_ARGS="<adopted arm flags>" sbatch train.sbatch`: 20M table-hands, `runs/full_4080_v11`.
+
+Exact commands each script runs (checked with a `python` shim):
+
+```text
+A0  python -u train.py --hands 2000000 --seats 6 --device cuda --panel-every 250000 --panel-workers 7 --ckpt-every 5000 --out runs/pilot_m7_A0 --tables 8 --accum 4 --adv-norm batch --seed 20261018 --panel-seed 91110001 --confirm-seed 91119001
+A1  ... --out runs/pilot_m7_A1 --tables 8 --accum 4 --adv-norm running --adv-beta 0.99 --seed 20261018 --panel-seed 91110001 --confirm-seed 91119001
+A2  ... --out runs/pilot_m7_A2 --tables 128 --accum 16 --adv-norm batch --seed 20261018 --panel-seed 91110001 --confirm-seed 91119001
+A3  ... --out runs/pilot_m7_A3 --tables 8 --accum 4 --adv-norm batch --init-from v10mix --seed 20261018 --panel-seed 91110001 --confirm-seed 91119001
+full python -u train.py --hands 20000000 --seats 6 --device cuda --panel-every 250000 --panel-workers 7 --ckpt-every 5000 --out runs/full_4080_v11
+```
+
+Both sbatch files need `EDIT_PARTITION` replaced (and `--account` if the site requires it) before the first submit. With one GPU, throttle the array: `sbatch --array=0-2%1 pilot_m7.sbatch`. If the queue kills a job, resubmit the same `OUT` with `RESUME=1`. Running several trainers on one box by hand needs `OMP_NUM_THREADS=1`, or torch thread oversubscription slows the panels by orders of magnitude.
+
+## Where a run writes
+
+| Path | What | Commit after the run? |
+| --- | --- | --- |
+| `runs/<run>/train.log` | stdout + stderr; first line names the version; a line every 1,000 hands, a `PANEL` line every eval | yes (M6) |
+| `runs/<run>/eval.csv` | rolling platform mbb per net every 1,000 hands | yes (M6) |
+| `runs/<run>/panel.csv` | one row per (eval, stage, net): composite, SE, LCB90, gate, and per panel paired mbb, SE, absolute mbb, VPIP, PFR, committed/VPIP, premium folds, committed vs other mbb | yes (M6) |
+| `runs/<run>/best3.json` | league (top-3 by confirm LCB90) with panel and behaviour blocks, gate rejects, last screen, MAIN v10 reference, final confirm of all 6 nets, wall and panel seconds | yes (M6) |
+| `runs/<run>/panel/*.npz` | per-deal confirm arrays (needed by `pilot_compare.py`) | pilot: yes; full run: league + final only |
+| `runs/<run>/snapshots/netK_h*_lcb*.pt` | league snapshots only (`arch: poker-v11`) | the picked one |
+| `runs/<run>/latest.pt` | resume (nets, optimisers, PFSP, league, panel state, adv stats, rng) | optional |
+| `runs/<run>/gaussian_net0.pt`, `export_net0.pt` | init and end-of-run net0 for export `--check`; not picks | no |
+
+## Panel cost
+
+Measured 3,487 hands/s on one CPU core. At the defaults a screen is 84,000 hands (about 24 s) and a confirm is 96,000 hands per net (about 28 s), so an eval is about 1.3 min single-core, and a 20M run (80 evals plus the final 6-net confirm) adds about 2 h single-core. `--panel-workers` divides that.
+
+## CPU smoke
+
+```bash
+python3 train.py --hands 400 --tables 4 --accum 2 --panel-every 200 --panel-screen-deals 20 \
+  --panel-confirm-deals 40 --panel-diag-deals 10 --spike-min-hands 0 --ckpt-every 400 \
+  --out runs/smoke_v11 --device cpu --seats 6
+python3 export_js.py --ckpt runs/smoke_v11/gaussian_net0.pt --out export/smoke_gaussian_net0.js --check
+```
+
+On this tree (CPU, 2026-11-01): illegal 0; two panel evals (3–4 s each), the league filled, gate rejects logged (random-init nets fold premiums). A `--resume` to 408 hands continued the league. Export `--check`: 1,163 KiB (cap 4,096), 718 views, logit max-abs 9.95e-8, 0 action mismatches, 0 illegal, act mean 0.160 ms, worst 7.3 ms. `export/smoke_gaussian_net0.js` is that file and is not a tip.
 
 ## Tests
 
-From `poker/v10/`:
+From `poker/v11/`:
 
 ```bash
-python test_gae.py
-python test_league.py
-python test_h1v7.py
-python test_cuts.py
-python test_rnn_fold.py
+python3 test_gae.py
+python3 test_league.py
+python3 test_h1v7.py
+python3 test_cuts.py
+python3 test_rnn_fold.py
+python3 test_v11.py
 node test_mask.js
 ```
 
-`test_h1v7.py` compares the Python rule bot to the version-7 runscript blob when that git object is present.
+`test_v11.py` covers the unit fix (the final v10 PFSP table gives the same weights to 1e-12), the panel port (LIVE on 5×H1-v7 at 3,000 deals reproduces the offline −580.1 ± 132.1), MAIN v10 vs itself = 0, paired/composite math, the premium gate, `--init-from v10mix`, `--adv-norm running`, a trainer smoke, and `pilot_compare.py`.
+
+## v10 notes that still hold
+
+Trunk, step rewards, clamps, heat, `fold_dist_abort`, counters, the continuous raise head, and the JS export are the v10 ones; see [DESIGN.md](DESIGN.md). `--hands` is table-hands; seat-hands per bot = `--hands / 2`; 20M table-hands = 10M seat-hands per bot. A ReLU MLP `.pt` does not load.

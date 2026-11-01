@@ -75,7 +75,7 @@ def test_discrete_buckets_are_the_old_pot_fractions():
 
 def test_smoke_export_is_marked_not_a_tip():
     text = open("export/smoke_gaussian_net0.js", encoding="utf-8").read(600)
-    assert "poker-v10" in text and "NOT A TIP" in text
+    assert "poker-v11" in text and "NOT A TIP" in text
 
 
 def test_league_keeps_global_top_k_by_confirm_lcb():

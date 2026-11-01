@@ -1,6 +1,25 @@
-# poker-v10 design
+# poker-v11 design
 
-Not the tip. MAIN v9 is held. This file is the train paradigm on `train/poker-v10` after the GRU + constant-fold revision.
+Not the tip. MAIN v10 (`net3_h505000`) stays live. This file is the train paradigm on `train/poker-v11`.
+
+## v11 in one paragraph
+
+v11 keeps the v10 learner and the v10 reward term for term (GRU H = 128, R1–R3, aux, terminal chip delta, γ = 1, λ = 0.95, PPO clip 0.2, explore schedule, `fold_dist_abort`). It changes what is **around** the loop, per [docs/poker/PLAN_v11_pretrain_2026-10-31.md](../../docs/poker/PLAN_v11_pretrain_2026-10-31.md) (on the docs branch, PR #109):
+
+| ID | Change | Where |
+| --- | --- | --- |
+| V11-M1 | `poker/v11`, `arch=poker-v11`; a v10 `latest.pt` does not resume | `train.py` |
+| V11-M2 | Snapshots are picked by a duplicate panel paired against MAIN v10, ranked by confirm LCB90 (section *Pick: duplicate panel*) | `panel_eval.py`, `train.py::panel_eval` |
+| V11-M3 | MAIN v10 `v10_live` pinned in the frozen pool; `best:` refreshes from the confirmed league | `train.py`, `frozen/` |
+| V11-M4 | mbb = delta × 10 (v10 logged delta / 10); `--pfsp-mbb-scale` 100 → 10,000, so PFSP weights are unchanged | `reward_xform.py`, `league.py` |
+| V11-M5 | Premium (QQ+/AK) first-action folds = 0 on every panel, or no `best:` entry; style reported, not gated | `panel_eval.py::behaviour` |
+| V11-M6 | `train.log` (first line names the version), `eval.csv` every 1,000 hands, `panel.csv` | `train.py` |
+| V11-M7 | `--adv-norm running`; pilot arms in `pilot_m7.sbatch`, read with `pilot_compare.py` | `train.py`, `pilot_*` |
+| V11-O1 | `--init-from v10mix` (opt-in, pilot arm A3 only) | `train.py`, `init/` |
+
+The optimizer sees the same reward as v10. Every v11 change is in selection, the pool, sample size, or logging. The v10 sections below are kept and edited where v11 differs.
+
+## v10 background
 
 ## Why / what
 
@@ -12,7 +31,7 @@ The earlier anti-war note [docs/poker/DESIGN_v10_anti_allin_war.md](../../docs/p
 
 ## Table
 
-rsi-poker-4.1 / poker-4-cash. Blinds 50/100, no ante, 6 seats (BTN / SB / BB / UTG / HJ / CO), stack **10,000 reset every hand**. Chip delta is zero-sum. Logged mbb/hand = delta / 100 × 1000 = delta / 10. The optimizer sees delta / `--reward-scale` (default 1000).
+rsi-poker-4.1 / poker-4-cash. Blinds 50/100, no ante, 6 seats (BTN / SB / BB / UTG / HJ / CO), stack **10,000 reset every hand**. Chip delta is zero-sum. Logged mbb/hand = delta / 100 × 1000 = **delta × 10** (platform mbb; v10 wrote delta / 10, 100× too small). The optimizer sees delta / `--reward-scale` (default 1000).
 
 All-in is legal whenever the actor still has chips, including `canRaise: false`. The raise class is on only when a sized total exists in `[minRaiseTo, maxRaiseTo - 1]`.
 
@@ -59,7 +78,8 @@ Frozen pool, when the files exist:
 | `h1v7` | Python port of the agx version 7 rule chart (H1-v7). Always available unless `--no-rule`. |
 | `v8` | `net1_h1440000` `.pt` if present, else the export `.js` (weights rounded to 6 significant digits). |
 | `discrete_v1` | `net4_h14000` 6-way `.pt` if present. |
-| `best:<file>` | Up to 3 eligible snapshots of this run, highest greedy self-play mbb. Empty until something passes the spike gate. |
+| `v10_live` | **MAIN v10** `net3_h505000` (`frozen/v10_live_net3_h505000.pt`). Pinned for the whole run; a missing file stops the trainer. |
+| `best:<file>` | The global top-3 confirmed snapshots of this run by confirm LCB90 (section *Pick: duplicate panel*). Empty until one is confirmed after `--spike-min-hands`. |
 
 Frozen nets play greedy. The rule bot is deterministic. Only learnable seats are stored for the update.
 
@@ -85,12 +105,12 @@ For each frozen id, every learnable seat that shared a table with it adds one sa
 
 ```
 loss_rate = fraction of those samples with chip delta < 0
-mean_mbb  = mean of delta/10
+mean_mbb  = mean of delta × 10           # platform mbb
 raw       = pfsp_floor + loss_rate + max(0, -mean_mbb) / pfsp_mbb_scale
 weight    = raw ** pfsp_power          # unseen (0 hands) uses weight 1
 ```
 
-Defaults: floor 0.05, power 1, mbb scale 100. An opponent the learners lose to, or that they lose mbb against, is drawn more often. Sampling is with replacement, so one hard opponent can fill several of the six frozen seats.
+Defaults: floor 0.05, power 1, mbb scale **10,000** (v10: 100 on the 100×-small mbb; `test_v11.py` replays the final v10 PFSP table and gets the same weights to 1e-12). An opponent the learners lose to, or that they lose mbb against, is drawn more often. Sampling is with replacement, so one hard opponent can fill several of the six frozen seats.
 
 ## GAE(λ) and clipped PPO
 
@@ -102,7 +122,7 @@ A_t = δ_t + (γ λ) δ_{t+1} + ...          # V_T = 0
 R_t = A_t + V_t
 ```
 
-Defaults: γ = 1 (the episode is the hand; the score is the terminal chip delta), λ = 0.95. Advantages are standardized inside each net’s update. The behavior log-prob stored at sample time is `log π_old`. The new log-prob uses the current weights and the temperature and ε that sample was drawn with.
+Defaults: γ = 1 (the episode is the hand; the score is the terminal chip delta), λ = 0.95. Advantages are standardized inside each net’s update (`--adv-norm batch`, the v10 rule; ≈ 18 decisions per net per update at `--tables 8 --accum 4`). `--adv-norm running` instead uses a per-net EMA of E[A] and E[A²] (β = `--adv-beta` 0.99, bias-corrected) across updates. Which one, and whether `--tables 128 --accum 16` (≈ 1,165 decisions per update) is better, is the V11-M7 pilot. The behavior log-prob stored at sample time is `log π_old`. The new log-prob uses the current weights and the temperature and ε that sample was drawn with.
 
 ```
 ratio = exp(clamp(log π - log π_old, -20, 20))
@@ -112,18 +132,23 @@ L = L_clip + vcoef (V - R)^2 - ent_coef H
 
 The log-ratio clamp is a numeric guard. ε ≈ 0.2 is the PPO clip. `H` is the masked class entropy plus half the Gaussian size entropy, with the class probability of raising detached so the bonus does not pay the net just for opening the raise class. Defaults: AdamW 3e-4 → 3e-5, entropy coef 0.02 → 0.008, temperature 1.3 → 1.0, ε 0.15 → 0.05, value coef 0.5, grad clip 1, `--ppo-epochs 3`. The entropy and ε ends are residual explore floors (the previous ends were 0.002 and 0.01). Temperature still ends at 1.0. Fold mass does not add a further entropy bonus.
 
-## Pick gate
+## Pick: duplicate panel (V11-M2, M5)
 
-Best-3 per net is ranked by greedy fixed-deal self-play mbb (argmax class, `z = μ`, ε = 0), same family of score as the +223 at 5k trap.
+Every `--panel-every` (250,000) table-hands, and once after the last update:
 
-A score is **flagged** and not written into `snapshots/` (and therefore not loaded as a frozen opponent) when:
+1. **Deals.** A panel is `<id>x5` (five copies of one opponent) or `mixed5` (five distinct ids drawn per deal from h1v7, esc3, esc4, esc5, v8, discrete_v1). Each deal is replayed 6 times with the candidate rotated through every seat; every actor is greedy, so the deal is the only noise and it is shared.
+2. **Paired score.** On panel p, candidate c's per-deal score is `mean over 6 rotations of delta × 10` minus MAIN v10's on the same deals. `mbb_p` and `se_p` are the mean and SE of that per-deal difference.
+3. **Composite.** `C = mean_p mbb_p` over `--panels` (h1v7x5, v8x5, v10x5, mixed5), `SE_C = sqrt(Σ se_p²) / P` (panels use independent deals), `LCB90 = C − 1.645 SE_C`.
+4. **Screen.** All 6 nets at `--panel-screen-deals` 500 per panel on **fresh** seeds (`--panel-seed + 7919·eval + j`).
+5. **Confirm.** Up to `--confirm-max` 2 nets with `C_screen + 2 SE_screen ≥` the k-th confirmed LCB90 (or any while fewer than k are confirmed), no screen premium fold, and `table_hands ≥ --spike-min-hands`, are re-scored at `--panel-confirm-deals` 3,000 on the **fixed** confirm seeds (`--confirm-seed + j`, disjoint from every screen seed). Confirm scores are comparable across the run. Diagnostics (`--diag-panels` discrete_v1x5, esc3x5, esc4x5, esc5x5 at 1,000 deals) are scored and reported, never in C. The final eval confirms all 6 nets.
+6. **Gate (M5).** A confirmed snapshot enters `best:` only with **0 premium (QQ+/AK) first-action folds on every panel**. VPIP, PFR, committed-per-VPIP, premium count, and mbb from committed vs other hands are written to `panel.csv` and `best3.json`, not gated.
+7. **League.** Global top-k (`--keep` 3) by confirm LCB90 (`league.py::league_insert`). Entering saves `snapshots/netK_h<hands>_lcb<LCB90>.pt`; an evicted snapshot's file is removed. Per-deal confirm arrays are kept in `panel/confirm_e<eval>_net<K>_h<hands>.npz`, MAIN v10's in `panel/ref_confirm.npz`.
 
-- `table_hands < --spike-min-hands` (default 50,000), or
-- `mbb > --spike-mbb` (default 80) and `table_hands < --spike-mature-hands` (default 200,000).
+Cost at the defaults, measured 3,487 hands/s on one CPU core: a screen is 7 × 4 × 3,000 = 84,000 hands (≈ 24 s); a confirm is 4 × 18,000 + 4 × 6,000 = 96,000 hands per net (≈ 28 s). `--panel-workers N` splits the work over N subprocesses (results bit-identical, tested).
 
-The flag, the score, and the baseline means are appended to `flagged_spikes` inside `best3.json`. The same eval also reports greedy mbb of learnable seats vs v8, vs H1-v7, and vs discrete v1. Those baseline numbers are printed. They are not the sort key.
+Removed from v10: the 200-hand `Random(777)` self-play best3 key, the 60-hand baselines, and the spike gate (`--spike-mbb`, `--spike-mature-hands`). Why: that key's rank correlation with a 3,000-deal duplicate panel was 0.02–0.17, while the panel replicates at Spearman 0.96–0.98 (docs/poker/traces/pretrain_2026-10-31/panel_stability.json).
 
-`latest.pt` is a resume file (`arch=poker-v10`). It is not a tip. `gaussian_net0.pt` / `export_net0.pt` exist so `--check` can run before any snapshot is eligible.
+`latest.pt` is a resume file (`arch=poker-v11`, with `league`, `panel_state`, `adv_stats`). It is not a tip. `gaussian_net0.pt` / `export_net0.pt` exist so `--check` can run before any snapshot is eligible.
 
 ## Train-only cuts
 
@@ -131,16 +156,16 @@ Strategy, the v8 rows, and the premium-protect rule are in the Expert note above
 
 No match-standing. `play_hand` resets every stack to 10,000. The 120-d vector has no cumulative net, score, or rank, and these cuts do not add one. `--feat-bump` must stay 0. Resume refuses any other `feat_bump`, any other `d_in`, or an `fc1` width other than 120. A missing `feat_bump` on an older v10 file is treated as 0.
 
-True mbb is always raw chip delta / 10. PFSP `observe_table`, `roll_mbb`, greedy self-play, and the baseline lines use that raw delta. The winsorize, the heat nudge, and the aux bonuses touch the GAE target and the PPO loss only.
+True mbb is always raw chip delta × 10. PFSP `observe_table`, `roll_mbb`, and the duplicate panels use that raw delta. The winsorize, the heat nudge, and the aux bonuses touch the GAE target and the PPO loss only.
 
-| | Tip, logs, PFSP, greedy | Train only |
+| | Tip, logs, PFSP, panels | Train only |
 | --- | --- | --- |
-| Reward | raw delta, mbb = delta/10 | R1–R3 on the step, raw chips `/ --reward-scale` on the last step. Caps default off |
+| Reward | raw delta, mbb = delta × 10 | R1–R3 on the step, raw chips `/ --reward-scale` on the last step. Caps default off |
 | Features | 120-d continuous-v1, `--feat-bump 0` | same vector. The GRU sees that sequence. Heat labels are not features |
 | Size map | `latent_to_chips` unchanged (`z = 0` is 1× pot) | aux on the size mean when a taken postflop raise is under `--min-post-potfrac` |
 | Heat | not in exported `act` | default off. `heat_fold_loss` is added only when `--heat-fold-bias` > 0 |
 | Premiums | n/a | AA/KK/QQ: heat nudge is 0, winsorize skipped |
-| Opponents | best3, v8, discrete v1, H1-v7 stay | esc3 / esc4 / esc5 added |
+| Opponents | best: (confirmed league), v8, discrete v1, H1-v7, MAIN v10 (pinned) | esc3 / esc4 / esc5 added |
 
 ### Reward clamp
 
