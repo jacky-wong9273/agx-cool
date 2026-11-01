@@ -580,7 +580,8 @@ def test_train_defaults_and_wiring_match_the_locked_cuts():
     fail_call = src.index("_fail_closed_fold_abort(decision)", call)
     export = src.index('a.out + "/export_net0.pt"')
     assert call < fail_call < export
-    handler = src[src.index("def _fail_closed_fold_abort"):src.index("def play_seatings")]
+    start = src.index("def _fail_closed_fold_abort")
+    handler = src[start:src.index("\ndef ", start + 1)]
     assert "raise SystemExit(msg)" in handler
     assert "save_latest()" in handler
     assert "export_net0" not in handler

@@ -66,6 +66,10 @@ V8_CANDIDATES = [
 DISCRETE_CANDIDATES = [
     "frozen/net4_h14000_mbb+232.pt",
 ]
+# MAIN v10 (live tip source). Pinned in the v11 pool and the panel reference.
+V10_LIVE_CANDIDATES = [
+    "frozen/v10_live_net3_h505000.pt",
+]
 
 
 def pair_tables(rng, frozen_ids, weights):
@@ -127,37 +131,18 @@ def observe_table(stats, seating, deltas):
             st["losses"] += loss
 
 
-def spike_reason(hands, score, min_hands, spike_mbb, mature_hands):
-    """Return a string when this greedy score must not enter best3 / the pool.
+def league_insert(league, row, k):
+    """Keep the global top-k confirmed snapshots, best `score` (confirm LCB90) first.
 
-    The continuous-v1 run's net4 best-3 was only +223 @ 5k, +151 @ 10k,
-    +98 @ 15k. Those early fixed-deal spikes are the failure this gate skips.
-    A short smoke run stays under `min_hands` on purpose and is flagged, not
-    promoted.
+    Returns (kept, evicted). Ties go to the earlier snapshot, then the lower net id.
     """
-    if hands < min_hands:
-        return f"early hands {hands} < {min_hands}"
-    if score > spike_mbb and hands < mature_hands:
-        return f"spike mbb {score:.1f} > {spike_mbb} before {mature_hands} hands"
-    return None
-
-
-def global_best(tops, k=3):
-    """tops: list of per-net lists of snapshot dicts with score, hands, path."""
-    flat = []
-    for net_i, rows in enumerate(tops):
-        for row in rows:
-            flat.append((float(row["score"]), int(row["hands"]), row["path"], net_i))
-    flat.sort(key=lambda x: (-x[0], x[1], x[3]))
-    out, seen = [], set()
-    for score, hands, path, net_i in flat:
-        if path in seen:
-            continue
-        seen.add(path)
-        out.append({"score": score, "hands": hands, "path": path, "net": net_i})
-        if len(out) >= k:
-            break
-    return out
+    if len(league) >= k and float(row["score"]) <= float(league[k - 1]["score"]):
+        return False, []
+    league.append(row)
+    league.sort(key=lambda r: (-float(r["score"]), int(r["hands"]), int(r["net"])))
+    evicted = league[k:]
+    del league[k:]
+    return all(r is not row for r in evicted), evicted
 
 
 def counter_semantics(table_hands):

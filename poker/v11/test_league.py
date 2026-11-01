@@ -1,4 +1,4 @@
-"""Seating, PFSP weights, spike gate, and a short mixed table with 0 illegal actions."""
+"""Seating, PFSP weights, the confirmed league, and a short mixed table with 0 illegal actions."""
 import random
 
 import bootstrap  # noqa: F401
@@ -16,9 +16,9 @@ from league import (
     V8_CANDIDATES,
     counter_semantics,
     find_checkpoint,
+    league_insert,
     pair_tables,
     pfsp_weights,
-    spike_reason,
 )
 from model import PokerNet
 from features import feat_dim
@@ -78,11 +78,20 @@ def test_smoke_export_is_marked_not_a_tip():
     assert "poker-v10" in text and "NOT A TIP" in text
 
 
-def test_spike_gate_rejects_the_5k_trap():
-    assert spike_reason(5000, 223.0, 50000, 80.0, 200000)
-    assert spike_reason(100000, 90.0, 50000, 80.0, 200000)
-    assert spike_reason(1_440_000, 39.6, 50000, 80.0, 200000) is None
-    assert spike_reason(250000, 120.0, 50000, 80.0, 200000) is None
+def test_league_keeps_global_top_k_by_confirm_lcb():
+    league = []
+    rows = [
+        {"score": 10.0, "hands": 100, "net": 0, "path": "a"},
+        {"score": 30.0, "hands": 200, "net": 1, "path": "b"},
+        {"score": 20.0, "hands": 300, "net": 1, "path": "c"},
+    ]
+    for row in rows:
+        assert league_insert(league, row, 3) == (True, [])
+    assert [r["path"] for r in league] == ["b", "c", "a"]
+    kept, evicted = league_insert(league, {"score": 15.0, "hands": 400, "net": 2, "path": "d"}, 3)
+    assert kept and [r["path"] for r in evicted] == ["a"]
+    assert league_insert(league, {"score": 15.0, "hands": 500, "net": 3, "path": "e"}, 3) == (False, [])
+    assert [r["path"] for r in league] == ["b", "c", "d"]
 
 
 def test_mixed_table_zero_illegal():
@@ -123,6 +132,6 @@ if __name__ == "__main__":
     test_counters_match_the_10m_budget()
     test_discrete_buckets_are_the_old_pot_fractions()
     test_smoke_export_is_marked_not_a_tip()
-    test_spike_gate_rejects_the_5k_trap()
+    test_league_keeps_global_top_k_by_confirm_lcb()
     test_mixed_table_zero_illegal()
     print("league ok")

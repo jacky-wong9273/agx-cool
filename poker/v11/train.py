@@ -58,16 +58,17 @@ from gae import behavior_logp, heat_fold_loss, policy_value_loss, size_shortfall
 from league import (
     DISCRETE_CANDIDATES,
     V8_CANDIDATES,
+    V10_LIVE_CANDIDATES,
     checkpoint_feat_mismatch,
     counter_semantics,
     even_target,
     find_checkpoint,
-    global_best,
+    league_insert,
     pair_tables,
     pfsp_weights,
-    spike_reason,
 )
 from league import observe_table
+import panel_eval as PE
 from model import HIDDEN, PokerNet, trunk_param_count
 from poker import ALLIN, CHECK_CALL, RAISE
 from reward_xform import raw_mbb, train_chip_delta
@@ -102,10 +103,19 @@ p.add_argument("--tables", type=int, default=8, help="table-hands per lockstep i
 p.add_argument("--accum", type=int, default=4, help="iterations of experience per PPO update")
 p.add_argument("--eval-every", type=int, default=10)
 p.add_argument("--roll-window", type=int, default=2000, help="rolling window in seat-hands per learnable bot")
-p.add_argument("--greedy-every", type=int, default=5000)
-p.add_argument("--greedy-hands", type=int, default=200, help="fixed-deal greedy self-play hands (best3 key)")
-p.add_argument("--baseline-hands", type=int, default=60, help="greedy hands vs each frozen baseline; 0 skips")
-p.add_argument("--keep", type=int, default=3)
+p.add_argument("--panel-every", type=int, default=250000, help="table-hands between duplicate panel evals (V11-M2); the last hand always evals")
+p.add_argument("--panels", default=",".join(PE.MAIN_PANELS), help="composite panels, each paired against MAIN v10 on the same deals")
+p.add_argument("--diag-panels", default=",".join(PE.DIAG_PANELS), help="scored at confirm only and reported; never in the composite. Empty = none")
+p.add_argument("--panel-screen-deals", type=int, default=500, help="deals per panel for the screen (x6 seat rotations), fresh seeds each eval")
+p.add_argument("--panel-confirm-deals", type=int, default=3000, help="deals per panel for the confirm, fixed seed set")
+p.add_argument("--panel-diag-deals", type=int, default=1000, help="deals per diagnostic panel at confirm")
+p.add_argument("--panel-seed", type=int, default=91110001, help="screen seed for eval e, panel j: this + 7919*e + j")
+p.add_argument("--confirm-seed", type=int, default=91119001, help="confirm seed for panel j: this + j. Disjoint from every screen seed")
+p.add_argument("--confirm-max", type=int, default=2, help="nets re-scored at confirm size per eval; the final eval confirms all 6")
+p.add_argument("--confirm-z", type=float, default=2.0, help="confirm a net when screen composite + z*SE >= the k-th confirmed LCB90")
+p.add_argument("--panel-workers", type=int, default=1, help="panel subprocesses (CPU). 1 = in-process")
+p.add_argument("--v10-live-ckpt", default="", help="MAIN v10 net3_h505000 .pt; empty searches frozen/. Required: pinned in the pool and the panel reference")
+p.add_argument("--keep", type=int, default=3, help="global top-k confirmed snapshots (by confirm LCB90) that sit in the pool as best:")
 p.add_argument("--lr", type=float, default=3e-4)
 p.add_argument("--lr-min", type=float, default=3e-5)
 p.add_argument("--warmup-frac", type=float, default=0.05)
@@ -144,9 +154,7 @@ p.add_argument("--feat-bump", type=int, default=0, help="must stay 0. Refuses a 
 p.add_argument("--pfsp-floor", type=float, default=0.05)
 p.add_argument("--pfsp-power", type=float, default=1.0)
 p.add_argument("--pfsp-mbb-scale", type=float, default=10000.0, help="weight += max(0, -mean_mbb) / this. Platform mbb; v10 was 100 on a 100x-small mbb, so the weight is unchanged")
-p.add_argument("--spike-min-hands", type=int, default=50000, help="greedy scores before this are early spikes")
-p.add_argument("--spike-mbb", type=float, default=8000.0, help="self-play platform mbb above this is a spike until mature (v10: 80 on the 100x-small unit)")
-p.add_argument("--spike-mature-hands", type=int, default=200000)
+p.add_argument("--spike-min-hands", type=int, default=50000, help="no snapshot can enter best: before this many table-hands")
 p.add_argument("--v8-ckpt", default="", help="MAIN v8 continuous net1_h1440000 .pt or export .js; empty searches")
 p.add_argument("--discrete-ckpt", default="", help="TEST v1 discrete net4_h14000 .pt; empty searches")
 p.add_argument("--no-v8", action="store_true")
@@ -157,6 +165,7 @@ p.add_argument("--seed", type=int, default=20261018)
 p.add_argument("--out", default="runs/run0")
 p.add_argument("--resume", action="store_true")
 a = p.parse_args()
+t_start = time.time()
 print("======== VERSION poker-v11 ========", flush=True)
 
 if a.tables < 2 or a.tables % 2:
@@ -196,6 +205,17 @@ if not (0 < a.check_bonus < abs(a.fold_penalty)):
     raise SystemExit("R3 must be positive and smaller than |R1|")
 if a.escalator_floor <= 0 or a.escalator_cap < a.escalator_floor:
     raise SystemExit("--escalator-floor must be > 0 and --escalator-cap must be >= floor")
+panels = [x for x in a.panels.split(",") if x]
+diag_panels = [x for x in a.diag_panels.split(",") if x and x not in panels]
+if not panels:
+    raise SystemExit("--panels must name at least one panel")
+for _pn in panels + diag_panels:
+    PE.panel_opponent(_pn)
+if min(a.panel_screen_deals, a.panel_confirm_deals) < 2 or (diag_panels and a.panel_diag_deals < 2):
+    raise SystemExit("panel deal counts must be >= 2 (SE needs two deals)")
+if a.panel_every < 2 or a.keep < 1 or a.confirm_max < 0:
+    raise SystemExit("--panel-every >= 2, --keep >= 1 and --confirm-max >= 0 are required")
+confirm_seeds = {p: a.confirm_seed + j for j, p in enumerate(panels + diag_panels)}
 use_escalators = bool(a.escalators) and not a.no_escalators
 target = even_target(a.hands)
 if target != a.hands:
@@ -225,7 +245,7 @@ for i, net in enumerate(nets):
     pop.put("learn", i, actor)
 
 base_ids = []
-frozen_paths = {"v8": None, "discrete_v1": None}
+frozen_paths = {"v8": None, "discrete_v1": None, PE.REF_ID: None}
 
 
 def _add_v8(path):
@@ -265,6 +285,25 @@ if not a.no_discrete:
         print(f"frozen discrete v1 <- {found}", flush=True)
     else:
         print("frozen discrete v1 not found; pool without net4_h14000", flush=True)
+v10_live_path = find_checkpoint(a.v10_live_ckpt, V10_LIVE_CANDIDATES)
+if not v10_live_path:
+    raise SystemExit(
+        "MAIN v10 (frozen/v10_live_net3_h505000.pt) not found. v11 pins it in the pool "
+        "and pairs every panel against it (V11-M3); pass --v10-live-ckpt."
+    )
+_v10_net, _ck = load_continuous(v10_live_path)
+pop.put("frozen", PE.REF_ID, FrozenContinuousActor(_v10_net, PE.REF_ID))
+frozen_paths[PE.REF_ID] = str(v10_live_path)
+base_ids.append(PE.REF_ID)
+print(f"frozen MAIN v10 (pinned) <- {v10_live_path}", flush=True)
+ref_state = {k: v.detach().cpu().clone() for k, v in _v10_net.state_dict().items()}
+# Panels need their opponents even when the training pool drops them (--no-v8 etc.).
+panel_paths = {
+    "v8": find_checkpoint(a.v8_ckpt, V8_CANDIDATES),
+    "discrete_v1": find_checkpoint(a.discrete_ckpt, DISCRETE_CANDIDATES),
+    PE.REF_ID: v10_live_path,
+}
+panel_runner = PE.PanelRunner(panel_paths, panels + diag_panels, a.panel_workers, a.out + "/panel_tmp")
 
 best_ids = []
 iters = math.ceil(target / a.tables)
@@ -281,9 +320,9 @@ def lr_at(u):
 
 roll = [collections.deque(maxlen=a.roll_window) for _ in range(6)]
 roll_train = [collections.deque(maxlen=a.roll_window) for _ in range(6)]
-tops = [[] for _ in range(6)]
-flagged = []
+league = []
 pfsp = {}
+panel_state = {"evals": 0, "history": [], "gate_rejects": [], "panel_s": 0.0}
 CUT_COUNTERS = {
     "train_cap_hit": 0,
     "heat_spots": 0,
@@ -308,9 +347,8 @@ def refresh_best():
     for key in list(pop.actors):
         if key[0] == "frozen" and str(key[1]).startswith("best:"):
             del pop.actors[key]
-    rows = global_best(tops, a.keep)
     ids = []
-    for row in rows:
+    for row in league:
         fid = "best:" + Path(row["path"]).name
         net, _ck = load_continuous(row["path"])
         pop.put("frozen", fid, FrozenContinuousActor(net, fid))
@@ -322,7 +360,7 @@ def pack_net(net, hands, score, eligible, extra=None):
     body = {
         "state_dict": {k: v.detach().cpu() for k, v in net.state_dict().items()},
         "hands": int(hands),
-        "greedy_mbb": None if score is None else float(score),
+        "panel_lcb90": None if score is None else float(score),
         "d_in": D,
         "hidden": a.hidden,
         "seats": 6,
@@ -379,8 +417,8 @@ if a.resume and os.path.exists(a.out + "/latest.pt"):
         opts[i].load_state_dict(ck["opts"][i])
         learn_actors[i].sync_from(nets[i])
     st = ck["st"]
-    tops = ck["tops"]
-    flagged = ck.get("flagged", [])
+    league = ck.get("league", [])
+    panel_state = ck.get("panel_state", panel_state)
     pfsp = ck.get("pfsp", {})
     rng.setstate(ck["rng"])
     if ck.get("np_rng") is not None:
@@ -530,8 +568,8 @@ def save_latest():
         "nets": [n.state_dict() for n in nets],
         "opts": [o.state_dict() for o in opts],
         "st": st,
-        "tops": tops,
-        "flagged": flagged,
+        "league": league,
+        "panel_state": panel_state,
         "pfsp": pfsp,
         "rng": rng.getstate(),
         "np_rng": np.random.get_state(),
@@ -571,92 +609,214 @@ def _fail_closed_fold_abort(decision):
     raise SystemExit(msg)
 
 
-def play_seatings(seatings, seeds, greedy):
-    deltas = []
-    chunk = 16
-    for c in range(0, len(seatings), chunk):
-        part = play_tables(pop, seatings[c:c + chunk], seeds, 1.0, 0.0, greedy, False)
-        deltas.extend(part["deltas"])
-    return deltas
+def _cand_states():
+    return {f"net{i}": {k: v.detach().cpu().clone() for k, v in nets[i].state_dict().items()} for i in range(6)}
 
 
-def scores_from(seatings, deltas):
-    tot = np.zeros(6)
-    cnt = np.zeros(6)
-    for seating, delta in zip(seatings, deltas):
-        for s, (kind, ident) in enumerate(seating):
-            if kind == "learn":
-                tot[ident] += raw_mbb(delta[s])
-                cnt[ident] += 1
-    per = [(float(tot[i] / cnt[i]) if cnt[i] else float("nan")) for i in range(6)]
-    mean = float(tot.sum() / cnt.sum()) if cnt.sum() else float("nan")
-    return mean, per
+def _screen_seeds(e):
+    seeds = {p: a.panel_seed + 7919 * e + j for j, p in enumerate(panels)}
+    clash = set(seeds.values()) & set(confirm_seeds.values())
+    if clash:
+        raise SystemExit(f"screen seeds {sorted(clash)} collide with the confirm set; move --panel-seed")
+    return seeds
 
 
-def greedy_selfplay():
-    r = random.Random(777)
-    seatings = []
-    for _ in range(a.greedy_hands):
-        order = [("learn", i) for i in range(6)]
-        r.shuffle(order)
-        seatings.append(order)
-    deltas = play_seatings(seatings, r, True)
-    return scores_from(seatings, deltas)
+def _score_block(hands_by_panel, ref_by_panel, names):
+    per = {p: PE.paired(hands_by_panel[p], ref_by_panel[p]) for p in names}
+    beh = {p: PE.behaviour(hands_by_panel[p]) for p in names}
+    return per, beh
 
 
-def greedy_baseline(fid, n_hands, seed):
-    if ("frozen", fid) not in pop.actors or n_hands < 2:
-        return None
-    n_hands = n_hands - (n_hands % 2)
-    r = random.Random(seed)
-    seatings = []
-    for _ in range(n_hands // 2):
-        t0, t1 = pair_tables(r, [fid], [1.0])
-        seatings.append(t0)
-        seatings.append(t1)
-    deltas = play_seatings(seatings, r, True)
-    mean, per = scores_from(seatings, deltas)
-    return {"mean": mean, "per_net": per, "hands": n_hands}
+def _round(obj, nd=1):
+    if isinstance(obj, float):
+        return obj if obj != obj else round(obj, nd)
+    if isinstance(obj, dict):
+        return {k: _round(v, nd) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_round(v, nd) for v in obj]
+    return obj
 
 
-def consider(i, score, vs_means):
-    reason = spike_reason(st["hands"], float(score), a.spike_min_hands, a.spike_mbb, a.spike_mature_hands)
-    if reason:
-        flagged.append({
-            "net": i, "hands": st["hands"], "score": float(score), "reason": reason, "vs": vs_means,
-        })
-        del flagged[:-200]
-        return False
-    rowset = tops[i]
-    if len(rowset) >= a.keep and score <= min(row["score"] for row in rowset):
-        return False
-    path = f"{a.out}/snapshots/net{i}_h{st['hands']}_mbb{score:+.0f}.pt"
-    save_torch(path, pack_net(nets[i], st["hands"], score, True, {"vs": vs_means}))
-    rowset.append({"score": float(score), "hands": st["hands"], "path": path, "vs": vs_means})
-    rowset.sort(key=lambda row: -row["score"])
-    while len(rowset) > a.keep:
-        old = rowset.pop()
-        if os.path.exists(old["path"]):
-            os.remove(old["path"])
-    return True
+PANEL_COLS = ("d", "se", "abs", "vpip", "pfr", "cpv", "pf", "commit_mbb", "other_mbb")
 
 
-def write_best3(vs_means):
+def _panel_csv_header():
+    cols = ["table_hands", "eval", "stage", "net", "hands_ok", "seed0", "deals",
+            "composite", "se", "lcb90", "premium_folds", "gate"]
+    for p in panels + diag_panels:
+        cols += [f"{p}_{c}" for c in PANEL_COLS]
+    return ",".join(cols) + "\n"
+
+
+def _panel_csv_row(e, stage, net, hands_ok, seed0, deals, comp, per, beh, gate):
+    def f(x):
+        return "" if x is None or (isinstance(x, float) and x != x) else (f"{x:.1f}" if isinstance(x, float) else str(x))
+    row = [st["hands"], e, stage, net, int(bool(hands_ok)), seed0, deals,
+           f(comp and comp["mbb"]), f(comp and comp["se"]), f(comp and comp["lcb90"]),
+           premium_fold_count(beh), "" if gate is None else int(bool(gate))]
+    for p in panels + diag_panels:
+        pr, bh = (per or {}).get(p), (beh or {}).get(p)
+        if bh is None:
+            row += [""] * len(PANEL_COLS)
+            continue
+        row += [f(pr and pr["mbb"]), f(pr and pr["se"]), f(bh["mbb"]), f(bh["vpip_pct"]), f(bh["pfr_pct"]),
+                f(bh["committed_per_vpip_pct"]), bh["premium_first_action_folds"],
+                f(bh["mbb_from_committed_hands"]), f(bh["mbb_from_other_hands"])]
+    panel_csv.write(",".join(str(x) for x in row) + "\n")
+
+
+def premium_fold_count(beh):
+    return PE.premium_folds(beh) if beh else 0
+
+
+ref_confirm = {}
+
+
+def _ref_confirm():
+    """MAIN v10 on the fixed confirm deals, computed once per process and kept on disk."""
+    if not ref_confirm:
+        specs = {p: (confirm_seeds[p], a.panel_confirm_deals) for p in panels}
+        specs.update({p: (confirm_seeds[p], a.panel_diag_deals) for p in diag_panels})
+        ref_confirm.update(panel_runner.score({"ref": ref_state}, specs)["ref"])
+        np.savez(a.out + "/panel/ref_confirm.npz", **{p: PE.per_deal(h) for p, h in ref_confirm.items()})
+        beh = {p: PE.behaviour(h) for p, h in ref_confirm.items()}
+        _panel_csv_row(panel_state["evals"], "ref_confirm", "v10_live", True, a.confirm_seed,
+                       a.panel_confirm_deals, None, None, beh, None)
+    return ref_confirm
+
+
+def _confirm(e, names, cands, hands_ok):
+    ref = _ref_confirm()
+    specs = {p: (confirm_seeds[p], a.panel_confirm_deals) for p in panels}
+    specs.update({p: (confirm_seeds[p], a.panel_diag_deals) for p in diag_panels})
+    scored = panel_runner.score({n: cands[n] for n in names}, specs)
+    out = {}
+    for name in names:
+        per, beh = _score_block(scored[name], ref, panels + diag_panels)
+        comp = PE.composite([per[p] for p in panels])
+        gate = premium_fold_count(beh) == 0
+        i = int(name[3:])
+        tag = f"net{i}_h{st['hands']}"
+        np.savez(a.out + f"/panel/confirm_e{e}_{tag}.npz", **{p: PE.per_deal(h) for p, h in scored[name].items()})
+        _panel_csv_row(e, "confirm", name, hands_ok, a.confirm_seed, a.panel_confirm_deals, comp, per, beh, gate)
+        out[name] = {"net": i, "hands": st["hands"], "eval": e, "composite": comp,
+                     "panels": {p: per[p] for p in panels}, "diag": {p: per[p] for p in diag_panels},
+                     "behaviour": beh, "gate": gate, "premium_folds": premium_fold_count(beh)}
+    return out
+
+
+def panel_eval(final):
+    """V11-M2/M5: screen all 6 nets on fresh deals, confirm the close ones, keep the global top-k."""
+    t_eval = time.time()
+    e = panel_state["evals"]
+    cands = _cand_states()
+    screen_seeds = _screen_seeds(e)
+    specs = {p: (screen_seeds[p], a.panel_screen_deals) for p in panels}
+    scored = panel_runner.score(dict(cands, ref=ref_state), specs)
+    ref = scored.pop("ref")
+    _panel_csv_row(e, "ref_screen", "v10_live", True, screen_seeds[panels[0]], a.panel_screen_deals,
+                   None, None, {p: PE.behaviour(ref[p]) for p in panels}, None)
+    hands_ok = st["hands"] >= a.spike_min_hands
+    kth = league[a.keep - 1]["score"] if len(league) >= a.keep else -float("inf")
+    screen = {}
+    for name in cands:
+        per, beh = _score_block(scored[name], ref, panels)
+        comp = PE.composite([per[p] for p in panels])
+        screen[name] = {"composite": comp, "premium_folds": premium_fold_count(beh)}
+        _panel_csv_row(e, "screen", name, hands_ok, screen_seeds[panels[0]], a.panel_screen_deals,
+                       comp, per, beh, premium_fold_count(beh) == 0)
+    if final:
+        to_confirm = list(cands)
+    else:
+        close = [
+            n for n in cands
+            if hands_ok and screen[n]["premium_folds"] == 0
+            and screen[n]["composite"]["mbb"] + a.confirm_z * screen[n]["composite"]["se"] >= kth
+        ]
+        close.sort(key=lambda n: -screen[n]["composite"]["mbb"])
+        to_confirm = close[:a.confirm_max]
+    confirmed = _confirm(e, to_confirm, cands, hands_ok) if to_confirm else {}
+    entered, evicted_paths = [], []
+    for name, row in confirmed.items():
+        i = row["net"]
+        summary = {
+            "eval": e, "net": i, "hands": row["hands"], "score": row["composite"]["lcb90"],
+            "composite": row["composite"]["mbb"], "se": row["composite"]["se"], "gate": row["gate"],
+            "premium_folds": row["premium_folds"], "final": bool(final),
+        }
+        panel_state["history"].append(_round(summary))
+        if not row["gate"]:
+            panel_state["gate_rejects"].append(_round(dict(summary, reason="premium first-action fold")))
+            continue
+        if not hands_ok:
+            continue
+        lcb = row["composite"]["lcb90"]
+        path = f"{a.out}/snapshots/net{i}_h{st['hands']}_lcb{lcb:+.0f}.pt"
+        entry = {
+            "score": float(lcb), "hands": st["hands"], "net": i, "path": path, "eval": e,
+            "composite": row["composite"], "panels": row["panels"], "diag": row["diag"],
+            "behaviour": row["behaviour"],
+            "confirm_seed": a.confirm_seed, "confirm_deals": a.panel_confirm_deals,
+            "diag_deals": a.panel_diag_deals,
+        }
+        kept, evicted = league_insert(league, entry, a.keep)
+        if kept:
+            save_torch(path, pack_net(nets[i], st["hands"], lcb, True, {"panel": _round(entry["composite"])}))
+            entered.append(i)
+        evicted_paths += [old["path"] for old in evicted]
+    for old in evicted_paths:
+        if os.path.exists(old) and all(row["path"] != old for row in league):
+            os.remove(old)
+    refresh_best()
+    dt = time.time() - t_eval
+    panel_state["evals"] = e + 1
+    panel_state["panel_s"] = float(panel_state.get("panel_s", 0.0)) + dt
+    write_best3(screen, confirmed if final else None)
+    panel_csv.flush()
+
+    def fmt(x):
+        return f"{x:+.0f}"
+    print(
+        f"  PANEL h={st['hands']} eval={e} screen_comp=["
+        + " ".join(fmt(screen[f"net{i}"]["composite"]["mbb"]) for i in range(6)) + "] "
+        f"confirmed={{{', '.join(f'{n}:{fmt(r['composite']['lcb90'])}' for n, r in confirmed.items())}}} "
+        f"entered={entered} league=[" + " ".join(f"net{r['net']}@{r['hands']}:{fmt(r['score'])}" for r in league) + "] "
+        f"gate_rejects={len(panel_state['gate_rejects'])} {dt:.0f}s",
+        flush=True,
+    )
+
+
+def write_best3(screen=None, final=None):
     payload = {
         "version": "v11",
         "arch": "poker-v11",
         "table_hands": st["hands"],
         "seat_hands_per_bot": st["hands"] // 2,
         "note": (
-            "best3 ranked by greedy fixed-deal self-play mbb. "
-            "flagged_spikes are not frozen opponents. "
-            "vs_* are greedy mbb of learnable seats against that baseline at this eval."
+            "league_best = global top-k by confirm LCB90 of the composite paired mbb vs MAIN v10 "
+            "(platform mbb/hand, duplicate deals x6 seat rotations). Gate: premium (QQ+/AK) first-action "
+            "folds == 0 on every panel. Style (VPIP/PFR/committed) is reported, not gated. Not a tip."
         ),
-        "baselines": vs_means,
-        "nets": {str(i): tops[i] for i in range(6)},
-        "league_best": global_best(tops, a.keep),
-        "flagged_spikes": flagged,
+        "selection": {
+            "panels": panels, "diag_panels": diag_panels, "screen_deals": a.panel_screen_deals,
+            "confirm_deals": a.panel_confirm_deals, "diag_deals": a.panel_diag_deals,
+            "panel_seed": a.panel_seed, "confirm_seed": a.confirm_seed, "confirm_seeds": confirm_seeds,
+            "confirm_z": a.confirm_z, "confirm_max": a.confirm_max, "k": a.keep,
+            "min_hands": a.spike_min_hands, "reference": PE.REF_ID, "reference_path": str(v10_live_path),
+        },
+        "league_best": [_round(r) for r in league],
+        "pool": pool_ids(),
+        "panel_evals": panel_state["evals"],
+        "gate_rejects": panel_state["gate_rejects"],
+        "panel_s": round(float(panel_state.get("panel_s", 0.0)), 1),
+        "wall_s": round(time.time() - t_start, 1),
     }
+    if screen is not None:
+        payload["last_screen"] = _round(screen)
+    if ref_confirm:
+        payload["reference_confirm"] = _round({p: PE.behaviour(h) for p, h in ref_confirm.items()})
+    if final is not None:
+        payload["final_confirm"] = _round(final)
     json.dump(payload, open(a.out + "/best3.json", "w"), indent=1)
 
 
@@ -676,7 +836,16 @@ print(
     f"fold_dist_abort>={FOLD_DIST_THRESH} x{FOLD_DIST_K} after {FOLD_DIST_MIN_HANDS} "
     f"escalators={int(use_escalators)} "
     f"esc_floor={a.escalator_floor} esc_cap={a.escalator_cap} size_aux={a.size_aux_coef} "
-    f"min_post_potfrac={a.min_post_potfrac} checkback={a.checkback_bonus} calldown={a.calldown_bonus}",
+    f"min_post_potfrac={a.min_post_potfrac} checkback={a.checkback_bonus} calldown={a.calldown_bonus} "
+    f"pfsp_mbb_scale={a.pfsp_mbb_scale} mbb=delta*10",
+    flush=True,
+)
+print(
+    f"panels={panels} diag={diag_panels} ref={PE.REF_ID} every={a.panel_every} "
+    f"screen={a.panel_screen_deals}x6 confirm={a.panel_confirm_deals}x6 diag_deals={a.panel_diag_deals}x6 "
+    f"panel_seed={a.panel_seed} confirm_seed={a.confirm_seed} confirm_max={a.confirm_max} "
+    f"confirm_z={a.confirm_z} k={a.keep} min_hands={a.spike_min_hands} workers={a.panel_workers} "
+    f"gate=premium_first_action_folds==0",
     flush=True,
 )
 if target != 20000000:
@@ -710,6 +879,11 @@ def _fmt_rate(x):
     return f"{x:.2f}"
 
 
+os.makedirs(a.out + "/panel", exist_ok=True)
+_new_panel_csv = not os.path.exists(a.out + "/panel.csv")
+panel_csv = open(a.out + "/panel.csv", "a")
+if _new_panel_csv:
+    panel_csv.write(_panel_csv_header())
 logf = open(a.out + "/eval.csv", "a")
 if st["hands"] == 0:
     logf.write(
@@ -723,7 +897,7 @@ buf = [[] for _ in range(6)]
 t0 = time.time()
 lr = a.lr
 ent_c = a.ent0
-last_greedy = st["hands"]
+last_panel = st["hands"]
 last_ckpt = st["hands"]
 win_counts, win_fracs, post_fracs = [0, 0, 0, 0], [], []
 while st["hands"] < target:
@@ -856,38 +1030,9 @@ while st["hands"] < target:
                 flush=True,
             )
             win_counts, win_fracs, post_fracs = [0, 0, 0, 0], [], []
-    if st["hands"] - last_greedy >= a.greedy_every or st["hands"] >= target:
-        last_greedy = st["hands"]
-        _mean, per = greedy_selfplay()
-        vs = {
-            "v8": greedy_baseline("v8", a.baseline_hands, 9101),
-            "h1v7": greedy_baseline("h1v7", a.baseline_hands, 9102),
-            "discrete_v1": greedy_baseline("discrete_v1", a.baseline_hands, 9103),
-        }
-        vs_means = {k: (None if v is None else v["mean"]) for k, v in vs.items()}
-        saved, flagged_now = [], []
-        for i in range(6):
-            if math.isnan(per[i]):
-                continue
-            if consider(i, per[i], vs_means):
-                saved.append(i)
-            else:
-                reason = spike_reason(st["hands"], per[i], a.spike_min_hands, a.spike_mbb, a.spike_mature_hands)
-                if reason:
-                    flagged_now.append(i)
-        refresh_best()
-        write_best3(vs_means)
-
-        def fmt(v):
-            return "n/a" if v is None or (isinstance(v, float) and math.isnan(v)) else f"{v:+.0f}"
-
-        print(
-            f"  GREEDY h={st['hands']} self=[" + " ".join(f"{x:+.0f}" for x in per) + "] "
-            f"vs_v8={fmt(vs_means['v8'])} vs_h1v7={fmt(vs_means['h1v7'])} "
-            f"vs_discrete={fmt(vs_means['discrete_v1'])} saved={saved} flagged={flagged_now} "
-            f"league_best={len(best_ids)}",
-            flush=True,
-        )
+    if st["hands"] - last_panel >= a.panel_every and st["hands"] < target:
+        last_panel = st["hands"]
+        panel_eval(final=False)
     if st["hands"] - last_ckpt >= a.ckpt_every or st["hands"] >= target:
         last_ckpt = st["hands"]
         save_latest()
@@ -895,7 +1040,8 @@ while st["hands"] < target:
 if any(buf):
     update(buf)
     buf = [[] for _ in range(6)]
-    save_latest()
+panel_eval(final=True)
+save_latest()
 
 save_torch(
     a.out + "/export_net0.pt",

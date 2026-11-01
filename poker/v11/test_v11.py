@@ -1,10 +1,21 @@
-"""v11 checks: unit fix (V11-M4). Run as `python3 test_v11.py`."""
+"""v11 checks: unit fix (M4), panel selection (M2), pinned MAIN v10 (M3), premium gate (M5).
+
+Run as `python3 test_v11.py` from this folder.
+"""
 import json
+import math
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
+import numpy as np
+import torch
+
 import bootstrap  # noqa: F401
+import panel_eval as PE
 from escalators import adjust_escalator_weights
-from league import observe_table, pfsp_weights
+from league import V10_LIVE_CANDIDATES, find_checkpoint, observe_table, pfsp_weights
 from reward_xform import raw_mbb
 
 HERE = Path(__file__).resolve().parent
@@ -78,9 +89,123 @@ def test_train_default_pfsp_scale_is_rescaled():
     assert 'p.add_argument("--pfsp-mbb-scale", type=float, default=10000.0' in src
 
 
+FROZEN = {
+    "v8": str(HERE / "frozen/net1_h1440000_mbb+40.pt"),
+    "discrete_v1": str(HERE / "frozen/net4_h14000_mbb+232.pt"),
+    "v10_live": str(HERE / "frozen/v10_live_net3_h505000.pt"),
+}
+
+
+def _live_state():
+    return torch.load(FROZEN["v10_live"], map_location="cpu", weights_only=False)["state_dict"]
+
+
+def test_panel_port_reproduces_the_offline_evidence():
+    # docs/poker/traces/pretrain_2026-10-31/behaviour_profile.json, LIVE net3_h505000 on
+    # 5xH1-v7, review run-1 seed 91020001, 3,000 deals: mbb -580.1, se 132.1, VPIP 25.11,
+    # committed/VPIP 11.19, premium folds 0.
+    runner = PE.PanelRunner(FROZEN, ["h1v7x5"])
+    h = runner.score({"live": _live_state()}, {"h1v7x5": (91020001, 3000)})["live"]["h1v7x5"]
+    b = PE.behaviour(h)
+    assert round(b["mbb"], 1) == -580.1 and round(b["se_dup"], 1) == 132.1
+    assert round(b["vpip_pct"], 2) == 25.11 and round(b["committed_per_vpip_pct"], 2) == 11.19
+    assert b["premium_first_action_folds"] == 0 and b["deals"] == 3000 and b["hands"] == 18000
+
+
+def test_main_v10_against_itself_is_exactly_zero():
+    runner = PE.PanelRunner(FROZEN, ["v10x5", "mixed5"])
+    out = runner.score({"ref": _live_state()}, {"v10x5": (5, 40), "mixed5": (6, 40)})["ref"]
+    assert float(np.abs(PE.per_deal(out["v10x5"])).max()) == 0.0
+    pr = PE.paired(out["mixed5"], out["mixed5"])
+    assert pr["mbb"] == 0.0 and pr["se"] == 0.0
+
+
+def test_paired_and_composite_math():
+    def fake(per_deal_mbb):
+        h = np.zeros((len(per_deal_mbb) * 6, 8))
+        h[:, PE.H_MBB] = np.repeat(per_deal_mbb, 6)
+        return h
+    cand, ref = fake(np.array([10.0, 30.0, 20.0, 40.0])), fake(np.array([0.0, 10.0, 10.0, 20.0]))
+    pr = PE.paired(cand, ref)
+    d = np.array([10.0, 20.0, 10.0, 20.0])
+    assert abs(pr["mbb"] - 15.0) < 1e-12
+    assert abs(pr["se"] - d.std(ddof=1) / 2.0) < 1e-12
+    assert abs(pr["lcb90"] - (15.0 - 1.645 * pr["se"])) < 1e-12
+    comp = PE.composite([{"mbb": 100.0, "se": 30.0}, {"mbb": -20.0, "se": 40.0}])
+    assert abs(comp["mbb"] - 40.0) < 1e-12 and abs(comp["se"] - 25.0) < 1e-12
+    assert abs(comp["lcb90"] - (40.0 - 1.645 * 25.0)) < 1e-12
+
+
+def test_premium_fold_gate_counts_first_action_folds():
+    h = np.zeros((12, 8))
+    h[3, PE.H_PREM] = 1
+    h[3, PE.H_PREM_FOLD] = 1
+    h[7, PE.H_PREM] = 1
+    b = PE.behaviour(h)
+    assert b["premium_hands"] == 2 and b["premium_first_action_folds"] == 1
+    assert PE.premium_folds({"a": b, "b": PE.behaviour(np.zeros((6, 8)))}) == 1
+    assert PE.premium(("Q", "Q")) and PE.premium(("A", "K")) and PE.premium(("K", "A"))
+    assert not PE.premium(("J", "J")) and not PE.premium(("A", "Q"))
+
+
+def test_panel_names_and_ref():
+    assert PE.panel_opponent("v10x5") == "v10_live" and PE.panel_opponent("h1v7x5") == "h1v7"
+    assert PE.panel_opponent("mixed5") is None
+    assert PE.MAIN_PANELS == ("h1v7x5", "v8x5", "v10x5", "mixed5")
+    assert PE.panel_ids(["mixed5"]) == set(PE.MIXED_POOL)
+    assert find_checkpoint("", V10_LIVE_CANDIDATES) is not None
+
+
+def test_trainer_wiring_has_no_greedy_key_and_pins_v10():
+    src = (HERE / "train.py").read_text()
+    for gone in ("greedy_selfplay", "greedy_baseline", "spike_reason", "Random(777)", "--greedy-every", "--spike-mbb"):
+        assert gone not in src, gone
+    assert "base_ids.append(PE.REF_ID)" in src
+    assert "raise SystemExit(\n        \"MAIN v10 (frozen/v10_live_net3_h505000.pt) not found" in src
+    loop_end = src.index("panel_eval(final=True)")
+    assert src.index("while st[\"hands\"] < target:") < loop_end
+    assert src.index("if any(buf):\n    update(buf)") < loop_end
+
+
+def test_trainer_smoke_writes_panel_artifacts():
+    out = tempfile.mkdtemp(prefix="v11smoke_")
+    proc = subprocess.run(
+        [sys.executable, "train.py", "--hands", "48", "--panel-every", "24", "--panel-screen-deals", "4",
+         "--panel-confirm-deals", "4", "--panel-diag-deals", "2", "--spike-min-hands", "0",
+         "--ckpt-every", "48", "--device", "cpu", "--out", out],
+        capture_output=True, text=True, cwd=str(HERE),
+    )
+    assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-2000:]
+    log = proc.stdout.splitlines()
+    assert log[0] == "======== VERSION poker-v11 ========"
+    assert any(line.startswith("  PANEL h=24 eval=0") for line in log)
+    b = json.loads((Path(out) / "best3.json").read_text())
+    assert b["version"] == "v11" and b["arch"] == "poker-v11" and b["panel_evals"] == 2
+    assert sorted(b["final_confirm"]) == [f"net{i}" for i in range(6)]
+    assert "v10_live" in b["pool"] and len(b["league_best"]) <= 3
+    for row in b["league_best"]:
+        assert row["behaviour"] and set(row["panels"]) == set(PE.MAIN_PANELS)
+        assert sum(v["premium_first_action_folds"] for v in row["behaviour"].values()) == 0
+        assert Path(HERE / row["path"]).exists() or Path(row["path"]).exists()
+    scores = [r["score"] for r in b["league_best"]]
+    assert scores == sorted(scores, reverse=True)
+    header = (Path(out) / "panel.csv").read_text().splitlines()[0].split(",")
+    assert header[:4] == ["table_hands", "eval", "stage", "net"] and "mixed5_cpv" in header
+    ck = torch.load(Path(out) / "latest.pt", map_location="cpu", weights_only=False)
+    assert ck["arch"] == "poker-v11" and ck["panel_state"]["evals"] == 2
+    assert math.isfinite(ck["panel_state"]["panel_s"])
+
+
 if __name__ == "__main__":
     test_raw_mbb_is_platform_mbb()
     test_observe_table_is_100x_v10()
     test_pfsp_weights_identical_on_the_v10_final_table()
     test_train_default_pfsp_scale_is_rescaled()
+    test_panel_names_and_ref()
+    test_paired_and_composite_math()
+    test_premium_fold_gate_counts_first_action_folds()
+    test_main_v10_against_itself_is_exactly_zero()
+    test_panel_port_reproduces_the_offline_evidence()
+    test_trainer_wiring_has_no_greedy_key_and_pins_v10()
+    test_trainer_smoke_writes_panel_artifacts()
     print("v11 ok")
