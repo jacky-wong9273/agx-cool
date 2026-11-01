@@ -222,6 +222,28 @@ def test_running_adv_norm_moments():
     assert abs(mean - 12.0) < 1e-3 and abs(std - 2.0) < 1e-2
 
 
+def test_pilot_compare_pairs_arms_on_the_confirm_deals():
+    base = Path(tempfile.mkdtemp(prefix="v11pilot_"))
+    env = dict(__import__("os").environ, OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
+    common = ["--hands", "48", "--panel-every", "1000", "--panel-screen-deals", "4", "--panel-confirm-deals", "6",
+              "--panel-diag-deals", "2", "--spike-min-hands", "0", "--device", "cpu"]
+    for arm, extra in (("A0", []), ("A1", ["--adv-norm", "running"])):
+        proc = subprocess.run([sys.executable, "train.py", *common, *extra, "--out", str(base / arm)],
+                              capture_output=True, text=True, cwd=str(HERE), env=env)
+        assert proc.returncode == 0, proc.stdout[-1500:] + proc.stderr[-1500:]
+    out = base / "cmp.json"
+    proc = subprocess.run([sys.executable, "pilot_compare.py", str(base / "A0"), str(base / "A1"),
+                           "--fresh", "--fresh-deals", "4", "--out", str(out)],
+                          capture_output=True, text=True, cwd=str(HERE), env=env)
+    assert proc.returncode == 0, proc.stdout[-1500:] + proc.stderr[-1500:]
+    rep = json.loads(out.read_text())
+    assert rep["decision"]["adopt"] in ("A0", "A1")
+    a1 = rep["arms"][1]
+    assert set(a1["best_vs_A0"]["panels"]) == set(PE.MAIN_PANELS)
+    assert a1["best_vs_A0"]["panels"]["mixed5"]["deals"] == 6
+    assert "spearman_composite" in rep["fresh"] and len(rep["fresh"]["candidates"]) >= 2
+
+
 if __name__ == "__main__":
     test_raw_mbb_is_platform_mbb()
     test_observe_table_is_100x_v10()
@@ -236,4 +258,5 @@ if __name__ == "__main__":
     test_trainer_smoke_writes_panel_artifacts()
     test_init_from_v10mix_loads_six_distinct_nets()
     test_running_adv_norm_moments()
+    test_pilot_compare_pairs_arms_on_the_confirm_deals()
     print("v11 ok")
