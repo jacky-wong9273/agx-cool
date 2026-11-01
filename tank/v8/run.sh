@@ -1,7 +1,21 @@
 #!/usr/bin/env bash
-# Jacky's one command for tank v8.12. The full run is:
-#   bash tank/v8/run.sh --full
-# --full plays 40000 rounds x 1200 ticks. Rounds 1-4000 are path-warm on
+# Jacky's one command for tank v8.12a (Amendment A of INTENT_v8_12). The
+# clone-then-RL sequence is train.sbatch; by hand it is:
+#   bash tank/v8/run.sh bc --out runs/v812a/bc
+#   bash tank/v8/run.sh --full --bc-init runs/v812a/bc/bc.pt --out runs/v812a/train
+#   bash tank/v8/run.sh gate --cand runs/v812a/train/checkpoints/<tip.json weights>
+# The first word picks the module: bc (tank.v8.bc, TK-R1), gate
+# (tank.v8.gate_v7, TK-M6 and --fidelity for TK-M5), anything else is the
+# trainer. --full is v8.12a: the v8.12 blocks below with the grass and
+# ability-idle streaks floored at -0.5/tick, the path term
+# phi(d') - phi(d) (phi the integral of the alpha below; a star spawn,
+# another seat's pickup or a wall opening re-baselines with no pay; the
+# idle tick is charged unless d' is a new best), MAIN v7 as a third
+# teacher, teachers seated in odd warm/nets rounds and every late round
+# (4 of {4 nets, v5, v6, v7}), 40 held matches per net picked on
+# checkpoint_score + 1.645*SE, and a fresh-seed re-score of each new tip.
+# The locked v8.12 sheet is --curriculum v812.
+# v8.12 (--curriculum v812) plays 40000 rounds x 1200 ticks. Rounds 1-4000 are path-warm on
 # the platform's one star (not a multi-star populate). Path α/β are
 # 0.04·exp(1-u) and 0.06·exp(u), u = clip(d/40, 0, 1), d the length after
 # the step. Warm elevates α0/β0 to 0.16/0.24 and anneals them to 0.04/0.06.
@@ -82,12 +96,16 @@
 # are not rebuilt, except the four new ones at the v8.8 4-to-8 copy.
 # See docs/tank/v8/TRAINING.md.
 set -euo pipefail
-echo "======== VERSION tank-v8.10 ========"
 VER="$(cd "$(dirname "$0")" && pwd)"
+echo "======== VERSION tank-$(tr -d '[:space:]' < "$VER/VERSION") ========"
 # Parent of the tank/ package. Copying tank/ is enough; no other repo path is required.
 ROOT="$(cd "$VER/../.." && pwd)"
 cd "$ROOT"
 export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONUNBUFFERED=1
 python3 -m pip install -r "$VER/requirements.txt"
-exec python3 -m tank.v8.train "$@"
+case "${1:-}" in
+  bc) shift; exec python3 -m tank.v8.bc "$@" ;;
+  gate) shift; exec python3 -m tank.v8.gate_v7 "$@" ;;
+  *) exec python3 -m tank.v8.train "$@" ;;
+esac
