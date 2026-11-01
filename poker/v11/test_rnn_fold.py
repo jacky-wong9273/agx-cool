@@ -278,11 +278,11 @@ def test_fold_dist_abort_and_heat_default_off():
 
 
 def test_resume_refuses_mlp_checkpoint():
-    out = tempfile.mkdtemp(prefix="v10mlp_")
+    out = tempfile.mkdtemp(prefix="v11mlp_")
     latest = Path(out) / "latest.pt"
     torch.save({
-        "arch": "poker-v10",
-        "version": "v10",
+        "arch": "poker-v11",
+        "version": "v11",
         "d_in": 120,
         "feat_bump": 0,
         "nets": [{
@@ -325,8 +325,8 @@ def test_js_gelu_and_rnn_parity_and_export_budget():
         "d_in": feat_dim(),
         "hidden": HIDDEN,
         "seats": 6,
-        "arch": "poker-v10",
-        "version": "v10",
+        "arch": "poker-v11",
+        "version": "v11",
         "trunk": "gru",
     }, ckpt)
     js = "/tmp/gru_parity.js"

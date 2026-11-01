@@ -1,4 +1,4 @@
-"""Train-loop clocks for poker-v10. Not a tip.
+"""Train-loop clocks for poker-v11 (unchanged from v10). Not a tip.
 
 `frac` is table-hands / target, the same clock the aux terms already use.
 These helpers do not write checkpoints and do not touch the tip schema.

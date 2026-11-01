@@ -32,7 +32,7 @@ def repo_root():
 
 
 def _search_bases():
-    # Version folder first, so copying poker/v10 is enough.
+    # Version folder first, so copying poker/v11 is enough.
     return (version_dir(), Path.cwd(), repo_root())
 
 
@@ -199,7 +199,7 @@ def checkpoint_feat_mismatch(ck, d_in):
     except (TypeError, ValueError):
         return f"feat_bump={bump!r} is not an integer"
     if bump_i != 0:
-        return f"feat_bump={bump_i} (v10 cuts keep feat-bump 0 and d_in={d_in})"
+        return f"feat_bump={bump_i} (v10/v11 cuts keep feat-bump 0 and d_in={d_in})"
     got = ck.get("d_in", None)
     if got is None:
         got = args.get("d_in", d_in)

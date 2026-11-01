@@ -335,7 +335,7 @@ def test_escalator_pfsp_floor_and_cap():
 
 
 def test_resume_refuses_feat_bump():
-    assert checkpoint_feat_mismatch({"arch": "poker-v10"}, 120) is None
+    assert checkpoint_feat_mismatch({"arch": "poker-v11"}, 120) is None
     assert checkpoint_feat_mismatch({"feat_bump": 0, "d_in": 120}, 120) is None
     why = checkpoint_feat_mismatch({"feat_bump": 1, "d_in": 120}, 120)
     assert why and "feat_bump" in why
@@ -475,7 +475,7 @@ def test_fold_dist_continues_when_fold_mass_is_half():
     streak, decision = _fold_windows(10_000_000, [0.50, 0.20, 0.20, 0.10], 5)
     assert decision is None
     assert streak == 0
-    assert checkpoint_blocks_resume({"arch": "poker-v10", "version": "v10"}) is False
+    assert checkpoint_blocks_resume({"arch": "poker-v11", "version": "v11"}) is False
 
 
 def test_heat_fold_bias_anneals_to_residual():

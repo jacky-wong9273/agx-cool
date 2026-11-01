@@ -1,4 +1,4 @@
-"""Export a poker-v10 GRU snapshot to one AGX act(view) JS file.
+"""Export a poker-v11 GRU snapshot to one AGX act(view) JS file.
 
 The body lives in cont_export.py: single-layer GRU, GELU, and a hand-history
 recompute so act(view) does not need a persisted hidden state. This file does

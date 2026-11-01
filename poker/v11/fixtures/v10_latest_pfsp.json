@@ -1,0 +1,239 @@
+{
+ "source": "train/poker-v10 @ b8fc33d7 poker/v10/runs/full_4080_v10_rnnfold/latest.pt",
+ "units": "v10 trainer units: sum_mbb accumulated as delta/10 (100x too small)",
+ "table_hands": 20000000,
+ "args": {
+  "pfsp_floor": 0.05,
+  "pfsp_power": 1.0,
+  "pfsp_mbb_scale": 100.0,
+  "escalator_floor": 0.4,
+  "escalator_cap": 1.5
+ },
+ "pfsp": {
+  "discrete_v1": {
+   "hands": 16662660,
+   "sum_mbb": 134330045.9000602,
+   "losses": 5559904
+  },
+  "v8": {
+   "hands": 16704372,
+   "sum_mbb": 12186182.499995844,
+   "losses": 5206071
+  },
+  "esc5": {
+   "hands": 16762608,
+   "sum_mbb": 83874760.9000059,
+   "losses": 4874016
+  },
+  "h1v7": {
+   "hands": 15529295,
+   "sum_mbb": 40619958.79998087,
+   "losses": 4622713
+  },
+  "esc3": {
+   "hands": 16727079,
+   "sum_mbb": 313492499.20019,
+   "losses": 4909719
+  },
+  "esc4": {
+   "hands": 16775789,
+   "sum_mbb": 76583361.79998288,
+   "losses": 4850743
+  },
+  "best:net1_h50000_mbb-2.pt": {
+   "hands": 3100,
+   "sum_mbb": 11938.79999999998,
+   "losses": 1595
+  },
+  "best:net2_h50000_mbb+12.pt": {
+   "hands": 83240,
+   "sum_mbb": -773133.7999999986,
+   "losses": 44826
+  },
+  "best:net4_h50000_mbb-2.pt": {
+   "hands": 3690,
+   "sum_mbb": -35204.69999999998,
+   "losses": 1934
+  },
+  "best:net2_h55000_mbb+6.pt": {
+   "hands": 41012,
+   "sum_mbb": -784897.1000000029,
+   "losses": 21400
+  },
+  "best:net5_h55000_mbb-0.pt": {
+   "hands": 4001,
+   "sum_mbb": -82352.40000000002,
+   "losses": 2067
+  },
+  "best:net2_h60000_mbb+5.pt": {
+   "hands": 3818,
+   "sum_mbb": -52271.70000000001,
+   "losses": 1978
+  },
+  "best:net2_h65000_mbb+5.pt": {
+   "hands": 16607,
+   "sum_mbb": -322481.4999999999,
+   "losses": 8766
+  },
+  "best:net3_h85000_mbb+6.pt": {
+   "hands": 12020,
+   "sum_mbb": -285596.5000000002,
+   "losses": 6189
+  },
+  "best:net3_h100000_mbb+16.pt": {
+   "hands": 64658,
+   "sum_mbb": -771971.5999999981,
+   "losses": 28050
+  },
+  "best:net3_h105000_mbb+12.pt": {
+   "hands": 3694,
+   "sum_mbb": -42835.6,
+   "losses": 1857
+  },
+  "best:net3_h110000_mbb+16.pt": {
+   "hands": 61560,
+   "sum_mbb": -886425.2000000019,
+   "losses": 26009
+  },
+  "best:net2_h155000_mbb+13.pt": {
+   "hands": 18629,
+   "sum_mbb": -107125.19999999998,
+   "losses": 6886
+  },
+  "best:net3_h185000_mbb+23.pt": {
+   "hands": 25431,
+   "sum_mbb": -166899.29999999976,
+   "losses": 8727
+  },
+  "best:net5_h185000_mbb+20.pt": {
+   "hands": 5802,
+   "sum_mbb": -26549.699999999997,
+   "losses": 2109
+  },
+  "best:net3_h190000_mbb+22.pt": {
+   "hands": 16936,
+   "sum_mbb": -148412.10000000003,
+   "losses": 5900
+  },
+  "best:net3_h195000_mbb+26.pt": {
+   "hands": 24203,
+   "sum_mbb": -198991.49999999988,
+   "losses": 8131
+  },
+  "best:net2_h215000_mbb+22.pt": {
+   "hands": 3032,
+   "sum_mbb": -16299.600000000004,
+   "losses": 973
+  },
+  "best:net3_h220000_mbb+34.pt": {
+   "hands": 36946,
+   "sum_mbb": -182769.99999999983,
+   "losses": 11626
+  },
+  "best:net5_h225000_mbb+35.pt": {
+   "hands": 54495,
+   "sum_mbb": -357686.8000000001,
+   "losses": 17230
+  },
+  "best:net5_h230000_mbb+27.pt": {
+   "hands": 10264,
+   "sum_mbb": -108181.29999999999,
+   "losses": 3275
+  },
+  "best:net5_h245000_mbb+28.pt": {
+   "hands": 3203,
+   "sum_mbb": -43407.8,
+   "losses": 1061
+  },
+  "best:net3_h250000_mbb+29.pt": {
+   "hands": 13090,
+   "sum_mbb": -86353.89999999992,
+   "losses": 4264
+  },
+  "best:net5_h270000_mbb+34.pt": {
+   "hands": 3257,
+   "sum_mbb": -9466.899999999994,
+   "losses": 1038
+  },
+  "best:net5_h275000_mbb+40.pt": {
+   "hands": 56404,
+   "sum_mbb": -410441.5000000008,
+   "losses": 18594
+  },
+  "best:net5_h280000_mbb+41.pt": {
+   "hands": 58622,
+   "sum_mbb": -285169.59999999957,
+   "losses": 19327
+  },
+  "best:net1_h310000_mbb+52.pt": {
+   "hands": 96492,
+   "sum_mbb": -349999.9,
+   "losses": 31999
+  },
+  "best:net5_h355000_mbb+42.pt": {
+   "hands": 25005,
+   "sum_mbb": -168007.79999999996,
+   "losses": 8109
+  },
+  "best:net3_h365000_mbb+45.pt": {
+   "hands": 25205,
+   "sum_mbb": -149248.99999999962,
+   "losses": 8186
+  },
+  "best:net3_h390000_mbb+63.pt": {
+   "hands": 79503,
+   "sum_mbb": -251024.69999999955,
+   "losses": 25357
+  },
+  "best:net3_h400000_mbb+51.pt": {
+   "hands": 6944,
+   "sum_mbb": -8375.199999999972,
+   "losses": 2336
+  },
+  "best:net5_h410000_mbb+51.pt": {
+   "hands": 7242,
+   "sum_mbb": -50962.00000000004,
+   "losses": 2325
+  },
+  "best:net3_h420000_mbb+77.pt": {
+   "hands": 97263,
+   "sum_mbb": -340818.9000000004,
+   "losses": 32340
+  },
+  "best:net3_h455000_mbb+75.pt": {
+   "hands": 66084,
+   "sum_mbb": -257463.19999999975,
+   "losses": 21733
+  },
+  "best:net3_h505000_mbb+96.pt": {
+   "hands": 15448973,
+   "sum_mbb": 46073979.69997526,
+   "losses": 4867376
+  },
+  "best:net3_h545000_mbb+83.pt": {
+   "hands": 17625,
+   "sum_mbb": -4257.59999999999,
+   "losses": 6035
+  },
+  "best:net3_h555000_mbb+77.pt": {
+   "hands": 8181,
+   "sum_mbb": -46443.50000000001,
+   "losses": 2711
+  },
+  "best:net3_h565000_mbb+87.pt": {
+   "hands": 148612,
+   "sum_mbb": -484851.49999999953,
+   "losses": 47923
+  },
+  "best:net3_h570000_mbb+92.pt": {
+   "hands": 15214917,
+   "sum_mbb": 68455815.2999511,
+   "losses": 4726706
+  },
+  "best:net3_h770000_mbb+92.pt": {
+   "hands": 15253748,
+   "sum_mbb": 23523382.10000195,
+   "losses": 4680699
+  }
+ }
+}

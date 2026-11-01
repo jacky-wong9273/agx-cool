@@ -1,6 +1,9 @@
-"""poker-v10 trainer. Not a tip. Does not post and does not touch poker/runscript.js.
+"""poker-v11 trainer. Not a tip. Does not post and does not touch poker/runscript.js.
 
-VERSION=v10. Six learnable continuous nets, plus a frozen pool, sit as 12
+VERSION=v11. Same learner and reward as v10; v11 changes selection, the
+frozen pool, batch plumbing and logging (docs/poker/PLAN_v11_pretrain_2026-10-31.md).
+
+Six learnable continuous nets, plus a frozen pool, sit as 12
 slots shuffled into two 6-max tables every pair. Experience is GAE(λ) on the
 learnable seats only, and the update is clipped PPO. The raise head is the
 continuous-v1 latent (not 0.5/1/2 pot buckets). Stacks reset to 100bb inside
@@ -90,7 +93,7 @@ from schedule import (
 from tables import learnable_returns, play_tables
 
 
-p = argparse.ArgumentParser(description="poker-v10 league + GAE/PPO trainer (not a tip)")
+p = argparse.ArgumentParser(description="poker-v11 league + GAE/PPO trainer (not a tip)")
 p.add_argument("--hands", type=int, default=20000, help="table-hands (even). 20000000 = 10M seat-hands per learnable bot")
 p.add_argument("--seats", type=int, default=6, choices=(6,), help="live 6-max; two tables of 6")
 p.add_argument("--hidden", type=int, default=HIDDEN, help="GRU hidden size. 128 is the provisional width that fits the AGX tip budget.")
@@ -154,7 +157,7 @@ p.add_argument("--seed", type=int, default=20261018)
 p.add_argument("--out", default="runs/run0")
 p.add_argument("--resume", action="store_true")
 a = p.parse_args()
-print("======== VERSION poker-v10 ========", flush=True)
+print("======== VERSION poker-v11 ========", flush=True)
 
 if a.tables < 2 or a.tables % 2:
     raise SystemExit("--tables must be an even integer >= 2 (pairs of 6-max tables)")
@@ -211,7 +214,7 @@ expect_params = trunk_param_count(D, a.hidden)
 if n_params != expect_params or D != 120:
     raise SystemExit(
         f"unexpected arch params={n_params} expected={expect_params} d_in={D}; "
-        "v10 learnable trunk is one GRU + GELU projection"
+        "v11 learnable trunk is one GRU + GELU projection (same as v10)"
     )
 
 pop = Population()
@@ -323,8 +326,8 @@ def pack_net(net, hands, score, eligible, extra=None):
         "d_in": D,
         "hidden": a.hidden,
         "seats": 6,
-        "arch": "poker-v10",
-        "version": "v10",
+        "arch": "poker-v11",
+        "version": "v11",
         "trunk": "gru",
         "activation": "gelu",
         "n_actions": 4,
@@ -343,10 +346,10 @@ def save_torch(path, payload):
 
 if a.resume and os.path.exists(a.out + "/latest.pt"):
     ck = torch.load(a.out + "/latest.pt", map_location=dev, weights_only=False)
-    if ck.get("arch") != "poker-v10" or ck.get("version") != "v10":
+    if ck.get("arch") != "poker-v11" or ck.get("version") != "v11":
         raise SystemExit(
             f"refusing to resume {a.out}/latest.pt arch={ck.get('arch')!r}. "
-            "v9 is the continuous-v1 20M run and is not this trainer. Start a fresh --out."
+            "Only a poker-v11 latest.pt resumes here. Start a fresh --out."
         )
     pi = ck["nets"][0]["pi.weight"]
     if tuple(pi.shape) != tuple(nets[0].pi.weight.shape) or "size.weight" not in ck["nets"][0]:
@@ -355,7 +358,7 @@ if a.resume and os.path.exists(a.out + "/latest.pt"):
     if gru_w is None:
         raise SystemExit(
             "refusing to resume: checkpoint has no GRU trunk. "
-            "poker-v10 ReLU MLP checkpoints are incompatible with the GRU+GELU trunk. "
+            "ReLU MLP checkpoints are incompatible with the GRU+GELU trunk. "
             "Start a fresh --out. Do not load an old .pt into this run."
         )
     if int(gru_w.shape[1]) != D or int(gru_w.shape[0]) != 3 * a.hidden:
@@ -536,8 +539,8 @@ def save_latest():
         "roll": [list(r) for r in roll],
         "roll_train": [list(r) for r in roll_train],
         "args": vars(a),
-        "arch": "poker-v10",
-        "version": "v10",
+        "arch": "poker-v11",
+        "version": "v11",
         "trunk": "gru",
         "activation": "gelu",
         "d_in": D,
@@ -640,8 +643,8 @@ def consider(i, score, vs_means):
 
 def write_best3(vs_means):
     payload = {
-        "version": "v10",
-        "arch": "poker-v10",
+        "version": "v11",
+        "arch": "poker-v11",
         "table_hands": st["hands"],
         "seat_hands_per_bot": st["hands"] // 2,
         "note": (
@@ -659,7 +662,7 @@ def write_best3(vs_means):
 
 counts_sem = counter_semantics(target)
 print(
-    f"VERSION=v10 arch=poker-v10 device={dev} d_in={D} hidden={a.hidden} params/net={n_params} "
+    f"VERSION=v11 arch=poker-v11 device={dev} d_in={D} hidden={a.hidden} params/net={n_params} "
     f"seats=6 tables/iter={a.tables} hands={target} "
     f"seat_hands_per_bot={counts_sem['seat_hands_per_bot']} "
     f"learnable_seat_hands={counts_sem['learnable_seat_hands']} "

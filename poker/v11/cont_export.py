@@ -8,7 +8,7 @@ hero decision sequence from the hand history and replays the GRU from h = 0.
 Nothing in the file asks the platform to store h.
 
 Production budget (tip, not the train box). This tree's only written source
-cap is 4096 KiB. docs/poker is not on train/poker-v10, and no tighter KiB
+cap is 4096 KiB. docs/poker is not on train/poker-v11, and no tighter KiB
 figure is recorded here. A ranked match is 240 hands; the old MLP smoke on
 this tree was 0.176 ms/act. The act budgets below are the HARD-BLOCK CPU
 gate: mean over fixture spots, and the slowest single act in that sample.
@@ -25,9 +25,9 @@ AGX_ACT_MS_MEAN = 20.0
 AGX_ACT_MS_WORST = 50.0
 
 JS_TMPL = r'''/* METHOD
-Category: Neural policy (poker-v10, single-layer GRU __D__->__H__ then Linear->GELU -> 4 class logits + size mu/log_std), greedy, weights inlined. 6-max tip-bound. NOT A TIP.
+Category: Neural policy (poker-v11, single-layer GRU __D__->__H__ then Linear->GELU -> 4 class logits + size mu/log_std), greedy, weights inlined. 6-max tip-bound. NOT A TIP.
 Approach: each act(view) recomputes this seat's decision sequence from the hand action history and replays the GRU from h=0. No platform-persisted hidden state. Legal-action masking; argmax class. Raise/bet size is z=mu mapped onto [minRaiseTo, maxRaiseTo-1], with z=0 a 1x pot size. all-in stays legal when chips remain even if canRaise is false. Non-finite or thrown act returns passive.
-Data & training: v10 league (6 learnable GRU nets + frozen PFSP) on two 6-max tables, GAE(lambda)+clipped PPO, continuous raise. v8 MAIN stays the live tip. v9 is held. No external data. Not the tip.
+Data & training: v11 league (6 learnable GRU nets + frozen PFSP with MAIN v10 pinned) on two 6-max tables, GAE(lambda)+clipped PPO, continuous raise; snapshots picked by a duplicate panel vs MAIN v10. v10 MAIN stays the live tip. No external data. Not the tip.
 END */
 const W = __WEIGHTS__;
 const R_ = '23456789TJQKA', S_ = 'shdc', POSN = ['BTN','SB','BB','UTG','HJ','CO'], STREETS = ['preflop','flop','turn','river'];
