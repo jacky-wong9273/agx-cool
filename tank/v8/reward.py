@@ -122,6 +122,10 @@ from tank.v8.constants import (
     V812_SHOOT_BREAK,
     V812_SHOOT_KILL,
     V812_SIGHT_CHEB,
+    V812A_ABILITY_IDLE_BIND,
+    V812A_ABILITY_IDLE_FLOOR,
+    V812A_GRASS_BIND,
+    V812A_GRASS_FLOOR,
     MAX_HP,
     SOLID,
     WASTED_SHOT,
@@ -726,6 +730,63 @@ def v812_path_shaping(
     if opened > 0.0:
         return -beta * opened
     return 0.0
+
+
+def v812a_grass_idle_pay(ticks: int) -> float:
+    """``max(0.5 − 0.5·exp(t/50), −0.5)``. Equal to ``grass_idle_pay`` for t ≤ 34.
+
+    From t = 35 the floor is returned without evaluating exp.
+    """
+    if ticks <= 0:
+        return 0.0
+    if int(ticks) >= int(V812A_GRASS_BIND):
+        return float(V812A_GRASS_FLOOR)
+    return max(grass_idle_pay(ticks), float(V812A_GRASS_FLOOR))
+
+
+def v812a_ability_idle(ticks: int) -> float:
+    """``max(−0.2·exp(t/50), −0.5)``. Equal to ``v811_ability_idle`` for t ≤ 45.
+
+    From t = 46 the floor is returned without evaluating exp.
+    """
+    if ticks <= 0:
+        return 0.0
+    if int(ticks) >= int(V812A_ABILITY_IDLE_BIND):
+        return float(V812A_ABILITY_IDLE_FLOOR)
+    return max(v811_ability_idle(ticks), float(V812A_ABILITY_IDLE_FLOOR))
+
+
+def v812a_path_phi(
+    d: float,
+    alpha0: float | None = None,
+    gamma: float | None = None,
+    d_max: float | None = None,
+) -> float:
+    """Φ(d) = −∫0^d α(x) dx with the locked α(x) = α0·exp(γ(1 − x/d_max)).
+
+    Past ``d_max`` the slope stays α0, so the unreachable sentinel (42) is
+    finite. Φ(0) = 0 and Φ falls as ``d`` grows, so closing a cell pays
+    α at that distance and opening it costs the same.
+    """
+    a0 = float(V812_PATH_ALPHA0 if alpha0 is None else alpha0)
+    g = float(V812_PATH_GAMMA if gamma is None else gamma)
+    bound = float(V812_PATH_D_MAX if d_max is None else d_max)
+    x = max(0.0, float(d))
+    k = a0 * math.exp(g) * bound / g
+    if x <= bound:
+        return -k * (1.0 - math.exp(-g * x / bound))
+    return -k * (1.0 - math.exp(-g)) - a0 * (x - bound)
+
+
+def v812a_path_shaping(
+    dist_before: float,
+    dist_after: float,
+    alpha0: float | None = None,
+    gamma: float | None = None,
+    d_max: float | None = None,
+) -> float:
+    """``Φ(d′) − Φ(d)``. A step and its reverse sum to exactly 0; a longer loop sums to 0 up to rounding."""
+    return v812a_path_phi(dist_after, alpha0, gamma, d_max) - v812a_path_phi(dist_before, alpha0, gamma, d_max)
 
 
 def v812_active(effect: bool, cast: bool, stars: float, kills: float) -> tuple[float, float]:
