@@ -1194,8 +1194,16 @@ class TrainScheduleTests(unittest.TestCase):
         apply_defaults(full)
         self.assertFalse(full.smoke)
         self.assertEqual(full.rounds, V812_ROUNDS)
+        # --full is v8.12a: the v812 blocks and sheet with Amendment A switched on.
         self.assertEqual(full.curriculum, "v812")
+        self.assertTrue(full.v812a)
         self.assertEqual(full.reward_sheet, "v812")
+        locked = parse_args(["--full", "--curriculum", "v812"])
+        apply_defaults(locked)
+        self.assertEqual(locked.curriculum, "v812")
+        self.assertFalse(locked.v812a)
+        self.assertEqual(locked.rounds, V812_ROUNDS)
+        self.assertEqual((locked.eval_rounds, locked.scripted_tables, locked.pick_z), (3, 3, 0.0))
         kept_v811 = parse_args(["--full", "--curriculum", "v811"])
         apply_defaults(kept_v811)
         self.assertEqual(kept_v811.curriculum, "v811")
@@ -1265,8 +1273,11 @@ class TrainScheduleTests(unittest.TestCase):
         apply_defaults(legacy)
         self.assertEqual(legacy.bridge, 0)
         self.assertEqual(full.eval_every, 20)
-        self.assertEqual(full.eval_rounds, 3)
-        self.assertEqual(full.scripted_tables, 3)
+        self.assertEqual(full.eval_rounds, 20)
+        self.assertEqual(full.scripted_tables, 80)
+        self.assertAlmostEqual(full.pick_z, 1.645)
+        self.assertEqual(legacy.eval_rounds, 3)
+        self.assertEqual(legacy.scripted_tables, 3)
         self.assertEqual(full.hidden, 128)
         self.assertEqual((full.engine, full.map, full.shell_rules), ("platform", "platform", "platform"))
         self.assertEqual((legacy.engine, legacy.map, legacy.shell_rules), ("v8.2", "arena", "v8.2"))
@@ -1296,12 +1307,16 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertFalse(hasattr(full, "frozen_place_ceiling"))
         self.assertEqual(full.league, "v86")
         self.assertEqual(full.farmers, 0)
-        plans = scripted_plans(full)
+        plans = scripted_plans(locked)
         self.assertEqual(len(plans), 3)
         self.assertEqual(
             [bots for bots, _seed in plans],
             [[0, V810_EARLY.v5, V810_EARLY.v6, 1], [1, V810_EARLY.v5, V810_EARLY.v6, 2], [2, V810_EARLY.v5, V810_EARLY.v6, 3]],
         )
+        amended = scripted_plans(full)
+        self.assertEqual(len(amended), 80)
+        self.assertEqual([bots for bots, _seed in amended[:5]], [[i % 4, 6, 4, 5] for i in range(5)])
+        self.assertEqual([sum(1 for bots, _ in amended if bots[0] == i) for i in range(4)], [20, 20, 20, 20])
         self.assertEqual(
             [bots for bots, _seed in scripted_plans(v89)],
             [[0, V89_EARLY.v5, V89_EARLY.v6, 1], [1, V89_EARLY.v5, V89_EARLY.v6, 2], [2, V89_EARLY.v5, V89_EARLY.v6, 3]],

@@ -355,6 +355,16 @@ from tank.v8.constants import (
     V812_MOVE_STAR,
     V812_MOVE_STAR_SHARE,
     V812_SHOOT_BREAK,
+    V812A_ABILITY_IDLE_FLOOR,
+    V812A_BC_KL0,
+    V812A_BC_KL_ROUNDS,
+    V812A_EVAL_ROUNDS,
+    V812A_FRESH_SEED_OFFSET,
+    V812A_GRASS_FLOOR,
+    V812A_PICK_Z,
+    V812A_POOL,
+    V812A_SCRIPTED_TABLES,
+    V812A_V7,
     SAMPLE_EARLY_EVERY,
     SAMPLE_EARLY_ROUNDS,
     SAMPLE_LATE_EVERY,
@@ -417,6 +427,7 @@ class League:
     hunter: int
     v5: int
     v6: int
+    v7: int = -1
 
     def is_net(self, bot: int) -> bool:
         return 0 <= bot < self.n_nets
@@ -537,6 +548,35 @@ V811_LATE = _v810_league(len(V810_POOL), name="v811")
 # v8.12 keeps the four nets and the v5+v6 late pool. The name is v812.
 V812_EARLY = _v810_league(V810_N_NETS, name="v812")
 V812_LATE = _v810_league(len(V810_POOL), name="v812")
+
+
+def _v812a_league() -> League:
+    """v8.12a: the four nets plus v5, v6, and MAIN v7 (``frozen/v7.js``), all run long.
+
+    One roster for the whole run, because the teachers sit from round 1
+    (TK-R2). The frozen pool loads all three at the start.
+    """
+    teachers = {
+        V810_V5: ("v5", "shield", "v5.js"),
+        V810_V6: ("v6", "shield", "v6.js"),
+        V812A_V7: ("v7", "shield", "v7.js"),
+    }
+    return League(
+        name="v812a",
+        n_nets=V810_N_NETS,
+        n_locked=V810_N_NETS,
+        n_bots=len(V812A_POOL),
+        skills=tuple(V89_SKILLS),
+        teachers=teachers,
+        edge=-1,
+        hunter=-1,
+        v5=V810_V5,
+        v6=V810_V6,
+        v7=V812A_V7,
+    )
+
+
+V812A = _v812a_league()
 EDGE = V86.edge
 HUNTER = V86.hunter
 V5 = V86.v5
@@ -607,12 +647,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     p.add_argument(
         "--curriculum",
-        choices=("v812", "v811", "v810", "v89", "v88", "v87", "stages", "v86"),
+        choices=("v812a", "v812", "v811", "v810", "v89", "v88", "v87", "stages", "v86"),
         default=None,
         help=(
-            "v812: 40000 rounds, 4000 path-warm, 28000 nets-only, 8000 late, "
-            "parallel trunks and the v8.12 reward sheet (default for --full rank "
-            "on the v86 league). "
+            "v812a: the v812 blocks and dials with Amendment A (default for --full rank "
+            "on the v86 league): grass and ability-idle floors at -0.5/tick, the "
+            "potential path term with the new-best idle rule, MAIN v7 as a teacher, "
+            "teachers seated in odd warm/nets rounds and every late round, 40 held "
+            "matches per net, pick on the upper bound, a fresh-seed re-score of the tip. "
+            "v812: the locked v8.12 sheet, kept byte-for-byte as the ablation: "
+            "40000 rounds, 4000 path-warm, 28000 nets-only, 8000 late, "
+            "parallel trunks and the v8.12 reward sheet. "
             "v811: 80000 rounds, the v8.10 blocks, parallel trunks and the v8.11 "
             "reward sheet. "
             "v810: the same 80000 rounds on the v8.9 sheet and the sequential trunks. "
@@ -801,6 +846,32 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--skip-eval", action="store_true")
     p.add_argument("--skip-frozen", action="store_true", help="debug only: replace v5/v6 with idle waits")
     p.add_argument("--log", default=None, help="append the console log to this file; default is a UTC-stamped txt")
+    p.add_argument(
+        "--pick-z",
+        type=float,
+        default=None,
+        help=(
+            "held pick on checkpoint_score + z*SE(place); default "
+            f"{V812A_PICK_Z:g} on v812a, 0 (the point reading) otherwise"
+        ),
+    )
+    p.add_argument(
+        "--bc-init",
+        default=None,
+        help="TK-R1: load this bc.py state dict into every net before RL and use it as the KL reference",
+    )
+    p.add_argument(
+        "--bc-kl0",
+        type=float,
+        default=None,
+        help=f"TK-R1: beta of KL(pi || pi_BC) per trunk at round 1; default {V812A_BC_KL0:g} with --bc-init",
+    )
+    p.add_argument(
+        "--bc-kl-rounds",
+        type=int,
+        default=V812A_BC_KL_ROUNDS,
+        help="TK-R1: beta anneals linearly to 0 by this round",
+    )
     return p.parse_args(argv)
 
 
@@ -1546,6 +1617,35 @@ def v812_seating(round_no: int, league: League) -> tuple[str, list[list[int]]]:
     return "balanced-4of6", [seats]
 
 
+def v812a_cycle(league: League | None = None) -> tuple[tuple[int, ...], ...]:
+    """Every 4-subset of {nets, v5, v6, v7}, lexicographic. 35 blocks, each id in 20."""
+    league = league or V812A
+    pool = tuple(range(league.n_nets)) + (int(league.v5), int(league.v6), int(league.v7))
+    return tuple(tuple(combo) for combo in itertools.combinations(pool, 4))
+
+
+def v812a_seating(round_no: int, league: League) -> tuple[str, list[list[int]]]:
+    """TK-R2. Warm and nets-only: even rounds are the four nets, odd rounds walk the 4-of-7 cycle.
+
+    Late: the 4-of-7 cycle every round, from the late start. Seat order
+    rotates by the cycle offset, so over 140 steps every block sits in
+    every rotation. One match, no duplicate id.
+    """
+    number = max(int(round_no), 1)
+    if number >= V812_LATE_START:
+        offset = number - V812_LATE_START
+    elif number % 2 == 0:
+        return "quad", [list(range(league.n_nets))]
+    else:
+        offset = (number - 1) // 2
+    cycle = v812a_cycle(league)
+    seats = list(cycle[offset % len(cycle)])
+    shift = offset % 4
+    if shift:
+        seats = seats[shift:] + seats[:shift]
+    return "teachers-4of7", [seats]
+
+
 def v810_eval_due(round_no: int) -> bool:
     """No held check in warm. Every 500 nets-only rounds, every 200 late rounds."""
     number = int(round_no)
@@ -1685,10 +1785,6 @@ def apply_defaults(args: argparse.Namespace) -> None:
     args.smoke = smoke and not args.full
     if args.ticks is None:
         args.ticks = 100 if args.smoke else 1200
-    if args.eval_rounds is None:
-        args.eval_rounds = 1 if args.smoke else 3
-    if args.scripted_tables is None:
-        args.scripted_tables = 1 if args.smoke else 3
     if args.league == "v85":
         if int(args.farmers) != 0:
             raise SystemExit("--league v85 is the v8.5 roster. It does not take --farmers.")
@@ -1698,13 +1794,34 @@ def apply_defaults(args: argparse.Namespace) -> None:
         # v8.11 is the rank run on the default league. v8.10 and v8.9 are explicit.
         # v8.5 (--league v85) and the v8.2 reward keep the bridge unless set.
         if args.full and args.reward == "rank" and args.league == "v86":
-            args.curriculum = "v812"
+            args.curriculum = "v812a"
         else:
             args.curriculum = "v86"
+    # v8.12a runs every v812 branch (blocks, LR, path knobs, eval cadence) and
+    # switches the amended pieces on ``args.v812a``.
+    args.v812a = args.curriculum == "v812a"
+    if args.v812a:
+        args.curriculum = "v812"
     if args.curriculum not in ("v812", "v811", "v810", "v89", "v88", "v87", "stages", "v86"):
         raise SystemExit(
-            f"--curriculum must be v812, v811, v810, v89, v88, v87, stages, or v86, got {args.curriculum}"
+            f"--curriculum must be v812a, v812, v811, v810, v89, v88, v87, stages, or v86, got {args.curriculum}"
         )
+    if args.eval_rounds is None:
+        args.eval_rounds = 1 if args.smoke else (V812A_EVAL_ROUNDS if args.v812a else 3)
+    if args.scripted_tables is None:
+        args.scripted_tables = 1 if args.smoke else (V812A_SCRIPTED_TABLES if args.v812a else 3)
+    if args.pick_z is None:
+        args.pick_z = V812A_PICK_Z if args.v812a else 0.0
+    if not (args.pick_z >= 0 and math.isfinite(args.pick_z)):
+        raise SystemExit(f"--pick-z must be a finite number >= 0, got {args.pick_z}")
+    if args.bc_kl0 is None:
+        args.bc_kl0 = V812A_BC_KL0 if args.bc_init else 0.0
+    if not (args.bc_kl0 >= 0 and math.isfinite(args.bc_kl0)):
+        raise SystemExit(f"--bc-kl0 must be a finite number >= 0, got {args.bc_kl0}")
+    if args.bc_kl_rounds < 1:
+        raise SystemExit(f"--bc-kl-rounds must be >= 1, got {args.bc_kl_rounds}")
+    if args.bc_init and args.curriculum not in ("v811", "v812"):
+        raise SystemExit("--bc-init loads a parallel-trunk net; use --curriculum v812a, v812, or v811")
     if args.curriculum in ("v88", "v89", "v810", "v811", "v812") and args.league != "v86":
         raise SystemExit(
             f"--curriculum {args.curriculum} has its own roster. Use --curriculum v87 with --league v85."
@@ -2516,6 +2633,7 @@ def play_round(
             path_closer=path_closer,
             path_farther=path_farther,
             path_wave_cap=path_wave_cap,
+            v812a=bool(getattr(args, "v812a", False)),
         )
         seats = []
         for seat, bot in enumerate(bots):
@@ -2805,6 +2923,8 @@ def play_round(
                     "role_rewards": {k: float(match.role_totals[seat][k]) for k in ("move", "shoot", "ability")},
                 }
             )
+            if match.v812a:
+                seat_rows[-1]["counters"] = {k: int(v) for k, v in tank.v812a_counts.items()}
         highlights = []
         for item in match.highlights:
             row = dict(item)
@@ -3319,8 +3439,32 @@ def ppo_update_split(net: SplitNet, opt, trs: list[TR], args, device: str, entro
     return {"loss": last, "n": n, "nonfinite": nonfinite, "steps": steps, "kl_stop": kl_stop, **diag}
 
 
+def masked_kl(logits_p: torch.Tensor, logits_q: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+    """Row-wise KL(p ‖ q) over the legal actions of one head."""
+    lp = torch.log_softmax(masked_logits(logits_p, mask), dim=-1)
+    lq = torch.log_softmax(masked_logits(logits_q, mask), dim=-1)
+    return (lp.exp() * (lp - lq)).sum(dim=-1)
+
+
+def bc_beta_at(round_no: int, args) -> float:
+    """TK-R1 β_t: ``--bc-kl0`` at round 1, linear to 0 at ``--bc-kl-rounds``. 0 without ``--bc-init``."""
+    if not getattr(args, "bc_init", None):
+        return 0.0
+    beta0 = float(getattr(args, "bc_kl0", 0.0) or 0.0)
+    span = max(int(getattr(args, "bc_kl_rounds", V812A_BC_KL_ROUNDS)), 1)
+    frac = 1.0 - (max(int(round_no), 1) - 1) / span
+    return beta0 * max(0.0, frac)
+
+
 def ppo_update_parallel(
-    net: ParallelNet, opt, trs: list[TR], args, device: str, entropy: float | None = None
+    net: ParallelNet,
+    opt,
+    trs: list[TR],
+    args,
+    device: str,
+    entropy: float | None = None,
+    bc_ref: ParallelNet | None = None,
+    bc_beta: float = 0.0,
 ) -> dict:
     """Three PPO losses on the parallel trunks. One Adam step.
 
@@ -3330,6 +3474,10 @@ def ppo_update_parallel(
     0 and is left out of the value loss so it does not dilute the mean.
     Move and shoot always train. Their forward reads the stored ability-on
     bit, not a cast logit.
+
+    With ``bc_ref`` and ``bc_beta`` > 0 (TK-R1) the loss adds
+    ``bc_beta · KL(π_θ ‖ π_BC)`` per trunk: move, the shoot heads, and the
+    cast head on the rows that sampled a cast.
     """
     if len(trs) < 2:
         return {"skipped": 1}
@@ -3405,6 +3553,21 @@ def ppo_update_parallel(
             return values.sum() * 0.0
         return (values * mask).sum() / denom
 
+    use_bc = bc_ref is not None and float(bc_beta) > 0.0
+
+    def bc_kl(out, idx) -> torch.Tensor:
+        with torch.no_grad():
+            ref = bc_ref(feat[idx], ready[idx], aon[idx])
+        total = masked_kl(out["move"], ref["move"], mm[idx]).mean()
+        for head, mask in (("aim", ma), ("fire", mf), ("bomb", mbomb)):
+            total = total + masked_kl(out[head], ref[head], mask[idx]).mean()
+        pol = apol[idx]
+        if float(pol.sum()) >= 0.5:
+            cast_kl = masked_kl(out["cast"], ref["cast"], mcast[idx])
+            cast_kl = torch.where(torch.isfinite(cast_kl), cast_kl, torch.zeros_like(cast_kl))
+            total = total + masked_mean(cast_kl, pol)
+        return total
+
     full = torch.arange(n, device=device)
     diag = {}
     with torch.no_grad():
@@ -3461,6 +3624,11 @@ def ppo_update_parallel(
                     v_loss = v_loss + nn.functional.mse_loss(out[f"value_{role}"], ret[role][idx])
                     ent_mean = ent_mean + ent[role].mean()
             loss = pi_loss + 0.5 * v_loss - entropy_coef * ent_mean
+            if use_bc:
+                kl_bc = bc_kl(out, idx)
+                loss = loss + float(bc_beta) * kl_bc
+                diag["bc_kl"] = float(kl_bc.detach())
+                diag["bc_beta"] = float(bc_beta)
             load_terms = []
             if load_rows:
                 picked = set(idx.tolist()) if mb > 1 else None
@@ -3509,10 +3677,17 @@ def ppo_update_parallel(
 
 
 def ppo_update(
-    net: DecisionNet | SplitNet | ParallelNet, opt, trs: list[TR], args, device: str, entropy: float | None = None
+    net: DecisionNet | SplitNet | ParallelNet,
+    opt,
+    trs: list[TR],
+    args,
+    device: str,
+    entropy: float | None = None,
+    bc_ref: ParallelNet | None = None,
+    bc_beta: float = 0.0,
 ) -> dict:
     if isinstance(net, ParallelNet):
-        return ppo_update_parallel(net, opt, trs, args, device, entropy)
+        return ppo_update_parallel(net, opt, trs, args, device, entropy, bc_ref=bc_ref, bc_beta=bc_beta)
     if isinstance(net, SplitNet):
         return ppo_update_split(net, opt, trs, args, device, entropy)
     if len(trs) < 2:
@@ -3634,6 +3809,40 @@ def ppo_update(
         diag["kl"] = float(((torch.exp(log_ratio) - 1.0) - log_ratio).mean())
         diag["clipfrac"] = float(((torch.exp(log_ratio) - 1.0).abs() > args.clip).float().mean())
     return {"loss": last, "n": n, "nonfinite": nonfinite, "steps": steps, "kl_stop": kl_stop, **diag}
+
+
+def format_v812a_counters(stats: list, losses: list[dict], league: League) -> str:
+    """TK-O1, one line per logged round. Net seats only, summed over this round's matches.
+
+    ``stars`` per net seat-match, the path re-baselines and the away-then-back
+    pairs at d ≤ 11, the floor-hit ticks of the grass and ability-idle terms,
+    the path pay, breaks and breaks with an enemy in sight, and the BC KL β.
+    """
+    seats = [row for st in stats for row in st.get("seats") or [] if league.is_net(int(row.get("bot", -1)))]
+    teach = [row for st in stats for row in st.get("seats") or [] if not league.is_net(int(row.get("bot", -1)))]
+    n = len(seats)
+    if not n:
+        return "  v812a-counters none"
+    total = {"rebase": 0, "dither": 0, "grass_floor": 0, "ability_floor": 0}
+    for row in seats:
+        for key, value in (row.get("counters") or {}).items():
+            total[key] = total.get(key, 0) + int(value)
+    stars = sum(int(row.get("stars") or 0) for row in seats) / n
+    path = sum(float((row.get("parts") or {}).get("move_path", 0.0)) for row in seats)
+    breaks = sum(float((row.get("parts") or {}).get("shoot_break", 0.0)) for row in seats) / float(V812_SHOOT_BREAK)
+    sight = sum(float((row.get("parts") or {}).get("shoot_break_sight", 0.0)) for row in seats) / float(V812_BREAK_SIGHT)
+    teach_txt = "none"
+    if teach:
+        teach_txt = f"{sum(int(row.get('stars') or 0) for row in teach) / len(teach):.3f}"
+    betas = [float(r["bc_beta"]) for r in losses if r and "bc_beta" in r]
+    kls = [float(r["bc_kl"]) for r in losses if r and "bc_kl" in r]
+    bc_txt = "off" if not betas else f"{sum(betas) / len(betas):.4f} kl={sum(kls) / len(kls):.4f}"
+    return (
+        f"  v812a-counters net_seats={n} stars/match={stars:.3f} teacher_stars/match={teach_txt} "
+        f"rebase={total['rebase']} dither_d<=11={total['dither']} "
+        f"grass_floor_ticks={total['grass_floor']} ability_floor_ticks={total['ability_floor']} "
+        f"path_pay={path:+.3f} breaks={breaks:.0f} breaks_in_sight={sight:.0f} bc_beta={bc_txt}"
+    )
 
 
 def format_ppo_diag(losses: list[dict]) -> str:
@@ -3815,12 +4024,20 @@ def summarize_eval(stats: list, league: League | None = None) -> dict:
     def avg(xs):
         return sum(xs) / len(xs) if xs else None
 
+    def se(xs):
+        if len(xs) < 2:
+            return None
+        mean = sum(xs) / len(xs)
+        var = sum((x - mean) ** 2 for x in xs) / (len(xs) - 1)
+        return math.sqrt(var / len(xs))
+
     report = {}
     for i in range(league.n_nets):
         report[str(i)] = {
             "loadout_lock": league.loadout_lock(i),
             "n": len(per[i]["place"]),
             "mean_place": avg(per[i]["place"]),
+            "se_place": se(per[i]["place"]),
             "mean_score": avg(per[i]["score"]),
             "mean_kills": avg(per[i]["kills"]),
             "vs_teacher_n": len(per[i]["vs_teacher_place"]),
@@ -3842,19 +4059,35 @@ def checkpoint_score(mean_place, mean_score, mean_kills) -> float:
     return float(mean_place) - SCORE_WEIGHT * score - KILL_WEIGHT * kills
 
 
-def _row_key(row: dict, net_id: int) -> tuple:
+def pick_score(row: dict, z: float = 0.0) -> float | None:
+    """``checkpoint_score + z·SE(place)``, the TK-M7 upper bound. z = 0 is the point reading.
+
+    A row with no SE (fewer than two places) takes SE 0.5, a full place
+    spread on a 0..3 scale, so a thin reading cannot win on luck.
+    """
+    place = row.get("mean_place")
+    if place is None:
+        return None
+    base = checkpoint_score(float(place), row.get("mean_score"), row.get("mean_kills"))
+    if z <= 0.0:
+        return base
+    spread = row.get("se_place")
+    return base + float(z) * (0.5 if spread is None else float(spread))
+
+
+def _row_key(row: dict, net_id: int, z: float = 0.0) -> tuple:
     place = row.get("mean_place")
     score = float(row.get("mean_score") or 0.0)
     kills = float(row.get("mean_kills") or 0.0)
     if place is None:
         return (99.0, 99.0, 0.0, 0.0, net_id)
     place_f = float(place)
-    return (checkpoint_score(place_f, score, kills), place_f, -score, -kills, net_id)
+    return (pick_score(row, z), place_f, -score, -kills, net_id)
 
 
-def choose_best(report: dict, league: League | None = None) -> int:
+def choose_best(report: dict, league: League | None = None, z: float = 0.0) -> int:
     league = league or V86
-    return min(range(league.n_nets), key=lambda i: _row_key(report[str(i)], i))
+    return min(range(league.n_nets), key=lambda i: _row_key(report[str(i)], i, z))
 
 
 def _fmt_score(score) -> str:
@@ -3894,11 +4127,14 @@ def render_leaderboard(stats: list, losses: list[dict], n_nets: int | None = Non
     return "\n".join(lines)
 
 
-def metric_key(report: dict, league: League | None = None) -> tuple:
-    """Lower is better. The last element is the net id and is not part of 'improved'."""
+def metric_key(report: dict, league: League | None = None, z: float = 0.0) -> tuple:
+    """Lower is better. The last element is the net id and is not part of 'improved'.
+
+    ``z`` > 0 (v8.12a) ranks on the upper bound ``checkpoint_score + z·SE``.
+    """
     league = league or V86
-    best = choose_best(report, league)
-    return _row_key(report[str(best)], best)
+    best = choose_best(report, league, z)
+    return _row_key(report[str(best)], best, z)
 
 
 def metric_improved(new_key: tuple, old_key: tuple | None) -> bool:
@@ -3917,11 +4153,11 @@ def frozen_vs_place(report: dict, net_id: int) -> float | None:
     return float(value)
 
 
-def _net_meta(net_id: int, round_no: int, row: dict, rank: int) -> dict:
+def _net_meta(net_id: int, round_no: int, row: dict, rank: int, z: float = 0.0) -> dict:
     place = row.get("mean_place")
     score = row.get("mean_score")
     kills = row.get("mean_kills") or 0.0
-    return {
+    meta = {
         "net": net_id,
         "rank": rank,
         "round": round_no,
@@ -3934,11 +4170,18 @@ def _net_meta(net_id: int, round_no: int, row: dict, rank: int) -> dict:
         "formula": FORMULA,
         "weights": f"net_{net_id:02d}/top{rank}.pt",
     }
+    if z > 0.0:
+        meta["n"] = row.get("n")
+        meta["se_place"] = row.get("se_place")
+        meta["pick_z"] = float(z)
+        meta["pick_score"] = pick_score(row, z)
+        meta["pick_formula"] = f"checkpoint_score + {float(z):g}*se_place"
+    return meta
 
 
 def _slot_key(meta: dict) -> tuple:
     return (
-        float(meta["checkpoint_score"]),
+        float(meta.get("pick_score", meta["checkpoint_score"])),
         float(meta["mean_place"]),
         -float(meta.get("mean_score") or 0.0),
         -float(meta.get("mean_kills") or 0.0),
@@ -3957,7 +4200,7 @@ def _read_net_slot(directory: Path, rank: int):
     return state, meta
 
 
-def save_net_tops(nets, out: Path, round_no: int, report: dict) -> dict:
+def save_net_tops(nets, out: Path, round_no: int, report: dict, z: float = 0.0) -> dict:
     """Keep each net's own best 3 weight files. One file is one net, not a league pack.
 
     ``checkpoints/net_XX/top1.pt`` is that net's best held round. top2 and top3
@@ -3982,7 +4225,7 @@ def save_net_tops(nets, out: Path, round_no: int, report: dict) -> dict:
                 continue
             held.append(slot)
         state = {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}
-        held.append((state, _net_meta(i, round_no, row, 1)))
+        held.append((state, _net_meta(i, round_no, row, 1, z)))
         held.sort(key=lambda item: _slot_key(item[1]))
         kept = held[:TOP_K]
         for rank in range(1, TOP_K + 1):
@@ -4009,9 +4252,63 @@ def save_net_tops(nets, out: Path, round_no: int, report: dict) -> dict:
     return tip or {}
 
 
-def save_checkpoint(nets, out: Path, round_no: int, report: dict) -> Path:
+def fresh_rescore_tip(nets, pool, args, device: str, out: Path, round_no: int, league: League) -> dict | None:
+    """TK-M7. When this reading wrote a new ``tip.json``, replay the pick on fresh seeds.
+
+    The fresh held league has the same size as the selection one (40
+    matches per net on v8.12a) and seeds moved by
+    ``V812A_FRESH_SEED_OFFSET + round``, so none of its matches is a
+    selection match. ``tip.json`` and the pick's ``topK.json`` keep both
+    readings: ``selection`` and ``fresh``, with ``drift`` = fresh − selection
+    checkpoint score. A tip from an earlier round already has its reading
+    and is not replayed.
+    """
+    root = out / "checkpoints"
+    tip_path = root / "tip.json"
+    if not tip_path.exists():
+        return None
+    tip = json.loads(tip_path.read_text())
+    if int(tip.get("round", -1)) != int(round_no) or "fresh" in tip:
+        return None
+    net_id = int(tip["net"])
+    offset = int(V812A_FRESH_SEED_OFFSET) + int(round_no)
+    report = held_league(
+        nets, pool, args, device, prefix=f"held round {round_no} fresh", league=league, seed_offset=offset
+    )
+    row = report.get(str(net_id)) or {}
+    z = float(getattr(args, "pick_z", 0.0) or 0.0)
+    fresh_cs = pick_score(row)
+    fresh = {
+        "seed_offset": offset,
+        "n": row.get("n"),
+        "mean_place": row.get("mean_place"),
+        "se_place": row.get("se_place"),
+        "mean_score": row.get("mean_score"),
+        "mean_kills": row.get("mean_kills"),
+        "checkpoint_score": fresh_cs,
+        "pick_score": pick_score(row, z),
+        "drift": None if fresh_cs is None else float(fresh_cs) - float(tip["checkpoint_score"]),
+    }
+    selection = {k: tip.get(k) for k in ("checkpoint_score", "pick_score", "mean_place", "se_place", "n")}
+    tip["selection"] = selection
+    tip["fresh"] = fresh
+    tip_path.write_text(json.dumps(tip, indent=2) + "\n")
+    directory = root / f"net_{net_id:02d}"
+    for rank in range(1, TOP_K + 1):
+        js = directory / f"top{rank}.json"
+        if not js.exists():
+            continue
+        meta = json.loads(js.read_text())
+        if int(meta.get("round", -1)) == int(round_no):
+            meta["selection"] = selection
+            meta["fresh"] = fresh
+            js.write_text(json.dumps(meta, indent=2) + "\n")
+    return fresh
+
+
+def save_checkpoint(nets, out: Path, round_no: int, report: dict, z: float = 0.0) -> Path:
     """Update each net's individual top-3 and return the tip net's top1 file."""
-    tip = save_net_tops(nets, out, round_no, report)
+    tip = save_net_tops(nets, out, round_no, report, z)
     if not tip:
         return out / "checkpoints"
     return out / "checkpoints" / tip["weights"]
@@ -4024,7 +4321,9 @@ def _write_nets(nets, dest: Path, meta: dict) -> None:
     (dest / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
 
 
-def save_last(nets, out: Path, round_no: int, report: dict | None, league: League | None = None) -> Path:
+def save_last(
+    nets, out: Path, round_no: int, report: dict | None, league: League | None = None, z: float = 0.0
+) -> Path:
     """Overwrite checkpoints/last with the current weights, one file per net.
 
     This is the latest training moment, not a ranked set and not the tip.
@@ -4032,18 +4331,20 @@ def save_last(nets, out: Path, round_no: int, report: dict | None, league: Leagu
     dest = out / "checkpoints" / "last"
     meta = {"round": round_no, "kind": "last", "best_net": None}
     if report:
-        key = metric_key(report, league)
+        key = metric_key(report, league, z)
         row = report.get(str(key[-1])) or {}
         meta.update(
             {
                 "best_net": key[-1],
-                "checkpoint_score": None if key[0] >= 99 else key[0],
+                "checkpoint_score": None if key[0] >= 99 else pick_score(row),
                 "mean_place": row.get("mean_place"),
                 "mean_score": row.get("mean_score"),
                 "mean_kills": row.get("mean_kills"),
                 "formula": FORMULA,
             }
         )
+        if z > 0.0 and key[0] < 99:
+            meta.update({"pick_score": key[0], "pick_z": float(z), "se_place": row.get("se_place")})
     _write_nets(nets, dest, meta)
     return dest
 
@@ -4119,7 +4420,7 @@ def load_checkpoint(nets, out: Path, device: str) -> dict:
     return tip
 
 
-def scripted_plans(args, league: League | None = None) -> list[tuple[list[int], int]]:
+def scripted_plans(args, league: League | None = None, seed_offset: int = 0) -> list[tuple[list[int], int]]:
     """Recorded match and match-seed for each v5/v6 scripted table.
 
     These tables are held-league probes. They are not training tables.
@@ -4138,37 +4439,50 @@ def scripted_plans(args, league: League | None = None) -> list[tuple[list[int], 
         elif getattr(args, "curriculum", None) == "v811":
             league = V811_EARLY
         elif getattr(args, "curriculum", None) == "v812":
-            league = V812_EARLY
+            league = V812A if getattr(args, "v812a", False) else V812_EARLY
         else:
             league = league_of(getattr(args, "league", "v86"))
     n = max(0, int(args.scripted_tables))
-    if args.smoke and n == 1 and league.name not in ("v88", "v89", "v810", "v811", "v812"):
-        return [([0, league.v5, league.v6, 4], args.seed + 5000)]
+    base = args.seed + 5000 + int(seed_offset)
+    if args.smoke and n == 1 and league.name not in ("v88", "v89", "v810", "v811", "v812", "v812a"):
+        return [([0, league.v5, league.v6, 4], base)]
     plans = []
     for i in range(n):
         seat = i % league.n_nets
+        if league.name == "v812a":
+            plans.append(([seat, league.v7, league.v5, league.v6], base + i))
+            continue
         other = (seat + 1) % league.n_nets
-        plans.append(([seat, league.v5, league.v6, other], args.seed + 5000 + i))
+        plans.append(([seat, league.v5, league.v6, other], base + i))
     return plans
 
 
-def held_league(nets, pool, args, device: str, prefix: str = "", league: League | None = None) -> dict:
+def held_league(
+    nets, pool, args, device: str, prefix: str = "", league: League | None = None, seed_offset: int = 0
+) -> dict:
     """Greedy league plus scripted tables against v5 and v6.
 
     v8.6 greedy rounds are the skill tables, with no teacher. v8.5 greedy
     rounds shuffle teachers in with the nets. The scripted v5/v6 tables
     are probes in both leagues. A fresh ``Random(seed + 10007)`` is built
     on every call so successive checks see the same matches.
+
+    v8.12a: the greedy rounds are the four nets, and the scripted tables
+    are ``[net, v7, v5, v6]``, round-robin over the nets. ``seed_offset``
+    moves both seed sets; the TK-M7 fresh re-score passes a new offset so
+    its matches are not the selection matches.
     """
     league = league or league_of(getattr(args, "league", "v86"))
     head = f"{prefix} " if prefix else ""
-    held = random.Random(args.seed + 10007)
+    held = random.Random(args.seed + 10007 + int(seed_offset))
     eval_stats = []
     n_eval = args.eval_rounds
     for i in range(n_eval):
         log(f"{head}eval round {i + 1}/{n_eval} start")
         t0 = time.perf_counter()
-        if league.name == "v812":
+        if league.name == "v812a":
+            _name, groups = "quad", [list(range(league.n_nets))]
+        elif league.name == "v812":
             _name, groups = v812_seating(i + 1, league)
         elif league.name in ("v810", "v811"):
             _name, groups = v810_seating(i + 1, league)
@@ -4181,7 +4495,7 @@ def held_league(nets, pool, args, device: str, prefix: str = "", league: League 
         )
         eval_stats.extend(stats)
         log(f"{head}eval round {i + 1}/{n_eval} end  {time.perf_counter() - t0:.2f}s")
-    plans = scripted_plans(args, league)
+    plans = scripted_plans(args, league, seed_offset)
     n_script = len(plans)
     for i, (bots, seed) in enumerate(plans):
         log(f"{head}scripted table {i + 1}/{n_script} start")
@@ -4238,8 +4552,31 @@ def export_all(
     return {"best": best, "loadouts": chosen, "sha256": hashes}
 
 
+def curriculum_label(args) -> str:
+    """``v812a`` for the amended sheet (internally the v812 blocks), else ``--curriculum``."""
+    if getattr(args, "v812a", False):
+        return "v812a"
+    return str(args.curriculum)
+
+
 def _curriculum_detail(args) -> str:
     """The reward-sheet tail of the banner line. Empty for v8.6 and v8.7."""
+    if args.curriculum == "v812" and getattr(args, "v812a", False):
+        return (
+            f" parallel=on ability_on=348 sheet=v812a "
+            f"path=phi(d')-phi(d) phi=-int_0^d a0*exp({V812_PATH_GAMMA:g}*(1-x/{V812_PATH_D_MAX})) "
+            f"rebase=key_change idle=not_new_best "
+            f"path_warm_a0={V812_PATH_ALPHA0_WARM:g}->{V812_PATH_ALPHA0:g} beta0=unused "
+            f"grass_floor={V812A_GRASS_FLOOR:g} ability_idle_floor={V812A_ABILITY_IDLE_FLOOR:g} "
+            f"move_star={V812_MOVE_STAR:g} active_star={V812_ACTIVE_STAR:g} "
+            f"move_share=+{V812_MOVE_STAR_SHARE:g}/star+{V812_MOVE_KILL_SHARE:g}/kill "
+            f"active={V812_ACTIVE_BASE:g}+{V812_ACTIVE_STAR:g}/star+{V812_ACTIVE_KILL:g}/kill "
+            f"shoot_break={V812_SHOOT_BREAK:g} break_sight={V812_BREAK_SIGHT:g} "
+            f"teachers=v5,v6,v7 seating=odd-4of7+late-4of7 pick_z={args.pick_z:g} fresh_rescore=on "
+            f"bc_init={args.bc_init or 'none'} bc_kl0={args.bc_kl0:g} bc_kl_rounds={args.bc_kl_rounds} "
+            f"v812_rounds={V812_ROUNDS} warm={V812_WARM_ROUNDS} nets={V812_NETS_ROUNDS} late={V812_LATE_ROUNDS} "
+            f"rewarm_every={V812_REWARM_EVERY}"
+        )
     if args.curriculum == "v812":
         return (
             f" parallel=on ability_on=348 "
@@ -4308,7 +4645,9 @@ def main(argv: list[str] | None = None) -> dict:
     log_path = resolve_train_log(args)
     args.log_file = str(log_path)
     start_train_log(log_path)
-    if args.curriculum == "v812":
+    if args.curriculum == "v812" and args.v812a:
+        log("======== VERSION tank-v8.12a ========")
+    elif args.curriculum == "v812":
         log("======== VERSION tank-v8.12 ========")
     elif args.curriculum == "v811":
         log("======== VERSION tank-v8.11 ========")
@@ -4323,7 +4662,10 @@ def main(argv: list[str] | None = None) -> dict:
     torch.manual_seed(args.seed)
     dim = feature_dim()
     assert dim == len(feature_names())
-    if args.curriculum == "v812":
+    if args.curriculum == "v812" and args.v812a:
+        league = V812A
+        cut = "v8.12a"
+    elif args.curriculum == "v812":
         league = V812_EARLY
         cut = "v8.12"
     elif args.curriculum == "v811":
@@ -4352,6 +4694,17 @@ def main(argv: list[str] | None = None) -> dict:
         nets = [SplitNet(dim).to(device) for _ in range(league.n_nets)]
     else:
         nets = [DecisionNet(dim, args.hidden).to(device) for _ in range(league.n_nets)]
+    bc_ref = None
+    if args.bc_init:
+        bc_state = torch.load(args.bc_init, map_location=device, weights_only=True)
+        for net in nets:
+            net.load_state_dict(bc_state)
+        bc_ref = ParallelNet(dim).to(device)
+        bc_ref.load_state_dict(bc_state)
+        bc_ref.eval()
+        for param in bc_ref.parameters():
+            param.requires_grad_(False)
+        log(f"bc-init {args.bc_init} sha256={weights_sha256(bc_ref)[:16]} into {len(nets)} nets")
     opts = [torch.optim.Adam(net.parameters(), lr=args.lr) for net in nets]
     pool = None if args.skip_frozen else FrozenPool(league)
     rng = random.Random(args.seed)
@@ -4371,13 +4724,13 @@ def main(argv: list[str] | None = None) -> dict:
         f"sample_every={sample_cadence_text(args.sample_every)} "
         f"idle_penalty={args.idle_penalty:g} star_denied={args.star_denied:g} "
         f"forfeit_rate={args.forfeit_rate:g} forfeit_ema={args.forfeit_ema:g} bridge={args.bridge} "
-        f"curriculum={args.curriculum} stage_rounds={','.join(str(n) for n in args.stage_rounds)} "
+        f"curriculum={curriculum_label(args)} stage_rounds={','.join(str(n) for n in args.stage_rounds)} "
         f"stage_rewarm={args.stage_rewarm} "
         f"value_scale={args.value_scale:g} "
         f"minibatches={args.minibatches} target_kl={args.target_kl:g}"
         + _curriculum_detail(args)
     )
-    if league.name in ("v86", "v88", "v89", "v810", "v811", "v812"):
+    if league.name in ("v86", "v88", "v89", "v810", "v811", "v812", "v812a"):
         log("skill-map " + " ".join(f"{i}={skill}" for i, skill in enumerate(league.skills)))
     train_t0 = time.perf_counter()
     try:
@@ -4405,7 +4758,7 @@ def main(argv: list[str] | None = None) -> dict:
                 if args.curriculum in ("v810", "v811", "v812"):
                     if args.curriculum == "v812":
                         setting = v812_round_settings(phase_round, args)
-                        late_league = V812_LATE
+                        late_league = V812A if args.v812a else V812_LATE
                     elif args.curriculum == "v811":
                         setting = v811_round_settings(phase_round, args)
                         late_league = V811_LATE
@@ -4479,7 +4832,9 @@ def main(argv: list[str] | None = None) -> dict:
                 forbid_net_bomb = phase == "warm" or (
                     args.curriculum not in ("v810", "v811", "v812") and setting.get("block") == "warm"
                 )
-                if args.curriculum == "v812":
+                if args.curriculum == "v812" and args.v812a:
+                    seating, groups = v812a_seating(phase_round, league)
+                elif args.curriculum == "v812":
                     seating, groups = v812_seating(phase_round, league)
                 elif args.curriculum in ("v810", "v811"):
                     seating, groups = v810_seating(phase_round, league)
@@ -4528,6 +4883,9 @@ def main(argv: list[str] | None = None) -> dict:
                         f" star_sites={format_star_sites(setting['star_sites'])}"
                     )
                     farmer_txt = "v5,v6" if setting["block"] == "late" else "none"
+                    if args.v812a:
+                        seated = [league.bot_who(b) for b in groups[0] if not league.is_net(b)]
+                        farmer_txt = ",".join(seated) if seated else "none"
                 elif args.curriculum in ("v88", "v89"):
                     extra += (
                         f" block={setting['block']} {setting['local']}/{setting['stage_rounds']}"
@@ -4570,8 +4928,11 @@ def main(argv: list[str] | None = None) -> dict:
                     path_wave_cap=setting.get("path_wave_cap"),
                 )
                 loss_rows = []
+                bc_beta = bc_beta_at(phase_round, args) if bc_ref is not None else 0.0
                 for i, net in enumerate(nets):
-                    loss_rows.append(ppo_update(net, opts[i], traj[i], args, device, entropy=ent_now))
+                    loss_rows.append(
+                        ppo_update(net, opts[i], traj[i], args, device, entropy=ent_now, bc_ref=bc_ref, bc_beta=bc_beta)
+                    )
                 elapsed = time.perf_counter() - rnd_t0
                 ntrans = sum(len(traj[i]) for i in range(league.n_nets))
                 round_log(
@@ -4582,6 +4943,8 @@ def main(argv: list[str] | None = None) -> dict:
                 round_log(format_reward_terms(stats, league.n_nets))
                 round_log(format_seat_rewards(stats))
                 round_log(format_ppo_diag(loss_rows))
+                if args.v812a:
+                    round_log(format_v812a_counters(stats, loss_rows, league))
                 measured = league_rate(stats, args.window)
                 used_rate = forfeit_rate
                 if rank:
@@ -4661,7 +5024,7 @@ def main(argv: list[str] | None = None) -> dict:
                 log(f"held round {rounds_ran} start")
                 held_report = held_league(nets, pool, args, device, prefix=f"held round {rounds_ran}", league=league)
                 if not tip_this:
-                    key = metric_key(held_report, league)
+                    key = metric_key(held_report, league, args.pick_z)
                     row = held_report.get(str(key[-1])) or {}
                     place_txt = "none" if row.get("mean_place") is None else f"{float(row['mean_place']):.3f}"
                     score_txt = "none" if row.get("mean_score") is None else f"{float(row['mean_score']):.3f}"
@@ -4673,7 +5036,7 @@ def main(argv: list[str] | None = None) -> dict:
                         f"mean_kills={kills_txt} block={setting.get('block')}"
                     )
                     continue
-                key = metric_key(held_report, league)
+                key = metric_key(held_report, league, args.pick_z)
                 row = held_report.get(str(key[-1])) or {}
                 place_txt = "none" if row.get("mean_place") is None else f"{float(row['mean_place']):.3f}"
                 score_txt = "none" if row.get("mean_score") is None else f"{float(row['mean_score']):.3f}"
@@ -4681,7 +5044,20 @@ def main(argv: list[str] | None = None) -> dict:
                 held_txt = "none" if key[0] >= 99 else f"{key[0]:.3f}"
                 vs = frozen_vs_place(held_report, key[-1])
                 vs_txt = "none" if vs is None else f"{vs:.3f}"
-                snap = save_checkpoint(nets, out, rounds_ran, held_report)
+                snap = save_checkpoint(nets, out, rounds_ran, held_report, args.pick_z)
+                if args.v812a:
+                    fresh = fresh_rescore_tip(nets, pool, args, device, out, rounds_ran, league)
+                    if fresh is not None:
+
+                        def _f3(value, sign: str = "") -> str:
+                            return "none" if value is None else f"{float(value):{sign}.3f}"
+
+                        log(
+                            f"held round {rounds_ran} fresh re-score  net={key[-1]:02d} "
+                            f"selection_pick={held_txt} fresh_pick={_f3(fresh['pick_score'])} "
+                            f"fresh_checkpoint={_f3(fresh['checkpoint_score'])} drift={_f3(fresh['drift'], '+')} "
+                            f"fresh_mean_place={_f3(fresh['mean_place'])} n={fresh['n']}"
+                        )
                 if metric_improved(key, best_key):
                     best_key = key
                     best_round = rounds_ran
@@ -4697,7 +5073,7 @@ def main(argv: list[str] | None = None) -> dict:
                         f"mean_kills={kills_txt} vs_teacher_place={vs_txt}  "
                         f"best_round={best_round} since_best={rounds_ran - best_round}"
                     )
-                save_last(nets, out, rounds_ran, held_report, league)
+                save_last(nets, out, rounds_ran, held_report, league, args.pick_z)
                 last_round = rounds_ran
         train_seconds = time.perf_counter() - train_t0
         warm_only = (args.curriculum == "v88" and rounds_ran <= V88_WARM_ROUNDS) or (
@@ -4775,7 +5151,9 @@ def main(argv: list[str] | None = None) -> dict:
             "skill_map": {str(i): (skill if skill is not None else "free") for i, skill in enumerate(league.skills)},
             "teacher_ids": {row[0]: bot for bot, row in league.teachers.items()},
             "teachers_in_training": (
-                ["v5", "v6"]
+                ["v5", "v6", "v7"]
+                if args.v812a
+                else ["v5", "v6"]
                 if args.curriculum in ("v810", "v811", "v812")
                 else (
                     ["edge-cleaner", "kill-focus", "v5", "v6"]
@@ -4799,7 +5177,12 @@ def main(argv: list[str] | None = None) -> dict:
             "forfeit_ema": args.forfeit_ema,
             "forfeit_rate_final": forfeit_rate,
             "bridge": args.bridge,
-            "curriculum": args.curriculum,
+            "curriculum": curriculum_label(args),
+            "v812a": bool(args.v812a),
+            "pick_z": args.pick_z,
+            "bc_init": args.bc_init,
+            "bc_kl0": args.bc_kl0,
+            "bc_kl_rounds": args.bc_kl_rounds,
             "stage_rounds": list(args.stage_rounds),
             "stage_rewarm": args.stage_rewarm,
             "stages": [
