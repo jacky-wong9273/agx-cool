@@ -7,7 +7,7 @@ not always 3-and-3. Across the pair the per-bot seat count is exact.
 PFSP weight for a frozen opponent, after it has been seen:
 
     loss_rate = (# learnable seat-hands with chip delta < 0) / n
-    mean_mbb  = mean learnable mbb on tables that included that opponent
+    mean_mbb  = mean learnable platform mbb (delta × 10) on tables that included that opponent
     raw       = floor + loss_rate + max(0, -mean_mbb) / mbb_scale
     weight    = raw ** power
 
@@ -109,7 +109,9 @@ def observe_table(stats, seating, deltas):
 
     Every learnable seat contributes one sample to each distinct frozen id
     that sat at that table. Two copies of the same opponent count once.
-    A tie (delta == 0) is not a loss. mbb/hand = delta/100*1000 = delta/10.
+    A tie (delta == 0) is not a loss. mbb/hand = delta / BB(100) × 1000 = delta × 10.
+    v10 used delta/10 (100× too small); `--pfsp-mbb-scale` went 100 → 10,000 with
+    the fix, so the weights are unchanged.
     """
     frozen_ids = {fid for kind, fid in seating if kind == "frozen"}
     for seat, (kind, _fid) in enumerate(seating):
@@ -117,7 +119,7 @@ def observe_table(stats, seating, deltas):
             continue
         d = float(deltas[seat])
         loss = 1 if d < 0 else 0
-        mbb = d / 10.0
+        mbb = d * 10.0
         for fid in frozen_ids:
             st = stats.setdefault(fid, {"hands": 0, "sum_mbb": 0.0, "losses": 0})
             st["hands"] += 1

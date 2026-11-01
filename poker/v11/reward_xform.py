@@ -1,8 +1,8 @@
 """Train-only chip target and step shaping for GAE.
 
 True chip delta is not modified here. PFSP, the rolling CSV, greedy
-baselines, and eval honesty all keep the raw per-hand delta
-(`raw_mbb` = delta/10 with bb = 100). R1–R3 never enter that number.
+panels, and eval honesty all keep the raw per-hand delta
+(`raw_mbb` = delta × 10, platform mbb with BB = 100). R1–R3 never enter that number.
 
 `train_chip_delta` is the copy that becomes the terminal GAE reward, after
 `/ reward_scale` (default 1000). Defaults are raw: `--reward-cap-bb 0` and
@@ -35,8 +35,12 @@ CHECK_BONUS = 0.01
 
 
 def raw_mbb(delta):
-    """Logged mbb. R1–R3 are not added. bb = 100 chips, mbb = delta/10."""
-    return float(delta) / 10.0
+    """Logged platform mbb/hand. R1–R3 are not added.
+
+    BB = 100 chips, so 1 chip = 0.01 BB = 10 mbb and mbb = delta × 10.
+    v10 divided by 10 here, which made every trainer mbb 100× too small.
+    """
+    return float(delta) * 10.0
 
 
 def shape_step_reward(

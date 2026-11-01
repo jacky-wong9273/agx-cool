@@ -145,9 +145,9 @@ def test_no_counterfactual_fold_path():
 
 def test_roll_mbb_stays_raw():
     delta = -250
-    assert raw_mbb(delta) == delta / 10.0
+    assert raw_mbb(delta) == delta * 10.0
     assert shape_step_reward(FOLD, 0, True) == FREE_CHECK_FOLD_PENALTY
-    assert raw_mbb(delta) == -25.0
+    assert raw_mbb(delta) == -2500.0
     src = Path(__file__).with_name("train.py").read_text(encoding="utf-8")
     assert "roll[ident].append(raw_mbb(d))" in src
     assert "raw_mbb(d + " not in src

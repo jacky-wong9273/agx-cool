@@ -7,7 +7,7 @@ Six learnable continuous nets, plus a frozen pool, sit as 12
 slots shuffled into two 6-max tables every pair. Experience is GAE(λ) on the
 learnable seats only, and the update is clipped PPO. The raise head is the
 continuous-v1 latent (not 0.5/1/2 pot buckets). Stacks reset to 100bb inside
-play_hand. Logged reward is the raw chip delta (true mbb = delta/10).
+play_hand. Logged reward is the raw chip delta (platform mbb = delta × 10).
 
 The learnable trunk is one GRU layer (H=128) plus a GELU projection.
 Hidden state resets every hand. Old MLP ReLU checkpoints do not load.
@@ -143,9 +143,9 @@ p.add_argument("--escalator-cap", type=float, default=1.50, help="PFSP cap so a 
 p.add_argument("--feat-bump", type=int, default=0, help="must stay 0. Refuses a feature-width change; tip schema is 120-d continuous-v1.")
 p.add_argument("--pfsp-floor", type=float, default=0.05)
 p.add_argument("--pfsp-power", type=float, default=1.0)
-p.add_argument("--pfsp-mbb-scale", type=float, default=100.0, help="weight += max(0, -mean_mbb) / this")
+p.add_argument("--pfsp-mbb-scale", type=float, default=10000.0, help="weight += max(0, -mean_mbb) / this. Platform mbb; v10 was 100 on a 100x-small mbb, so the weight is unchanged")
 p.add_argument("--spike-min-hands", type=int, default=50000, help="greedy scores before this are early spikes")
-p.add_argument("--spike-mbb", type=float, default=80.0, help="self-play mbb above this is a spike until mature")
+p.add_argument("--spike-mbb", type=float, default=8000.0, help="self-play platform mbb above this is a spike until mature (v10: 80 on the 100x-small unit)")
 p.add_argument("--spike-mature-hands", type=int, default=200000)
 p.add_argument("--v8-ckpt", default="", help="MAIN v8 continuous net1_h1440000 .pt or export .js; empty searches")
 p.add_argument("--discrete-ckpt", default="", help="TEST v1 discrete net4_h14000 .pt; empty searches")
@@ -586,7 +586,7 @@ def scores_from(seatings, deltas):
     for seating, delta in zip(seatings, deltas):
         for s, (kind, ident) in enumerate(seating):
             if kind == "learn":
-                tot[ident] += delta[s] / 10.0
+                tot[ident] += raw_mbb(delta[s])
                 cnt[ident] += 1
     per = [(float(tot[i] / cnt[i]) if cnt[i] else float("nan")) for i in range(6)]
     mean = float(tot.sum() / cnt.sum()) if cnt.sum() else float("nan")
