@@ -1,6 +1,8 @@
 # Poker v11 pre-train plan: INTENT, DESIGN, reward walk (2026-10-31)
 
-**Status: PROPOSAL for Jacky's review. Nothing here is implemented.** No train branch was cut, no code changed, no job started, nothing tipped. `poker/runscript.js` is untouched. MAIN v10 stays live, and every item below needs Jacky's own-words GO before any code lands.
+**Status: APPROVED and IMPLEMENTED (2026-11-01).** Jacky GO on this PR @ `f6ab4f5`: "Approved, follow Claude recommendations and implement the training". Locked as `docs/poker/INTENT_v11.md` and `docs/poker/DESIGN_v11.md`. Code is on [PR #110](https://github.com/jacky-wong9273/agx-cool/pull/110) into `train/poker-v11`: M1–M7 done; O1 is opt-in (pilot arm A3); O2 is not implemented; H1–H3 are held or kept. No job has started: the build VM has no GPU or Slurm. Nothing is tipped. `poker/runscript.js` is untouched. MAIN v10 stays live.
+
+*Original proposal status:* proposal for Jacky's review, nothing implemented.
 
 Builds on [REVIEW_training_paradigm_reward_2026-10-31.md](../REVIEW_training_paradigm_reward_2026-10-31.md) (§1, suggestions P1–P6). New evidence for this plan is in [`traces/pretrain_2026-10-31/`](traces/pretrain_2026-10-31/), with each script next to its JSON output. Code references are `train/poker-v10` @ `b8fc33d7`.
 
