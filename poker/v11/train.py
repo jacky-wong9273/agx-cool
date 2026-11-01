@@ -127,6 +127,9 @@ p.add_argument("--gae-lambda", type=float, default=0.95, help="GAE λ")
 p.add_argument("--gamma", type=float, default=1.0, help="discount; 1.0 matches one-hand chip delta")
 p.add_argument("--ppo-epochs", type=int, default=3)
 p.add_argument("--minibatch", type=int, default=512)
+p.add_argument("--adv-norm", default="batch", choices=("batch", "running"),
+               help="batch = v10 per-update standardisation; running = per-net EMA of mean / second moment (V11-M7 arm A1)")
+p.add_argument("--adv-beta", type=float, default=0.99, help="EMA decay per update for --adv-norm running")
 p.add_argument("--vcoef", type=float, default=0.5)
 p.add_argument("--ent0", type=float, default=ENT0)
 p.add_argument("--ent1", type=float, default=ENT1)
@@ -200,6 +203,8 @@ if a.hands < 2:
     raise SystemExit("--hands must be >= 2 table-hands")
 if a.ppo_epochs < 1:
     raise SystemExit("--ppo-epochs must be >= 1")
+if not (0.0 < a.adv_beta < 1.0):
+    raise SystemExit("--adv-beta must be in (0, 1)")
 if not (0.0 < a.clip_eps < 1.0):
     raise SystemExit("--clip-eps must be in (0, 1)")
 if a.feat_bump != 0:
@@ -349,6 +354,7 @@ roll_train = [collections.deque(maxlen=a.roll_window) for _ in range(6)]
 league = []
 pfsp = {}
 panel_state = {"evals": 0, "history": [], "gate_rejects": [], "panel_s": 0.0}
+adv_stats = [{"m1": 0.0, "m2": 0.0, "n": 0} for _ in range(6)]
 CUT_COUNTERS = {
     "train_cap_hit": 0,
     "heat_spots": 0,
@@ -445,6 +451,7 @@ if a.resume and os.path.exists(a.out + "/latest.pt"):
     st = ck["st"]
     league = ck.get("league", [])
     panel_state = ck.get("panel_state", panel_state)
+    adv_stats = ck.get("adv_stats") or adv_stats
     pfsp = ck.get("pfsp", {})
     rng.setstate(ck["rng"])
     if ck.get("np_rng") is not None:
@@ -466,11 +473,30 @@ if not pool_ids():
     raise SystemExit("frozen pool is empty; leave H1-v7 on, or pass a v8 / discrete checkpoint")
 
 
-def _normalize_episodes(episodes):
-    """Standardize advantages across every timestep. Keep each hand intact."""
+def running_adv_moments(stat, adv, beta):
+    """Update one net's EMA of E[A] and E[A^2]; return the bias-corrected (mean, std)."""
+    stat["m1"] = beta * stat["m1"] + (1.0 - beta) * float(adv.mean())
+    stat["m2"] = beta * stat["m2"] + (1.0 - beta) * float((adv * adv).mean())
+    stat["n"] += 1
+    corr = 1.0 - beta ** stat["n"]
+    mean = stat["m1"] / corr
+    var = max(stat["m2"] / corr - mean * mean, 0.0)
+    return mean, math.sqrt(var)
+
+
+def _normalize_episodes(episodes, i):
+    """Normalise advantages across every timestep. Keep each hand intact.
+
+    batch: standardise over this update (v10; about 18 decisions per net at 8x4).
+    running: subtract / divide by the net's EMA moments over past updates.
+    """
     flat = [float(row[7]) for ep in episodes for row in ep]
     adv = torch.tensor(flat, dtype=torch.float32)
-    adv = (adv - adv.mean()) / (adv.std() + 1e-6)
+    if a.adv_norm == "running":
+        mean, std = running_adv_moments(adv_stats[i], adv, a.adv_beta)
+        adv = (adv - mean) / (std + 1e-6)
+    else:
+        adv = (adv - adv.mean()) / (adv.std() + 1e-6)
     out = []
     k = 0
     for ep in episodes:
@@ -534,7 +560,9 @@ def update(buf):
         n_steps = sum(len(ep) for ep in episodes)
         if n_steps < 2:
             continue
-        episodes = _normalize_episodes(episodes)
+        st["update_steps"] = st.get("update_steps", 0) + n_steps
+        st["update_nets"] = st.get("update_nets", 0) + 1
+        episodes = _normalize_episodes(episodes, i)
         mb = max(1, min(a.minibatch, n_steps))
         last = None
         nets[i].train()
@@ -596,6 +624,7 @@ def save_latest():
         "st": st,
         "league": league,
         "panel_state": panel_state,
+        "adv_stats": adv_stats,
         "pfsp": pfsp,
         "rng": rng.getstate(),
         "np_rng": np.random.get_state(),
@@ -863,7 +892,8 @@ print(
     f"escalators={int(use_escalators)} "
     f"esc_floor={a.escalator_floor} esc_cap={a.escalator_cap} size_aux={a.size_aux_coef} "
     f"min_post_potfrac={a.min_post_potfrac} checkback={a.checkback_bonus} calldown={a.calldown_bonus} "
-    f"pfsp_mbb_scale={a.pfsp_mbb_scale} mbb=delta*10",
+    f"pfsp_mbb_scale={a.pfsp_mbb_scale} mbb=delta*10 accum={a.accum} minibatch={a.minibatch} "
+    f"adv_norm={a.adv_norm}" + (f" adv_beta={a.adv_beta}" if a.adv_norm == "running" else ""),
     flush=True,
 )
 print(
@@ -1052,6 +1082,7 @@ while st["hands"] < target:
                 f"call_facing_bet_rate={_fmt_rate(_rate(st['calldown_calls'], st['calldown_spots']))} "
                 f"premium_allin_rate={_fmt_rate(_rate(st['premium_allin'], st['premium_spots']))} "
                 f"premium_raise_rate={_fmt_rate(_rate(st['premium_raise'], st['premium_spots']))} "
+                f"decisions_per_net_update={_fmt_rate(_rate(st.get('update_steps', 0), st.get('update_nets', 0)))} "
                 f"feat_bump=0",
                 flush=True,
             )
