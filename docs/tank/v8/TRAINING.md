@@ -68,15 +68,15 @@ Reading. The gate separates the v8.11 tip from v7 by about 30 SE, in the directi
 
 ### Start the v8.12a run
 
-No GPU and no Slurm on the build VM, so no job was started here. On the training box, from `tank/v8/` (replace `EDIT_PARTITION` first):
+No GPU and no Slurm on the build VM, so no job was started here. Jacky runs these on his GPU node. The sbatch format is locked (`-p batch`, `conda activate base`, tree `~/tank` with `tank/v8/run.sh`). Do not edit the partition or the conda lines. See `docs/TRAINING_SBATCH.md`.
 
 ```bash
-mkdir -p runs/slurm
-sbatch pilot.sbatch          # TK-O2, run first: clone (400 matches, BC_GATE=warn), then rounds 1-4000
-sbatch train.sbatch          # clone (1000 matches, strict gates), --full from the clone, then the v7 gate on tip.json
-                             # measured above: the strict stars gate stops this job after the clone;
-                             # BC_GATE=warn sbatch train.sbatch  or  SKIP_BC=1 sbatch train.sbatch  is Jacky's call
-CAND=runs/v812a-<job>/train/checkpoints/net_00/top1.pt sbatch gate.sbatch
+cd ~/tank && mkdir -p runs/slurm
+sbatch tank/v8/pilot.sbatch   # TK-O2, run first: clone (400 matches, BC_GATE=warn), then rounds 1-4000
+sbatch tank/v8/train.sbatch   # clone (1000 matches, strict gates), --full, then the v7 gate on tip.json
+                              # measured above: the strict stars gate stops this job after the clone;
+                              # BC_GATE=warn sbatch tank/v8/train.sbatch  or  SKIP_BC=1 sbatch tank/v8/train.sbatch
+CAND=tank/v8/runs/v812a-<job>/train/checkpoints/net_00/top1.pt sbatch tank/v8/gate.sbatch
 ```
 
 By hand, from the repo root:

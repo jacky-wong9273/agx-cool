@@ -139,6 +139,10 @@ Not changed: blocks 4k / 28k / 8k, LR re-warm every 4,000 rounds without a weigh
 | Before a TEST tip | `tip.json` with its `fresh` reading. `gate_v7.py` pass on the tip's weights at n ≥ 200 seeds × 4 rotations. Jacky tip go. Late TEST only |
 | After a TEST tip | TEST n ≥ 50 live matches, mean place with SE against v7's 2.435. MAIN stays v7 until then |
 
+### Site sbatch (Jacky 2026-11-02)
+
+The GPU node (`gpu2gate1`) rejected `#SBATCH --partition=EDIT_PARTITION` and a module/venv setup. The locked line is `#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL`, then `. $HOME/anaconda3/etc/profile.d/conda.sh` and `conda activate base`. The tree is `~/tank` and the trainer is `bash tank/v8/run.sh`. Do not change the partition or drop the conda lines. Full note: `docs/TRAINING_SBATCH.md`.
+
 ### Falsifiers carried from the plan
 
 - **M1:** a pilot with as many ev < −1 updates as v8.11 and no grass row below −600 means the explosions had another cause.
