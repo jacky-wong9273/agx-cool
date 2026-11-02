@@ -45,14 +45,22 @@ v11 fixes those and keeps the v10 reward term for term. Plan and evidence: `docs
 Exact commands each script runs (checked with a `python` shim):
 
 ```text
-A0  python -u train.py --hands 2000000 --seats 6 --device cuda --panel-every 250000 --panel-workers 7 --ckpt-every 5000 --out runs/pilot_m7_A0 --tables 8 --accum 4 --adv-norm batch --seed 20261018 --panel-seed 91110001 --confirm-seed 91119001
+A0  python -u train.py --hands 2000000 --seats 6 --device cuda --panel-every 250000 --panel-workers 3 --ckpt-every 5000 --out runs/pilot_m7_A0 --tables 8 --accum 4 --adv-norm batch --seed 20261018 --panel-seed 91110001 --confirm-seed 91119001
 A1  ... --out runs/pilot_m7_A1 --tables 8 --accum 4 --adv-norm running --adv-beta 0.99 --seed 20261018 --panel-seed 91110001 --confirm-seed 91119001
 A2  ... --out runs/pilot_m7_A2 --tables 128 --accum 16 --adv-norm batch --seed 20261018 --panel-seed 91110001 --confirm-seed 91119001
 A3  ... --out runs/pilot_m7_A3 --tables 8 --accum 4 --adv-norm batch --init-from v10mix --seed 20261018 --panel-seed 91110001 --confirm-seed 91119001
-full python -u train.py --hands 20000000 --seats 6 --device cuda --panel-every 250000 --panel-workers 7 --ckpt-every 5000 --out runs/full_4080_v11
+full python -u train.py --hands 20000000 --seats 6 --device cuda --panel-every 250000 --panel-workers 3 --ckpt-every 5000 --out runs/full_4080_v11
 ```
 
-Both sbatch files need `EDIT_PARTITION` replaced (and `--account` if the site requires it) before the first submit. With one GPU, throttle the array: `sbatch --array=0-2%1 pilot_m7.sbatch`. If the queue kills a job, resubmit the same `OUT` with `RESUME=1`. Running several trainers on one box by hand needs `OMP_NUM_THREADS=1`, or torch thread oversubscription slows the panels by orders of magnitude.
+Submit on Jacky's GPU node from the tree. The sbatch format is locked (`-p batch`, `conda activate base`, `~/poker/poker/v11`); do not edit the partition or the conda lines. See `docs/TRAINING_SBATCH.md`.
+
+```bash
+cd ~/poker/poker/v11 && mkdir -p runs/slurm
+sbatch pilot_m7.sbatch                  # one GPU: sbatch --array=0-2%1 pilot_m7.sbatch
+sbatch --array=3 pilot_m7.sbatch        # optional O1 arm
+```
+
+`--cpus-per-task=4`, so panel workers are 3. If the queue kills a job, resubmit the same `OUT` with `RESUME=1`. Running several trainers on one box by hand needs `OMP_NUM_THREADS=1`, or torch thread oversubscription slows the panels by orders of magnitude.
 
 ## Where a run writes
 

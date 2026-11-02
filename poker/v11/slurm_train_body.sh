@@ -1,46 +1,30 @@
 #!/bin/bash
-# Shared body for train.sbatch and pilot_m7.sbatch. Sourced, not submitted on its own.
+# Shared body for train.sbatch. Sourced, not submitted on its own.
 # poker-v11. Not the tip. Stacks reset to 100bb inside the engine.
 # --hands is table-hands. 20000000 table-hands = 10000000 seat-hands per learnable bot.
+#
+# The caller is train.sbatch, which already activated conda base and cd'd to
+# ~/poker/poker/v11. This file does not pick a partition and does not use a
+# venv or a module. Site format: docs/TRAINING_SBATCH.md.
 
 echo "======== VERSION poker-v11 ========"
 set -euo pipefail
 
-if [[ -n "${SLURM_SUBMIT_DIR:-}" ]]; then
-  cd "${SLURM_SUBMIT_DIR}"
+if [[ -z "${CONDA_DEFAULT_ENV:-}" ]]; then
+  . $HOME/anaconda3/etc/profile.d/conda.sh
+  conda activate base
 fi
-if [[ -f train.py ]]; then
-  :
-elif [[ -f v11/train.py ]]; then
-  cd v11
-elif [[ -f poker/v11/train.py ]]; then
-  cd poker/v11
+
+if [[ ! -f train.py ]]; then
+  cd "$HOME/poker/poker/v11"
 fi
 if [[ ! -f train.py ]]; then
-  echo "Cannot find train.py. Submit from poker/v11 (or the repo root)." >&2
+  echo "Cannot find train.py under ~/poker/poker/v11." >&2
   exit 1
 fi
 if [[ ! -f frozen/v10_live_net3_h505000.pt ]]; then
   echo "frozen/v10_live_net3_h505000.pt (MAIN v10) is missing; v11 pins it and scores every panel against it." >&2
   exit 1
-fi
-
-# Site modules: uncomment and edit on the 4080 box. Do not point these at a desktop login node.
-# module purge
-# module load cuda/12.4
-# module load python/3.11
-
-if [[ -n "${VENV:-}" ]]; then
-  # shellcheck disable=SC1090
-  source "${VENV}/bin/activate"
-elif [[ -f .venv/bin/activate ]]; then
-  # shellcheck disable=SC1091
-  source .venv/bin/activate
-elif [[ -f venv/bin/activate ]]; then
-  # shellcheck disable=SC1091
-  source venv/bin/activate
-else
-  echo "No VENV, .venv, or venv. Using python on PATH. Set VENV=... before sbatch if needed." >&2
 fi
 
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"
@@ -68,7 +52,7 @@ import sys, torch
 print("python", sys.version.split()[0])
 print("torch", torch.__version__, "cuda", torch.cuda.is_available())
 if not torch.cuda.is_available():
-    sys.exit("CUDA is not available. Submit this on the RTX 4080 node after editing --partition.")
+    sys.exit("CUDA is not available. Submit on the GPU node, partition batch.")
 print("gpu", torch.cuda.get_device_name(0))
 PY
 
