@@ -1,0 +1,98 @@
+{
+ "source": "train/poker-v10 b8fc33d7 poker/v10/runs/full_4080_v10_rnnfold/latest.pt",
+ "args": {
+  "pfsp_floor": 0.05,
+  "pfsp_power": 1.0,
+  "pfsp_mbb_scale": 100.0,
+  "escalator_floor": 0.4,
+  "escalator_cap": 1.5
+ },
+ "seats_per_table": 6,
+ "tablemates_per_learnable_seat": 5,
+ "expected_frozen_tablemates": 2.727,
+ "expected_learnable_tablemates_self_play": 2.273,
+ "final_pool": {
+  "discrete_v1": {
+   "weight": 0.3837,
+   "frozen_seat_share": 0.1137,
+   "hands_seen": 16662660,
+   "learnable_mean_trainer_units": 8.06,
+   "learnable_mean_platform_mbb": 806.0,
+   "learnable_loss_rate": 0.334
+  },
+  "v8": {
+   "weight": 0.3617,
+   "frozen_seat_share": 0.1071,
+   "hands_seen": 16704372,
+   "learnable_mean_trainer_units": 0.73,
+   "learnable_mean_platform_mbb": 73.0,
+   "learnable_loss_rate": 0.312
+  },
+  "esc5": {
+   "weight": 0.4,
+   "frozen_seat_share": 0.1185,
+   "hands_seen": 16762608,
+   "learnable_mean_trainer_units": 5.0,
+   "learnable_mean_platform_mbb": 500.0,
+   "learnable_loss_rate": 0.291
+  },
+  "h1v7": {
+   "weight": 0.3477,
+   "frozen_seat_share": 0.103,
+   "hands_seen": 15529295,
+   "learnable_mean_trainer_units": 2.62,
+   "learnable_mean_platform_mbb": 262.0,
+   "learnable_loss_rate": 0.298
+  },
+  "esc3": {
+   "weight": 0.4,
+   "frozen_seat_share": 0.1185,
+   "hands_seen": 16727079,
+   "learnable_mean_trainer_units": 18.74,
+   "learnable_mean_platform_mbb": 1874.0,
+   "learnable_loss_rate": 0.294
+  },
+  "esc4": {
+   "weight": 0.4,
+   "frozen_seat_share": 0.1185,
+   "hands_seen": 16775789,
+   "learnable_mean_trainer_units": 4.57,
+   "learnable_mean_platform_mbb": 457.0,
+   "learnable_loss_rate": 0.289
+  },
+  "best:net3_h505000_mbb+96.pt": {
+   "weight": 0.3651,
+   "frozen_seat_share": 0.1081,
+   "hands_seen": 15448973,
+   "learnable_mean_trainer_units": 2.98,
+   "learnable_mean_platform_mbb": 298.0,
+   "learnable_loss_rate": 0.315
+  },
+  "best:net3_h770000_mbb+92.pt": {
+   "weight": 0.3569,
+   "frozen_seat_share": 0.1057,
+   "hands_seen": 15253748,
+   "learnable_mean_trainer_units": 1.54,
+   "learnable_mean_platform_mbb": 154.0,
+   "learnable_loss_rate": 0.307
+  },
+  "best:net3_h570000_mbb+92.pt": {
+   "weight": 0.3607,
+   "frozen_seat_share": 0.1068,
+   "hands_seen": 15214917,
+   "learnable_mean_trainer_units": 4.5,
+   "learnable_mean_platform_mbb": 450.0,
+   "learnable_loss_rate": 0.311
+  }
+ },
+ "escalator_frozen_seat_share": 0.3555,
+ "p_learnable_seat_has_escalator_tablemate": 0.6758,
+ "escalator_share_of_tablemates": 0.1939,
+ "self_play_share_of_tablemates": 0.4545,
+ "best_ids_ever_entered": 39,
+ "final_best3_hands_each": [
+  15448973,
+  15253748,
+  15214917
+ ]
+}

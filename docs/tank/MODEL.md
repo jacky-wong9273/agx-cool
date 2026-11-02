@@ -30,6 +30,7 @@ Shipping runscript: `tank/runscript.js` · branch policy: develop on `dev`, ship
 
 | Version | Branch tip | Hypothesis | Notes |
 | --- | --- | --- | --- |
+| v8.12a (training, not shipping) | `train/tank-v8.12` via [PR #111](https://github.com/jacky-wong9273/agx-cool/pull/111) | Bounded reward, potential path, clone v5/v6/v7 then RL, teachers from round 1, paired gate vs MAIN v7 | Amendment A of `docs/tank/v8/INTENT_v8_12.md` on that branch. No trained net. Not a tip. MAIN stays v7. |
 | H1.0.x | `main` (kit from `dev` `c8cb4ef`) | Naked star abort, critical `hp <= 1`, center pre-cast | First ranked H1. agx.cool tank version 3. Grounded in the four version-2 traces above (kill-gate 1/4, stars median 4, faults 0). H1.1 parked. |
 | H1.0+shield | `main` `027db0b` (kit from `dev` `7d8d1feb`) | Shield, survive, short star bursts | Feedback ship. agx.cool version 2. Superseded by H1.0.x. |
 | v0 | main templates | center camp + long star path | Official example_code. agx.cool tank version 1. |

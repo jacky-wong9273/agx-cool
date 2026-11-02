@@ -1,0 +1,291 @@
+{
+ "v811_train_log": {
+  "log": "origin/train/tank-v8.11-261026-results:tank/v8/exports/logs/train_20261023_102655Z.txt",
+  "first_line": "======== VERSION tank-v8.11 ========",
+  "match_lines": {
+   "late/net": {
+    "n_seat_matches": 233,
+    "mean_place_1idx": 3.275,
+    "first_pct": 0.0,
+    "fourth_pct": 42.5,
+    "stars_per_match": 0.009,
+    "kills_per_match": 1.13,
+    "score_per_match": 5.04
+   },
+   "late/v5": {
+    "n_seat_matches": 67,
+    "mean_place_1idx": 1.612,
+    "first_pct": 43.3,
+    "fourth_pct": 1.5,
+    "stars_per_match": 10.701,
+    "kills_per_match": 2.19,
+    "score_per_match": 29.21
+   },
+   "late/v6": {
+    "n_seat_matches": 100,
+    "mean_place_1idx": 1.29,
+    "first_pct": 71.0,
+    "fourth_pct": 0.0,
+    "stars_per_match": 15.3,
+    "kills_per_match": 1.74,
+    "score_per_match": 39.4
+   },
+   "nets/net": {
+    "n_seat_matches": 2400,
+    "mean_place_1idx": 2.5,
+    "first_pct": 25.0,
+    "fourth_pct": 25.0,
+    "stars_per_match": 0.081,
+    "kills_per_match": 1.85,
+    "score_per_match": 6.85
+   },
+   "warm/net": {
+    "n_seat_matches": 400,
+    "mean_place_1idx": 2.5,
+    "first_pct": 25.0,
+    "fourth_pct": 25.0,
+    "stars_per_match": 0.037,
+    "kills_per_match": 1.56,
+    "score_per_match": 6.45
+   }
+  },
+  "grass_idle": {
+   "reward_term_rows": 800,
+   "rows_below_minus50": 50,
+   "rows_below_minus50_in_21000_31800": 31,
+   "min": -142493866846.27,
+   "min_round": 23000,
+   "median_all": -1.04
+  },
+  "ppo_worst": {
+   "round": 31600,
+   "ev_mean": -3819.7316,
+   "v_loss_mean": 149681506091008.06
+  },
+  "ppo_ev_median": 0.47250000000000003,
+  "ppo_rows_ev_below_minus1": 26,
+  "idle_ability_min_row": -5.71,
+  "move_star_nonzero_frac": 0.219,
+  "held": {
+   "nets_observe": {
+    "n": 120,
+    "rounds": [
+     10500,
+     70000
+    ],
+    "checkpoint_mean": 0.489,
+    "checkpoint_sd": 0.389,
+    "checkpoint_best": -0.725,
+    "best_round": 54500,
+    "mean_place0_mean": 1.232,
+    "mean_place0_best": 0.25
+   },
+   "late_tippable": {
+    "n": 50,
+    "rounds": [
+     70200,
+     80000
+    ],
+    "checkpoint_mean": 0.906,
+    "checkpoint_sd": 0.334,
+    "checkpoint_best": 0.25,
+    "best_round": 77600,
+    "mean_place0_mean": 1.428,
+    "mean_place0_best": 1.0
+   },
+   "by_10k": {
+    "10000-20000": {
+     "n": 20,
+     "checkpoint_mean": 0.478
+    },
+    "20000-30000": {
+     "n": 20,
+     "checkpoint_mean": 0.565
+    },
+    "30000-40000": {
+     "n": 20,
+     "checkpoint_mean": 0.586
+    },
+    "40000-50000": {
+     "n": 20,
+     "checkpoint_mean": 0.453
+    },
+    "50000-60000": {
+     "n": 20,
+     "checkpoint_mean": 0.48
+    },
+    "60000-70000": {
+     "n": 20,
+     "checkpoint_mean": 0.371
+    },
+    "70000-80000": {
+     "n": 50,
+     "checkpoint_mean": 0.906
+    }
+   }
+  }
+ },
+ "v812_path": {
+  "ref": "origin/train/tank-v8.12",
+  "two_tick_dither": [
+   {
+    "d": 0,
+    "v812_nets_formula_cycle": 0.0472,
+    "v812_nets_with_tick_idle": -0.0028,
+    "v812_warm_with_tick_idle": 0.1388,
+    "v811_with_tick_idle": -0.07,
+    "stand_still_two_ticks": -0.1
+   },
+   {
+    "d": 1,
+    "v812_nets_formula_cycle": 0.043,
+    "v812_nets_with_tick_idle": -0.007,
+    "v812_warm_with_tick_idle": 0.1219,
+    "v811_with_tick_idle": -0.07,
+    "stand_still_two_ticks": -0.1
+   },
+   {
+    "d": 2,
+    "v812_nets_formula_cycle": 0.0388,
+    "v812_nets_with_tick_idle": -0.0112,
+    "v812_warm_with_tick_idle": 0.105,
+    "v811_with_tick_idle": -0.07,
+    "stand_still_two_ticks": -0.1
+   },
+   {
+    "d": 3,
+    "v812_nets_formula_cycle": 0.0346,
+    "v812_nets_with_tick_idle": -0.0154,
+    "v812_warm_with_tick_idle": 0.0883,
+    "v811_with_tick_idle": -0.07,
+    "stand_still_two_ticks": -0.1
+   },
+   {
+    "d": 5,
+    "v812_nets_formula_cycle": 0.0262,
+    "v812_nets_with_tick_idle": -0.0238,
+    "v812_warm_with_tick_idle": 0.055,
+    "v811_with_tick_idle": -0.07,
+    "stand_still_two_ticks": -0.1
+   },
+   {
+    "d": 8,
+    "v812_nets_formula_cycle": 0.0139,
+    "v812_nets_with_tick_idle": -0.0361,
+    "v812_warm_with_tick_idle": 0.0055,
+    "v811_with_tick_idle": -0.07,
+    "stand_still_two_ticks": -0.1
+   },
+   {
+    "d": 10,
+    "v812_nets_formula_cycle": 0.0057,
+    "v812_nets_with_tick_idle": -0.0443,
+    "v812_warm_with_tick_idle": -0.0272,
+    "v811_with_tick_idle": -0.07,
+    "stand_still_two_ticks": -0.1
+   },
+   {
+    "d": 11,
+    "v812_nets_formula_cycle": 0.0016,
+    "v812_nets_with_tick_idle": -0.0484,
+    "v812_warm_with_tick_idle": -0.0436,
+    "v811_with_tick_idle": -0.07,
+    "stand_still_two_ticks": -0.1
+   },
+   {
+    "d": 12,
+    "v812_nets_formula_cycle": -0.0025,
+    "v812_nets_with_tick_idle": -0.0525,
+    "v812_warm_with_tick_idle": -0.06,
+    "v811_with_tick_idle": -0.07,
+    "stand_still_two_ticks": -0.1
+   },
+   {
+    "d": 15,
+    "v812_nets_formula_cycle": -0.0148,
+    "v812_nets_with_tick_idle": -0.0648,
+    "v812_warm_with_tick_idle": -0.1091,
+    "v811_with_tick_idle": -0.07,
+    "stand_still_two_ticks": -0.1
+   },
+   {
+    "d": 20,
+    "v812_nets_formula_cycle": -0.0355,
+    "v812_nets_with_tick_idle": -0.0855,
+    "v812_warm_with_tick_idle": -0.1919,
+    "v811_with_tick_idle": -0.07,
+    "stand_still_two_ticks": -0.1
+   },
+   {
+    "d": 30,
+    "v812_nets_formula_cycle": -0.0789,
+    "v812_nets_with_tick_idle": -0.1289,
+    "v812_warm_with_tick_idle": -0.3655,
+    "v811_with_tick_idle": -0.07,
+    "stand_still_two_ticks": -0.1
+   }
+  ],
+  "first_tick_after_last_star_jump_0_to_D": [
+   {
+    "D": 5,
+    "v812_nets": -0.34,
+    "v812_warm": -1.36,
+    "v811": -0.3
+   },
+   {
+    "D": 10,
+    "v812_nets": -0.77,
+    "v812_warm": -3.082,
+    "v811": -0.6
+   },
+   {
+    "D": 15,
+    "v812_nets": -1.309,
+    "v812_warm": -5.238,
+    "v811": -0.9
+   },
+   {
+    "D": 20,
+    "v812_nets": -1.978,
+    "v812_warm": -7.914,
+    "v811": -1.2
+   }
+  ],
+  "grass_idle_pay_per_tick": {
+   "1": -0.010100670013377888,
+   "50": -0.8591409142295225,
+   "200": -26.799075016572118,
+   "600": -81376.89570950196,
+   "1150": -4872401722.624452
+  },
+  "ability_idle_per_tick": {
+   "50": -0.5436563656918091,
+   "200": -10.919630006628848,
+   "600": -32550.958283800785
+  }
+ },
+ "main_v7_live": {
+  "file": "origin/train/tank-v8.7:data/tank/version_7_f3cc65aa0dbb_consolidated.json (LFS oid dda945a1fc86)",
+  "n_jobs": 2294,
+  "accounts": {
+   "testing-jw2": 261,
+   "jacky-wong9273": 2033
+  },
+  "source_hash12": {
+   "f3cc65aa0dbb": 2294
+  },
+  "mean_rank0": 1.435,
+  "se_rank0": 0.025,
+  "rank0_counts": {
+   "0": 718,
+   "1": 458,
+   "2": 519,
+   "3": 599
+  },
+  "mean_platform_score": 0.522,
+  "stars_per_match_last_obs": 6.01,
+  "frac_matches_with_star": 0.974,
+  "kills_per_match_last_obs": 2.04,
+  "deaths_per_match_last_obs": 1.94
+ }
+}

@@ -1,0 +1,197 @@
+{
+ "constants": {
+  "V811_TICK_IDLE": -0.05,
+  "V812_PATH_GAMMA": 1.0,
+  "V812_PATH_D_MAX": 40.0,
+  "nets_alpha0_beta0": [
+   0.04,
+   0.06
+  ],
+  "warm_alpha0_beta0": [
+   0.16,
+   0.24
+  ]
+ },
+ "phi_values_nets": {
+  "0": -0.0,
+  "1": -0.1074,
+  "5": -0.5111,
+  "10": -0.9621,
+  "20": -1.7113,
+  "40": -2.7493,
+  "42": -2.8293
+ },
+ "dither_cycle_d_to_d+1_to_d": {
+  "1": {
+   "stand_still_2_ticks": -0.1,
+   "v811_flat": -0.07,
+   "shipped_nets": -0.007,
+   "proposed_nets_idle_shipped": -0.05,
+   "proposed_nets_idle_progress": -0.1,
+   "proposed_nets_path_only": 0.0,
+   "shipped_warm": 0.1219,
+   "proposed_warm_idle_shipped": -0.05,
+   "proposed_warm_idle_progress": -0.1,
+   "proposed_warm_path_only": 0.0
+  },
+  "2": {
+   "stand_still_2_ticks": -0.1,
+   "v811_flat": -0.07,
+   "shipped_nets": -0.0112,
+   "proposed_nets_idle_shipped": -0.05,
+   "proposed_nets_idle_progress": -0.1,
+   "proposed_nets_path_only": 0.0,
+   "shipped_warm": 0.105,
+   "proposed_warm_idle_shipped": -0.05,
+   "proposed_warm_idle_progress": -0.1,
+   "proposed_warm_path_only": 0.0
+  },
+  "5": {
+   "stand_still_2_ticks": -0.1,
+   "v811_flat": -0.07,
+   "shipped_nets": -0.0238,
+   "proposed_nets_idle_shipped": -0.05,
+   "proposed_nets_idle_progress": -0.1,
+   "proposed_nets_path_only": 0.0,
+   "shipped_warm": 0.055,
+   "proposed_warm_idle_shipped": -0.05,
+   "proposed_warm_idle_progress": -0.1,
+   "proposed_warm_path_only": 0.0
+  },
+  "11": {
+   "stand_still_2_ticks": -0.1,
+   "v811_flat": -0.07,
+   "shipped_nets": -0.0484,
+   "proposed_nets_idle_shipped": -0.05,
+   "proposed_nets_idle_progress": -0.1,
+   "proposed_nets_path_only": 0.0,
+   "shipped_warm": -0.0436,
+   "proposed_warm_idle_shipped": -0.05,
+   "proposed_warm_idle_progress": -0.1,
+   "proposed_warm_path_only": 0.0
+  },
+  "20": {
+   "stand_still_2_ticks": -0.1,
+   "v811_flat": -0.07,
+   "shipped_nets": -0.0855,
+   "proposed_nets_idle_shipped": -0.05,
+   "proposed_nets_idle_progress": -0.1,
+   "proposed_nets_path_only": 0.0,
+   "shipped_warm": -0.1919,
+   "proposed_warm_idle_shipped": -0.05,
+   "proposed_warm_idle_progress": -0.1,
+   "proposed_warm_path_only": 0.0
+  },
+  "30": {
+   "stand_still_2_ticks": -0.1,
+   "v811_flat": -0.07,
+   "shipped_nets": -0.1289,
+   "proposed_nets_idle_shipped": -0.05,
+   "proposed_nets_idle_progress": -0.1,
+   "proposed_nets_path_only": 0.0,
+   "shipped_warm": -0.3655,
+   "proposed_warm_idle_shipped": -0.05,
+   "proposed_warm_idle_progress": -0.1,
+   "proposed_warm_path_only": 0.0
+  },
+  "40": {
+   "stand_still_2_ticks": -0.1,
+   "v811_flat": -0.07,
+   "shipped_nets": -0.1731,
+   "proposed_nets_idle_shipped": -0.05,
+   "proposed_nets_idle_progress": -0.1,
+   "proposed_nets_path_only": 0.0,
+   "shipped_warm": -0.5424,
+   "proposed_warm_idle_shipped": -0.05,
+   "proposed_warm_idle_progress": -0.1,
+   "proposed_warm_path_only": 0.0
+  }
+ },
+ "approach_D_to_0": {
+  "5": {
+   "shipped_nets": 0.517,
+   "proposed_nets": 0.511,
+   "shipped_warm": 2.07,
+   "proposed_warm": 2.044
+  },
+  "10": {
+   "shipped_nets": 0.974,
+   "proposed_nets": 0.962,
+   "shipped_warm": 3.897,
+   "proposed_warm": 3.848
+  },
+  "20": {
+   "shipped_nets": 1.733,
+   "proposed_nets": 1.711,
+   "shipped_warm": 6.931,
+   "proposed_warm": 6.845
+  },
+  "40": {
+   "shipped_nets": 2.784,
+   "proposed_nets": 2.749,
+   "shipped_warm": 11.135,
+   "proposed_warm": 10.997
+  }
+ },
+ "last_star_switch_D": {
+  "10": {
+   "shipped_nets": -0.77,
+   "proposed_nets": 0.0,
+   "shipped_warm": -3.082,
+   "proposed_warm": 0.0
+  },
+  "15": {
+   "shipped_nets": -1.309,
+   "proposed_nets": 0.0,
+   "shipped_warm": -5.238,
+   "proposed_warm": 0.0
+  },
+  "20": {
+   "shipped_nets": -1.978,
+   "proposed_nets": 0.0,
+   "shipped_warm": -7.914,
+   "proposed_warm": 0.0
+  }
+ },
+ "per_cell_pay": {
+  "0": {
+   "shipped_close_alpha": 0.1087,
+   "shipped_open_beta": 0.06,
+   "proposed_close_d+1_to_d": 0.1074
+  },
+  "1": {
+   "shipped_close_alpha": 0.106,
+   "shipped_open_beta": 0.0615,
+   "proposed_close_d+1_to_d": 0.1047
+  },
+  "5": {
+   "shipped_close_alpha": 0.096,
+   "shipped_open_beta": 0.068,
+   "proposed_close_d+1_to_d": 0.0948
+  },
+  "10": {
+   "shipped_close_alpha": 0.0847,
+   "shipped_open_beta": 0.077,
+   "proposed_close_d+1_to_d": 0.0836
+  },
+  "20": {
+   "shipped_close_alpha": 0.0659,
+   "shipped_open_beta": 0.0989,
+   "proposed_close_d+1_to_d": 0.0651
+  },
+  "39": {
+   "shipped_close_alpha": 0.041,
+   "shipped_open_beta": 0.1591,
+   "proposed_close_d+1_to_d": 0.0405
+  }
+ },
+ "checks": {
+  "proposed_cycle_path_sum_zero": true,
+  "proposed_progress_rule_cycle_equals_stand_still": true,
+  "shipped_warm_cycle_positive_at": [
+   "1",
+   "2",
+   "5"
+  ]
+ }
+}

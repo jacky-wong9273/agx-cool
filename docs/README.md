@@ -1,6 +1,8 @@
 # Docs
 
-Global: `RULES.md`, `competitions.json`.
+Global: `RULES.md`, `competitions.json`, [TRAINING_SBATCH.md](TRAINING_SBATCH.md).
+
+GPU-node sbatch is locked (Jacky 2026-11-02): partition `batch`, `conda activate base`, trees `~/poker/poker/<ver>` and `~/tank` + `tank/v8/run.sh`. Never ship `EDIT_PARTITION`. Never replace the conda lines with a module or a venv.
 
 Per competition (keep separate):
 

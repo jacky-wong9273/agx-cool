@@ -44,6 +44,21 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
+### 2026-11-01 — poker v11 implemented on train/poker-v11 (not a tip)
+
+- **Why:** Jacky GO on [PR #109](https://github.com/jacky-wong9273/agx-cool/pull/109) @ `f6ab4f5` for `docs/poker/PLAN_v11_pretrain_2026-10-31.md`. v10 earns live (+807 mbb/hand, n = 435). What failed was around its learning loop: the 200-hand self-play pick key (rank correlation 0.02–0.17 with a 3,000-deal duplicate panel, which itself replicates at 0.96–0.98), a frozen pool static after 770k of 20M hands, about 18 decisions per PPO update per net, and a 100× unit error in trainer mbb.
+- **What changed:** [PR #110](https://github.com/jacky-wong9273/agx-cool/pull/110) into `train/poker-v11`, folder `poker/v11`.
+  - Snapshots are picked by a duplicate panel paired against MAIN v10, on `h1v7x5`, `v8x5`, `v10x5` and `mixed5`. Every 250k hands it screens at 500 deals and confirms at 3,000. The league is the top 3 by confirm LCB90.
+  - MAIN v10 is pinned in the frozen pool.
+  - Units: mbb = delta × 10, and the PFSP scale moves to 10,000, so the weights are identical.
+  - Premium-fold gate: 0 QQ+/AK first-action folds on every panel.
+  - Logs: `train.log`, `eval.csv` and `panel.csv`.
+  - Pilot: A0/A1/A2 (`pilot_m7.sbatch`), read with `pilot_compare.py`.
+  - `--init-from v10mix` is opt-in only.
+  - Unchanged: the reward, term for term, and the H1–H3 holds. Docs: `docs/poker/INTENT_v11.md` and `docs/poker/DESIGN_v11.md`.
+- **Data-driven results:** No trained net. No job started: the build VM has no GPU or Slurm. All seven test files pass. The panel port reproduces the offline −580.1 ± 132.1 (LIVE, 5×H1-v7, 3,000 deals) bit for bit. MAIN v10 against itself scores 0. A 400-hand CPU smoke had illegal 0 and filled the league. Export `--check`: 1,163 KiB, 0 illegal. `poker/runscript.js` is untouched. MAIN v10 stays live.
+- **Traces:** none new. Evidence: `docs/poker/traces/pretrain_2026-10-31/`.
+
 ### 2026-10-29 — MAIN v10 soft-watch KEEP (n=435)
 
 - **Why:** Expert soft-watch after Jacky OVERRIDE MAIN tip v10 `net3_h505000_mbb+96` (`code_hash` `9fb1d1cdee0b6443…`). Gate (d) fat-tail WARN remained; need live mbb before quieting soft-watch.
