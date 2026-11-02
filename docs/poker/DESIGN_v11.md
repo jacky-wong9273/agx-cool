@@ -67,10 +67,10 @@ All arms run 2M table-hands with the same `--seed 20261018 --panel-seed 91110001
 
 ## 7. Launch
 
-On the 4080 node, from `poker/v11/`, after replacing `EDIT_PARTITION`:
+Jacky runs this on his GPU node. The sbatch format is locked: partition `batch`, `conda activate base`, tree `~/poker/poker/v11`. Do not ship `EDIT_PARTITION` and do not replace conda with a module or a venv. See [TRAINING_SBATCH.md](../TRAINING_SBATCH.md).
 
 ```bash
-mkdir -p runs/slurm
+cd ~/poker/poker/v11 && mkdir -p runs/slurm
 sbatch pilot_m7.sbatch                     # A0 A1 A2; --array=0-2%1 on one GPU; --array=3 adds O1
 python3 pilot_compare.py runs/pilot_m7_A0 runs/pilot_m7_A1 runs/pilot_m7_A2 --fresh --workers 8 --out runs/pilot_m7_compare.json
 ARM_ARGS="<adopted arm flags>" sbatch train.sbatch   # 20M table-hands, HOLD until Jacky's go
