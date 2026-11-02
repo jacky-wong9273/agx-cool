@@ -23,6 +23,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-11-02 | MAIN v10 soft-watch n=1021 FLIP KEEP→ROLLBACK; code_hash 9fb1d1cdee0b6443 | `SOFTWATCH_MAINv10_net3_h505000_mbb96.md`; `traces/softwatch_n1021_summary.json`; `traces/softwatch_n1021_latest.json` | Expert ROLLBACK (mean 839.52 mbb; premium folds 1/6096 FAIL; fat_dom false). Docs only. Tip stays LIVE until Jacky tip-go / override. |
 | 2026-10-29 | MAIN v10 soft-watch n=435; code_hash 9fb1d1cdee0b6443 | `SOFTWATCH_MAINv10_net3_h505000_mbb96.md`; `traces/softwatch_n435_summary.json` | Expert KEEP (+806.843 mbb; fat-tail not dominating). No tip/merge. |
 | 2026-10-26 | MAIN tip v10 `net3_h505000_mbb+96` land; `code_hash` `9fb1d1cdee0b6443` | `poker/runscript.js` byte copy of `train/poker-v10` `poker/v10/export/net3_h505000_mbb+96.js` | Jacky OVERRIDE despite Expert (d) soft HOLD. Skip TEST once. Not #106 +92. Tank not tipped. |
 | 2026-10-21 | PR #98 land train/poker-v10 @ b19d0e32… | RESMOKE_PR98_rnn_constant_fold.md; DESIGN_v10_rnn_constant_fold.md; INTENT_v10_rnn_constant_fold.md | Expert re-smoke PASS GRU H=128 + constant-fold. HARD-BLOCK PASS. No tip. MAIN v9 held. |
@@ -43,6 +44,13 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-11-02 — MAIN v10 soft-watch FLIP KEEP→ROLLBACK (n=1021)
+
+- **Why:** Expert soft-watch of LIVE MAIN tip v10 `net3_h505000_mbb+96` (`code_hash` `9fb1d1cdee0b6443…`) flipped KEEP → ROLLBACK after premium-fold FAIL. Docs land only.
+- **What changed:** Docs only. Updated `docs/poker/SOFTWATCH_MAINv10_net3_h505000_mbb96.md` (deepen history kept in the file). Added `docs/poker/traces/softwatch_n1021_summary.json` and `docs/poker/traces/softwatch_n1021_latest.json`. Prior `docs/poker/traces/softwatch_n435_summary.json` kept. `poker/runscript.js` / tank / tip untouched. **Tip stays LIVE until Jacky tip-go / override.**
+- **Data-driven results:** n 604 → **1021** (+417); mean 833.425 → **839.52** mbb/hand; last25 **1496.03**. faults=0; VPIP/PFR **24.7%/24.3%**; premium folds **1/6096 FAIL** → recommend **ROLLBACK**. `fat_dom` false; core abs10k<15 mean **+139.524** (n=564); fat-tail WARN huge10/job≈16.3 war2/job≈28.7. Last tracked `5450a727` @ 10:10Z; skipped unfinished `1d9a3f6c` @ 10:30Z. Tip identity: platform version **10**, label `net3_h505000_mbb+96`, `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc`. Checked 2026-11-02 ~19:10 HKT (`2026-11-02T11:10:58Z`).
+- **Traces:** `docs/poker/traces/softwatch_n1021_summary.json`; `docs/poker/traces/softwatch_n1021_latest.json`; narrative `docs/poker/SOFTWATCH_MAINv10_net3_h505000_mbb96.md`. Prior n=435 summary retained.
 
 ### 2026-10-29 — MAIN v10 soft-watch KEEP (n=435)
 
