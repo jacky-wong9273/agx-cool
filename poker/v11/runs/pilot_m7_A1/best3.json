@@ -1,0 +1,1679 @@
+{
+ "version": "v11",
+ "arch": "poker-v11",
+ "table_hands": 2000000,
+ "seat_hands_per_bot": 1000000,
+ "note": "league_best = global top-k by confirm LCB90 of the composite paired mbb vs MAIN v10 (platform mbb/hand, duplicate deals x6 seat rotations). Gate: premium (QQ+/AK) first-action folds == 0 on every panel. Style (VPIP/PFR/committed) is reported, not gated. Not a tip.",
+ "selection": {
+  "panels": [
+   "h1v7x5",
+   "v8x5",
+   "v10x5",
+   "mixed5"
+  ],
+  "diag_panels": [
+   "discrete_v1x5",
+   "esc3x5",
+   "esc4x5",
+   "esc5x5"
+  ],
+  "screen_deals": 500,
+  "confirm_deals": 3000,
+  "diag_deals": 1000,
+  "panel_seed": 91110001,
+  "confirm_seed": 91119001,
+  "confirm_seeds": {
+   "h1v7x5": 91119001,
+   "v8x5": 91119002,
+   "v10x5": 91119003,
+   "mixed5": 91119004,
+   "discrete_v1x5": 91119005,
+   "esc3x5": 91119006,
+   "esc4x5": 91119007,
+   "esc5x5": 91119008
+  },
+  "confirm_z": 2.0,
+  "confirm_max": 2,
+  "k": 3,
+  "min_hands": 50000,
+  "reference": "v10_live",
+  "reference_path": "/userhome/cs2/jacky417/poker/poker/v11/frozen/v10_live_net3_h505000.pt"
+ },
+ "league_best": [],
+ "pool": [
+  "h1v7",
+  "esc3",
+  "esc4",
+  "esc5",
+  "v8",
+  "discrete_v1",
+  "v10_live"
+ ],
+ "panel_evals": 8,
+ "gate_rejects": [
+  {
+   "eval": 0,
+   "net": 5,
+   "hands": 250000,
+   "score": 167.3,
+   "composite": 325.3,
+   "se": 96.1,
+   "gate": false,
+   "premium_folds": 15,
+   "final": false,
+   "reason": "premium first-action fold"
+  },
+  {
+   "eval": 3,
+   "net": 2,
+   "hands": 1000000,
+   "score": 540.6,
+   "composite": 700.3,
+   "se": 97.1,
+   "gate": false,
+   "premium_folds": 7,
+   "final": false,
+   "reason": "premium first-action fold"
+  },
+  {
+   "eval": 3,
+   "net": 3,
+   "hands": 1000000,
+   "score": 204.2,
+   "composite": 364.4,
+   "se": 97.4,
+   "gate": false,
+   "premium_folds": 27,
+   "final": false,
+   "reason": "premium first-action fold"
+  },
+  {
+   "eval": 4,
+   "net": 4,
+   "hands": 1250000,
+   "score": 570.5,
+   "composite": 736.0,
+   "se": 100.7,
+   "gate": false,
+   "premium_folds": 22,
+   "final": false,
+   "reason": "premium first-action fold"
+  },
+  {
+   "eval": 4,
+   "net": 5,
+   "hands": 1250000,
+   "score": 547.6,
+   "composite": 710.4,
+   "se": 98.9,
+   "gate": false,
+   "premium_folds": 17,
+   "final": false,
+   "reason": "premium first-action fold"
+  },
+  {
+   "eval": 5,
+   "net": 3,
+   "hands": 1500000,
+   "score": 231.7,
+   "composite": 392.2,
+   "se": 97.5,
+   "gate": false,
+   "premium_folds": 12,
+   "final": false,
+   "reason": "premium first-action fold"
+  },
+  {
+   "eval": 5,
+   "net": 2,
+   "hands": 1500000,
+   "score": 147.9,
+   "composite": 302.0,
+   "se": 93.7,
+   "gate": false,
+   "premium_folds": 7,
+   "final": false,
+   "reason": "premium first-action fold"
+  },
+  {
+   "eval": 6,
+   "net": 5,
+   "hands": 1750000,
+   "score": 654.3,
+   "composite": 816.7,
+   "se": 98.7,
+   "gate": false,
+   "premium_folds": 27,
+   "final": false,
+   "reason": "premium first-action fold"
+  },
+  {
+   "eval": 6,
+   "net": 4,
+   "hands": 1750000,
+   "score": 857.2,
+   "composite": 1016.8,
+   "se": 97.0,
+   "gate": false,
+   "premium_folds": 23,
+   "final": false,
+   "reason": "premium first-action fold"
+  },
+  {
+   "eval": 7,
+   "net": 0,
+   "hands": 2000000,
+   "score": 665.1,
+   "composite": 817.1,
+   "se": 92.4,
+   "gate": false,
+   "premium_folds": 36,
+   "final": true,
+   "reason": "premium first-action fold"
+  },
+  {
+   "eval": 7,
+   "net": 1,
+   "hands": 2000000,
+   "score": 818.9,
+   "composite": 981.7,
+   "se": 99.0,
+   "gate": false,
+   "premium_folds": 30,
+   "final": true,
+   "reason": "premium first-action fold"
+  },
+  {
+   "eval": 7,
+   "net": 2,
+   "hands": 2000000,
+   "score": 703.7,
+   "composite": 858.9,
+   "se": 94.4,
+   "gate": false,
+   "premium_folds": 21,
+   "final": true,
+   "reason": "premium first-action fold"
+  },
+  {
+   "eval": 7,
+   "net": 3,
+   "hands": 2000000,
+   "score": 736.1,
+   "composite": 894.8,
+   "se": 96.4,
+   "gate": false,
+   "premium_folds": 26,
+   "final": true,
+   "reason": "premium first-action fold"
+  },
+  {
+   "eval": 7,
+   "net": 4,
+   "hands": 2000000,
+   "score": 744.8,
+   "composite": 903.4,
+   "se": 96.4,
+   "gate": false,
+   "premium_folds": 27,
+   "final": true,
+   "reason": "premium first-action fold"
+  },
+  {
+   "eval": 7,
+   "net": 5,
+   "hands": 2000000,
+   "score": 761.4,
+   "composite": 926.8,
+   "se": 100.5,
+   "gate": false,
+   "premium_folds": 18,
+   "final": true,
+   "reason": "premium first-action fold"
+  }
+ ],
+ "panel_s": 368.0,
+ "wall_s": 34721.8,
+ "last_screen": {
+  "net0": {
+   "composite": {
+    "mbb": 1006.4,
+    "se": 219.7,
+    "lcb90": 645.0
+   },
+   "premium_folds": 0
+  },
+  "net1": {
+   "composite": {
+    "mbb": 975.1,
+    "se": 234.1,
+    "lcb90": 590.0
+   },
+   "premium_folds": 0
+  },
+  "net2": {
+   "composite": {
+    "mbb": 971.4,
+    "se": 220.3,
+    "lcb90": 609.0
+   },
+   "premium_folds": 0
+  },
+  "net3": {
+   "composite": {
+    "mbb": 1001.2,
+    "se": 229.5,
+    "lcb90": 623.6
+   },
+   "premium_folds": 1
+  },
+  "net4": {
+   "composite": {
+    "mbb": 1042.4,
+    "se": 225.6,
+    "lcb90": 671.2
+   },
+   "premium_folds": 0
+  },
+  "net5": {
+   "composite": {
+    "mbb": 883.4,
+    "se": 240.7,
+    "lcb90": 487.3
+   },
+   "premium_folds": 0
+  }
+ },
+ "reference_confirm": {
+  "h1v7x5": {
+   "hands": 18000,
+   "deals": 3000,
+   "mbb": -700.0,
+   "se_dup": 134.5,
+   "vpip_pct": 25.0,
+   "pfr_pct": 23.4,
+   "allin_class_hands_pct": 0.0,
+   "committed_per_vpip_pct": 12.5,
+   "preflop_committed_per_vpip_pct": 12.5,
+   "premium_hands": 482,
+   "premium_first_action_folds": 0,
+   "mbb_from_committed_hands": -1062.4,
+   "mbb_from_other_hands": 362.3,
+   "abs5k_chip_hands_pct": 2.8
+  },
+  "mixed5": {
+   "hands": 18000,
+   "deals": 3000,
+   "mbb": 1539.3,
+   "se_dup": 232.2,
+   "vpip_pct": 23.9,
+   "pfr_pct": 20.3,
+   "allin_class_hands_pct": 0.0,
+   "committed_per_vpip_pct": 42.8,
+   "preflop_committed_per_vpip_pct": 38.0,
+   "premium_hands": 453,
+   "premium_first_action_folds": 0,
+   "mbb_from_committed_hands": 1102.4,
+   "mbb_from_other_hands": 437.0,
+   "abs5k_chip_hands_pct": 9.2
+  },
+  "esc4x5": {
+   "hands": 6000,
+   "deals": 1000,
+   "mbb": 451.8,
+   "se_dup": 64.9,
+   "vpip_pct": 21.2,
+   "pfr_pct": 21.2,
+   "allin_class_hands_pct": 0.0,
+   "committed_per_vpip_pct": 2.2,
+   "preflop_committed_per_vpip_pct": 2.0,
+   "premium_hands": 149,
+   "premium_first_action_folds": 0,
+   "mbb_from_committed_hands": 83.8,
+   "mbb_from_other_hands": 368.0,
+   "abs5k_chip_hands_pct": 0.2
+  },
+  "v8x5": {
+   "hands": 18000,
+   "deals": 3000,
+   "mbb": -1555.1,
+   "se_dup": 196.7,
+   "vpip_pct": 25.9,
+   "pfr_pct": 25.9,
+   "allin_class_hands_pct": 0.1,
+   "committed_per_vpip_pct": 32.9,
+   "preflop_committed_per_vpip_pct": 24.4,
+   "premium_hands": 428,
+   "premium_first_action_folds": 0,
+   "mbb_from_committed_hands": -1954.9,
+   "mbb_from_other_hands": 399.8,
+   "abs5k_chip_hands_pct": 7.7
+  },
+  "discrete_v1x5": {
+   "hands": 6000,
+   "deals": 1000,
+   "mbb": 3086.7,
+   "se_dup": 704.7,
+   "vpip_pct": 18.4,
+   "pfr_pct": 9.6,
+   "allin_class_hands_pct": 0.1,
+   "committed_per_vpip_pct": 74.5,
+   "preflop_committed_per_vpip_pct": 74.5,
+   "premium_hands": 167,
+   "premium_first_action_folds": 6,
+   "mbb_from_committed_hands": 3367.0,
+   "mbb_from_other_hands": -280.4,
+   "abs5k_chip_hands_pct": 13.5
+  },
+  "esc5x5": {
+   "hands": 6000,
+   "deals": 1000,
+   "mbb": 2713.4,
+   "se_dup": 310.1,
+   "vpip_pct": 22.4,
+   "pfr_pct": 22.4,
+   "allin_class_hands_pct": 0.1,
+   "committed_per_vpip_pct": 29.7,
+   "preflop_committed_per_vpip_pct": 25.1,
+   "premium_hands": 159,
+   "premium_first_action_folds": 0,
+   "mbb_from_committed_hands": 2050.2,
+   "mbb_from_other_hands": 663.2,
+   "abs5k_chip_hands_pct": 5.7
+  },
+  "v10x5": {
+   "hands": 18000,
+   "deals": 3000,
+   "mbb": 0.0,
+   "se_dup": 0.0,
+   "vpip_pct": 26.0,
+   "pfr_pct": 23.1,
+   "allin_class_hands_pct": 0.0,
+   "committed_per_vpip_pct": 50.9,
+   "preflop_committed_per_vpip_pct": 27.7,
+   "premium_hands": 471,
+   "premium_first_action_folds": 0,
+   "mbb_from_committed_hands": 158.4,
+   "mbb_from_other_hands": -158.4,
+   "abs5k_chip_hands_pct": 20.1
+  },
+  "esc3x5": {
+   "hands": 6000,
+   "deals": 1000,
+   "mbb": 4127.9,
+   "se_dup": 288.3,
+   "vpip_pct": 22.4,
+   "pfr_pct": 22.4,
+   "allin_class_hands_pct": 0.0,
+   "committed_per_vpip_pct": 24.5,
+   "preflop_committed_per_vpip_pct": 12.6,
+   "premium_hands": 165,
+   "premium_first_action_folds": 0,
+   "mbb_from_committed_hands": 2151.5,
+   "mbb_from_other_hands": 1976.4,
+   "abs5k_chip_hands_pct": 3.8
+  }
+ },
+ "final_confirm": {
+  "net0": {
+   "net": 0,
+   "hands": 2000000,
+   "eval": 7,
+   "composite": {
+    "mbb": 817.1,
+    "se": 92.4,
+    "lcb90": 665.1
+   },
+   "panels": {
+    "h1v7x5": {
+     "mbb": 762.4,
+     "se": 119.2,
+     "lcb90": 566.3,
+     "deals": 3000,
+     "abs": 62.4,
+     "ref_abs": -700.0
+    },
+    "v8x5": {
+     "mbb": 651.0,
+     "se": 142.8,
+     "lcb90": 416.1,
+     "deals": 3000,
+     "abs": -904.1,
+     "ref_abs": -1555.1
+    },
+    "v10x5": {
+     "mbb": 1974.5,
+     "se": 228.3,
+     "lcb90": 1599.0,
+     "deals": 3000,
+     "abs": 1974.5,
+     "ref_abs": 0.0
+    },
+    "mixed5": {
+     "mbb": -119.3,
+     "se": 223.6,
+     "lcb90": -487.1,
+     "deals": 3000,
+     "abs": 1420.0,
+     "ref_abs": 1539.3
+    }
+   },
+   "diag": {
+    "discrete_v1x5": {
+     "mbb": -1597.4,
+     "se": 619.1,
+     "lcb90": -2615.8,
+     "deals": 1000,
+     "abs": 1489.2,
+     "ref_abs": 3086.7
+    },
+    "esc3x5": {
+     "mbb": 294.9,
+     "se": 249.9,
+     "lcb90": -116.3,
+     "deals": 1000,
+     "abs": 4422.7,
+     "ref_abs": 4127.9
+    },
+    "esc4x5": {
+     "mbb": -4.5,
+     "se": 52.7,
+     "lcb90": -91.1,
+     "deals": 1000,
+     "abs": 447.3,
+     "ref_abs": 451.8
+    },
+    "esc5x5": {
+     "mbb": -11.3,
+     "se": 388.6,
+     "lcb90": -650.6,
+     "deals": 1000,
+     "abs": 2702.2,
+     "ref_abs": 2713.4
+    }
+   },
+   "behaviour": {
+    "h1v7x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 62.4,
+     "se_dup": 55.5,
+     "vpip_pct": 22.9,
+     "pfr_pct": 21.1,
+     "allin_class_hands_pct": 0.8,
+     "committed_per_vpip_pct": 3.6,
+     "preflop_committed_per_vpip_pct": 3.4,
+     "premium_hands": 482,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": -146.7,
+     "mbb_from_other_hands": 209.1,
+     "abs5k_chip_hands_pct": 0.8
+    },
+    "v8x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": -904.1,
+     "se_dup": 170.8,
+     "vpip_pct": 24.1,
+     "pfr_pct": 23.2,
+     "allin_class_hands_pct": 6.8,
+     "committed_per_vpip_pct": 29.4,
+     "preflop_committed_per_vpip_pct": 24.1,
+     "premium_hands": 428,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": -1238.4,
+     "mbb_from_other_hands": 334.3,
+     "abs5k_chip_hands_pct": 6.3
+    },
+    "v10x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 1974.5,
+     "se_dup": 228.3,
+     "vpip_pct": 18.8,
+     "pfr_pct": 18.0,
+     "allin_class_hands_pct": 10.2,
+     "committed_per_vpip_pct": 62.2,
+     "preflop_committed_per_vpip_pct": 42.4,
+     "premium_hands": 471,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 2288.4,
+     "mbb_from_other_hands": -314.0,
+     "abs5k_chip_hands_pct": 11.1
+    },
+    "mixed5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 1420.0,
+     "se_dup": 150.9,
+     "vpip_pct": 20.7,
+     "pfr_pct": 19.1,
+     "allin_class_hands_pct": 3.9,
+     "committed_per_vpip_pct": 24.3,
+     "preflop_committed_per_vpip_pct": 21.2,
+     "premium_hands": 453,
+     "premium_first_action_folds": 10,
+     "mbb_from_committed_hands": 1074.0,
+     "mbb_from_other_hands": 346.0,
+     "abs5k_chip_hands_pct": 4.2
+    },
+    "discrete_v1x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 1489.2,
+     "se_dup": 432.2,
+     "vpip_pct": 11.8,
+     "pfr_pct": 10.8,
+     "allin_class_hands_pct": 3.1,
+     "committed_per_vpip_pct": 33.5,
+     "preflop_committed_per_vpip_pct": 33.5,
+     "premium_hands": 167,
+     "premium_first_action_folds": 26,
+     "mbb_from_committed_hands": 2124.4,
+     "mbb_from_other_hands": -635.2,
+     "abs5k_chip_hands_pct": 4.0
+    },
+    "esc3x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 4422.7,
+     "se_dup": 221.8,
+     "vpip_pct": 23.1,
+     "pfr_pct": 20.4,
+     "allin_class_hands_pct": 1.8,
+     "committed_per_vpip_pct": 24.2,
+     "preflop_committed_per_vpip_pct": 16.3,
+     "premium_hands": 165,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 2751.9,
+     "mbb_from_other_hands": 1670.8,
+     "abs5k_chip_hands_pct": 3.7
+    },
+    "esc4x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 447.3,
+     "se_dup": 59.1,
+     "vpip_pct": 21.8,
+     "pfr_pct": 19.6,
+     "allin_class_hands_pct": 0.2,
+     "committed_per_vpip_pct": 1.5,
+     "preflop_committed_per_vpip_pct": 1.5,
+     "premium_hands": 149,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 92.0,
+     "mbb_from_other_hands": 355.3,
+     "abs5k_chip_hands_pct": 0.2
+    },
+    "esc5x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 2702.2,
+     "se_dup": 327.5,
+     "vpip_pct": 23.1,
+     "pfr_pct": 20.6,
+     "allin_class_hands_pct": 6.2,
+     "committed_per_vpip_pct": 30.9,
+     "preflop_committed_per_vpip_pct": 30.8,
+     "premium_hands": 159,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 1777.0,
+     "mbb_from_other_hands": 925.2,
+     "abs5k_chip_hands_pct": 6.2
+    }
+   },
+   "gate": false,
+   "premium_folds": 36
+  },
+  "net1": {
+   "net": 1,
+   "hands": 2000000,
+   "eval": 7,
+   "composite": {
+    "mbb": 981.7,
+    "se": 99.0,
+    "lcb90": 818.9
+   },
+   "panels": {
+    "h1v7x5": {
+     "mbb": 782.7,
+     "se": 129.0,
+     "lcb90": 570.5,
+     "deals": 3000,
+     "abs": 82.7,
+     "ref_abs": -700.0
+    },
+    "v8x5": {
+     "mbb": 1813.6,
+     "se": 210.7,
+     "lcb90": 1467.0,
+     "deals": 3000,
+     "abs": 258.6,
+     "ref_abs": -1555.1
+    },
+    "v10x5": {
+     "mbb": 1486.9,
+     "se": 181.2,
+     "lcb90": 1188.9,
+     "deals": 3000,
+     "abs": 1486.9,
+     "ref_abs": 0.0
+    },
+    "mixed5": {
+     "mbb": -156.2,
+     "se": 250.7,
+     "lcb90": -568.6,
+     "deals": 3000,
+     "abs": 1383.1,
+     "ref_abs": 1539.3
+    }
+   },
+   "diag": {
+    "discrete_v1x5": {
+     "mbb": 284.5,
+     "se": 685.2,
+     "lcb90": -842.7,
+     "deals": 1000,
+     "abs": 3371.1,
+     "ref_abs": 3086.7
+    },
+    "esc3x5": {
+     "mbb": -532.8,
+     "se": 509.1,
+     "lcb90": -1370.3,
+     "deals": 1000,
+     "abs": 3595.1,
+     "ref_abs": 4127.9
+    },
+    "esc4x5": {
+     "mbb": 17.8,
+     "se": 61.5,
+     "lcb90": -83.3,
+     "deals": 1000,
+     "abs": 469.6,
+     "ref_abs": 451.8
+    },
+    "esc5x5": {
+     "mbb": -2124.4,
+     "se": 308.6,
+     "lcb90": -2632.1,
+     "deals": 1000,
+     "abs": 589.0,
+     "ref_abs": 2713.4
+    }
+   },
+   "behaviour": {
+    "h1v7x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 82.7,
+     "se_dup": 73.0,
+     "vpip_pct": 38.6,
+     "pfr_pct": 8.1,
+     "allin_class_hands_pct": 7.8,
+     "committed_per_vpip_pct": 20.3,
+     "preflop_committed_per_vpip_pct": 19.0,
+     "premium_hands": 482,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": -264.3,
+     "mbb_from_other_hands": 347.0,
+     "abs5k_chip_hands_pct": 1.2
+    },
+    "v8x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 258.6,
+     "se_dup": 142.8,
+     "vpip_pct": 35.2,
+     "pfr_pct": 8.6,
+     "allin_class_hands_pct": 12.1,
+     "committed_per_vpip_pct": 34.4,
+     "preflop_committed_per_vpip_pct": 22.5,
+     "premium_hands": 428,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 476.7,
+     "mbb_from_other_hands": -218.2,
+     "abs5k_chip_hands_pct": 6.2
+    },
+    "v10x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 1486.9,
+     "se_dup": 181.2,
+     "vpip_pct": 26.0,
+     "pfr_pct": 8.6,
+     "allin_class_hands_pct": 10.0,
+     "committed_per_vpip_pct": 38.6,
+     "preflop_committed_per_vpip_pct": 32.5,
+     "premium_hands": 471,
+     "premium_first_action_folds": 5,
+     "mbb_from_committed_hands": 1810.9,
+     "mbb_from_other_hands": -324.0,
+     "abs5k_chip_hands_pct": 7.4
+    },
+    "mixed5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 1383.1,
+     "se_dup": 182.0,
+     "vpip_pct": 32.4,
+     "pfr_pct": 7.7,
+     "allin_class_hands_pct": 8.2,
+     "committed_per_vpip_pct": 25.3,
+     "preflop_committed_per_vpip_pct": 22.6,
+     "premium_hands": 453,
+     "premium_first_action_folds": 4,
+     "mbb_from_committed_hands": 1326.6,
+     "mbb_from_other_hands": 56.5,
+     "abs5k_chip_hands_pct": 5.2
+    },
+    "discrete_v1x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 3371.1,
+     "se_dup": 615.7,
+     "vpip_pct": 15.0,
+     "pfr_pct": 6.3,
+     "allin_class_hands_pct": 6.2,
+     "committed_per_vpip_pct": 42.5,
+     "preflop_committed_per_vpip_pct": 42.5,
+     "premium_hands": 167,
+     "premium_first_action_folds": 21,
+     "mbb_from_committed_hands": 3664.5,
+     "mbb_from_other_hands": -293.4,
+     "abs5k_chip_hands_pct": 6.3
+    },
+    "esc3x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 3595.1,
+     "se_dup": 500.0,
+     "vpip_pct": 38.1,
+     "pfr_pct": 7.5,
+     "allin_class_hands_pct": 7.1,
+     "committed_per_vpip_pct": 18.8,
+     "preflop_committed_per_vpip_pct": 18.8,
+     "premium_hands": 165,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 3127.0,
+     "mbb_from_other_hands": 468.2,
+     "abs5k_chip_hands_pct": 5.9
+    },
+    "esc4x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 469.6,
+     "se_dup": 65.2,
+     "vpip_pct": 37.2,
+     "pfr_pct": 7.0,
+     "allin_class_hands_pct": 6.3,
+     "committed_per_vpip_pct": 17.0,
+     "preflop_committed_per_vpip_pct": 17.0,
+     "premium_hands": 149,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 6.3,
+     "mbb_from_other_hands": 463.2,
+     "abs5k_chip_hands_pct": 0.2
+    },
+    "esc5x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 589.0,
+     "se_dup": 86.9,
+     "vpip_pct": 38.6,
+     "pfr_pct": 7.4,
+     "allin_class_hands_pct": 6.9,
+     "committed_per_vpip_pct": 17.9,
+     "preflop_committed_per_vpip_pct": 17.9,
+     "premium_hands": 159,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 112.6,
+     "mbb_from_other_hands": 476.4,
+     "abs5k_chip_hands_pct": 0.4
+    }
+   },
+   "gate": false,
+   "premium_folds": 30
+  },
+  "net2": {
+   "net": 2,
+   "hands": 2000000,
+   "eval": 7,
+   "composite": {
+    "mbb": 858.9,
+    "se": 94.4,
+    "lcb90": 703.7
+   },
+   "panels": {
+    "h1v7x5": {
+     "mbb": 1058.2,
+     "se": 120.6,
+     "lcb90": 859.8,
+     "deals": 3000,
+     "abs": 358.2,
+     "ref_abs": -700.0
+    },
+    "v8x5": {
+     "mbb": 1336.9,
+     "se": 191.2,
+     "lcb90": 1022.4,
+     "deals": 3000,
+     "abs": -218.2,
+     "ref_abs": -1555.1
+    },
+    "v10x5": {
+     "mbb": 1316.1,
+     "se": 178.9,
+     "lcb90": 1021.7,
+     "deals": 3000,
+     "abs": 1316.1,
+     "ref_abs": 0.0
+    },
+    "mixed5": {
+     "mbb": -275.4,
+     "se": 243.7,
+     "lcb90": -676.4,
+     "deals": 3000,
+     "abs": 1263.9,
+     "ref_abs": 1539.3
+    }
+   },
+   "diag": {
+    "discrete_v1x5": {
+     "mbb": 7.8,
+     "se": 651.2,
+     "lcb90": -1063.4,
+     "deals": 1000,
+     "abs": 3094.4,
+     "ref_abs": 3086.7
+    },
+    "esc3x5": {
+     "mbb": -626.8,
+     "se": 447.5,
+     "lcb90": -1363.0,
+     "deals": 1000,
+     "abs": 3501.0,
+     "ref_abs": 4127.9
+    },
+    "esc4x5": {
+     "mbb": -27.1,
+     "se": 63.9,
+     "lcb90": -132.2,
+     "deals": 1000,
+     "abs": 424.6,
+     "ref_abs": 451.8
+    },
+    "esc5x5": {
+     "mbb": -1676.7,
+     "se": 330.3,
+     "lcb90": -2220.0,
+     "deals": 1000,
+     "abs": 1036.8,
+     "ref_abs": 2713.4
+    }
+   },
+   "behaviour": {
+    "h1v7x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 358.2,
+     "se_dup": 59.5,
+     "vpip_pct": 34.6,
+     "pfr_pct": 19.9,
+     "allin_class_hands_pct": 7.4,
+     "committed_per_vpip_pct": 23.1,
+     "preflop_committed_per_vpip_pct": 22.6,
+     "premium_hands": 482,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": -65.3,
+     "mbb_from_other_hands": 423.4,
+     "abs5k_chip_hands_pct": 0.9
+    },
+    "v8x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": -218.2,
+     "se_dup": 123.3,
+     "vpip_pct": 34.1,
+     "pfr_pct": 22.7,
+     "allin_class_hands_pct": 12.6,
+     "committed_per_vpip_pct": 37.7,
+     "preflop_committed_per_vpip_pct": 31.6,
+     "premium_hands": 428,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 4.1,
+     "mbb_from_other_hands": -222.3,
+     "abs5k_chip_hands_pct": 5.7
+    },
+    "v10x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 1316.1,
+     "se_dup": 178.9,
+     "vpip_pct": 21.6,
+     "pfr_pct": 13.1,
+     "allin_class_hands_pct": 7.7,
+     "committed_per_vpip_pct": 37.3,
+     "preflop_committed_per_vpip_pct": 31.9,
+     "premium_hands": 471,
+     "premium_first_action_folds": 1,
+     "mbb_from_committed_hands": 1537.9,
+     "mbb_from_other_hands": -221.8,
+     "abs5k_chip_hands_pct": 6.2
+    },
+    "mixed5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 1263.9,
+     "se_dup": 170.9,
+     "vpip_pct": 29.8,
+     "pfr_pct": 18.1,
+     "allin_class_hands_pct": 7.5,
+     "committed_per_vpip_pct": 28.6,
+     "preflop_committed_per_vpip_pct": 26.9,
+     "premium_hands": 453,
+     "premium_first_action_folds": 1,
+     "mbb_from_committed_hands": 1189.4,
+     "mbb_from_other_hands": 74.5,
+     "abs5k_chip_hands_pct": 4.8
+    },
+    "discrete_v1x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 3094.4,
+     "se_dup": 572.3,
+     "vpip_pct": 12.5,
+     "pfr_pct": 6.8,
+     "allin_class_hands_pct": 3.1,
+     "committed_per_vpip_pct": 43.4,
+     "preflop_committed_per_vpip_pct": 43.4,
+     "premium_hands": 167,
+     "premium_first_action_folds": 19,
+     "mbb_from_committed_hands": 3364.5,
+     "mbb_from_other_hands": -270.1,
+     "abs5k_chip_hands_pct": 5.3
+    },
+    "esc3x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 3501.0,
+     "se_dup": 432.4,
+     "vpip_pct": 34.1,
+     "pfr_pct": 20.2,
+     "allin_class_hands_pct": 8.4,
+     "committed_per_vpip_pct": 24.7,
+     "preflop_committed_per_vpip_pct": 24.7,
+     "premium_hands": 165,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 2888.8,
+     "mbb_from_other_hands": 612.2,
+     "abs5k_chip_hands_pct": 5.0
+    },
+    "esc4x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 424.6,
+     "se_dup": 64.8,
+     "vpip_pct": 33.1,
+     "pfr_pct": 19.2,
+     "allin_class_hands_pct": 6.0,
+     "committed_per_vpip_pct": 18.1,
+     "preflop_committed_per_vpip_pct": 18.1,
+     "premium_hands": 149,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 6.3,
+     "mbb_from_other_hands": 418.3,
+     "abs5k_chip_hands_pct": 0.2
+    },
+    "esc5x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 1036.8,
+     "se_dup": 152.6,
+     "vpip_pct": 34.1,
+     "pfr_pct": 19.9,
+     "allin_class_hands_pct": 8.4,
+     "committed_per_vpip_pct": 24.8,
+     "preflop_committed_per_vpip_pct": 24.8,
+     "premium_hands": 159,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 445.4,
+     "mbb_from_other_hands": 591.4,
+     "abs5k_chip_hands_pct": 1.5
+    }
+   },
+   "gate": false,
+   "premium_folds": 21
+  },
+  "net3": {
+   "net": 3,
+   "hands": 2000000,
+   "eval": 7,
+   "composite": {
+    "mbb": 894.8,
+    "se": 96.4,
+    "lcb90": 736.1
+   },
+   "panels": {
+    "h1v7x5": {
+     "mbb": 541.5,
+     "se": 126.9,
+     "lcb90": 332.8,
+     "deals": 3000,
+     "abs": -158.6,
+     "ref_abs": -700.0
+    },
+    "v8x5": {
+     "mbb": 1780.9,
+     "se": 196.2,
+     "lcb90": 1458.1,
+     "deals": 3000,
+     "abs": 225.8,
+     "ref_abs": -1555.1
+    },
+    "v10x5": {
+     "mbb": 1456.0,
+     "se": 184.1,
+     "lcb90": 1153.2,
+     "deals": 3000,
+     "abs": 1456.0,
+     "ref_abs": 0.0
+    },
+    "mixed5": {
+     "mbb": -199.3,
+     "se": 245.6,
+     "lcb90": -603.3,
+     "deals": 3000,
+     "abs": 1340.0,
+     "ref_abs": 1539.3
+    }
+   },
+   "diag": {
+    "discrete_v1x5": {
+     "mbb": 330.6,
+     "se": 685.2,
+     "lcb90": -796.5,
+     "deals": 1000,
+     "abs": 3417.3,
+     "ref_abs": 3086.7
+    },
+    "esc3x5": {
+     "mbb": -643.1,
+     "se": 498.6,
+     "lcb90": -1463.3,
+     "deals": 1000,
+     "abs": 3484.8,
+     "ref_abs": 4127.9
+    },
+    "esc4x5": {
+     "mbb": -149.1,
+     "se": 88.9,
+     "lcb90": -295.3,
+     "deals": 1000,
+     "abs": 302.7,
+     "ref_abs": 451.8
+    },
+    "esc5x5": {
+     "mbb": -2303.8,
+     "se": 308.8,
+     "lcb90": -2811.8,
+     "deals": 1000,
+     "abs": 409.7,
+     "ref_abs": 2713.4
+    }
+   },
+   "behaviour": {
+    "h1v7x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": -158.6,
+     "se_dup": 82.2,
+     "vpip_pct": 29.9,
+     "pfr_pct": 9.6,
+     "allin_class_hands_pct": 9.3,
+     "committed_per_vpip_pct": 31.1,
+     "preflop_committed_per_vpip_pct": 28.7,
+     "premium_hands": 482,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": -195.5,
+     "mbb_from_other_hands": 37.0,
+     "abs5k_chip_hands_pct": 1.5
+    },
+    "v8x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 225.8,
+     "se_dup": 121.3,
+     "vpip_pct": 26.5,
+     "pfr_pct": 10.2,
+     "allin_class_hands_pct": 11.9,
+     "committed_per_vpip_pct": 45.0,
+     "preflop_committed_per_vpip_pct": 36.2,
+     "premium_hands": 428,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 464.0,
+     "mbb_from_other_hands": -238.1,
+     "abs5k_chip_hands_pct": 5.3
+    },
+    "v10x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 1456.0,
+     "se_dup": 184.1,
+     "vpip_pct": 20.7,
+     "pfr_pct": 10.0,
+     "allin_class_hands_pct": 10.3,
+     "committed_per_vpip_pct": 49.7,
+     "preflop_committed_per_vpip_pct": 47.0,
+     "premium_hands": 471,
+     "premium_first_action_folds": 2,
+     "mbb_from_committed_hands": 1694.9,
+     "mbb_from_other_hands": -239.0,
+     "abs5k_chip_hands_pct": 7.5
+    },
+    "mixed5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 1340.0,
+     "se_dup": 185.5,
+     "vpip_pct": 25.8,
+     "pfr_pct": 8.9,
+     "allin_class_hands_pct": 8.9,
+     "committed_per_vpip_pct": 34.5,
+     "preflop_committed_per_vpip_pct": 31.9,
+     "premium_hands": 453,
+     "premium_first_action_folds": 3,
+     "mbb_from_committed_hands": 1387.4,
+     "mbb_from_other_hands": -47.3,
+     "abs5k_chip_hands_pct": 5.4
+    },
+    "discrete_v1x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 3417.3,
+     "se_dup": 624.0,
+     "vpip_pct": 12.4,
+     "pfr_pct": 6.8,
+     "allin_class_hands_pct": 6.6,
+     "committed_per_vpip_pct": 53.4,
+     "preflop_committed_per_vpip_pct": 53.4,
+     "premium_hands": 167,
+     "premium_first_action_folds": 21,
+     "mbb_from_committed_hands": 3680.9,
+     "mbb_from_other_hands": -263.6,
+     "abs5k_chip_hands_pct": 6.6
+    },
+    "esc3x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 3484.8,
+     "se_dup": 488.7,
+     "vpip_pct": 31.7,
+     "pfr_pct": 8.5,
+     "allin_class_hands_pct": 7.7,
+     "committed_per_vpip_pct": 24.3,
+     "preflop_committed_per_vpip_pct": 24.3,
+     "premium_hands": 165,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 3168.0,
+     "mbb_from_other_hands": 316.8,
+     "abs5k_chip_hands_pct": 5.9
+    },
+    "esc4x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 302.7,
+     "se_dup": 77.0,
+     "vpip_pct": 30.5,
+     "pfr_pct": 8.2,
+     "allin_class_hands_pct": 6.9,
+     "committed_per_vpip_pct": 22.4,
+     "preflop_committed_per_vpip_pct": 22.4,
+     "premium_hands": 149,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": -19.3,
+     "mbb_from_other_hands": 322.0,
+     "abs5k_chip_hands_pct": 0.3
+    },
+    "esc5x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 409.7,
+     "se_dup": 75.2,
+     "vpip_pct": 31.5,
+     "pfr_pct": 8.2,
+     "allin_class_hands_pct": 7.5,
+     "committed_per_vpip_pct": 23.7,
+     "preflop_committed_per_vpip_pct": 23.7,
+     "premium_hands": 159,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 90.0,
+     "mbb_from_other_hands": 319.6,
+     "abs5k_chip_hands_pct": 0.3
+    }
+   },
+   "gate": false,
+   "premium_folds": 26
+  },
+  "net4": {
+   "net": 4,
+   "hands": 2000000,
+   "eval": 7,
+   "composite": {
+    "mbb": 903.4,
+    "se": 96.4,
+    "lcb90": 744.8
+   },
+   "panels": {
+    "h1v7x5": {
+     "mbb": 1091.6,
+     "se": 125.4,
+     "lcb90": 885.4,
+     "deals": 3000,
+     "abs": 391.6,
+     "ref_abs": -700.0
+    },
+    "v8x5": {
+     "mbb": 1386.5,
+     "se": 208.7,
+     "lcb90": 1043.1,
+     "deals": 3000,
+     "abs": -168.6,
+     "ref_abs": -1555.1
+    },
+    "v10x5": {
+     "mbb": 2005.9,
+     "se": 190.7,
+     "lcb90": 1692.3,
+     "deals": 3000,
+     "abs": 2005.9,
+     "ref_abs": 0.0
+    },
+    "mixed5": {
+     "mbb": -870.5,
+     "se": 230.4,
+     "lcb90": -1249.6,
+     "deals": 3000,
+     "abs": 668.8,
+     "ref_abs": 1539.3
+    }
+   },
+   "diag": {
+    "discrete_v1x5": {
+     "mbb": -1449.6,
+     "se": 639.9,
+     "lcb90": -2502.3,
+     "deals": 1000,
+     "abs": 1637.0,
+     "ref_abs": 3086.7
+    },
+    "esc3x5": {
+     "mbb": -3285.2,
+     "se": 273.6,
+     "lcb90": -3735.4,
+     "deals": 1000,
+     "abs": 842.6,
+     "ref_abs": 4127.9
+    },
+    "esc4x5": {
+     "mbb": 72.0,
+     "se": 58.4,
+     "lcb90": -24.1,
+     "deals": 1000,
+     "abs": 523.8,
+     "ref_abs": 451.8
+    },
+    "esc5x5": {
+     "mbb": -1281.7,
+     "se": 342.9,
+     "lcb90": -1845.7,
+     "deals": 1000,
+     "abs": 1431.8,
+     "ref_abs": 2713.4
+    }
+   },
+   "behaviour": {
+    "h1v7x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 391.6,
+     "se_dup": 68.7,
+     "vpip_pct": 36.3,
+     "pfr_pct": 9.8,
+     "allin_class_hands_pct": 0.6,
+     "committed_per_vpip_pct": 3.2,
+     "preflop_committed_per_vpip_pct": 2.1,
+     "premium_hands": 482,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": -291.1,
+     "mbb_from_other_hands": 682.7,
+     "abs5k_chip_hands_pct": 1.0
+    },
+    "v8x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": -168.6,
+     "se_dup": 143.1,
+     "vpip_pct": 34.6,
+     "pfr_pct": 11.6,
+     "allin_class_hands_pct": 7.0,
+     "committed_per_vpip_pct": 20.5,
+     "preflop_committed_per_vpip_pct": 11.7,
+     "premium_hands": 428,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": -9.8,
+     "mbb_from_other_hands": -158.8,
+     "abs5k_chip_hands_pct": 6.7
+    },
+    "v10x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 2005.9,
+     "se_dup": 190.7,
+     "vpip_pct": 24.0,
+     "pfr_pct": 8.7,
+     "allin_class_hands_pct": 7.3,
+     "committed_per_vpip_pct": 30.5,
+     "preflop_committed_per_vpip_pct": 20.3,
+     "premium_hands": 471,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 2410.3,
+     "mbb_from_other_hands": -404.4,
+     "abs5k_chip_hands_pct": 7.0
+    },
+    "mixed5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 668.8,
+     "se_dup": 135.9,
+     "vpip_pct": 30.7,
+     "pfr_pct": 8.2,
+     "allin_class_hands_pct": 2.5,
+     "committed_per_vpip_pct": 12.0,
+     "preflop_committed_per_vpip_pct": 9.9,
+     "premium_hands": 453,
+     "premium_first_action_folds": 3,
+     "mbb_from_committed_hands": 436.3,
+     "mbb_from_other_hands": 232.5,
+     "abs5k_chip_hands_pct": 3.6
+    },
+    "discrete_v1x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 1637.0,
+     "se_dup": 407.1,
+     "vpip_pct": 14.2,
+     "pfr_pct": 4.8,
+     "allin_class_hands_pct": 2.1,
+     "committed_per_vpip_pct": 27.6,
+     "preflop_committed_per_vpip_pct": 27.6,
+     "premium_hands": 167,
+     "premium_first_action_folds": 24,
+     "mbb_from_committed_hands": 1941.9,
+     "mbb_from_other_hands": -304.8,
+     "abs5k_chip_hands_pct": 3.9
+    },
+    "esc3x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 842.6,
+     "se_dup": 61.9,
+     "vpip_pct": 35.1,
+     "pfr_pct": 8.5,
+     "allin_class_hands_pct": 0.2,
+     "committed_per_vpip_pct": 0.5,
+     "preflop_committed_per_vpip_pct": 0.5,
+     "premium_hands": 165,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": -82.2,
+     "mbb_from_other_hands": 924.9,
+     "abs5k_chip_hands_pct": 0.2
+    },
+    "esc4x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 523.8,
+     "se_dup": 20.1,
+     "vpip_pct": 34.5,
+     "pfr_pct": 7.8,
+     "allin_class_hands_pct": 0.0,
+     "committed_per_vpip_pct": 0.0,
+     "preflop_committed_per_vpip_pct": 0.0,
+     "premium_hands": 149,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": -16.7,
+     "mbb_from_other_hands": 540.4,
+     "abs5k_chip_hands_pct": 0.0
+    },
+    "esc5x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 1431.8,
+     "se_dup": 174.8,
+     "vpip_pct": 35.0,
+     "pfr_pct": 7.9,
+     "allin_class_hands_pct": 1.8,
+     "committed_per_vpip_pct": 5.2,
+     "preflop_committed_per_vpip_pct": 5.2,
+     "premium_hands": 159,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 764.3,
+     "mbb_from_other_hands": 667.5,
+     "abs5k_chip_hands_pct": 1.8
+    }
+   },
+   "gate": false,
+   "premium_folds": 27
+  },
+  "net5": {
+   "net": 5,
+   "hands": 2000000,
+   "eval": 7,
+   "composite": {
+    "mbb": 926.8,
+    "se": 100.5,
+    "lcb90": 761.4
+   },
+   "panels": {
+    "h1v7x5": {
+     "mbb": 286.4,
+     "se": 137.3,
+     "lcb90": 60.5,
+     "deals": 3000,
+     "abs": -413.6,
+     "ref_abs": -700.0
+    },
+    "v8x5": {
+     "mbb": 2072.2,
+     "se": 218.1,
+     "lcb90": 1713.5,
+     "deals": 3000,
+     "abs": 517.2,
+     "ref_abs": -1555.1
+    },
+    "v10x5": {
+     "mbb": 1435.1,
+     "se": 181.2,
+     "lcb90": 1137.0,
+     "deals": 3000,
+     "abs": 1435.1,
+     "ref_abs": 0.0
+    },
+    "mixed5": {
+     "mbb": -86.7,
+     "se": 249.9,
+     "lcb90": -497.7,
+     "deals": 3000,
+     "abs": 1452.7,
+     "ref_abs": 1539.3
+    }
+   },
+   "diag": {
+    "discrete_v1x5": {
+     "mbb": 417.3,
+     "se": 676.1,
+     "lcb90": -694.9,
+     "deals": 1000,
+     "abs": 3503.9,
+     "ref_abs": 3086.7
+    },
+    "esc3x5": {
+     "mbb": -971.6,
+     "se": 475.9,
+     "lcb90": -1754.5,
+     "deals": 1000,
+     "abs": 3156.3,
+     "ref_abs": 4127.9
+    },
+    "esc4x5": {
+     "mbb": -128.4,
+     "se": 56.2,
+     "lcb90": -220.9,
+     "deals": 1000,
+     "abs": 323.3,
+     "ref_abs": 451.8
+    },
+    "esc5x5": {
+     "mbb": -2249.6,
+     "se": 308.8,
+     "lcb90": -2757.6,
+     "deals": 1000,
+     "abs": 463.8,
+     "ref_abs": 2713.4
+    }
+   },
+   "behaviour": {
+    "h1v7x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": -413.6,
+     "se_dup": 100.3,
+     "vpip_pct": 45.6,
+     "pfr_pct": 7.9,
+     "allin_class_hands_pct": 8.0,
+     "committed_per_vpip_pct": 17.5,
+     "preflop_committed_per_vpip_pct": 14.2,
+     "premium_hands": 482,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": -422.3,
+     "mbb_from_other_hands": 8.7,
+     "abs5k_chip_hands_pct": 1.9
+    },
+    "v8x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 517.2,
+     "se_dup": 155.5,
+     "vpip_pct": 42.8,
+     "pfr_pct": 8.2,
+     "allin_class_hands_pct": 12.8,
+     "committed_per_vpip_pct": 29.9,
+     "preflop_committed_per_vpip_pct": 16.9,
+     "premium_hands": 428,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 681.6,
+     "mbb_from_other_hands": -164.4,
+     "abs5k_chip_hands_pct": 7.0
+    },
+    "v10x5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 1435.1,
+     "se_dup": 181.2,
+     "vpip_pct": 30.6,
+     "pfr_pct": 8.4,
+     "allin_class_hands_pct": 9.9,
+     "committed_per_vpip_pct": 32.4,
+     "preflop_committed_per_vpip_pct": 26.5,
+     "premium_hands": 471,
+     "premium_first_action_folds": 1,
+     "mbb_from_committed_hands": 1852.7,
+     "mbb_from_other_hands": -417.5,
+     "abs5k_chip_hands_pct": 7.4
+    },
+    "mixed5": {
+     "hands": 18000,
+     "deals": 3000,
+     "mbb": 1452.7,
+     "se_dup": 190.9,
+     "vpip_pct": 39.3,
+     "pfr_pct": 8.0,
+     "allin_class_hands_pct": 8.4,
+     "committed_per_vpip_pct": 21.4,
+     "preflop_committed_per_vpip_pct": 18.3,
+     "premium_hands": 453,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 1498.5,
+     "mbb_from_other_hands": -45.8,
+     "abs5k_chip_hands_pct": 5.7
+    },
+    "discrete_v1x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 3503.9,
+     "se_dup": 631.2,
+     "vpip_pct": 18.9,
+     "pfr_pct": 6.7,
+     "allin_class_hands_pct": 6.5,
+     "committed_per_vpip_pct": 34.6,
+     "preflop_committed_per_vpip_pct": 34.6,
+     "premium_hands": 167,
+     "premium_first_action_folds": 17,
+     "mbb_from_committed_hands": 3831.1,
+     "mbb_from_other_hands": -327.2,
+     "abs5k_chip_hands_pct": 6.5
+    },
+    "esc3x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 3156.3,
+     "se_dup": 465.2,
+     "vpip_pct": 45.0,
+     "pfr_pct": 7.0,
+     "allin_class_hands_pct": 6.0,
+     "committed_per_vpip_pct": 13.5,
+     "preflop_committed_per_vpip_pct": 13.5,
+     "premium_hands": 165,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 2849.5,
+     "mbb_from_other_hands": 306.7,
+     "abs5k_chip_hands_pct": 5.0
+    },
+    "esc4x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 323.3,
+     "se_dup": 63.3,
+     "vpip_pct": 44.3,
+     "pfr_pct": 7.0,
+     "allin_class_hands_pct": 5.6,
+     "committed_per_vpip_pct": 12.6,
+     "preflop_committed_per_vpip_pct": 12.6,
+     "premium_hands": 149,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 15.4,
+     "mbb_from_other_hands": 308.0,
+     "abs5k_chip_hands_pct": 0.2
+    },
+    "esc5x5": {
+     "hands": 6000,
+     "deals": 1000,
+     "mbb": 463.8,
+     "se_dup": 90.2,
+     "vpip_pct": 46.4,
+     "pfr_pct": 7.1,
+     "allin_class_hands_pct": 6.0,
+     "committed_per_vpip_pct": 13.0,
+     "preflop_committed_per_vpip_pct": 13.0,
+     "premium_hands": 159,
+     "premium_first_action_folds": 0,
+     "mbb_from_committed_hands": 146.2,
+     "mbb_from_other_hands": 317.5,
+     "abs5k_chip_hands_pct": 0.5
+    }
+   },
+   "gate": false,
+   "premium_folds": 18
+  }
+ }
+}

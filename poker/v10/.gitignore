@@ -1,6 +1,0 @@
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-runs/slurm/
-runs/smoke*/
