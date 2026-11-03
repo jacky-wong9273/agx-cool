@@ -37,6 +37,13 @@ Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blob
 
 ## Change + results log (newest first)
 
+### 2026-11-03 — warm pilot finished; continue-from-export required (docs only, not a tip)
+
+- **Why:** `v812a-pilot-139954` finished path-warm (4,000/4,000). The trainer cannot load that export at round 4001. Jacky is cold-restarting the 40k and asked that future trains be able to restart from an existing net.
+- **What changed:** The requirement is in `docs/tank/PLAN_v8_12_pretrain_2026-10-31.md` and `docs/TRAINING_SBATCH.md` on this branch, and in `TRAINING.md` / `INTENT_v8_12.md` on [PR #111](https://github.com/jacky-wong9273/agx-cool/pull/111). The loader is not built. This 40k is `BC_GATE=warn sbatch tank/v8/train.sbatch`. No tip. MAIN stays v7.
+- **Data-driven results:** No tip. Warm `best.js` is net_00 (sha256 prefix `a4611b41e1811131`) because there was no held reading.
+- **Traces:** Pilot artifacts stay on the GPU node under `runs/v812a-pilot-139954/train/`.
+
 ### 2026-11-01 — tank v8.12a implemented on train/tank-v8.12 (not a tip)
 
 - **Why:** Jacky GO on [PR #109](https://github.com/jacky-wong9273/agx-cool/pull/109) @ `f6ab4f5` for `docs/tank/PLAN_v8_12_pretrain_2026-10-31.md`. v8.11 nets never took stars (0.037 / 0.081 / 0.009 per match against v7's 6.01 live). Two unbounded reward terms broke the critic. The path term paid a dither cycle. Held readings of 4–5 matches per net picked a tip that went 3.375 live.

@@ -1,6 +1,8 @@
 # Tank v8.12 pre-train plan: INTENT amendment, DESIGN, reward walk (2026-10-31)
 
-**Status: APPROVED and IMPLEMENTED (2026-11-01).** Jacky GO on this PR @ `f6ab4f5`: "Approved, follow Claude recommendations and implement the training". This covers the **[amends lock]** items. The cut is amended in place as v8.12a, with a grass floor of −0.5 and R1 now. It is written up as Amendment A in `docs/tank/v8/INTENT_v8_12.md` on the train branch. Code is on [PR #111](https://github.com/jacky-wong9273/agx-cool/pull/111) into `train/tank-v8.12`: M1–M7, R1, R2, O1 done; O2 is `pilot.sbatch`; O3 is not done (no trained net to export); K1 kept. No job has started: the build VM has no GPU or Slurm. Nothing is tipped. `tank/runscript.js` is untouched. MAIN stays v7.
+**Status: APPROVED and IMPLEMENTED (2026-11-01).** Jacky GO on this PR @ `f6ab4f5`: "Approved, follow Claude recommendations and implement the training". This covers the **[amends lock]** items. The cut is amended in place as v8.12a, with a grass floor of −0.5 and R1 now. It is written up as Amendment A in `docs/tank/v8/INTENT_v8_12.md` on the train branch. Code is on [PR #111](https://github.com/jacky-wong9273/agx-cool/pull/111) into `train/tank-v8.12`: M1–M7, R1, R2, O1 done; O2 is `pilot.sbatch`; O3 is not done (no trained net to export); K1 kept. Nothing is tipped. `tank/runscript.js` is untouched. MAIN stays v7.
+
+**2026-11-03.** Path-warm pilot `v812a-pilot-139954` finished 4,000 rounds. The trainer cannot continue those weights, so this 40k is a cold restart (`BC_GATE=warn sbatch tank/v8/train.sbatch`). Future trains must continue from an exported net set at round 4001. That loader is not built. See [Continue from an exported net](#5b-continue-from-an-exported-net-jacky-2026-11-03) below, and the same section in `TRAINING.md` / Amendment A on PR #111.
 
 *Original proposal status:* proposal for Jacky's review, nothing implemented.
 
@@ -265,7 +267,7 @@ New cases in `tests/test_v8.py`:
 ### TK-O1 / O2 / O3 (optional)
 
 - **TK-O1 counters**, every 100 rounds in the train log (RULES §9): per-net stars/match, away-then-back pairs at d ≤ 11, path re-baselines, grass and ability floor hits, path pay sum, break and break-in-sight counts.
-- **TK-O2 pilot:** run rounds 1–4,000 of v8.12a (about 2 h) and read the counters before `--full`. Expect stars/match above v8.11 warm's 0.037, no ev < −1 rows, and dither pairs ≤ the α/β arm. If R1 is approved, the pilot starts from BC.
+- **TK-O2 pilot:** run rounds 1–4,000 of v8.12a (about 2 h) and read the counters before `--full`. Expect stars/match above v8.11 warm's 0.037, no ev < −1 rows, and dither pairs ≤ the α/β arm. If R1 is approved, the pilot starts from BC. The 2026-11-03 pilot finished this block. Today's trainer cannot carry its export into round 4001, so the following `--full` is a cold start. The standing requirement is [section 5b](#5b-continue-from-an-exported-net-jacky-2026-11-03).
 - **TK-O3:** regenerate `exports/summary.json`, which still describes v8.9.
 
 ### TK-K1: keep
@@ -281,6 +283,28 @@ The star scale (+6 pickup / +6 active / +3 share) and the break dial (+0.01, −
 | Before `--full` | M1–M5 implemented, M4 tests pass, the TK-M5 sim-fidelity check is OK, TK-O2 pilot counters read, Jacky cold |
 | Before a TEST tip | `tip.json` from TK-M7 (fresh-seed re-score recorded), **TK-M6 gate pass** (LCB90 Δ < 0 vs v7 at n ≥ 200 × 4), Jacky tip-go. Late TEST only. |
 | After a TEST tip | TEST n ≥ 50 live matches, mean place with SE against v7's 2.435 (review T5). MAIN stays v7 until then. |
+
+## 5b. Continue from an exported net (Jacky 2026-11-03)
+
+Standing requirement. Not one of the approved M/R rows above, and not a change to the locked reward. Not built.
+
+Jacky, ~10:05 HKT: "I will restart this time. In the future, document that we should need a restart from an existing net feature."
+
+`v812a-pilot-139954` finished path-warm (`warmup_ran=4000/4000`, `rounds_ran=4000/4000`). The run exported `net_00`–`net_03` (`.js` and `.weights.json`) under `runs/v812a-pilot-139954/train/`. Warm writes no `checkpoints/last` and no Adam. The done line names `checkpoints/last` anyway. `best.js` is net_00 (shield, sha256 prefix `a4611b41e1811131`) because `best_round` is None and an empty held report selects index 0. There is no `--load-export` and no `--start-round`.
+
+This 40k does not load that export. Jacky cold-restarts with `BC_GATE=warn sbatch tank/v8/train.sbatch`: a new clone, then rounds 1–40000. Do not tip the warm files. MAIN stays v7.
+
+**Later tank trains must continue from an existing exported net set at the curriculum boundary.** After path-warm that round is **4001**, the first nets-only round. Cold BC plus round 1 remains how a new run starts. It does not join a finished warm to the 28k block.
+
+First cut (weights only):
+
+- Load the four `net_XX.weights.json` files (`state` is `export_state`; the `.js` is the same weights for the platform). Seat order is shield, boost, pierce, cloak. Also accept `checkpoints/last/net_XX.pt` when a run past path-warm actually wrote it.
+- Start the curriculum clock at round 4001. LR, entropy, path pair, seating, and BC β are the v8.12a values for that round (`round 4001/40000`, train-LR cold start, `seating=teachers-4of7`). If `summary.json` is present, the start round is `rounds_ran + 1`.
+- New Adam. Warm does not save moments, and round 4001 already cold-starts the train learning rate.
+- The KL reference, if β is still on, is the `bc.pt` those weights were trained against. A new clone must not replace the four nets.
+- Check sha256 against each file. Do not write `tip.json` from a warm export.
+
+Restoring Adam or a mid-block crash is later work. The full note lives in `docs/tank/v8/TRAINING.md` on PR #111.
 
 ## 6. Open questions for Jacky
 

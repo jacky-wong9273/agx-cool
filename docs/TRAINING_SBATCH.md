@@ -26,6 +26,12 @@ conda activate base
 | Poker | `~/poker/poker/v11` | `python -u train.py ...` (his v10 reference was `cd poker/poker/v10`) |
 | Tank | `~/tank` is the repo root. The trainer is `~/tank/tank/v8/run.sh` | his reference is `cd tank` then `bash tank/v8/run.sh --full`. The extra top `tank/` folder is his, so he can tell the trees apart |
 
+## A new sbatch is a cold start
+
+`sbatch tank/v8/train.sbatch` and `bash tank/v8/run.sh --full` begin at round 1. They do not load a previous export. Path-warm writes `net_00`–`net_03` `.js` and `.weights.json` and does not write `checkpoints/last` or Adam.
+
+Jacky (2026-11-03) is cold-restarting the v8.12a 40k with `BC_GATE=warn sbatch tank/v8/train.sbatch` because pilot `v812a-pilot-139954` cannot be continued. Future tank trains must load an exported net set and start at the next curriculum round (4001 after path-warm). That loader is not built. The requirement is in `docs/tank/PLAN_v8_12_pretrain_2026-10-31.md` and, on PR #111, in `docs/tank/v8/TRAINING.md` and `docs/tank/v8/INTENT_v8_12.md`.
+
 ## Submit (he runs these)
 
 ```bash
