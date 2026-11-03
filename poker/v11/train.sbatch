@@ -7,7 +7,8 @@
 # Site format is locked (Jacky 2026-11-02, gpu2gate1). Do not change the
 # partition or the conda lines. docs/TRAINING_SBATCH.md.
 #
-# Submit from the tree so Slurm can open the log path:
+# Slurm opens #SBATCH --output in the submit directory, before this script's cd.
+# Submit from the tree:
 #   cd ~/poker/poker/v11 && mkdir -p runs/slurm && sbatch train.sbatch
 #   ARM_ARGS="--tables 128 --accum 16" sbatch train.sbatch
 #   HANDS=400 OUT=runs/smoke_v11 PANEL_EVERY=200 sbatch train.sbatch

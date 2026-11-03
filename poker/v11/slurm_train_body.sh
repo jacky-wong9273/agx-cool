@@ -3,21 +3,18 @@
 # poker-v11. Not the tip. Stacks reset to 100bb inside the engine.
 # --hands is table-hands. 20000000 table-hands = 10000000 seat-hands per learnable bot.
 #
-# The caller is train.sbatch, which already activated conda base and cd'd to
-# ~/poker/poker/v11. This file does not pick a partition and does not use a
-# venv or a module. Site format: docs/TRAINING_SBATCH.md.
+# Sourced by train.sbatch. No partition line here. Always anaconda3 + conda
+# base, then the GPU-node tree ~/poker/poker/v11. No module, no venv.
+# Slurm opens the caller's #SBATCH --output before this file runs. Submit from
+# the tree: cd ~/poker/poker/v11 && mkdir -p runs/slurm && sbatch train.sbatch
+# Site format: docs/TRAINING_SBATCH.md.
 
 echo "======== VERSION poker-v11 ========"
 set -euo pipefail
 
-if [[ -z "${CONDA_DEFAULT_ENV:-}" ]]; then
-  . $HOME/anaconda3/etc/profile.d/conda.sh
-  conda activate base
-fi
-
-if [[ ! -f train.py ]]; then
-  cd "$HOME/poker/poker/v11"
-fi
+. $HOME/anaconda3/etc/profile.d/conda.sh
+conda activate base
+cd "$HOME/poker/poker/v11"
 if [[ ! -f train.py ]]; then
   echo "Cannot find train.py under ~/poker/poker/v11." >&2
   exit 1

@@ -1,6 +1,9 @@
 #!/bin/bash
 # poker-v11 M7 PPO batch pilot (A0/A1/A2). NOT a tip.
-# Jacky site format: partition batch + conda base. Submit from anywhere after paths below match your tree.
+# Jacky site format: partition batch + conda base.
+# Slurm opens #SBATCH --output in the submit directory, before this script's cd.
+# Submit from the tree:
+#   cd ~/poker/poker/v11 && mkdir -p runs/slurm && sbatch pilot_m7.sbatch
 #
 # Tell the system the resources you need.
 #SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL
