@@ -497,6 +497,35 @@ V812_REWARM_EVERY = 4_000
 V812_EVAL_NETS = V810_EVAL_NETS
 V812_EVAL_LATE = V810_EVAL_LATE
 
+# v8.12a (Jacky GO 2026-11-01, Amendment A of INTENT_v8_12). ``--curriculum
+# v812a``. The v812 constants above stay the locked ablation.
+# M1/M2: per-tick floors on the two exp terms. The grass streak first binds
+# at t = 35 (50·ln 2 = 34.7) and the ability-idle streak at t = 46
+# (50·ln 2.5 = 45.8). At and past the binding tick the floor is returned
+# without evaluating exp, so a long streak cannot overflow.
+V812A_GRASS_FLOOR = -0.5
+V812A_GRASS_BIND = 35
+V812A_ABILITY_IDLE_FLOOR = -0.5
+V812A_ABILITY_IDLE_BIND = 46
+# M3: the path term is Φ(d′) − Φ(d) with Φ(d) = −∫0^d α(x) dx, α the locked
+# α0·exp(γ(1 − d/d_max)), continued with slope α0 past d_max. α0 is the block
+# knob (warm 0.16 → 0.04). β0 is not read. The idle tick is charged unless d′
+# is a new best distance for the current target key.
+V812A_DITHER_NEAR = 11  # O1 counter: away-then-back pairs at d ≤ 11
+# M5: MAIN v7 (git blob 023fa633, sha256 f3cc65aa…) as a frozen teacher.
+V812A_V7 = 6
+V812A_POOL = (0, 1, 2, 3, V810_V5, V810_V6, V812A_V7)
+V812A_V7_SHA256 = "f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719"
+# M7: 20 four-net matches + 80 scripted [net, v7, v5, v6] tables = 40 matches
+# per net per reading. The pick is the lowest checkpoint_score + z·SE(place).
+V812A_EVAL_ROUNDS = 20
+V812A_SCRIPTED_TABLES = 80
+V812A_PICK_Z = 1.645
+V812A_FRESH_SEED_OFFSET = 900_001
+# R1: KL(π_θ ‖ π_BC) per trunk, β annealed linearly to 0 by round 8000.
+V812A_BC_KL0 = 0.1
+V812A_BC_KL_ROUNDS = 8_000
+
 # Jacky 2026-10-21 standing sample cadence. Not a flat --sample-every 20.
 # Rounds 1-1000: at most one sample per 100 rounds (due on multiples of 100,
 # including round 1000). After round 1000: one sample per 1000 rounds (due

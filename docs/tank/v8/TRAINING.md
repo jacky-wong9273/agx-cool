@@ -1,10 +1,128 @@
-# Tank v8.12 training
+# Tank v8.12a training
 
-This is how `python3 -m tank.v8.train` and `bash tank/v8/run.sh` train the v8.12 cut. The package is the real directory `tank/v8` (not a symlink). `tank/runscript.js` is not part of this cut. Nothing here is tipped, and this branch does not merge to `main`. Soft hold on a live `--full` and on any tip until this cut lands and Jacky says cold. Do not write an early `tip.json`.
+This is how `python3 -m tank.v8.train`, `tank.v8.bc`, `tank.v8.gate_v7`, and `bash tank/v8/run.sh` train the v8.12a cut. The package is the real directory `tank/v8` (not a symlink). `tank/runscript.js` is not part of this cut. Nothing here is tipped, and this branch does not merge to `main`. Jacky is cold-starting the 40k himself (`BC_GATE=warn sbatch tank/v8/train.sbatch`, 2026-11-03). Do not tip from path-warm, and do not write `tip.json` before the late block. MAIN stays v7. A finished block must be continuable from its export; that loader is required and is not built. See [Continue from an exported net](#continue-from-an-exported-net-required-not-built).
 
-`--full` is the v8.12 plan: 40000 rounds, 4000 path-warm, 28000 nets-only, 8000 teachers. `--curriculum v811` is the previous sheet (80000 rounds, flat path 0.04/0.06, break +0.05, star +2). `--curriculum v810` is the sheet before that (sequential trunks, annealed path, ±1 wave cap, mid-zero β). `--curriculum v89` is the 50000-round plan (no warm, 4→8 copy, four teachers). `--curriculum v88` is the 50000-round plan with the multi-star warm. `--curriculum v87` (or `stages`) is the v8.7 10000-round A/B/C plan. `--curriculum v86` is the 50-round warm-up and the 200-round bridge.
+`--full` is the v8.12a plan (`--curriculum v812a`): the v8.12 blocks (40000 rounds: 4000 path-warm, 28000 middle, 8000 late) with Amendment A of `docs/tank/v8/INTENT_v8_12.md`. `--curriculum v812` is the locked v8.12 sheet, unchanged. `--curriculum v811` is the previous sheet (80000 rounds, flat path 0.04/0.06, break +0.05, star +2). `--curriculum v810` is the sheet before that (sequential trunks, annealed path, ±1 wave cap, mid-zero β). `--curriculum v89` is the 50000-round plan (no warm, 4→8 copy, four teachers). `--curriculum v88` is the 50000-round plan with the multi-star warm. `--curriculum v87` (or `stages`) is the v8.7 10000-round A/B/C plan. `--curriculum v86` is the 50-round warm-up and the 200-round bridge.
+
+## What v8.12a changes, and why
+
+Jacky's GO on [PR #109](https://github.com/jacky-wong9273/agx-cool/pull/109) @ `f6ab4f5` approved `docs/tank/PLAN_v8_12_pretrain_2026-10-31.md`. The RL line has never learned to take stars: v8.11 nets took 0.037 / 0.081 / 0.009 per match in warm / nets / late, against 6.01 for MAIN v7 live. Two unbounded terms blew up v8.11's critic (ev −3,819.7, v_loss 1.5 × 10¹⁴ at round 31,600). The locked path term pays a warm dither cycle. Held readings of 4–5 matches per net picked a tip that went 3.375 live. v8.12a bounds the terms, makes the path term a potential, lets the nets see star collection (clone and seated teachers), and measures against v7 with enough matches to tell. Plan IDs are in brackets.
+
+### Reward (move and ability trunks)
+
+| Term | v8.12 (locked, `--curriculum v812`) | v8.12a |
+| --- | --- | --- |
+| Grass streak [M1] | `0.5 − 0.5·e^{t/50}`, unbounded | floored at **−0.5** per tick from t = 35 |
+| Ability idle [M2] | `−0.2·e^{t/50}`, unbounded | floored at **−0.5** per tick from t = 46 |
+| Path [M3] | `+α(d′)` per cell closed, `−β(d′)` per cell opened | **`Φ(d′) − Φ(d)`**, `Φ(d) = −∫₀^d α(x) dx`, α the locked α(d); β0 unused |
+| Target change [M3] | booked as movement (−0.77 to −7.91 after a pickup) | re-baseline, pay 0 |
+| Own pickup [M3] | last live star only counts as arrival | any own pickup pays `Φ(0) − Φ(mark)`, then re-baselines |
+| Idle −0.05 [M3] | off grass and path pay ≤ 0 | off grass and d′ is not a new best for the current target |
+
+Everything else on the v8.12 sheet stays: star +6 / +6 / +3, break +0.01 / −0.02 in sight [K1], kill +3, own ricochet −3, life stepped, invalid, repair kit, empty wave. With the new idle rule a 2-tick away-and-back cycle costs −0.10, the same as standing still. A pickup tick pays the arrival step and the next tick pays 0. Approaching from 10 cells pays 0.962 (locked: 0.974).
+
+### Teachers and seating [M5, R2]
+
+`frozen/v7.js` is the MAIN v7 file, git blob `023fa633`, sha256 `f3cc65aa…` (`frozen/PROVENANCE.md`), id 6. The pool is the four nets, v5, v6, and v7. Warm and the 28000 middle rounds: even rounds are the four nets; odd rounds walk the 35 four-of-seven blocks in order, seats rotated. The 8000 late rounds walk that cycle every round. The first block is the four nets, so 1 odd round in 35 is still nets-only. The round line reads `seating=quad` or `seating=teachers-4of7`.
+
+### Clone, then RL [R1]
+
+`run.sh bc` rolls out `[v5, v6, v7, v7′]` (half the matches with a fresh net in the last seat), labels each teacher sample with the step the simulator realised, and fits one ParallelNet (masked cross-entropy per head, value MSE on the v8.12a returns, loadout inputs randomised). Two gates: parity ≥ 95% (labels replayed through `commands_from_split` reproduce the realised step) and ≥ 3 stars per match for the greedy clone as `[bc, v7, v5, v6]`. `--bc-init bc.pt` loads the clone into all four nets and adds `β_t·KL(π_θ ‖ π_BC)` per trunk to PPO, β 0.1 at round 1 falling linearly to 0 at round 8000.
+
+### Held eval and the pick [M7]
+
+Each reading plays 20 four-net matches and 80 `[net, v7, v5, v6]` tables: 40 matches per net. The reading keeps `se_place`. A net's top-3 and `tip.json` rank on `checkpoint_score + 1.645·SE`. When a reading writes a new `tip.json`, the pick replays on 40 fresh-seed matches (seed offset 900001 + round); `tip.json` keeps `selection`, `fresh`, and `drift`. That is 100 matches per reading, about 130 s, on the `v812_eval_due` cadence (56 nets-block and 40 late readings).
+
+### Gate vs v7 [M6]
+
+`run.sh gate --cand <top1.pt | best.js | v7>` plays, for each of 200 held seeds and 4 rotations, `[cand, v7, v5, v6]` and the same seed with a second v7 in the candidate's seat. Δ is the candidate's place minus that v7's place. Pass is mean Δ + 1.645·SE < 0 with SE over seeds. Exit 0 on pass, 1 on fail. `--fidelity 200` is the M5 check (`[v7, v5, v6, v7′]`).
+
+### Counters [O1]
+
+One line after each logged round, net seats only:
+
+```
+  v812a-counters net_seats=4 stars/match=0.000 teacher_stars/match=none rebase=221 dither_d<=11=34 grass_floor_ticks=0 ability_floor_ticks=0 path_pay=+7.658 breaks=60 breaks_in_sight=17 bc_beta=off
+```
+
+`rebase` is target-key changes, `dither_d<=11` away-then-back pairs near a target, `*_floor_ticks` ticks the M1/M2 floors bound. `bc_beta` is the KL weight and the mean KL when `--bc-init` is on. The plan's pilot reads (TK-O2): nets' stars/match above v8.11 warm's 0.037, teacher rounds above nets-only rounds by more than 2 SE by round 8000, no `ev` below −1 in `ppo-diag`.
+
+### Measured on the build VM (CPU, no GPU)
+
+| Check | Result |
+| --- | --- |
+| Unit tests | `python3 -m unittest tank.v8.tests.test_v8`: 211 tests OK, 16 new in `V812ATests`. 9 skip because their platform trace fixtures are not in this train tree |
+| Gate calibration (a), v7 vs v7, 200 seeds | Δ = 0 on all 800 pairs (SE 0, UCB 0), so it does not pass; the rule is strictly below 0. Exit 1. Four copies of v7 average place 2.500 |
+| Gate calibration (b), v8.11 TEST tip `best.js` (live 3.375), 200 seeds | **fails as required**: mean Δ +1.229, SE 0.041, UCB +1.295. Tip 3.80 place / 0.02 stars; v7 in its seat 2.58 / 3.39 |
+| M5 fidelity, 200 × `[v7, v5, v6, v7′]` | v7 mean place 2.518 ± 0.056 (live 2.435), 3.70 stars/match (live 6.01), last 25%. Misses the preset rule (place ≤ 2.50) by 0.018 |
+| Clone, 200 matches | parity **98.2%** (pass). Greedy clone 0.21 stars/match, place 3.89 (**fails** ≥ 3). Teachers in those rollouts: v5 5.6, v6 4.9, v7 4.5 |
+| Clone, 1000 matches (the `train.sbatch` default), 1.24M samples | parity **98.2%** (pass). Held accuracy move 0.754, aim 0.856, fire 0.931, cast 0.931. Greedy clone **0.19** stars/match, place 3.82 (**fails** ≥ 3). Teachers: v5 5.7, v6 5.3, v7 4.3 |
+| v8.12a, 3 rounds `--full` CPU | 0.7–0.9 s per round of play. Banner `sheet=v812a … teachers=v5,v6,v7 seating=odd-4of7+late-4of7 pick_z=1.645 fresh_rescore=on` |
+
+Reading. The gate separates the v8.11 tip from v7 by about 30 SE, in the direction live measured. Sim v7 takes fewer stars than live, likely because all three of its rivals (v5, v6, a second v7) are star farmers splitting one star (not tested). Its place is within 1.5 SE of live. The gate stays usable, with that caveat recorded. The labels are right (98% of re-simulated steps match), and five times the data barely moves the clone in closed loop (0.21 → 0.19 stars). Waits are 57% of the teachers' move labels, and the clone's move accuracy is 0.75. Its errors compound into a tank that stands still: a closed-loop drift, not a data-size problem. So `train.sbatch` as shipped, with the strict gate the plan set, **stops after the clone**. Jacky chooses how to go on:
+
+- `BC_GATE=warn`: RL starts from the clone, with the KL annealed out by round 8000.
+- `SKIP_BC=1`: plain v8.12a RL, with M1–M7 and R2 only.
+
+`pilot.sbatch` already defaults to `BC_GATE=warn`. It measures the R1 falsifier (clone-initialised nets below 1 star/match after 4000 RL rounds) and the R2 falsifier, so it is the job to run first. Training the clone on its own states (DAgger, with the JS teacher queried in shadow on the clone's states) is the usual fix for this kind of drift. It is not in the approved plan and is not built. Raw outputs are in `docs/tank/traces/v8_12a_2026-11-01/`.
+
+### Start the v8.12a run
+
+No GPU and no Slurm on the build VM, so no job was started here. Jacky runs these on his GPU node. The sbatch format is locked (`-p batch`, `conda activate base`, tree `~/tank` with `tank/v8/run.sh`). Do not edit the partition or the conda lines. See `docs/TRAINING_SBATCH.md`.
+
+```bash
+cd ~/tank && mkdir -p runs/slurm
+sbatch tank/v8/pilot.sbatch   # TK-O2, run first: clone (400 matches, BC_GATE=warn), then rounds 1-4000
+sbatch tank/v8/train.sbatch   # clone (1000 matches, strict gates), --full, then the v7 gate on tip.json
+                              # measured above: the strict stars gate stops this job after the clone;
+                              # BC_GATE=warn sbatch tank/v8/train.sbatch  or  SKIP_BC=1 sbatch tank/v8/train.sbatch
+CAND=tank/v8/runs/v812a-<job>/train/checkpoints/net_00/top1.pt sbatch tank/v8/gate.sbatch
+```
+
+By hand, from the repo root:
+
+```bash
+bash tank/v8/run.sh bc --out runs/v812a/bc --matches 1000 --workers 8
+bash tank/v8/run.sh --full --bc-init runs/v812a/bc/bc.pt --out runs/v812a/train
+bash tank/v8/run.sh gate --cand runs/v812a/train/checkpoints/<tip.json weights> --out runs/v812a/gate_tip.json
+```
+
+| Artifact | Written by | When |
+| --- | --- | --- |
+| `bc/bc.pt`, `bc/bc.json` (gates, parity, stars, fit history, teacher sha256) | `bc` | before RL |
+| `train/logs/train_*.txt` (banner, round lines, `ppo-diag`, `v812a-counters`) | trainer | every round |
+| `train/net_XX.js`, `train/net_XX.weights.json`, `train/best.js`, `train/summary.json` | trainer, end of process | every finished run, including warm-only. Warm `best.js` is net_00 because `best_round` is None. That file is the export default, not a pick and not a tip |
+| `train/checkpoints/net_XX/top{1,2,3}.pt` + `.json` (with `se_place`, `pick_score`) | trainer | each held reading from round 4500 |
+| `train/checkpoints/tip.json` (+ `selection`, `fresh`, `drift`) | trainer | late block (rounds 32001–40000) only |
+| `train/checkpoints/last/net_XX.pt` | trainer | a held reading, or the end of a run that is past path-warm. A warm-only finish does not write this directory. The log line still names the path |
+| `gate_tip.json` (Δ, SE, UCB, pass, per-rotation, 1-vs-3) | `gate` | after the run |
+
+### Continue from an exported net (required, not built)
+
+Jacky, 2026-11-03 ~10:05 HKT: "I will restart this time. In the future, document that we should need a restart from an existing net feature."
+
+Path-warm of `v812a-pilot-139954` finished (`warmup_ran=4000/4000`, `rounds_ran=4000/4000`). The process exported the four nets and wrote `samples/r4000`. It did not write `checkpoints/last` and it did not write Adam: `save_last` is skipped when `rounds_ran` is still inside path-warm, and `save_last` stores weights only even when it does run. `summary.json` records `best_round: null`. `best.js` is `net_00` (shield, sha256 prefix `a4611b41e1811131`) because an empty held report selects index 0. Parity on that export was feature `0` and forward `5.684e-14`. There is no `--load-export` and no `--start-round`. A new `bash tank/v8/run.sh --full` always begins at round 1, from `--bc-init` or from fresh Gaussian weights.
+
+This 40k is the cold restart he chose for this one time: `BC_GATE=warn sbatch tank/v8/train.sbatch`. It trains a new clone and plays rounds 1–40000. It does not load `runs/v812a-pilot-139954/train/net_0X.weights.json`. Do not tip those warm files. MAIN stays v7.
+
+**Every later tank train must be able to continue from an existing exported net set at a curriculum boundary.** Cold BC plus round 1 stays the way a new run starts. It does not satisfy this requirement, and it is not how a finished path-warm joins the 28k nets block.
+
+First cut, weights only plus a start round. Not built in this change. There is no `continue.sbatch`. A launcher that loaded warm `net_00`–`net_03` and started at round 4001 would need `--load-export` and `--start-round`, and the trainer does not have those flags.
+
+- Load `net_00` through `net_03` from `net_XX.weights.json` in that directory. Each file is `{"loadout", "sha256", "state"}`. `state` is `export_state`: float32 lists, a `*_shape` for each tensor, `in_dim`, `arch` (`v811` on this trunk), and `hidden`. The trainer loads `state`. The sibling `net_XX.js` is the same weights for the platform. Seat order is the training order: 0 shield, 1 boost, 2 pierce, 3 cloak.
+- Also accept `checkpoints/last/net_XX.pt` when that directory exists. Path-warm does not create it.
+- Start at a curriculum round. After this path-warm the round is **4001** (first nets-only round). The log reads `round 4001/40000`. Learning rate, entropy, path α0/β0, seating, and the BC β are the v8.12a settings for that round: nets block, train LR cold-start from 0 toward `--lr` 1e-3, entropy bonus back at `--entropy`, path pair already 0.04/0.06, round 4001 odd so `seating=teachers-4of7`, β still on and off at round 8000. When `summary.json` is present, the start round must be `rounds_ran + 1`.
+- New Adam. Path-warm saves no moments. Round 4001 is already the schedule's LR cold start, so fresh moments match that boundary. Do not describe the load as a restored optimizer.
+- Policy weights come from the export. `--bc-init` may still point at the `bc.pt` those weights were trained against, so the KL reference stays the old clone while β is on. A new clone must not replace the four nets.
+- The loader checks each net's sha256 against the `sha256` field in its `weights.json`. A warm export does not write `tip.json`.
+
+Out of scope for the first cut: restoring Adam, the RNG, or a process that died mid-block. The gap this pilot hit is the block boundary.
+
+Time budget: v8.11 rounds took 1.82 s on the 4060 box, so 40000 rounds are about 20 h. Held eval adds about 3.5 h, fresh re-scores up to about 1.4 h, the clone about 10 min, and the gate about 10 min on 8 CPUs. `train.sbatch` asks for 48 h, the locked site line. A TEST tip needs the gate to pass, then Jacky's tip go. MAIN stays v7.
 
 ## What v8.12 changes, and why
+
+This is the locked sheet, still `--curriculum v812`. v8.12a above changes it only where the table there says so.
 
 Expert LIVE soft dig, n=8, on the v8.11 TEST tip. Mean score **0.208**. Places were 2×2, 3×1, and **4ths×5** — not 5ths — against `tip.json` mean_place 1.0. Those are soft flags, not a paste fail. Break farm: **129/387** shots went into a break (37% ricochet-to-break), and **29%** of those breaks had an enemy at Chebyshev ≤ 3 (jobs such as `57e2fb3d`). Stars: **us 1 vs opp 99**. The star is under-valued, and the path is not pulling hard enough when the tank is already close to it. v8.11's parallel trunks, ability-on bit, trunk isolation, repair force, three GAE streams, sample cadence, and late-only tip stay. MAIN stays held. This cut does not invent a `tip.json`.
 
@@ -736,7 +854,7 @@ Pass `--full` every time. Without it, `run.sh` only runs the long loop when `tor
 
 Time budget: on the review sandbox a 1200-tick round on the platform engine takes about 2.5 s (2.49 to 2.65 s over three rounds), and a held check about 6.5 s. 10000 rounds plus 500 checks is about 8 hours. If `round 1/10000 end` on CUDA is well above 5 s, `bash tank/v8/run.sh --full --device cpu` is likely the faster run on that box. Rollouts are batch-1 forwards, so the GPU mostly helps the PPO update.
 
-There is no `--resume` flag. If the process dies, the per-net top files, `checkpoints/last`, and any stage directory that was finished (`checkpoints/stageA`, then `stageB`, then `stageC`) still hold weights. A restart of `bash tank/v8/run.sh --full` begins again from fresh Gaussian weights. It does not continue the collapsed v8.6 run. `load_stage_final` is how a later process would load one of those directories.
+There is no `--resume` flag. If the process dies, the per-net top files, `checkpoints/last`, and any stage directory that was finished (`checkpoints/stageA`, then `stageB`, then `stageC`) still hold weights. A restart of `bash tank/v8/run.sh --full` begins again from fresh Gaussian weights. It does not continue the collapsed v8.6 run. `load_stage_final` is how a later process would load one of those directories. v8.12a still has no such flag. A finished block must be continuable from its export at the next curriculum round; that requirement is [Continue from an exported net](#continue-from-an-exported-net-required-not-built), and it is not built.
 
 ## v8.4: the brief, point by point
 

@@ -100,6 +100,9 @@ from tank.v8.constants import (
     V812_PATH_ALPHA0,
     V812_PATH_BETA0,
     V812_SHOOT_KILL,
+    V812A_ABILITY_IDLE_FLOOR,
+    V812A_DITHER_NEAR,
+    V812A_GRASS_FLOOR,
     V811_SHOOT_BREAK,
     V811_SHOOT_KILL,
     V811_TICK_IDLE,
@@ -133,6 +136,9 @@ from tank.v8.reward import (
     v812_break_pay,
     v812_enemy_in_sight,
     v812_path_shaping,
+    v812a_ability_idle,
+    v812a_grass_idle_pay,
+    v812a_path_shaping,
     grass_idle_pay,
     repair_force_ready,
     window_center,
@@ -456,6 +462,16 @@ class Tank:
     v811_repair_forced: bool = False
     # Breaks this tick that had a living enemy in sight. v8.12 only.
     v812_tick_sight: int = 0
+    # v8.12a path. The target key (open_version, targets) the mark was taken
+    # on, and the best distance reached on that key. None with the mark.
+    v812a_path_key: tuple | None = None
+    v812a_path_best: int | None = None
+    # The distance a step away left from, for the dither counter.
+    v812a_away_from: int | None = None
+    # O1 counters. Physics and rewards do not read them.
+    v812a_counts: dict = field(
+        default_factory=lambda: {"rebase": 0, "dither": 0, "grass_floor": 0, "ability_floor": 0}
+    )
 
     @property
     def x(self) -> float:
@@ -543,6 +559,7 @@ class Match:
         path_closer: float | None = None,
         path_farther: float | None = None,
         path_wave_cap: float | None = None,
+        v812a: bool = False,
     ):
         self.seed = seed
         self.max_ticks = max_ticks
@@ -603,6 +620,11 @@ class Match:
         # wave) and replaces the path and the break/star numbers.
         self.reward_v812 = reward_mode == "v812"
         self.reward_v811 = reward_mode == "v811" or self.reward_v812
+        # v8.12a is the v812 sheet with the M1/M2 floors and the M3 potential
+        # path. Off, the v812 sheet is the locked one.
+        if v812a and not self.reward_v812:
+            raise ValueError("v812a amends the v812 sheet; pass reward_mode='v812'")
+        self.v812a = bool(v812a)
         if self.reward_v812:
             # path_closer / path_farther are this block's α0 / β0. The step
             # pay is the exp formula of the length after the step. No cap.
@@ -815,18 +837,29 @@ class Match:
             return 0
         return self._v89_walk_dist(tank)
 
+    def v89_target_key(self) -> tuple:
+        """``(open_version, v89_path_targets())``, the key ``_v89_path_grid`` caches on."""
+        return (self.open_version, self.v89_path_targets())
+
     def _v89_note_path(self) -> None:
         """Baseline a seat that has no path mark, before this tick's slide.
 
-        The first tick, and the first tick after a death cleared the mark,
-        start from the cell the seat already occupies. The slide can then
-        be paid, and the respawn itself is not. A mark already set is the
-        previous tick's distance and is left alone, including across a
-        star spawn.
+        The first tick, the first tick after a death cleared the mark, and
+        (v8.12a) the tick after an own pickup start from the cell the seat
+        already occupies. The slide can then be paid, and the respawn itself
+        is not. On v8.9 to v8.12 a mark already set is the previous tick's
+        distance and is left alone, including across a star spawn. On
+        v8.12a the mark carries its target key, and ``_v812a_path_pay``
+        re-baselines without pay when a star spawn, another seat's pickup,
+        or a wall opening has changed that key.
         """
         for t in self.tanks:
             if t.alive and t.v89_path_mark is None:
                 t.v89_path_mark = self._v89_walk_dist(t)
+                if self.v812a:
+                    t.v812a_path_key = self.v89_target_key()
+                    t.v812a_path_best = t.v89_path_mark
+                    t.v812a_away_from = None
 
     def _v89_path_pay(self, t: Tank) -> float:
         """This tick's move-trunk path potential, after the wave cap.
@@ -889,6 +922,63 @@ class Match:
         if prev is None:
             return 0.0
         return v812_path_shaping(prev, d_now, self.path_alpha0, self.path_beta0)
+
+    def _v812a_path_pay(self, t: Tank) -> tuple[float, bool]:
+        """v8.12a move-trunk path pay ``Φ(d′) − Φ(d)`` and whether ``d′`` is a new best.
+
+        Rules, in order:
+
+        1. Dead: pay 0, drop the mark.
+        2. Own pickup this tick: the step lands on the star, so pay
+           ``Φ(0) − Φ(mark)``, count it as progress, and clear the mark.
+           The next tick's ``_v89_note_path`` baselines on the new target.
+           Any own pickup counts, not only the last live star.
+        3. No mark, or the target key (open_version, targets) differs from
+           the one the mark was taken on (a star spawn, another seat's
+           pickup, a wall opening): re-baseline mark = best = d, pay 0.
+        4. Otherwise pay ``Φ(d) − Φ(mark)``; progress is ``d < best``, then
+           best = min(best, d).
+
+        α0 is the block knob. β0 is not read.
+        """
+        if not t.alive:
+            t.v89_path_mark = None
+            t.v812a_path_key = None
+            t.v812a_path_best = None
+            t.v812a_away_from = None
+            return 0.0, False
+        if t.v89_tick_stars:
+            prev = t.v89_path_mark
+            t.v89_path_mark = None
+            t.v812a_path_key = None
+            t.v812a_path_best = None
+            t.v812a_away_from = None
+            if prev is None:
+                return 0.0, True
+            return v812a_path_shaping(prev, 0, self.path_alpha0), True
+        key = self.v89_target_key()
+        d_now = self._v89_walk_dist(t)
+        prev = t.v89_path_mark
+        if prev is None or t.v812a_path_key != key:
+            if prev is not None:
+                t.v812a_counts["rebase"] += 1
+            t.v89_path_mark = d_now
+            t.v812a_path_key = key
+            t.v812a_path_best = d_now
+            t.v812a_away_from = None
+            return 0.0, False
+        best = d_now if t.v812a_path_best is None else int(t.v812a_path_best)
+        progressed = d_now < best
+        if d_now > prev:
+            t.v812a_away_from = prev
+        elif d_now < prev:
+            away = t.v812a_away_from
+            if away is not None and d_now <= away and d_now <= int(V812A_DITHER_NEAR):
+                t.v812a_counts["dither"] += 1
+            t.v812a_away_from = None
+        t.v89_path_mark = d_now
+        t.v812a_path_best = min(best, d_now)
+        return v812a_path_shaping(prev, d_now, self.path_alpha0), progressed
 
     def _v812_enemy_in_sight(self, shooter: Tank) -> bool:
         """Living rival at Chebyshev ≤ 3, or on a clear same-row / same-column line."""
@@ -2705,6 +2795,11 @@ class Match:
         sight. Star pickup is +6, active star +6, move share +3. Kill
         additives stay +3 / +1.5. Path is the exp formula of the length
         after the step.
+
+        v8.12a (``self.v812a``) keeps every term above and changes three:
+        the grass streak and the ability-idle streak are floored at −0.5 a
+        tick, the path is ``_v812a_path_pay``, and the open-ground idle tick
+        is charged unless that pay reached a new best distance.
         """
         r = [0.0] * 4
         self.last_roles = [{"move": 0.0, "shoot": 0.0, "ability": 0.0} for _ in range(4)]
@@ -2735,21 +2830,35 @@ class Match:
             if t.v89_tick_cast or not t.alive or t.skill_cd != 0 or self._effect_up(t):
                 t.v89_idle = 0
                 ability_idle = 0.0
+            elif self.v812a:
+                t.v89_idle += 1
+                ability_idle = v812a_ability_idle(t.v89_idle)
+                if ability_idle <= float(V812A_ABILITY_IDLE_FLOOR):
+                    t.v812a_counts["ability_floor"] += 1
             else:
                 t.v89_idle += 1
                 ability_idle = v811_ability_idle(t.v89_idle)
-            path = self._v812_path_pay(t)
+            if self.v812a:
+                path, progressed = self._v812a_path_pay(t)
+            else:
+                path = self._v812_path_pay(t)
+                progressed = path > 0.0
             on_grass = False
             if t.alive:
                 x, y = t.cell
                 on_grass = self.in_bounds(x, y) and self.tiles[y][x] == "g"
             if on_grass:
                 t.v811_grass += 1
-                grass = grass_idle_pay(t.v811_grass)
+                if self.v812a:
+                    grass = v812a_grass_idle_pay(t.v811_grass)
+                    if grass <= float(V812A_GRASS_FLOOR):
+                        t.v812a_counts["grass_floor"] += 1
+                else:
+                    grass = grass_idle_pay(t.v811_grass)
             else:
                 t.v811_grass = 0
                 grass = 0.0
-            if t.alive and not on_grass and path <= 0.0:
+            if t.alive and not on_grass and not progressed:
                 idle = float(V811_TICK_IDLE)
             else:
                 idle = 0.0

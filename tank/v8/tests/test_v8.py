@@ -1194,8 +1194,16 @@ class TrainScheduleTests(unittest.TestCase):
         apply_defaults(full)
         self.assertFalse(full.smoke)
         self.assertEqual(full.rounds, V812_ROUNDS)
+        # --full is v8.12a: the v812 blocks and sheet with Amendment A switched on.
         self.assertEqual(full.curriculum, "v812")
+        self.assertTrue(full.v812a)
         self.assertEqual(full.reward_sheet, "v812")
+        locked = parse_args(["--full", "--curriculum", "v812"])
+        apply_defaults(locked)
+        self.assertEqual(locked.curriculum, "v812")
+        self.assertFalse(locked.v812a)
+        self.assertEqual(locked.rounds, V812_ROUNDS)
+        self.assertEqual((locked.eval_rounds, locked.scripted_tables, locked.pick_z), (3, 3, 0.0))
         kept_v811 = parse_args(["--full", "--curriculum", "v811"])
         apply_defaults(kept_v811)
         self.assertEqual(kept_v811.curriculum, "v811")
@@ -1265,8 +1273,11 @@ class TrainScheduleTests(unittest.TestCase):
         apply_defaults(legacy)
         self.assertEqual(legacy.bridge, 0)
         self.assertEqual(full.eval_every, 20)
-        self.assertEqual(full.eval_rounds, 3)
-        self.assertEqual(full.scripted_tables, 3)
+        self.assertEqual(full.eval_rounds, 20)
+        self.assertEqual(full.scripted_tables, 80)
+        self.assertAlmostEqual(full.pick_z, 1.645)
+        self.assertEqual(legacy.eval_rounds, 3)
+        self.assertEqual(legacy.scripted_tables, 3)
         self.assertEqual(full.hidden, 128)
         self.assertEqual((full.engine, full.map, full.shell_rules), ("platform", "platform", "platform"))
         self.assertEqual((legacy.engine, legacy.map, legacy.shell_rules), ("v8.2", "arena", "v8.2"))
@@ -1296,12 +1307,16 @@ class TrainScheduleTests(unittest.TestCase):
         self.assertFalse(hasattr(full, "frozen_place_ceiling"))
         self.assertEqual(full.league, "v86")
         self.assertEqual(full.farmers, 0)
-        plans = scripted_plans(full)
+        plans = scripted_plans(locked)
         self.assertEqual(len(plans), 3)
         self.assertEqual(
             [bots for bots, _seed in plans],
             [[0, V810_EARLY.v5, V810_EARLY.v6, 1], [1, V810_EARLY.v5, V810_EARLY.v6, 2], [2, V810_EARLY.v5, V810_EARLY.v6, 3]],
         )
+        amended = scripted_plans(full)
+        self.assertEqual(len(amended), 80)
+        self.assertEqual([bots for bots, _seed in amended[:5]], [[i % 4, 6, 4, 5] for i in range(5)])
+        self.assertEqual([sum(1 for bots, _ in amended if bots[0] == i) for i in range(4)], [20, 20, 20, 20])
         self.assertEqual(
             [bots for bots, _seed in scripted_plans(v89)],
             [[0, V89_EARLY.v5, V89_EARLY.v6, 1], [1, V89_EARLY.v5, V89_EARLY.v6, 2], [2, V89_EARLY.v5, V89_EARLY.v6, 3]],
@@ -6059,6 +6074,28 @@ class StandingOpsTests(unittest.TestCase):
         self.assertGreater(path.stat().st_size, 0)
         self.assertIn("run.sh", path.read_text())
 
+    def test_sbatch_launchers_use_the_locked_gpu_node_header(self):
+        """Jacky 2026-11-02: partition batch and conda base. Never EDIT_PARTITION."""
+        root = Path(__file__).resolve().parents[1]
+        locked = "#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL"
+        conda = ". $HOME/anaconda3/etc/profile.d/conda.sh\nconda activate base\n"
+        names = ("pilot.sbatch", "train.sbatch", "gate.sbatch")
+        found = sorted(p.name for p in root.glob("*.sbatch"))
+        self.assertEqual(found, sorted(names))
+        for name in names:
+            path = root / name
+            self.assertFalse(path.is_symlink(), name)
+            text = path.read_text()
+            self.assertTrue(text.startswith("#!/bin/bash\n"), name)
+            self.assertIn(locked, text, name)
+            self.assertIn(conda, text, name)
+            self.assertIn('cd "$HOME/tank"', text, name)
+            self.assertIn("run.sh", text, name)
+            self.assertNotIn("EDIT_PARTITION", text, name)
+            self.assertNotIn("--partition=", text, name)
+            self.assertNotIn("module load", text, name)
+            self.assertNotIn("venv", text, name)
+
 
 class V811Tests(unittest.TestCase):
     """HARD-BLOCK: v8.11 terms, parallel trunks, repair force, three advantages, late tip.
@@ -7064,6 +7101,531 @@ class V812Tests(unittest.TestCase):
         apply_defaults(kept)
         self.assertEqual(kept.rounds, V811_ROUNDS)
         self.assertEqual(kept.reward_sheet, "v811")
+
+
+class V812ATests(unittest.TestCase):
+    """TK-M4 (Amendment A): floors, potential path, v7 teacher, seating, held pick, BC hooks. v812 stays locked.
+
+    The other seats stay parked in the corners: two or more seats with lives
+    keep the match running.
+    """
+
+    def _v812a(self, **kw) -> Match:
+        kw.setdefault("reward_mode", "v812")
+        kw.setdefault("v812a", True)
+        return _open_match(**kw)
+
+    def _locked(self, **kw) -> Match:
+        kw.setdefault("reward_mode", "v812")
+        return _open_match(**kw)
+
+    def _tick(self, match: Match, seat: int = 0, move_to=None, between=None) -> tuple[float, float]:
+        """One tick. Returns this tick's (move_path, idle_move) for ``seat``."""
+        path0 = match.parts[seat]["move_path"]
+        idle0 = match.parts[seat]["idle_move"]
+        match.begin()
+        if move_to is not None:
+            _put(match.tanks[seat], *move_to)
+        if between is not None:
+            between(match)
+        match.finish({})
+        return match.parts[seat]["move_path"] - path0, match.parts[seat]["idle_move"] - idle0
+
+    @staticmethod
+    def _star(match: Match, x: int, y: int) -> None:
+        from tank.v8.sim import Pickup
+
+        match.pickups.append(Pickup("star", x * CELL_UNITS + CELL_UNITS // 2, y * CELL_UNITS + CELL_UNITS // 2))
+
+    def test_m4_1_2_floors_bind_at_35_and_46_and_stay_finite(self):
+        from tank.v8.constants import (
+            V812A_ABILITY_IDLE_BIND,
+            V812A_ABILITY_IDLE_FLOOR,
+            V812A_GRASS_BIND,
+            V812A_GRASS_FLOOR,
+        )
+        from tank.v8.reward import grass_idle_pay, v811_ability_idle, v812a_ability_idle, v812a_grass_idle_pay
+
+        self.assertEqual((V812A_GRASS_FLOOR, V812A_ABILITY_IDLE_FLOOR), (-0.5, -0.5))
+        self.assertEqual((V812A_GRASS_BIND, V812A_ABILITY_IDLE_BIND), (35, 46))
+        self.assertEqual(v812a_grass_idle_pay(0), 0.0)
+        self.assertEqual(v812a_ability_idle(0), 0.0)
+        for t in range(1, 100_001):
+            grass = v812a_grass_idle_pay(t)
+            ability = v812a_ability_idle(t)
+            self.assertTrue(math.isfinite(grass) and grass >= -0.5)
+            self.assertTrue(math.isfinite(ability) and ability >= -0.5)
+        for t in range(1, 35):
+            self.assertEqual(v812a_grass_idle_pay(t), grass_idle_pay(t))
+        self.assertGreater(grass_idle_pay(34), -0.5)
+        self.assertLess(grass_idle_pay(35), -0.5)
+        self.assertEqual(v812a_grass_idle_pay(35), -0.5)
+        for t in range(1, 46):
+            self.assertEqual(v812a_ability_idle(t), v811_ability_idle(t))
+        self.assertGreater(v811_ability_idle(45), -0.5)
+        self.assertLess(v811_ability_idle(46), -0.5)
+        self.assertEqual(v812a_ability_idle(46), -0.5)
+        # Past the bind no exp is evaluated, so a streak that would overflow is the floor.
+        self.assertEqual(v812a_grass_idle_pay(10**9), -0.5)
+        self.assertEqual(v812a_ability_idle(10**9), -0.5)
+
+        on_grass = self._v812a(max_ticks=80)
+        _put(on_grass.tanks[0], 10, 14)
+        _set_tile(on_grass, 10, 14, "g")
+        for _ in range(40):
+            _step(on_grass)
+        self.assertEqual(on_grass.tanks[0].v811_grass, 40)
+        self.assertEqual(on_grass.tanks[0].v812a_counts["grass_floor"], 40 - 34)
+        locked = self._locked(max_ticks=80)
+        _put(locked.tanks[0], 10, 14)
+        _set_tile(locked, 10, 14, "g")
+        for _ in range(40):
+            _step(locked)
+        self.assertLess(locked.parts[0]["grass_move"], on_grass.parts[0]["grass_move"])
+        self.assertAlmostEqual(
+            on_grass.parts[0]["grass_move"], sum(v812a_grass_idle_pay(t) for t in range(1, 41)), places=9
+        )
+
+    def test_m4_3_phi_step_and_reverse_sum_to_zero(self):
+        from tank.v8.reward import v812a_path_phi, v812a_path_shaping
+
+        for alpha0 in (0.04, 0.16):
+            self.assertEqual(v812a_path_phi(0, alpha0), 0.0)
+            for d in range(0, 42):
+                there = v812a_path_shaping(d, d + 1, alpha0)
+                back = v812a_path_shaping(d + 1, d, alpha0)
+                self.assertLess(there, 0.0)
+                self.assertGreater(back, 0.0)
+                self.assertAlmostEqual(there + back, 0.0, places=12)
+            loop = [7, 8, 9, 8, 9, 10, 9, 8, 7]
+            self.assertAlmostEqual(sum(v812a_path_shaping(a, b, alpha0) for a, b in zip(loop, loop[1:])), 0.0, places=12)
+        self.assertTrue(math.isfinite(v812a_path_phi(42)))
+
+    def test_m4_7_approach_within_2pct_of_shipped_alpha_sum(self):
+        from tank.v8.reward import v812_path_shaping, v812a_path_shaping
+
+        for alpha0 in (0.04, 0.16):
+            for far in (5, 10, 20, 40):
+                shipped = sum(v812_path_shaping(d, d - 1, alpha0, 0.06) for d in range(far, 0, -1))
+                potential = sum(v812a_path_shaping(d, d - 1, alpha0) for d in range(far, 0, -1))
+                self.assertGreater(potential, 0.0)
+                self.assertLess(abs(potential - shipped) / shipped, 0.02)
+
+    def test_m4_4_spawn_other_pickup_and_break_rebaseline_to_zero(self):
+        from tank.v8.constants import V811_TICK_IDLE
+
+        # Star spawn: d to the target drops 4 -> 2 for a tank that did not move.
+        for match, amended in ((self._v812a(), True), (self._locked(), False)):
+            _put(match.tanks[0], 10, 14)
+            self.assertEqual(self._tick(match)[0], 0.0)
+            path, idle = self._tick(match, between=lambda m: self._star(m, 10, 16))
+            if amended:
+                self.assertEqual(path, 0.0)
+                self.assertAlmostEqual(idle, V811_TICK_IDLE)
+                self.assertEqual(match.tanks[0].v812a_counts["rebase"], 1)
+            else:
+                self.assertGreater(path, 0.0)
+
+        # Another seat takes the star tank 0 was nearest to; the target jumps far away.
+        for match, amended in ((self._v812a(), True), (self._locked(), False)):
+            _put(match.tanks[0], 10, 14)
+            _put(match.tanks[1], 15, 16)
+            self._star(match, 10, 16)
+            self._star(match, 10, 3)
+            self._tick(match)
+            path, _idle = self._tick(match, between=lambda m: _put(m.tanks[1], 10, 16))
+            self.assertEqual(match.tanks[1].stars, 1)
+            self.assertEqual(match.tanks[0].stars, 0)
+            if amended:
+                self.assertEqual(path, 0.0)
+                self.assertEqual(match.tanks[0].v812a_counts["rebase"], 1)
+            else:
+                self.assertLess(path, 0.0)
+
+        # A wall opening a shortcut: unreachable (PATH_FAR) -> 4 cells, tank 0 stationary.
+        for match, amended in ((self._v812a(), True), (self._locked(), False)):
+            for x in range(1, 20):
+                _set_tile(match, x, 12, "s")
+            _set_tile(match, 10, 12, "m")
+            _put(match.tanks[0], 10, 14)
+            self._tick(match)
+            path, _idle = self._tick(match, between=lambda m: m._damage_tile(10, 12, owner=1))
+            self.assertEqual(match.tiles[12][10], ".")
+            if amended:
+                self.assertEqual(path, 0.0)
+            else:
+                self.assertGreater(path, 1.0)
+
+    def test_m4_5_own_pickup_pays_minus_phi_then_zero(self):
+        from tank.v8.reward import v812a_path_phi
+
+        match = self._v812a()
+        _put(match.tanks[0], 10, 14)
+        self._star(match, 10, 12)
+        self.assertEqual(self._tick(match)[0], 0.0)
+        path, idle = self._tick(match, move_to=(10, 13))
+        self.assertAlmostEqual(path, v812a_path_phi(1, match.path_alpha0) - v812a_path_phi(2, match.path_alpha0))
+        self.assertEqual(idle, 0.0)
+        path, idle = self._tick(match, move_to=(10, 12))
+        self.assertEqual(match.tanks[0].stars, 1)
+        self.assertAlmostEqual(path, -v812a_path_phi(1, match.path_alpha0), places=12)
+        self.assertGreater(path, 0.0)
+        self.assertEqual(idle, 0.0)
+        path, _idle = self._tick(match)
+        self.assertEqual(path, 0.0)
+        self.assertIsNotNone(match.tanks[0].v89_path_mark)
+
+    def test_m4_6_two_tick_dither_costs_two_idle_ticks(self):
+        from tank.v8.constants import V811_TICK_IDLE
+
+        def run(match, moves):
+            _put(match.tanks[0], 10, 14)
+            self._tick(match)
+            total = 0.0
+            for cell in moves:
+                path, idle = self._tick(match, move_to=cell)
+                total += path + idle
+            return total
+
+        still = run(self._v812a(), [(10, 14), (10, 14)])
+        dither_match = self._v812a()
+        dither = run(dither_match, [(10, 15), (10, 14)])
+        self.assertAlmostEqual(still, 2 * V811_TICK_IDLE)
+        self.assertAlmostEqual(dither, -0.10)
+        self.assertAlmostEqual(dither, still)
+        self.assertEqual(dither_match.tanks[0].v812a_counts["dither"], 1)
+        locked_still = run(self._locked(), [(10, 14), (10, 14)])
+        locked_dither = run(self._locked(), [(10, 15), (10, 14)])
+        self.assertAlmostEqual(locked_still, -0.10)
+        self.assertGreater(locked_dither, locked_still)
+
+        approach = self._v812a()
+        _put(approach.tanks[0], 10, 14)
+        self._tick(approach)
+        _path, idle = self._tick(approach, move_to=(10, 13))
+        self.assertEqual(idle, 0.0)
+
+    def test_m4_8_v7_teacher_bytes_and_league(self):
+        from tank.v8.constants import V812A_POOL, V812A_V7, V812A_V7_SHA256
+        from tank.v8.train import FROZEN, V812A
+
+        data = (FROZEN / "v7.js").read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), V812A_V7_SHA256)
+        blob = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+        self.assertEqual(blob, "023fa6331b9e9e60757872064ca9b2305a032056")
+        self.assertEqual(V812A_V7, 6)
+        self.assertEqual(V812A_POOL, (0, 1, 2, 3, 4, 5, 6))
+        self.assertEqual(V812A.teachers[V812A_V7], ("v7", "shield", "v7.js"))
+        self.assertEqual(set(V812A.teachers), {4, 5, 6})
+        self.assertEqual((V812A.n_nets, V812A.v5, V812A.v6, V812A.v7), (4, 4, 5, 6))
+        prov = (FROZEN / "PROVENANCE.md").read_text()
+        self.assertIn(V812A_V7_SHA256, prov)
+        self.assertIn("023fa6331b9e9e60757872064ca9b2305a032056", prov)
+
+    def test_r2_seating_teachers_from_round_1(self):
+        from collections import Counter
+
+        from tank.v8.constants import V812_LATE_START
+        from tank.v8.train import V812A, v812a_cycle, v812a_seating
+
+        cycle = v812a_cycle(V812A)
+        self.assertEqual(len(cycle), 35)
+        self.assertEqual(len(set(cycle)), 35)
+        self.assertEqual(Counter(b for combo in cycle for b in combo), {b: 20 for b in range(7)})
+        self.assertEqual(v812a_seating(2, V812A), ("quad", [[0, 1, 2, 3]]))
+        self.assertEqual(v812a_seating(4_000, V812A)[0], "quad")
+        seen = Counter()
+        for rnd in range(1, 141, 2):
+            name, groups = v812a_seating(rnd, V812A)
+            self.assertEqual(name, "teachers-4of7")
+            self.assertEqual(len(groups), 1)
+            seats = groups[0]
+            self.assertEqual(len(set(seats)), 4)
+            seen[tuple(sorted(seats))] += 1
+        self.assertEqual(set(seen.values()), {2})
+        self.assertEqual(len(seen), 35)
+        teacher_odd = sum(1 for rnd in range(1, 8_001, 2) if any(b >= 4 for b in v812a_seating(rnd, V812A)[1][0]))
+        self.assertGreater(teacher_odd, 3_000)
+        for rnd in (V812_LATE_START, V812_LATE_START + 1, 40_000):
+            self.assertEqual(v812a_seating(rnd, V812A)[0], "teachers-4of7")
+        late = Counter(tuple(sorted(v812a_seating(r, V812A)[1][0])) for r in range(V812_LATE_START, V812_LATE_START + 140))
+        self.assertEqual(set(late.values()), {4})
+
+    def test_m7_eval_size_pick_on_upper_bound_and_locked_defaults(self):
+        from tank.v8.train import V812A, checkpoint_score, choose_best, pick_score, summarize_eval
+
+        args = parse_args(["--full"])
+        apply_defaults(args)
+        self.assertTrue(args.v812a)
+        self.assertEqual((args.eval_rounds, args.scripted_tables), (20, 80))
+        self.assertAlmostEqual(args.pick_z, 1.645)
+        per_net = args.eval_rounds + args.scripted_tables // V812A.n_nets
+        self.assertEqual(per_net, 40)
+        locked = parse_args(["--full", "--curriculum", "v812"])
+        apply_defaults(locked)
+        self.assertFalse(locked.v812a)
+        self.assertEqual((locked.eval_rounds, locked.scripted_tables, locked.pick_z), (3, 3, 0.0))
+        explicit = parse_args(["--full", "--pick-z", "0"])
+        apply_defaults(explicit)
+        self.assertEqual(explicit.pick_z, 0.0)
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            apply_defaults(parse_args(["--full", "--pick-z", "-1"]))
+
+        row = {"mean_place": 1.0, "mean_score": 0.0, "mean_kills": 0.0, "se_place": 0.2}
+        base = checkpoint_score(1.0, 0.0, 0.0)
+        self.assertEqual(pick_score(row), base)
+        self.assertAlmostEqual(pick_score(row, 1.645), base + 1.645 * 0.2)
+        self.assertAlmostEqual(pick_score(dict(row, se_place=None), 1.645), base + 1.645 * 0.5)
+        self.assertIsNone(pick_score({"mean_place": None}, 1.645))
+        lucky = {"mean_place": 0.9, "mean_score": 0.0, "mean_kills": 0.0, "se_place": 0.4, "n": 5}
+        steady = {"mean_place": 1.0, "mean_score": 0.0, "mean_kills": 0.0, "se_place": 0.05, "n": 40}
+        report = {"0": lucky, "1": steady, "2": {"mean_place": None}, "3": {"mean_place": None}}
+        self.assertEqual(choose_best(report, V812A), 0)
+        self.assertEqual(choose_best(report, V812A, 1.645), 1)
+
+        stats = [
+            {"bots": [0, 1, 2, 3], "places": [0, 1, 2, 3], "shared_places": [0.0, 1.0, 2.0, 3.0], "scores": [3, 2, 1, 0], "seats": []},
+            {"bots": [0, 1, 2, 3], "places": [2, 1, 0, 3], "shared_places": [2.0, 1.0, 0.0, 3.0], "scores": [1, 2, 3, 0], "seats": []},
+        ]
+        out = summarize_eval(stats, V812A)
+        self.assertEqual(out["0"]["n"], 2)
+        self.assertAlmostEqual(out["0"]["se_place"], 1.0)
+        self.assertEqual(out["3"]["se_place"], 0.0)
+
+    def test_m7_fresh_rescore_writes_selection_and_fresh_once(self):
+        import unittest.mock
+
+        import tank.v8.train as train
+        from tank.v8.constants import V812A_FRESH_SEED_OFFSET
+
+        args = parse_args(["--full"])
+        apply_defaults(args)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            root = out / "checkpoints"
+            (root / "net_01").mkdir(parents=True)
+            meta = {"net": 1, "round": 9, "checkpoint_score": 0.8, "pick_score": 0.9, "mean_place": 0.8, "se_place": 0.06, "n": 40}
+            (root / "tip.json").write_text(json.dumps(meta))
+            (root / "net_01" / "top1.json").write_text(json.dumps(meta))
+            fresh_row = {"n": 40, "mean_place": 1.3, "se_place": 0.1, "mean_score": 0.0, "mean_kills": 0.0}
+            calls = []
+
+            def fake(nets, pool, a, device, prefix="", league=None, seed_offset=0):
+                calls.append(seed_offset)
+                return {"1": fresh_row}
+
+            with unittest.mock.patch.object(train, "held_league", fake):
+                self.assertIsNone(train.fresh_rescore_tip([], None, args, "cpu", out, 8, train.V812A))
+                fresh = train.fresh_rescore_tip([], None, args, "cpu", out, 9, train.V812A)
+                again = train.fresh_rescore_tip([], None, args, "cpu", out, 9, train.V812A)
+            self.assertIsNone(again)
+            self.assertEqual(calls, [V812A_FRESH_SEED_OFFSET + 9])
+            tip = json.loads((root / "tip.json").read_text())
+            top = json.loads((root / "net_01" / "top1.json").read_text())
+            self.assertEqual(tip["selection"]["checkpoint_score"], 0.8)
+            self.assertEqual(tip["fresh"], fresh)
+            self.assertEqual(top["fresh"], fresh)
+            self.assertAlmostEqual(fresh["drift"], train.checkpoint_score(1.3, 0.0, 0.0) - 0.8)
+            self.assertEqual(fresh["n"], 40)
+
+    def test_r1_bc_kl_schedule_and_ppo_term(self):
+        from tank.v8.model import ParallelNet
+        from tank.v8.train import TR, bc_beta_at, masked_kl, ppo_update
+
+        off = parse_args(["--full"])
+        apply_defaults(off)
+        self.assertEqual(off.bc_kl0, 0.0)
+        self.assertEqual(bc_beta_at(1, off), 0.0)
+        on = parse_args(["--full", "--bc-init", "bc.pt"])
+        apply_defaults(on)
+        self.assertEqual((on.bc_kl0, on.bc_kl_rounds), (0.1, 8_000))
+        self.assertAlmostEqual(bc_beta_at(1, on), 0.1)
+        self.assertAlmostEqual(bc_beta_at(4_001, on), 0.05)
+        self.assertEqual(bc_beta_at(8_001, on), 0.0)
+        self.assertEqual(bc_beta_at(30_000, on), 0.0)
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            apply_defaults(parse_args(["--full", "--curriculum", "v810", "--bc-init", "bc.pt"]))
+
+        p = torch.tensor([[1.0, 0.0, -1.0]])
+        mask = torch.tensor([[1.0, 1.0, 0.0]])
+        self.assertAlmostEqual(float(masked_kl(p, p, mask)), 0.0, places=7)
+        self.assertGreater(float(masked_kl(p, torch.tensor([[0.0, 1.0, 5.0]]), mask)), 0.0)
+        self.assertAlmostEqual(
+            float(masked_kl(p, torch.tensor([[1.0, 0.0, 50.0]]), mask)), 0.0, places=6
+        )
+
+        torch.manual_seed(3)
+        net = ParallelNet()
+        ref = copy.deepcopy(net)
+        batch = [
+            TR(
+                feat=[0.01 * i] * 348,
+                mask_move=[1, 1, 1, 1, 1],
+                mask_aim=[1] * 8,
+                mask_fire=[1, 1],
+                mask_util=[1, 1, 1],
+                mask_bomb=[1, 1],
+                mask_cast=[1, 1],
+                move=i % 5,
+                aim=i % 8,
+                fire=i % 2,
+                util=0,
+                bomb=0,
+                cast=i % 2,
+                logp=0.0,
+                value=0.0,
+                reward_move=1.0,
+                reward_shoot=0.0,
+                reward_ability=0.0,
+                ability_policy=1,
+                ability_value=1,
+                done=(i == 5),
+            )
+            for i in range(6)
+        ]
+        opt = torch.optim.Adam(net.parameters(), lr=1e-3)
+        info = ppo_update(net, opt, batch, on, "cpu", entropy=0.0, bc_ref=ref, bc_beta=0.1)
+        self.assertIn("bc_kl", info)
+        self.assertAlmostEqual(info["bc_beta"], 0.1)
+        self.assertTrue(math.isfinite(info["bc_kl"]))
+        plain_net = copy.deepcopy(ref)
+        plain = ppo_update(plain_net, torch.optim.Adam(plain_net.parameters(), lr=1e-3), batch, off, "cpu", entropy=0.0)
+        self.assertNotIn("bc_kl", plain)
+
+    def test_r1_heads_from_realised_round_trip(self):
+        from tank.v8.actions import commands_from_split, heads_from_realised, plan_intent
+
+        match = self._v812a()
+        _put(match.tanks[0], 10, 10)
+        match.tanks[0].hull = 0
+        match.tanks[0].turret = 3
+        obs = match.observation(0, consume=False)
+        legal = masks(obs)
+        self.assertEqual(legal["move"], [1, 1, 1, 1, 1])
+        for go_dir in (None, 0, 1, 2, 3):
+            for turret in (0, 3, 7):
+                for fired in (False, True):
+                    for cast in (False, True):
+                        heads = heads_from_realised(go_dir, turret, fired, cast, False)
+                        cmds = commands_from_split(
+                            obs, heads["move"], heads["aim"], heads["fire"], heads["bomb"], heads["cast"], legal=legal
+                        )
+                        want = {"go_dir": go_dir, "turret": turret, "fired": fired and bool(legal["fire"][1]), "cast": cast and bool(legal["cast"][1]), "bombed": False}
+                        self.assertEqual(plan_intent(obs, cmds), want)
+        self.assertEqual(heads_from_realised(None, 11, False, False, True), {"move": 0, "aim": 3, "fire": 0, "bomb": 1, "cast": 0})
+
+    def test_r1_rec_match_logs_realised_steps(self):
+        from tank.v8.bc import RecMatch, label_row, realised
+
+        match = RecMatch(
+            seed=0,
+            map_name="iron",
+            max_ticks=50,
+            reward_mode="v812",
+            v812a=True,
+            loadouts=["shield"] * 4,
+            shell_rules="platform",
+            engine="platform",
+        )
+        for y in range(match.size):
+            for x in range(match.size):
+                match.tiles[y][x] = "s" if x in (0, match.size - 1) or y in (0, match.size - 1) else "."
+                match.hp_grid[y][x] = 0
+        for tank, (x, y) in zip(match.tanks, ((10, 10), (19, 1), (19, 19), (1, 19))):
+            _put(tank, x, y)
+        match.tanks[0].hull = 1
+        start = {"rec": 0, "shots": int(match.tanks[0].shots)}
+        match.begin()
+        obs = match.observation(0, consume=False)
+        match.tanks[0].queue = [{"type": "skill"}, {"type": "aim", "dir": 5}, {"type": "go"}]
+        match.finish({})
+        match.begin()
+        match.finish({})
+        step = realised(match, 0, start)
+        self.assertEqual(step["go_dir"], 1)
+        self.assertTrue(step["cast"])
+        self.assertEqual(step["turret"], 5)
+        self.assertFalse(step["fired"])
+        heads, legal, ok = label_row(obs, step, fire_guard=True)
+        self.assertEqual((heads["move"], heads["aim"], heads["cast"]), (2, 5, 1))
+        self.assertTrue(all(ok.values()))
+        self.assertEqual(copy.deepcopy(match).rec, match.rec)
+
+    def test_m6_gate_rotation_and_summary(self):
+        from tank.v8.gate_v7 import rotate, summarize_gate
+
+        self.assertEqual(rotate([9, 6, 4, 5], 0), [9, 6, 4, 5])
+        self.assertEqual(rotate([9, 6, 4, 5], 1), [5, 9, 6, 4])
+        for r in range(4):
+            self.assertEqual(rotate([9, 6, 4, 5], r)[r], 9)
+
+        def res(seed, deltas):
+            rows = [
+                {"seed": seed, "rot": r, "delta": d, "cand": {"place": 2.0 + d, "stars": 1, "kills": 0}, "v7_same_seat": {"place": 2.0, "stars": 3, "kills": 1}}
+                for r, d in enumerate(deltas)
+            ]
+            return {"seed": seed, "rows": rows, "trio": []}
+
+        better = [res(s, [-0.5, -0.25, -0.5, -0.75]) for s in range(200)]
+        out = summarize_gate(better, 1.645, 200)
+        self.assertTrue(out["pass"])
+        self.assertAlmostEqual(out["mean_delta"], -0.5)
+        thin = summarize_gate(better[:50], 1.645, 200)
+        self.assertFalse(thin["pass"])
+        mixed = [res(s, [(-1.0) ** s] * 4) for s in range(200)]
+        self.assertFalse(summarize_gate(mixed, 1.645, 200)["pass"])
+        same = [res(s, [0.0] * 4) for s in range(200)]
+        self.assertFalse(summarize_gate(same, 1.645, 200)["pass"])
+
+    def test_m6_gate_v7_against_itself_is_zero(self):
+        from tank.v8.gate_v7 import main as gate_main
+
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            path = Path(tmp) / "gate.json"
+            code = gate_main(["--cand", "v7", "--seeds", "1", "--min-seeds", "1", "--one-v-three", "0", "--ticks", "120", "--out", str(path)])
+            report = json.loads(path.read_text())
+        self.assertEqual(code, 1)
+        self.assertEqual(report["summary"]["mean_delta"], 0.0)
+        self.assertEqual(report["summary"]["n_pairs"], 4)
+        self.assertEqual(report["cand_sha256"], report["v7_sha256"])
+        self.assertTrue(all(row["delta"] == 0.0 for res in report["rows"] for row in res["rows"]))
+
+    def test_full_v812a_smoke_logs_version_and_counters(self):
+        import tank.v8.train as train
+
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = Path(tmp) / "train.txt"
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    summary = train.main(
+                        [
+                            "--full",
+                            "--rounds",
+                            "2",
+                            "--ticks",
+                            "12",
+                            "--skip-frozen",
+                            "--skip-eval",
+                            "--sample-every",
+                            "0",
+                            "--out",
+                            tmp,
+                            "--log",
+                            str(log_path),
+                        ]
+                    )
+                finally:
+                    stop_train_log()
+            text = log_path.read_text()
+        self.assertEqual(summary["cut"], "v8.12a")
+        self.assertEqual(summary["curriculum"], "v812a")
+        self.assertTrue(summary["v812a"])
+        self.assertEqual(summary["teachers_in_training"], ["v5", "v6", "v7"])
+        self.assertIn("VERSION tank-v8.12a", text)
+        self.assertIn("sheet=v812a", text)
+        self.assertIn("grass_floor=-0.5 ability_idle_floor=-0.5", text)
+        self.assertIn("v812a-counters", text)
+        self.assertIn("teachers-4of7", text)
 
 
 if __name__ == "__main__":

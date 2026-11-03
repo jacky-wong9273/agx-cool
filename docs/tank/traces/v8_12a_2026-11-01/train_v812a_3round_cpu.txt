@@ -1,0 +1,60 @@
+======== VERSION tank-v8.12a ========
+log file /tmp/v812a_r3/logs/train_20261101_025605Z.txt timezone=UTC started=2026-11-01T02:56:05Z
+tank v8.12a seed=20261015 device=cpu reward=rank engine=platform map=platform shell_rules=platform fire_guard=on wasted_shot=0 league=v812a farmers=0 star_warmup=0 rounds=3 ticks=1200 hidden=128 features=348 smoke=False early_stop=off eval_every=0 eval_rounds=20 scripted_tables=80 lr=1.000e-03 lr_end=1.000e-04 warmup=20 entropy=0.0100 entropy_end=0.0010 star_warmup_coef=8 star_warmup_wave=5 star_warmup_center=0.5 breadcrumb=star breadcrumb_full=0.1 place_key=points sample_every=off idle_penalty=0.5 star_denied=0.25 forfeit_rate=1 forfeit_ema=0.05 bridge=0 curriculum=v812a stage_rounds=1000,5000,4000 stage_rewarm=50 value_scale=10 minibatches=2 target_kl=0.02 parallel=on ability_on=348 sheet=v812a path=phi(d')-phi(d) phi=-int_0^d a0*exp(1*(1-x/40)) rebase=key_change idle=not_new_best path_warm_a0=0.16->0.04 beta0=unused grass_floor=-0.5 ability_idle_floor=-0.5 move_star=6 active_star=6 move_share=+3/star+1.5/kill active=-2+6/star+3/kill shoot_break=0.01 break_sight=-0.02 teachers=v5,v6,v7 seating=odd-4of7+late-4of7 pick_z=1.645 fresh_rescore=on bc_init=none bc_kl0=0 bc_kl_rounds=8000 v812_rounds=40000 warm=4000 nets=28000 late=8000 rewarm_every=4000
+skill-map 0=shield 1=boost 2=pierce 3=cloak
+round 1/3 start  lr=1.000e-04  entropy=0.0100  star_coef=2 stars_per_wave=1 center_coef=0 farmers=none seating=teachers-4of7 net_bomb=on forfeit_rate=1.0000 block=warm schedule=warm 1/4000 nets=4 path_a0=+0.1600/-0.2400 cap=off star_sites=all
+round 1/3 end  0.83s  transitions=929  lr=1.000e-04  entropy=0.0100
+  m1  0/shield P2 0 (k0 s0 L0 d3) | 1/boost P4 0 (k0 s0 L0 d3) | 2/pierce P3 0 (k0 s0 L0 d3) | 3/cloak P1 7 (k1 s0 L2 d1)
+  m1 tally  kills=1 deaths=10 suicides=9
+  ppo  0:1.301 1:1.253 2:1.024 3:1.491
+  reward-terms net-seat mean  dense=+0.00 taken_out=+0.00 place=+0.00 idle=+0.00 star_denied=+0.00 wasted=+0.00 wall_fire=+0.00 move_wall=+0.00 self_bomb=+0.00 ability=+0.00 rank_move=+0.00 wave_move=-14.25 idle_move=-33.41 idle_shoot=+0.00 idle_ability=-8.62 active_move=+0.00 active_shoot=+0.00 active_ability=-14.00 move_star=+0.00 move_life=-1.56 move_path=+1.91 move_unseen=+0.00 move_repair=-0.38 shoot_kill=+0.75 shoot_hit=+0.00 shoot_break=+0.15 shoot_ricochet=-0.75 grass_move=-1.21 move_invalid=+0.00 shoot_break_sight=-0.09 total=-71.45 idle_windows=0.0 shots=63.0 wasted_shots=57.2 self_hits=0.25 n=4
+  seat-reward bot who          seat  P    stars    kills  hp_lost taken_out    place     idle   denied   center   wasted     wall     move     bomb  ability   rank_m   wave_m   idle_m   idle_s   idle_a    act_m    act_s    act_a  mv_star  mv_life  mv_path  mv_hide   mv_kit  sh_kill   sh_hit   sh_brk  sh_rico    grass      inv   sh_see    total
+  seat-reward   0 net 0 shield   m1s0 P2    +0.00    +0.00    +0.00     +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00   -15.00   -34.40    +0.00    -6.67    +0.00    +0.00   -14.00    +0.00    -2.00    -0.51    +0.00    -0.50    +0.00    +0.00    +0.15    -3.00    -2.03    +0.00    -0.02   -77.98
+  seat-reward   1 net 1 boost    m1s1 P4    +0.00    +0.00    +0.00     +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00   -11.00   -25.75    +0.00   -11.27    +0.00    +0.00   -14.00    +0.00    -2.00    +3.61    +0.00    -0.50    +0.00    +0.00    +0.15    +0.00    -1.14    +0.00    -0.18   -62.08
+  seat-reward   2 net 2 pierce   m1s2 P3    +0.00    +0.00    +0.00     +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00   -17.00   -36.40    +0.00    -9.13    +0.00    +0.00   -16.00    +0.00    -2.00    +1.00    +0.00    +0.00    +0.00    +0.00    +0.13    +0.00    -0.76    +0.00    -0.10   -80.27
+  seat-reward   3 net 3 cloak    m1s3 P1    +0.00    +0.00    +0.00     +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00   -14.00   -37.10    +0.00    -7.40    +0.00    +0.00   -12.00    +0.00    -0.25    +3.57    +0.00    -0.50    +3.00    +0.00    +0.17    +0.00    -0.93    +0.00    -0.04   -65.48
+  ppo-diag mean/max  kl=0.0001/0.0001 clipfrac=0.0000/0.0000 ev=-0.5965/-0.0080 v_loss=0.2109/0.2480 gnorm=1.5227/1.7586 H=4.6434/4.6961 kl_stop=0 nonfinite=0
+  v812a-counters net_seats=4 stars/match=0.000 teacher_stars/match=none rebase=221 dither_d<=11=34 grass_floor_ticks=0 ability_floor_ticks=0 path_pay=+7.658 breaks=60 breaks_in_sight=17 bc_beta=off
+  forfeit-rate used=1.0000 league=0.0497 next=1.0000
+round 2/3 start  lr=2.000e-04  entropy=0.0100  star_coef=2 stars_per_wave=1 center_coef=0 farmers=none seating=quad net_bomb=on forfeit_rate=1.0000 block=warm schedule=warm 2/4000 nets=4 path_a0=+0.1600/-0.2400 cap=off star_sites=all
+round 2/3 end  0.68s  transitions=752  lr=2.000e-04  entropy=0.0100
+  m1  0/shield P2 2 (k0 s0 L1 d2) | 1/boost P1 3 (k1 s0 L0 d3) | 2/pierce P3 0 (k0 s0 L0 d3) | 3/cloak P4 0 (k0 s0 L0 d3)
+  m1 tally  kills=1 deaths=11 suicides=10
+  ppo  0:1.367 1:1.191 2:1.024 3:1.104
+  reward-terms net-seat mean  dense=+0.00 taken_out=+0.00 place=+0.00 idle=+0.00 star_denied=+0.00 wasted=+0.00 wall_fire=+0.00 move_wall=+0.00 self_bomb=+0.00 ability=+0.00 rank_move=+0.00 wave_move=-10.50 idle_move=-25.70 idle_shoot=+0.00 idle_ability=-11.28 active_move=+0.00 active_shoot=+0.00 active_ability=-12.50 move_star=+0.00 move_life=-1.75 move_path=+1.99 move_unseen=+0.00 move_repair=+0.38 shoot_kill=+0.75 shoot_hit=+0.00 shoot_break=+0.17 shoot_ricochet=+0.00 grass_move=-2.67 move_invalid=+0.00 shoot_break_sight=-0.01 total=-61.12 idle_windows=0.0 shots=50.5 wasted_shots=47.2 self_hits=0.00 n=4
+  seat-reward bot who          seat  P    stars    kills  hp_lost taken_out    place     idle   denied   center   wasted     wall     move     bomb  ability   rank_m   wave_m   idle_m   idle_s   idle_a    act_m    act_s    act_a  mv_star  mv_life  mv_path  mv_hide   mv_kit  sh_kill   sh_hit   sh_brk  sh_rico    grass      inv   sh_see    total
+  seat-reward   0 net 0 shield   m1s0 P2    +0.00    +0.00    +0.00     +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00   -14.00   -31.20    +0.00    -3.83    +0.00    +0.00   -14.00    +0.00    -1.00    +0.33    +0.00    +0.00    +0.00    +0.00    +0.18    +0.00    -2.64    +0.00    +0.00   -66.16
+  seat-reward   1 net 1 boost    m1s1 P1    +0.00    +0.00    +0.00     +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00   -11.00   -29.40    +0.00   -20.13    +0.00    +0.00   -16.00    +0.00    -2.00    +4.53    +0.00    +1.50    +3.00    +0.00    +0.23    +0.00    -4.30    +0.00    -0.04   -73.61
+  seat-reward   2 net 2 pierce   m1s2 P3    +0.00    +0.00    +0.00     +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00   -13.00   -29.40    +0.00   -17.71    +0.00    +0.00   -14.00    +0.00    -2.00    +3.42    +0.00    +0.00    +0.00    +0.00    +0.20    +0.00    -3.72    +0.00    -0.02   -76.24
+  seat-reward   3 net 3 cloak    m1s3 P4    +0.00    +0.00    +0.00     +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    -4.00   -12.80    +0.00    -3.45    +0.00    +0.00    -6.00    +0.00    -2.00    -0.31    +0.00    +0.00    +0.00    +0.00    +0.07    +0.00    -0.01    +0.00    +0.00   -28.50
+  ppo-diag mean/max  kl=0.0002/0.0002 clipfrac=0.0000/0.0000 ev=-1.3309/0.0330 v_loss=0.2051/0.2636 gnorm=2.0353/2.2907 H=4.6265/4.6452 kl_stop=0 nonfinite=0
+  v812a-counters net_seats=4 stars/match=0.000 teacher_stars/match=none rebase=209 dither_d<=11=41 grass_floor_ticks=0 ability_floor_ticks=0 path_pay=+7.969 breaks=68 breaks_in_sight=3 bc_beta=off
+  forfeit-rate used=1.0000 league=0.0624 next=1.0000
+round 3/3 start  lr=3.000e-04  entropy=0.0100  star_coef=2 stars_per_wave=1 center_coef=0 farmers=v5 seating=teachers-4of7 net_bomb=on forfeit_rate=1.0000 block=warm schedule=warm 3/4000 nets=4 path_a0=+0.1599/-0.2399 cap=off star_sites=all
+round 3/3 end  0.92s  transitions=723  lr=3.000e-04  entropy=0.0100
+  m1  1/boost P3 3 (k1 s0 L0 d3) | 2/pierce P2 3 (k1 s0 L0 d3) | 4/shield P1 50 (k2 s19 L3 d0) | 0/shield P4 0 (k0 s0 L0 d3)
+  m1 tally  kills=4 deaths=9 suicides=5
+  ppo  0:1.441 1:0.966 2:1.076 3:skip
+  reward-terms net-seat mean  dense=+0.00 taken_out=+0.00 place=+0.00 idle=+0.00 star_denied=+0.00 wasted=+0.00 wall_fire=+0.00 move_wall=+0.00 self_bomb=+0.00 ability=+0.00 rank_move=+0.00 wave_move=-13.00 idle_move=-29.57 idle_shoot=+0.00 idle_ability=-10.13 active_move=+0.50 active_shoot=+0.00 active_ability=-13.67 move_star=+0.00 move_life=-2.00 move_path=+2.63 move_unseen=+0.00 move_repair=+0.83 shoot_kill=+2.00 shoot_hit=+0.00 shoot_break=+0.16 shoot_ricochet=+0.00 grass_move=-4.17 move_invalid=+0.00 shoot_break_sight=-0.02 total=-66.44 idle_windows=0.0 shots=59.0 wasted_shots=55.3 self_hits=0.00 n=3
+  seat-reward bot who          seat  P    stars    kills  hp_lost taken_out    place     idle   denied   center   wasted     wall     move     bomb  ability   rank_m   wave_m   idle_m   idle_s   idle_a    act_m    act_s    act_a  mv_star  mv_life  mv_path  mv_hide   mv_kit  sh_kill   sh_hit   sh_brk  sh_rico    grass      inv   sh_see    total
+  seat-reward   0 net 0 shield   m1s3 P4    +0.00    +0.00    +0.00     +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00   -10.00   -20.60    +0.00    -6.54    +0.00    +0.00   -10.00    +0.00    -2.00    +2.22    +0.00    +1.50    +0.00    +0.00    +0.11    +0.00    -2.80    +0.00    +0.00   -48.11
+  seat-reward   1 net 1 boost    m1s0 P3    +0.00    +0.00    +0.00     +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00   -14.00   -31.25    +0.00    -7.75    +1.50    +0.00   -13.00    +0.00    -2.00    +1.25    +0.00    +1.50    +3.00    +0.00    +0.16    +0.00    -3.36    +0.00    -0.02   -63.97
+  seat-reward   2 net 2 pierce   m1s1 P2    +0.00    +0.00    +0.00     +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00   -15.00   -36.85    +0.00   -16.09    +0.00    +0.00   -18.00    +0.00    -2.00    +4.41    +0.00    -0.50    +3.00    +0.00    +0.20    +0.00    -6.36    +0.00    -0.04   -87.24
+  seat-reward   4 v5             m1s2 P1    +0.00    +0.00    +0.00     +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    +0.00    -1.00   -38.75    +0.00  -274.85   +13.50    +0.00   +19.00  +114.00    +0.00   +40.58    +0.00    +0.00    +6.00    +0.00    +0.00    +0.00    -2.74    +0.00    +0.00  -124.26
+  ppo-diag mean/max  kl=0.0007/0.0007 clipfrac=0.0000/0.0000 ev=-2.6111/-0.0294 v_loss=0.1317/0.1611 gnorm=1.9379/2.3440 H=4.6327/4.6626 kl_stop=0 nonfinite=0
+  v812a-counters net_seats=3 stars/match=0.000 teacher_stars/match=19.000 rebase=192 dither_d<=11=27 grass_floor_ticks=0 ability_floor_ticks=0 path_pay=+7.882 breaks=47 breaks_in_sight=3 bc_beta=off
+  forfeit-rate used=1.0000 league=0.7740 next=1.0000
+warm block writes no checkpoint and no eval
+training done  warmup_ran=3/4000  rounds_ran=3/3  last weights /tmp/v812a_r3/checkpoints/last
+no held-league checkpoint this run; exporting the last training weights
+export net 1/4 start
+export net 1/4 end
+export net 2/4 start
+export net 2/4 end
+export net 3/4 start
+export net 3/4 end
+export net 4/4 start
+export net 4/4 end
+parity start
+parity done feature=0.000e+00 forward=2.220e-16
+best net_00 loadout=shield sha256=a20c3d9b88425c70 feature_parity=0.000e+00 forward_parity=2.220e-16 warmup_ran=3 rounds_ran=3 stop=rounds best_round=None

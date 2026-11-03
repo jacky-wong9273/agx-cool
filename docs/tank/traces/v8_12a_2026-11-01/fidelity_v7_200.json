@@ -1,0 +1,7240 @@
+{
+ "mode": "fidelity",
+ "seed_base": 62000000,
+ "ticks": 1200,
+ "summary": {
+  "n_matches": 200,
+  "v7": {
+   "n": 400,
+   "mean_place": 2.5175,
+   "se_place": 0.05562796555131642,
+   "stars": 3.7,
+   "kills": 2.675,
+   "last_rate": 0.25
+  },
+  "v5": {
+   "n": 200,
+   "mean_place": 2.46,
+   "se_place": 0.08108559904113243,
+   "stars": 4.485,
+   "kills": 2.54,
+   "last_rate": 0.26
+  },
+  "v6": {
+   "n": 200,
+   "mean_place": 2.505,
+   "se_place": 0.07829768603343878,
+   "stars": 3.725,
+   "kills": 2.77,
+   "last_rate": 0.24
+  },
+  "live_v7": {
+   "mean_place": 2.435,
+   "stars": 6.01
+  },
+  "ok_rule": "v7 stars/match >= 0.5 * live 6.01 and v7 mean place <= 2.5",
+  "ok": false
+ },
+ "rows": [
+  {
+   "i": 0,
+   "match_seed": 156491403,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     },
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 5,
+      "score": 23
+     }
+    ]
+   }
+  },
+  {
+   "i": 1,
+   "match_seed": 677851519,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     },
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 5,
+      "score": 27
+     }
+    ]
+   }
+  },
+  {
+   "i": 2,
+   "match_seed": 339119762,
+   "by": {
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     },
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 21
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 10,
+      "kills": 3,
+      "score": 29
+     }
+    ]
+   }
+  },
+  {
+   "i": 3,
+   "match_seed": 197228333,
+   "by": {
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 3,
+      "score": 25
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 0,
+      "score": 6
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 20
+     },
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "i": 4,
+   "match_seed": 144623913,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 24
+     },
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 0,
+      "score": 2
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 9,
+      "kills": 3,
+      "score": 29
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 8,
+      "kills": 2,
+      "score": 24
+     }
+    ]
+   }
+  },
+  {
+   "i": 5,
+   "match_seed": 64066464,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     },
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 20
+     }
+    ]
+   }
+  },
+  {
+   "i": 6,
+   "match_seed": 353509478,
+   "by": {
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 5,
+      "score": 29
+     },
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ]
+   }
+  },
+  {
+   "i": 7,
+   "match_seed": 44012748,
+   "by": {
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 0,
+      "kills": 3,
+      "score": 9
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 4,
+      "score": 26
+     },
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     }
+    ]
+   }
+  },
+  {
+   "i": 8,
+   "match_seed": 393551598,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 16
+     },
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 1,
+      "score": 13
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 2,
+      "score": 6
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 4,
+      "score": 28
+     }
+    ]
+   }
+  },
+  {
+   "i": 9,
+   "match_seed": 103713298,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 21
+     },
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 3,
+      "score": 25
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 5,
+      "score": 21
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 0,
+      "score": 4
+     }
+    ]
+   }
+  },
+  {
+   "i": 10,
+   "match_seed": 243170916,
+   "by": {
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 5,
+      "score": 23
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     },
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 14
+     }
+    ]
+   }
+  },
+  {
+   "i": 11,
+   "match_seed": 890147929,
+   "by": {
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 4,
+      "score": 32
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 0,
+      "score": 4
+     },
+     {
+      "place": 2.0,
+      "stars": 6,
+      "kills": 4,
+      "score": 24
+     }
+    ]
+   }
+  },
+  {
+   "i": 12,
+   "match_seed": 159148456,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 5,
+      "score": 27
+     },
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 4,
+      "score": 26
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 0,
+      "score": 2
+     }
+    ]
+   }
+  },
+  {
+   "i": 13,
+   "match_seed": 349662743,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     },
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 1,
+      "score": 13
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 6,
+      "score": 28
+     }
+    ]
+   }
+  },
+  {
+   "i": 14,
+   "match_seed": 707134207,
+   "by": {
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 6,
+      "score": 32
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     },
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     }
+    ]
+   }
+  },
+  {
+   "i": 15,
+   "match_seed": 178402404,
+   "by": {
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 0,
+      "score": 6
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 2,
+      "score": 16
+     },
+     {
+      "place": 1.0,
+      "stars": 10,
+      "kills": 5,
+      "score": 39
+     }
+    ]
+   }
+  },
+  {
+   "i": 16,
+   "match_seed": 485001456,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     },
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 3,
+      "score": 11
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 2,
+      "score": 22
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 3,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "i": 17,
+   "match_seed": 108309572,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 0,
+      "score": 0
+     },
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 22
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 22
+     }
+    ]
+   }
+  },
+  {
+   "i": 18,
+   "match_seed": 677693955,
+   "by": {
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 16
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 19
+     },
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ]
+   }
+  },
+  {
+   "i": 19,
+   "match_seed": 912578867,
+   "by": {
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 24
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 20
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     },
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ]
+   }
+  },
+  {
+   "i": 20,
+   "match_seed": 807064184,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     },
+     {
+      "place": 2.0,
+      "stars": 1,
+      "kills": 3,
+      "score": 13
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 9,
+      "kills": 4,
+      "score": 30
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "i": 21,
+   "match_seed": 660764892,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 21
+     },
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 6,
+      "score": 28
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "i": 22,
+   "match_seed": 451571305,
+   "by": {
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 7,
+      "kills": 6,
+      "score": 34
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 0,
+      "score": 2
+     },
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 10,
+      "kills": 3,
+      "score": 29
+     }
+    ]
+   }
+  },
+  {
+   "i": 23,
+   "match_seed": 687259953,
+   "by": {
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 6,
+      "score": 28
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 0,
+      "score": 2
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     },
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 2,
+      "score": 20
+     }
+    ]
+   }
+  },
+  {
+   "i": 24,
+   "match_seed": 392645970,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 23
+     },
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 22
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ]
+   }
+  },
+  {
+   "i": 25,
+   "match_seed": 784412463,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 11,
+      "kills": 6,
+      "score": 42
+     },
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 1,
+      "score": 13
+     }
+    ]
+   }
+  },
+  {
+   "i": 26,
+   "match_seed": 949024272,
+   "by": {
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 16
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     },
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 20
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 7,
+      "kills": 0,
+      "score": 14
+     }
+    ]
+   }
+  },
+  {
+   "i": 27,
+   "match_seed": 1035277822,
+   "by": {
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 0,
+      "score": 4
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     },
+     {
+      "place": 1.0,
+      "stars": 15,
+      "kills": 8,
+      "score": 56
+     }
+    ]
+   }
+  },
+  {
+   "i": 28,
+   "match_seed": 1050426502,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 3,
+      "score": 11
+     },
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 24
+     }
+    ]
+   }
+  },
+  {
+   "i": 29,
+   "match_seed": 637798487,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     },
+     {
+      "place": 1.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 20
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 6,
+      "kills": 1,
+      "score": 15
+     }
+    ]
+   }
+  },
+  {
+   "i": 30,
+   "match_seed": 754816644,
+   "by": {
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 16
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 3,
+      "score": 11
+     },
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 2,
+      "score": 24
+     }
+    ]
+   }
+  },
+  {
+   "i": 31,
+   "match_seed": 88039860,
+   "by": {
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 6,
+      "kills": 1,
+      "score": 15
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 22
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     },
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 5,
+      "score": 19
+     }
+    ]
+   }
+  },
+  {
+   "i": 32,
+   "match_seed": 333567961,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     },
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 18
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 7,
+      "kills": 3,
+      "score": 23
+     }
+    ]
+   }
+  },
+  {
+   "i": 33,
+   "match_seed": 291511122,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 0,
+      "score": 2
+     },
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 0,
+      "score": 2
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 10,
+      "kills": 6,
+      "score": 38
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 20
+     }
+    ]
+   }
+  },
+  {
+   "i": 34,
+   "match_seed": 476707189,
+   "by": {
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 2,
+      "score": 20
+     },
+     {
+      "place": 3.0,
+      "stars": 6,
+      "kills": 2,
+      "score": 18
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 20
+     }
+    ]
+   }
+  },
+  {
+   "i": 35,
+   "match_seed": 1021066640,
+   "by": {
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 3,
+      "score": 25
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     },
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 16
+     }
+    ]
+   }
+  },
+  {
+   "i": 36,
+   "match_seed": 345327687,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 0,
+      "score": 8
+     },
+     {
+      "place": 1.0,
+      "stars": 9,
+      "kills": 6,
+      "score": 38
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 0,
+      "score": 0
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 5,
+      "score": 21
+     }
+    ]
+   }
+  },
+  {
+   "i": 37,
+   "match_seed": 791732273,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     },
+     {
+      "place": 1.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 20
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ]
+   }
+  },
+  {
+   "i": 38,
+   "match_seed": 887866420,
+   "by": {
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 10,
+      "kills": 5,
+      "score": 35
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     },
+     {
+      "place": 2.0,
+      "stars": 6,
+      "kills": 2,
+      "score": 20
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "i": 39,
+   "match_seed": 47033914,
+   "by": {
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 19
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 7,
+      "kills": 3,
+      "score": 25
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     },
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 16
+     }
+    ]
+   }
+  },
+  {
+   "i": 40,
+   "match_seed": 534338469,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 6,
+      "score": 30
+     },
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 0,
+      "score": 4
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ]
+   }
+  },
+  {
+   "i": 41,
+   "match_seed": 465917553,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     },
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 2,
+      "score": 20
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 20
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ]
+   }
+  },
+  {
+   "i": 42,
+   "match_seed": 838846922,
+   "by": {
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 0,
+      "score": 2
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 7,
+      "kills": 5,
+      "score": 31
+     },
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 20
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ]
+   }
+  },
+  {
+   "i": 43,
+   "match_seed": 341337653,
+   "by": {
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 6,
+      "kills": 2,
+      "score": 18
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 19
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 4,
+      "score": 32
+     },
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ]
+   }
+  },
+  {
+   "i": 44,
+   "match_seed": 178939715,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 20
+     },
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 19
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     }
+    ]
+   }
+  },
+  {
+   "i": 45,
+   "match_seed": 191998968,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 6,
+      "kills": 1,
+      "score": 15
+     },
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 20
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     }
+    ]
+   }
+  },
+  {
+   "i": 46,
+   "match_seed": 162131798,
+   "by": {
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 2,
+      "score": 6
+     },
+     {
+      "place": 1.0,
+      "stars": 9,
+      "kills": 3,
+      "score": 29
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 22
+     }
+    ]
+   }
+  },
+  {
+   "i": 47,
+   "match_seed": 201819465,
+   "by": {
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 7,
+      "kills": 3,
+      "score": 23
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 20
+     },
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 2,
+      "score": 16
+     }
+    ]
+   }
+  },
+  {
+   "i": 48,
+   "match_seed": 176948962,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 5,
+      "score": 25
+     },
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 21
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "i": 49,
+   "match_seed": 70015155,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     },
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 6,
+      "score": 30
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     }
+    ]
+   }
+  },
+  {
+   "i": 50,
+   "match_seed": 1009459895,
+   "by": {
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 2,
+      "score": 20
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     },
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 18
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 22
+     }
+    ]
+   }
+  },
+  {
+   "i": 51,
+   "match_seed": 178839467,
+   "by": {
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 19
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     },
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 16
+     }
+    ]
+   }
+  },
+  {
+   "i": 52,
+   "match_seed": 666483559,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     },
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 4,
+      "score": 28
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ]
+   }
+  },
+  {
+   "i": 53,
+   "match_seed": 804612470,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 4,
+      "kills": 0,
+      "score": 8
+     },
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 5,
+      "score": 23
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 3,
+      "score": 11
+     }
+    ]
+   }
+  },
+  {
+   "i": 54,
+   "match_seed": 885139561,
+   "by": {
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 1,
+      "score": 13
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 3,
+      "score": 9
+     },
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 21
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 22
+     }
+    ]
+   }
+  },
+  {
+   "i": 55,
+   "match_seed": 756142984,
+   "by": {
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 6,
+      "kills": 2,
+      "score": 18
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     },
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 19
+     }
+    ]
+   }
+  },
+  {
+   "i": 56,
+   "match_seed": 337698132,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 20
+     },
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 20
+     }
+    ]
+   }
+  },
+  {
+   "i": 57,
+   "match_seed": 716751956,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     },
+     {
+      "place": 3.0,
+      "stars": 0,
+      "kills": 2,
+      "score": 6
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 5,
+      "score": 29
+     }
+    ]
+   }
+  },
+  {
+   "i": 58,
+   "match_seed": 278085981,
+   "by": {
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     },
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 5,
+      "score": 25
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     }
+    ]
+   }
+  },
+  {
+   "i": 59,
+   "match_seed": 433154377,
+   "by": {
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 19
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 0,
+      "score": 4
+     },
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 5,
+      "score": 29
+     }
+    ]
+   }
+  },
+  {
+   "i": 60,
+   "match_seed": 678344450,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 12,
+      "kills": 3,
+      "score": 35
+     },
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 22
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "i": 61,
+   "match_seed": 613882787,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 20
+     },
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 1,
+      "score": 13
+     }
+    ]
+   }
+  },
+  {
+   "i": 62,
+   "match_seed": 556961139,
+   "by": {
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 2,
+      "score": 16
+     },
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 0,
+      "score": 4
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 6,
+      "score": 30
+     }
+    ]
+   }
+  },
+  {
+   "i": 63,
+   "match_seed": 190699181,
+   "by": {
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 4,
+      "score": 26
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 0,
+      "score": 6
+     },
+     {
+      "place": 1.0,
+      "stars": 9,
+      "kills": 4,
+      "score": 32
+     }
+    ]
+   }
+  },
+  {
+   "i": 64,
+   "match_seed": 642139085,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 14,
+      "kills": 2,
+      "score": 34
+     },
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 5,
+      "score": 21
+     }
+    ]
+   }
+  },
+  {
+   "i": 65,
+   "match_seed": 570946525,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 6,
+      "kills": 5,
+      "score": 27
+     },
+     {
+      "place": 1.0,
+      "stars": 7,
+      "kills": 4,
+      "score": 28
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 2,
+      "score": 16
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 0,
+      "score": 0
+     }
+    ]
+   }
+  },
+  {
+   "i": 66,
+   "match_seed": 578276049,
+   "by": {
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 0,
+      "score": 4
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     },
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 5,
+      "score": 19
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 4,
+      "score": 26
+     }
+    ]
+   }
+  },
+  {
+   "i": 67,
+   "match_seed": 155482767,
+   "by": {
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 8,
+      "kills": 1,
+      "score": 23
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     },
+     {
+      "place": 1.0,
+      "stars": 9,
+      "kills": 4,
+      "score": 34
+     }
+    ]
+   }
+  },
+  {
+   "i": 68,
+   "match_seed": 34851504,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 18
+     },
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 3,
+      "score": 21
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "i": 69,
+   "match_seed": 975244329,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     },
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 16
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ]
+   }
+  },
+  {
+   "i": 70,
+   "match_seed": 727592306,
+   "by": {
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 2,
+      "score": 6
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 7,
+      "kills": 4,
+      "score": 26
+     },
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 8,
+      "kills": 2,
+      "score": 22
+     }
+    ]
+   }
+  },
+  {
+   "i": 71,
+   "match_seed": 232885854,
+   "by": {
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     },
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 21
+     }
+    ]
+   }
+  },
+  {
+   "i": 72,
+   "match_seed": 76190415,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 3,
+      "score": 25
+     },
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 1,
+      "score": 13
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 3,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "i": 73,
+   "match_seed": 846250897,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     },
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 3,
+      "score": 23
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 4,
+      "score": 26
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ]
+   }
+  },
+  {
+   "i": 74,
+   "match_seed": 647008400,
+   "by": {
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 3,
+      "score": 23
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 19
+     },
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 0,
+      "score": 2
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 5,
+      "score": 29
+     }
+    ]
+   }
+  },
+  {
+   "i": 75,
+   "match_seed": 740362261,
+   "by": {
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 10,
+      "kills": 4,
+      "score": 32
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 21
+     },
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "i": 76,
+   "match_seed": 662276012,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     },
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 16
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 4,
+      "score": 30
+     }
+    ]
+   }
+  },
+  {
+   "i": 77,
+   "match_seed": 827931306,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     },
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 19
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     }
+    ]
+   }
+  },
+  {
+   "i": 78,
+   "match_seed": 47010854,
+   "by": {
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     },
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 2,
+      "kills": 5,
+      "score": 21
+     }
+    ]
+   }
+  },
+  {
+   "i": 79,
+   "match_seed": 737318128,
+   "by": {
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 16
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 2,
+      "score": 16
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 0,
+      "score": 4
+     },
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 26
+     }
+    ]
+   }
+  },
+  {
+   "i": 80,
+   "match_seed": 180744608,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 18
+     },
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 1,
+      "score": 3
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 7,
+      "kills": 4,
+      "score": 26
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ]
+   }
+  },
+  {
+   "i": 81,
+   "match_seed": 853471128,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 24
+     },
+     {
+      "place": 2.0,
+      "stars": 6,
+      "kills": 4,
+      "score": 24
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 9,
+      "kills": 1,
+      "score": 21
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ]
+   }
+  },
+  {
+   "i": 82,
+   "match_seed": 445912949,
+   "by": {
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     },
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 5,
+      "score": 33
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ]
+   }
+  },
+  {
+   "i": 83,
+   "match_seed": 653597314,
+   "by": {
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 2,
+      "kills": 5,
+      "score": 21
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 6,
+      "kills": 2,
+      "score": 18
+     },
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     }
+    ]
+   }
+  },
+  {
+   "i": 84,
+   "match_seed": 487027094,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     },
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 4,
+      "score": 30
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ]
+   }
+  },
+  {
+   "i": 85,
+   "match_seed": 403226973,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     },
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 5,
+      "score": 23
+     }
+    ]
+   }
+  },
+  {
+   "i": 86,
+   "match_seed": 735562992,
+   "by": {
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 9,
+      "kills": 4,
+      "score": 30
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     },
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 6,
+      "kills": 4,
+      "score": 26
+     }
+    ]
+   }
+  },
+  {
+   "i": 87,
+   "match_seed": 155160573,
+   "by": {
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 5,
+      "score": 23
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 4,
+      "score": 24
+     },
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 0,
+      "score": 6
+     }
+    ]
+   }
+  },
+  {
+   "i": 88,
+   "match_seed": 316421768,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     },
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 21
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 6,
+      "kills": 3,
+      "score": 21
+     }
+    ]
+   }
+  },
+  {
+   "i": 89,
+   "match_seed": 671238005,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     },
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 1,
+      "score": 3
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 4,
+      "score": 30
+     }
+    ]
+   }
+  },
+  {
+   "i": 90,
+   "match_seed": 24252694,
+   "by": {
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 1,
+      "kills": 4,
+      "score": 16
+     },
+     {
+      "place": 3.0,
+      "stars": 6,
+      "kills": 1,
+      "score": 15
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     }
+    ]
+   }
+  },
+  {
+   "i": 91,
+   "match_seed": 269595051,
+   "by": {
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 5,
+      "score": 27
+     },
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 2,
+      "score": 16
+     }
+    ]
+   }
+  },
+  {
+   "i": 92,
+   "match_seed": 24035636,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 6,
+      "kills": 5,
+      "score": 27
+     },
+     {
+      "place": 1.0,
+      "stars": 10,
+      "kills": 3,
+      "score": 31
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "i": 93,
+   "match_seed": 61867369,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     },
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 5,
+      "score": 25
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 12,
+      "kills": 4,
+      "score": 36
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     }
+    ]
+   }
+  },
+  {
+   "i": 94,
+   "match_seed": 878170058,
+   "by": {
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 1,
+      "kills": 4,
+      "score": 14
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     },
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 26
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "i": 95,
+   "match_seed": 92416120,
+   "by": {
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 5,
+      "score": 25
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 11
+     },
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "i": 96,
+   "match_seed": 812244506,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 1,
+      "score": 13
+     },
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 6,
+      "kills": 0,
+      "score": 12
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 1,
+      "kills": 6,
+      "score": 26
+     }
+    ]
+   }
+  },
+  {
+   "i": 97,
+   "match_seed": 326144487,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     },
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     }
+    ]
+   }
+  },
+  {
+   "i": 98,
+   "match_seed": 463272345,
+   "by": {
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 10,
+      "kills": 5,
+      "score": 39
+     },
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 0,
+      "score": 2
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 10,
+      "kills": 3,
+      "score": 31
+     }
+    ]
+   }
+  },
+  {
+   "i": 99,
+   "match_seed": 383004721,
+   "by": {
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 3,
+      "score": 27
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 0,
+      "kills": 4,
+      "score": 12
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     },
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ]
+   }
+  },
+  {
+   "i": 100,
+   "match_seed": 818059181,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     },
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 5,
+      "score": 27
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 4,
+      "score": 26
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ]
+   }
+  },
+  {
+   "i": 101,
+   "match_seed": 15063221,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     },
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 3,
+      "score": 11
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 9,
+      "kills": 2,
+      "score": 26
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 3,
+      "score": 23
+     }
+    ]
+   }
+  },
+  {
+   "i": 102,
+   "match_seed": 711201573,
+   "by": {
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 16
+     },
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 20
+     }
+    ]
+   }
+  },
+  {
+   "i": 103,
+   "match_seed": 816041314,
+   "by": {
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 4,
+      "score": 26
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 20
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     },
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "i": 104,
+   "match_seed": 306103802,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 6,
+      "score": 32
+     },
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 10,
+      "kills": 3,
+      "score": 29
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ]
+   }
+  },
+  {
+   "i": 105,
+   "match_seed": 475492408,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 10,
+      "kills": 3,
+      "score": 31
+     },
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 24
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 1,
+      "score": 3
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ]
+   }
+  },
+  {
+   "i": 106,
+   "match_seed": 9107393,
+   "by": {
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 6,
+      "score": 24
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 0,
+      "score": 0
+     },
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 6,
+      "kills": 2,
+      "score": 20
+     }
+    ]
+   }
+  },
+  {
+   "i": 107,
+   "match_seed": 751104074,
+   "by": {
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 22
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     },
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "i": 108,
+   "match_seed": 640698107,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     },
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 12,
+      "kills": 5,
+      "score": 41
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ]
+   }
+  },
+  {
+   "i": 109,
+   "match_seed": 91088746,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 4,
+      "score": 14
+     },
+     {
+      "place": 4.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 2,
+      "score": 18
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ]
+   }
+  },
+  {
+   "i": 110,
+   "match_seed": 383137220,
+   "by": {
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 22
+     },
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ]
+   }
+  },
+  {
+   "i": 111,
+   "match_seed": 987958122,
+   "by": {
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 24
+     },
+     {
+      "place": 4.0,
+      "stars": 4,
+      "kills": 0,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "i": 112,
+   "match_seed": 711179534,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 5,
+      "score": 25
+     },
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 20
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "i": 113,
+   "match_seed": 588284480,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     },
+     {
+      "place": 1.0,
+      "stars": 7,
+      "kills": 3,
+      "score": 27
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     }
+    ]
+   }
+  },
+  {
+   "i": 114,
+   "match_seed": 749992637,
+   "by": {
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 1,
+      "score": 13
+     },
+     {
+      "place": 2.0,
+      "stars": 1,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 22
+     }
+    ]
+   }
+  },
+  {
+   "i": 115,
+   "match_seed": 270483863,
+   "by": {
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 2,
+      "score": 20
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 10,
+      "kills": 4,
+      "score": 36
+     },
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ]
+   }
+  },
+  {
+   "i": 116,
+   "match_seed": 611162091,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     },
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 3,
+      "score": 11
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 9,
+      "kills": 1,
+      "score": 21
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 5,
+      "score": 25
+     }
+    ]
+   }
+  },
+  {
+   "i": 117,
+   "match_seed": 346173252,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     },
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 0,
+      "score": 6
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 1,
+      "kills": 4,
+      "score": 14
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 5,
+      "score": 23
+     }
+    ]
+   }
+  },
+  {
+   "i": 118,
+   "match_seed": 122040795,
+   "by": {
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     },
+     {
+      "place": 1.0,
+      "stars": 7,
+      "kills": 5,
+      "score": 31
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 9,
+      "kills": 2,
+      "score": 26
+     }
+    ]
+   }
+  },
+  {
+   "i": 119,
+   "match_seed": 305857796,
+   "by": {
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 7,
+      "kills": 4,
+      "score": 28
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 22
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     },
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "i": 120,
+   "match_seed": 572179228,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 6,
+      "kills": 2,
+      "score": 18
+     },
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 19
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 5,
+      "score": 25
+     }
+    ]
+   }
+  },
+  {
+   "i": 121,
+   "match_seed": 853764410,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 0,
+      "score": 2
+     },
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 16
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 5,
+      "score": 27
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ]
+   }
+  },
+  {
+   "i": 122,
+   "match_seed": 221816801,
+   "by": {
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 1,
+      "score": 3
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     },
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 18
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 3,
+      "score": 21
+     }
+    ]
+   }
+  },
+  {
+   "i": 123,
+   "match_seed": 576590391,
+   "by": {
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     },
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 5,
+      "score": 25
+     }
+    ]
+   }
+  },
+  {
+   "i": 124,
+   "match_seed": 383162803,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     },
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 1,
+      "kills": 5,
+      "score": 19
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 4,
+      "score": 24
+     }
+    ]
+   }
+  },
+  {
+   "i": 125,
+   "match_seed": 764002259,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     },
+     {
+      "place": 3.0,
+      "stars": 7,
+      "kills": 1,
+      "score": 17
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 20
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ]
+   }
+  },
+  {
+   "i": 126,
+   "match_seed": 974405042,
+   "by": {
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     },
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 5,
+      "kills": 1,
+      "score": 13
+     }
+    ]
+   }
+  },
+  {
+   "i": 127,
+   "match_seed": 662640264,
+   "by": {
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     },
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 4,
+      "score": 26
+     }
+    ]
+   }
+  },
+  {
+   "i": 128,
+   "match_seed": 86511104,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     },
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 5,
+      "score": 27
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 3,
+      "score": 25
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 2,
+      "score": 6
+     }
+    ]
+   }
+  },
+  {
+   "i": 129,
+   "match_seed": 180239957,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     },
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 16
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "i": 130,
+   "match_seed": 113982143,
+   "by": {
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 16
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 0,
+      "score": 4
+     },
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 18
+     }
+    ]
+   }
+  },
+  {
+   "i": 131,
+   "match_seed": 380332406,
+   "by": {
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 21
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 9,
+      "kills": 2,
+      "score": 24
+     },
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 3,
+      "score": 11
+     }
+    ]
+   }
+  },
+  {
+   "i": 132,
+   "match_seed": 678372220,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     },
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 4,
+      "score": 30
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 22
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 0,
+      "score": 0
+     }
+    ]
+   }
+  },
+  {
+   "i": 133,
+   "match_seed": 291074234,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 22
+     },
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 7,
+      "kills": 1,
+      "score": 17
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     }
+    ]
+   }
+  },
+  {
+   "i": 134,
+   "match_seed": 208246926,
+   "by": {
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     },
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 22
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 0,
+      "score": 6
+     }
+    ]
+   }
+  },
+  {
+   "i": 135,
+   "match_seed": 1000780257,
+   "by": {
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 5,
+      "score": 33
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 2,
+      "score": 20
+     },
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "i": 136,
+   "match_seed": 815558119,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 5,
+      "kills": 1,
+      "score": 13
+     },
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 24
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ]
+   }
+  },
+  {
+   "i": 137,
+   "match_seed": 127184232,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     },
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 6,
+      "score": 26
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 15,
+      "kills": 3,
+      "score": 39
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 0,
+      "score": 6
+     }
+    ]
+   }
+  },
+  {
+   "i": 138,
+   "match_seed": 944867946,
+   "by": {
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 0,
+      "score": 0
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 22
+     },
+     {
+      "place": 3.0,
+      "stars": 6,
+      "kills": 3,
+      "score": 21
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 5,
+      "score": 27
+     }
+    ]
+   }
+  },
+  {
+   "i": 139,
+   "match_seed": 809809446,
+   "by": {
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 5,
+      "score": 27
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 0,
+      "score": 0
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     },
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 20
+     }
+    ]
+   }
+  },
+  {
+   "i": 140,
+   "match_seed": 348211260,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 3,
+      "score": 9
+     },
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 2,
+      "score": 18
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 5,
+      "score": 25
+     }
+    ]
+   }
+  },
+  {
+   "i": 141,
+   "match_seed": 853321772,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 24
+     },
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 2,
+      "score": 16
+     }
+    ]
+   }
+  },
+  {
+   "i": 142,
+   "match_seed": 650085012,
+   "by": {
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 2,
+      "score": 22
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     },
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ]
+   }
+  },
+  {
+   "i": 143,
+   "match_seed": 940979872,
+   "by": {
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 2,
+      "score": 20
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     },
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "i": 144,
+   "match_seed": 121899595,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     },
+     {
+      "place": 1.0,
+      "stars": 10,
+      "kills": 3,
+      "score": 29
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 22
+     }
+    ]
+   }
+  },
+  {
+   "i": 145,
+   "match_seed": 799638627,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     },
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 3,
+      "score": 27
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 10,
+      "kills": 1,
+      "score": 25
+     }
+    ]
+   }
+  },
+  {
+   "i": 146,
+   "match_seed": 239608215,
+   "by": {
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 4,
+      "kills": 0,
+      "score": 8
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     },
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 5,
+      "score": 27
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ]
+   }
+  },
+  {
+   "i": 147,
+   "match_seed": 90026718,
+   "by": {
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 20
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     },
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 3,
+      "score": 21
+     }
+    ]
+   }
+  },
+  {
+   "i": 148,
+   "match_seed": 418631086,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 3,
+      "score": 11
+     },
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 3,
+      "score": 9
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 8,
+      "kills": 2,
+      "score": 26
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 11,
+      "kills": 2,
+      "score": 28
+     }
+    ]
+   }
+  },
+  {
+   "i": 149,
+   "match_seed": 959107864,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 5,
+      "score": 25
+     },
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 1,
+      "score": 13
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     }
+    ]
+   }
+  },
+  {
+   "i": 150,
+   "match_seed": 63716700,
+   "by": {
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 9,
+      "kills": 4,
+      "score": 32
+     },
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 2,
+      "score": 16
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 2,
+      "score": 18
+     }
+    ]
+   }
+  },
+  {
+   "i": 151,
+   "match_seed": 286927295,
+   "by": {
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 12,
+      "kills": 2,
+      "score": 32
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     },
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 2,
+      "score": 18
+     }
+    ]
+   }
+  },
+  {
+   "i": 152,
+   "match_seed": 126014561,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 1,
+      "score": 13
+     },
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 5,
+      "score": 25
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ]
+   }
+  },
+  {
+   "i": 153,
+   "match_seed": 719365987,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     },
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 24
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 6,
+      "kills": 1,
+      "score": 15
+     }
+    ]
+   }
+  },
+  {
+   "i": 154,
+   "match_seed": 1048143877,
+   "by": {
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     },
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 5,
+      "score": 25
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 7,
+      "kills": 4,
+      "score": 26
+     }
+    ]
+   }
+  },
+  {
+   "i": 155,
+   "match_seed": 318948364,
+   "by": {
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     },
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 24
+     }
+    ]
+   }
+  },
+  {
+   "i": 156,
+   "match_seed": 605987665,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 21
+     },
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 0,
+      "kills": 4,
+      "score": 12
+     }
+    ]
+   }
+  },
+  {
+   "i": 157,
+   "match_seed": 985667749,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 11,
+      "kills": 3,
+      "score": 35
+     },
+     {
+      "place": 2.0,
+      "stars": 10,
+      "kills": 3,
+      "score": 31
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 0,
+      "score": 0
+     }
+    ]
+   }
+  },
+  {
+   "i": 158,
+   "match_seed": 487190568,
+   "by": {
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 8,
+      "kills": 3,
+      "score": 29
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     },
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 13,
+      "kills": 2,
+      "score": 34
+     }
+    ]
+   }
+  },
+  {
+   "i": 159,
+   "match_seed": 32320104,
+   "by": {
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 6,
+      "kills": 5,
+      "score": 27
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 5,
+      "score": 31
+     },
+     {
+      "place": 3.0,
+      "stars": 6,
+      "kills": 1,
+      "score": 17
+     }
+    ]
+   }
+  },
+  {
+   "i": 160,
+   "match_seed": 820355532,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     },
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 0,
+      "score": 0
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 10,
+      "kills": 6,
+      "score": 40
+     }
+    ]
+   }
+  },
+  {
+   "i": 161,
+   "match_seed": 1025250846,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     },
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 5,
+      "score": 25
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 0,
+      "score": 8
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 4,
+      "score": 28
+     }
+    ]
+   }
+  },
+  {
+   "i": 162,
+   "match_seed": 640485844,
+   "by": {
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 9,
+      "kills": 3,
+      "score": 27
+     },
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 21
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     }
+    ]
+   }
+  },
+  {
+   "i": 163,
+   "match_seed": 768827766,
+   "by": {
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 7,
+      "kills": 5,
+      "score": 33
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 3,
+      "score": 23
+     },
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "i": 164,
+   "match_seed": 969231504,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 10,
+      "kills": 4,
+      "score": 32
+     },
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 2,
+      "score": 22
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ]
+   }
+  },
+  {
+   "i": 165,
+   "match_seed": 373705188,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 2,
+      "score": 20
+     },
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 2,
+      "score": 16
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 0,
+      "score": 2
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 12,
+      "kills": 5,
+      "score": 41
+     }
+    ]
+   }
+  },
+  {
+   "i": 166,
+   "match_seed": 360152185,
+   "by": {
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 24
+     },
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 20
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ]
+   }
+  },
+  {
+   "i": 167,
+   "match_seed": 557590817,
+   "by": {
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 0,
+      "score": 2
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 22
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 10,
+      "kills": 2,
+      "score": 28
+     },
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 4,
+      "score": 28
+     }
+    ]
+   }
+  },
+  {
+   "i": 168,
+   "match_seed": 803255660,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 0,
+      "score": 6
+     },
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 5,
+      "score": 25
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 24
+     }
+    ]
+   }
+  },
+  {
+   "i": 169,
+   "match_seed": 349159929,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 3,
+      "score": 25
+     },
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 8,
+      "kills": 1,
+      "score": 19
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ]
+   }
+  },
+  {
+   "i": 170,
+   "match_seed": 793478775,
+   "by": {
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 7,
+      "kills": 3,
+      "score": 25
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     },
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 20
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     }
+    ]
+   }
+  },
+  {
+   "i": 171,
+   "match_seed": 789986142,
+   "by": {
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 4,
+      "score": 14
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 0,
+      "score": 2
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 9,
+      "kills": 4,
+      "score": 32
+     },
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 1,
+      "score": 17
+     }
+    ]
+   }
+  },
+  {
+   "i": 172,
+   "match_seed": 156692973,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 20
+     },
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 19
+     }
+    ]
+   }
+  },
+  {
+   "i": 173,
+   "match_seed": 785127408,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 2,
+      "kills": 6,
+      "score": 22
+     },
+     {
+      "place": 4.0,
+      "stars": 4,
+      "kills": 0,
+      "score": 8
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 15
+     }
+    ]
+   }
+  },
+  {
+   "i": 174,
+   "match_seed": 511395409,
+   "by": {
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     },
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 18
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 19
+     }
+    ]
+   }
+  },
+  {
+   "i": 175,
+   "match_seed": 173261007,
+   "by": {
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 8,
+      "kills": 4,
+      "score": 28
+     },
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 4,
+      "score": 30
+     }
+    ]
+   }
+  },
+  {
+   "i": 176,
+   "match_seed": 340428115,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 17
+     },
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 2,
+      "score": 22
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 3,
+      "score": 11
+     }
+    ]
+   }
+  },
+  {
+   "i": 177,
+   "match_seed": 640689534,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     },
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 7,
+      "kills": 5,
+      "score": 31
+     }
+    ]
+   }
+  },
+  {
+   "i": 178,
+   "match_seed": 746716002,
+   "by": {
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     },
+     {
+      "place": 2.0,
+      "stars": 6,
+      "kills": 3,
+      "score": 23
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 5,
+      "score": 25
+     }
+    ]
+   }
+  },
+  {
+   "i": 179,
+   "match_seed": 481266890,
+   "by": {
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 10,
+      "kills": 4,
+      "score": 36
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     },
+     {
+      "place": 2.0,
+      "stars": 1,
+      "kills": 4,
+      "score": 14
+     }
+    ]
+   }
+  },
+  {
+   "i": 180,
+   "match_seed": 665105455,
+   "by": {
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 3,
+      "score": 17
+     },
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 6,
+      "score": 26
+     }
+    ]
+   }
+  },
+  {
+   "i": 181,
+   "match_seed": 431395899,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 4,
+      "score": 26
+     },
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 3,
+      "score": 23
+     }
+    ]
+   }
+  },
+  {
+   "i": 182,
+   "match_seed": 74483461,
+   "by": {
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 24
+     }
+    ],
+    "v7": [
+     {
+      "place": 2.0,
+      "stars": 6,
+      "kills": 3,
+      "score": 21
+     },
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ]
+   }
+  },
+  {
+   "i": 183,
+   "match_seed": 866684513,
+   "by": {
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 0,
+      "score": 6
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 8,
+      "kills": 4,
+      "score": 30
+     },
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 22
+     }
+    ]
+   }
+  },
+  {
+   "i": 184,
+   "match_seed": 431004435,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 2,
+      "score": 6
+     },
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 3,
+      "score": 11
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 11,
+      "kills": 3,
+      "score": 31
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 11,
+      "kills": 4,
+      "score": 36
+     }
+    ]
+   }
+  },
+  {
+   "i": 185,
+   "match_seed": 2738998,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 7,
+      "score": 31
+     },
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 0,
+      "score": 6
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 8,
+      "kills": 4,
+      "score": 30
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 0,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "i": 186,
+   "match_seed": 648928785,
+   "by": {
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 4,
+      "kills": 0,
+      "score": 8
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 1,
+      "kills": 3,
+      "score": 11
+     },
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 4,
+      "score": 26
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 19
+     }
+    ]
+   }
+  },
+  {
+   "i": 187,
+   "match_seed": 487166077,
+   "by": {
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 2,
+      "score": 16
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 3,
+      "score": 15
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 1,
+      "kills": 6,
+      "score": 22
+     },
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 0,
+      "score": 4
+     }
+    ]
+   }
+  },
+  {
+   "i": 188,
+   "match_seed": 550679519,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     },
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 3,
+      "score": 23
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 5,
+      "score": 27
+     }
+    ]
+   }
+  },
+  {
+   "i": 189,
+   "match_seed": 374217719,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     },
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 22
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 21
+     }
+    ]
+   }
+  },
+  {
+   "i": 190,
+   "match_seed": 903180250,
+   "by": {
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 4,
+      "score": 18
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 22
+     },
+     {
+      "place": 3.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 2,
+      "score": 6
+     }
+    ]
+   }
+  },
+  {
+   "i": 191,
+   "match_seed": 9112206,
+   "by": {
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 0,
+      "score": 10
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 4,
+      "score": 16
+     }
+    ],
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     },
+     {
+      "place": 1.0,
+      "stars": 4,
+      "kills": 6,
+      "score": 28
+     }
+    ]
+   }
+  },
+  {
+   "i": 192,
+   "match_seed": 180207925,
+   "by": {
+    "v7": [
+     {
+      "place": 4.0,
+      "stars": 3,
+      "kills": 1,
+      "score": 9
+     },
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 4,
+      "score": 22
+     }
+    ],
+    "v5": [
+     {
+      "place": 3.0,
+      "stars": 5,
+      "kills": 1,
+      "score": 13
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 7,
+      "kills": 5,
+      "score": 29
+     }
+    ]
+   }
+  },
+  {
+   "i": 193,
+   "match_seed": 396315769,
+   "by": {
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     },
+     {
+      "place": 4.0,
+      "stars": 0,
+      "kills": 0,
+      "score": 0
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 14,
+      "kills": 5,
+      "score": 47
+     }
+    ],
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 3,
+      "score": 19
+     }
+    ]
+   }
+  },
+  {
+   "i": 194,
+   "match_seed": 152496010,
+   "by": {
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     }
+    ],
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 6,
+      "kills": 4,
+      "score": 26
+     },
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 3,
+      "score": 13
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 4,
+      "kills": 1,
+      "score": 11
+     }
+    ]
+   }
+  },
+  {
+   "i": 195,
+   "match_seed": 928561500,
+   "by": {
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 3,
+      "kills": 5,
+      "score": 25
+     }
+    ],
+    "v6": [
+     {
+      "place": 4.0,
+      "stars": 2,
+      "kills": 1,
+      "score": 7
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     },
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 2,
+      "score": 12
+     }
+    ]
+   }
+  },
+  {
+   "i": 196,
+   "match_seed": 933022038,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 5,
+      "kills": 4,
+      "score": 24
+     },
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 1,
+      "score": 5
+     }
+    ],
+    "v5": [
+     {
+      "place": 2.0,
+      "stars": 7,
+      "kills": 3,
+      "score": 23
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 0,
+      "kills": 3,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "i": 197,
+   "match_seed": 96445950,
+   "by": {
+    "v7": [
+     {
+      "place": 1.0,
+      "stars": 13,
+      "kills": 6,
+      "score": 48
+     },
+     {
+      "place": 2.0,
+      "stars": 4,
+      "kills": 2,
+      "score": 14
+     }
+    ],
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 0,
+      "score": 2
+     }
+    ],
+    "v6": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "i": 198,
+   "match_seed": 240157329,
+   "by": {
+    "v6": [
+     {
+      "place": 2.0,
+      "stars": 3,
+      "kills": 5,
+      "score": 21
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     },
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 2,
+      "score": 8
+     }
+    ],
+    "v5": [
+     {
+      "place": 1.0,
+      "stars": 14,
+      "kills": 2,
+      "score": 36
+     }
+    ]
+   }
+  },
+  {
+   "i": 199,
+   "match_seed": 427352004,
+   "by": {
+    "v5": [
+     {
+      "place": 4.0,
+      "stars": 1,
+      "kills": 0,
+      "score": 2
+     }
+    ],
+    "v6": [
+     {
+      "place": 1.0,
+      "stars": 13,
+      "kills": 3,
+      "score": 35
+     }
+    ],
+    "v7": [
+     {
+      "place": 3.0,
+      "stars": 2,
+      "kills": 2,
+      "score": 10
+     },
+     {
+      "place": 2.0,
+      "stars": 5,
+      "kills": 5,
+      "score": 29
+     }
+    ]
+   }
+  }
+ ]
+}
