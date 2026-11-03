@@ -107,7 +107,7 @@ This 40k is the cold restart he chose for this one time: `BC_GATE=warn sbatch ta
 
 **Every later tank train must be able to continue from an existing exported net set at a curriculum boundary.** Cold BC plus round 1 stays the way a new run starts. It does not satisfy this requirement, and it is not how a finished path-warm joins the 28k nets block.
 
-First cut, weights only plus a start round. Not built in this change.
+First cut, weights only plus a start round. Not built in this change. There is no `continue.sbatch`. A launcher that loaded warm `net_00`–`net_03` and started at round 4001 would need `--load-export` and `--start-round`, and the trainer does not have those flags.
 
 - Load `net_00` through `net_03` from `net_XX.weights.json` in that directory. Each file is `{"loadout", "sha256", "state"}`. `state` is `export_state`: float32 lists, a `*_shape` for each tensor, `in_dim`, `arch` (`v811` on this trunk), and `hidden`. The trainer loads `state`. The sibling `net_XX.js` is the same weights for the platform. Seat order is the training order: 0 shield, 1 boost, 2 pierce, 3 cloak.
 - Also accept `checkpoints/last/net_XX.pt` when that directory exists. Path-warm does not create it.
@@ -118,7 +118,7 @@ First cut, weights only plus a start round. Not built in this change.
 
 Out of scope for the first cut: restoring Adam, the RNG, or a process that died mid-block. The gap this pilot hit is the block boundary.
 
-Time budget: v8.11 rounds took 1.82 s on the 4060 box, so 40000 rounds are about 20 h. Held eval adds about 3.5 h, fresh re-scores up to about 1.4 h, the clone about 10 min, and the gate about 10 min on 8 CPUs. `train.sbatch` asks for 96 h. A TEST tip needs the gate to pass, then Jacky's tip go. MAIN stays v7.
+Time budget: v8.11 rounds took 1.82 s on the 4060 box, so 40000 rounds are about 20 h. Held eval adds about 3.5 h, fresh re-scores up to about 1.4 h, the clone about 10 min, and the gate about 10 min on 8 CPUs. `train.sbatch` asks for 48 h, the locked site line. A TEST tip needs the gate to pass, then Jacky's tip go. MAIN stays v7.
 
 ## What v8.12 changes, and why
 

@@ -6074,6 +6074,28 @@ class StandingOpsTests(unittest.TestCase):
         self.assertGreater(path.stat().st_size, 0)
         self.assertIn("run.sh", path.read_text())
 
+    def test_sbatch_launchers_use_the_locked_gpu_node_header(self):
+        """Jacky 2026-11-02: partition batch and conda base. Never EDIT_PARTITION."""
+        root = Path(__file__).resolve().parents[1]
+        locked = "#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL"
+        conda = ". $HOME/anaconda3/etc/profile.d/conda.sh\nconda activate base\n"
+        names = ("pilot.sbatch", "train.sbatch", "gate.sbatch")
+        found = sorted(p.name for p in root.glob("*.sbatch"))
+        self.assertEqual(found, sorted(names))
+        for name in names:
+            path = root / name
+            self.assertFalse(path.is_symlink(), name)
+            text = path.read_text()
+            self.assertTrue(text.startswith("#!/bin/bash\n"), name)
+            self.assertIn(locked, text, name)
+            self.assertIn(conda, text, name)
+            self.assertIn('cd "$HOME/tank"', text, name)
+            self.assertIn("run.sh", text, name)
+            self.assertNotIn("EDIT_PARTITION", text, name)
+            self.assertNotIn("--partition=", text, name)
+            self.assertNotIn("module load", text, name)
+            self.assertNotIn("venv", text, name)
+
 
 class V811Tests(unittest.TestCase):
     """HARD-BLOCK: v8.11 terms, parallel trunks, repair force, three advantages, late tip.
