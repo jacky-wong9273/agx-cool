@@ -28,6 +28,15 @@ Raw exports for version 3 live on `main` under `traces/` (the version-3 ship com
 
 ## Change + results log (newest first)
 
+### 2026-11-03 — continue-from-export is required (not built, not a tip)
+
+Not merged to `main`. Not a tip. `tank/runscript.js` is untouched. MAIN stays v7.
+
+- **Why:** Path-warm pilot `v812a-pilot-139954` finished 4,000 rounds and exported `net_00`–`net_03`. Warm writes no `checkpoints/last` and no Adam, and the trainer cannot start at round 4001. Jacky, ~10:05 HKT: "I will restart this time. In the future, document that we should need a restart from an existing net feature."
+- **What changed:** Docs only. `docs/tank/v8/TRAINING.md` and Amendment A of `docs/tank/v8/INTENT_v8_12.md` now require a later trainer to load an exported net set and continue at the next curriculum round. The first cut is weights-only plus that start round. This 40k is his cold restart: `BC_GATE=warn sbatch tank/v8/train.sbatch`. It does not load the pilot export.
+- **Data-driven results:** No tip. The warm export's `best.js` is net_00 (sha256 prefix `a4611b41e1811131`) because `best_round` is None.
+- **Traces:** Pilot log on the GPU node (`runs/v812a-pilot-139954/train/`, sample `r4000`). Not in this tree.
+
 ### 2026-11-01 — tank v8.12a Amendment A (on train/tank-v8.12, not a tip)
 
 Not merged to `main`. Not a MAIN tip. No live `--full`: the build VM has no GPU and no Slurm. `tank/runscript.js` is untouched. No trained net. Nothing posted. MAIN stays v7.

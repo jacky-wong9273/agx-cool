@@ -152,3 +152,13 @@ The GPU node (`gpu2gate1`) rejected `#SBATCH --partition=EDIT_PARTITION` and a m
 - **M7:** if the pick's fresh reading stays within 0.1 of its selection reading, selection bias is small at n = 40.
 - **R1:** clone-initialised nets below 1 star/match after 4k RL rounds means the deficit is not exploration; audit feature and action parity for pickups.
 - **R2:** if, by round 8,000, nets' stars/match in teacher rounds is not above nets-only rounds by more than 2 SE, seating alone does not teach.
+
+### Continue from an exported net (Jacky 2026-11-03)
+
+Standing requirement for every later tank train. Not an amendment of the locked reward sheet. Not built.
+
+Jacky, ~10:05 HKT: "I will restart this time. In the future, document that we should need a restart from an existing net feature."
+
+`v812a-pilot-139954` finished path-warm (`warmup_ran=4000/4000`, `rounds_ran=4000/4000`) and exported `net_00`–`net_03` (`.js` and `.weights.json`). Warm writes no `checkpoints/last` and no Adam. `best.js` is net_00 because `best_round` is None. The trainer has no `--load-export` and no `--start-round`, so a new `--full` begins at round 1. This 40k is his cold restart: `BC_GATE=warn sbatch tank/v8/train.sbatch`. It does not load that export. Do not tip the warm files. MAIN stays v7.
+
+The next trainer must continue from an exported net set at a curriculum boundary. For v8.12a the boundary after path-warm is round **4001**. The first cut is weights-only: load the four `net_XX.weights.json` states (or `checkpoints/last/net_XX.pt` when a later run wrote them), new Adam, and the v8.12a schedules for that round number. Cold BC plus round 1 remains how a new run starts. It is not a way to join a finished warm to the 28k nets block. Detail and the file format are in `docs/tank/v8/TRAINING.md` under "Continue from an exported net".

@@ -1,6 +1,6 @@
 # Tank v8.12a training
 
-This is how `python3 -m tank.v8.train`, `tank.v8.bc`, `tank.v8.gate_v7`, and `bash tank/v8/run.sh` train the v8.12a cut. The package is the real directory `tank/v8` (not a symlink). `tank/runscript.js` is not part of this cut. Nothing here is tipped, and this branch does not merge to `main`. Soft hold on a live `--full` and on any tip until this cut lands and Jacky says cold. Do not write an early `tip.json`.
+This is how `python3 -m tank.v8.train`, `tank.v8.bc`, `tank.v8.gate_v7`, and `bash tank/v8/run.sh` train the v8.12a cut. The package is the real directory `tank/v8` (not a symlink). `tank/runscript.js` is not part of this cut. Nothing here is tipped, and this branch does not merge to `main`. Jacky is cold-starting the 40k himself (`BC_GATE=warn sbatch tank/v8/train.sbatch`, 2026-11-03). Do not tip from path-warm, and do not write `tip.json` before the late block. MAIN stays v7. A finished block must be continuable from its export; that loader is required and is not built. See [Continue from an exported net](#continue-from-an-exported-net-required-not-built).
 
 `--full` is the v8.12a plan (`--curriculum v812a`): the v8.12 blocks (40000 rounds: 4000 path-warm, 28000 middle, 8000 late) with Amendment A of `docs/tank/v8/INTENT_v8_12.md`. `--curriculum v812` is the locked v8.12 sheet, unchanged. `--curriculum v811` is the previous sheet (80000 rounds, flat path 0.04/0.06, break +0.05, star +2). `--curriculum v810` is the sheet before that (sequential trunks, annealed path, ±1 wave cap, mid-zero β). `--curriculum v89` is the 50000-round plan (no warm, 4→8 copy, four teachers). `--curriculum v88` is the 50000-round plan with the multi-star warm. `--curriculum v87` (or `stages`) is the v8.7 10000-round A/B/C plan. `--curriculum v86` is the 50-round warm-up and the 200-round bridge.
 
@@ -91,9 +91,32 @@ bash tank/v8/run.sh gate --cand runs/v812a/train/checkpoints/<tip.json weights> 
 | --- | --- | --- |
 | `bc/bc.pt`, `bc/bc.json` (gates, parity, stars, fit history, teacher sha256) | `bc` | before RL |
 | `train/logs/train_*.txt` (banner, round lines, `ppo-diag`, `v812a-counters`) | trainer | every round |
+| `train/net_XX.js`, `train/net_XX.weights.json`, `train/best.js`, `train/summary.json` | trainer, end of process | every finished run, including warm-only. Warm `best.js` is net_00 because `best_round` is None. That file is the export default, not a pick and not a tip |
 | `train/checkpoints/net_XX/top{1,2,3}.pt` + `.json` (with `se_place`, `pick_score`) | trainer | each held reading from round 4500 |
-| `train/checkpoints/tip.json` (+ `selection`, `fresh`, `drift`) and `best.js` | trainer | late block (rounds 32001–40000) only |
+| `train/checkpoints/tip.json` (+ `selection`, `fresh`, `drift`) | trainer | late block (rounds 32001–40000) only |
+| `train/checkpoints/last/net_XX.pt` | trainer | a held reading, or the end of a run that is past path-warm. A warm-only finish does not write this directory. The log line still names the path |
 | `gate_tip.json` (Δ, SE, UCB, pass, per-rotation, 1-vs-3) | `gate` | after the run |
+
+### Continue from an exported net (required, not built)
+
+Jacky, 2026-11-03 ~10:05 HKT: "I will restart this time. In the future, document that we should need a restart from an existing net feature."
+
+Path-warm of `v812a-pilot-139954` finished (`warmup_ran=4000/4000`, `rounds_ran=4000/4000`). The process exported the four nets and wrote `samples/r4000`. It did not write `checkpoints/last` and it did not write Adam: `save_last` is skipped when `rounds_ran` is still inside path-warm, and `save_last` stores weights only even when it does run. `summary.json` records `best_round: null`. `best.js` is `net_00` (shield, sha256 prefix `a4611b41e1811131`) because an empty held report selects index 0. Parity on that export was feature `0` and forward `5.684e-14`. There is no `--load-export` and no `--start-round`. A new `bash tank/v8/run.sh --full` always begins at round 1, from `--bc-init` or from fresh Gaussian weights.
+
+This 40k is the cold restart he chose for this one time: `BC_GATE=warn sbatch tank/v8/train.sbatch`. It trains a new clone and plays rounds 1–40000. It does not load `runs/v812a-pilot-139954/train/net_0X.weights.json`. Do not tip those warm files. MAIN stays v7.
+
+**Every later tank train must be able to continue from an existing exported net set at a curriculum boundary.** Cold BC plus round 1 stays the way a new run starts. It does not satisfy this requirement, and it is not how a finished path-warm joins the 28k nets block.
+
+First cut, weights only plus a start round. Not built in this change.
+
+- Load `net_00` through `net_03` from `net_XX.weights.json` in that directory. Each file is `{"loadout", "sha256", "state"}`. `state` is `export_state`: float32 lists, a `*_shape` for each tensor, `in_dim`, `arch` (`v811` on this trunk), and `hidden`. The trainer loads `state`. The sibling `net_XX.js` is the same weights for the platform. Seat order is the training order: 0 shield, 1 boost, 2 pierce, 3 cloak.
+- Also accept `checkpoints/last/net_XX.pt` when that directory exists. Path-warm does not create it.
+- Start at a curriculum round. After this path-warm the round is **4001** (first nets-only round). The log reads `round 4001/40000`. Learning rate, entropy, path α0/β0, seating, and the BC β are the v8.12a settings for that round: nets block, train LR cold-start from 0 toward `--lr` 1e-3, entropy bonus back at `--entropy`, path pair already 0.04/0.06, round 4001 odd so `seating=teachers-4of7`, β still on and off at round 8000. When `summary.json` is present, the start round must be `rounds_ran + 1`.
+- New Adam. Path-warm saves no moments. Round 4001 is already the schedule's LR cold start, so fresh moments match that boundary. Do not describe the load as a restored optimizer.
+- Policy weights come from the export. `--bc-init` may still point at the `bc.pt` those weights were trained against, so the KL reference stays the old clone while β is on. A new clone must not replace the four nets.
+- The loader checks each net's sha256 against the `sha256` field in its `weights.json`. A warm export does not write `tip.json`.
+
+Out of scope for the first cut: restoring Adam, the RNG, or a process that died mid-block. The gap this pilot hit is the block boundary.
 
 Time budget: v8.11 rounds took 1.82 s on the 4060 box, so 40000 rounds are about 20 h. Held eval adds about 3.5 h, fresh re-scores up to about 1.4 h, the clone about 10 min, and the gate about 10 min on 8 CPUs. `train.sbatch` asks for 96 h. A TEST tip needs the gate to pass, then Jacky's tip go. MAIN stays v7.
 
@@ -831,7 +854,7 @@ Pass `--full` every time. Without it, `run.sh` only runs the long loop when `tor
 
 Time budget: on the review sandbox a 1200-tick round on the platform engine takes about 2.5 s (2.49 to 2.65 s over three rounds), and a held check about 6.5 s. 10000 rounds plus 500 checks is about 8 hours. If `round 1/10000 end` on CUDA is well above 5 s, `bash tank/v8/run.sh --full --device cpu` is likely the faster run on that box. Rollouts are batch-1 forwards, so the GPU mostly helps the PPO update.
 
-There is no `--resume` flag. If the process dies, the per-net top files, `checkpoints/last`, and any stage directory that was finished (`checkpoints/stageA`, then `stageB`, then `stageC`) still hold weights. A restart of `bash tank/v8/run.sh --full` begins again from fresh Gaussian weights. It does not continue the collapsed v8.6 run. `load_stage_final` is how a later process would load one of those directories.
+There is no `--resume` flag. If the process dies, the per-net top files, `checkpoints/last`, and any stage directory that was finished (`checkpoints/stageA`, then `stageB`, then `stageC`) still hold weights. A restart of `bash tank/v8/run.sh --full` begins again from fresh Gaussian weights. It does not continue the collapsed v8.6 run. `load_stage_final` is how a later process would load one of those directories. v8.12a still has no such flag. A finished block must be continuable from its export at the next curriculum round; that requirement is [Continue from an exported net](#continue-from-an-exported-net-required-not-built), and it is not built.
 
 ## v8.4: the brief, point by point
 
