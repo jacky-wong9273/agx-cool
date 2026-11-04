@@ -1,0 +1,115 @@
+{
+  "kind": "why_what",
+  "amendment": "B",
+  "title": "poker-v11 INTENT Amendment B (post M7 pilot)",
+  "timezone": "Asia/Hong_Kong",
+  "when": {
+    "drafted_hkt": "2026-11-04T09:44+08:00",
+    "section5_locked_hkt": "2026-11-04T09:45+08:00",
+    "docs_landed_hkt": "2026-11-04T09:52+08:00",
+    "expert_ack": "Expert ACK §5 picks 2026-11-04 ~09:45 HKT"
+  },
+  "status": "docs_landed_hold_code",
+  "hold": {
+    "code_impl": "Hold until second-opinion cloud bc-4b44c6ad returns; fold any counters with AD; then Jacky GO impl",
+    "second_opinion_cloud": "bc-4b44c6ad",
+    "no_tip": true,
+    "no_main_flip": true,
+    "no_20m_train_from_this_pr": true,
+    "no_resume_pilot_2m_into_20m": true,
+    "ad_never_tips": true
+  },
+  "why": {
+    "cite": "DIG #113 docs/poker/DIG_v11_pilot_2m_train.md @ d38db85",
+    "pilot": "M7 adopted A2 vs A0 (paired +533 ± 85, LCB90 +393; fresh Spearman 1.00). Legal/heat clean.",
+    "blocks_tip_and_blind_20m": [
+      "Premium gate froze the pool. Confirm gate summed composite and diagnostics; discrete_v1x5 vetoed most confirms (v10 itself is 6/167 there). A0 stuck at net5@250k LCB +57.7; A1 empty; A2 best confirm net2@2M LCB +669.6 (4 folds all discrete) never entered best:.",
+      "Composite was not the field. Gate-clean nets harvest H1-v7/v8 losses vs v10 but lose mixed5 on both seeds and about -2600 paired on esc5x5. Leaving esc5 diagnostic promotes the wrong policy.",
+      "Esc floor stuck and size jammed. Escalator PFSP weights pinned at floor 0.40 (mbb_scale 10000 barely moves weight). A2 premium all-in rate 0.79 / sized-raise 0.05. Do not resume annealed 2M into --hands 20000000."
+    ]
+  },
+  "what": "Split tip vs pool gate; put esc5x5 into plain-mean composite C; lower esc floor and bite loss-to-weight; add soft size with heat still off. Tip bar stays multi-seed platform (d) plus war. Expert smokes A2 snapshots in parallel. Composite is not a tip go.",
+  "cite": {
+    "dig_pr": 113,
+    "dig_url": "https://github.com/jacky-wong9273/agx-cool/pull/113",
+    "dig_path": "docs/poker/DIG_v11_pilot_2m_train.md",
+    "dig_sha": "d38db85fb1b2df4e4f5d17bf02248819ce93a531",
+    "dig_sha_short": "d38db85",
+    "dig_branch": "cursor/dig-v11-pilot-2m-9afe",
+    "dig_copied_unchanged": true,
+    "parent_pr": 109,
+    "parent_url": "https://github.com/jacky-wong9273/agx-cool/pull/109",
+    "parent_branch": "cursor/review-training-paradigm-reward-1bf9",
+    "parent_sha": "6d640e7485077f8f763e16844438c82ee9d4a4be",
+    "parent_sha_short": "6d640e7",
+    "parent_files": [
+      "docs/poker/INTENT_v11.md",
+      "docs/poker/DESIGN_v11.md"
+    ],
+    "impl_pr": 110,
+    "impl_url": "https://github.com/jacky-wong9273/agx-cool/pull/110",
+    "impl_squash_sha": "eee33f5252872d59823db95f60e1101f6844bf96",
+    "impl_squash_short": "eee33f52",
+    "train_tip_left_alone": "f111a25e432ed8fc0b81e1da71198eeb0d0731fa",
+    "train_tip_short": "f111a25",
+    "train_tip_subject": "train(result}: 261104"
+  },
+  "locked_knobs": [
+    {
+      "id": "B1",
+      "amends": "V11-M5",
+      "spec": "Split tip HARD vs pool admission. Tip / HARD-BLOCK: 0 premium (QQ+/AK) first-action folds on the four composite panels only. Pool / best: admission: allow confirms with 0 composite folds even if discrete_v1x5 (or other diag-only) > 0. Selection-panel folds on h1v7 / v8 / v10 / mixed still reject. Before any rerun: re-rank saved panel/*.npz under this split (incl. A1 weights in latest.pt). Concrete: A2 net2@2M LCB +669.6 (4 discrete-only folds) must enter pool under B1."
+    },
+    {
+      "id": "B2",
+      "amends": "V11-M2 / DESIGN §2",
+      "spec": "Plain mean composite = h1v7x5 + v8x5 + v10x5 + mixed5 + esc5x5 (equal weight). No war-weights in v1. Diagnostics remaining: discrete_v1x5, esc3x5, esc4x5 (report only)."
+    },
+    {
+      "id": "B3",
+      "amends": "M2 falsifier",
+      "spec": "Do not drop v10x5 on n=4 Spearman alone. Enlarge fresh set first; drop only if Spearman still < 0.5 and esc5/mixed stay in C. Adoption of A2 does not depend on dropping v10x5."
+    },
+    {
+      "id": "B4",
+      "amends": "V11-H3 esc clamp",
+      "spec": "Escalator PFSP floor 0.40 → 0.20, cap 1.50 unchanged. --pfsp-mbb-scale 10000 → 2500, power 1 (not power 2). 500 mbb loss ≈ +0.20 before clamp. Revisit power 2 only if next run still floor-pins."
+    },
+    {
+      "id": "B5",
+      "amends": "V11-H1 (size only)",
+      "spec": "Soft penalty -0.05 (GAE-after-scale) when open-to / startingStack ≥ 0.50 for non-premium. AA/KK/QQ premium-skip (full EV). No dual SPR≤2 rail in v1. Heat OFF. Reward-cap / spr-jam hard cap OFF."
+    },
+    {
+      "id": "B6",
+      "amends": "tip bar",
+      "spec": "Tip only after Expert multi-seed platform (d) + war counters (seed 9102 + ≥4 fixed seeds). AD never tips. Composite LCB is not tip eligibility."
+    },
+    {
+      "id": "B7",
+      "amends": "budget",
+      "spec": "No RESUME=1 of pilot 2M latest.pt into 20M. Fresh --out, A2 batch flags, --hands = full budget. Commit train.log (M6)."
+    }
+  ],
+  "section5_picks_locked": {
+    "B4": "mbb_scale 2500, power 1",
+    "B5": "soft -0.05 at open-to/startingStack ≥ 0.50 non-premium; AA/KK/QQ skip; no SPR≤2 dual rail in v1",
+    "B2": "plain mean with esc5x5 in C; no war-weights"
+  },
+  "keep": [
+    "GRU H=128 GELU",
+    "R1 -0.02",
+    "R2 -0.20",
+    "R3 +0.01",
+    "esc-PFSP seating",
+    "A2 arm --tables 128 --accum 16 --adv-norm batch",
+    "heat OFF",
+    "hard caps OFF"
+  ],
+  "files": [
+    "docs/poker/INTENT_v11.md",
+    "docs/poker/DESIGN_v11.md",
+    "docs/poker/DIG_v11_pilot_2m_train.md",
+    "docs/poker/traces/intent_v11_amendment_b_2026-11-04.json"
+  ]
+}
