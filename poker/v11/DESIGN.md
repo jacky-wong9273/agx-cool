@@ -12,12 +12,23 @@ v11 keeps the v10 learner and the v10 reward term for term (GRU H = 128, R1–R3
 | V11-M2 | Snapshots are picked by a duplicate panel paired against MAIN v10, ranked by confirm LCB90 (section *Pick: duplicate panel*) | `panel_eval.py`, `train.py::panel_eval` |
 | V11-M3 | MAIN v10 `v10_live` pinned in the frozen pool; `best:` refreshes from the confirmed league | `train.py`, `frozen/` |
 | V11-M4 | mbb = delta × 10 (v10 logged delta / 10); `--pfsp-mbb-scale` 100 → 10,000, so PFSP weights are unchanged | `reward_xform.py`, `league.py` |
-| V11-M5 | Premium (QQ+/AK) first-action folds = 0 on every panel, or no `best:` entry; style reported, not gated | `panel_eval.py::behaviour` |
+| V11-M5 | Premium (QQ+/AK) first-action folds = 0 on the **composite** panels, or no `best:` entry. Diagnostic folds are reported and do not veto. Not a tip | `panel_eval.py::split_fold_gates` |
 | V11-M6 | `train.log` (first line names the version), `eval.csv` every 1,000 hands, `panel.csv` | `train.py` |
 | V11-M7 | `--adv-norm running`; pilot arms in `pilot_m7.sbatch`, read with `pilot_compare.py` | `train.py`, `pilot_*` |
 | V11-O1 | `--init-from v10mix` (opt-in, pilot arm A3 only) | `train.py`, `init/` |
 
 The optimizer sees the same reward as v10. Every v11 change is in selection, the pool, sample size, or logging. The v10 sections below are kept and edited where v11 differs.
+
+## Amendment B (train code, no tip)
+
+Pointer only. The locked INTENT is the parent `docs/poker/INTENT_v11.md` plus Amendment B §5b (Jacky GO 2026-11-04; DIG #113 @ `d38db85`; REVIEW #115). Docs land is separate. This tree:
+
+- Pool `best:` admits a confirm with 0 composite premium folds even when `discrete_v1x5` (or other diag-only) folds are above 0. One composite-panel fold rejects. The tip fold check is the same composite count and does not export.
+- Composite is the plain mean of h1v7x5, v8x5, v10x5, mixed5, and esc5x5. No war-weights. `v10x5` is not dropped on a fresh Spearman of 0.40 at n=4.
+- Escalator PFSP floor is 0.20, cap 1.50, `--pfsp-power` 1, `--pfsp-mbb-scale` 10000. The floor does not pin a raw weight that is already above 0.20.
+- Soft size/SPR is not implemented. `--reward-cap-bb`, `--spr-jam-cap-bb`, and `--heat-fold-bias` stay 0. `--size-aux-coef` stays 0.03.
+- Do not `RESUME=1` a pilot 2M `latest.pt` into `--hands 20000000`. A longer run is a fresh `--out`.
+- `f111a25` double-appended `panel.csv` / `eval.csv`. Readers dedupe (`panel_eval.dedupe_appended_csv`) or use `db56e74` before any re-rank. Do not invent snapshot paths for nets that were only inside `latest.pt`.
 
 ## v10 background
 
@@ -138,13 +149,13 @@ Every `--panel-every` (250,000) table-hands, and once after the last update:
 
 1. **Deals.** A panel is `<id>x5` (five copies of one opponent) or `mixed5` (five distinct ids drawn per deal from h1v7, esc3, esc4, esc5, v8, discrete_v1). Each deal is replayed 6 times with the candidate rotated through every seat; every actor is greedy, so the deal is the only noise and it is shared.
 2. **Paired score.** On panel p, candidate c's per-deal score is `mean over 6 rotations of delta × 10` minus MAIN v10's on the same deals. `mbb_p` and `se_p` are the mean and SE of that per-deal difference.
-3. **Composite.** `C = mean_p mbb_p` over `--panels` (h1v7x5, v8x5, v10x5, mixed5), `SE_C = sqrt(Σ se_p²) / P` (panels use independent deals), `LCB90 = C − 1.645 SE_C`.
+3. **Composite.** `C = mean_p mbb_p` over `--panels` (h1v7x5, v8x5, v10x5, mixed5, esc5x5), equal weight, no war coefficient. `SE_C = sqrt(Σ se_p²) / P` (panels use independent deals), `LCB90 = C − 1.645 SE_C`. That LCB ranks the league. It is not a tip.
 4. **Screen.** All 6 nets at `--panel-screen-deals` 500 per panel on **fresh** seeds (`--panel-seed + 7919·eval + j`).
-5. **Confirm.** Up to `--confirm-max` 2 nets with `C_screen + 2 SE_screen ≥` the k-th confirmed LCB90 (or any while fewer than k are confirmed), no screen premium fold, and `table_hands ≥ --spike-min-hands`, are re-scored at `--panel-confirm-deals` 3,000 on the **fixed** confirm seeds (`--confirm-seed + j`, disjoint from every screen seed). Confirm scores are comparable across the run. Diagnostics (`--diag-panels` discrete_v1x5, esc3x5, esc4x5, esc5x5 at 1,000 deals) are scored and reported, never in C. The final eval confirms all 6 nets.
-6. **Gate (M5).** A confirmed snapshot enters `best:` only with **0 premium (QQ+/AK) first-action folds on every panel**. VPIP, PFR, committed-per-VPIP, premium count, and mbb from committed vs other hands are written to `panel.csv` and `best3.json`, not gated.
+5. **Confirm.** Up to `--confirm-max` 2 nets with `C_screen + 2 SE_screen ≥` the k-th confirmed LCB90 (or any while fewer than k are confirmed), no screen premium fold, and `table_hands ≥ --spike-min-hands`, are re-scored at `--panel-confirm-deals` 3,000 on the **fixed** confirm seeds (`--confirm-seed + j`, disjoint from every screen seed). Confirm scores are comparable across the run. Diagnostics (`--diag-panels` discrete_v1x5, esc3x5, esc4x5 at 1,000 deals) are scored and reported, never in C, and do not veto `best:`. esc5x5 is a composite panel. The final eval confirms all 6 nets.
+6. **Gate (M5, Amendment B1).** A confirmed snapshot enters `best:` only with **0 premium (QQ+/AK) first-action folds on the composite panels**. One composite-panel fold rejects. Folds on diagnostic panels do not. The tip-side fold check is that same composite count. Passing it does not export. VPIP, PFR, committed-per-VPIP, premium count, and mbb from committed vs other hands are written to `panel.csv` and `best3.json`, not gated.
 7. **League.** Global top-k (`--keep` 3) by confirm LCB90 (`league.py::league_insert`). Entering saves `snapshots/netK_h<hands>_lcb<LCB90>.pt`; an evicted snapshot's file is removed. Per-deal confirm arrays are kept in `panel/confirm_e<eval>_net<K>_h<hands>.npz`, MAIN v10's in `panel/ref_confirm.npz`.
 
-Cost at the defaults, measured 3,487 hands/s on one CPU core: a screen is 7 × 4 × 3,000 = 84,000 hands (≈ 24 s); a confirm is 4 × 18,000 + 4 × 6,000 = 96,000 hands per net (≈ 28 s). `--panel-workers N` splits the work over N subprocesses (results bit-identical, tested).
+Cost at the defaults, measured 3,487 hands/s on one CPU core when the composite was four panels: a screen is now 7 × 5 × 3,000 = 105,000 hands and a confirm is 5 × 18,000 + 3 × 6,000 = 108,000 hands per net. `--panel-workers N` splits the work over N subprocesses (results bit-identical, tested).
 
 Removed from v10: the 200-hand `Random(777)` self-play best3 key, the 60-hand baselines, and the spike gate (`--spike-mbb`, `--spike-mature-hands`). Why: that key's rank correlation with a 3,000-deal duplicate panel was 0.02–0.17, while the panel replicates at Spearman 0.96–0.98 (docs/poker/traces/pretrain_2026-10-31/panel_stability.json).
 
@@ -196,7 +207,7 @@ Packed at trajectory time from actions already on the view: `pf_raise_n`, `st_ra
 
 QQ+ on these scripts take the aggressive branch. That is the frozen seat holding a monster. It is not a change to the learnable gate. KQs is not QQ+ and can fold.
 
-PFSP prior: an unseen escalator weighs `--escalator-floor` (default 0.40) instead of the usual unseen weight 1. After it has hands, weight is clamped to `[floor, --escalator-cap]` (default cap 1.50). The floor is the early prior and the later minimum. The cap is what stops a hot escalator filling all six frozen seats while the rest of the pool is still near weight 1. Three escalators at 0.40 against three opponents at 1 are about a quarter of the frozen seats.
+PFSP prior: an unseen escalator weighs `--escalator-floor` (default 0.20) instead of the usual unseen weight 1. After it has hands, weight is clamped to `[floor, --escalator-cap]` (default cap 1.50). The floor is the early prior and the later minimum. A raw weight already above 0.20 is not pinned to the floor. `--pfsp-power` stays 1 and `--pfsp-mbb-scale` stays 10,000. The clamp is esc3/esc4/esc5 only. The cap is what stops a hot escalator filling all six frozen seats while the rest of the pool is still near weight 1.
 
 ### Aux
 

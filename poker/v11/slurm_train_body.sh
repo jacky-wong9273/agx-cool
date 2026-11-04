@@ -32,6 +32,7 @@ HANDS="${HANDS:-20000000}"
 OUT="${OUT:-runs/full_4080_v11}"
 PANEL_EVERY="${PANEL_EVERY:-250000}"
 CKPT_EVERY="${CKPT_EVERY:-5000}"
+# Same OUT and same HANDS only. train.py refuses a pilot 2M checkpoint into 20M.
 RESUME="${RESUME:-0}"
 ARM_ARGS="${ARM_ARGS:-}"
 CPUS="${SLURM_CPUS_PER_TASK:-1}"

@@ -131,6 +131,38 @@ def observe_table(stats, seating, deltas):
             st["losses"] += loss
 
 
+def best_fid(path):
+    """Pool id for a confirmed snapshot file. Not a tip id.
+
+    Callers pass a path this run actually wrote. Do not invent a snapshot
+    path for a net that exists only inside latest.pt.
+    """
+    return "best:" + Path(path).name
+
+
+def resume_hands_mismatch(checkpoint_hands, hands):
+    """Refuse RESUME of a different --hands budget.
+
+    Annealing is table_hands / --hands. A pilot 2M latest.pt resumed into
+    20M is not that run and is not a fresh 20M. Same --hands (a queue kill
+    of the same job) returns None. A checkpoint with no saved hands does
+    not trip this check.
+    """
+    if checkpoint_hands is None:
+        return None
+    try:
+        saved = int(checkpoint_hands)
+        now = int(hands)
+    except (TypeError, ValueError):
+        return f"checkpoint --hands {checkpoint_hands!r} is not comparable to {hands!r}"
+    if saved != now:
+        return (
+            f"checkpoint --hands {saved} != this process --hands {now}. "
+            "Do not RESUME a pilot 2M latest.pt into 20M. A longer run is a fresh --out."
+        )
+    return None
+
+
 def league_insert(league, row, k):
     """Keep the global top-k confirmed snapshots, best `score` (confirm LCB90) first.
 

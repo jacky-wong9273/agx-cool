@@ -36,6 +36,8 @@ HANDS="${HANDS:-2000000}"
 OUT="${OUT:-runs/pilot_m7_A${ARM}}"
 PANEL_EVERY="${PANEL_EVERY:-250000}"
 CKPT_EVERY="${CKPT_EVERY:-5000}"
+# RESUME=1 continues this pilot OUT at the same HANDS only.
+# Do not point a 20M train at this OUT (Amendment B7).
 RESUME="${RESUME:-0}"
 CPUS="${SLURM_CPUS_PER_TASK:-4}"
 PANEL_WORKERS="${PANEL_WORKERS:-$(( CPUS > 1 ? CPUS - 1 : 1 ))}"

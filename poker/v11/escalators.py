@@ -16,13 +16,14 @@ is an always-jam cartoon.
 AA/KK/QQ always take the aggressive branch (3bet / 4bet / 5bet jam) so the
 script still has monsters. Everyone else has a real fold share.
 
-PFSP prior: unseen escalators use `--escalator-floor` (default 0.40) instead
+PFSP prior: unseen escalators use `--escalator-floor` (default 0.20) instead
 of the usual unseen weight 1, and after they have hands their weight is
 clamped to `[floor, --escalator-cap]` (default cap 1.50). The floor is the
-early prior and the later minimum. The cap is what stops a hot escalator
-from filling all six frozen seats while v8, H1-v7, discrete v1, and best3
-are still near weight 1. Three escalators at 0.40 against three opponents
-at 1.0 are about a quarter of the frozen seats, not half.
+early prior and the later minimum. It is not a pin: a raw weight already
+above 0.20 is left alone. The cap is what stops a hot escalator from
+filling all six frozen seats while v8, H1-v7, discrete v1, and best3 are
+still near weight 1. `--pfsp-power` stays 1 and `--pfsp-mbb-scale` stays
+10000. The clamp applies to esc3/esc4/esc5 only, not to v10_live.
 """
 import h1v7
 from spots import is_qq_plus, pf_raise_n

@@ -13,8 +13,8 @@ best confirmed net is > 0. Otherwise keep A0.
 
 --fresh re-scores each arm's confirmed top 3 on a third seed set (V11-M2
 falsifier 1): overfit if the Spearman of confirm vs fresh composites is < 0.5,
-or the mean confirm-to-fresh drop exceeds 2 SE. Per-panel Spearman is the
-V11-M2 falsifier 2 for v10x5 (< 0.5 = drop it from the composite).
+or the mean confirm-to-fresh drop exceeds 2 SE. Per-panel Spearman is reported.
+Amendment B3: a fresh Spearman, including n=4 at 0.40, does not drop v10x5.
 """
 import argparse
 import json
@@ -94,6 +94,17 @@ def composite_vs(x, y, panels):
     return per, PE.composite([per[p] for p in panels])
 
 
+def drop_v10x5_decision(n, spearman_v10, panels):
+    """B3: do not remove v10x5 from the composite on a fresh Spearman.
+
+    n=4 / Spearman 0.40 is not a drop. A later INTENT would have to name a
+    larger set that is still under 0.5, with esc5x5 and mixed5 staying in C.
+    The inputs are recorded by the caller and are not acted on.
+    """
+    _ = (n, spearman_v10, tuple(panels))
+    return False
+
+
 def fresh_rescore(arms, seed, deals, workers):
     panels = arms[0]["panels"]
     runner = PE.PanelRunner(
@@ -135,7 +146,11 @@ def fresh_rescore(arms, seed, deals, workers):
     out["mean_drop_in_se"] = float(np.mean(drops)) if drops else float("nan")
     out["spearman_per_panel"] = {p: spearman(*per_panel[p]) for p in panels}
     out["overfit"] = bool(out["spearman_composite"] < 0.5 or out["mean_drop_in_se"] > 2.0)
-    out["drop_v10x5"] = bool("v10x5" in panels and out["spearman_per_panel"]["v10x5"] < 0.5)
+    # Report the correlation. Do not drop v10x5 from `panels` (Amendment B3).
+    out["drop_v10x5"] = drop_v10x5_decision(
+        len(conf_comp), out["spearman_per_panel"].get("v10x5", float("nan")), panels,
+    )
+    out["v10x5_kept"] = "v10x5" in list(panels)
     return out
 
 

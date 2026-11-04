@@ -47,8 +47,13 @@ from tables import play_tables
 
 REF_ID = "v10_live"
 MIXED_POOL = ("h1v7", "esc3", "esc4", "esc5", "v8", "discrete_v1")
-MAIN_PANELS = ("h1v7x5", "v8x5", "v10x5", "mixed5")
-DIAG_PANELS = ("discrete_v1x5", "esc3x5", "esc4x5", "esc5x5")
+# Amendment B2: plain mean of these five, equal weight, no war coefficient.
+# v10x5 stays (B3). esc5x5 is the fifth composite panel, not a diagnostic.
+MAIN_PANELS = ("h1v7x5", "v8x5", "v10x5", "mixed5", "esc5x5")
+# Report only. Not in the composite, and not a veto for best: (B1).
+DIAG_PANELS = ("discrete_v1x5", "esc3x5", "esc4x5")
+# Amendment B6. A clean composite fold count is not a tip. This land does not export.
+TIP_EXPORT = False
 RULE_IDS = ("h1v7",) + tuple(ESCALATOR_IDS)
 COMMIT_LEFT = 100  # 1 BB or less behind after the candidate's own action = committed
 BIG_MBB = 50000.0  # |delta| >= 5,000 chips (50 BB)
@@ -277,15 +282,115 @@ def paired(cand_h, ref_h):
 
 
 def composite(rows):
-    """Mean of per-panel paired means; panels use independent deals, so SEs add in quadrature."""
+    """Equal-weight mean of per-panel paired means. No war-weights.
+
+    Panels use independent deals, so SEs add in quadrature.
+    The train composite passes the five MAIN_PANELS, including esc5x5.
+    Leaving a panel out is a different number. Composite LCB is not a tip.
+    """
     n = len(rows)
+    if n <= 0:
+        raise ValueError("composite needs at least one panel")
     m = sum(r["mbb"] for r in rows) / n
     se = math.sqrt(sum(r["se"] ** 2 for r in rows)) / n
     return {"mbb": m, "se": se, "lcb90": m - Z90 * se}
 
 
-def premium_folds(beh_by_panel):
-    return int(sum(b["premium_first_action_folds"] for b in beh_by_panel.values()))
+def premium_folds(beh_by_panel, panels=None):
+    """Sum premium (QQ+/AK) first-action folds.
+
+    `panels` restricts the sum to that set. Pool admission and the tip fold
+    HARD-BLOCK pass the composite panel names. Omitting `panels` sums every
+    key, which is the old combined count and is not the admission gate.
+    """
+    if not beh_by_panel:
+        return 0
+    if panels is None:
+        rows = beh_by_panel.values()
+    else:
+        rows = (beh_by_panel[p] for p in panels if p in beh_by_panel)
+    return int(sum(int(b["premium_first_action_folds"]) for b in rows))
+
+
+def pool_admits(composite_premium_folds):
+    """best: admission. One composite-panel premium fold rejects.
+
+    Diagnostic folds are not an argument. discrete_v1x5 and the other
+    diag-only panels do not veto. This is not a tip.
+    """
+    return int(composite_premium_folds) == 0
+
+
+def tip_fold_hard_ok(composite_premium_folds):
+    """Tip-side panel fold gate: 0 premium folds on the composite panels.
+
+    Diagnostic folds are not this gate. A true result does not export, does
+    not write tip.json, and does not make a net tippable. Composite LCB,
+    including after esc5x5 joins the mean, is not a tip.
+    """
+    return int(composite_premium_folds) == 0
+
+
+def split_fold_gates(beh_by_panel, composite_panels, diag_panels=()):
+    """Split the old summed fold count into pool admission and the tip fold check.
+
+    Both decisions use composite panels only. A missing composite panel fails
+    closed (it is not treated as zero folds). Diagnostic folds are counted
+    and then ignored by both predicates.
+    """
+    beh = beh_by_panel or {}
+    missing = tuple(p for p in composite_panels if p not in beh)
+    comp = premium_folds(beh, composite_panels)
+    diag = premium_folds(beh, diag_panels)
+    return {
+        "composite_premium_folds": comp,
+        "diag_premium_folds": diag,
+        "missing_composite": missing,
+        "pool_admit": (not missing) and pool_admits(comp),
+        "tip_fold_hard_ok": (not missing) and tip_fold_hard_ok(comp),
+    }
+
+
+def dedupe_appended_csv(text):
+    """Drop a second append of the same CSV rows.
+
+    f111a25 appended a second copy of pilot panel.csv (data rows) and
+    eval.csv (header included). Keep the first header and the first copy of
+    each data line. A repeated header in the body is dropped. Does not invent
+    rows. db56e74 is the pre-append tree; this reader is for the appended files.
+    """
+    lines = text.splitlines()
+    if not lines:
+        return ""
+    header = lines[0]
+    seen = set()
+    out = [header]
+    for line in lines[1:]:
+        if not line or line == header or line in seen:
+            continue
+        seen.add(line)
+        out.append(line)
+    if text.endswith("\n"):
+        return "\n".join(out) + "\n"
+    return "\n".join(out)
+
+
+def premium_folds_from_panel_csv_row(header, fields, panels):
+    """Read per-panel `_pf` counts. Does not trust the summed premium_folds column."""
+    idx = {name: i for i, name in enumerate(header)}
+    beh = {}
+    missing = []
+    for panel in panels:
+        key = panel + "_pf"
+        if key not in idx:
+            missing.append(panel)
+            continue
+        raw = fields[idx[key]].strip()
+        if raw == "":
+            missing.append(panel)
+            continue
+        beh[panel] = {"premium_first_action_folds": int(float(raw))}
+    return beh, tuple(missing)
 
 
 class PanelRunner:

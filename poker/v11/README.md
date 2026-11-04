@@ -18,10 +18,10 @@ v11 fixes those and keeps the v10 reward term for term. Plan and evidence: `docs
 | Plan ID | Change |
 | --- | --- |
 | V11-M1 | Folder `poker/v11`, `arch=poker-v11`. A v10 `latest.pt` does not resume. |
-| V11-M2 | Snapshots are picked by a **duplicate panel paired against MAIN v10** (h1v7x5, v8x5, v10x5, mixed5), ranked by the confirm LCB90 of the composite. Screen 6 nets at 500 deals on fresh seeds every 250k hands; confirm up to 2 at 3,000 deals on a fixed seed set; global top-3. The greedy self-play key, the baselines, and the spike gate are gone. |
+| V11-M2 | Snapshots are picked by a **duplicate panel paired against MAIN v10** (h1v7x5, v8x5, v10x5, mixed5, esc5x5, equal weight), ranked by the confirm LCB90 of the composite. Screen 6 nets at 500 deals on fresh seeds every 250k hands; confirm up to 2 at 3,000 deals on a fixed seed set; global top-3. The greedy self-play key, the baselines, and the spike gate are gone. Composite LCB is not a tip. |
 | V11-M3 | `v10_live` (MAIN v10) is pinned in the frozen pool. `best:` refreshes from the confirmed league at every eval. |
 | V11-M4 | Platform mbb = delta × 10 (v10 logged delta / 10). `--pfsp-mbb-scale` 10,000, so PFSP weights are numerically identical. |
-| V11-M5 | A snapshot with any premium (QQ+/AK) first-action fold on any panel cannot enter `best:`. VPIP/PFR/committed share are reported. |
+| V11-M5 | A snapshot with any premium (QQ+/AK) first-action fold on a **composite** panel cannot enter `best:`. Diagnostic folds (`discrete_v1x5`, esc3x5, esc4x5) are reported and do not veto. VPIP/PFR/committed share are reported. |
 | V11-M6 | `train.log` (first line `======== VERSION poker-v11 ========`), `eval.csv` every 1,000 hands, `panel.csv`. |
 | V11-M7 | `--adv-norm running`; `pilot_m7.sbatch` (arms A0/A1/A2); `pilot_compare.py`. |
 | V11-O1 | `--init-from v10mix`, opt-in. The default start stays Gaussian; O1 is pilot arm A3. |
@@ -60,7 +60,7 @@ sbatch pilot_m7.sbatch                  # one GPU: sbatch --array=0-2%1 pilot_m7
 sbatch --array=3 pilot_m7.sbatch        # optional O1 arm
 ```
 
-`--cpus-per-task=4`, so panel workers are 3. If the queue kills a job, resubmit the same `OUT` with `RESUME=1`. Running several trainers on one box by hand needs `OMP_NUM_THREADS=1`, or torch thread oversubscription slows the panels by orders of magnitude.
+`--cpus-per-task=4`, so panel workers are 3. If the queue kills a job, resubmit the same `OUT` and the same `HANDS` with `RESUME=1`. Do not resume a pilot 2M `latest.pt` into a 20M `--hands`; that run is a fresh `--out`. Running several trainers on one box by hand needs `OMP_NUM_THREADS=1`, or torch thread oversubscription slows the panels by orders of magnitude.
 
 ## Where a run writes
 
