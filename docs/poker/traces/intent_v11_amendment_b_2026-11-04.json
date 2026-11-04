@@ -1,0 +1,139 @@
+{
+  "kind": "why_what",
+  "amendment": "B",
+  "revision": "5b",
+  "title": "poker-v11 INTENT Amendment B §5b (post M7 pilot)",
+  "timezone": "Asia/Hong_Kong",
+  "when": {
+    "drafted_hkt": "2026-11-04T09:44+08:00",
+    "section5_locked_hkt": "2026-11-04T09:45+08:00",
+    "prior_docs_land_hkt": "2026-11-04T09:52+08:00",
+    "section5b_revised_hkt": "2026-11-04T10:15+08:00",
+    "expert_ack_5b_hkt": "2026-11-04T10:18+08:00",
+    "docs_refreshed_hkt": "2026-11-04T10:18+08:00"
+  },
+  "status": "revised_5b_expert_ack_done_hold_code_for_jacky_go",
+  "supersedes": {
+    "pr": 114,
+    "sha": "7fdee4ce0b1cbdf672e1811d63ac54aae4d3f243",
+    "note": "Amendment B body on PR #114 @ 7fdee4ce (Expert §5 ~09:45 HKT, docs 09:52 HKT) is superseded where §5b disagrees. Scale 2500 is not shipped. Soft size/SPR is deferred."
+  },
+  "hold": {
+    "code_impl": "Jacky own-words GO still required before any train code",
+    "second_opinion_cloud": "bc-4b44c6ad",
+    "second_opinion_status": "returned as PR #115 @ 741f082a; counters folded; Expert ACK §5b done",
+    "expert_ack_5b": "done",
+    "no_tip": true,
+    "no_main_flip": true,
+    "no_20m_train_from_this_pr": true,
+    "no_resume_pilot_2m_into_20m": true,
+    "ad_never_tips": true
+  },
+  "why": {
+    "cite": "DIG #113 @ d38db85 and REVIEW #115 @ 741f082a",
+    "pilot": "M7 adopted A2 vs A0 (paired +533 ± 85, LCB90 +393; under split-gate vs A0 best still +352 ± 76, LCB90 +227). Legal/heat clean.",
+    "blocks_tip_and_blind_20m": [
+      "Premium gate froze the pool. discrete_v1x5 vetoed most confirms (v10 is 6/167 there). Under B1, A2 net2@2M LCB +669.6 (4 discrete-only) must enter best:. Time-ordered top-3: net2 / net5 / net1 @2M. Those #1/#2 weights were never written to snapshots/; they live only in latest.pt.",
+      "Equal-weight esc5x5 does not change A2 top-3 (esc5 paired span -2783..-2491; Pearson 4-panel vs 5-panel LCB 0.991). It flips best LCB +669.6 to -18.2, so the old composite LCB90 > 0 pre-tip would reject every A2 confirm. Label change, same policy.",
+      "A2 explored esc5 mean is only -114, so raw PFSP weight is already ~0.388. Floor 0.40 adds +0.012 (draw share 25.8% to 25.1% at floor 0.20). Cutting mbb_scale to bite -114 also amplifies explored v10_live -469, and the escalator clamp does not apply to v10_live. Premium all-in 0.787 (70491/89542). Existing spr-jam / size_shortfall_loss / heat cannot move that rate."
+    ]
+  },
+  "what": "Split tip vs pool gate. Put esc5x5 into C as a fifth equal panel and document that A2 top-3 does not change. Floor 0.20, keep --pfsp-mbb-scale 10000 and power 1. Defer B5 soft size/SPR for this land; candidate -0.05 stays named only. Tip stays multi-seed platform (d) plus war. Dedupe panel.csv and eval.csv before re-rank.",
+  "cite": {
+    "dig_pr": 113,
+    "dig_url": "https://github.com/jacky-wong9273/agx-cool/pull/113",
+    "dig_path": "docs/poker/DIG_v11_pilot_2m_train.md",
+    "dig_sha": "d38db85fb1b2df4e4f5d17bf02248819ce93a531",
+    "dig_sha_short": "d38db85",
+    "dig_branch": "cursor/dig-v11-pilot-2m-9afe",
+    "dig_copied_unchanged": true,
+    "review_pr": 115,
+    "review_url": "https://github.com/jacky-wong9273/agx-cool/pull/115",
+    "review_path": "docs/poker/REVIEW_v11_pilot_locks_second_opinion.md",
+    "review_sha": "741f082a665264de822ef3681f2541fc550fd4e8",
+    "review_sha_short": "741f082a",
+    "review_branch": "cursor/review-v11-pilot-locks-2850",
+    "review_cloud": "bc-4b44c6ad",
+    "review_copied_unchanged": true,
+    "parent_pr": 109,
+    "parent_url": "https://github.com/jacky-wong9273/agx-cool/pull/109",
+    "parent_branch": "cursor/review-training-paradigm-reward-1bf9",
+    "parent_sha": "6d640e7485077f8f763e16844438c82ee9d4a4be",
+    "parent_sha_short": "6d640e7",
+    "impl_pr": 110,
+    "impl_url": "https://github.com/jacky-wong9273/agx-cool/pull/110",
+    "impl_squash_sha": "eee33f5252872d59823db95f60e1101f6844bf96",
+    "impl_squash_short": "eee33f52",
+    "train_tip_left_alone": "f111a25e432ed8fc0b81e1da71198eeb0d0731fa",
+    "train_tip_short": "f111a25",
+    "train_tip_subject": "train(result}: 261104",
+    "prior_amendment_b_sha": "7fdee4ce0b1cbdf672e1811d63ac54aae4d3f243"
+  },
+  "locked_knobs": [
+    {
+      "id": "B1",
+      "amends": "V11-M5",
+      "spec": "Split tip HARD vs pool admission. Tip / HARD-BLOCK: 0 premium (QQ+/AK) first-action folds on the composite panels only (screen already uses --panels). Pool / best: admission allows 0 composite folds even if discrete_v1x5 (or other diag-only) > 0. One composite-panel fold still rejects (A1 net5@2M one v10x5 fold at LCB +761 stays out). A2 net2@2M LCB +669.6 (4 discrete-only) must enter the pool. Before re-rank: dedupe panel.csv / eval.csv after f111a25 double-append (or read db56e74); join *_pf to npz; do not invent snapshot paths for unsaved nets."
+    },
+    {
+      "id": "B2",
+      "amends": "V11-M2 / DESIGN §2",
+      "spec": "Plain mean composite = h1v7x5 + v8x5 + v10x5 + mixed5 + esc5x5 (fifth equal panel). No war-weights. Document pilot arithmetic: A2 top-3 unchanged; best LCB +669.6 → -18.2; composite is not a tip go. Diagnostics remaining: discrete_v1x5, esc3x5, esc4x5. Confirm-npz re-rank is not a screen re-rank."
+    },
+    {
+      "id": "B3",
+      "amends": "M2 falsifier",
+      "spec": "Do not drop v10x5 on n=4 Spearman 0.40 alone. Enlarge the fresh set first; drop only if Spearman is still < 0.5 and esc5/mixed stay in C. Adoption of A2 does not depend on dropping v10x5."
+    },
+    {
+      "id": "B4",
+      "amends": "V11-H3 esc clamp",
+      "spec": "Escalator floor 0.40 → 0.20, cap 1.50 unchanged. --pfsp-power stays 1. --pfsp-mbb-scale stays 10000. Do not ship scale 2500. Floor-only edit ≈ 25.8% → 25.1% esc draw share on A2. A later scale cut must name the number and scope bite so v10_live cannot dominate (explored esc5 -114 vs v10_live -469)."
+    },
+    {
+      "id": "B5",
+      "amends": "V11-H1 (size)",
+      "spec": "DEFER soft size/SPR for this land. Candidate -0.05 at open/stack ≥ 0.50 non-premium remains named only. Do not flip --reward-cap-bb, --spr-jam-cap-bb, --size-aux-coef, or heat. Heat OFF. Hard caps OFF."
+    },
+    {
+      "id": "B6",
+      "amends": "tip bar",
+      "spec": "Tip eligibility is not composite LCB, including after esc5 joins C. Tip only after Expert multi-seed platform (d) + war counters (seed 9102 + ≥4 fixed seeds). AD never tips."
+    },
+    {
+      "id": "B7",
+      "amends": "budget",
+      "spec": "No RESUME=1 of pilot 2M latest.pt into 20M (upd 977 at a 20M target reopens cosine t≈0.053, lr ~3e-4, ε 0.14, Adam reload). Fresh --out, A2 batch flags, --hands = full budget. No --init-from of the 2M checkpoint unless Jacky names the file. Commit train.log."
+    }
+  ],
+  "section5_superseded": {
+    "B4": "mbb_scale 2500, power 1 — REVISED §5b keep scale 10000, power 1",
+    "B5": "soft -0.05 at open-to/startingStack ≥ 0.50 — REVISED §5b DEFER; candidate stays named only",
+    "B2": "plain mean + esc5 — kept, plus document no A2 top-3 change and LCB +669.6 → -18.2"
+  },
+  "section5b_locked": {
+    "B2": "fifth equal panel esc5x5; no war-weights; no A2 top-3 change; LCB +669.6 → -18.2; composite ≠ tip",
+    "B4": "floor 0.20, power 1, scale 10000; any scale cut needs a named number and a v10_live scope",
+    "B5": "defer soft size/SPR this land; no spr-jam / size-aux / heat / reward-cap flips; candidate -0.05 named only",
+    "hygiene": "dedupe panel.csv and eval.csv after f111a25; smoke the three saved snapshot files only"
+  },
+  "keep": [
+    "GRU H=128 GELU",
+    "R1 -0.02",
+    "R2 -0.20",
+    "R3 +0.01",
+    "esc-PFSP seating",
+    "A2 arm --tables 128 --accum 16 --adv-norm batch",
+    "heat OFF",
+    "hard caps OFF",
+    "--pfsp-mbb-scale 10000",
+    "--pfsp-power 1"
+  ],
+  "files": [
+    "docs/poker/INTENT_v11.md",
+    "docs/poker/DESIGN_v11.md",
+    "docs/poker/DIG_v11_pilot_2m_train.md",
+    "docs/poker/REVIEW_v11_pilot_locks_second_opinion.md",
+    "docs/poker/traces/intent_v11_amendment_b_2026-11-04.json"
+  ]
+}
