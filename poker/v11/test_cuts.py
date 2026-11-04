@@ -324,14 +324,36 @@ def test_escalator_mix_is_not_a_jam_cartoon():
 
 
 def test_escalator_pfsp_floor_and_cap():
-    ids = ["h1v7", "esc3", "esc4"]
-    stats = {"esc4": {"hands": 40, "sum_mbb": -20000.0, "losses": 40}}
-    raw = pfsp_weights(stats, ids, 0.05, 1.0, 100.0)
-    adj = adjust_escalator_weights(ids, raw, stats, 0.40, 1.50)
-    assert abs(adj[0] - raw[0]) < 1e-9
-    assert abs(adj[1] - 0.40) < 1e-9
-    assert abs(adj[2] - 1.50) < 1e-9
-    assert raw[2] > 1.50
+    # Amendment B4: floor 0.20, cap 1.50, power 1, mbb scale 10000.
+    # The floor is not a pin when the raw escalator weight is already above 0.20.
+    ids = ["h1v7", "esc3", "esc4", "esc5"]
+    stats = {
+        "h1v7": {"hands": 100, "sum_mbb": 0.0, "losses": 0},
+        "esc4": {"hands": 40, "sum_mbb": -800_000.0, "losses": 40},
+        # mean mbb -114, loss rate 0.327 → raw ≈ 0.388 at scale 10000 (power 1).
+        "esc5": {"hands": 1000, "sum_mbb": -114_000.0, "losses": 327},
+    }
+    raw = pfsp_weights(stats, ids, 0.05, 1.0, 10000.0)
+    adj = adjust_escalator_weights(ids, raw, stats, 0.20, 1.50)
+    assert abs(raw[0] - 0.05) < 1e-12
+    assert abs(adj[0] - raw[0]) < 1e-9  # non-esc is not lifted to the esc floor
+    assert abs(adj[1] - 0.20) < 1e-9  # unseen esc3
+    assert raw[2] > 1.50 and abs(adj[2] - 1.50) < 1e-9
+    expect = 0.05 + (327 / 1000) + (114 / 10000)
+    assert abs(raw[3] - expect) < 1e-12
+    assert raw[3] > 0.20
+    assert abs(adj[3] - raw[3]) < 1e-9
+    assert abs(adj[3] - 0.20) > 1e-3
+    old = adjust_escalator_weights(ids, raw, stats, 0.40, 1.50)
+    assert abs(old[3] - 0.40) < 1e-9  # the retired 0.40 floor would have pinned this raw
+    squared = pfsp_weights(stats, ["esc5"], 0.05, 2.0, 10000.0)[0]
+    assert squared < raw[3]
+    assert abs(_train_arg_default("--escalator-floor") - 0.20) < 1e-12
+    assert abs(_train_arg_default("--escalator-cap") - 1.50) < 1e-12
+    assert abs(_train_arg_default("--pfsp-power") - 1.0) < 1e-12
+    assert abs(_train_arg_default("--pfsp-mbb-scale") - 10000.0) < 1e-12
+    assert _train_arg_default("--pfsp-mbb-scale") != 2500.0
+    assert _train_arg_default("--pfsp-power") != 2.0
 
 
 def test_resume_refuses_feat_bump():
@@ -593,6 +615,23 @@ def test_train_defaults_and_wiring_match_the_locked_cuts():
     assert "fold_dist_abort" in design or "fold-dist" in design
 
 
+def test_b5_deferred_rails_stay_off():
+    # B5 is deferred. Caps and heat stay off. The existing narrow size aux
+    # stays at 0.03 and is not flipped into a soft size/SPR rail.
+    assert _train_arg_default("--reward-cap-bb") == 0.0
+    assert _train_arg_default("--spr-jam-cap-bb") == 0.0
+    assert _train_arg_default("--heat-fold-bias") == 0.0
+    assert _train_arg_default("--size-aux-coef") == 0.03
+    assert _train_arg_default("--fold-penalty") == -0.02
+    assert _train_arg_default("--free-check-fold-penalty") == -0.20
+    assert _train_arg_default("--check-bonus") == 0.01
+    src = Path(__file__).with_name("train.py").read_text()
+    for banned in ("--soft-size", "--spr-soft", "soft_size_rail", "--heat-fold-bias\", type=float, default=0.15"):
+        assert banned not in src
+    assert 'default=0.0, help="GAE winsorize' in src or "--reward-cap-bb" in src
+    assert "size_shortfall_loss" in src
+
+
 def test_heat_end_zero_is_refused():
     proc = subprocess.run(
         [sys.executable, "train.py", "--heat-fold-bias", "0.15", "--heat-fold-bias-end", "0",
@@ -633,5 +672,6 @@ if __name__ == "__main__":
     test_heat_fold_bias_anneals_to_residual()
     test_explore_floors_at_end_of_schedule()
     test_train_defaults_and_wiring_match_the_locked_cuts()
+    test_b5_deferred_rails_stay_off()
     test_heat_end_zero_is_refused()
     print("cuts ok")

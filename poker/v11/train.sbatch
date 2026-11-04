@@ -12,7 +12,9 @@
 #   cd ~/poker/poker/v11 && mkdir -p runs/slurm && sbatch train.sbatch
 #   ARM_ARGS="--tables 128 --accum 16" sbatch train.sbatch
 #   HANDS=400 OUT=runs/smoke_v11 PANEL_EVERY=200 sbatch train.sbatch
-# If the queue kills the job, resubmit the same OUT with RESUME=1.
+# If the queue kills the job, resubmit the same OUT and the same HANDS with RESUME=1.
+# Do not RESUME=1 a pilot 2M latest.pt into HANDS=20000000 (Amendment B7).
+# train.py refuses a checkpoint whose saved --hands differs. A 20M run is a fresh OUT.
 #
 # Tell the system the resources you need.
 #SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL

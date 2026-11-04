@@ -27,7 +27,9 @@ seat-hand budget is --hands 20000000.
 
 v9 (continuous-v1 out to ~20M, same A2C self-play as v8) is a different run.
 This script refuses to resume a continuous-v1 latest.pt, and refuses a
-checkpoint whose feat-bump or d_in is not the 120-d trunk.
+checkpoint whose feat-bump or d_in is not the 120-d trunk. It also refuses
+to resume a checkpoint into a different --hands budget. A pilot 2M
+latest.pt is not a prefix of a 20M run. Amendment B does not tip.
 """
 import argparse
 import collections
@@ -64,9 +66,11 @@ from league import (
     counter_semantics,
     even_target,
     find_checkpoint,
+    best_fid,
     league_insert,
     pair_tables,
     pfsp_weights,
+    resume_hands_mismatch,
 )
 from league import observe_table
 import panel_eval as PE
@@ -152,7 +156,7 @@ p.add_argument("--checkback-bonus", type=float, default=0.02, help="GAE bonus fo
 p.add_argument("--calldown-bonus", type=float, default=0.02, help="GAE bonus for calling a postflop bet with made>=pair. [0, 0.05].")
 p.add_argument("--escalators", type=int, default=1, choices=(0, 1), help="1 seats esc3/esc4/esc5 in the frozen pool")
 p.add_argument("--no-escalators", action="store_true", help="omit esc3/esc4/esc5")
-p.add_argument("--escalator-floor", type=float, default=0.40, help="PFSP prior and later minimum for escalators. Unseen weight is this, not 1, so they do not tie the early pool.")
+p.add_argument("--escalator-floor", type=float, default=0.20, help="PFSP prior and later minimum for esc3/esc4/esc5. Unseen weight is this, not 1. A raw weight already above the floor is not pinned. Cap stays --escalator-cap.")
 p.add_argument("--escalator-cap", type=float, default=1.50, help="PFSP cap so a hot escalator cannot fill every frozen seat")
 p.add_argument("--feat-bump", type=int, default=0, help="must stay 0. Refuses a feature-width change; tip schema is 120-d continuous-v1.")
 p.add_argument("--pfsp-floor", type=float, default=0.05)
@@ -167,7 +171,7 @@ p.add_argument("--no-rule", action="store_true", help="omit the H1-v7 rule oppon
 p.add_argument("--ckpt-every", type=int, default=5000)
 p.add_argument("--seed", type=int, default=20261018)
 p.add_argument("--out", default="runs/run0")
-p.add_argument("--resume", action="store_true")
+p.add_argument("--resume", action="store_true", help="Continue the same --out and the same --hands after a queue kill. Refuses a checkpoint whose saved --hands differs. Do not resume a pilot 2M latest.pt into 20M.")
 p.add_argument("--init-from", default="", help="V11-O1, opt-in: 'v10mix' (init/v10mix.pt), a .pt with 6 'nets' state dicts, or one snapshot copied to all 6. Weights only; optimisers and schedules start fresh. Not a resume.")
 a = p.parse_args()
 t_start = time.time()
@@ -237,6 +241,11 @@ if not (0 < a.check_bonus < abs(a.fold_penalty)):
     raise SystemExit("R3 must be positive and smaller than |R1|")
 if a.escalator_floor <= 0 or a.escalator_cap < a.escalator_floor:
     raise SystemExit("--escalator-floor must be > 0 and --escalator-cap must be >= floor")
+if PE.TIP_EXPORT:
+    raise SystemExit(
+        "Amendment B6: this trainer does not tip. Composite LCB is not a tip go, "
+        "and a clean composite fold count does not export."
+    )
 panels = [x for x in a.panels.split(",") if x]
 diag_panels = [x for x in a.diag_panels.split(",") if x and x not in panels]
 if not panels:
@@ -414,7 +423,7 @@ def refresh_best():
             del pop.actors[key]
     ids = []
     for row in league:
-        fid = "best:" + Path(row["path"]).name
+        fid = best_fid(row["path"])
         net, _ck = load_continuous(row["path"])
         pop.put("frozen", fid, FrozenContinuousActor(net, fid))
         ids.append(fid)
@@ -477,6 +486,9 @@ if a.resume and os.path.exists(a.out + "/latest.pt"):
             f"refusing to resume {a.out}/latest.pt stop_reason={ck.get('stop_reason')!r}. "
             "fold_dist_abort is fail-closed: the live nets are not tippable and the run does not continue."
         )
+    hands_why = resume_hands_mismatch((ck.get("args") or {}).get("hands"), a.hands)
+    if hands_why:
+        raise SystemExit(f"refusing to resume {a.out}/latest.pt: {hands_why}")
     for i in range(6):
         nets[i].load_state_dict(ck["nets"][i])
         opts[i].load_state_dict(ck["opts"][i])
@@ -731,18 +743,23 @@ PANEL_COLS = ("d", "se", "abs", "vpip", "pfr", "cpv", "pf", "commit_mbb", "other
 
 def _panel_csv_header():
     cols = ["table_hands", "eval", "stage", "net", "hands_ok", "seed0", "deals",
-            "composite", "se", "lcb90", "premium_folds", "gate"]
+            "composite", "se", "lcb90", "premium_folds", "diag_premium_folds", "gate"]
     for p in panels + diag_panels:
         cols += [f"{p}_{c}" for c in PANEL_COLS]
     return ",".join(cols) + "\n"
 
 
-def _panel_csv_row(e, stage, net, hands_ok, seed0, deals, comp, per, beh, gate):
+def _panel_csv_row(e, stage, net, hands_ok, seed0, deals, comp, per, beh, gate, folds=None):
     def f(x):
         return "" if x is None or (isinstance(x, float) and x != x) else (f"{x:.1f}" if isinstance(x, float) else str(x))
+    if folds is None:
+        folds = PE.split_fold_gates(beh or {}, panels, diag_panels)
+    diag_scored = bool(beh) and any(p in beh for p in diag_panels)
     row = [st["hands"], e, stage, net, int(bool(hands_ok)), seed0, deals,
            f(comp and comp["mbb"]), f(comp and comp["se"]), f(comp and comp["lcb90"]),
-           premium_fold_count(beh), "" if gate is None else int(bool(gate))]
+           folds["composite_premium_folds"],
+           folds["diag_premium_folds"] if diag_scored else "",
+           "" if gate is None else int(bool(gate))]
     for p in panels + diag_panels:
         pr, bh = (per or {}).get(p), (beh or {}).get(p)
         if bh is None:
@@ -752,10 +769,6 @@ def _panel_csv_row(e, stage, net, hands_ok, seed0, deals, comp, per, beh, gate):
                 f(bh["committed_per_vpip_pct"]), bh["premium_first_action_folds"],
                 f(bh["mbb_from_committed_hands"]), f(bh["mbb_from_other_hands"])]
     panel_csv.write(",".join(str(x) for x in row) + "\n")
-
-
-def premium_fold_count(beh):
-    return PE.premium_folds(beh) if beh else 0
 
 
 ref_confirm = {}
@@ -783,14 +796,22 @@ def _confirm(e, names, cands, hands_ok):
     for name in names:
         per, beh = _score_block(scored[name], ref, panels + diag_panels)
         comp = PE.composite([per[p] for p in panels])
-        gate = premium_fold_count(beh) == 0
+        # Pool and the tip fold HARD-BLOCK both use composite panels only.
+        # discrete_v1x5 (and other diag) folds are reported and do not veto best:.
+        # tip_fold_hard_ok is recorded. TIP_EXPORT is false: this does not tip.
+        gates = PE.split_fold_gates(beh, panels, diag_panels)
+        gate = gates["pool_admit"]
         i = int(name[3:])
         tag = f"net{i}_h{st['hands']}"
         np.savez(a.out + f"/panel/confirm_e{e}_{tag}.npz", **{p: PE.per_deal(h) for p, h in scored[name].items()})
-        _panel_csv_row(e, "confirm", name, hands_ok, a.confirm_seed, a.panel_confirm_deals, comp, per, beh, gate)
+        _panel_csv_row(e, "confirm", name, hands_ok, a.confirm_seed, a.panel_confirm_deals,
+                       comp, per, beh, gate, gates)
         out[name] = {"net": i, "hands": st["hands"], "eval": e, "composite": comp,
                      "panels": {p: per[p] for p in panels}, "diag": {p: per[p] for p in diag_panels},
-                     "behaviour": beh, "gate": gate, "premium_folds": premium_fold_count(beh)}
+                     "behaviour": beh, "gate": gate,
+                     "premium_folds": gates["composite_premium_folds"],
+                     "diag_premium_folds": gates["diag_premium_folds"],
+                     "tip_fold_hard_ok": gates["tip_fold_hard_ok"]}
     return out
 
 
@@ -811,15 +832,17 @@ def panel_eval(final):
     for name in cands:
         per, beh = _score_block(scored[name], ref, panels)
         comp = PE.composite([per[p] for p in panels])
-        screen[name] = {"composite": comp, "premium_folds": premium_fold_count(beh)}
+        gates = PE.split_fold_gates(beh, panels, ())
+        screen[name] = {"composite": comp, "premium_folds": gates["composite_premium_folds"],
+                        "gate": gates["pool_admit"]}
         _panel_csv_row(e, "screen", name, hands_ok, screen_seeds[panels[0]], a.panel_screen_deals,
-                       comp, per, beh, premium_fold_count(beh) == 0)
+                       comp, per, beh, gates["pool_admit"], gates)
     if final:
         to_confirm = list(cands)
     else:
         close = [
             n for n in cands
-            if hands_ok and screen[n]["premium_folds"] == 0
+            if hands_ok and screen[n]["gate"]
             and screen[n]["composite"]["mbb"] + a.confirm_z * screen[n]["composite"]["se"] >= kth
         ]
         close.sort(key=lambda n: -screen[n]["composite"]["mbb"])
@@ -831,11 +854,12 @@ def panel_eval(final):
         summary = {
             "eval": e, "net": i, "hands": row["hands"], "score": row["composite"]["lcb90"],
             "composite": row["composite"]["mbb"], "se": row["composite"]["se"], "gate": row["gate"],
-            "premium_folds": row["premium_folds"], "final": bool(final),
+            "premium_folds": row["premium_folds"], "diag_premium_folds": row["diag_premium_folds"],
+            "tip_fold_hard_ok": row["tip_fold_hard_ok"], "final": bool(final),
         }
         panel_state["history"].append(_round(summary))
         if not row["gate"]:
-            panel_state["gate_rejects"].append(_round(dict(summary, reason="premium first-action fold")))
+            panel_state["gate_rejects"].append(_round(dict(summary, reason="composite premium first-action fold")))
             continue
         if not hands_ok:
             continue
@@ -883,9 +907,10 @@ def write_best3(screen=None, final=None):
         "table_hands": st["hands"],
         "seat_hands_per_bot": st["hands"] // 2,
         "note": (
-            "league_best = global top-k by confirm LCB90 of the composite paired mbb vs MAIN v10 "
-            "(platform mbb/hand, duplicate deals x6 seat rotations). Gate: premium (QQ+/AK) first-action "
-            "folds == 0 on every panel. Style (VPIP/PFR/committed) is reported, not gated. Not a tip."
+            "league_best = global top-k by confirm LCB90 of the equal-weight composite "
+            "(h1v7x5, v8x5, v10x5, mixed5, esc5x5) vs MAIN v10. "
+            "Gate: premium (QQ+/AK) first-action folds == 0 on those composite panels. "
+            "Diagnostic folds do not veto best:. Composite LCB is not a tip. Not a tip."
         ),
         "selection": {
             "panels": panels, "diag_panels": diag_panels, "screen_deals": a.panel_screen_deals,
@@ -937,7 +962,7 @@ print(
     f"screen={a.panel_screen_deals}x6 confirm={a.panel_confirm_deals}x6 diag_deals={a.panel_diag_deals}x6 "
     f"panel_seed={a.panel_seed} confirm_seed={a.confirm_seed} confirm_max={a.confirm_max} "
     f"confirm_z={a.confirm_z} k={a.keep} min_hands={a.spike_min_hands} workers={a.panel_workers} "
-    f"gate=premium_first_action_folds==0",
+    f"gate=composite_premium_folds==0 diag_not_a_veto tip=0",
     flush=True,
 )
 if target != 20000000:

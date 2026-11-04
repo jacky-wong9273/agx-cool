@@ -15,7 +15,16 @@ import torch
 import bootstrap  # noqa: F401
 import panel_eval as PE
 from escalators import adjust_escalator_weights
-from league import V10_LIVE_CANDIDATES, find_checkpoint, observe_table, pfsp_weights
+from league import (
+    V10_LIVE_CANDIDATES,
+    best_fid,
+    find_checkpoint,
+    league_insert,
+    observe_table,
+    pfsp_weights,
+    resume_hands_mismatch,
+)
+from pilot_compare import drop_v10x5_decision
 from reward_xform import raw_mbb
 
 HERE = Path(__file__).resolve().parent
@@ -151,7 +160,9 @@ def test_premium_fold_gate_counts_first_action_folds():
 def test_panel_names_and_ref():
     assert PE.panel_opponent("v10x5") == "v10_live" and PE.panel_opponent("h1v7x5") == "h1v7"
     assert PE.panel_opponent("mixed5") is None
-    assert PE.MAIN_PANELS == ("h1v7x5", "v8x5", "v10x5", "mixed5")
+    assert PE.MAIN_PANELS == ("h1v7x5", "v8x5", "v10x5", "mixed5", "esc5x5")
+    assert PE.DIAG_PANELS == ("discrete_v1x5", "esc3x5", "esc4x5")
+    assert "esc5x5" not in PE.DIAG_PANELS and "v10x5" in PE.MAIN_PANELS
     assert PE.panel_ids(["mixed5"]) == set(PE.MIXED_POOL)
     assert find_checkpoint("", V10_LIVE_CANDIDATES) is not None
 
@@ -185,12 +196,13 @@ def test_trainer_smoke_writes_panel_artifacts():
     assert "v10_live" in b["pool"] and len(b["league_best"]) <= 3
     for row in b["league_best"]:
         assert row["behaviour"] and set(row["panels"]) == set(PE.MAIN_PANELS)
-        assert sum(v["premium_first_action_folds"] for v in row["behaviour"].values()) == 0
+        assert sum(row["behaviour"][p]["premium_first_action_folds"] for p in PE.MAIN_PANELS) == 0
         assert Path(HERE / row["path"]).exists() or Path(row["path"]).exists()
     scores = [r["score"] for r in b["league_best"]]
     assert scores == sorted(scores, reverse=True)
     header = (Path(out) / "panel.csv").read_text().splitlines()[0].split(",")
     assert header[:4] == ["table_hands", "eval", "stage", "net"] and "mixed5_cpv" in header
+    assert "esc5x5_pf" in header and "diag_premium_folds" in header and "discrete_v1x5_pf" in header
     ck = torch.load(Path(out) / "latest.pt", map_location="cpu", weights_only=False)
     assert ck["arch"] == "poker-v11" and ck["panel_state"]["evals"] == 2
     assert math.isfinite(ck["panel_state"]["panel_s"])
@@ -244,6 +256,146 @@ def test_pilot_compare_pairs_arms_on_the_confirm_deals():
     assert "spearman_composite" in rep["fresh"] and len(rep["fresh"]["candidates"]) >= 2
 
 
+def _deduped_csv(path):
+    raw = path.read_text()
+    text = PE.dedupe_appended_csv(raw)
+    lines = text.splitlines()
+    header = lines[0].split(",")
+    rows = [line.split(",") for line in lines[1:]]
+    return raw, header, rows
+
+
+def _confirm_row(header, rows, hands, net):
+    idx = {name: i for i, name in enumerate(header)}
+    hits = [
+        row for row in rows
+        if row[idx["stage"]] == "confirm"
+        and row[idx["table_hands"]] == str(hands)
+        and row[idx["net"]] == net
+    ]
+    assert len(hits) == 1, (hands, net, len(hits))
+    return idx, hits[0]
+
+
+def _paired_from_row(idx, row, names):
+    return [
+        {"mbb": float(row[idx[f"{name}_d"]]), "se": float(row[idx[f"{name}_se"]])}
+        for name in names
+    ]
+
+
+def test_amendment_b_split_gate_and_five_panel_mean():
+    """B1/B2/B6 on the logged A2 net2@2M confirm and the A1 net5@2M confirm.
+
+    Reads panel.csv after the f111a25 double-append is deduped. Does not
+    write a snapshot and does not treat composite LCB as a tip.
+    """
+    import inspect
+
+    comp_names = PE.MAIN_PANELS
+    diag_names = PE.DIAG_PANELS
+    assert comp_names == ("h1v7x5", "v8x5", "v10x5", "mixed5", "esc5x5")
+    assert "weight" not in inspect.signature(PE.composite).parameters
+    synthetic = [
+        {"mbb": 100.0, "se": 10.0},
+        {"mbb": 50.0, "se": 10.0},
+        {"mbb": 0.0, "se": 10.0},
+        {"mbb": -20.0, "se": 10.0},
+        {"mbb": -80.0, "se": 20.0},
+    ]
+    five = PE.composite(synthetic)
+    four = PE.composite(synthetic[:4])
+    assert abs(five["mbb"] - (sum(r["mbb"] for r in synthetic) / 5.0)) < 1e-12
+    assert abs(five["mbb"] - four["mbb"]) > 1.0
+    assert abs(five["se"] - (math.sqrt(sum(r["se"] ** 2 for r in synthetic)) / 5.0)) < 1e-12
+
+    raw_a2, header, rows = _deduped_csv(HERE / "runs/pilot_m7_A2/panel.csv")
+    assert len(PE.dedupe_appended_csv(raw_a2).splitlines()) < len(raw_a2.splitlines())
+    assert len(PE.dedupe_appended_csv(raw_a2).splitlines()) == len(set(PE.dedupe_appended_csv(raw_a2).splitlines()))
+    assert PE.dedupe_appended_csv("h\na\nb\nh\na\nb\n") == "h\na\nb\n"
+    eval_raw = (HERE / "runs/pilot_m7_A2/eval.csv").read_text()
+    eval_deduped = PE.dedupe_appended_csv(eval_raw).splitlines()
+    assert eval_raw.splitlines().count(eval_raw.splitlines()[0]) == 2
+    assert eval_deduped.count(eval_deduped[0]) == 1
+
+    idx, net2 = _confirm_row(header, rows, 2_000_000, "net2")
+    beh, missing = PE.premium_folds_from_panel_csv_row(header, net2, tuple(comp_names) + tuple(diag_names))
+    assert missing == ()
+    gates = PE.split_fold_gates(beh, comp_names, diag_names)
+    assert gates["composite_premium_folds"] == 0
+    assert gates["diag_premium_folds"] == 4
+    assert int(net2[idx["premium_folds"]]) == 4 and net2[idx["gate"]] == "0"
+    assert PE.premium_folds(beh) == 4
+    assert gates["pool_admit"] is True
+    assert gates["tip_fold_hard_ok"] is True
+    assert PE.TIP_EXPORT is False
+    logged = _paired_from_row(idx, net2, comp_names)
+    logged_five = PE.composite(logged)
+    logged_four = PE.composite(logged[:4])
+    assert abs(logged_four["mbb"] - 829.7) < 0.1
+    assert abs(logged_four["lcb90"] - 669.6) < 0.15
+    assert abs(logged_five["lcb90"] - (-18.2)) < 0.15
+    assert abs(logged_five["mbb"] - logged_four["mbb"]) > 100.0
+    # The old summed gate kept this confirm out, so no snapshot file exists.
+    assert list((HERE / "runs/pilot_m7_A2/snapshots").glob("net2_h2000000*")) == []
+    league = []
+    kept, _evicted = league_insert(
+        league, {"score": logged_five["lcb90"], "hands": 2_000_000, "net": 2, "path": None}, 3,
+    )
+    assert kept and league == [{
+        "score": logged_five["lcb90"], "hands": 2_000_000, "net": 2, "path": None,
+    }]
+    assert league[0]["path"] is None
+    assert best_fid("snap.pt") == "best:snap.pt"
+
+    _raw_a1, header_a1, rows_a1 = _deduped_csv(HERE / "runs/pilot_m7_A1/panel.csv")
+    idx1, net5 = _confirm_row(header_a1, rows_a1, 2_000_000, "net5")
+    beh5, missing5 = PE.premium_folds_from_panel_csv_row(
+        header_a1, net5, tuple(comp_names) + tuple(diag_names),
+    )
+    assert missing5 == ()
+    blocked = PE.split_fold_gates(beh5, comp_names, diag_names)
+    assert int(net5[idx1["v10x5_pf"]]) == 1
+    assert blocked["composite_premium_folds"] == 1
+    assert blocked["pool_admit"] is False
+    assert blocked["tip_fold_hard_ok"] is False
+    rejected = []
+    if blocked["pool_admit"]:
+        league_insert(rejected, {"score": 761.4, "hands": 2_000_000, "net": 5, "path": None}, 3)
+    assert rejected == []
+
+    partial = {p: {"premium_first_action_folds": 0} for p in comp_names if p != "esc5x5"}
+    closed = PE.split_fold_gates(partial, comp_names, diag_names)
+    assert closed["pool_admit"] is False and "esc5x5" in closed["missing_composite"]
+
+    src = (HERE / "train.py").read_text()
+    assert "PE.split_fold_gates" in src
+    assert "gate = premium_fold_count(beh) == 0" not in src
+    assert "tip.json" not in src
+    assert 'payload["tippable"] = True' not in src
+    assert "if PE.TIP_EXPORT:" in src
+
+
+def test_b3_spearman_does_not_drop_v10x5():
+    panels = list(PE.MAIN_PANELS)
+    assert drop_v10x5_decision(4, 0.40, panels) is False
+    assert panels == list(PE.MAIN_PANELS)
+    assert "v10x5" in panels and "esc5x5" in panels and "mixed5" in panels
+    assert drop_v10x5_decision(40, 0.10, panels) is False
+    src = (HERE / "pilot_compare.py").read_text()
+    assert 'remove("v10x5")' not in src
+    assert "drop_v10x5_decision" in src
+
+
+def test_b7_resume_does_not_extend_pilot_budget():
+    why = resume_hands_mismatch(2_000_000, 20_000_000)
+    assert why and "2000000" in why and "20000000" in why
+    assert resume_hands_mismatch(20_000_000, 20_000_000) is None
+    assert resume_hands_mismatch(None, 20_000_000) is None
+    src = (HERE / "train.py").read_text()
+    assert "resume_hands_mismatch" in src
+
+
 if __name__ == "__main__":
     test_raw_mbb_is_platform_mbb()
     test_observe_table_is_100x_v10()
@@ -252,6 +404,9 @@ if __name__ == "__main__":
     test_panel_names_and_ref()
     test_paired_and_composite_math()
     test_premium_fold_gate_counts_first_action_folds()
+    test_amendment_b_split_gate_and_five_panel_mean()
+    test_b3_spearman_does_not_drop_v10x5()
+    test_b7_resume_does_not_extend_pilot_budget()
     test_main_v10_against_itself_is_exactly_zero()
     test_panel_port_reproduces_the_offline_evidence()
     test_trainer_wiring_has_no_greedy_key_and_pins_v10()
