@@ -3,9 +3,9 @@
 **Status:** Findings only. Do not continue the v11 M7 pilot, and do not continue Amendment B §5b, as the next poker train.  
 **Seed:** `seed/v8-v11-hybrid`, forked from `main` `1c8454a29bfee27cfd47c4f5c4e2daf0f155b48e`.  
 **No tip. MAIN v10 stays LIVE** on its own track until a separate Jacky tip-go. This note does not flip it.  
-**`poker/v11/` is not on this seed.** The train tree, pilot checkpoints, and `data/poker/` stay on `train/poker-v11`.
+**`poker/v11/` is not on this branch.** The retired tip `2cd1a6a3640afb2639bbebe2ed301030fcc944bf` held the trainer, the pilot checkpoints, and `data/poker/`. `train/poker-v11` was reset off that tip. Do not resume it.
 
-Small number sheet: [traces/v11_m7_amendment_b_summary.json](traces/v11_m7_amendment_b_summary.json).
+The pilot numbers are the tables below. This branch does not keep a separate v11 trace file.
 
 ## Verdict
 
@@ -36,7 +36,7 @@ M7 pilot, commit `db56e74` (`pilot: train result 261103`), three arms, 2,000,000
 
 Written M7 rule adopts **A2** (paired vs A0 best **+533 ± 85**, LCB90 **+393**). Fresh seed `91129001` keeps the order (composite Spearman 1.00, A2 `net1` fresh composite **+844**, LCB90 **+682**). Legal: `illegal = 0`, `heat_spots = 0`, `train_cap_hit = 0` on all three arms. That health does not make a tip. DIG #113 says do not resume these checkpoints into `--hands 20000000`.
 
-Sources, all on `train/poker-v11` `2cd1a6a3` unless noted:
+Sources, as recorded on retired tip `2cd1a6a3` and in the PRs below. Those files are not on this branch:
 
 - DIG: PR #113, `docs/poker/DIG_v11_pilot_2m_train.md` @ `d38db85f` (`cursor/dig-v11-pilot-2m-9afe`). Open, not merged.
 - REVIEW: PR #115, `docs/poker/REVIEW_v11_pilot_locks_second_opinion.md` @ `741f082a` (`cursor/review-v11-pilot-locks-2850`). Open.
@@ -114,13 +114,13 @@ A2 ended at update 977 of 977, fully annealed (lr 3.0e-5, T 1.00, ε 0.05, ent 0
 
 B6: tip eligibility is multi-seed platform (d) plus war counters, not composite LCB. AD does not tip. Those counters do not exist. MAIN soft-watch stays ROLLBACK on the live v10 tip, which is a different decision from promoting any v11 net.
 
-## What was not copied here
+## What the reset removed
 
-`train/poker-v11` @ `2cd1a6a3640afb2639bbebe2ed301030fcc944bf` is about 175 MB: `data/poker/` ~129 MB (consolidated versions 1–9, not v11 match dumps) and `poker/v11/` ~46 MB (trainer, frozen v10, pilot `best3.json` / `panel.csv` / `eval.csv` / `latest.pt` / snapshots). None of that is on this seed. `poker/v8`, `poker/v9`, and `poker/v10` on `main` are earlier trees and stay. They are not v11 spill.
+Retired `train/poker-v11` @ `2cd1a6a3640afb2639bbebe2ed301030fcc944bf` was about 175 MB: `data/poker/` ~129 MB (consolidated versions 1–9, not v11 match dumps) and `poker/v11/` ~46 MB (trainer, frozen v10, pilot `best3.json` / `panel.csv` / `eval.csv` / `latest.pt` / snapshots). That tree is not on this branch. `poker/v8`, `poker/v9`, and `poker/v10` stay. They are not v11 spill. `poker/runscript.js` was not part of the reset.
 
 ## Leave-off for the rewrite
 
-1. Fork `train/poker-v11` from this seed, not from `2cd1a6a3`.
+1. `train/poker-v11` starts from this seed. Do not resume `2cd1a6a3`.
 2. Do not treat #117 PASS as a go to train. The pass is "the patch matches §5b." §5b itself leaves B5 unimplemented, forbids the 2M→20M resume, and says composite LCB is not a tip.
 3. A successor has to be scored on the field v10 wins (`esc5`, mixed, war counters), not on a mean that is carried by beating v10's losses to H1-v7 and v8.
 4. `poker/runscript.js` stays the LIVE v10 tip. ROLLBACK is a recommendation already on `main`. This seed does not post a replacement.
