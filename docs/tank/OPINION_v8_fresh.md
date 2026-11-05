@@ -2,7 +2,8 @@
 
 **Status:** Opinion only. No tip, no `tip.json`, no runscript or trainer change, no GPU. MAIN stays v7.  
 **Base:** `seed/v8-v11-hybrid` @ `140f1ae`.  
-**Brief:** Jacky asked for an independent view, written as if no rewrite path had been chosen. I read the repo history as evidence of what was tried, not as a plan to continue. I also took two new measurements, because the history did not answer the questions below. Numbers and method: [traces/opinion_v8_fresh_2026-11-05.json](traces/opinion_v8_fresh_2026-11-05.json).
+**Brief:** Jacky asked for an independent view, written as if no rewrite path had been chosen. I read the repo history as evidence of what was tried, not as a plan to continue. I also took two new measurements, because the history did not answer the questions below. Numbers and method: [traces/opinion_v8_fresh_2026-11-05.json](traces/opinion_v8_fresh_2026-11-05.json).  
+**Follow-up:** steps 0 and 3 of §5 are built and measured in [DIG_sc1.md](DIG_sc1.md). The steps that post wait on tip-go: [TIP_PATH_sc1.md](TIP_PATH_sc1.md).
 
 ## Short version
 
