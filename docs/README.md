@@ -11,4 +11,6 @@ Per competition (keep separate):
 
 Seed: [SEED_v8_v11_hybrid.md](SEED_v8_v11_hybrid.md). New `train/tank-v8` and `train/poker-v11` rewrite work forks from `seed/v8-v11-hybrid`. That branch does not tip.
 
+Poker v11 plans (drafts, not a tip): [Plan A, expert hybrid](poker/PLAN_v11_A_hybrid.md) · [Plan B, pure weight-space](poker/PLAN_v11_B_weightspace.md) · [compare](poker/PLAN_v11_COMPARE.md).
+
 `MAINLOG.md` is retired as the sole log — migrate entries into each competition’s `REPORT.md`.
