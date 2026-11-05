@@ -1,0 +1,110 @@
+{
+  "kind": "opinion trace (why / what), not a match dump",
+  "doc": "docs/tank/OPINION_v8_fresh.md",
+  "date": "2026-11-05",
+  "branch_base": "seed/v8-v11-hybrid @ 140f1ae",
+  "tip": "none. No runscript, tip.json, trainer, or GPU change.",
+  "why": "Jacky asked for an independent tank opinion that does not inherit the prior hybrid/WSP plan. The repo history says what failed; this trace records the two new measurements the opinion rests on: a live public-replay sample of MAIN v7 today, and CPU runs of the existing v8.12a platform-parity sim with the official baselines in the pool.",
+  "what": {
+    "recommendation": "Tuned scripted controller: start from the official controller.js (byte-identical to MAIN version 1), expose its thresholds as parameters, add v5-v7 pieces only as optional modules, and tune everything with derivative-free search on simulated place against a field-shaped pool. No neural net in the tip.",
+    "objective": "Tier-adjusted live strength (performance rating from finishing order against opponents' board ratings), not TEST mean place and not stars against our own teachers.",
+    "p_beat_v7_live_test_50": 0.65
+  },
+  "live_sample": {
+    "source": "GET /api/v1/jobs?game_id=tank&competition_id=4e549814-238e-529f-a048-6dc71fadd109&public_only=true&status=succeeded (newest 1,000 jobs; the feed does not page past that), replays via GET /api/v1/jobs/{id}/replay.json and /replay/streams/{public_events,public_frames}/chunks/{i}. Read-only, no key.",
+    "window_utc": ["2026-11-05T00:10:19Z", "2026-11-05T03:45:14Z"],
+    "leaderboard": {
+      "rating_system": "openskill",
+      "entries": 272,
+      "jacky-wong9273": {"rank": 189, "rating": 2049.47, "win_rate_percent": 31},
+      "testing-jw2": {"rank": 266, "rating": 1189.79, "win_rate_percent": 18},
+      "rank_1": {"name": "duckduck", "rating": 3580.61}
+    },
+    "matchmaking_tiering": "median spread of board ranks inside one match = 23 (n=1,000 matches)",
+    "v7_identity": "every jacky-wong9273 seat speaks 'v7:<tag>' (14/14)",
+    "v7_live": {
+      "n_matches": 14,
+      "mean_place": 3.07,
+      "places": {"1": 0, "2": 4, "3": 5, "4": 5},
+      "score": 14.5,
+      "stars": 4.29,
+      "kills": 1.93,
+      "deaths": 2.93,
+      "lives_left": 0.07,
+      "matches_ending_before_tick_1200": "7/14",
+      "shots_per_match": 27.2,
+      "hit_rate": 0.37,
+      "skill_uses_per_match": 4.6,
+      "deaths_detail": {
+        "n": 41,
+        "tick_quartiles": [164, 383, 538],
+        "share_before_tick_480": 0.68,
+        "first_death_median_tick": 118.5,
+        "share_within_chebyshev_3_of_center": 0.68,
+        "shield_cast_in_prior_30_ticks": "3/41",
+        "killer_loadout": {"shield": 33, "boost": 4, "cloak": 3, "pierce": 1},
+        "last_v7_tag_before_death": {"star": 9, "D3": 9, "hold": 7, "D2": 6, "R1": 5, "D1": 3, "D5": 2}
+      },
+      "winners_at_v7_tables": {"score": 30.0, "stars": 8.43, "kills": 3.71, "deaths": 2.0, "lives_left": 1.0}
+    },
+    "controller_greeting_seats": {
+      "definition": "seats whose first speech is 'The star core is mine.' (official controller.js greeting; code may be modified)",
+      "at_v7_tables": {"n_seats": 8, "mean_place": 1.38},
+      "all_sampled_replays": {"n_seats": 34, "accounts": 11, "mean_place": 2.47, "stars": 5.26, "kills": 2.35, "deaths": 2.24}
+    },
+    "testing_jw2": {
+      "note": "silent shield seats (v8 net exports emit speech: []). Likely the TEST entry; not confirmed with the key.",
+      "n_matches_replayed": 13,
+      "mean_place": 2.38,
+      "stars": 0.31,
+      "kills": 0.62,
+      "opponent_stars": 1.97,
+      "reading": "a near-zero-star bot places 2.4-2.6 in this tier, so TEST mean place is not comparable to MAIN"
+    },
+    "tier_winner_profiles": {
+      "top30_tables_n29": {"stars": 8.0, "kills": 3.76, "deaths": 1.79, "lives_left": 1.21},
+      "rank_170_215_tables_n20": {"stars": 9.65, "kills": 3.0, "deaths": 1.95, "lives_left": 1.05}
+    }
+  },
+  "performance_rating": {
+    "model": "P(a ahead of b) = 1 / (1 + exp(-(R_a - R_b) / s)); s fitted on all rated pairs in the 1,000 jobs; one R per target with opponents fixed at board rating; 90% CI from 300 match bootstraps",
+    "pairs": 5906,
+    "scale_s": 350,
+    "estimates": {
+      "jacky-wong9273 (v7)": {"n": 14, "mean_place": 3.07, "perf_R": 1750, "ci90": [1540, 1940], "board": 2049.47},
+      "testing-jw2": {"n": 15, "mean_place": 2.60, "perf_R": 1160, "ci90": [770, 1510], "board": 1189.79},
+      "controller-greeting seats": {"n": 34, "mean_place": 2.47, "perf_R": 2060, "ci90": [1900, 2230]},
+      "duckduck (rank 1)": {"n": 18, "mean_place": 1.50, "perf_R": 3770, "ci90": [3560, 4050], "board": 3580.61}
+    }
+  },
+  "sim_runs": {
+    "tree": "origin/train/tank-v8.12 @ 561ba1d (read-only worktree), CPU, OMP_NUM_THREADS=1, torch 2.15.0+cpu, node 22",
+    "engine": "train.py --full defaults: platform engine, platform maps, platform shell rules, 1200 ticks",
+    "gate_command": "python3 -m tank.v8.gate_v7 --cand <file.js> --seeds 200 --one-v-three 100 --workers 4",
+    "gate_rule": "A = rotate([cand, v7, v5, v6], r), B = rotate([v7', v7, v5, v6], r), same match seed; pass when mean delta + 1.645 SE < 0 over >= min seeds",
+    "gates_vs_v7": {
+      "controller": {"n_seeds": 200, "mean_delta": -0.536, "se": 0.050, "ucb": -0.454, "pass": true, "cand_place": 2.039, "v7_same_seat_place": 2.575, "cand_stars": 3.96, "cand_kills": 3.37, "vs_three_v7": {"n": 400, "mean_place": 1.897, "se": 0.048}},
+      "rusher": {"n_seeds": 50, "mean_delta": 0.695, "se": 0.090, "pass": false},
+      "ambusher": {"n_seeds": 50, "mean_delta": 0.970, "se": 0.095, "pass": false},
+      "sniper": {"n_seeds": 50, "mean_delta": 0.705, "se": 0.109, "pass": false},
+      "caveat": "gate_v7 seats every .js candidate on shield, so rusher/ambusher/sniper ran off their native loadout here. The round robin below uses native loadouts. controller is natively shield."
+    },
+    "round_robin": {
+      "design": "all 35 four-of-seven tables, 6 seeds each, 4 seat rotations per seed = 840 matches; native loadouts",
+      "mean_place": {
+        "controller": [1.794, 0.042],
+        "v6": [1.931, 0.047],
+        "v5": [2.102, 0.046],
+        "v7": [2.190, 0.050],
+        "rusher": [2.913, 0.042],
+        "sniper": [3.154, 0.039],
+        "ambusher": [3.417, 0.034]
+      },
+      "controller": {"stars": 5.91, "kills": 3.41, "deaths": 2.17},
+      "v7": {"stars": 5.78, "kills": 2.37, "deaths": 2.60},
+      "fidelity_note": "v7 takes 5.78 stars in this mixed pool (live lifetime 6.01). The v8.12a M5 reading of 3.70 came from an all-star-farmer table, not from the engine."
+    },
+    "throughput": "840 matches in 84 s on 4 workers (about 36k matches per hour on this 4-core VM)"
+  },
+  "repo_hazard": "tank/runscript.js on main and on this seed is the v8.6 net_08 TEST file (sha256 e2a26cd7...), not MAIN v7 (f3cc65aa...). ./scripts/submit.sh tank from main would post that net to MAIN."
+}

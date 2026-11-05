@@ -1,0 +1,3419 @@
+{
+ "kind": "dig",
+ "doc": "docs/tank/DIG_sc1.md",
+ "date": "2026-11-05",
+ "branch": "cursor/tank-fresh-opinion-70f6 -> seed/v8-v11-hybrid",
+ "tip": "none. Nothing posted; MAIN v7 held; tank/runscript.js and tip.json untouched.",
+ "why": "Follow OPINION_v8_fresh.md: tune a parameterized official controller on simulated place against a field-shaped pool (CPU only).",
+ "what": "tank/scripted: frozen v8.12a engine, slim harness, sc.js (35 knobs), field pool, screen + CMA-ES tuner, gates, TEST builder, guarded TEST poster, read-only live rating.",
+ "instrument": {
+  "engine": {
+   "upstream": {
+    "branch": "train/tank-v8.12",
+    "commit": "561ba1d",
+    "path": "tank/v8/"
+   },
+   "rewrite": "sed 's/tank\\.v8\\b/tank.scripted.engine/g' (import lines only; platform_maps.json copied as is)",
+   "files": {
+    "sim.py": {
+     "upstream_sha256": "a4ab7c3a39f9a28d85c68b9b991b9faecffc790db6d96c7f6e886a3606134503",
+     "sha256": "277912cafd8e57299409611b0b3dabeb5ee4d639e24eafc2a68270cd9dacedc1"
+    },
+    "arena.py": {
+     "upstream_sha256": "c3dd1b64e54c3fce541e9e9299421cdf9514105c4b492f3220bcbc5a7cd8504e",
+     "sha256": "145f3d633f09995cb08a5112769f13e7ad289b3164e3a7a7cda97eb37b2200de"
+    },
+    "ricochet.py": {
+     "upstream_sha256": "0e0b0d7d35170d288b657a7ae77f008699cdfbdc606b544df979d276df68591f",
+     "sha256": "1a9b0d02d8cc5385379957b7dd9f5ca112244125eac4948bc70a842de8b5d19a"
+    },
+    "constants.py": {
+     "upstream_sha256": "538b8771b435996308713fd61e0ce947f1492a34c3f1f97031d2981e14131aef",
+     "sha256": "b851b3d621ff9a495d685f4fe42f72c83ee3f5eaabeef42631ff3434efdd9a15"
+    },
+    "reward.py": {
+     "upstream_sha256": "0ec1afa5a86ad31ef671eaa5ce06cc63812601457b9f78fd5a4348cc504a5b24",
+     "sha256": "07d86ff38bb74b09c5fb8a8298a293c15da1136ca12abfdf41c3bcad582dda8f"
+    },
+    "actions.py": {
+     "upstream_sha256": "4a984cd750acf106fe7042a68db24f234c2e5e5227943cdc31281cfe08ef09de",
+     "sha256": "a8f49ffdee8f56b5d22e6d9b4c93a67d030971dbafdee41ce4fbedad051f6da2"
+    },
+    "platform_maps.json": {
+     "upstream_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+     "sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2"
+    }
+   },
+   "bots": {
+    "v5.js": "20c1914c63ead5647cc2fddb1b4077055036f2e8e5d3aec9ee81e45dee365257",
+    "v6.js": "5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d",
+    "v7.js": "f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719",
+    "edge.js": "5438510d19637c2c8c6d881648d675964e7cbcec7d8a52d643775e5154c5d9db",
+    "hunter.js": "540c209e61756a33a0661e2ca559331bbbdeef5c336a9dea2f9630abb1fbf7b3"
+   }
+  },
+  "freeze_check_vs_trainer": {
+   "controller": {
+    "cand": "controller",
+    "matches": 300,
+    "identical": 300,
+    "fields": [
+     "place",
+     "score",
+     "stars",
+     "kills",
+     "deaths",
+     "lives",
+     "shots",
+     "hp",
+     "alive_ticks",
+     "loadout"
+    ],
+    "seed_base": 61000000
+   },
+   "edge": {
+    "cand": "edge",
+    "matches": 72,
+    "identical": 72,
+    "fields": [
+     "place",
+     "score",
+     "stars",
+     "kills",
+     "deaths",
+     "lives",
+     "shots",
+     "hp",
+     "alive_ticks",
+     "loadout"
+    ],
+    "seed_base": 61000000
+   },
+   "hunter": {
+    "cand": "hunter",
+    "matches": 72,
+    "identical": 72,
+    "fields": [
+     "place",
+     "score",
+     "stars",
+     "kills",
+     "deaths",
+     "lives",
+     "shots",
+     "hp",
+     "alive_ticks",
+     "loadout"
+    ],
+    "seed_base": 61000000
+   }
+  },
+  "trainer_path_cand_loadouts": {
+   "controller": [
+    "shield"
+   ],
+   "edge": [
+    "pierce"
+   ],
+   "hunter": [
+    "boost"
+   ]
+  },
+  "opinion_gate_reproduction": {
+   "n_seeds": 200,
+   "mean_delta": -0.53625,
+   "se_delta": 0.05026304863206116,
+   "ucb_delta": -0.4535672850002594,
+   "z": 1.645,
+   "min_seeds": 200,
+   "pass": true,
+   "design": "A = rotate([cand, v7, v5, v6], r), B = rotate([v7', v7, v5, v6], r), same match seed",
+   "seed_base": 61000000,
+   "delta_by_rotation": [
+    -0.49,
+    -0.655,
+    -0.545,
+    -0.455
+   ],
+   "cand": {
+    "n": 800,
+    "place": 2.03875,
+    "se_place": 0.03465814522826242,
+    "stars": 3.95625,
+    "kills": 3.37,
+    "deaths": 2.005,
+    "lives": 0.995,
+    "score": 20.0125,
+    "errors": 0
+   },
+   "v7_same_seat": {
+    "n": 800,
+    "place": 2.575,
+    "se_place": 0.038663125799924355,
+    "stars": 3.3875,
+    "kills": 2.63,
+    "deaths": 2.66125,
+    "lives": 0.33875,
+    "score": 15.3425,
+    "errors": 0
+   },
+   "one_v_three": {
+    "n": 400,
+    "place": 1.8975,
+    "se_place": 0.048330362452986976,
+    "stars": 4.735,
+    "kills": 3.405,
+    "deaths": 1.9575,
+    "lives": 1.0425,
+    "score": 21.77,
+    "errors": 0
+   },
+   "cand_spec": "controller"
+  }
+ },
+ "sc_parity_vs_controller": {
+  "mode": "parity",
+  "a": "tank/baselines/controller.js",
+  "b": "tank/scripted/sc.js (defaults)",
+  "recorded_as": "controller",
+  "matches": 30,
+  "calls": 6812,
+  "seed_base": 91000000,
+  "throws_a": 0,
+  "throws_b": 0,
+  "mismatches": 0,
+  "first_mismatches": [],
+  "node_ms_mean": 0.06863476218438096,
+  "node_ms_p99": 0.87,
+  "node_ms_max": 7.628
+ },
+ "screen": {
+  "design": "one knob off the defaults; every variant and stock controller on the same tables (paired)",
+  "seed_base": 69000000,
+  "tables": 96,
+  "kinds": {
+   "tier": 33,
+   "ctrl": 25,
+   "field": 38
+  },
+  "controller": {
+   "place": 2.3125,
+   "stars": 4.010416666666667,
+   "kills": 3.1458333333333335,
+   "deaths": 2.375,
+   "lives": 0.625,
+   "errors": 0
+  },
+  "variants": [
+   {
+    "knob": "dodge",
+    "value": 0,
+    "default": 1,
+    "mean_delta": -0.4583333333333333,
+    "se_delta": 0.13484613280388788,
+    "stars": 4.875,
+    "kills": 3.5,
+    "deaths": 2.0625,
+    "lives": 0.9375,
+    "errors": 0
+   },
+   {
+    "knob": "approachR",
+    "value": 0,
+    "default": 6,
+    "mean_delta": -0.34375,
+    "se_delta": 0.12462938478798481,
+    "stars": 4.947916666666667,
+    "kills": 3.375,
+    "deaths": 2.1458333333333335,
+    "lives": 0.8541666666666666,
+    "errors": 0
+   },
+   {
+    "knob": "skillLineR",
+    "value": 4,
+    "default": 0,
+    "mean_delta": -0.3229166666666667,
+    "se_delta": 0.12345074277546032,
+    "stars": 4.604166666666667,
+    "kills": 3.4583333333333335,
+    "deaths": 2.1666666666666665,
+    "lives": 0.8333333333333334,
+    "errors": 0
+   },
+   {
+    "knob": "threatLook",
+    "value": 4,
+    "default": 8,
+    "mean_delta": -0.19791666666666666,
+    "se_delta": 0.10219068826955732,
+    "stars": 4.572916666666667,
+    "kills": 3.34375,
+    "deaths": 2.2395833333333335,
+    "lives": 0.7604166666666666,
+    "errors": 0
+   },
+   {
+    "knob": "ammoAt",
+    "value": 1,
+    "default": 2,
+    "mean_delta": -0.19791666666666666,
+    "se_delta": 0.12792180971431263,
+    "stars": 4.791666666666667,
+    "kills": 3.3125,
+    "deaths": 2.34375,
+    "lives": 0.65625,
+    "errors": 0
+   },
+   {
+    "knob": "starSteps",
+    "value": 12,
+    "default": 999,
+    "mean_delta": -0.17708333333333334,
+    "se_delta": 0.07550239868773927,
+    "stars": 4.458333333333333,
+    "kills": 3.34375,
+    "deaths": 2.34375,
+    "lives": 0.65625,
+    "errors": 0
+   },
+   {
+    "knob": "repairFirstHp",
+    "value": 1,
+    "default": 0,
+    "mean_delta": -0.17708333333333334,
+    "se_delta": 0.07974024670418596,
+    "stars": 4.010416666666667,
+    "kills": 3.3229166666666665,
+    "deaths": 2.1979166666666665,
+    "lives": 0.8020833333333334,
+    "errors": 0
+   },
+   {
+    "knob": "holdR",
+    "value": 4,
+    "default": 2.5,
+    "mean_delta": -0.16666666666666666,
+    "se_delta": 0.1425539807472965,
+    "stars": 4.583333333333333,
+    "kills": 3.1979166666666665,
+    "deaths": 2.2395833333333335,
+    "lives": 0.7604166666666666,
+    "errors": 0
+   },
+   {
+    "knob": "lineStep",
+    "value": 4,
+    "default": 0,
+    "mean_delta": -0.16666666666666666,
+    "se_delta": 0.14332109290859674,
+    "stars": 4.229166666666667,
+    "kills": 3.1770833333333335,
+    "deaths": 2.2291666666666665,
+    "lives": 0.7708333333333334,
+    "errors": 0
+   },
+   {
+    "knob": "approachCenterR",
+    "value": 8,
+    "default": 4,
+    "mean_delta": -0.14583333333333334,
+    "se_delta": 0.1127596094892304,
+    "stars": 3.5416666666666665,
+    "kills": 3.1979166666666665,
+    "deaths": 2.3020833333333335,
+    "lives": 0.6979166666666666,
+    "errors": 0
+   },
+   {
+    "knob": "skillRivalD",
+    "value": 4,
+    "default": 99,
+    "mean_delta": -0.13541666666666666,
+    "se_delta": 0.0408779518132262,
+    "stars": 4.0625,
+    "kills": 3.21875,
+    "deaths": 2.28125,
+    "lives": 0.71875,
+    "errors": 0
+   },
+   {
+    "knob": "fireRange",
+    "value": 10,
+    "default": 7,
+    "mean_delta": -0.125,
+    "se_delta": 0.07140507132218493,
+    "stars": 4.1875,
+    "kills": 3.1354166666666665,
+    "deaths": 2.2604166666666665,
+    "lives": 0.7395833333333334,
+    "errors": 0
+   },
+   {
+    "knob": "repairSteps",
+    "value": 8,
+    "default": 999,
+    "mean_delta": -0.10416666666666667,
+    "se_delta": 0.10095939633140806,
+    "stars": 4.302083333333333,
+    "kills": 3.1041666666666665,
+    "deaths": 2.6145833333333335,
+    "lives": 0.3854166666666667,
+    "errors": 0
+   },
+   {
+    "knob": "approachR",
+    "value": 10,
+    "default": 6,
+    "mean_delta": -0.10416666666666667,
+    "se_delta": 0.08820725030204687,
+    "stars": 4.072916666666667,
+    "kills": 3.3020833333333335,
+    "deaths": 2.3333333333333335,
+    "lives": 0.6666666666666666,
+    "errors": 0
+   },
+   {
+    "knob": "lowRetreatHp",
+    "value": 1,
+    "default": 0,
+    "mean_delta": -0.10416666666666667,
+    "se_delta": 0.10930318235309809,
+    "stars": 4.270833333333333,
+    "kills": 3.0625,
+    "deaths": 2.28125,
+    "lives": 0.71875,
+    "errors": 0
+   },
+   {
+    "knob": "threatLook",
+    "value": 12,
+    "default": 8,
+    "mean_delta": -0.09375,
+    "se_delta": 0.08770730455286962,
+    "stars": 3.90625,
+    "kills": 3.1458333333333335,
+    "deaths": 2.2916666666666665,
+    "lives": 0.7083333333333334,
+    "errors": 0
+   },
+   {
+    "knob": "threatR",
+    "value": 0.4,
+    "default": 0.6,
+    "mean_delta": -0.08333333333333333,
+    "se_delta": 0.06567241047103434,
+    "stars": 4.072916666666667,
+    "kills": 3.1666666666666665,
+    "deaths": 2.3333333333333335,
+    "lives": 0.6666666666666666,
+    "errors": 0
+   },
+   {
+    "knob": "holdR",
+    "value": 1.5,
+    "default": 2.5,
+    "mean_delta": -0.08333333333333333,
+    "se_delta": 0.09326752065621086,
+    "stars": 4.197916666666667,
+    "kills": 3.03125,
+    "deaths": 2.3125,
+    "lives": 0.6875,
+    "errors": 0
+   },
+   {
+    "knob": "ammoAt",
+    "value": 3,
+    "default": 2,
+    "mean_delta": -0.07291666666666667,
+    "se_delta": 0.11869612505191217,
+    "stars": 3.7604166666666665,
+    "kills": 3.0,
+    "deaths": 2.0833333333333335,
+    "lives": 0.9166666666666666,
+    "errors": 0
+   },
+   {
+    "knob": "turnAware",
+    "value": 1,
+    "default": 0,
+    "mean_delta": -0.07291666666666667,
+    "se_delta": 0.14678184647025116,
+    "stars": 4.322916666666667,
+    "kills": 3.2916666666666665,
+    "deaths": 2.3645833333333335,
+    "lives": 0.6354166666666666,
+    "errors": 0
+   },
+   {
+    "knob": "fireCdMax",
+    "value": 3,
+    "default": 1,
+    "mean_delta": -0.0625,
+    "se_delta": 0.1297876977653432,
+    "stars": 3.3645833333333335,
+    "kills": 3.3020833333333335,
+    "deaths": 2.4791666666666665,
+    "lives": 0.5208333333333334,
+    "errors": 0
+   },
+   {
+    "knob": "repairHp",
+    "value": 3,
+    "default": 2,
+    "mean_delta": -0.0625,
+    "se_delta": 0.12373260997784628,
+    "stars": 3.7916666666666665,
+    "kills": 3.0729166666666665,
+    "deaths": 2.2291666666666665,
+    "lives": 0.7708333333333334,
+    "errors": 0
+   },
+   {
+    "knob": "ammoAt",
+    "value": 0,
+    "default": 2,
+    "mean_delta": -0.0625,
+    "se_delta": 0.15160869819512682,
+    "stars": 4.447916666666667,
+    "kills": 2.9270833333333335,
+    "deaths": 2.5208333333333335,
+    "lives": 0.4791666666666667,
+    "errors": 0
+   },
+   {
+    "knob": "approachHpMin",
+    "value": 2,
+    "default": 0,
+    "mean_delta": -0.052083333333333336,
+    "se_delta": 0.1008405372952183,
+    "stars": 4.395833333333333,
+    "kills": 3.09375,
+    "deaths": 2.2916666666666665,
+    "lives": 0.7083333333333334,
+    "errors": 0
+   },
+   {
+    "knob": "skillOnThreat",
+    "value": 0,
+    "default": 1,
+    "mean_delta": -0.041666666666666664,
+    "se_delta": 0.1290286472565899,
+    "stars": 4.177083333333333,
+    "kills": 2.8541666666666665,
+    "deaths": 2.34375,
+    "lives": 0.65625,
+    "errors": 0
+   },
+   {
+    "knob": "skillHp",
+    "value": 0,
+    "default": 2,
+    "mean_delta": -0.041666666666666664,
+    "se_delta": 0.1229361789448788,
+    "stars": 4.229166666666667,
+    "kills": 2.9270833333333335,
+    "deaths": 2.40625,
+    "lives": 0.59375,
+    "errors": 0
+   },
+   {
+    "knob": "skillHp",
+    "value": 3,
+    "default": 2,
+    "mean_delta": -0.041666666666666664,
+    "se_delta": 0.12817602571171982,
+    "stars": 4.21875,
+    "kills": 2.9375,
+    "deaths": 2.3645833333333335,
+    "lives": 0.6354166666666666,
+    "errors": 0
+   },
+   {
+    "knob": "repairHp",
+    "value": 1,
+    "default": 2,
+    "mean_delta": -0.020833333333333332,
+    "se_delta": 0.11468795064605439,
+    "stars": 4.333333333333333,
+    "kills": 2.9166666666666665,
+    "deaths": 2.6458333333333335,
+    "lives": 0.3541666666666667,
+    "errors": 0
+   },
+   {
+    "knob": "ammoSteps",
+    "value": 8,
+    "default": 999,
+    "mean_delta": -0.020833333333333332,
+    "se_delta": 0.11468795064605439,
+    "stars": 3.875,
+    "kills": 3.0729166666666665,
+    "deaths": 2.5416666666666665,
+    "lives": 0.4583333333333333,
+    "errors": 0
+   },
+   {
+    "knob": "approachCenterR",
+    "value": 2,
+    "default": 4,
+    "mean_delta": -0.020833333333333332,
+    "se_delta": 0.14954548585357327,
+    "stars": 4.135416666666667,
+    "kills": 2.9791666666666665,
+    "deaths": 2.4270833333333335,
+    "lives": 0.5729166666666666,
+    "errors": 0
+   },
+   {
+    "knob": "hitFloor",
+    "value": 1,
+    "default": 0,
+    "mean_delta": -0.020833333333333332,
+    "se_delta": 0.09931692876434144,
+    "stars": 4.21875,
+    "kills": 2.9895833333333335,
+    "deaths": 2.3020833333333335,
+    "lives": 0.6979166666666666,
+    "errors": 0
+   },
+   {
+    "knob": "skipGuarded",
+    "value": 1,
+    "default": 0,
+    "mean_delta": -0.010416666666666666,
+    "se_delta": 0.04316124313961225,
+    "stars": 3.9479166666666665,
+    "kills": 3.0416666666666665,
+    "deaths": 2.375,
+    "lives": 0.625,
+    "errors": 0
+   },
+   {
+    "knob": "threatR",
+    "value": 0.9,
+    "default": 0.6,
+    "mean_delta": 0.0,
+    "se_delta": 0.0,
+    "stars": 4.010416666666667,
+    "kills": 3.1458333333333335,
+    "deaths": 2.375,
+    "lives": 0.625,
+    "errors": 0
+   },
+   {
+    "knob": "earlyNoTrade",
+    "value": 120,
+    "default": 0,
+    "mean_delta": 0.0,
+    "se_delta": 0.14126620385243313,
+    "stars": 3.9583333333333335,
+    "kills": 2.8645833333333335,
+    "deaths": 2.4583333333333335,
+    "lives": 0.5416666666666666,
+    "errors": 0
+   },
+   {
+    "knob": "dodgeShielded",
+    "value": 1,
+    "default": 0,
+    "mean_delta": 0.010416666666666666,
+    "se_delta": 0.12166137185066095,
+    "stars": 4.354166666666667,
+    "kills": 3.2395833333333335,
+    "deaths": 2.3854166666666665,
+    "lives": 0.6145833333333334,
+    "errors": 0
+   },
+   {
+    "knob": "fireCdMax",
+    "value": 0,
+    "default": 1,
+    "mean_delta": 0.010416666666666666,
+    "se_delta": 0.13612332487866802,
+    "stars": 4.15625,
+    "kills": 2.7604166666666665,
+    "deaths": 2.40625,
+    "lives": 0.59375,
+    "errors": 0
+   },
+   {
+    "knob": "oneCast",
+    "value": 1,
+    "default": 0,
+    "mean_delta": 0.020833333333333332,
+    "se_delta": 0.033044250855782546,
+    "stars": 4.020833333333333,
+    "kills": 3.09375,
+    "deaths": 2.3958333333333335,
+    "lives": 0.6041666666666666,
+    "errors": 0
+   },
+   {
+    "knob": "starRace",
+    "value": 1,
+    "default": 0,
+    "mean_delta": 0.020833333333333332,
+    "se_delta": 0.13651293771559783,
+    "stars": 3.7916666666666665,
+    "kills": 2.96875,
+    "deaths": 2.21875,
+    "lives": 0.78125,
+    "errors": 0
+   },
+   {
+    "knob": "coverWait",
+    "value": 1,
+    "default": 0,
+    "mean_delta": 0.020833333333333332,
+    "se_delta": 0.039121848190594895,
+    "stars": 3.9375,
+    "kills": 3.09375,
+    "deaths": 2.4166666666666665,
+    "lives": 0.5833333333333334,
+    "errors": 0
+   },
+   {
+    "knob": "waitTicks",
+    "value": 1,
+    "default": 2,
+    "mean_delta": 0.03125,
+    "se_delta": 0.03458121955070462,
+    "stars": 3.9583333333333335,
+    "kills": 3.1145833333333335,
+    "deaths": 2.375,
+    "lives": 0.625,
+    "errors": 0
+   },
+   {
+    "knob": "fireRange",
+    "value": 4,
+    "default": 7,
+    "mean_delta": 0.07291666666666667,
+    "se_delta": 0.1467818464702511,
+    "stars": 4.010416666666667,
+    "kills": 2.84375,
+    "deaths": 2.53125,
+    "lives": 0.46875,
+    "errors": 0
+   },
+   {
+    "knob": "fireAmmoMin",
+    "value": 2,
+    "default": 1,
+    "mean_delta": 0.09375,
+    "se_delta": 0.08770730455286962,
+    "stars": 3.7604166666666665,
+    "kills": 2.9791666666666665,
+    "deaths": 2.3645833333333335,
+    "lives": 0.6354166666666666,
+    "errors": 0
+   },
+   {
+    "knob": "waitTicks",
+    "value": 4,
+    "default": 2,
+    "mean_delta": 0.09375,
+    "se_delta": 0.03939822831977147,
+    "stars": 3.8645833333333335,
+    "kills": 2.9895833333333335,
+    "deaths": 2.4583333333333335,
+    "lives": 0.5416666666666666,
+    "errors": 0
+   },
+   {
+    "knob": "stride",
+    "value": 2,
+    "default": 1,
+    "mean_delta": 0.2604166666666667,
+    "se_delta": 0.13429869144333395,
+    "stars": 3.4375,
+    "kills": 2.53125,
+    "deaths": 2.5833333333333335,
+    "lives": 0.4166666666666667,
+    "errors": 0
+   },
+   {
+    "knob": "skipShielded",
+    "value": 1,
+    "default": 0,
+    "mean_delta": 0.3333333333333333,
+    "se_delta": 0.13706403506245665,
+    "stars": 3.59375,
+    "kills": 2.5520833333333335,
+    "deaths": 2.5729166666666665,
+    "lives": 0.4270833333333333,
+    "errors": 0
+   }
+  ]
+ },
+ "screen_combined": {
+  "params": {
+   "dodge": 0,
+   "approachR": 0,
+   "skillLineR": 4,
+   "starSteps": 12,
+   "repairFirstHp": 1,
+   "skillRivalD": 4
+  },
+  "rule": "screen_96: every one-knob change with mean_delta / se_delta <= -2, combined"
+ },
+ "cma": {
+  "settings": {
+   "gens": 36,
+   "tables_per_gen": 80,
+   "popsize": 14,
+   "sigma0": 0.2,
+   "seed": 1,
+   "seed_base": 70000000,
+   "matches": 46080,
+   "seconds": 4052.771840942999
+  },
+  "final_mean_params": {
+   "threatLook": 14,
+   "threatR": 0.449,
+   "skillOnThreat": 1,
+   "skillHp": 1,
+   "skillRivalD": 9.421,
+   "oneCast": 1,
+   "dodge": 1,
+   "dodgeShielded": 1,
+   "fireRange": 8.353,
+   "fireCdMax": 2,
+   "fireAmmoMin": 1,
+   "skipGuarded": 0,
+   "skipShielded": 0,
+   "starSteps": 27,
+   "repairHp": 2,
+   "repairSteps": 16,
+   "ammoAt": 1,
+   "ammoSteps": 999,
+   "approachR": 0.0,
+   "approachCenterR": 4.44,
+   "approachHpMin": 2,
+   "holdR": 6.0,
+   "waitTicks": 2,
+   "stride": 1,
+   "skillLineR": 2,
+   "hitFloor": 0.581,
+   "earlyNoTrade": 21,
+   "starRace": 0,
+   "starRaceMargin": -1,
+   "repairFirstHp": 1,
+   "turnAware": 1,
+   "lineStep": 1,
+   "lowRetreatHp": 0,
+   "retreatR": 3.284,
+   "coverWait": 1
+  },
+  "final_vs_controller": {
+   "threatLook": 14,
+   "threatR": 0.449,
+   "skillHp": 1,
+   "skillRivalD": 9.421,
+   "oneCast": 1,
+   "dodgeShielded": 1,
+   "fireRange": 8.353,
+   "fireCdMax": 2,
+   "starSteps": 27,
+   "repairSteps": 16,
+   "ammoAt": 1,
+   "approachR": 0.0,
+   "approachCenterR": 4.44,
+   "approachHpMin": 2,
+   "holdR": 6.0,
+   "skillLineR": 2,
+   "hitFloor": 0.581,
+   "earlyNoTrade": 21,
+   "starRaceMargin": -1,
+   "repairFirstHp": 1,
+   "turnAware": 1,
+   "lineStep": 1,
+   "retreatR": 3.284,
+   "coverWait": 1
+  },
+  "history": [
+   {
+    "gen": 0,
+    "sigma": 0.2,
+    "mean_place": 2.05,
+    "controller_place": 2.05,
+    "mean_minus_controller": 0.0,
+    "se_mean_minus_controller": 0.0,
+    "fit_best": 1.8640126711654064,
+    "fit_median": 2.5367736833200634,
+    "mean_side": {
+     "stars": 4.4875,
+     "kills": 3.375,
+     "deaths": 2.2625,
+     "lives": 0.7375,
+     "errors": 0
+    },
+    "seconds": 114.15367508599957,
+    "mean_params": {}
+   },
+   {
+    "gen": 1,
+    "sigma": 0.18832580766703177,
+    "mean_place": 2.1375,
+    "controller_place": 2.2625,
+    "mean_minus_controller": -0.125,
+    "se_mean_minus_controller": 0.1449301446747468,
+    "fit_best": 1.9779695745022157,
+    "fit_median": 2.467181119958216,
+    "mean_side": {
+     "stars": 5.2,
+     "kills": 3.15,
+     "deaths": 2.3,
+     "lives": 0.7,
+     "errors": 0
+    },
+    "seconds": 105.79481428800045,
+    "mean_params": {
+     "threatLook": 7,
+     "fireRange": 7.932,
+     "starSteps": 37,
+     "ammoSteps": 28,
+     "approachR": 2.763,
+     "approachCenterR": 4.73,
+     "holdR": 2.495,
+     "hitFloor": 0.014,
+     "earlyNoTrade": 37,
+     "starRaceMargin": 1,
+     "lineStep": 1,
+     "retreatR": 3.407
+    }
+   },
+   {
+    "gen": 2,
+    "sigma": 0.17923973351403882,
+    "mean_place": 1.95,
+    "controller_place": 2.1875,
+    "mean_minus_controller": -0.2375,
+    "se_mean_minus_controller": 0.17721808598447278,
+    "fit_best": 2.123562620132947,
+    "fit_median": 2.474305500932351,
+    "mean_side": {
+     "stars": 4.625,
+     "kills": 3.2375,
+     "deaths": 2.2,
+     "lives": 0.8,
+     "errors": 0
+    },
+    "seconds": 106.61255752899979,
+    "mean_params": {
+     "threatLook": 9,
+     "threatR": 0.692,
+     "dodgeShielded": 1,
+     "fireRange": 7.874,
+     "ammoSteps": 26,
+     "approachR": 2.285,
+     "approachCenterR": 4.22,
+     "holdR": 3.125,
+     "hitFloor": 0.093,
+     "earlyNoTrade": 15,
+     "starRaceMargin": 1,
+     "lineStep": 1,
+     "retreatR": 4.488
+    }
+   },
+   {
+    "gen": 3,
+    "sigma": 0.1755091792226671,
+    "mean_place": 1.8375,
+    "controller_place": 2.05,
+    "mean_minus_controller": -0.2125,
+    "se_mean_minus_controller": 0.1430828630416743,
+    "fit_best": 2.1513262187753677,
+    "fit_median": 2.408103204384542,
+    "mean_side": {
+     "stars": 5.1,
+     "kills": 3.5875,
+     "deaths": 2.025,
+     "lives": 0.975,
+     "errors": 0
+    },
+    "seconds": 115.21874638400004,
+    "mean_params": {
+     "threatLook": 10,
+     "threatR": 0.721,
+     "dodgeShielded": 1,
+     "fireRange": 8.831,
+     "starSteps": 40,
+     "ammoSteps": 27,
+     "approachR": 0.61,
+     "approachCenterR": 3.401,
+     "approachHpMin": 1,
+     "holdR": 2.914,
+     "hitFloor": 0.047,
+     "starRaceMargin": 1,
+     "repairFirstHp": 1,
+     "lineStep": 2,
+     "retreatR": 4.581
+    }
+   },
+   {
+    "gen": 4,
+    "sigma": 0.17134933834132235,
+    "mean_place": 1.7,
+    "controller_place": 2.1625,
+    "mean_minus_controller": -0.4625,
+    "se_mean_minus_controller": 0.15502526335562536,
+    "fit_best": 1.7976555667356444,
+    "fit_median": 2.3143255628567587,
+    "mean_side": {
+     "stars": 4.95,
+     "kills": 3.7125,
+     "deaths": 2.0,
+     "lives": 1.0,
+     "errors": 0
+    },
+    "seconds": 114.26455760599947,
+    "mean_params": {
+     "threatLook": 11,
+     "threatR": 0.722,
+     "skillHp": 3,
+     "dodgeShielded": 1,
+     "fireRange": 8.714,
+     "fireCdMax": 2,
+     "starSteps": 34,
+     "ammoSteps": 24,
+     "approachR": 2.176,
+     "approachCenterR": 4.049,
+     "approachHpMin": 1,
+     "holdR": 2.648,
+     "lineStep": 2,
+     "lowRetreatHp": 1,
+     "retreatR": 4.062
+    }
+   },
+   {
+    "gen": 5,
+    "sigma": 0.16719823909349468,
+    "mean_place": 1.6375,
+    "controller_place": 2.1375,
+    "mean_minus_controller": -0.5,
+    "se_mean_minus_controller": 0.12324720450266416,
+    "fit_best": 1.7554477980776018,
+    "fit_median": 2.359682437416109,
+    "mean_side": {
+     "stars": 4.875,
+     "kills": 3.775,
+     "deaths": 1.875,
+     "lives": 1.125,
+     "errors": 0
+    },
+    "seconds": 112.09341812799994,
+    "mean_params": {
+     "threatLook": 10,
+     "threatR": 0.661,
+     "fireRange": 9.664,
+     "fireCdMax": 2,
+     "starSteps": 32,
+     "ammoSteps": 25,
+     "approachR": 2.721,
+     "approachCenterR": 4.287,
+     "approachHpMin": 1,
+     "holdR": 3.413,
+     "starRaceMargin": -1,
+     "lineStep": 1,
+     "lowRetreatHp": 1,
+     "retreatR": 3.793
+    }
+   },
+   {
+    "gen": 6,
+    "sigma": 0.16455736331004026,
+    "mean_place": 1.8625,
+    "controller_place": 2.3375,
+    "mean_minus_controller": -0.475,
+    "se_mean_minus_controller": 0.1466665467970358,
+    "fit_best": 1.6615667699869923,
+    "fit_median": 2.2270249797393538,
+    "mean_side": {
+     "stars": 4.3625,
+     "kills": 3.75,
+     "deaths": 1.9,
+     "lives": 1.1,
+     "errors": 0
+    },
+    "seconds": 116.1234239559999,
+    "mean_params": {
+     "threatLook": 10,
+     "threatR": 0.638,
+     "skillHp": 1,
+     "fireRange": 9.912,
+     "fireCdMax": 2,
+     "starSteps": 34,
+     "repairSteps": 26,
+     "ammoSteps": 23,
+     "approachR": 3.172,
+     "approachCenterR": 3.693,
+     "approachHpMin": 1,
+     "holdR": 3.959,
+     "waitTicks": 1,
+     "hitFloor": 0.172,
+     "starRaceMargin": -1,
+     "lineStep": 1,
+     "lowRetreatHp": 1,
+     "retreatR": 3.411
+    }
+   },
+   {
+    "gen": 7,
+    "sigma": 0.16289831128068474,
+    "mean_place": 1.8875,
+    "controller_place": 2.1625,
+    "mean_minus_controller": -0.275,
+    "se_mean_minus_controller": 0.15403332698732705,
+    "fit_best": 1.8577897758486897,
+    "fit_median": 2.01583208162432,
+    "mean_side": {
+     "stars": 4.1125,
+     "kills": 3.625,
+     "deaths": 1.8125,
+     "lives": 1.1875,
+     "errors": 0
+    },
+    "seconds": 122.63183865999963,
+    "mean_params": {
+     "threatLook": 10,
+     "threatR": 0.612,
+     "skillHp": 1,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 10.135,
+     "fireCdMax": 2,
+     "starSteps": 31,
+     "repairSteps": 24,
+     "ammoSteps": 24,
+     "approachR": 3.534,
+     "approachCenterR": 4.675,
+     "approachHpMin": 1,
+     "holdR": 4.248,
+     "skillLineR": 1,
+     "hitFloor": 0.122,
+     "starRaceMargin": -1,
+     "repairFirstHp": 1,
+     "retreatR": 3.628
+    }
+   },
+   {
+    "gen": 8,
+    "sigma": 0.1614180440520808,
+    "mean_place": 1.8125,
+    "controller_place": 2.2125,
+    "mean_minus_controller": -0.4,
+    "se_mean_minus_controller": 0.16744543792992483,
+    "fit_best": 1.8896296404983184,
+    "fit_median": 2.2892770392684634,
+    "mean_side": {
+     "stars": 4.275,
+     "kills": 3.85,
+     "deaths": 1.7375,
+     "lives": 1.2625,
+     "errors": 0
+    },
+    "seconds": 120.10598454199953,
+    "mean_params": {
+     "threatLook": 9,
+     "threatR": 0.625,
+     "skillHp": 1,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 11.075,
+     "fireCdMax": 2,
+     "starSteps": 29,
+     "repairSteps": 29,
+     "ammoSteps": 24,
+     "approachR": 2.894,
+     "approachCenterR": 5.056,
+     "approachHpMin": 1,
+     "holdR": 4.246,
+     "skillLineR": 1,
+     "hitFloor": 0.131,
+     "repairFirstHp": 1,
+     "retreatR": 3.55
+    }
+   },
+   {
+    "gen": 9,
+    "sigma": 0.1623921629395716,
+    "mean_place": 1.7625,
+    "controller_place": 2.1875,
+    "mean_minus_controller": -0.425,
+    "se_mean_minus_controller": 0.13753595617330885,
+    "fit_best": 1.8517199797052637,
+    "fit_median": 2.1678966048860966,
+    "mean_side": {
+     "stars": 4.0125,
+     "kills": 3.8625,
+     "deaths": 1.8,
+     "lives": 1.2,
+     "errors": 0
+    },
+    "seconds": 108.44339110300007,
+    "mean_params": {
+     "threatLook": 9,
+     "threatR": 0.612,
+     "skillHp": 1,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 12.0,
+     "fireCdMax": 2,
+     "starSteps": 25,
+     "repairSteps": 29,
+     "ammoSteps": 24,
+     "approachR": 2.528,
+     "approachCenterR": 5.233,
+     "approachHpMin": 2,
+     "holdR": 3.865,
+     "hitFloor": 0.251,
+     "repairFirstHp": 1,
+     "lowRetreatHp": 1,
+     "retreatR": 3.442
+    }
+   },
+   {
+    "gen": 10,
+    "sigma": 0.16364850196952146,
+    "mean_place": 1.5625,
+    "controller_place": 2.3875,
+    "mean_minus_controller": -0.825,
+    "se_mean_minus_controller": 0.1409450471961109,
+    "fit_best": 1.774463114852166,
+    "fit_median": 2.129949720496234,
+    "mean_side": {
+     "stars": 4.4625,
+     "kills": 4.1625,
+     "deaths": 1.575,
+     "lives": 1.425,
+     "errors": 0
+    },
+    "seconds": 108.88084971799981,
+    "mean_params": {
+     "threatLook": 9,
+     "threatR": 0.613,
+     "skillHp": 1,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 12.0,
+     "fireCdMax": 2,
+     "starSteps": 21,
+     "repairSteps": 26,
+     "ammoSteps": 23,
+     "approachR": 0.475,
+     "approachCenterR": 4.43,
+     "approachHpMin": 2,
+     "holdR": 4.01,
+     "skillLineR": 1,
+     "hitFloor": 0.278,
+     "earlyNoTrade": 7,
+     "repairFirstHp": 1,
+     "lowRetreatHp": 1,
+     "retreatR": 3.009
+    }
+   },
+   {
+    "gen": 11,
+    "sigma": 0.16505828980507506,
+    "mean_place": 1.8625,
+    "controller_place": 2.1,
+    "mean_minus_controller": -0.2375,
+    "se_mean_minus_controller": 0.1661589048037138,
+    "fit_best": 1.769828187596792,
+    "fit_median": 2.209732356716663,
+    "mean_side": {
+     "stars": 4.1,
+     "kills": 3.775,
+     "deaths": 1.9,
+     "lives": 1.1,
+     "errors": 0
+    },
+    "seconds": 107.22044356100014,
+    "mean_params": {
+     "threatR": 0.629,
+     "skillHp": 1,
+     "skillRivalD": 10.855,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 11.507,
+     "fireCdMax": 3,
+     "starSteps": 22,
+     "repairHp": 3,
+     "repairSteps": 29,
+     "ammoSteps": 25,
+     "approachR": 0.238,
+     "approachCenterR": 4.933,
+     "approachHpMin": 2,
+     "holdR": 4.067,
+     "skillLineR": 1,
+     "hitFloor": 0.346,
+     "earlyNoTrade": 21,
+     "repairFirstHp": 1,
+     "retreatR": 3.117
+    }
+   },
+   {
+    "gen": 12,
+    "sigma": 0.16431482146182946,
+    "mean_place": 1.6875,
+    "controller_place": 1.95,
+    "mean_minus_controller": -0.2625,
+    "se_mean_minus_controller": 0.13750000000000004,
+    "fit_best": 1.7618518696099568,
+    "fit_median": 2.015809066743501,
+    "mean_side": {
+     "stars": 3.925,
+     "kills": 3.9625,
+     "deaths": 1.6625,
+     "lives": 1.3375,
+     "errors": 0
+    },
+    "seconds": 117.59658531100013,
+    "mean_params": {
+     "threatLook": 9,
+     "threatR": 0.623,
+     "skillHp": 1,
+     "skillRivalD": 9.973,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 12.0,
+     "fireCdMax": 3,
+     "starSteps": 23,
+     "repairHp": 3,
+     "repairSteps": 30,
+     "ammoSteps": 28,
+     "approachR": 1.12,
+     "approachCenterR": 4.723,
+     "approachHpMin": 2,
+     "holdR": 4.529,
+     "skillLineR": 2,
+     "hitFloor": 0.374,
+     "earlyNoTrade": 33,
+     "starRaceMargin": -1,
+     "repairFirstHp": 1,
+     "retreatR": 3.809
+    }
+   },
+   {
+    "gen": 13,
+    "sigma": 0.1604969951973945,
+    "mean_place": 1.5625,
+    "controller_place": 2.2875,
+    "mean_minus_controller": -0.725,
+    "se_mean_minus_controller": 0.145583722486975,
+    "fit_best": 1.6646137020219556,
+    "fit_median": 2.08462640819686,
+    "mean_side": {
+     "stars": 4.9125,
+     "kills": 4.2125,
+     "deaths": 1.575,
+     "lives": 1.425,
+     "errors": 0
+    },
+    "seconds": 126.15485644100045,
+    "mean_params": {
+     "threatLook": 9,
+     "threatR": 0.615,
+     "skillHp": 1,
+     "skillRivalD": 11.963,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 11.482,
+     "fireCdMax": 2,
+     "starSteps": 21,
+     "repairSteps": 28,
+     "ammoSteps": 28,
+     "approachR": 1.989,
+     "approachCenterR": 3.982,
+     "approachHpMin": 2,
+     "holdR": 4.549,
+     "skillLineR": 2,
+     "hitFloor": 0.183,
+     "earlyNoTrade": 31,
+     "starRaceMargin": -2,
+     "repairFirstHp": 1,
+     "retreatR": 3.825
+    }
+   },
+   {
+    "gen": 14,
+    "sigma": 0.15792659478248547,
+    "mean_place": 1.6625,
+    "controller_place": 2.375,
+    "mean_minus_controller": -0.7125,
+    "se_mean_minus_controller": 0.15528021832329977,
+    "fit_best": 1.6947543489300079,
+    "fit_median": 1.9872251503692229,
+    "mean_side": {
+     "stars": 4.7625,
+     "kills": 3.8375,
+     "deaths": 1.6125,
+     "lives": 1.3875,
+     "errors": 0
+    },
+    "seconds": 132.80539049900017,
+    "mean_params": {
+     "threatLook": 10,
+     "threatR": 0.64,
+     "skillHp": 1,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 10.757,
+     "fireCdMax": 2,
+     "skipGuarded": 1,
+     "starSteps": 21,
+     "repairSteps": 28,
+     "ammoSteps": 25,
+     "approachR": 2.204,
+     "approachCenterR": 3.385,
+     "approachHpMin": 2,
+     "holdR": 5.057,
+     "skillLineR": 3,
+     "hitFloor": 0.233,
+     "earlyNoTrade": 42,
+     "starRaceMargin": -2,
+     "repairFirstHp": 1,
+     "lowRetreatHp": 1,
+     "retreatR": 3.854
+    }
+   },
+   {
+    "gen": 15,
+    "sigma": 0.15343265102449685,
+    "mean_place": 1.8125,
+    "controller_place": 2.15,
+    "mean_minus_controller": -0.3375,
+    "se_mean_minus_controller": 0.15088740667686915,
+    "fit_best": 1.5940002445489614,
+    "fit_median": 2.0148760753680244,
+    "mean_side": {
+     "stars": 4.1125,
+     "kills": 3.7875,
+     "deaths": 1.6375,
+     "lives": 1.3625,
+     "errors": 0
+    },
+    "seconds": 124.50944980799977,
+    "mean_params": {
+     "threatLook": 9,
+     "threatR": 0.71,
+     "skillHp": 1,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 9.986,
+     "fireCdMax": 3,
+     "fireAmmoMin": 2,
+     "starSteps": 27,
+     "repairHp": 3,
+     "repairSteps": 28,
+     "ammoSteps": 29,
+     "approachR": 2.198,
+     "approachCenterR": 4.265,
+     "approachHpMin": 2,
+     "holdR": 5.069,
+     "waitTicks": 1,
+     "skillLineR": 1,
+     "hitFloor": 0.456,
+     "earlyNoTrade": 29,
+     "starRaceMargin": -2,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "retreatR": 4.766
+    }
+   },
+   {
+    "gen": 16,
+    "sigma": 0.14871315466742532,
+    "mean_place": 2.0,
+    "controller_place": 2.4,
+    "mean_minus_controller": -0.4,
+    "se_mean_minus_controller": 0.16554474709618316,
+    "fit_best": 1.6618273094494156,
+    "fit_median": 2.0096291883026844,
+    "mean_side": {
+     "stars": 3.6875,
+     "kills": 3.8375,
+     "deaths": 1.575,
+     "lives": 1.425,
+     "errors": 0
+    },
+    "seconds": 116.57925293500011,
+    "mean_params": {
+     "threatLook": 9,
+     "threatR": 0.654,
+     "skillHp": 1,
+     "skillRivalD": 11.898,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 10.299,
+     "fireCdMax": 3,
+     "fireAmmoMin": 2,
+     "starSteps": 28,
+     "repairHp": 3,
+     "repairSteps": 25,
+     "ammoSteps": 29,
+     "approachR": 1.459,
+     "approachCenterR": 4.598,
+     "approachHpMin": 2,
+     "holdR": 5.209,
+     "waitTicks": 1,
+     "skillLineR": 2,
+     "hitFloor": 0.295,
+     "earlyNoTrade": 28,
+     "starRaceMargin": -1,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "lowRetreatHp": 1,
+     "retreatR": 4.192
+    }
+   },
+   {
+    "gen": 17,
+    "sigma": 0.14316822168652055,
+    "mean_place": 1.7375,
+    "controller_place": 2.275,
+    "mean_minus_controller": -0.5375,
+    "se_mean_minus_controller": 0.14983508867240794,
+    "fit_best": 1.6024994164622082,
+    "fit_median": 1.8653634784938746,
+    "mean_side": {
+     "stars": 4.4875,
+     "kills": 3.7625,
+     "deaths": 1.4125,
+     "lives": 1.5875,
+     "errors": 0
+    },
+    "seconds": 114.01022379200003,
+    "mean_params": {
+     "threatLook": 9,
+     "threatR": 0.678,
+     "skillHp": 0,
+     "skillRivalD": 11.495,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 9.508,
+     "fireCdMax": 2,
+     "fireAmmoMin": 2,
+     "starSteps": 29,
+     "repairSteps": 25,
+     "approachR": 1.333,
+     "approachCenterR": 5.15,
+     "approachHpMin": 2,
+     "holdR": 5.036,
+     "waitTicks": 1,
+     "skillLineR": 2,
+     "hitFloor": 0.112,
+     "earlyNoTrade": 9,
+     "starRaceMargin": -1,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "lowRetreatHp": 1,
+     "retreatR": 4.225
+    }
+   },
+   {
+    "gen": 18,
+    "sigma": 0.13920755592081693,
+    "mean_place": 1.4875,
+    "controller_place": 2.1625,
+    "mean_minus_controller": -0.675,
+    "se_mean_minus_controller": 0.12800192838737265,
+    "fit_best": 1.6236415934435648,
+    "fit_median": 1.9962238936003769,
+    "mean_side": {
+     "stars": 4.55,
+     "kills": 4.2625,
+     "deaths": 1.3625,
+     "lives": 1.6375,
+     "errors": 0
+    },
+    "seconds": 114.10872313100026,
+    "mean_params": {
+     "threatLook": 9,
+     "threatR": 0.687,
+     "skillHp": 1,
+     "skillRivalD": 11.303,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 8.578,
+     "fireCdMax": 2,
+     "fireAmmoMin": 2,
+     "skipGuarded": 1,
+     "starSteps": 27,
+     "repairSteps": 25,
+     "approachR": 0.79,
+     "approachCenterR": 5.497,
+     "approachHpMin": 2,
+     "holdR": 5.258,
+     "waitTicks": 1,
+     "skillLineR": 2,
+     "hitFloor": 0.091,
+     "starRaceMargin": -2,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "lowRetreatHp": 1,
+     "retreatR": 4.021
+    }
+   },
+   {
+    "gen": 19,
+    "sigma": 0.13468404149789182,
+    "mean_place": 1.675,
+    "controller_place": 2.2,
+    "mean_minus_controller": -0.525,
+    "se_mean_minus_controller": 0.13890963276875137,
+    "fit_best": 1.610094702810955,
+    "fit_median": 1.7688716323090716,
+    "mean_side": {
+     "stars": 4.65,
+     "kills": 3.9875,
+     "deaths": 1.6875,
+     "lives": 1.3125,
+     "errors": 0
+    },
+    "seconds": 116.4045239850002,
+    "mean_params": {
+     "threatR": 0.668,
+     "skillHp": 1,
+     "skillRivalD": 11.145,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 9.027,
+     "fireCdMax": 3,
+     "skipGuarded": 1,
+     "starSteps": 26,
+     "repairSteps": 24,
+     "ammoSteps": 28,
+     "approachR": 0.972,
+     "approachCenterR": 5.449,
+     "approachHpMin": 2,
+     "holdR": 5.083,
+     "waitTicks": 1,
+     "skillLineR": 2,
+     "hitFloor": 0.181,
+     "starRaceMargin": -1,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "retreatR": 4.272
+    }
+   },
+   {
+    "gen": 20,
+    "sigma": 0.13396431779074366,
+    "mean_place": 1.6,
+    "controller_place": 2.2875,
+    "mean_minus_controller": -0.6875,
+    "se_mean_minus_controller": 0.13500322312139276,
+    "fit_best": 1.6684146114542764,
+    "fit_median": 1.8660295702930996,
+    "mean_side": {
+     "stars": 5.0125,
+     "kills": 4.325,
+     "deaths": 1.65,
+     "lives": 1.35,
+     "errors": 0
+    },
+    "seconds": 109.86218881499917,
+    "mean_params": {
+     "threatLook": 9,
+     "threatR": 0.592,
+     "skillHp": 0,
+     "skillRivalD": 11.624,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 8.113,
+     "fireCdMax": 2,
+     "skipGuarded": 1,
+     "starSteps": 25,
+     "repairSteps": 22,
+     "ammoAt": 1,
+     "ammoSteps": 27,
+     "approachR": 0.741,
+     "approachCenterR": 5.287,
+     "approachHpMin": 3,
+     "holdR": 5.775,
+     "waitTicks": 1,
+     "skillLineR": 2,
+     "hitFloor": 0.152,
+     "starRaceMargin": -2,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "retreatR": 4.394
+    }
+   },
+   {
+    "gen": 21,
+    "sigma": 0.13498218480517438,
+    "mean_place": 1.6125,
+    "controller_place": 2.15,
+    "mean_minus_controller": -0.5375,
+    "se_mean_minus_controller": 0.14225105948305136,
+    "fit_best": 1.5188945202918274,
+    "fit_median": 1.8240277568818,
+    "mean_side": {
+     "stars": 4.9875,
+     "kills": 3.725,
+     "deaths": 1.7375,
+     "lives": 1.2625,
+     "errors": 0
+    },
+    "seconds": 110.8596234279994,
+    "mean_params": {
+     "threatR": 0.486,
+     "skillHp": 1,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 7.902,
+     "fireCdMax": 2,
+     "starSteps": 24,
+     "repairSteps": 19,
+     "ammoAt": 1,
+     "ammoSteps": 25,
+     "approachR": 0.0,
+     "approachCenterR": 5.533,
+     "approachHpMin": 3,
+     "holdR": 5.989,
+     "waitTicks": 1,
+     "skillLineR": 2,
+     "hitFloor": 0.084,
+     "starRaceMargin": -1,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "retreatR": 4.474
+    }
+   },
+   {
+    "gen": 22,
+    "sigma": 0.13405329270535785,
+    "mean_place": 1.5875,
+    "controller_place": 2.2125,
+    "mean_minus_controller": -0.625,
+    "se_mean_minus_controller": 0.14709744466797545,
+    "fit_best": 1.6256710611002012,
+    "fit_median": 1.890866708111798,
+    "mean_side": {
+     "stars": 4.9375,
+     "kills": 4.2875,
+     "deaths": 1.5375,
+     "lives": 1.4625,
+     "errors": 0
+    },
+    "seconds": 114.66078113000003,
+    "mean_params": {
+     "threatLook": 9,
+     "threatR": 0.467,
+     "skillHp": 1,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 7.887,
+     "fireCdMax": 2,
+     "starSteps": 22,
+     "repairSteps": 21,
+     "ammoAt": 1,
+     "ammoSteps": 27,
+     "approachR": 0.63,
+     "approachCenterR": 5.377,
+     "approachHpMin": 2,
+     "holdR": 5.777,
+     "waitTicks": 1,
+     "skillLineR": 3,
+     "earlyNoTrade": 10,
+     "starRaceMargin": -1,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "retreatR": 3.993
+    }
+   },
+   {
+    "gen": 23,
+    "sigma": 0.13080557930488332,
+    "mean_place": 1.7625,
+    "controller_place": 2.225,
+    "mean_minus_controller": -0.4625,
+    "se_mean_minus_controller": 0.15604258385031805,
+    "fit_best": 1.641669230377533,
+    "fit_median": 1.77767888973345,
+    "mean_side": {
+     "stars": 4.7875,
+     "kills": 3.65,
+     "deaths": 1.8375,
+     "lives": 1.1625,
+     "errors": 0
+    },
+    "seconds": 112.43902580500071,
+    "mean_params": {
+     "threatLook": 9,
+     "threatR": 0.51,
+     "skillHp": 1,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 8.326,
+     "fireCdMax": 2,
+     "starSteps": 20,
+     "repairHp": 1,
+     "repairSteps": 19,
+     "ammoSteps": 28,
+     "approachR": 0.17,
+     "approachCenterR": 4.761,
+     "approachHpMin": 2,
+     "holdR": 5.548,
+     "waitTicks": 1,
+     "skillLineR": 3,
+     "earlyNoTrade": 5,
+     "starRaceMargin": -1,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "retreatR": 3.863
+    }
+   },
+   {
+    "gen": 24,
+    "sigma": 0.12779407936945752,
+    "mean_place": 1.675,
+    "controller_place": 2.0625,
+    "mean_minus_controller": -0.3875,
+    "se_mean_minus_controller": 0.1186604425784406,
+    "fit_best": 1.5980309174643,
+    "fit_median": 1.7685155923507285,
+    "mean_side": {
+     "stars": 5.3125,
+     "kills": 3.7125,
+     "deaths": 1.725,
+     "lives": 1.275,
+     "errors": 0
+    },
+    "seconds": 107.92943042200022,
+    "mean_params": {
+     "threatLook": 10,
+     "threatR": 0.501,
+     "skillHp": 1,
+     "skillRivalD": 11.94,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 7.588,
+     "fireCdMax": 2,
+     "starSteps": 21,
+     "repairHp": 1,
+     "repairSteps": 18,
+     "ammoSteps": 28,
+     "approachR": 0.459,
+     "approachCenterR": 5.436,
+     "approachHpMin": 2,
+     "holdR": 5.917,
+     "waitTicks": 1,
+     "skillLineR": 2,
+     "hitFloor": 0.089,
+     "starRaceMargin": -1,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "retreatR": 3.807
+    }
+   },
+   {
+    "gen": 25,
+    "sigma": 0.12404575858357147,
+    "mean_place": 1.4875,
+    "controller_place": 2.3125,
+    "mean_minus_controller": -0.825,
+    "se_mean_minus_controller": 0.17134519898494346,
+    "fit_best": 1.5125878230451433,
+    "fit_median": 1.7398467041187615,
+    "mean_side": {
+     "stars": 4.6875,
+     "kills": 4.3,
+     "deaths": 1.4125,
+     "lives": 1.5875,
+     "errors": 0
+    },
+    "seconds": 99.39839432499957,
+    "mean_params": {
+     "threatLook": 10,
+     "threatR": 0.516,
+     "skillHp": 1,
+     "skillRivalD": 11.943,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 7.329,
+     "fireCdMax": 2,
+     "starSteps": 24,
+     "repairSteps": 17,
+     "ammoSteps": 28,
+     "approachR": 0.344,
+     "approachCenterR": 6.111,
+     "approachHpMin": 3,
+     "holdR": 6.0,
+     "waitTicks": 1,
+     "skillLineR": 2,
+     "hitFloor": 0.202,
+     "earlyNoTrade": 2,
+     "starRaceMargin": -2,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "retreatR": 4.036
+    }
+   },
+   {
+    "gen": 26,
+    "sigma": 0.1221223156846004,
+    "mean_place": 1.5625,
+    "controller_place": 2.0625,
+    "mean_minus_controller": -0.5,
+    "se_mean_minus_controller": 0.15508266476751167,
+    "fit_best": 1.597501936482139,
+    "fit_median": 1.7477912915385574,
+    "mean_side": {
+     "stars": 4.275,
+     "kills": 3.975,
+     "deaths": 1.65,
+     "lives": 1.35,
+     "errors": 0
+    },
+    "seconds": 111.65372676300012,
+    "mean_params": {
+     "threatLook": 11,
+     "threatR": 0.55,
+     "skillHp": 1,
+     "skillRivalD": 11.148,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 8.07,
+     "fireCdMax": 2,
+     "starSteps": 24,
+     "repairSteps": 20,
+     "ammoAt": 1,
+     "ammoSteps": 28,
+     "approachR": 0.002,
+     "approachCenterR": 5.33,
+     "approachHpMin": 3,
+     "holdR": 6.0,
+     "waitTicks": 1,
+     "skillLineR": 2,
+     "hitFloor": 0.081,
+     "earlyNoTrade": 6,
+     "starRaceMargin": -1,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "retreatR": 2.762
+    }
+   },
+   {
+    "gen": 27,
+    "sigma": 0.12148621779764691,
+    "mean_place": 1.6,
+    "controller_place": 2.4375,
+    "mean_minus_controller": -0.8375,
+    "se_mean_minus_controller": 0.13830317779191398,
+    "fit_best": 1.4779269452876036,
+    "fit_median": 1.6983182491925564,
+    "mean_side": {
+     "stars": 4.95,
+     "kills": 3.95,
+     "deaths": 1.7875,
+     "lives": 1.2125,
+     "errors": 0
+    },
+    "seconds": 109.41610629100069,
+    "mean_params": {
+     "threatLook": 12,
+     "threatR": 0.524,
+     "skillHp": 1,
+     "skillRivalD": 11.245,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 8.014,
+     "fireCdMax": 2,
+     "starSteps": 23,
+     "repairSteps": 18,
+     "ammoAt": 1,
+     "ammoSteps": 29,
+     "approachR": 0.0,
+     "approachCenterR": 6.005,
+     "approachHpMin": 3,
+     "holdR": 6.0,
+     "waitTicks": 1,
+     "skillLineR": 2,
+     "hitFloor": 0.017,
+     "earlyNoTrade": 19,
+     "starRaceMargin": -2,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "retreatR": 2.321
+    }
+   },
+   {
+    "gen": 28,
+    "sigma": 0.11727873076710935,
+    "mean_place": 1.45,
+    "controller_place": 2.1625,
+    "mean_minus_controller": -0.7125,
+    "se_mean_minus_controller": 0.13686562522082965,
+    "fit_best": 1.5424599339336968,
+    "fit_median": 1.7100285638665307,
+    "mean_side": {
+     "stars": 4.7,
+     "kills": 4.35,
+     "deaths": 1.6,
+     "lives": 1.4,
+     "errors": 0
+    },
+    "seconds": 109.39682662700034,
+    "mean_params": {
+     "threatLook": 12,
+     "threatR": 0.529,
+     "skillHp": 1,
+     "skillRivalD": 11.981,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 8.155,
+     "fireCdMax": 2,
+     "starSteps": 21,
+     "repairSteps": 19,
+     "ammoAt": 1,
+     "ammoSteps": 29,
+     "approachR": 0.0,
+     "approachCenterR": 5.812,
+     "approachHpMin": 3,
+     "holdR": 5.789,
+     "skillLineR": 2,
+     "hitFloor": 0.131,
+     "earlyNoTrade": 17,
+     "starRaceMargin": -2,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "retreatR": 2.686
+    }
+   },
+   {
+    "gen": 29,
+    "sigma": 0.11346658314831522,
+    "mean_place": 1.525,
+    "controller_place": 2.2125,
+    "mean_minus_controller": -0.6875,
+    "se_mean_minus_controller": 0.1451687690895922,
+    "fit_best": 1.5407884732936525,
+    "fit_median": 1.781833229192111,
+    "mean_side": {
+     "stars": 5.0375,
+     "kills": 4.4875,
+     "deaths": 1.65,
+     "lives": 1.35,
+     "errors": 0
+    },
+    "seconds": 112.59752724600003,
+    "mean_params": {
+     "threatLook": 13,
+     "threatR": 0.479,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 8.469,
+     "fireCdMax": 2,
+     "starSteps": 23,
+     "repairSteps": 18,
+     "ammoAt": 1,
+     "ammoSteps": 29,
+     "approachR": 0.0,
+     "approachCenterR": 6.156,
+     "approachHpMin": 3,
+     "holdR": 6.0,
+     "skillLineR": 2,
+     "hitFloor": 0.259,
+     "earlyNoTrade": 5,
+     "starRaceMargin": -2,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "retreatR": 2.968
+    }
+   },
+   {
+    "gen": 30,
+    "sigma": 0.11025811615608408,
+    "mean_place": 1.5625,
+    "controller_place": 2.1125,
+    "mean_minus_controller": -0.55,
+    "se_mean_minus_controller": 0.14331076262285503,
+    "fit_best": 1.5517207371899113,
+    "fit_median": 1.7544468654848637,
+    "mean_side": {
+     "stars": 4.9375,
+     "kills": 4.2125,
+     "deaths": 1.825,
+     "lives": 1.175,
+     "errors": 0
+    },
+    "seconds": 98.38247085900002,
+    "mean_params": {
+     "threatLook": 13,
+     "threatR": 0.498,
+     "skillRivalD": 11.205,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 7.266,
+     "fireCdMax": 2,
+     "starSteps": 24,
+     "repairSteps": 17,
+     "ammoAt": 1,
+     "ammoSteps": 29,
+     "approachR": 0.847,
+     "approachCenterR": 5.774,
+     "approachHpMin": 2,
+     "holdR": 5.778,
+     "skillLineR": 2,
+     "hitFloor": 0.477,
+     "starRaceMargin": -2,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "retreatR": 3.501
+    }
+   },
+   {
+    "gen": 31,
+    "sigma": 0.10653677057772448,
+    "mean_place": 1.5,
+    "controller_place": 2.15,
+    "mean_minus_controller": -0.65,
+    "se_mean_minus_controller": 0.1631377456342735,
+    "fit_best": 1.5587579276675527,
+    "fit_median": 1.7044166009823678,
+    "mean_side": {
+     "stars": 4.8625,
+     "kills": 4.1625,
+     "deaths": 1.5375,
+     "lives": 1.4625,
+     "errors": 0
+    },
+    "seconds": 96.79673631500009,
+    "mean_params": {
+     "threatLook": 13,
+     "threatR": 0.488,
+     "skillHp": 1,
+     "skillRivalD": 10.813,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 7.655,
+     "fireCdMax": 2,
+     "starSteps": 25,
+     "repairSteps": 18,
+     "ammoAt": 1,
+     "ammoSteps": 29,
+     "approachR": 0.249,
+     "approachCenterR": 5.43,
+     "approachHpMin": 3,
+     "holdR": 6.0,
+     "skillLineR": 2,
+     "hitFloor": 0.533,
+     "starRaceMargin": -2,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "retreatR": 3.179
+    }
+   },
+   {
+    "gen": 32,
+    "sigma": 0.10349011258104139,
+    "mean_place": 1.7125,
+    "controller_place": 2.1625,
+    "mean_minus_controller": -0.45,
+    "se_mean_minus_controller": 0.14658561243229806,
+    "fit_best": 1.6035508696912335,
+    "fit_median": 1.6811613673733175,
+    "mean_side": {
+     "stars": 4.8125,
+     "kills": 4.075,
+     "deaths": 1.5625,
+     "lives": 1.4375,
+     "errors": 0
+    },
+    "seconds": 104.70305948499845,
+    "mean_params": {
+     "threatLook": 14,
+     "threatR": 0.484,
+     "skillHp": 1,
+     "skillRivalD": 10.703,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 7.266,
+     "fireCdMax": 2,
+     "starSteps": 21,
+     "repairSteps": 18,
+     "ammoAt": 1,
+     "ammoSteps": 29,
+     "approachR": 0.325,
+     "approachCenterR": 5.137,
+     "approachHpMin": 3,
+     "holdR": 6.0,
+     "skillLineR": 2,
+     "hitFloor": 0.663,
+     "starRaceMargin": -2,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "retreatR": 3.725
+    }
+   },
+   {
+    "gen": 33,
+    "sigma": 0.10120951280953949,
+    "mean_place": 1.4375,
+    "controller_place": 2.175,
+    "mean_minus_controller": -0.7375,
+    "se_mean_minus_controller": 0.14090996092756397,
+    "fit_best": 1.5675927932684341,
+    "fit_median": 1.7870601244593851,
+    "mean_side": {
+     "stars": 5.3875,
+     "kills": 4.05,
+     "deaths": 1.55,
+     "lives": 1.45,
+     "errors": 0
+    },
+    "seconds": 101.37312246300098,
+    "mean_params": {
+     "threatLook": 12,
+     "threatR": 0.466,
+     "skillHp": 1,
+     "skillRivalD": 10.348,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 7.339,
+     "fireCdMax": 2,
+     "starSteps": 20,
+     "repairSteps": 18,
+     "ammoAt": 1,
+     "ammoSteps": 29,
+     "approachR": 0.0,
+     "approachCenterR": 4.944,
+     "approachHpMin": 2,
+     "holdR": 6.0,
+     "skillLineR": 2,
+     "hitFloor": 0.621,
+     "earlyNoTrade": 5,
+     "starRaceMargin": -2,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "retreatR": 3.386
+    }
+   },
+   {
+    "gen": 34,
+    "sigma": 0.09983818527839307,
+    "mean_place": 1.4125,
+    "controller_place": 2.1625,
+    "mean_minus_controller": -0.75,
+    "se_mean_minus_controller": 0.14397169201362406,
+    "fit_best": 1.4995301835670445,
+    "fit_median": 1.7368449683678584,
+    "mean_side": {
+     "stars": 5.2125,
+     "kills": 4.5375,
+     "deaths": 1.575,
+     "lives": 1.425,
+     "errors": 0
+    },
+    "seconds": 118.89395188599883,
+    "mean_params": {
+     "threatLook": 13,
+     "threatR": 0.464,
+     "skillHp": 1,
+     "skillRivalD": 9.892,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 7.796,
+     "fireCdMax": 2,
+     "skipGuarded": 1,
+     "starSteps": 21,
+     "repairSteps": 16,
+     "ammoAt": 1,
+     "approachR": 0.003,
+     "approachCenterR": 4.921,
+     "approachHpMin": 2,
+     "holdR": 6.0,
+     "skillLineR": 2,
+     "hitFloor": 0.571,
+     "earlyNoTrade": 19,
+     "starRaceMargin": -1,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "lineStep": 1,
+     "retreatR": 3.378
+    }
+   },
+   {
+    "gen": 35,
+    "sigma": 0.10106856318896398,
+    "mean_place": 1.4125,
+    "controller_place": 2.2375,
+    "mean_minus_controller": -0.825,
+    "se_mean_minus_controller": 0.14317268497000046,
+    "fit_best": 1.4529721424161033,
+    "fit_median": 1.721089729207597,
+    "mean_side": {
+     "stars": 5.0125,
+     "kills": 4.2625,
+     "deaths": 1.2875,
+     "lives": 1.7125,
+     "errors": 0
+    },
+    "seconds": 120.6961626200009,
+    "mean_params": {
+     "threatLook": 14,
+     "threatR": 0.47,
+     "skillHp": 1,
+     "skillRivalD": 9.982,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 7.496,
+     "fireCdMax": 2,
+     "skipGuarded": 1,
+     "starSteps": 23,
+     "repairSteps": 16,
+     "ammoAt": 1,
+     "approachR": 0.0,
+     "approachCenterR": 3.988,
+     "approachHpMin": 2,
+     "holdR": 6.0,
+     "skillLineR": 2,
+     "hitFloor": 0.588,
+     "earlyNoTrade": 11,
+     "starRaceMargin": -2,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "lineStep": 1,
+     "retreatR": 3.347,
+     "coverWait": 1
+    }
+   }
+  ]
+ },
+ "validation": {
+  "seed_base": 64000000,
+  "seeds": 150,
+  "ref": "controller",
+  "rule": "lowest mean delta vs controller on the validation stream; 0 errors",
+  "picked": "cma36",
+  "candidates": {
+   "cma36": {
+    "mean_delta": -0.73,
+    "se_delta": 0.04619286482376254,
+    "ucb_delta": -0.6540127373649106,
+    "n_seeds": 150,
+    "by_kind": {
+     "ctrl": {
+      "n": 46,
+      "mean_delta": -0.842391304347826,
+      "se_delta": 0.09206392695112824
+     },
+     "field": {
+      "n": 50,
+      "mean_delta": -0.665,
+      "se_delta": 0.07444008685253024
+     },
+     "tier": {
+      "n": 54,
+      "mean_delta": -0.6944444444444444,
+      "se_delta": 0.0740849922072418
+     }
+    },
+    "cand": {
+     "n": 600,
+     "place": 1.4316666666666666,
+     "se_place": 0.028949245270067887,
+     "stars": 5.756666666666667,
+     "kills": 4.11,
+     "deaths": 1.4066666666666667,
+     "lives": 1.5933333333333333,
+     "score": 27.03,
+     "errors": 0
+    },
+    "ref_same_seat": {
+     "n": 600,
+     "place": 2.1616666666666666,
+     "se_place": 0.04270090923840711,
+     "stars": 4.315,
+     "kills": 3.131666666666667,
+     "deaths": 2.368333333333333,
+     "lives": 0.6316666666666667,
+     "score": 19.288333333333334,
+     "errors": 0
+    },
+    "params_file": "/tmp/sc1/cma/final.json"
+   },
+   "cma18": {
+    "mean_delta": -0.515,
+    "se_delta": 0.05001286188039594,
+    "ucb_delta": -0.4327288422067487,
+    "n_seeds": 150,
+    "by_kind": {
+     "ctrl": {
+      "n": 46,
+      "mean_delta": -0.6684782608695652,
+      "se_delta": 0.08298999846108246
+     },
+     "field": {
+      "n": 50,
+      "mean_delta": -0.45,
+      "se_delta": 0.09394961741404219
+     },
+     "tier": {
+      "n": 54,
+      "mean_delta": -0.4444444444444444,
+      "se_delta": 0.08030848396807985
+     }
+    },
+    "cand": {
+     "n": 600,
+     "place": 1.6466666666666667,
+     "se_place": 0.035662633236849095,
+     "stars": 4.995,
+     "kills": 3.86,
+     "deaths": 1.4433333333333334,
+     "lives": 1.5566666666666666,
+     "score": 24.683333333333334,
+     "errors": 0
+    },
+    "ref_same_seat": {
+     "n": 600,
+     "place": 2.1616666666666666,
+     "se_place": 0.04270090923840711,
+     "stars": 4.315,
+     "kills": 3.131666666666667,
+     "deaths": 2.368333333333333,
+     "lives": 0.6316666666666667,
+     "score": 19.288333333333334,
+     "errors": 0
+    },
+    "params_file": "/tmp/sc1/cma18.json"
+   },
+   "screen6": {
+    "mean_delta": -0.525,
+    "se_delta": 0.05473905966715037,
+    "ucb_delta": -0.4349542468475377,
+    "n_seeds": 150,
+    "by_kind": {
+     "ctrl": {
+      "n": 46,
+      "mean_delta": -0.5543478260869565,
+      "se_delta": 0.12333750567713889
+     },
+     "field": {
+      "n": 50,
+      "mean_delta": -0.52,
+      "se_delta": 0.08536834953330664
+     },
+     "tier": {
+      "n": 54,
+      "mean_delta": -0.5046296296296297,
+      "se_delta": 0.07833287076136358
+     }
+    },
+    "cand": {
+     "n": 600,
+     "place": 1.6366666666666667,
+     "se_place": 0.037179097491717654,
+     "stars": 5.875,
+     "kills": 3.816666666666667,
+     "deaths": 1.8933333333333333,
+     "lives": 1.1066666666666667,
+     "score": 25.413333333333334,
+     "errors": 0
+    },
+    "ref_same_seat": {
+     "n": 600,
+     "place": 2.1616666666666666,
+     "se_place": 0.04270090923840711,
+     "stars": 4.315,
+     "kills": 3.131666666666667,
+     "deaths": 2.368333333333333,
+     "lives": 0.6316666666666667,
+     "score": 19.288333333333334,
+     "errors": 0
+    },
+    "params_file": "/tmp/sc1/screen6.json"
+   }
+  }
+ },
+ "ablation_of_picked": {
+  "design": "each tuned knob reverted alone; every variant, the tuned set and stock controller on the same tables (paired, delta vs tuned)",
+  "seed_base": 68000000,
+  "tables": 96,
+  "tuned": {
+   "place": 1.65625,
+   "stars": 5.052083333333333,
+   "kills": 3.8541666666666665,
+   "deaths": 1.4375,
+   "lives": 1.5625,
+   "errors": 0
+  },
+  "controller_minus_tuned": {
+   "mean_delta": 0.5729166666666666,
+   "se_delta": 0.139504756620995
+  },
+  "reverts": [
+   {
+    "knob": "approachR",
+    "tuned": 0.0,
+    "default": 6,
+    "mean_delta": 0.14583333333333334,
+    "se_delta": 0.1365129377155979
+   },
+   {
+    "knob": "holdR",
+    "tuned": 6.0,
+    "default": 2.5,
+    "mean_delta": 0.14583333333333334,
+    "se_delta": 0.12299191125402568
+   },
+   {
+    "knob": "oneCast",
+    "tuned": 1,
+    "default": 0,
+    "mean_delta": 0.052083333333333336,
+    "se_delta": 0.034315971380872556
+   },
+   {
+    "knob": "fireRange",
+    "tuned": 8.353,
+    "default": 7,
+    "mean_delta": 0.020833333333333332,
+    "se_delta": 0.06942616718542428
+   },
+   {
+    "knob": "fireCdMax",
+    "tuned": 2,
+    "default": 1,
+    "mean_delta": 0.010416666666666666,
+    "se_delta": 0.12608719454669043
+   },
+   {
+    "knob": "turnAware",
+    "tuned": 1,
+    "default": 0,
+    "mean_delta": 0.010416666666666666,
+    "se_delta": 0.12075674372460841
+   },
+   {
+    "knob": "skillRivalD",
+    "tuned": 9.421,
+    "default": 99,
+    "mean_delta": 0.0,
+    "se_delta": 0.0
+   },
+   {
+    "knob": "starSteps",
+    "tuned": 27,
+    "default": 999,
+    "mean_delta": 0.0,
+    "se_delta": 0.01480872194397731
+   },
+   {
+    "knob": "repairSteps",
+    "tuned": 16,
+    "default": 999,
+    "mean_delta": 0.0,
+    "se_delta": 0.04442616583193193
+   },
+   {
+    "knob": "approachCenterR",
+    "tuned": 4.44,
+    "default": 4,
+    "mean_delta": 0.0,
+    "se_delta": 0.0
+   },
+   {
+    "knob": "approachHpMin",
+    "tuned": 2,
+    "default": 0,
+    "mean_delta": 0.0,
+    "se_delta": 0.0
+   },
+   {
+    "knob": "earlyNoTrade",
+    "tuned": 21,
+    "default": 0,
+    "mean_delta": 0.0,
+    "se_delta": 0.0
+   },
+   {
+    "knob": "starRaceMargin",
+    "tuned": -1,
+    "default": 0,
+    "mean_delta": 0.0,
+    "se_delta": 0.0
+   },
+   {
+    "knob": "retreatR",
+    "tuned": 3.284,
+    "default": 4,
+    "mean_delta": 0.0,
+    "se_delta": 0.0
+   },
+   {
+    "knob": "threatLook",
+    "tuned": 14,
+    "default": 8,
+    "mean_delta": -0.010416666666666666,
+    "se_delta": 0.04316124313961227
+   },
+   {
+    "knob": "skillHp",
+    "tuned": 1,
+    "default": 2,
+    "mean_delta": -0.020833333333333332,
+    "se_delta": 0.05125436794965023
+   },
+   {
+    "knob": "repairFirstHp",
+    "tuned": 1,
+    "default": 0,
+    "mean_delta": -0.020833333333333332,
+    "se_delta": 0.05731409050800893
+   },
+   {
+    "knob": "coverWait",
+    "tuned": 1,
+    "default": 0,
+    "mean_delta": -0.020833333333333332,
+    "se_delta": 0.11658440082026357
+   },
+   {
+    "knob": "threatR",
+    "tuned": 0.449,
+    "default": 0.6,
+    "mean_delta": -0.03125,
+    "se_delta": 0.017851267830546233
+   },
+   {
+    "knob": "lineStep",
+    "tuned": 1,
+    "default": 0,
+    "mean_delta": -0.0625,
+    "se_delta": 0.05503686961977271
+   },
+   {
+    "knob": "hitFloor",
+    "tuned": 0.581,
+    "default": 0,
+    "mean_delta": -0.07291666666666667,
+    "se_delta": 0.0800832785658027
+   },
+   {
+    "knob": "skillLineR",
+    "tuned": 2,
+    "default": 0,
+    "mean_delta": -0.08333333333333333,
+    "se_delta": 0.1064443956097508
+   },
+   {
+    "knob": "dodgeShielded",
+    "tuned": 1,
+    "default": 0,
+    "mean_delta": -0.11458333333333333,
+    "se_delta": 0.06925320891081113
+   },
+   {
+    "knob": "ammoAt",
+    "tuned": 1,
+    "default": 2,
+    "mean_delta": -0.11458333333333333,
+    "se_delta": 0.10245858348820439
+   }
+  ]
+ },
+ "picked_params": {
+  "name": "sc1",
+  "params": {
+   "threatLook": 14,
+   "threatR": 0.449,
+   "skillOnThreat": 1,
+   "skillHp": 1,
+   "skillRivalD": 9.421,
+   "oneCast": 1,
+   "dodge": 1,
+   "dodgeShielded": 1,
+   "fireRange": 8.353,
+   "fireCdMax": 2,
+   "fireAmmoMin": 1,
+   "skipGuarded": 0,
+   "skipShielded": 0,
+   "starSteps": 27,
+   "repairHp": 2,
+   "repairSteps": 16,
+   "ammoAt": 1,
+   "ammoSteps": 999,
+   "approachR": 0.0,
+   "approachCenterR": 4.44,
+   "approachHpMin": 2,
+   "holdR": 6.0,
+   "waitTicks": 2,
+   "stride": 1,
+   "skillLineR": 2,
+   "hitFloor": 0.581,
+   "earlyNoTrade": 21,
+   "starRace": 0,
+   "starRaceMargin": -1,
+   "repairFirstHp": 1,
+   "turnAware": 1,
+   "lineStep": 1,
+   "lowRetreatHp": 0,
+   "retreatR": 3.284,
+   "coverWait": 1
+  },
+  "source": "CMA-ES mean after 36 generations: python3 -m tank.scripted.tune cma --gens 36 --tables 80 --sigma 0.2 --seed 1 (46,080 matches)",
+  "picked_by": "validation stream 64,000,000 (150 seeds x 4 rotations, paired vs stock controller): best of cma36, cma18, screen6"
+ },
+ "final": {
+  "gate_vs_v7_sc1": {
+   "n_seeds": 200,
+   "mean_delta": -1.21125,
+   "se_delta": 0.04590989303945798,
+   "ucb_delta": -1.1357282259500916,
+   "z": 1.645,
+   "min_seeds": 200,
+   "pass": true,
+   "design": "A = rotate([cand, v7, v5, v6], r), B = rotate([v7', v7, v5, v6], r), same match seed",
+   "seed_base": 63000000,
+   "delta_by_rotation": [
+    -1.285,
+    -1.275,
+    -1.27,
+    -1.015
+   ],
+   "cand": {
+    "n": 800,
+    "place": 1.4125,
+    "se_place": 0.0232616867421004,
+    "stars": 4.2925,
+    "kills": 4.32875,
+    "deaths": 1.01625,
+    "lives": 1.98375,
+    "score": 25.53875,
+    "errors": 0
+   },
+   "v7_same_seat": {
+    "n": 800,
+    "place": 2.62375,
+    "se_place": 0.03942937694896064,
+    "stars": 3.44625,
+    "kills": 2.5375,
+    "deaths": 2.66875,
+    "lives": 0.33125,
+    "score": 15.1675,
+    "errors": 0
+   },
+   "one_v_three": {
+    "n": 400,
+    "place": 1.4475,
+    "se_place": 0.03494513243216792,
+    "stars": 4.94,
+    "kills": 4.2025,
+    "deaths": 1.105,
+    "lives": 1.895,
+    "score": 26.2775,
+    "errors": 0
+   },
+   "cand_spec": "params:/agent/repos/agx-cool/docs/tank/traces/sc1_params.json"
+  },
+  "gate_vs_v7_controller": {
+   "n_seeds": 200,
+   "mean_delta": -0.57125,
+   "se_delta": 0.05326575721755769,
+   "ucb_delta": -0.4836278293771176,
+   "z": 1.645,
+   "min_seeds": 200,
+   "pass": true,
+   "design": "A = rotate([cand, v7, v5, v6], r), B = rotate([v7', v7, v5, v6], r), same match seed",
+   "seed_base": 63000000,
+   "delta_by_rotation": [
+    -0.63,
+    -0.535,
+    -0.68,
+    -0.44
+   ],
+   "cand": {
+    "n": 800,
+    "place": 2.0525,
+    "se_place": 0.03576875651218581,
+    "stars": 3.92,
+    "kills": 3.3375,
+    "deaths": 2.03375,
+    "lives": 0.96625,
+    "score": 19.785,
+    "errors": 0
+   },
+   "v7_same_seat": {
+    "n": 800,
+    "place": 2.62375,
+    "se_place": 0.03942937694896064,
+    "stars": 3.44625,
+    "kills": 2.5375,
+    "deaths": 2.66875,
+    "lives": 0.33125,
+    "score": 15.1675,
+    "errors": 0
+   },
+   "one_v_three": {
+    "n": 400,
+    "place": 1.9,
+    "se_place": 0.04749356901459776,
+    "stars": 4.495,
+    "kills": 3.6575,
+    "deaths": 1.9675,
+    "lives": 1.0325,
+    "score": 22.0275,
+    "errors": 0
+   },
+   "cand_spec": "controller"
+  },
+  "paired_vs_controller": {
+   "n_seeds": 200,
+   "mean_delta": -0.8175,
+   "se_delta": 0.04704556489063977,
+   "ucb_delta": -0.7401100457548976,
+   "z": 1.645,
+   "min_seeds": 200,
+   "pass": true,
+   "design": "per seed: one mixture table [cand|ref, o1, o2, o3], 4 rotations, same match seed",
+   "ref": "ref:controller",
+   "seed_base": 65000000,
+   "holdout_bots_in_tables": true,
+   "holdout_bot_every_table": false,
+   "holdout_bots": [
+    "ambusher",
+    "edge"
+   ],
+   "by_kind": {
+    "ctrl": {
+     "n": 60,
+     "mean_delta": -1.05,
+     "se_delta": 0.08849814068077816
+    },
+    "field": {
+     "n": 69,
+     "mean_delta": -0.7463768115942029,
+     "se_delta": 0.07488495610090276
+    },
+    "tier": {
+     "n": 71,
+     "mean_delta": -0.6901408450704225,
+     "se_delta": 0.07679193791461413
+    }
+   },
+   "by_opponent": {
+    "ambusher": {
+     "n": 13,
+     "mean_delta": -0.6538461538461539,
+     "se_delta": 0.1430507282334705
+    },
+    "controller": {
+     "n": 61,
+     "mean_delta": -0.9221311475409836,
+     "se_delta": 0.09323808022502979
+    },
+    "ctrl_route": {
+     "n": 21,
+     "mean_delta": -0.8214285714285714,
+     "se_delta": 0.14030457636748653
+    },
+    "ctrl_tight": {
+     "n": 40,
+     "mean_delta": -0.925,
+     "se_delta": 0.11079549190125483
+    },
+    "ctrl_turtle": {
+     "n": 44,
+     "mean_delta": -1.1761363636363635,
+     "se_delta": 0.09907725214769823
+    },
+    "ctrl_wide": {
+     "n": 33,
+     "mean_delta": -0.9166666666666666,
+     "se_delta": 0.11077521830219514
+    },
+    "edge": {
+     "n": 6,
+     "mean_delta": -0.625,
+     "se_delta": 0.16770509831248423
+    },
+    "hunter": {
+     "n": 14,
+     "mean_delta": -0.6607142857142857,
+     "se_delta": 0.15856313709636258
+    },
+    "rusher": {
+     "n": 18,
+     "mean_delta": -0.7916666666666666,
+     "se_delta": 0.17878721789055768
+    },
+    "sniper": {
+     "n": 9,
+     "mean_delta": -0.3888888888888889,
+     "se_delta": 0.1388888888888889
+    },
+    "v5": {
+     "n": 95,
+     "mean_delta": -0.7236842105263158,
+     "se_delta": 0.06655766515812254
+    },
+    "v6": {
+     "n": 96,
+     "mean_delta": -0.71875,
+     "se_delta": 0.06361397596909417
+    },
+    "v7": {
+     "n": 92,
+     "mean_delta": -0.717391304347826,
+     "se_delta": 0.06871210801590175
+    }
+   },
+   "cand": {
+    "n": 800,
+    "place": 1.4575,
+    "se_place": 0.025711252850725546,
+    "stars": 5.7475,
+    "kills": 4.03,
+    "deaths": 1.31875,
+    "lives": 1.68125,
+    "score": 26.9475,
+    "errors": 0
+   },
+   "ref_same_seat": {
+    "n": 800,
+    "place": 2.275,
+    "se_place": 0.03890515086019225,
+    "stars": 4.17125,
+    "kills": 2.965,
+    "deaths": 2.315,
+    "lives": 0.685,
+    "score": 18.6075,
+    "errors": 0
+   },
+   "cand_spec": "params:/agent/repos/agx-cool/docs/tank/traces/sc1_params.json",
+   "ref_spec": "controller"
+  },
+  "paired_vs_v7": {
+   "n_seeds": 200,
+   "mean_delta": -1.13375,
+   "se_delta": 0.05046509503194178,
+   "ucb_delta": -1.0507349186724557,
+   "z": 1.645,
+   "min_seeds": 200,
+   "pass": true,
+   "design": "per seed: one mixture table [cand|ref, o1, o2, o3], 4 rotations, same match seed",
+   "ref": "ref:v7",
+   "seed_base": 65000000,
+   "holdout_bots_in_tables": true,
+   "holdout_bot_every_table": false,
+   "holdout_bots": [
+    "ambusher",
+    "edge"
+   ],
+   "by_kind": {
+    "ctrl": {
+     "n": 60,
+     "mean_delta": -1.225,
+     "se_delta": 0.09276435731842572
+    },
+    "field": {
+     "n": 69,
+     "mean_delta": -0.9057971014492754,
+     "se_delta": 0.08308276202164315
+    },
+    "tier": {
+     "n": 71,
+     "mean_delta": -1.278169014084507,
+     "se_delta": 0.08141562144241932
+    }
+   },
+   "by_opponent": {
+    "ambusher": {
+     "n": 13,
+     "mean_delta": -1.0384615384615385,
+     "se_delta": 0.14109846604522525
+    },
+    "controller": {
+     "n": 61,
+     "mean_delta": -1.139344262295082,
+     "se_delta": 0.10231684124750241
+    },
+    "ctrl_route": {
+     "n": 21,
+     "mean_delta": -1.119047619047619,
+     "se_delta": 0.17729703991553775
+    },
+    "ctrl_tight": {
+     "n": 40,
+     "mean_delta": -1.06875,
+     "se_delta": 0.1004746348268544
+    },
+    "ctrl_turtle": {
+     "n": 44,
+     "mean_delta": -1.1590909090909092,
+     "se_delta": 0.09482197527980456
+    },
+    "ctrl_wide": {
+     "n": 33,
+     "mean_delta": -1.2878787878787878,
+     "se_delta": 0.13637678808632342
+    },
+    "edge": {
+     "n": 6,
+     "mean_delta": -0.7083333333333334,
+     "se_delta": 0.17579185924774154
+    },
+    "hunter": {
+     "n": 14,
+     "mean_delta": -0.9642857142857143,
+     "se_delta": 0.177469125269332
+    },
+    "rusher": {
+     "n": 18,
+     "mean_delta": -0.875,
+     "se_delta": 0.15946448372169725
+    },
+    "sniper": {
+     "n": 9,
+     "mean_delta": -0.6111111111111112,
+     "se_delta": 0.26715811196765754
+    },
+    "v5": {
+     "n": 95,
+     "mean_delta": -1.1789473684210525,
+     "se_delta": 0.07045913632839657
+    },
+    "v6": {
+     "n": 96,
+     "mean_delta": -1.2161458333333333,
+     "se_delta": 0.07049906211141523
+    },
+    "v7": {
+     "n": 92,
+     "mean_delta": -1.1983695652173914,
+     "se_delta": 0.0710958312999778
+    }
+   },
+   "cand": {
+    "n": 800,
+    "place": 1.4575,
+    "se_place": 0.025711252850725546,
+    "stars": 5.7475,
+    "kills": 4.03,
+    "deaths": 1.31875,
+    "lives": 1.68125,
+    "score": 26.9475,
+    "errors": 0
+   },
+   "ref_same_seat": {
+    "n": 800,
+    "place": 2.59125,
+    "se_place": 0.03938153664676921,
+    "stars": 4.4175,
+    "kills": 2.2325,
+    "deaths": 2.66,
+    "lives": 0.34,
+    "score": 16.2125,
+    "errors": 0
+   },
+   "cand_spec": "params:/agent/repos/agx-cool/docs/tank/traces/sc1_params.json",
+   "ref_spec": "v7"
+  },
+  "leave_out_tables_vs_controller": {
+   "n_seeds": 100,
+   "mean_delta": -0.625,
+   "se_delta": 0.053122214721994576,
+   "ucb_delta": -0.5376139567823189,
+   "z": 1.645,
+   "min_seeds": 100,
+   "pass": true,
+   "design": "per seed: one mixture table [cand|ref, o1, o2, o3], 4 rotations, same match seed",
+   "ref": "ref:controller",
+   "seed_base": 66000000,
+   "holdout_bots_in_tables": true,
+   "holdout_bot_every_table": true,
+   "holdout_bots": [
+    "ambusher",
+    "edge"
+   ],
+   "by_kind": {
+    "ctrl": {
+     "n": 26,
+     "mean_delta": -0.7596153846153846,
+     "se_delta": 0.09248780504931575
+    },
+    "field": {
+     "n": 28,
+     "mean_delta": -0.5178571428571429,
+     "se_delta": 0.10752796749872404
+    },
+    "tier": {
+     "n": 46,
+     "mean_delta": -0.6141304347826086,
+     "se_delta": 0.07875331514344495
+    }
+   },
+   "by_opponent": {
+    "ambusher": {
+     "n": 55,
+     "mean_delta": -0.5909090909090909,
+     "se_delta": 0.0751999680883559
+    },
+    "controller": {
+     "n": 16,
+     "mean_delta": -0.875,
+     "se_delta": 0.14433756729740643
+    },
+    "ctrl_route": {
+     "n": 13,
+     "mean_delta": -0.7115384615384616,
+     "se_delta": 0.16468246895724525
+    },
+    "ctrl_tight": {
+     "n": 11,
+     "mean_delta": -0.5681818181818182,
+     "se_delta": 0.18181818181818182
+    },
+    "ctrl_turtle": {
+     "n": 10,
+     "mean_delta": -0.725,
+     "se_delta": 0.17658016750347577
+    },
+    "ctrl_wide": {
+     "n": 12,
+     "mean_delta": -0.6875,
+     "se_delta": 0.1310107848903126
+    },
+    "edge": {
+     "n": 47,
+     "mean_delta": -0.675531914893617,
+     "se_delta": 0.07638442171493542
+    },
+    "hunter": {
+     "n": 4,
+     "mean_delta": -0.1875,
+     "se_delta": 0.1875
+    },
+    "rusher": {
+     "n": 4,
+     "mean_delta": -0.5,
+     "se_delta": 0.14433756729740643
+    },
+    "sniper": {
+     "n": 3,
+     "mean_delta": -0.4166666666666667,
+     "se_delta": 0.08333333333333333
+    },
+    "v5": {
+     "n": 54,
+     "mean_delta": -0.6064814814814815,
+     "se_delta": 0.07166832790596064
+    },
+    "v6": {
+     "n": 53,
+     "mean_delta": -0.6226415094339622,
+     "se_delta": 0.07115272671084852
+    },
+    "v7": {
+     "n": 7,
+     "mean_delta": -0.5357142857142857,
+     "se_delta": 0.22775150559177368
+    }
+   },
+   "cand": {
+    "n": 400,
+    "place": 1.2475,
+    "se_place": 0.027929545714342075,
+    "stars": 9.6525,
+    "kills": 4.15,
+    "deaths": 1.225,
+    "lives": 1.775,
+    "score": 35.305,
+    "errors": 0
+   },
+   "ref_same_seat": {
+    "n": 400,
+    "place": 1.8725,
+    "se_place": 0.0457804433955563,
+    "stars": 7.37,
+    "kills": 3.13,
+    "deaths": 2.3275,
+    "lives": 0.6725,
+    "score": 25.475,
+    "errors": 0
+   },
+   "cand_spec": "params:/agent/repos/agx-cool/docs/tank/traces/sc1_params.json",
+   "ref_spec": "controller"
+  },
+  "round_robin": {
+   "design": "every 4-of-N table, seeds x 4 rotations, native loadouts",
+   "matches": 1680,
+   "seed_base": 71000000,
+   "seeds_per_table": 6,
+   "order": [
+    "sc1",
+    "controller",
+    "v6",
+    "v5",
+    "v7",
+    "rusher",
+    "sniper",
+    "ambusher"
+   ],
+   "bots": {
+    "sc1": {
+     "n": 840,
+     "place": 1.3440476190476192,
+     "se_place": 0.02220755095441087,
+     "stars": 6.614285714285714,
+     "kills": 4.234523809523809,
+     "deaths": 1.3845238095238095,
+     "lives": 1.6154761904761905,
+     "score": 29.163095238095238,
+     "errors": 0
+    },
+    "controller": {
+     "n": 840,
+     "place": 2.0047619047619047,
+     "se_place": 0.03309654572411574,
+     "stars": 5.53452380952381,
+     "kills": 2.960714285714286,
+     "deaths": 2.4714285714285715,
+     "lives": 0.5285714285714286,
+     "score": 21.008333333333333,
+     "errors": 0
+    },
+    "v5": {
+     "n": 840,
+     "place": 2.316666666666667,
+     "se_place": 0.03584986656889991,
+     "stars": 5.401190476190476,
+     "kills": 2.1809523809523808,
+     "deaths": 2.7869047619047618,
+     "lives": 0.2130952380952381,
+     "score": 17.771428571428572,
+     "errors": 0
+    },
+    "v6": {
+     "n": 840,
+     "place": 2.236904761904762,
+     "se_place": 0.03600959600676301,
+     "stars": 5.507142857142857,
+     "kills": 2.4892857142857143,
+     "deaths": 2.7404761904761905,
+     "lives": 0.25952380952380955,
+     "score": 19.001190476190477,
+     "errors": 0
+    },
+    "v7": {
+     "n": 840,
+     "place": 2.448809523809524,
+     "se_place": 0.03678813441075633,
+     "stars": 5.094047619047619,
+     "kills": 2.119047619047619,
+     "deaths": 2.757142857142857,
+     "lives": 0.24285714285714285,
+     "score": 17.03095238095238,
+     "errors": 0
+    },
+    "rusher": {
+     "n": 840,
+     "place": 3.013095238095238,
+     "se_place": 0.0308527596073006,
+     "stars": 0.8702380952380953,
+     "kills": 2.552380952380952,
+     "deaths": 2.8773809523809524,
+     "lives": 0.12261904761904761,
+     "score": 9.642857142857142,
+     "errors": 0
+    },
+    "sniper": {
+     "n": 840,
+     "place": 3.1392857142857142,
+     "se_place": 0.029485234251439604,
+     "stars": 1.2142857142857142,
+     "kills": 2.1285714285714286,
+     "deaths": 2.8464285714285715,
+     "lives": 0.15357142857142858,
+     "score": 9.121428571428572,
+     "errors": 0
+    },
+    "ambusher": {
+     "n": 840,
+     "place": 3.4964285714285714,
+     "se_place": 0.024060450553243663,
+     "stars": 0.2904761904761905,
+     "kills": 1.6392857142857142,
+     "deaths": 2.6416666666666666,
+     "lives": 0.35833333333333334,
+     "score": 6.21547619047619,
+     "errors": 0
+    }
+   }
+  }
+ },
+ "candidates": {
+  "note": "Rendered by tank/scripted/build.py. Nothing here has been posted. Posting needs Jacky's tip-go.",
+  "candidates": {
+   "controller_transfer": {
+    "file": "tank/scripted/candidates/controller_transfer.js",
+    "sha256": "7f22dc773865d9175bb4e5b44f8f6c5acc1018a6618ad8202dc50aef0f0aa774",
+    "bytes": 11137,
+    "source": "controller",
+    "callcheck": {
+     "matches": 24,
+     "calls": 5832,
+     "mismatches": 0,
+     "throws_a": 0,
+     "throws_b": 0
+    },
+    "budget": {
+     "calls": 5832,
+     "throws": 0,
+     "mean_act_ms": 0.16811793141289244,
+     "max_act_ms": 1.8960510000001207,
+     "seat_s_max": 0.38890519200001716,
+     "seat_s_at_600_calls": 0.4883010568691304,
+     "ok": true,
+     "platform_ok": true
+    },
+    "budget_bar": "tip bar (3 s seat at 600 calls)",
+    "ok": true
+   },
+   "v7_control": {
+    "file": "tank/scripted/candidates/v7_control.js",
+    "sha256": "2ed1c7b4cbe94a9be677246ef62ac90d67b5102578cef0376e99a5cce9d5fa11",
+    "bytes": 38362,
+    "source": "v7",
+    "callcheck": {
+     "matches": 24,
+     "calls": 4182,
+     "mismatches": 0,
+     "throws_a": 0,
+     "throws_b": 0
+    },
+    "budget": {
+     "calls": 4182,
+     "throws": 0,
+     "mean_act_ms": 1.5505797570540198,
+     "max_act_ms": 5.65508699999917,
+     "seat_s_max": 2.3366130719999334,
+     "seat_s_at_600_calls": 4.47424483791558,
+     "ok": false,
+     "platform_ok": true
+    },
+    "budget_bar": "platform limits (10 s seat, 200 ms act, 2 s init)",
+    "ok": true
+   },
+   "v7_control_end": {
+    "file": "tank/scripted/candidates/v7_control_end.js",
+    "sha256": "84906d9df1d3634e252c8a92dc735fa524e548ee9e3886913308e105d767b587",
+    "bytes": 38370,
+    "source": "v7",
+    "callcheck": {
+     "matches": 24,
+     "calls": 4182,
+     "mismatches": 0,
+     "throws_a": 0,
+     "throws_b": 0
+    },
+    "budget": {
+     "calls": 4182,
+     "throws": 0,
+     "mean_act_ms": 1.5453442245337246,
+     "max_act_ms": 4.64059799999994,
+     "seat_s_max": 2.375837011200145,
+     "seat_s_at_600_calls": 4.459042937857129,
+     "ok": false,
+     "platform_ok": true
+    },
+    "budget_bar": "platform limits (10 s seat, 200 ms act, 2 s init)",
+    "ok": true
+   },
+   "sc1": {
+    "file": "tank/scripted/candidates/sc1.js",
+    "sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+    "bytes": 17027,
+    "source": "sc1_source",
+    "callcheck": {
+     "matches": 24,
+     "calls": 8526,
+     "mismatches": 0,
+     "throws_a": 0,
+     "throws_b": 0
+    },
+    "budget": {
+     "calls": 8526,
+     "throws": 0,
+     "mean_act_ms": 0.15276964696221268,
+     "max_act_ms": 3.3625389999976107,
+     "seat_s_max": 0.5091538272000208,
+     "seat_s_at_600_calls": 0.44927896885116714,
+     "ok": true,
+     "platform_ok": true
+    },
+    "budget_bar": "tip bar (3 s seat at 600 calls)",
+    "ok": true,
+    "params_vs_controller": {
+     "threatLook": 14,
+     "threatR": 0.449,
+     "skillHp": 1,
+     "skillRivalD": 9.421,
+     "oneCast": 1,
+     "dodgeShielded": 1,
+     "fireRange": 8.353,
+     "fireCdMax": 2,
+     "starSteps": 27,
+     "repairSteps": 16,
+     "ammoAt": 1,
+     "approachR": 0.0,
+     "approachCenterR": 4.44,
+     "approachHpMin": 2,
+     "holdR": 6.0,
+     "skillLineR": 2,
+     "hitFloor": 0.581,
+     "earlyNoTrade": 21,
+     "starRaceMargin": -1,
+     "repairFirstHp": 1,
+     "turnAware": 1,
+     "lineStep": 1,
+     "retreatR": 3.284,
+     "coverWait": 1
+    },
+    "tuned_from": "docs/tank/traces/sc1_params.json"
+   }
+  }
+ },
+ "runscript_identity": {
+  "checked": "read-only, git fetch origin main",
+  "origin_main_head": "1c8454a",
+  "tank_runscript_sha256": "e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1",
+  "tank_runscript_bytes": 777605,
+  "last_change": "82cbdcb 2026-10-18T12:01:18+08:00 Land tank v8.6 net_08 best.js \u2192 tank/runscript.js (TEST tip)",
+  "identity": "v8.6 net_08 TEST file, not MAIN v7",
+  "main_v7_sha256": "f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719",
+  "seed_runscript_sha256": "e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1",
+  "tip_json": "none on main or seed; tip.json files exist only on train/tank-v8.* and v8 tip branches (net-trainer records)"
+ },
+ "live_board_check": {
+  "source": "python3 -m tank.scripted.live fetch --pages 1 (unauthenticated GET, no key)",
+  "fetched_at": "20261105T110927Z",
+  "entries": 274,
+  "rows": {
+   "duckduck": {
+    "rank": 1,
+    "rating": 3593.0,
+    "win_rate_percent": 40
+   },
+   "jacky-wong9273": {
+    "rank": 175,
+    "rating": 2082.26,
+    "win_rate_percent": 31
+   },
+   "testing-jw2": {
+    "rank": 266,
+    "rating": 1202.75,
+    "win_rate_percent": 18
+   }
+  },
+  "jobs_fetched": 100,
+  "note": "fetcher smoke test only; no rating computed from this sample"
+ }
+}

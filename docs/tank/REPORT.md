@@ -2,6 +2,20 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-05 — dig sc1: tuned scripted controller, not a tip
+
+- **Why:** Follow [OPINION_v8_fresh.md](OPINION_v8_fresh.md): tune a parameterized official controller on simulated place against a field-shaped pool, CPU only, with no net.
+- **What changed:** Added `tank/scripted/`, plus [DIG_sc1.md](DIG_sc1.md) and [TIP_PATH_sc1.md](TIP_PATH_sc1.md). The package holds the frozen v8.12a engine and bots, a slim harness (identical to the trainer on 444 replayed matches), and `sc.js` (35 knobs; at defaults it replies exactly like `controller.js`). It also has a field-shaped pool, a screen and CMA-ES tuner, gates, a TEST builder, a guarded TEST poster, and a read-only live rater. The tuned file is `sc1`. Four TEST files are built and checked, and none was posted. `tank/runscript.js` and MAIN were not touched; `main` still holds the v8.6 net (`e2a26cd7…`), not v7.
+- **Data-driven results (sim, untouched seed streams):** `sc1` vs frozen v7: Δ **−1.211** places, SE 0.046, 200 seeds × 4, pass. On the same seeds, stock controller vs v7 is −0.571. `sc1` vs stock controller is −0.818 ± 0.047, with every table type and opponent negative, including the leave-out bots. Round robin: sc1 1.34, controller 2.01, v6 2.24, v5 2.32, v7 2.45. Budget: 0.51 s of 10 s, 0 throws. Tuning cost 46,080 matches in 68 CPU-minutes.
+- **Traces:** `traces/sc1_2026-11-05.json`, `traces/sc1_params.json`.
+
+### 2026-11-05 — fresh opinion, not a tip
+
+- **Why:** Jacky asked for an independent tank opinion that does not inherit the hybrid or weight-space plans.
+- **What changed:** Added [OPINION_v8_fresh.md](OPINION_v8_fresh.md) and its trace. `tank/runscript.js` was not edited. Nothing was posted.
+- **Data-driven results:** Live v7 today (14 public matches): place 3.07, 0 wins, 2.93 deaths, tier-adjusted performance rating 1750 against board 2049. In the v8.12a platform sim, the stock `controller.js` (MAIN version 1 bytes) passes the paired gate against v7: Δ −0.536 places, SE 0.050, 200 seeds. A 7-bot round robin ranks controller 1.79, v6 1.93, v5 2.10, v7 2.19. Recommendation: tune a scripted controller on simulated place. P(beat v7 on LIVE TEST, 50+ matches) ≈ 0.65.
+- **Traces:** `traces/opinion_v8_fresh_2026-11-05.json`.
+
 
 ### 2026-11-05 — seed clean, not a tip
 
@@ -30,6 +44,8 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-11-05 | none (dig sc1; MAIN v7 held; nothing posted) | sim seeds 61M (freeze, opinion gate), 63M–71M (gates, validation, tuning) | `traces/sc1_2026-11-05.json`; `traces/sc1_params.json`; `DIG_sc1.md`; `TIP_PATH_sc1.md` | Tuned scripted controller sc1 vs v7 and controller offline; TEST files and tip path. Not a submission. |
+| 2026-11-05 | none (opinion; MAIN v7 held) | newest 1,000 public tank jobs, 00:10–03:45Z; sim gate seeds 61,000,000+ | `traces/opinion_v8_fresh_2026-11-05.json`; `OPINION_v8_fresh.md` | Live v7 baseline, tier-adjusted rating, controller vs v7 in the sim. Not a submission. |
 | 2026-11-05 | none (seed; MAIN held) | soft-watch `v812a-140032` @ r40000 | `traces/v812a_140032_r40000_softwatch.json`; `FINDINGS_v8_superseded.md` | Why v8* train trees were removed. Not a submission. |
 | 2026-10-15 | v7 `f3cc65aa0dbb` from `17b0d91` | admission `aaf3857a-aae7-5843-bf3c-9199b94e005d` | `traces/2026-10-15_v7_f3cc65aa0dbb_submission.json` | Main-account tip, agx version 7. No match traces yet. |
 | 2026-10-14 | v2 `f8bbf892a704` | `0d27dfa6-047c-4e37-89e2-bc817f90ea25` | `traces/2026-10-14_0d27dfa6-047c-4e37-89e2-bc817f90ea25_training.jsonl` | Version-2 baseline (seat 3): stars 4, early-center 0, faults 0/341 |
