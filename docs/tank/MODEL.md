@@ -3,6 +3,8 @@
 Competition: `tank-3-melee` · id `4e549814-238e-529f-a048-6dc71fadd109` · rules `rsi-tank-3.1`  
 Shipping runscript: `tank/runscript.js` · branch policy: develop on `dev`, ship from `main`
 
+Train note (2026-11-05 seed): tank v8* trainers are removed from `seed/v8-v11-hybrid`. Why they are not the next train: [FINDINGS_v8_superseded.md](FINDINGS_v8_superseded.md). This file is the shipping-runscript history. `tank/runscript.js` was not edited by that seed.
+
 ## Current model
 
 - **Status:** **H1.0.x** on `main` `e6d14be76be006b52af9743a1d83b6a72ea920a6`, shipped as agx.cool tank **version 3** (`code_hash` `4feadae11754c6f3c12ac4cf45c142d3cb55b1d09b427cdfcd6975853178c814`, `request_id` `4c6a8c2d-cb7b-5ca6-9742-3e5b8109a03d`, entry `active`, `effective` `next_round`, created `2026-10-14T09:18:38Z`). This is the first ranked H1. Version 2 stays the H1.0+shield feedback ship (`code_hash` `f8bbf892a70497348fd9b50378c350ab9c131c22acb40eff491a7a99f7a41865`, `main` `027db0b`). Source of the gates: `dev` `c8cb4ef`. H1.1 (shield-dump fire) stays parked.
