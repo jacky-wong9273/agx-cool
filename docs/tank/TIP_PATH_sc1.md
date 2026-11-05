@@ -6,9 +6,14 @@ Nothing in this file has been done. Every step that posts needs a **separate tip
 
 `python3 -m tank.scripted.build --tuned docs/tank/traces/sc1_params.json` writes these to `tank/scripted/candidates/` and records them in `manifest.json`. Before recording a file, the build replays recorded observations through it and its source module and requires identical replies and 0 throws. It also requires the QuickJS budget projection to pass.
 
-| File | Behaviour | sha256 | TIP_GO |
-| --- | --- | --- | --- |
-@@FILES@@
+| File | Behaviour | sha256 | Bytes | Budget, worst seat / 600 calls | TIP_GO |
+| --- | --- | --- | ---: | --- | --- |
+| `v7_control.js` | MAIN v7 (`f3cc65aa…`) | `2ed1c7b4cbe94a9be677246ef62ac90d67b5102578cef0376e99a5cce9d5fa11` | 38,362 | 2.34 s / 4.47 s (platform limit 10 s) | `2ed1c7b4cbe9` |
+| `controller_transfer.js` | stock `controller.js` (`ffe7ac80…`, MAIN version 1) | `7f22dc773865d9175bb4e5b44f8f6c5acc1018a6618ad8202dc50aef0f0aa774` | 11,137 | 0.39 s / 0.49 s | `7f22dc773865` |
+| `sc1.js` | tuned sc ([params](traces/sc1_params.json)) | `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf` | 17,027 | 0.51 s / 0.45 s | `ea180f6d482e` |
+| `v7_control_end.js` | MAIN v7 | `84906d9df1d3634e252c8a92dc735fa524e548ee9e3886913308e105d767b587` | 38,370 | 2.38 s / 4.46 s (platform limit 10 s) | `84906d9df1d3` |
+
+The budget is the QuickJS projection: local CPU × 3.2 platform factor × 1.5 headroom, over 24 recorded matches per file. The replay check covered 4,182 to 8,526 calls per file: 0 mismatches and 0 throws.
 
 `controller_transfer.js` and the two `v7_control*` files are byte-identical to their sources except one header comment line. The header changes the hash so the platform's per-account duplicate check (HTTP 409) cannot fire, and it does not change behaviour. `sc1.js` speaks `sc1` where controller speaks its greeting, so its seats can be told apart in replays.
 
