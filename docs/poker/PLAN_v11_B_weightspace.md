@@ -33,7 +33,7 @@ Calibrated P(success) for pure WSP: about **0.07** to pass the decisive offline 
 | The platform legal mask, from `legal`, `canRaise`, `minRaiseTo`, `maxRaiseTo` | A premium floor, a jam floor, or any code that removes a legal action |
 | Decoding the chosen class into a chip total, with the clamp `[minRaiseTo, maxRaiseTo − 1]` | A size rule that overrides the chosen class |
 | Argmax over legal classes, ties to check/call | Sampling, `Math.random`, a clock |
-| A fail-safe for non-finite logits: check if free, else call. It never folds. v10's `passive_` returns `fold` when facing a bet, which is a premium-fold path on a non-finite forward, so Plan B does not copy it | Any state carried between calls |
+| A fail-safe for non-finite logits: check if free, else call. It never folds. v10's `passive_` returns `fold` when facing a bet, and v10 falls back to it on exceptions and non-finite values, so Plan B does not copy it | Any state carried between calls |
 
 ### 1.2 Perception boundary (needs a ruling)
 

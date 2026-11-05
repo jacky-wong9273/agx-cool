@@ -107,13 +107,13 @@ The Expert locks are the five items in Jacky's brief. They are split below into 
 - **Preflop units are broken as written.** With v10's pot-fraction formula (`to = curbet + f·(pot + toCall)`), unopened UTG gets 1/3 → 183, clamped up to the min-raise 200; 1/2 → 225; pot → 350. Facing a 300 open: 550, 675, 1,050. H1-v7 opens to 300 and 3-bets to 3× (900). Neither is on the menu, so the teacher cannot even be represented.
 - **Amendment.** Preflop buckets R_S, R_M, R_L are 2.5×, 3×, and the pot-raise of the last raise-to (unopened: 250, 300, 350; facing an open to 300: 750, 900, 1,050). Postflop buckets stay 1/3, 1/2, and pot. Still six classes.
 - **Legality and dedupe.** A bucket is legal when `canRaise` holds and its total, after clamping up to `minRaiseTo`, is below `maxRaiseTo`. A bucket that would reach `maxRaiseTo` is illegal, not converted to a jam. Buckets that clamp to the same total collapse into one.
-- **What the cap removes.** With the largest bucket at pot, a non-jam raise can reach 80% of the stack only when SPR is already ≤ about 2.5. The menu therefore cannot reproduce v10's "raise to `maxRaiseTo − 1`" line at high SPR (F11: p50 1.77× pot, mean 5.66×, max 40.4×). F3 says the big pots are where v10 earns. How much of that is this line is unknown.
+- **What the cap removes.** With the largest bucket at pot, a non-jam raise gets near the stack only once the pot is already large relative to the stacks. The menu therefore cannot reproduce v10's "raise to `maxRaiseTo − 1`" line at high SPR (F11: p50 1.77× pot, mean 5.66×, max 40.4×). F3 says the big pots are where v10 earns. How much of that is this line is unknown.
 - **Probe before authoring.** C1 is v10 LIVE with every raise snapped to the nearest menu bucket and the jam floor applied. If C1 is worse than v10 by more than 1 SE on esc5x5 or mixed5, add a 2×-pot bucket (seven classes) by an INTENT line and re-run as C1′. If C1′ still loses, the menu lock is costing real money, and Jacky should see that number before Plan A goes further.
 
 ### 3.4 L4 — keep the jam floor, resolve the conflict with the teacher
 
 - **Keep.** `allin` is in the allowed set only when SPR_eff ≤ 3.0. This is the code answer to F9.
-- **Conflict.** H1-v7 returns `allin` for every premium preflop, unopened or facing a raise, because `allin` is legal whenever chips remain. It also jams every trips-or-better hand postflop at any SPR (`h1v7.py`, `jam_ok`). Live, UTG first-in was 9 jams, all QQ+/AK (H1-v7 LEARN, `dff989f`). Under the jam floor those actions are not allowed, so the teacher cannot be H1-v7 verbatim.
+- **Conflict.** H1-v7 returns `allin` for every premium preflop, unopened or facing a raise, because `allin` is legal whenever chips remain. It also jams every trips-or-better hand postflop at any SPR (`h1v7.py`, `jam_ok`). Live, UTG first-in included 9 jams, all QQ+/AK (`LEARN_H1v7_8matches.md` on `cursor/poker-h1v7-learn-d739`). Under the jam floor those actions are not allowed, so the teacher cannot be H1-v7 verbatim.
 - **Amendment.** Define H1-v7′ = H1-v7 with the projection in §4.3. H1-v7′ is a different bot from the one that played version 7. It has to be scored on its own (probe C2), not assumed to inherit H1-v7's record.
 - **Threshold.** 3.0, as locked. H1-v7's own `short_spr` uses 2.5. C1 reports how often v10 raises big between SPR 2.5 and 3.
 - **Wars remain possible by design.** Pot-sized raises still get 100bb in: 3-bet and 4-bet pots fall under SPR 3 within a raise or two. The floor stops high-SPR jams. It does not stop wars, and per F3 it should not.
@@ -161,7 +161,7 @@ view ─▶ R0  facts from the engine view: legal, pot, toCall, SPR_eff (spr_of)
             else call inside the premium scope and fold outside it
 ```
 
-R6 does not reuse v10's `passive_`: that returns `fold` whenever a bet is faced, so a non-finite forward in v10 is a second premium-fold path.
+R6 does not reuse v10's `passive_`. That function returns `fold` whenever a bet is faced, and v10's `act` falls back to it on an empty decision sequence, a non-finite forward, logit, or raise total, and any exception. Each of those is a second premium-fold path in v10.
 
 ### 4.2 Who owns what
 
