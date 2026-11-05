@@ -1,7 +1,7 @@
 # poker traces
 
-`main` does not store match dumps. Historical poker v11 pilot artifacts stay on `train/poker-v11`.
+`main` does not store match dumps. This branch does not store poker v11 pilot artifacts, checkpoints, or `data/poker/`.
 
-`v11_m7_amendment_b_summary.json` is a short cited summary of the M7 pilot and Amendment B leave-offs. The MAIN v10 soft-watch JSON files are the live-tip evidence, not a v11 corpus. The why is `docs/poker/FINDINGS_v11_superseded.md`.
+The JSON files here are the MAIN v10 soft-watch evidence for the live tip. They are not a v11 corpus. Why v11 / Amendment B stopped: `docs/poker/FINDINGS_v11_superseded.md`.
 
 Daily consolidate previously used `data/poker/` on `dev`. That path is retired for new runs.

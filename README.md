@@ -14,13 +14,13 @@ Personal strategies for [AGX](https://agx.cool) competitions.
 - `main` — shipping tip runscripts. A push that changes a tip runscript is posted to agx.cool. A layout-only or findings-only push is not a tip: do not post it.
 - `seed/v8-v11-hybrid` — findings-only seed. New `train/tank-v8` and `train/poker-v11` rewrite work forks from here. See [docs/SEED_v8_v11_hybrid.md](docs/SEED_v8_v11_hybrid.md).
 - `dev` — development and local testing. Do not post from `dev`.
-- Historical `train/poker-v10`, `train/poker-v11`, and `train/tank-v8.7` … `train/tank-v8.12` keep superseded runs. Do not merge a train branch into `main`. Do not resume those runs from this seed.
+- Historical `train/poker-v10` and `train/tank-v8.7` … `train/tank-v8.12` keep superseded runs. `train/poker-v11` was reset to this seed and does not. Do not merge a train branch into `main`. Do not resume those runs from this seed.
 
 ## Layout (seed 2026-11-05)
 
 Live tips stay at `poker/runscript.js` (MAIN v10 `net3_h505000_mbb+96`, sha256 `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc`) and `tank/runscript.js` (held tip, sha256 `e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1`). This layout does not replace those bytes.
 
-`poker/v8`, `poker/v9`, and `poker/v10` stay. Tank v8 through v8.12 training trees are not on this seed. Why: [docs/tank/FINDINGS_v8_superseded.md](docs/tank/FINDINGS_v8_superseded.md) and [docs/poker/FINDINGS_v11_superseded.md](docs/poker/FINDINGS_v11_superseded.md). Match dumps and checkpoints stay on the historical train branches.
+`poker/v8`, `poker/v9`, and `poker/v10` stay. Tank v8 through v8.12 training trees are not on this seed. Why: [docs/tank/FINDINGS_v8_superseded.md](docs/tank/FINDINGS_v8_superseded.md) and [docs/poker/FINDINGS_v11_superseded.md](docs/poker/FINDINGS_v11_superseded.md). Poker v11 trainer trees, pilot runs, and `data/poker/` are not on `train/poker-v11` after the reset. Tank match dumps and checkpoints stay on `train/tank-v8.*`.
 
 ## Runscripts
 
@@ -48,7 +48,7 @@ Index: [docs/README.md](docs/README.md). Standing rules: [docs/RULES.md](docs/RU
 
 ## Trace / improvement data
 
-Do not commit match dumps or checkpoints on `main`. Superseded tank v8* and poker v11 outputs stay on their historical train branches. The next trainers fork from `seed/v8-v11-hybrid` and do not copy those corpora.
+Do not commit match dumps or checkpoints on `main`. Superseded tank v8* outputs stay on `train/tank-v8.*`. Poker v11 outputs were removed from `train/poker-v11`. The next trainers fork from `seed/v8-v11-hybrid` and do not copy those corpora.
 
 Daily consolidate previously wrote `data/poker/` and `data/tank/` on `dev`. New training outputs belong on the rewrite branch that forks from this seed, not on this seed and not by copying the old `train/tank-v8.*` or `train/poker-v11` corpora.
 

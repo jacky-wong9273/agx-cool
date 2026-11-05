@@ -1,5 +1,13 @@
 # Main shipping log
 
+## 2026-11-05 — poker v11 trace sheet removed, not a tip
+
+Nothing was posted to agx.cool. `poker/runscript.js` (MAIN v10, sha256 `9fb1d1cdee0b6443…`) and `tank/runscript.js` (held tip, sha256 `e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1`) are unchanged from `main` `1c8454a`.
+
+- **Why:** Jacky: start fresh and clean all poker v11 traces.
+- **What changed:** Removed `docs/poker/traces/v11_m7_amendment_b_summary.json`. `train/poker-v11` does not hold `poker/v11/` or `data/poker/`. Findings stay in `docs/poker/FINDINGS_v11_superseded.md`.
+- **What posted:** Nothing. Do not submit this commit.
+
 ## 2026-11-05 — seed clean, not a tip
 
 Nothing was posted to agx.cool. `poker/runscript.js` (MAIN v10, sha256 `9fb1d1cdee0b6443…`) and `tank/runscript.js` (held tip, sha256 `e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1`) are unchanged from `main` `1c8454a`.

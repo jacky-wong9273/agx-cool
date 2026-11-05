@@ -9,7 +9,7 @@ New rewrite work branches from **this** seed:
 | Next branch | Fork from | Do not fork from |
 | --- | --- | --- |
 | `train/tank-v8` | `seed/v8-v11-hybrid` | `train/tank-v8.7` … `train/tank-v8.12`, or the removed `tank/v8` … `tank/v8.7` trees |
-| `train/poker-v11` | `seed/v8-v11-hybrid` | `train/poker-v11` @ `2cd1a6a3640afb2639bbebe2ed301030fcc944bf` (Amendment B §5b, re-smoke #117) |
+| `train/poker-v11` | `seed/v8-v11-hybrid` | retired `2cd1a6a3640afb2639bbebe2ed301030fcc944bf` (Amendment B §5b, re-smoke #117). The branch was reset and does not hold that tree. |
 
 The hybrid and the ~10k net rewrite are the next plan. They are not implemented here. No GPU job, no sbatch submit, no runscript edit.
 
@@ -30,4 +30,4 @@ Expert pick for tank, recorded in the tank note: **B**. Rules or the v5/v6/v7 te
 | `tank/baselines/`, `poker/baselines/` | Official study baselines. |
 | `scripts/submit.sh` | Ship helper for a real tip. Do not post this seed. |
 
-History on `train/tank-v8.*` and `train/poker-v11` is intact. Those branches still hold checkpoints, `runs/`, and consolidated `data/`. This seed does not merge them and does not re-import them.
+History on `train/tank-v8.*` is intact. Those branches still hold tank checkpoints, `runs/`, and consolidated `data/`. `train/poker-v11` was reset to this seed and does not hold `poker/v11/`, pilot `runs/`, or `data/poker/`. This seed does not merge the old corpora and does not re-import them.
