@@ -3,6 +3,13 @@
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
 
+### 2026-11-05 — v11 plans A and B drafted (docs only, not a tip)
+
+- **Why:** Jacky asked for two v11 plans before any train code: the Expert hybrid (rules plus a ≤10k residual) and a pure weight-space net, each with a lock review and a calibrated P(success) for weight-space programming.
+- **What changed:** Added [PLAN_v11_A_hybrid.md](PLAN_v11_A_hybrid.md), [PLAN_v11_B_weightspace.md](PLAN_v11_B_weightspace.md), [PLAN_v11_COMPARE.md](PLAN_v11_COMPARE.md), and `traces/plan_v11_why_what.json`. No code. `poker/runscript.js` is unchanged (sha256 `9fb1d1cdee0b6443…`).
+- **Data-driven results:** None run. The plans cite committed numbers only: soft-watch n=1021, DIG #113, REVIEW #115, #104 gate (d), and the H1-v7 live report.
+- **Traces:** `traces/plan_v11_why_what.json` is a plan index, not play data. MAIN v10 stays LIVE; ROLLBACK is still a separate decision.
+
 ### 2026-11-05 — reset `train/poker-v11`, drop the v11 trace sheet (not a tip)
 
 - **Why:** Jacky: start fresh and clean all poker v11 traces. The seed tip still carried a pilot number sheet.
