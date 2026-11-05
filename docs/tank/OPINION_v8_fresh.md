@@ -50,7 +50,7 @@ Sim: the paired gate built for v8.12a (`gate_v7.py`; candidate and v7′ each pl
 | `sniper.js` | 50 | +0.705 | 0.109 | no | 3.23 |
 | `ambusher.js` | 50 | +0.970 | 0.095 | no | 3.50 |
 
-`gate_v7.py` seats every `.js` candidate on shield, so the last three ran off their native loadouts. The round robin below uses native loadouts and tells the same story. The gate discriminates; controller passes it and the others do not.
+`gate_v7.py` starts every seat on shield, but a module's first-call `loadout` reply replaces it, so rusher, sniper, and ambusher played on boost, pierce, and cloak. (An earlier version of this note said they ran on shield. The freeze check in [DIG_sc1.md](DIG_sc1.md) shows the native loadouts.) The round robin below also uses native loadouts and tells the same story. The gate discriminates; controller passes it and the others do not.
 
 Round robin, every 4-of-7 table, 840 matches, native loadouts:
 

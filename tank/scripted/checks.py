@@ -16,7 +16,9 @@ on QuickJS (the ``quickjs`` pip build the 3.2 factor was measured against,
 
 against the 10 s seat budget, plus the slowest call against 200 ms and init
 against 2 s. The bar for a tip candidate here is the worst seat-match at or
-under 3 s and 0 throws.
+under 3 s and 0 throws (``ok``). ``platform_ok`` drops the 3 s bar and keeps
+the platform limits; it is the check for the unchanged v7 control files,
+whose 600-call projection is about 4.5 s.
 """
 
 from __future__ import annotations
@@ -127,11 +129,13 @@ def quickjs_budget(src: str, calls: Path, params: dict | None = None) -> dict:
             "init": max_init * SCALE <= INIT_MS,
             "act": worst_act * SCALE <= ACT_MS,
             "seat": max(seat_s) <= SEAT_CPU_S,
+            "seat_at_600_calls": (max_init + mean_act * 600) * SCALE / 1000.0 <= SEAT_CPU_S,
             "bar_3s": max(seat_s) <= BUDGET_BAR_S and (max_init + mean_act * 600) * SCALE / 1000.0 <= BUDGET_BAR_S,
             "no_throws": throws == 0,
         },
     }
     out["ok"] = all(out["checks"].values())
+    out["platform_ok"] = all(v for k, v in out["checks"].items() if k != "bar_3s")
     return out
 
 

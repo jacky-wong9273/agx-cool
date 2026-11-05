@@ -40,6 +40,18 @@ class Frozen(unittest.TestCase):
         self.assertEqual(main(["--seeds", "1"]), 0)
 
 
+class Candidates(unittest.TestCase):
+    def test_files_match_manifest_and_params(self):
+        out = HERE / "candidates"
+        manifest = json.loads((out / "manifest.json").read_text())
+        for name, row in manifest["candidates"].items():
+            got = hashlib.sha256((out / f"{name}.js").read_bytes()).hexdigest()
+            self.assertEqual(got, row["sha256"], name)
+            self.assertTrue(row["ok"], name)
+        params = json.loads((HERE.parents[1] / "docs/tank/traces/sc1_params.json").read_text())["params"]
+        self.assertEqual(render_sc(params, "sc1"), (out / "sc1.js").read_text())
+
+
 class Params(unittest.TestCase):
     def test_defaults_round_trip(self):
         self.assertEqual(decode(encode(DEFAULTS)), DEFAULTS)

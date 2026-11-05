@@ -2,6 +2,7 @@
 
     python3 -m tank.scripted.tune screen --tables 128 --out runs/screen.json
     python3 -m tank.scripted.tune cma --gens 40 --tables 96 --out runs/cma [--resume]
+    python3 -m tank.scripted.tune ablate --params tuned.json --tables 96 --seed-base 68000000 --out runs/ablate.json
 
 Fitness is the candidate seat's mean place (1 best, 4 worst) over a set of
 tables drawn from the tuning mixture (``tank.scripted.pool.draw_table`` with
@@ -20,6 +21,9 @@ generation draws fresh tables (seed stream TUNE_SEED_BASE, disjoint from the
 gates); all lambda candidates, the current mean, and stock controller.js play
 the same tables. Out-of-cube points are clipped and charged the squared
 distance. ``state.json`` is rewritten each generation; ``--resume`` continues it.
+
+``ablate`` reverts each tuned knob to its controller default, one at a time,
+and plays every variant against the tuned set on the same tables.
 """
 
 from __future__ import annotations
@@ -108,6 +112,29 @@ def screen(pool: Pool, n_tables: int, seed_base: int) -> dict:
     }
 
 
+def ablate(pool: Pool, params: dict, n_tables: int, seed_base: int) -> dict:
+    """Revert each tuned knob to the controller default alone; paired against the tuned set."""
+    tuned = diff(params)
+    tabs = tables(seed_base, n_tables)
+    bots = [sc("tuned", params), ROSTER["controller"]] + [sc(f"-{k}", {**params, k: DEFAULTS[k]}) for k in tuned]
+    places, rows = play_all(pool, bots, tabs, "ablate")
+    ref = places[0]
+    out = []
+    for bi, k in enumerate(tuned, 2):
+        d = list(places[bi] - ref)
+        out.append({"knob": k, "tuned": tuned[k], "default": DEFAULTS[k], "mean_delta": mean(d), "se_delta": se(d)})
+    out.sort(key=lambda r: -r["mean_delta"])
+    d_ctrl = list(places[1] - ref)
+    return {
+        "design": "each tuned knob reverted alone; every variant, the tuned set and stock controller on the same tables (paired, delta vs tuned)",
+        "seed_base": seed_base,
+        "tables": n_tables,
+        "tuned": {"place": float(ref.mean()), **_side(rows[0])},
+        "controller_minus_tuned": {"mean_delta": mean(d_ctrl), "se_delta": se(d_ctrl)},
+        "reverts": out,
+    }
+
+
 def penalty(x: np.ndarray) -> float:
     return float(np.sum((x - np.clip(x, 0.0, 1.0)) ** 2))
 
@@ -181,7 +208,8 @@ def cma(pool: Pool, out: Path, gens: int, n_tables: int, sigma: float, popsize: 
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("mode", choices=("screen", "cma"))
+    p.add_argument("mode", choices=("screen", "cma", "ablate"))
+    p.add_argument("--params", default=None, help="ablate: tuned params JSON (or a summary with a params field)")
     p.add_argument("--tables", type=int, default=96)
     p.add_argument("--gens", type=int, default=40)
     p.add_argument("--sigma", type=float, default=0.2)
@@ -199,6 +227,13 @@ def main(argv=None) -> int:
             Path(args.out).write_text(json.dumps(rep, indent=1))
             for v in rep["variants"]:
                 print(f"{v['knob']}={v['value']}: {v['mean_delta']:+.3f} ± {v['se_delta']:.3f}")
+        elif args.mode == "ablate":
+            doc = json.loads(Path(args.params).read_text())
+            rep = ablate(pool, {k: v for k, v in doc.get("params", doc).items() if k in DEFAULTS}, args.tables, args.seed_base)
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(json.dumps(rep, indent=1))
+            for v in rep["reverts"]:
+                print(f"-{v['knob']} ({v['tuned']} -> {v['default']}): {v['mean_delta']:+.3f} ± {v['se_delta']:.3f}")
         else:
             cma(pool, Path(args.out), args.gens, args.tables, args.sigma, args.pop, args.seed, args.resume)
     return 0

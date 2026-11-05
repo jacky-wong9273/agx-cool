@@ -75,8 +75,12 @@ def with_header(path: Path, line: str) -> str:
     return line.rstrip("\n") + "\n" + path.read_text()
 
 
-def verify(name: str, text: str, source: Bot, calls: Path, out_dir: Path, ignore_speech: bool = False) -> dict:
-    """Replay recorded calls through the rendered file and its source module; then the budget."""
+def verify(name: str, text: str, source: Bot, calls: Path, out_dir: Path, ignore_speech: bool = False,
+           control: bool = False) -> dict:
+    """Replay recorded calls through the rendered file and its source module; then the budget.
+
+    ``control`` files (unchanged v7) are held to the platform limits; candidates to the 3 s bar.
+    """
     path = out_dir / f"{name}.js"
     with tempfile.TemporaryDirectory() as tmp:
         probe = Path(tmp) / f"{name}.js"
@@ -86,14 +90,15 @@ def verify(name: str, text: str, source: Bot, calls: Path, out_dir: Path, ignore
         probe.write_text(text_cmp)
         cc = callcheck(calls, probe, Path(source.file), dict(source.params) or None)
     bud = quickjs_budget(text, calls)
-    ok = cc["mismatches"] == 0 and cc["throws_a"] == 0 and cc["throws_b"] == 0 and bud["ok"]
+    ok = cc["mismatches"] == 0 and cc["throws_a"] == 0 and cc["throws_b"] == 0 and bud["platform_ok" if control else "ok"]
     return {
         "file": str(path.relative_to(REPO)),
         "sha256": sha256(text),
         "bytes": len(text.encode("utf-8")),
         "source": source.name,
         "callcheck": {k: cc[k] for k in ("matches", "calls", "mismatches", "throws_a", "throws_b")},
-        "budget": {k: bud[k] for k in ("calls", "throws", "mean_act_ms", "max_act_ms", "seat_s_max", "seat_s_at_600_calls", "ok")},
+        "budget": {k: bud[k] for k in ("calls", "throws", "mean_act_ms", "max_act_ms", "seat_s_max", "seat_s_at_600_calls", "ok", "platform_ok")},
+        "budget_bar": "platform limits (10 s seat, 200 ms act, 2 s init)" if control else "tip bar (3 s seat at 600 calls)",
         "ok": ok,
     }
 
@@ -130,7 +135,7 @@ def main(argv=None) -> int:
         for name, text, source, ignore_speech, params in jobs:
             calls = Path(tmp) / f"{name}.jsonl"
             record(source, args.matches, calls)
-            row = verify(name, text, source, calls, args.out, ignore_speech)
+            row = verify(name, text, source, calls, args.out, ignore_speech, control=name.startswith("v7_control"))
             if params is not None:
                 row["params_vs_controller"] = diff(params)
                 row["tuned_from"] = str(args.tuned)
