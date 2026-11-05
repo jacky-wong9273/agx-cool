@@ -3,6 +3,13 @@
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
 
+### 2026-11-05 — seed clean, not a tip
+
+- **Why:** Poker v11 / Amendment B is not a design to keep training. See [FINDINGS_v11_superseded.md](FINDINGS_v11_superseded.md). DIG #113, REVIEW #115, re-smoke #117.
+- **What changed:** Docs only on this tree. `poker/v11` was never on `main`; pilot artifacts stay on `train/poker-v11` `2cd1a6a3`. `poker/runscript.js` was not edited.
+- **Data-driven results:** None posted. MAIN v10 soft-watch n=1021 still recommends ROLLBACK; the LIVE tip is a separate decision and was not flipped.
+- **Traces:** `traces/v11_m7_amendment_b_summary.json`.
+
 ### 2026-10-18 — layout only, not a tip
 
 - **Why:** Version folders on `main`, match dumps off `main`.
@@ -23,6 +30,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-11-05 | none (seed; no v11 tip) | `FINDINGS_v11_superseded.md`; `traces/v11_m7_amendment_b_summary.json` | Why v11 / Amendment B is not continued. Cites DIG #113, REVIEW #115, RESMOKE #117. Not a submission. |
 | 2026-11-02 | MAIN v10 soft-watch n=1021 FLIP KEEP→ROLLBACK; code_hash 9fb1d1cdee0b6443 | `SOFTWATCH_MAINv10_net3_h505000_mbb96.md`; `traces/softwatch_n1021_summary.json`; `traces/softwatch_n1021_latest.json` | Expert ROLLBACK (mean 839.52 mbb; premium folds 1/6096 FAIL; fat_dom false). Docs only. Tip stays LIVE until Jacky tip-go / override. |
 | 2026-10-29 | MAIN v10 soft-watch n=435; code_hash 9fb1d1cdee0b6443 | `SOFTWATCH_MAINv10_net3_h505000_mbb96.md`; `traces/softwatch_n435_summary.json` | Expert KEEP (+806.843 mbb; fat-tail not dominating). No tip/merge. |
 | 2026-10-26 | MAIN tip v10 `net3_h505000_mbb+96` land; `code_hash` `9fb1d1cdee0b6443` | `poker/runscript.js` byte copy of `train/poker-v10` `poker/v10/export/net3_h505000_mbb+96.js` | Jacky OVERRIDE despite Expert (d) soft HOLD. Skip TEST once. Not #106 +92. Tank not tipped. |
@@ -44,6 +52,13 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-11-05 — seed records why v11 / Amendment B stops (not a tip)
+
+- **Why:** The M7 pilot’s composite does not match the field v10 wins, Amendment B leaves the size/SPR rail and the 20M resume off, and #117 PASS is a code check with no platform smoke. Detail: [FINDINGS_v11_superseded.md](FINDINGS_v11_superseded.md).
+- **What changed:** Findings and a short summary JSON. `poker/v8`, `poker/v9`, `poker/v10`, and `poker/runscript.js` were not edited. No `poker/v11` tree was added.
+- **Data-driven results:** Nothing posted. MAIN v10 n=1021 recommend ROLLBACK stands; tip stays LIVE until a separate Jacky tip-go.
+- **Traces:** `traces/v11_m7_amendment_b_summary.json`. Pilot blobs remain on `train/poker-v11`.
 
 ### 2026-11-02 — MAIN v10 soft-watch FLIP KEEP→ROLLBACK (n=1021)
 

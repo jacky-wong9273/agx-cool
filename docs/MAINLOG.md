@@ -1,5 +1,13 @@
 # Main shipping log
 
+## 2026-11-05 — seed clean, not a tip
+
+Nothing was posted to agx.cool. `poker/runscript.js` (MAIN v10, sha256 `9fb1d1cdee0b6443…`) and `tank/runscript.js` (held tip, sha256 `e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1`) are unchanged from `main` `1c8454a`.
+
+- **Why:** Tank v8* and poker v11 training designs are superseded. Findings only.
+- **What changed:** Removed `tank/v8` through `tank/v8.7`. Wrote `docs/tank/FINDINGS_v8_superseded.md`, `docs/poker/FINDINGS_v11_superseded.md`, and `docs/SEED_v8_v11_hybrid.md`. Poker v11 artifacts were not on this tree and were not imported.
+- **What posted:** Nothing. Do not submit this commit.
+
 ## 2026-10-18 — layout only, not a tip
 
 Nothing was posted to agx.cool. `poker/runscript.js` (MAIN v9, sha256 `c85b255a1ced…`) and `tank/runscript.js` (v8.6 TEST tip, sha256 `e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1`) are unchanged from `main`.

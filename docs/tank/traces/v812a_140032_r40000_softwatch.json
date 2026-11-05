@@ -1,0 +1,38 @@
+{
+  "kind": "soft-watch summary",
+  "run": "v812a-140032",
+  "curriculum": "v812a",
+  "round": 40000,
+  "status": "DONE",
+  "provenance": "Facts stated to Tank Expert bc-c2a57afb (https://cursor.com/agents/bc-c2a57afb-7304-5583-b277-02a40ee757c2) on 2026-11-05 and cited in that opinion. The Slurm log is not in git. This file is not a re-measurement.",
+  "stack": {
+    "trunks": "parallel",
+    "ability_on": true,
+    "break_pay": "+0.01, additional -0.02 when opponent in sight",
+    "star_pickup": 6,
+    "blocks_rounds": {"warm": 4000, "nets": 28000, "teachers": 8000},
+    "lr_rewarm_every_rounds": 4000
+  },
+  "late": {
+    "net_stars_per_match": 0,
+    "teacher_stars_per_match": [4.7, 11.5],
+    "net_place": ["P3", "P4"],
+    "teacher_place": "P1",
+    "waste": "0.90-0.93",
+    "path_pay": "+3 to +5",
+    "transitions": {"r39900": 257, "r40000": 127}
+  },
+  "mid": {
+    "stars_per_match_mean": 1.15,
+    "waste": "0.85-0.90",
+    "note": "place looked acceptable; score and kills thinned versus r16000"
+  },
+  "prior_v811_test_tip": {
+    "live_mean_score": 0.208,
+    "places": "mostly 4ths",
+    "stars_us_vs_opp": [1, 99],
+    "source": "INTENT_v8_12.md on train/tank-v8.12, LIVE soft dig n=8"
+  },
+  "expert_pick": "B",
+  "expert_split": "rules/teachers own path+star; net owns combat/ability only"
+}

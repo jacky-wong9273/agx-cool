@@ -3,6 +3,8 @@
 Competition: `poker-4-cash` · id `b70f410e-2e0b-5136-8883-2e81f340cb7e` · rules `rsi-poker-4.1`  
 Shipping runscript: `poker/runscript.js` · branch policy: develop on `dev`, ship from `main`
 
+Train note (2026-11-05 seed): poker v11 / Amendment B is not the next train. Why: [FINDINGS_v11_superseded.md](FINDINGS_v11_superseded.md). `poker/runscript.js` was not edited by that seed. MAIN v10 stays LIVE.
+
 ## Current model
 
 - **Status (2026-10-26):** **LIVE** MAIN tip v10 `net3_h505000_mbb+96`. agx.cool poker version **10**, platform `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc`, `code_hash_short` `9fb1d1cdee0b` (`code_hash` label `9fb1d1cdee0b6443`, first 16 hex). `created_at` `2026-10-26T08:08:42.275352+00:00`. `request_id` `c8759a6f-2b67-5591-b7c4-f80c01071563`. Jacky OVERRIDE despite Expert (d) soft HOLD. Skip TEST this once. Tank was not posted. Prior LIVE tip was MAIN v9 continuous `net1_h4330000` (version **9**, `c85b255a1ced1048`).

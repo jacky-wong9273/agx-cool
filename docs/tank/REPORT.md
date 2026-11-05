@@ -3,6 +3,13 @@
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
 
+### 2026-11-05 — seed clean, not a tip
+
+- **Why:** Tank v8* trainers lost the star contest to teachers and are not the base for the next train. See [FINDINGS_v8_superseded.md](FINDINGS_v8_superseded.md).
+- **What changed:** Removed `tank/v8` through `tank/v8.7` from `seed/v8-v11-hybrid`. `tank/runscript.js` was not edited (sha256 `e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1`). Heavier v8.8–v8.12 artifacts were never on this tree; they stay on `train/tank-v8.*`.
+- **Data-driven results:** None posted. Closing cite is soft-watch `v812a-140032` @ r40000 (nets 0★ vs teachers 4.7–11.5). Expert bc-c2a57afb pick B is a leave-off, not an implementation.
+- **Traces:** `traces/v812a_140032_r40000_softwatch.json`.
+
 ### 2026-10-18 — layout only, not a tip
 
 - **Why:** Version folders on `main`, match dumps off `main`.
@@ -23,6 +30,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-11-05 | none (seed; MAIN held) | soft-watch `v812a-140032` @ r40000 | `traces/v812a_140032_r40000_softwatch.json`; `FINDINGS_v8_superseded.md` | Why v8* train trees were removed. Not a submission. |
 | 2026-10-15 | v7 `f3cc65aa0dbb` from `17b0d91` | admission `aaf3857a-aae7-5843-bf3c-9199b94e005d` | `traces/2026-10-15_v7_f3cc65aa0dbb_submission.json` | Main-account tip, agx version 7. No match traces yet. |
 | 2026-10-14 | v2 `f8bbf892a704` | `0d27dfa6-047c-4e37-89e2-bc817f90ea25` | `traces/2026-10-14_0d27dfa6-047c-4e37-89e2-bc817f90ea25_training.jsonl` | Version-2 baseline (seat 3): stars 4, early-center 0, faults 0/341 |
 | 2026-10-14 | v2 `f8bbf892a704` | `e5598719-1d80-49cf-b0a7-813a0924a273` | `traces/2026-10-14_e5598719-1d80-49cf-b0a7-813a0924a273_training.jsonl` | Version-2 baseline (seat 0): stars 3, early-center deaths at 230 and 393, faults 0/207. Kill-gate match. |
@@ -36,6 +44,13 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-11-05 — seed removes superseded v8* train trees (not a tip)
+
+- **Why:** The v8* line is star-starved against v5/v6/v7, the cold 40k (`v812a-140032`) still ends at 0★, and the BC stars gate fails at ~0.2★. Detail: [FINDINGS_v8_superseded.md](FINDINGS_v8_superseded.md).
+- **What changed:** Deleted `tank/v8`, `tank/v8.2`, `tank/v8.3`, `tank/v8.4`, `tank/v8.5`, `tank/v8.6`, `tank/v8.7`. No new trainer. `tank/runscript.js` untouched.
+- **Data-driven results:** Nothing posted. Expert [bc-c2a57afb](https://cursor.com/agents/bc-c2a57afb-7304-5583-b277-02a40ee757c2) pick **B** (rules/teachers for path+star, net for combat/ability) is the leave-off for the next branch.
+- **Traces:** `traces/v812a_140032_r40000_softwatch.json`.
 
 ### 2026-10-15 — v7 ring exit on the v6 star-farm (`main` → agx.cool version 7)
 
