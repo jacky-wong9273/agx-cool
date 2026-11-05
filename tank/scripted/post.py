@@ -16,9 +16,10 @@ Only Jacky runs ``--post``, and only after his tip-go for that file. Guards:
 
 The call is the one ``scripts/submit.sh`` makes (POST
 /competitions/{id}/submissions with source and notes). A 202 is
-``admission_checking``: poll its ``status_url`` until ``passed``, then
-confirm as in the tank REPORT entries for versions 2, 3 and 7. The full
-response is printed so those URLs are at hand.
+``admission_checking``; this script then polls its ``status_url`` and, on
+``passed``, sends the confirming POST of the same source, which returns the
+version (docs/MAINLOG.md, v0 templates). ``submit.sh`` stops after the 202.
+Every response is printed for the REPORT entry.
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 import uuid
@@ -68,24 +70,43 @@ def main(argv=None) -> int:
     if not key:
         print(f"refusing: no TEST key in {' or '.join(KEY_ENVS)}", file=sys.stderr)
         return 3
-    req = urllib.request.Request(
-        f"{API}/competitions/{TANK_ID}/submissions",
-        data=json.dumps({"source": text, "notes": notes}).encode(),
-        method="POST",
-        headers={
-            "Authorization": f"Bearer {key}",
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "Idempotency-Key": str(uuid.uuid4()),
-        },
-    )
+    body = json.dumps({"source": text, "notes": notes}).encode()
+    code, doc = _call(key, "POST", f"{API}/competitions/{TANK_ID}/submissions", body)
+    if code != 202:
+        return 0 if code == 201 else 1
+    status_url = doc.get("status_url") or ""
+    if status_url.startswith("/"):
+        status_url = API.split("/api/")[0] + status_url
+    for _ in range(60):
+        time.sleep(float(doc.get("retry_after") or 5))
+        code, doc = _call(key, "GET", status_url)
+        state = doc.get("status") or (doc.get("admission") or {}).get("status")
+        if state == "passed":
+            code, _ = _call(key, "POST", f"{API}/competitions/{TANK_ID}/submissions", body)
+            return 0 if code == 201 else 1
+        if state not in ("checking", "queued", "pending", None):
+            return 1
+    print("admission still checking after 60 polls; rerun the same command later to confirm", file=sys.stderr)
+    return 1
+
+
+def _call(key: str, method: str, url: str, body: bytes | None = None) -> tuple[int, dict]:
+    req = urllib.request.Request(url, data=body, method=method, headers={
+        "Authorization": f"Bearer {key}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        **({"Idempotency-Key": str(uuid.uuid4())} if method == "POST" else {}),
+    })
     try:
         with urllib.request.urlopen(req) as resp:
-            print(resp.status, dict(resp.headers).get("x-request-id"), resp.read().decode()[:4000])
+            code, rid, raw = resp.status, resp.headers.get("x-request-id"), resp.read().decode()
     except urllib.error.HTTPError as e:
-        print(e.code, e.headers.get("x-request-id"), e.read().decode()[:4000], file=sys.stderr)
-        return 1
-    return 0
+        code, rid, raw = e.code, e.headers.get("x-request-id"), e.read().decode()
+    print(method, url, code, rid, raw[:4000], flush=True)
+    try:
+        return code, json.loads(raw)
+    except ValueError:
+        return code, {}
 
 
 if __name__ == "__main__":

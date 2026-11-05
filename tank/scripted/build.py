@@ -8,8 +8,9 @@ Candidates (``tank/scripted/candidates/``):
 * ``controller_transfer.js``: stock ``tank/baselines/controller.js`` with
   one header comment line. Behaviour is the stock file's; the bytes differ
   so the platform's per-account duplicate check (HTTP 409) cannot fire.
-* ``v7_control.js``: frozen MAIN v7 (``f3cc65aa…``) with one header comment
-  line, for the same-tier control block on TEST.
+* ``v7_control.js`` and ``v7_control_end.js``: frozen MAIN v7
+  (``f3cc65aa…``) with one header comment line each, for the same-tier control
+  blocks that open and close the TEST sequence (two headers, two hashes).
 * ``sc1.js``: ``sc.js`` with the tuned values written between the P markers
   and the speech tag ``sc1``.
 
@@ -115,6 +116,9 @@ def main(argv=None) -> int:
          ROSTER["controller"], False, None),
         ("v7_control", with_header(REPO / "tank/scripted/bots/v7.js",
                                    "// agx-cool tank TEST control block: MAIN v7 (sha256 f3cc65aa...) bytes below, unchanged."),
+         ROSTER["v7"], False, None),
+        ("v7_control_end", with_header(REPO / "tank/scripted/bots/v7.js",
+                                       "// agx-cool tank TEST closing control block: MAIN v7 (sha256 f3cc65aa...) bytes below, unchanged."),
          ROSTER["v7"], False, None),
     ]
     if args.tuned:

@@ -16,6 +16,8 @@ the tuning mixture (``tank.scripted.pool``): for each seed one table type and
 three opponents, four rotations, A = [cand, opps], B = [ref, opps]. It reports
 the overall delta, the delta per table type, and the delta on tables that
 seat each opponent, including the leave-out bots the tuner never saw.
+``--force-holdout`` puts one leave-out bot in the first opponent seat of
+every table, for the overfitting check.
 
 ``rr`` plays every 4-of-N table of ``--bots`` for ``--seeds`` seeds x 4
 rotations on native loadouts.
@@ -42,7 +44,9 @@ from tank.scripted.pool import HOLDOUT, ROSTER, draw_table, rotate, sc
 
 GATE_SEED_BASE = 61_000_000  # tank.v8.gate_v7's stream: reproduces the 2026-11-05 opinion numbers
 HELDOUT_GATE_SEED_BASE = 63_000_000  # final gate of a tuned candidate; never used by the tuner
+VALIDATION_SEED_BASE = 64_000_000  # picks among tuned candidates; the final gates never reuse it
 PAIRED_SEED_BASE = 65_000_000
+LEAVE_OUT_SEED_BASE = 66_000_000
 RR_SEED_BASE = 71_000_000
 
 
@@ -143,12 +147,14 @@ def gate(pool: Pool, cand: Bot, seeds: int, seed_base: int = GATE_SEED_BASE, one
 
 
 def paired(pool: Pool, cand: Bot, ref: Bot, seeds: int, seed_base: int = PAIRED_SEED_BASE,
-           holdout: bool = True, z: float = V812A_PICK_Z, min_seeds: int = 200) -> dict:
+           holdout: bool = True, z: float = V812A_PICK_Z, min_seeds: int = 200, force_holdout: bool = False) -> dict:
     tables = []
     tasks = []
     for s in range(seeds):
         rng = random.Random(seed_base + s)
         kind, opps = draw_table(rng, holdout=holdout)
+        if force_holdout:
+            opps[0] = rng.choice(HOLDOUT)
         tables.append((kind, opps))
         bots = [ROSTER[o] for o in opps]
         for r in range(4):
@@ -176,6 +182,7 @@ def paired(pool: Pool, cand: Bot, ref: Bot, seeds: int, seed_base: int = PAIRED_
             "ref": ref.name,
             "seed_base": seed_base,
             "holdout_bots_in_tables": bool(holdout),
+            "holdout_bot_every_table": bool(force_holdout),
             "holdout_bots": list(HOLDOUT),
             "by_kind": {k: {"n": len(v), "mean_delta": mean(v), "se_delta": se(v)} for k, v in sorted(by_kind.items())},
             "by_opponent": {k: {"n": len(v), "mean_delta": mean(v), "se_delta": se(v)} for k, v in sorted(by_opp.items())},
@@ -218,6 +225,7 @@ def main(argv=None) -> int:
     p.add_argument("--one-v-three", type=int, default=50)
     p.add_argument("--seed-base", type=int, default=None)
     p.add_argument("--no-holdout", action="store_true", help="paired: keep leave-out bots off the tables")
+    p.add_argument("--force-holdout", action="store_true", help="paired: seat one leave-out bot at every table")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--out", default=None)
     args = p.parse_args(argv)
@@ -232,7 +240,7 @@ def main(argv=None) -> int:
             ref = resolve(args.ref, "ref_" + args.ref if args.ref in ROSTER else "ref")
             ref = Bot("ref:" + ref.name, ref.file, ref.params)
             rep = paired(pool, cand, ref, args.seeds, args.seed_base or PAIRED_SEED_BASE, not args.no_holdout,
-                         min_seeds=args.min_seeds)
+                         min_seeds=args.min_seeds, force_holdout=args.force_holdout)
             rep["cand_spec"], rep["ref_spec"] = args.cand, args.ref
             ok = rep["pass"]
         else:
