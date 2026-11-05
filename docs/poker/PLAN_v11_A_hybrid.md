@@ -157,8 +157,11 @@ view ─▶ R0  facts from the engine view: legal, pot, toCall, SPR_eff (spr_of)
      ─▶ R4  teacher H1-v7′ → class k_T ∈ A;  ℓ_T = κ · onehot(k_T),  κ = 2
      ─▶ residual  Δ = clip(net(φ(view)), −4, +4)
      ─▶ a = argmax over A of ℓ_T + Δ               (ties go to k_T)
-     ─▶ R5  encode {type, to};  R6 fail-safe: non-finite Δ → k_T;  teacher throws → passive_
+     ─▶ R5  encode {type, to};  R6 fail-safe: non-finite Δ → k_T;  teacher throws → check if free,
+            else call inside the premium scope and fold outside it
 ```
+
+R6 does not reuse v10's `passive_`: that returns `fold` whenever a bet is faced, so a non-finite forward in v10 is a second premium-fold path.
 
 ### 4.2 Who owns what
 
