@@ -1,0 +1,2179 @@
+{
+  "title": "agx Poker Plan A — provenance-preserving trace evidence archive",
+  "purpose": "Attach to Claude Opus Plan A implementation cloud agent; packaging only",
+  "coverage": {
+    "collector_cloud_agent_id": "bc-21f5e051-51b9-5bbd-9dbe-4f865735e783",
+    "collector_store_mount": "/cursor/stores/bc-21f5e051-51b9-5bbd-9dbe-4f865735e783",
+    "vm_artifact_roots_reported": [
+      "/opt/cursor/artifacts/trace-review-20261106",
+      "/opt/cursor/artifacts/trace-review-20261106-1600"
+    ],
+    "box_mapped_roots_found": [
+      "/cursor/stores/bc-21f5e051-51b9-5bbd-9dbe-4f865735e783/artifacts/trace-review-20261106",
+      "/cursor/stores/bc-21f5e051-51b9-5bbd-9dbe-4f865735e783/artifacts/trace-review-20261106-1600"
+    ],
+    "packaged_at_hkt": "2026-11-06 17:07:34 HKT",
+    "scope": "Poker Plan A evidence only; tank training/job traces excluded",
+    "no_fresh_collection": true,
+    "no_reanalysis": true,
+    "decision_rows_unmodified": true,
+    "findings_reports": {
+      "historical_initial_asset": "findings-reports/01_initial_historical_01M6QNE8DZKYN0MZC1HFNNAA7M.json",
+      "corrected_16h11_asset": "findings-reports/02_corrected_16h11_01M6QZD7TJ1GTM6S5WC3GCMYKA.json",
+      "note": "Later report corrects initial MAIN premium denominator 62 to 120; both packaged as historical vs corrected without reanalysis."
+    },
+    "key_replay_cross_checks": [
+      "trace-review-20261106/supplement/replay_main_poker_12a4ac10-1e76-49bb-a205-0f7de8e985c3.json.gz",
+      "trace-review-20261106/supplement/replay_test_poker_cb15c2bc-5efa-4f18-859d-315058f43f45.json.gz"
+    ],
+    "key_training_matches": {
+      "12a4ac10-1e76-49bb-a205-0f7de8e985c3": "trace-review-20261106/main/poker/training/12a4ac10-1e76-49bb-a205-0f7de8e985c3.jsonl",
+      "cb15c2bc-5efa-4f18-859d-315058f43f45": "trace-review-20261106/test/poker/training/cb15c2bc-5efa-4f18-859d-315058f43f45.jsonl"
+    },
+    "missing_requested": [],
+    "excluded_tank_file_count": 186,
+    "excluded_tank_total_bytes": 43942453,
+    "store_root_contents_beyond_artifacts": "none (only artifacts/ present under mounted store)",
+    "gaps": [
+      "Tank traces present in the collector store were intentionally excluded (Poker Plan A scope).",
+      "Raw replay JSON for 12a4ac10 and cb15c2bc each exceeded 25MB; packaged as gzip of exact original bytes. Original sha256 recorded in MANIFEST.json.",
+      "No files existed outside artifacts/ in the mounted Grok store; VM /opt paths are provenance labels mapped from store artifacts/.",
+      "Two review windows (trace-review-20261106 and -1600) have zero overlapping main/test poker training job IDs; both windows are included.",
+      "Supplement d1005a28_meta.json records an earlier training_export_preparing response; recovered jsonl also included."
+    ]
+  },
+  "files": [
+    {
+      "packaged_path": "trace-review-20261106/main/poker/jobs.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/jobs.json",
+      "original_bytes": 27066,
+      "original_sha256": "192339790a46ed13c222f588a3ed81c4c4c6c07a87a2135087ba3750dd20c622",
+      "packaged_bytes": 27066,
+      "packaged_sha256": "192339790a46ed13c222f588a3ed81c4c4c6c07a87a2135087ba3750dd20c622",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/jobs_page_meta.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/jobs_page_meta.json",
+      "original_bytes": 388,
+      "original_sha256": "53176d9e7d35e265e5d12f3e91009b614dfa3cf42fcde65dd150e94b1298e019",
+      "packaged_bytes": 388,
+      "packaged_sha256": "53176d9e7d35e265e5d12f3e91009b614dfa3cf42fcde65dd150e94b1298e019",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/per_job.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/per_job.json",
+      "original_bytes": 28140,
+      "original_sha256": "98840e4f8858f5e47a63488840c283b3a933da9c2934b229d2588ae0d5b603c8",
+      "packaged_bytes": 28140,
+      "packaged_sha256": "98840e4f8858f5e47a63488840c283b3a933da9c2934b229d2588ae0d5b603c8",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/0094b10a-0807-4626-b86b-b9617dac4e06.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/0094b10a-0807-4626-b86b-b9617dac4e06.jsonl",
+      "original_bytes": 563697,
+      "original_sha256": "eb933aa5595bf6dd7a7b1f32bf616bf6b46a1e0e34b42593784b35db08d066e9",
+      "packaged_bytes": 563697,
+      "packaged_sha256": "eb933aa5595bf6dd7a7b1f32bf616bf6b46a1e0e34b42593784b35db08d066e9",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/030c91ef-5af2-4226-b9eb-7e00bef8e856.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/030c91ef-5af2-4226-b9eb-7e00bef8e856.jsonl",
+      "original_bytes": 698945,
+      "original_sha256": "0785e2e2b306647f37f0c3c70bbbf7136d6da7a5160b3917058677a5be0c9806",
+      "packaged_bytes": 698945,
+      "packaged_sha256": "0785e2e2b306647f37f0c3c70bbbf7136d6da7a5160b3917058677a5be0c9806",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/0cf9d3e5-4c07-4bdd-87b0-be463ad31e38.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/0cf9d3e5-4c07-4bdd-87b0-be463ad31e38.jsonl",
+      "original_bytes": 497006,
+      "original_sha256": "a52afc5d6bea000082add2f94fb7dd2a181b41f5720fd2cebf76474196f6fe3d",
+      "packaged_bytes": 497006,
+      "packaged_sha256": "a52afc5d6bea000082add2f94fb7dd2a181b41f5720fd2cebf76474196f6fe3d",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/0ff0a6b2-9fda-471e-b05c-f0eea65bc459.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/0ff0a6b2-9fda-471e-b05c-f0eea65bc459.jsonl",
+      "original_bytes": 552944,
+      "original_sha256": "f465a33db55966648dcdc11324f3f23a67ad54234806eafbe3fdd6493609d10b",
+      "packaged_bytes": 552944,
+      "packaged_sha256": "f465a33db55966648dcdc11324f3f23a67ad54234806eafbe3fdd6493609d10b",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/1157c6e5-f24a-4747-a1d1-a36c67a299c4.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/1157c6e5-f24a-4747-a1d1-a36c67a299c4.jsonl",
+      "original_bytes": 442987,
+      "original_sha256": "04fd9cf43eb4f31e10c13a4b3335ed9bbc7b083cb81753e33664731f3e425953",
+      "packaged_bytes": 442987,
+      "packaged_sha256": "04fd9cf43eb4f31e10c13a4b3335ed9bbc7b083cb81753e33664731f3e425953",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/12a4ac10-1e76-49bb-a205-0f7de8e985c3.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/12a4ac10-1e76-49bb-a205-0f7de8e985c3.jsonl",
+      "original_bytes": 424755,
+      "original_sha256": "270a4d41d8607a2c3423f26682e2792365727ae6f4b1c78139d41292f4810f62",
+      "packaged_bytes": 424755,
+      "packaged_sha256": "270a4d41d8607a2c3423f26682e2792365727ae6f4b1c78139d41292f4810f62",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/1666c57c-7d4c-4133-8a6a-8dfac086ec48.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/1666c57c-7d4c-4133-8a6a-8dfac086ec48.jsonl",
+      "original_bytes": 471413,
+      "original_sha256": "6399b19cd999e084bf23844464a926213300124f9b59b5d3748c175bcbe81509",
+      "packaged_bytes": 471413,
+      "packaged_sha256": "6399b19cd999e084bf23844464a926213300124f9b59b5d3748c175bcbe81509",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/2356d805-c42d-46ee-94e1-6c7a22a1e40c.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/2356d805-c42d-46ee-94e1-6c7a22a1e40c.jsonl",
+      "original_bytes": 548601,
+      "original_sha256": "912d406dcf6afc35a5e2b070bc975a999f9c96f0495fcb54e7fce1052b458192",
+      "packaged_bytes": 548601,
+      "packaged_sha256": "912d406dcf6afc35a5e2b070bc975a999f9c96f0495fcb54e7fce1052b458192",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/24575997-ab30-4226-abdf-e94117fed18f.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/24575997-ab30-4226-abdf-e94117fed18f.jsonl",
+      "original_bytes": 684976,
+      "original_sha256": "9c3911769abed458ba37b148c809148989266412c99ad33d153ef9ccdc96351a",
+      "packaged_bytes": 684976,
+      "packaged_sha256": "9c3911769abed458ba37b148c809148989266412c99ad33d153ef9ccdc96351a",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/38370245-c150-46b0-9eb4-ff4f42736a18.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/38370245-c150-46b0-9eb4-ff4f42736a18.jsonl",
+      "original_bytes": 489287,
+      "original_sha256": "030381abcfb6e93edcbafe9fc1a5525d065847d6ef697ec1bdd6b90b82472548",
+      "packaged_bytes": 489287,
+      "packaged_sha256": "030381abcfb6e93edcbafe9fc1a5525d065847d6ef697ec1bdd6b90b82472548",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/544eacf2-abbd-43a4-942a-c180b7d9d23e.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/544eacf2-abbd-43a4-942a-c180b7d9d23e.jsonl",
+      "original_bytes": 497449,
+      "original_sha256": "bd5c378d9d8708c8fcd1ba14cfcf179b92b219a7ab1ffa680690806686b6270c",
+      "packaged_bytes": 497449,
+      "packaged_sha256": "bd5c378d9d8708c8fcd1ba14cfcf179b92b219a7ab1ffa680690806686b6270c",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/6be8fb1e-34e0-44d0-8261-e700351ff57b.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/6be8fb1e-34e0-44d0-8261-e700351ff57b.jsonl",
+      "original_bytes": 382118,
+      "original_sha256": "60fd0a75e531a99508ba1edf4ffabb039f7e1cf844c23cde8b058e60165e53b4",
+      "packaged_bytes": 382118,
+      "packaged_sha256": "60fd0a75e531a99508ba1edf4ffabb039f7e1cf844c23cde8b058e60165e53b4",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/7b39c657-8965-4c3f-b952-306b24837629.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/7b39c657-8965-4c3f-b952-306b24837629.jsonl",
+      "original_bytes": 670299,
+      "original_sha256": "d53315d12bdc9eceae7b6e15fd01a18aadf6e45ea53b9af1b0aa8d6d77cdabeb",
+      "packaged_bytes": 670299,
+      "packaged_sha256": "d53315d12bdc9eceae7b6e15fd01a18aadf6e45ea53b9af1b0aa8d6d77cdabeb",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/7baa3eb1-18fc-47ba-b730-a27220da288e.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/7baa3eb1-18fc-47ba-b730-a27220da288e.jsonl",
+      "original_bytes": 461147,
+      "original_sha256": "b81276bc8ece2eab43bcedfd44d3a03095a2ea69d6980317b3c9540c828d303d",
+      "packaged_bytes": 461147,
+      "packaged_sha256": "b81276bc8ece2eab43bcedfd44d3a03095a2ea69d6980317b3c9540c828d303d",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/82610c7a-067f-4292-b4fe-e1d892c439fc.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/82610c7a-067f-4292-b4fe-e1d892c439fc.jsonl",
+      "original_bytes": 441667,
+      "original_sha256": "72576dc736141890ed9ce6d827608fec4f3c592513a51dd86bf4ac51a87f58f8",
+      "packaged_bytes": 441667,
+      "packaged_sha256": "72576dc736141890ed9ce6d827608fec4f3c592513a51dd86bf4ac51a87f58f8",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/8aa202ef-2971-492a-b954-114757db24cc.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/8aa202ef-2971-492a-b954-114757db24cc.jsonl",
+      "original_bytes": 448787,
+      "original_sha256": "fd83c1e32aae675d9afa5e8d053fed691df5d38c350825ba3ed4197cd1cd3dae",
+      "packaged_bytes": 448787,
+      "packaged_sha256": "fd83c1e32aae675d9afa5e8d053fed691df5d38c350825ba3ed4197cd1cd3dae",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/8f5627fb-3c3a-4ba5-bfef-4fe09da06502.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/8f5627fb-3c3a-4ba5-bfef-4fe09da06502.jsonl",
+      "original_bytes": 424362,
+      "original_sha256": "11e5e35bb59640ce566481413440b42ddb8986fb35ed8c1445e1595fd280a5eb",
+      "packaged_bytes": 424362,
+      "packaged_sha256": "11e5e35bb59640ce566481413440b42ddb8986fb35ed8c1445e1595fd280a5eb",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/a5a3e988-2356-41cd-a6c0-83506bb5927b.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/a5a3e988-2356-41cd-a6c0-83506bb5927b.jsonl",
+      "original_bytes": 407250,
+      "original_sha256": "c49bddf2cea0fce58b8e17acd8ac072f7a498caf0b8673ef2720dad291f66b31",
+      "packaged_bytes": 407250,
+      "packaged_sha256": "c49bddf2cea0fce58b8e17acd8ac072f7a498caf0b8673ef2720dad291f66b31",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/b09abfab-ae45-4c29-b391-e1307e1b78b7.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/b09abfab-ae45-4c29-b391-e1307e1b78b7.jsonl",
+      "original_bytes": 641116,
+      "original_sha256": "eb37c9dabfda9967bcc25b9bdbb7903a03b6487f99af573151b2f0d3a8646547",
+      "packaged_bytes": 641116,
+      "packaged_sha256": "eb37c9dabfda9967bcc25b9bdbb7903a03b6487f99af573151b2f0d3a8646547",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/b8ff8eeb-f155-4151-a95c-210d5cd83757.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/b8ff8eeb-f155-4151-a95c-210d5cd83757.jsonl",
+      "original_bytes": 944919,
+      "original_sha256": "b38ac1f2801dc107fa4b4ca9f880d596901e19ca2d04b5fbb01be3f8dbfbef77",
+      "packaged_bytes": 944919,
+      "packaged_sha256": "b38ac1f2801dc107fa4b4ca9f880d596901e19ca2d04b5fbb01be3f8dbfbef77",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/bcbb364d-839a-4434-8514-afdfd46668a2.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/bcbb364d-839a-4434-8514-afdfd46668a2.jsonl",
+      "original_bytes": 413996,
+      "original_sha256": "15ff5e353c8f9190d4e49e87e1be2f5fe91de33bcc4cf4c2be0e37d7bf5393a9",
+      "packaged_bytes": 413996,
+      "packaged_sha256": "15ff5e353c8f9190d4e49e87e1be2f5fe91de33bcc4cf4c2be0e37d7bf5393a9",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/c9b84110-c5ba-46ce-8e4a-7e9e8b1383f7.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/c9b84110-c5ba-46ce-8e4a-7e9e8b1383f7.jsonl",
+      "original_bytes": 718329,
+      "original_sha256": "a448609d8531f3c8b70b7e3e53bfc35f60e4a3f0e075c01aefd87956ada3da1b",
+      "packaged_bytes": 718329,
+      "packaged_sha256": "a448609d8531f3c8b70b7e3e53bfc35f60e4a3f0e075c01aefd87956ada3da1b",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/cb580608-a2ab-4ac1-b94b-3e017a678646.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/cb580608-a2ab-4ac1-b94b-3e017a678646.jsonl",
+      "original_bytes": 441619,
+      "original_sha256": "6a850944b83478aee667eee1bf3297caf0e1d966fc65722d726da89821c41299",
+      "packaged_bytes": 441619,
+      "packaged_sha256": "6a850944b83478aee667eee1bf3297caf0e1d966fc65722d726da89821c41299",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training/e822e55b-5612-4ce1-8d30-dfba3457a76c.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training/e822e55b-5612-4ce1-8d30-dfba3457a76c.jsonl",
+      "original_bytes": 510612,
+      "original_sha256": "5abfa829dd6fff283a4b4d945916938585247bf8f726cbe3dedf84052ed71536",
+      "packaged_bytes": 510612,
+      "packaged_sha256": "5abfa829dd6fff283a4b4d945916938585247bf8f726cbe3dedf84052ed71536",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/main/poker/training_index.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/poker/training_index.json",
+      "original_bytes": 24074,
+      "original_sha256": "5aef1f8490ec3874f9e838b2ac08094609757cbbe01a8ae96497786aa1de19c0",
+      "packaged_bytes": 24074,
+      "packaged_sha256": "5aef1f8490ec3874f9e838b2ac08094609757cbbe01a8ae96497786aa1de19c0",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/jobs.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/jobs.json",
+      "original_bytes": 27814,
+      "original_sha256": "07f6323f4b7e03973d1e8eaddf78f9a1971cda620847b7b008de4563ca30a1f5",
+      "packaged_bytes": 27814,
+      "packaged_sha256": "07f6323f4b7e03973d1e8eaddf78f9a1971cda620847b7b008de4563ca30a1f5",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/jobs_page_meta.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/jobs_page_meta.json",
+      "original_bytes": 388,
+      "original_sha256": "daa84732523252e230f8d72acc7d53142a927fdae1a4e590a0a012a8d1291601",
+      "packaged_bytes": 388,
+      "packaged_sha256": "daa84732523252e230f8d72acc7d53142a927fdae1a4e590a0a012a8d1291601",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/per_job.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/per_job.json",
+      "original_bytes": 48721,
+      "original_sha256": "1b8275850af960c1b27b091d31cc96e5a67527882819f4bc0793b8c56db627f3",
+      "packaged_bytes": 48721,
+      "packaged_sha256": "1b8275850af960c1b27b091d31cc96e5a67527882819f4bc0793b8c56db627f3",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/0019d4e7-5916-4582-aa88-0ddb206609e5.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/0019d4e7-5916-4582-aa88-0ddb206609e5.jsonl",
+      "original_bytes": 570140,
+      "original_sha256": "a2b41629e210bd6e0761f91c8ef03db9a276cafb68283d37da574024cf7c8817",
+      "packaged_bytes": 570140,
+      "packaged_sha256": "a2b41629e210bd6e0761f91c8ef03db9a276cafb68283d37da574024cf7c8817",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/0a371962-b781-4d3f-903e-036a51e795e1.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/0a371962-b781-4d3f-903e-036a51e795e1.jsonl",
+      "original_bytes": 420139,
+      "original_sha256": "f689b1b58f7c93d92a27ba180e34b490cccba049ff5da97ecd5c28d93d2b9327",
+      "packaged_bytes": 420139,
+      "packaged_sha256": "f689b1b58f7c93d92a27ba180e34b490cccba049ff5da97ecd5c28d93d2b9327",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/0ff0a6b2-9fda-471e-b05c-f0eea65bc459.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/0ff0a6b2-9fda-471e-b05c-f0eea65bc459.jsonl",
+      "original_bytes": 515903,
+      "original_sha256": "b6511d680fa6aff84ab95c3ac8733e00c6f2dadde6afe348c600c7ce5b1dce2e",
+      "packaged_bytes": 515903,
+      "packaged_sha256": "b6511d680fa6aff84ab95c3ac8733e00c6f2dadde6afe348c600c7ce5b1dce2e",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/1ac88719-7a6f-4df5-b554-2972db5e446c.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/1ac88719-7a6f-4df5-b554-2972db5e446c.jsonl",
+      "original_bytes": 580147,
+      "original_sha256": "5de2c8412c69a9671faadb3efa0480ee17112b4c333d52e9d56da16bc57e9651",
+      "packaged_bytes": 580147,
+      "packaged_sha256": "5de2c8412c69a9671faadb3efa0480ee17112b4c333d52e9d56da16bc57e9651",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/21fda96f-5871-497c-9f8a-d290bc0fae92.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/21fda96f-5871-497c-9f8a-d290bc0fae92.jsonl",
+      "original_bytes": 359244,
+      "original_sha256": "e1af987146ed8e374c64cf9156e8e70725d7aa3604ca25477786f264ddfe5e80",
+      "packaged_bytes": 359244,
+      "packaged_sha256": "e1af987146ed8e374c64cf9156e8e70725d7aa3604ca25477786f264ddfe5e80",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/26029f3a-3ed5-46a6-87ae-fa8753431344.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/26029f3a-3ed5-46a6-87ae-fa8753431344.jsonl",
+      "original_bytes": 368487,
+      "original_sha256": "ed277c9e87d2fecc6892569b3d5d35d708d73e633e489dd74546b0a45d6510e4",
+      "packaged_bytes": 368487,
+      "packaged_sha256": "ed277c9e87d2fecc6892569b3d5d35d708d73e633e489dd74546b0a45d6510e4",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/2c5b5b30-2689-46a0-a79c-3d9ececb3381.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/2c5b5b30-2689-46a0-a79c-3d9ececb3381.jsonl",
+      "original_bytes": 387493,
+      "original_sha256": "3f7b33f76d9acefbaf2ef4b251c41a73b714da90fd4bffe152d4834aca1d9da5",
+      "packaged_bytes": 387493,
+      "packaged_sha256": "3f7b33f76d9acefbaf2ef4b251c41a73b714da90fd4bffe152d4834aca1d9da5",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/38370245-c150-46b0-9eb4-ff4f42736a18.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/38370245-c150-46b0-9eb4-ff4f42736a18.jsonl",
+      "original_bytes": 381006,
+      "original_sha256": "39d3f51b35f78aa2943aa328bb5e767de01d91aaf6bf892445f466767c388678",
+      "packaged_bytes": 381006,
+      "packaged_sha256": "39d3f51b35f78aa2943aa328bb5e767de01d91aaf6bf892445f466767c388678",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/42e1918e-e2fa-4b79-887a-9f8879afa096.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/42e1918e-e2fa-4b79-887a-9f8879afa096.jsonl",
+      "original_bytes": 397758,
+      "original_sha256": "b980a66d433c417369d75a27e06f31931ad5637004072c9d50c7defbd415e83a",
+      "packaged_bytes": 397758,
+      "packaged_sha256": "b980a66d433c417369d75a27e06f31931ad5637004072c9d50c7defbd415e83a",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/4947bb11-08fc-4eef-8dcc-9196827be089.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/4947bb11-08fc-4eef-8dcc-9196827be089.jsonl",
+      "original_bytes": 377526,
+      "original_sha256": "eb3c1f610767cd5fe8b85ff40afad8c0bbc4dc83549a75a84df42f5e033b2b6b",
+      "packaged_bytes": 377526,
+      "packaged_sha256": "eb3c1f610767cd5fe8b85ff40afad8c0bbc4dc83549a75a84df42f5e033b2b6b",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/6ad9e183-f87b-4b38-9e16-89c4cc5faa9d.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/6ad9e183-f87b-4b38-9e16-89c4cc5faa9d.jsonl",
+      "original_bytes": 351385,
+      "original_sha256": "fa616368d24ebdcb6684134b15a078757f6d2e26b02017f86bfbab214331b030",
+      "packaged_bytes": 351385,
+      "packaged_sha256": "fa616368d24ebdcb6684134b15a078757f6d2e26b02017f86bfbab214331b030",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/8946d4d6-54bb-4f1b-b51b-bd0f21bf5a69.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/8946d4d6-54bb-4f1b-b51b-bd0f21bf5a69.jsonl",
+      "original_bytes": 377261,
+      "original_sha256": "790e8f0f43e99c47547909b3f64d8b944670877a4369304a5a60653af11eb6dc",
+      "packaged_bytes": 377261,
+      "packaged_sha256": "790e8f0f43e99c47547909b3f64d8b944670877a4369304a5a60653af11eb6dc",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/9202d6f0-5790-4192-aa66-6b54f3d038db.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/9202d6f0-5790-4192-aa66-6b54f3d038db.jsonl",
+      "original_bytes": 469456,
+      "original_sha256": "f4a1c2e37507fde38df897d147f083c2709dd27b4d5dc13ddb7a6cac49f0c74a",
+      "packaged_bytes": 469456,
+      "packaged_sha256": "f4a1c2e37507fde38df897d147f083c2709dd27b4d5dc13ddb7a6cac49f0c74a",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/9ce69204-8d2f-44a7-8119-81d61872d2ce.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/9ce69204-8d2f-44a7-8119-81d61872d2ce.jsonl",
+      "original_bytes": 439944,
+      "original_sha256": "422fe97e32cd96cc1546c7aed89e7a2f587610e1bf11172b1f01872b859b5f46",
+      "packaged_bytes": 439944,
+      "packaged_sha256": "422fe97e32cd96cc1546c7aed89e7a2f587610e1bf11172b1f01872b859b5f46",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/9d1609a8-586c-47b1-9266-22d65bb28885.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/9d1609a8-586c-47b1-9266-22d65bb28885.jsonl",
+      "original_bytes": 464431,
+      "original_sha256": "dfe8fff7c3b033f1df53f06ceb4a2f6e3c4b766ef9b11692e80f6288737b614b",
+      "packaged_bytes": 464431,
+      "packaged_sha256": "dfe8fff7c3b033f1df53f06ceb4a2f6e3c4b766ef9b11692e80f6288737b614b",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/bd798f9b-5af0-4ef6-bf5d-5f5843cdfd7e.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/bd798f9b-5af0-4ef6-bf5d-5f5843cdfd7e.jsonl",
+      "original_bytes": 409232,
+      "original_sha256": "b5a115a73e1d197c5139fbd1439cd5009d23e5e17bbf5c7ab5a500035b6d2f58",
+      "packaged_bytes": 409232,
+      "packaged_sha256": "b5a115a73e1d197c5139fbd1439cd5009d23e5e17bbf5c7ab5a500035b6d2f58",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/c87e444f-de73-48e4-b799-342ec51ac88f.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/c87e444f-de73-48e4-b799-342ec51ac88f.jsonl",
+      "original_bytes": 525466,
+      "original_sha256": "30e82e873a4fac7ff758a906b2372027114a4d8c12485d70f0c395e6499f018a",
+      "packaged_bytes": 525466,
+      "packaged_sha256": "30e82e873a4fac7ff758a906b2372027114a4d8c12485d70f0c395e6499f018a",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/cb15c2bc-5efa-4f18-859d-315058f43f45.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/cb15c2bc-5efa-4f18-859d-315058f43f45.jsonl",
+      "original_bytes": 581922,
+      "original_sha256": "49f2d9d940c8d0d299a46ae7b58f5e610523e17788b54d860efb7fc71d73e68e",
+      "packaged_bytes": 581922,
+      "packaged_sha256": "49f2d9d940c8d0d299a46ae7b58f5e610523e17788b54d860efb7fc71d73e68e",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/d0a1d3f0-57e3-422f-af6f-9762f967a751.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/d0a1d3f0-57e3-422f-af6f-9762f967a751.jsonl",
+      "original_bytes": 389057,
+      "original_sha256": "2e83876cc6387c2429c0d5c934720756f6064a2b9d23b506d4165716a313aa36",
+      "packaged_bytes": 389057,
+      "packaged_sha256": "2e83876cc6387c2429c0d5c934720756f6064a2b9d23b506d4165716a313aa36",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/dedb7dec-4ae8-45c8-9f0d-8d8a5e3a2991.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/dedb7dec-4ae8-45c8-9f0d-8d8a5e3a2991.jsonl",
+      "original_bytes": 411157,
+      "original_sha256": "abd74b1dc104abb178e3cd7538c7dc1c3de0486ea6724cfba592414db8cedc3d",
+      "packaged_bytes": 411157,
+      "packaged_sha256": "abd74b1dc104abb178e3cd7538c7dc1c3de0486ea6724cfba592414db8cedc3d",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/e5c53cac-013c-480d-99a3-7e2215a62e66.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/e5c53cac-013c-480d-99a3-7e2215a62e66.jsonl",
+      "original_bytes": 492676,
+      "original_sha256": "0cf2e45c50b9d812fc28283c9609241336267bdeb3c884809408d8a9634435ef",
+      "packaged_bytes": 492676,
+      "packaged_sha256": "0cf2e45c50b9d812fc28283c9609241336267bdeb3c884809408d8a9634435ef",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/e822e55b-5612-4ce1-8d30-dfba3457a76c.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/e822e55b-5612-4ce1-8d30-dfba3457a76c.jsonl",
+      "original_bytes": 454243,
+      "original_sha256": "e79ac03e906dc2bbf6935c7a69df39b0894b694a466ae4ba5abd48c014af2c29",
+      "packaged_bytes": 454243,
+      "packaged_sha256": "e79ac03e906dc2bbf6935c7a69df39b0894b694a466ae4ba5abd48c014af2c29",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training/eb278453-8725-471e-baed-f515d4b00319.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training/eb278453-8725-471e-baed-f515d4b00319.jsonl",
+      "original_bytes": 473057,
+      "original_sha256": "c4c849fba13943a813c3421ea6d7fc8a41ceb67f3f6cf2236e31d4721e472a1e",
+      "packaged_bytes": 473057,
+      "packaged_sha256": "c4c849fba13943a813c3421ea6d7fc8a41ceb67f3f6cf2236e31d4721e472a1e",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/test/poker/training_index.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/poker/training_index.json",
+      "original_bytes": 24514,
+      "original_sha256": "02a2f3cdc0cafb708fad9b054b6da8e07adc1b9089fb6b3d7488628745c432fd",
+      "packaged_bytes": 24514,
+      "packaged_sha256": "02a2f3cdc0cafb708fad9b054b6da8e07adc1b9089fb6b3d7488628745c432fd",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/per_job.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/per_job.json",
+      "original_bytes": 24461,
+      "original_sha256": "bc062a592c211606f5531060e84ad25936cdc3ac72d7d62d284a5b31df78998f",
+      "packaged_bytes": 24461,
+      "packaged_sha256": "bc062a592c211606f5531060e84ad25936cdc3ac72d7d62d284a5b31df78998f",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/0fbace1d-0f3f-4911-8da1-7b7efda36649.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/0fbace1d-0f3f-4911-8da1-7b7efda36649.jsonl",
+      "original_bytes": 371872,
+      "original_sha256": "f77d7529c140d40041683130e078890b9d0eff6e9354222fd477a0621bbaa5af",
+      "packaged_bytes": 371872,
+      "packaged_sha256": "f77d7529c140d40041683130e078890b9d0eff6e9354222fd477a0621bbaa5af",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/16b7a809-35f8-4f9a-9f50-19872a303d71.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/16b7a809-35f8-4f9a-9f50-19872a303d71.jsonl",
+      "original_bytes": 511665,
+      "original_sha256": "73eedf180492d312585c9a6d10cc3684d4f962ff8f3f0584eb9413c86e4b0d4c",
+      "packaged_bytes": 511665,
+      "packaged_sha256": "73eedf180492d312585c9a6d10cc3684d4f962ff8f3f0584eb9413c86e4b0d4c",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/1c4ef788-84a6-4c68-bfcb-b4112d6bbc55.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/1c4ef788-84a6-4c68-bfcb-b4112d6bbc55.jsonl",
+      "original_bytes": 423719,
+      "original_sha256": "defd762cc15e0dc7ef85b2ad29799f381f9f984720cab11705870323f1c0e7aa",
+      "packaged_bytes": 423719,
+      "packaged_sha256": "defd762cc15e0dc7ef85b2ad29799f381f9f984720cab11705870323f1c0e7aa",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/1dc16322-e975-40bf-afd7-f9c728910e2f.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/1dc16322-e975-40bf-afd7-f9c728910e2f.jsonl",
+      "original_bytes": 561325,
+      "original_sha256": "3f277e27d9f50e34c7ccf8c7672aabbb79da6299b8081adc2f84b67ca2f9f362",
+      "packaged_bytes": 561325,
+      "packaged_sha256": "3f277e27d9f50e34c7ccf8c7672aabbb79da6299b8081adc2f84b67ca2f9f362",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/222ced84-79c5-45c9-ad1e-16051fb2c9b9.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/222ced84-79c5-45c9-ad1e-16051fb2c9b9.jsonl",
+      "original_bytes": 437963,
+      "original_sha256": "cbdbabb6989ed9064ab851a12e311d5ea5ca7d0250f8fbb8b87f93bbb3df2cc5",
+      "packaged_bytes": 437963,
+      "packaged_sha256": "cbdbabb6989ed9064ab851a12e311d5ea5ca7d0250f8fbb8b87f93bbb3df2cc5",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/48f47104-8ad2-48c2-ae09-00b86cf2b9d4.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/48f47104-8ad2-48c2-ae09-00b86cf2b9d4.jsonl",
+      "original_bytes": 650965,
+      "original_sha256": "f26860afe1df07a7ab124d20d1177d9c5225a8af99d8c952cc412de5302252fc",
+      "packaged_bytes": 650965,
+      "packaged_sha256": "f26860afe1df07a7ab124d20d1177d9c5225a8af99d8c952cc412de5302252fc",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/5a99e14d-cf08-4dd6-8b2a-e8be1eb4e852.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/5a99e14d-cf08-4dd6-8b2a-e8be1eb4e852.jsonl",
+      "original_bytes": 679176,
+      "original_sha256": "a3ed126f2a3cf4a08d111c0ad53c31a2211a2495beab70187d291ee681e605fb",
+      "packaged_bytes": 679176,
+      "packaged_sha256": "a3ed126f2a3cf4a08d111c0ad53c31a2211a2495beab70187d291ee681e605fb",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/6ba0ef72-eaa2-48e0-a0f9-c067ad6734f3.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/6ba0ef72-eaa2-48e0-a0f9-c067ad6734f3.jsonl",
+      "original_bytes": 583177,
+      "original_sha256": "613c4cfc9a62f7508132250f9f4c66903531e98c9b64f7c9bf5552836f3d9e63",
+      "packaged_bytes": 583177,
+      "packaged_sha256": "613c4cfc9a62f7508132250f9f4c66903531e98c9b64f7c9bf5552836f3d9e63",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/77726f65-44aa-4deb-950f-7aae94df02d4.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/77726f65-44aa-4deb-950f-7aae94df02d4.jsonl",
+      "original_bytes": 492293,
+      "original_sha256": "1f9766c3e15ed9a7561bba15fe46fc91bf789de1e2f9311ca5df1a15c47ddb1a",
+      "packaged_bytes": 492293,
+      "packaged_sha256": "1f9766c3e15ed9a7561bba15fe46fc91bf789de1e2f9311ca5df1a15c47ddb1a",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/77f76ec6-d2d9-47ac-be4a-dff4b022a250.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/77f76ec6-d2d9-47ac-be4a-dff4b022a250.jsonl",
+      "original_bytes": 712288,
+      "original_sha256": "4c1196d5527ed9697bb1f7e9c0bcd88dbc41d5ddb97e7d38b0db22c7bc4ad56c",
+      "packaged_bytes": 712288,
+      "packaged_sha256": "4c1196d5527ed9697bb1f7e9c0bcd88dbc41d5ddb97e7d38b0db22c7bc4ad56c",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/790a0b58-d262-4b43-b7cd-133e5681ecf2.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/790a0b58-d262-4b43-b7cd-133e5681ecf2.jsonl",
+      "original_bytes": 673490,
+      "original_sha256": "6d57b98a09e30c87b93d7d83566fdb54d43ebf234403a84193154be5f4f61e64",
+      "packaged_bytes": 673490,
+      "packaged_sha256": "6d57b98a09e30c87b93d7d83566fdb54d43ebf234403a84193154be5f4f61e64",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/7bd3c926-a06a-42bc-b653-289bb11d36f1.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/7bd3c926-a06a-42bc-b653-289bb11d36f1.jsonl",
+      "original_bytes": 681954,
+      "original_sha256": "188c9c38b18099ce556f0105954f96f21caa9af49c2f431391145c30fe977655",
+      "packaged_bytes": 681954,
+      "packaged_sha256": "188c9c38b18099ce556f0105954f96f21caa9af49c2f431391145c30fe977655",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/a4b2f5ec-415a-46a8-b699-c6afa6d1d7f2.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/a4b2f5ec-415a-46a8-b699-c6afa6d1d7f2.jsonl",
+      "original_bytes": 496904,
+      "original_sha256": "d20cae99ab4a56df0c129961cf888350e2bbad4f503d8b983abc5840538364d5",
+      "packaged_bytes": 496904,
+      "packaged_sha256": "d20cae99ab4a56df0c129961cf888350e2bbad4f503d8b983abc5840538364d5",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/a7b0d1e7-8385-49fc-b671-3e4b5257c951.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/a7b0d1e7-8385-49fc-b671-3e4b5257c951.jsonl",
+      "original_bytes": 505034,
+      "original_sha256": "f0bd52c8ff254870268a81c2dc7b00ec9da187ad6610a980c5c94f6a0b57af03",
+      "packaged_bytes": 505034,
+      "packaged_sha256": "f0bd52c8ff254870268a81c2dc7b00ec9da187ad6610a980c5c94f6a0b57af03",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/c604fa6e-3ced-44d1-a9d6-6fc80e8cd73c.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/c604fa6e-3ced-44d1-a9d6-6fc80e8cd73c.jsonl",
+      "original_bytes": 620348,
+      "original_sha256": "15b11c7d399121984018727a3ec62496d730eedbc06ef107089aedca8909b308",
+      "packaged_bytes": 620348,
+      "packaged_sha256": "15b11c7d399121984018727a3ec62496d730eedbc06ef107089aedca8909b308",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/d10b3525-08c7-4130-8727-0d14a5080e66.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/d10b3525-08c7-4130-8727-0d14a5080e66.jsonl",
+      "original_bytes": 498429,
+      "original_sha256": "82d887b9239742e2acd7653eeb9702f5caf0730a355cd209208e3aff4f14abe6",
+      "packaged_bytes": 498429,
+      "packaged_sha256": "82d887b9239742e2acd7653eeb9702f5caf0730a355cd209208e3aff4f14abe6",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/d70b13ff-b960-4454-9ff4-22c436197b47.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/d70b13ff-b960-4454-9ff4-22c436197b47.jsonl",
+      "original_bytes": 666328,
+      "original_sha256": "ce14d23d40bf5461c737e73d74f76540f5f9dbdfd69b0c35cbf2b916755ffa70",
+      "packaged_bytes": 666328,
+      "packaged_sha256": "ce14d23d40bf5461c737e73d74f76540f5f9dbdfd69b0c35cbf2b916755ffa70",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training/f56a5ff5-d52a-4b0c-b7ac-bd54d34cae80.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training/f56a5ff5-d52a-4b0c-b7ac-bd54d34cae80.jsonl",
+      "original_bytes": 413986,
+      "original_sha256": "143834acf1f9437a17ad4862bf5b575d29220895bc2e36b93be7d548db6a11c9",
+      "packaged_bytes": 413986,
+      "packaged_sha256": "143834acf1f9437a17ad4862bf5b575d29220895bc2e36b93be7d548db6a11c9",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/main/poker/training_index.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/poker/training_index.json",
+      "original_bytes": 19373,
+      "original_sha256": "3f6dd4a801b30be8abe1b608fb5f51dc8bce28d646de2934e0fc9237d7fb4abb",
+      "packaged_bytes": 19373,
+      "packaged_sha256": "3f6dd4a801b30be8abe1b608fb5f51dc8bce28d646de2934e0fc9237d7fb4abb",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/per_job.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/per_job.json",
+      "original_bytes": 61681,
+      "original_sha256": "7fbf1bb4e370a9ebff3f21dc68cdd12125ba4a91973f556d4b0d1da7e9221af9",
+      "packaged_bytes": 61681,
+      "packaged_sha256": "7fbf1bb4e370a9ebff3f21dc68cdd12125ba4a91973f556d4b0d1da7e9221af9",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training/024687b9-26ba-491c-8670-405270ff805b.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training/024687b9-26ba-491c-8670-405270ff805b.jsonl",
+      "original_bytes": 428975,
+      "original_sha256": "8acef138a8955b92ff1e7231fbf330e7da8677574b26702da27c8f153e8fc68b",
+      "packaged_bytes": 428975,
+      "packaged_sha256": "8acef138a8955b92ff1e7231fbf330e7da8677574b26702da27c8f153e8fc68b",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training/035161aa-fac2-4dc2-acd9-6057d1e85dd1.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training/035161aa-fac2-4dc2-acd9-6057d1e85dd1.jsonl",
+      "original_bytes": 340822,
+      "original_sha256": "da52dd47dd2a524169c1112049f72e14610562449d8fd8b7d97518fbf77b723a",
+      "packaged_bytes": 340822,
+      "packaged_sha256": "da52dd47dd2a524169c1112049f72e14610562449d8fd8b7d97518fbf77b723a",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training/09d066f9-cf9c-4d36-b74f-1e991e23fa82.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training/09d066f9-cf9c-4d36-b74f-1e991e23fa82.jsonl",
+      "original_bytes": 612719,
+      "original_sha256": "e5f828f0f7c6c959967a5358574cc6c84542268cc972e8a1c131cd6430ced3fb",
+      "packaged_bytes": 612719,
+      "packaged_sha256": "e5f828f0f7c6c959967a5358574cc6c84542268cc972e8a1c131cd6430ced3fb",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training/0e7f4090-1ee5-41de-9125-dbb00938c7b1.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training/0e7f4090-1ee5-41de-9125-dbb00938c7b1.jsonl",
+      "original_bytes": 402567,
+      "original_sha256": "5b26b5f9af762a729eaca59d3ff2e45dfbdeb18f9c17c864fcbabe470695e7f8",
+      "packaged_bytes": 402567,
+      "packaged_sha256": "5b26b5f9af762a729eaca59d3ff2e45dfbdeb18f9c17c864fcbabe470695e7f8",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training/0fbace1d-0f3f-4911-8da1-7b7efda36649.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training/0fbace1d-0f3f-4911-8da1-7b7efda36649.jsonl",
+      "original_bytes": 349025,
+      "original_sha256": "52fc73f17cc85e92312947a0c53c6a4bb3d500645aab168080cb621a53af8a46",
+      "packaged_bytes": 349025,
+      "packaged_sha256": "52fc73f17cc85e92312947a0c53c6a4bb3d500645aab168080cb621a53af8a46",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training/1a253ae4-b743-4449-9ae6-3036f22c2705.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training/1a253ae4-b743-4449-9ae6-3036f22c2705.jsonl",
+      "original_bytes": 389036,
+      "original_sha256": "33db74212a587606fa68ad6352ed0efe3476978f4d15239e7be851914c61f459",
+      "packaged_bytes": 389036,
+      "packaged_sha256": "33db74212a587606fa68ad6352ed0efe3476978f4d15239e7be851914c61f459",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training/20ead658-ee76-4e50-a8d2-007ad279d73f.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training/20ead658-ee76-4e50-a8d2-007ad279d73f.jsonl",
+      "original_bytes": 390801,
+      "original_sha256": "920c23b2abb6c5c803124fd4be0ff66b9903820044c49096b89a3841855c1001",
+      "packaged_bytes": 390801,
+      "packaged_sha256": "920c23b2abb6c5c803124fd4be0ff66b9903820044c49096b89a3841855c1001",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training/222ced84-79c5-45c9-ad1e-16051fb2c9b9.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training/222ced84-79c5-45c9-ad1e-16051fb2c9b9.jsonl",
+      "original_bytes": 378050,
+      "original_sha256": "14df40a03a5bc615f1b4b4f4c0f1f8cb9220b7aa986944272a877192d6af0751",
+      "packaged_bytes": 378050,
+      "packaged_sha256": "14df40a03a5bc615f1b4b4f4c0f1f8cb9220b7aa986944272a877192d6af0751",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training/2d39a0be-9cef-48ac-8511-8fc32e184573.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training/2d39a0be-9cef-48ac-8511-8fc32e184573.jsonl",
+      "original_bytes": 705332,
+      "original_sha256": "b33362ae0f884525939172142134697a273b9436d5fe3f977767e7170845792e",
+      "packaged_bytes": 705332,
+      "packaged_sha256": "b33362ae0f884525939172142134697a273b9436d5fe3f977767e7170845792e",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training/326ba02a-c059-4a5d-a0c2-3b913f4ca54e.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training/326ba02a-c059-4a5d-a0c2-3b913f4ca54e.jsonl",
+      "original_bytes": 443578,
+      "original_sha256": "14715121377e899a079aaadb561e411bca4b22955b9a2c185e137d4046d15765",
+      "packaged_bytes": 443578,
+      "packaged_sha256": "14715121377e899a079aaadb561e411bca4b22955b9a2c185e137d4046d15765",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training/6b3ec15f-0118-43bd-9fb8-a38c181b59fb.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training/6b3ec15f-0118-43bd-9fb8-a38c181b59fb.jsonl",
+      "original_bytes": 373941,
+      "original_sha256": "7aea285f87e5f70c05cc197d6f309f8e188ec0139b2ca1000679824cc0680686",
+      "packaged_bytes": 373941,
+      "packaged_sha256": "7aea285f87e5f70c05cc197d6f309f8e188ec0139b2ca1000679824cc0680686",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training/7d1e5da6-fc42-400d-969b-ca36939bd0d3.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training/7d1e5da6-fc42-400d-969b-ca36939bd0d3.jsonl",
+      "original_bytes": 333660,
+      "original_sha256": "75d6bd71bd75624ae0df6768e1501069581a9a445d2e8fc8d3d810c5411f6cd1",
+      "packaged_bytes": 333660,
+      "packaged_sha256": "75d6bd71bd75624ae0df6768e1501069581a9a445d2e8fc8d3d810c5411f6cd1",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training/a13fdcf6-5153-4300-b4a2-442c8d0cea5f.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training/a13fdcf6-5153-4300-b4a2-442c8d0cea5f.jsonl",
+      "original_bytes": 374475,
+      "original_sha256": "c72b0b0fbe5ae2158c07950d7a2c2abf018929748e45291c7cbf8e79fc32a58a",
+      "packaged_bytes": 374475,
+      "packaged_sha256": "c72b0b0fbe5ae2158c07950d7a2c2abf018929748e45291c7cbf8e79fc32a58a",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training/cabeafd2-a5cb-4e43-980a-72e300e61215.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training/cabeafd2-a5cb-4e43-980a-72e300e61215.jsonl",
+      "original_bytes": 368778,
+      "original_sha256": "dd7df6fae001c06c40d7b352040fbc9de30181093540d0724b700df2f5efb7e4",
+      "packaged_bytes": 368778,
+      "packaged_sha256": "dd7df6fae001c06c40d7b352040fbc9de30181093540d0724b700df2f5efb7e4",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training/d5e0abf3-efea-4e50-8fd0-6bb88e90e9c3.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training/d5e0abf3-efea-4e50-8fd0-6bb88e90e9c3.jsonl",
+      "original_bytes": 458345,
+      "original_sha256": "26e734f900b434743a20cbab1b705f73762333a7f5e0ae74b93d0517b7bf98ac",
+      "packaged_bytes": 458345,
+      "packaged_sha256": "26e734f900b434743a20cbab1b705f73762333a7f5e0ae74b93d0517b7bf98ac",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training/dd1ad588-31f4-4628-bb3f-8a432d4c223f.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training/dd1ad588-31f4-4628-bb3f-8a432d4c223f.jsonl",
+      "original_bytes": 437556,
+      "original_sha256": "16f70bee1fc75732557b62713e7a4fc49b61a3fd1e0fa1cf7fdab2b51b0a91f2",
+      "packaged_bytes": 437556,
+      "packaged_sha256": "16f70bee1fc75732557b62713e7a4fc49b61a3fd1e0fa1cf7fdab2b51b0a91f2",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training/f11756f7-aa4c-482f-8d1a-053f7cf0db88.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training/f11756f7-aa4c-482f-8d1a-053f7cf0db88.jsonl",
+      "original_bytes": 362432,
+      "original_sha256": "9239edc6d7a121fbbb5546394ffbaaea713dc77f9a9a9de07641ea6158878375",
+      "packaged_bytes": 362432,
+      "packaged_sha256": "9239edc6d7a121fbbb5546394ffbaaea713dc77f9a9a9de07641ea6158878375",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/test/poker/training_index.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/poker/training_index.json",
+      "original_bytes": 18275,
+      "original_sha256": "c6884ed786f0a61958f18df2caac3b116f27d87fc50917b911bf5c8da1b23035",
+      "packaged_bytes": 18275,
+      "packaged_sha256": "c6884ed786f0a61958f18df2caac3b116f27d87fc50917b911bf5c8da1b23035",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/corrected_findings.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/corrected_findings.json",
+      "original_bytes": 9216,
+      "original_sha256": "40abeb77b747363f681f4e98a370b89d3315a087b8df270d6d53a91d7ef93225",
+      "packaged_bytes": 9216,
+      "packaged_sha256": "40abeb77b747363f681f4e98a370b89d3315a087b8df270d6d53a91d7ef93225",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/summary.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/summary.json",
+      "original_bytes": 44953,
+      "original_sha256": "e397601b48268c5141dc5ca91d38bf60daad699c66c59032ea7ce78db5e7d13e",
+      "packaged_bytes": 44953,
+      "packaged_sha256": "e397601b48268c5141dc5ca91d38bf60daad699c66c59032ea7ce78db5e7d13e",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/me_competitions_main.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/me_competitions_main.json",
+      "original_bytes": 3329,
+      "original_sha256": "3e176175bb0fb1248258cf0aa68dcb94d0d8dbd7da954dd1180f15632f96066c",
+      "packaged_bytes": 3329,
+      "packaged_sha256": "3e176175bb0fb1248258cf0aa68dcb94d0d8dbd7da954dd1180f15632f96066c",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/me_competitions_main_end.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/me_competitions_main_end.json",
+      "original_bytes": 3347,
+      "original_sha256": "b91343706d43587404fac8a07955cad6f5b446317e810a72548dffed1213e935",
+      "packaged_bytes": 3347,
+      "packaged_sha256": "b91343706d43587404fac8a07955cad6f5b446317e810a72548dffed1213e935",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/me_competitions_test.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/me_competitions_test.json",
+      "original_bytes": 3324,
+      "original_sha256": "ce20959fd5e930a9dfe2d83c92b7e279225f0a55d53e4b36abdcf195321f694b",
+      "packaged_bytes": 3324,
+      "packaged_sha256": "ce20959fd5e930a9dfe2d83c92b7e279225f0a55d53e4b36abdcf195321f694b",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/corrected_findings.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/corrected_findings.json",
+      "original_bytes": 14925,
+      "original_sha256": "b24d46278c8ffcc2f3984db5350e4513ef5303041f32eea0420df98a265657cf",
+      "packaged_bytes": 14925,
+      "packaged_sha256": "b24d46278c8ffcc2f3984db5350e4513ef5303041f32eea0420df98a265657cf",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/summary.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/summary.json",
+      "original_bytes": 62260,
+      "original_sha256": "d963df8c73a9857e2246266ee54999763115a56900d3b045abf79d04d2a847f4",
+      "packaged_bytes": 62260,
+      "packaged_sha256": "d963df8c73a9857e2246266ee54999763115a56900d3b045abf79d04d2a847f4",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/me_competitions_main.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/me_competitions_main.json",
+      "original_bytes": 3339,
+      "original_sha256": "76901de81cfe54ddacd5650bda113913bb46c7cbfed6cbf9ef6de849a3b582f3",
+      "packaged_bytes": 3339,
+      "packaged_sha256": "76901de81cfe54ddacd5650bda113913bb46c7cbfed6cbf9ef6de849a3b582f3",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/me_competitions_test.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/me_competitions_test.json",
+      "original_bytes": 3326,
+      "original_sha256": "2eead391271d3120f14831a0901f53507ceebac835b69f45cae395a0caedd4cd",
+      "packaged_bytes": 3326,
+      "packaged_sha256": "2eead391271d3120f14831a0901f53507ceebac835b69f45cae395a0caedd4cd",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/public_feed_span.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/public_feed_span.json",
+      "original_bytes": 3721,
+      "original_sha256": "e9f87bd24a7378d761d423736a1a2e161a1336ab5df5405054b2424cf044ca4a",
+      "packaged_bytes": 3721,
+      "packaged_sha256": "e9f87bd24a7378d761d423736a1a2e161a1336ab5df5405054b2424cf044ca4a",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/versions.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/versions.json",
+      "original_bytes": 2442,
+      "original_sha256": "f3d63f5ba775e4797b76c8b353d22da16e9c0f90ff7c31832b6f6fa6c9c31210",
+      "packaged_bytes": 2442,
+      "packaged_sha256": "f3d63f5ba775e4797b76c8b353d22da16e9c0f90ff7c31832b6f6fa6c9c31210",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/job_refresh.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/job_refresh.json",
+      "original_bytes": 1020,
+      "original_sha256": "7e789724dfec37ccf87dfc516fad81c4e375bf942c0cb260209ef4d15e040d7b",
+      "packaged_bytes": 1020,
+      "packaged_sha256": "7e789724dfec37ccf87dfc516fad81c4e375bf942c0cb260209ef4d15e040d7b",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/job_lists/main_poker.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/job_lists/main_poker.json",
+      "original_bytes": 43824,
+      "original_sha256": "fe1d72fa923049fc16ff7be6029dde935175fe7f0c12f85f16a55d1c82482bc4",
+      "packaged_bytes": 43824,
+      "packaged_sha256": "fe1d72fa923049fc16ff7be6029dde935175fe7f0c12f85f16a55d1c82482bc4",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106-1600/job_lists/test_poker.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/job_lists/test_poker.json",
+      "original_bytes": 43661,
+      "original_sha256": "fa483dfa0cc1664707611a6c5a66a38ec832608ea97b4212251e07154e9e742c",
+      "packaged_bytes": 43661,
+      "packaged_sha256": "fa483dfa0cc1664707611a6c5a66a38ec832608ea97b4212251e07154e9e742c",
+      "transform": "bit_identical_copy",
+      "note": ""
+    },
+    {
+      "packaged_path": "trace-review-20261106/supplement/41802551_meta.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/supplement/41802551_meta.json",
+      "original_bytes": 404,
+      "original_sha256": "e70e3b8c5ef3c366c0efd2b130763142bd574507c8f9ab3466c0a9994f829391",
+      "packaged_bytes": 404,
+      "packaged_sha256": "e70e3b8c5ef3c366c0efd2b130763142bd574507c8f9ab3466c0a9994f829391",
+      "transform": "bit_identical_copy",
+      "note": "supplement recovery or replay cross-check"
+    },
+    {
+      "packaged_path": "trace-review-20261106/supplement/5df8ce5d_meta.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/supplement/5df8ce5d_meta.json",
+      "original_bytes": 647,
+      "original_sha256": "135668b456657eecbe76bc41292aee0c0314ee6bd437cca1dd938c6663993de2",
+      "packaged_bytes": 647,
+      "packaged_sha256": "135668b456657eecbe76bc41292aee0c0314ee6bd437cca1dd938c6663993de2",
+      "transform": "bit_identical_copy",
+      "note": "supplement recovery or replay cross-check"
+    },
+    {
+      "packaged_path": "trace-review-20261106/supplement/9c7180ed_meta.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/supplement/9c7180ed_meta.json",
+      "original_bytes": 647,
+      "original_sha256": "85d9c84645cd6e0d2180a639d2f3b3d3587b0b745fabd2a9f40722c7d695f201",
+      "packaged_bytes": 647,
+      "packaged_sha256": "85d9c84645cd6e0d2180a639d2f3b3d3587b0b745fabd2a9f40722c7d695f201",
+      "transform": "bit_identical_copy",
+      "note": "supplement recovery or replay cross-check"
+    },
+    {
+      "packaged_path": "trace-review-20261106/supplement/b6da477b_meta.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/supplement/b6da477b_meta.json",
+      "original_bytes": 649,
+      "original_sha256": "57e7de118eb979fe685ff82437b129e3f934434417e07f829d927f51669102a5",
+      "packaged_bytes": 649,
+      "packaged_sha256": "57e7de118eb979fe685ff82437b129e3f934434417e07f829d927f51669102a5",
+      "transform": "bit_identical_copy",
+      "note": "supplement recovery or replay cross-check"
+    },
+    {
+      "packaged_path": "trace-review-20261106/supplement/c9989b95_meta.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/supplement/c9989b95_meta.json",
+      "original_bytes": 579,
+      "original_sha256": "b243f56251c21e17e08410855028f1035f8cc786535bc78d36f2dce1380ec610",
+      "packaged_bytes": 579,
+      "packaged_sha256": "b243f56251c21e17e08410855028f1035f8cc786535bc78d36f2dce1380ec610",
+      "transform": "bit_identical_copy",
+      "note": "supplement recovery or replay cross-check"
+    },
+    {
+      "packaged_path": "trace-review-20261106/supplement/d1005a28_meta.json",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/supplement/d1005a28_meta.json",
+      "original_bytes": 675,
+      "original_sha256": "a2d373ccc5b7a812ba4a4abb0bdd1b60bab75a06dcda0ef36be33baddf0abc4a",
+      "packaged_bytes": 675,
+      "packaged_sha256": "a2d373ccc5b7a812ba4a4abb0bdd1b60bab75a06dcda0ef36be33baddf0abc4a",
+      "transform": "bit_identical_copy",
+      "note": "supplement recovery or replay cross-check"
+    },
+    {
+      "packaged_path": "trace-review-20261106/supplement/replay_main_poker_12a4ac10-1e76-49bb-a205-0f7de8e985c3.json.gz",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/supplement/replay_main_poker_12a4ac10-1e76-49bb-a205-0f7de8e985c3.json",
+      "original_bytes": 31077416,
+      "original_sha256": "b80a408e9349a498820aafb3459640e34ed6795537273dd5473239f56d881bff",
+      "packaged_bytes": 521259,
+      "packaged_sha256": "216da8c7911de403684ff67595921e09c21f1b54202e19b676d858ddde859944",
+      "transform": "gzip9_of_original_bytes_for_25mb_file_limit",
+      "note": "supplement recovery or replay cross-check"
+    },
+    {
+      "packaged_path": "trace-review-20261106/supplement/replay_test_poker_cb15c2bc-5efa-4f18-859d-315058f43f45.json.gz",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/supplement/replay_test_poker_cb15c2bc-5efa-4f18-859d-315058f43f45.json",
+      "original_bytes": 39562235,
+      "original_sha256": "ecc7c0d65c1302fea433dd1a519c69dbc534acc60ef159b7a2813ef6e55578ca",
+      "packaged_bytes": 658643,
+      "packaged_sha256": "a6b48486677b4b35fb29158d99aa2b45a5edcbee02aba3bf64f99551f153590c",
+      "transform": "gzip9_of_original_bytes_for_25mb_file_limit",
+      "note": "supplement recovery or replay cross-check"
+    },
+    {
+      "packaged_path": "trace-review-20261106/supplement/test_poker_c9989b95-b2d4-4fae-b143-aad5cfc7d987.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/supplement/test_poker_c9989b95-b2d4-4fae-b143-aad5cfc7d987.jsonl",
+      "original_bytes": 643190,
+      "original_sha256": "ad28f76a8349b0b52ca275e02791a5eb14a1330733d9c31462e16a3c69dfd634",
+      "packaged_bytes": 643190,
+      "packaged_sha256": "ad28f76a8349b0b52ca275e02791a5eb14a1330733d9c31462e16a3c69dfd634",
+      "transform": "bit_identical_copy",
+      "note": "supplement recovery or replay cross-check"
+    },
+    {
+      "packaged_path": "trace-review-20261106/supplement/test_poker_d1005a28-febe-4418-8627-4145d9d1b350.jsonl",
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/supplement/test_poker_d1005a28-febe-4418-8627-4145d9d1b350.jsonl",
+      "original_bytes": 526309,
+      "original_sha256": "821986cc89796d622bf9e646a053f1d2f61695ef034a68770b529abca752b783",
+      "packaged_bytes": 526309,
+      "packaged_sha256": "821986cc89796d622bf9e646a053f1d2f61695ef034a68770b529abca752b783",
+      "transform": "bit_identical_copy",
+      "note": "supplement recovery or replay cross-check"
+    },
+    {
+      "packaged_path": "findings-reports/01_initial_historical_01M6QNE8DZKYN0MZC1HFNNAA7M.json",
+      "original_source_path": "/cursor/stores/user/grok-bot/agents/5d76db99-a37b-41fd-a46b-bc08bfede346/assets/01M6QNE8DZKYN0MZC1HFNNAA7M.json",
+      "original_bytes": 9216,
+      "original_sha256": "40abeb77b747363f681f4e98a370b89d3315a087b8df270d6d53a91d7ef93225",
+      "packaged_bytes": 9216,
+      "packaged_sha256": "40abeb77b747363f681f4e98a370b89d3315a087b8df270d6d53a91d7ef93225",
+      "transform": "bit_identical_copy",
+      "note": "Grok Bot asset copy of initial findings report (historical; MAIN premium denom 62)"
+    },
+    {
+      "packaged_path": "findings-reports/02_corrected_16h11_01M6QZD7TJ1GTM6S5WC3GCMYKA.json",
+      "original_source_path": "/cursor/stores/user/grok-bot/agents/5d76db99-a37b-41fd-a46b-bc08bfede346/assets/01M6QZD7TJ1GTM6S5WC3GCMYKA.json",
+      "original_bytes": 14925,
+      "original_sha256": "b24d46278c8ffcc2f3984db5350e4513ef5303041f32eea0420df98a265657cf",
+      "packaged_bytes": 14925,
+      "packaged_sha256": "b24d46278c8ffcc2f3984db5350e4513ef5303041f32eea0420df98a265657cf",
+      "transform": "bit_identical_copy",
+      "note": "Grok Bot asset copy of 16:11 HKT corrected findings (MAIN premium denom 120)"
+    }
+  ],
+  "excluded_tank_files": [
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/jobs.json",
+      "bytes": 44391,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/jobs_page_meta.json",
+      "bytes": 388,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/per_job.json",
+      "bytes": 55916,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training_index.json",
+      "bytes": 47508,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/07abae13-4bcb-4507-a1d5-c7345eaf773f.jsonl",
+      "bytes": 281641,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/0c7fbc0c-3d84-4c75-85cd-e45d7402a85b.jsonl",
+      "bytes": 71862,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/131f8ce9-81c8-49b2-96b0-f80f171ba360.jsonl",
+      "bytes": 124033,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/13a9953d-1fae-4644-89e1-72ce731f3f53.jsonl",
+      "bytes": 93937,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/1718e83f-edfd-4618-8330-21fcded26330.jsonl",
+      "bytes": 102083,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/17634f07-d9a0-431e-a3d5-c9339535d106.jsonl",
+      "bytes": 208092,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/1a8319e5-e508-41fe-872f-a27db7a45cf1.jsonl",
+      "bytes": 268878,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/1b8a49be-d778-4002-b548-85115a4cff9d.jsonl",
+      "bytes": 92362,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/2212507a-8484-40db-95e7-fa8727f6467c.jsonl",
+      "bytes": 174417,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/241445c0-b146-4b22-81bf-113243f33064.jsonl",
+      "bytes": 249299,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/287325a4-70ad-4cd0-a698-fb5608e10df9.jsonl",
+      "bytes": 212784,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/2abd58c9-e589-442a-bd1b-4e2b39ba9b62.jsonl",
+      "bytes": 282022,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/2c57e59c-dcd9-40a9-8bc2-ff0dd0a83c84.jsonl",
+      "bytes": 138232,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/2fc3ba20-0435-4350-8cba-3882fe8ea33b.jsonl",
+      "bytes": 209746,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/3049e616-79c8-4883-aa21-b1770017e7b0.jsonl",
+      "bytes": 172263,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/308059c5-94f1-4bd0-a769-d4020ce1ba29.jsonl",
+      "bytes": 193295,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/4bce705e-4aa4-4acd-ae66-55b5b9a5c31d.jsonl",
+      "bytes": 290182,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/54973f27-d3ba-432f-9ca0-78710e4b5a3f.jsonl",
+      "bytes": 167795,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/56ce15eb-ebdb-4d0f-b8ae-ce80bd1bd66c.jsonl",
+      "bytes": 100121,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/57d93a91-e07d-434c-9a4d-2d832c3a5945.jsonl",
+      "bytes": 153481,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/5a9f2583-5686-45b7-a608-fd9a79bd6970.jsonl",
+      "bytes": 104873,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/5ffa3d84-e4f6-45fb-8bd7-fd9e84f75ace.jsonl",
+      "bytes": 101395,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/6d317fa3-ba47-40b6-b9fc-db681c35e6b3.jsonl",
+      "bytes": 332683,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/6d7b3d69-a0a1-4304-8f3a-fb74336aa7d0.jsonl",
+      "bytes": 143253,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/71e2ba05-f08c-462e-b33d-4dce33b647db.jsonl",
+      "bytes": 221953,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/7d955771-dafd-48de-801e-5d911c20f660.jsonl",
+      "bytes": 284807,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/807fd1b8-66e5-47f1-9630-1c62252c8471.jsonl",
+      "bytes": 191497,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/81ce15c2-def8-477d-9bcd-e00a0d0e65db.jsonl",
+      "bytes": 183290,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/82c6dfbf-cc02-4d0e-b948-beebb8926b45.jsonl",
+      "bytes": 151544,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/84b88aa5-9b76-46be-9681-066e25fa86d3.jsonl",
+      "bytes": 166830,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/86d90284-4915-4b42-aa67-58f0837b9ac9.jsonl",
+      "bytes": 194703,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/91374ca3-7520-4031-9f19-242c9f892b23.jsonl",
+      "bytes": 148278,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/97c97e33-b47b-49dc-9ec3-60e4d7f46aa9.jsonl",
+      "bytes": 130586,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/a23f37cb-7dfe-4b0b-b8b4-3f0522a44bd2.jsonl",
+      "bytes": 153110,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/a377b15d-f69d-40c4-a28b-5906c2ad9ddf.jsonl",
+      "bytes": 127552,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/a43808fe-c163-434e-9aea-5317b17b9e72.jsonl",
+      "bytes": 371013,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/a7d9e205-1f49-4e4e-bbcb-6917c169df26.jsonl",
+      "bytes": 112653,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/befe6619-2fae-4213-a196-dea176000523.jsonl",
+      "bytes": 320360,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/bf39caa3-1be1-4bbe-a189-989d033c1956.jsonl",
+      "bytes": 199692,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/c242d327-e2be-402b-a2f0-29c5cdd136a8.jsonl",
+      "bytes": 263450,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/cd6da265-96ab-41a9-b68d-dde0a8e6d73b.jsonl",
+      "bytes": 122397,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/cfad5c17-3c00-4c2c-86fc-521c45bf03fe.jsonl",
+      "bytes": 241888,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/d61d07fa-0833-47a1-bb5a-cbf1996b3071.jsonl",
+      "bytes": 152639,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/e079a86b-288f-46ee-8dc8-07fbe8cf8194.jsonl",
+      "bytes": 284039,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/e85654be-422f-453a-9664-5158ff58ec24.jsonl",
+      "bytes": 388902,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/f9413c13-8d46-462a-8e0c-0365adfb9ce2.jsonl",
+      "bytes": 126296,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/main/tank/training/fc6bd26f-c326-425d-9756-8c6b404250f1.jsonl",
+      "bytes": 68350,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/supplement/main_tank_5df8ce5d-1d7d-4caa-a214-4c39cb30de8c.jsonl",
+      "bytes": 205411,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/supplement/main_tank_9c7180ed-e397-4281-98c4-b244bc970833.jsonl",
+      "bytes": 372742,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/supplement/main_tank_b6da477b-b262-40b8-a6e8-ef0008faf759.jsonl",
+      "bytes": 160038,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/jobs.json",
+      "bytes": 43727,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/jobs_page_meta.json",
+      "bytes": 388,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/per_job.json",
+      "bytes": 45286,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training_index.json",
+      "bytes": 48326,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/180a272a-41c1-439b-9575-2eda244233b7.jsonl",
+      "bytes": 295360,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/18c9da97-df5b-4ece-a71b-85753a32c4d2.jsonl",
+      "bytes": 372966,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/1dce25e5-897a-40a7-90ce-3fa22e47c8e0.jsonl",
+      "bytes": 250838,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/1e197037-6501-48c1-a990-126b5434bc1f.jsonl",
+      "bytes": 241312,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/1e547ab3-78e6-4fd1-bdb2-95c14e2a1c77.jsonl",
+      "bytes": 212014,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/25753d28-82d2-4e06-87b6-f73a9122fd05.jsonl",
+      "bytes": 267246,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/25f052d7-1d0f-4e3b-9edb-af2e8dda376c.jsonl",
+      "bytes": 241375,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/26559dc9-2e1c-4c59-bb4a-0f81b4b1ff82.jsonl",
+      "bytes": 269742,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/272b6227-59ae-4c1b-8013-32f4d5b906f4.jsonl",
+      "bytes": 375560,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/2ac8b09a-8fd7-4eec-9dbd-015619f27e41.jsonl",
+      "bytes": 227242,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/306159fa-2f12-48af-9019-63a81f01fa2c.jsonl",
+      "bytes": 244010,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/3190974a-bc0c-4922-af93-180293bd4fe3.jsonl",
+      "bytes": 289217,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/38866bbd-495c-408a-a64d-3c5c47fc48ff.jsonl",
+      "bytes": 153930,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/3e34e55e-27e5-4855-b719-3515a94dcbe2.jsonl",
+      "bytes": 239873,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/4e5120e4-9284-464d-8594-460671621137.jsonl",
+      "bytes": 274008,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/4fc1d572-e985-4ccc-a4ba-a7bef1b400b5.jsonl",
+      "bytes": 242876,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/52377bd6-123c-4661-82b5-0f70a2db9d1d.jsonl",
+      "bytes": 229655,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/596dbb0a-e296-4376-8df0-8a1dff83611d.jsonl",
+      "bytes": 267873,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/5a98209e-fb25-4aca-95d0-d568589c3a25.jsonl",
+      "bytes": 298258,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/657818a8-133f-4a68-bc6e-c844e0659a78.jsonl",
+      "bytes": 222371,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/6a96a2c9-23fe-4ece-b31d-c7cb9fa44f61.jsonl",
+      "bytes": 297598,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/6d82e7c8-8e4f-4187-97b3-4fdd7185211f.jsonl",
+      "bytes": 290409,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/7b0115c9-b666-4188-9abf-9f60a3f8155c.jsonl",
+      "bytes": 298664,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/7d7a549c-df57-43b8-ab17-c63c6cd686b0.jsonl",
+      "bytes": 271699,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/7eb45af6-d685-4d40-9621-40884fd29484.jsonl",
+      "bytes": 222093,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/867fa3f8-90c0-479f-a901-597a99745adc.jsonl",
+      "bytes": 360784,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/86e89df0-b5ea-4d62-99c6-2a8c4b5b1636.jsonl",
+      "bytes": 250030,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/88c62e55-6905-4043-8a64-2e84824f7822.jsonl",
+      "bytes": 229609,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/891f9a56-3771-4816-b0b1-462ad258364b.jsonl",
+      "bytes": 270799,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/8ff40aa2-9e24-485c-823a-449c5a971572.jsonl",
+      "bytes": 178286,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/99054653-a741-4360-907d-29432d5e60a7.jsonl",
+      "bytes": 285958,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/a7eeac8d-fa6b-4461-997c-b18a0556dc30.jsonl",
+      "bytes": 319659,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/ae0356e7-755d-466b-8232-c65b931e82d1.jsonl",
+      "bytes": 75179,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/cc0e234a-0336-4cda-b3b2-36c087947cf5.jsonl",
+      "bytes": 280771,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/d606a952-59ec-4be0-b2a7-401335eb2bca.jsonl",
+      "bytes": 296085,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/dd8c5274-03f9-43e3-8e6d-f6f46037a96e.jsonl",
+      "bytes": 94652,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/ddf55ce8-2731-4f1b-a6a4-2ceef3e06b82.jsonl",
+      "bytes": 111354,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/e07a22bd-fe4d-4130-8461-aeb3012b0939.jsonl",
+      "bytes": 233236,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/e33f5dc1-7a75-4d15-99e5-bdf6a0d95837.jsonl",
+      "bytes": 385896,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/e89bf3d3-0f3c-42af-a4ff-03ed1aae1eb0.jsonl",
+      "bytes": 306200,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/ef4d52e0-726b-44c5-85a9-40aec7b5f0e8.jsonl",
+      "bytes": 276609,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/f0f72d94-868a-4dbc-b5e8-263fa112140e.jsonl",
+      "bytes": 220173,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/f17d5cf5-c4c0-42cc-933c-c72556704dfa.jsonl",
+      "bytes": 153785,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/f5a43e80-b22b-4fb9-ae5b-9256c6aeaf19.jsonl",
+      "bytes": 447228,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/f8aee897-cdb7-4079-89fe-ab47e2d93f6b.jsonl",
+      "bytes": 258215,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/f9babd13-ed3f-4ec7-bc4a-71e5f20b96c6.jsonl",
+      "bytes": 285658,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/f9c602c0-133b-4bda-994f-6c53d6555e87.jsonl",
+      "bytes": 326762,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106/test/tank/training/fa055f5e-ab52-462b-be9f-ef55b20df0cc.jsonl",
+      "bytes": 259423,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/job_lists/main_tank.json",
+      "bytes": 68539,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/job_lists/test_tank.json",
+      "bytes": 67087,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/per_job.json",
+      "bytes": 41037,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training_index.json",
+      "bytes": 41156,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/042440ae-ecd1-4c9b-adc9-ac8b9b91a619.jsonl",
+      "bytes": 223595,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/1a1a99c7-6da3-44b0-8c8b-b94fb9a87622.jsonl",
+      "bytes": 409268,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/1c373150-78cb-47b4-8a69-36fc88f691b4.jsonl",
+      "bytes": 346611,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/1f0cc272-ca4a-4051-8b08-0042c3a837ba.jsonl",
+      "bytes": 261811,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/347f06ab-530c-4f1c-b711-c683a05c0a21.jsonl",
+      "bytes": 359815,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/3be57eab-2a5c-4afc-92ac-688806515496.jsonl",
+      "bytes": 287928,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/41802551-3017-4e04-b2e1-0287a423d8a9.jsonl",
+      "bytes": 251448,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/42243624-9d24-4ef2-a4f9-d09e31f325ae.jsonl",
+      "bytes": 436378,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/446ce323-dc46-452c-bbf6-46dd75a707ee.jsonl",
+      "bytes": 383415,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/45f8a9cd-88c8-4edf-abae-1dd7c4bbb7ee.jsonl",
+      "bytes": 216395,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/46be1d6f-6fcd-4892-8762-342ca634a48d.jsonl",
+      "bytes": 375034,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/4cdebf15-3dd7-4f00-95a8-c7a920caf2be.jsonl",
+      "bytes": 171003,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/507cde34-2b47-48d5-9757-27284c3b659b.jsonl",
+      "bytes": 330453,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/50e76a6f-8954-484e-b196-1d9ebfa06b84.jsonl",
+      "bytes": 253683,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/592e9435-f75b-41ed-b3d4-a08e486222c5.jsonl",
+      "bytes": 420236,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/5df8ce5d-1d7d-4caa-a214-4c39cb30de8c.jsonl",
+      "bytes": 205411,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/6d97efe9-976e-4029-b98f-5032df2bf3b2.jsonl",
+      "bytes": 337913,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/6f1d06a8-16f0-49d7-8b3a-bc34d863748a.jsonl",
+      "bytes": 314564,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/707e602c-70dd-4938-8d62-855b1e0f96d3.jsonl",
+      "bytes": 220945,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/775b926a-f52a-4b85-97e7-d34c70047ea3.jsonl",
+      "bytes": 291030,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/801884a0-26d6-42a3-8d6d-4e0fdfdd445a.jsonl",
+      "bytes": 237404,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/82c6a028-742f-400a-a007-b1ea0183498c.jsonl",
+      "bytes": 392506,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/8a34902c-cbb7-4c7b-85e7-63a2ca33f0ba.jsonl",
+      "bytes": 307409,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/8de278b2-cbc6-45ae-8b78-0cb8d8d796c9.jsonl",
+      "bytes": 393141,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/97683337-1f4a-4ab4-812a-704b51aa5d96.jsonl",
+      "bytes": 431454,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/9c7180ed-e397-4281-98c4-b244bc970833.jsonl",
+      "bytes": 372742,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/a43808fe-c163-434e-9aea-5317b17b9e72.jsonl",
+      "bytes": 371013,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/a7cc6517-4e82-4de4-b201-f20122ce9bfc.jsonl",
+      "bytes": 436360,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/bb25ba9e-3653-475f-a8e6-fcbb0b73e004.jsonl",
+      "bytes": 272695,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/c043818c-41d6-4796-bbea-fc9f28809ac5.jsonl",
+      "bytes": 195363,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/c77fd414-0ee2-4281-aea4-4320a4bd6120.jsonl",
+      "bytes": 328473,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/ce7e1502-870a-47d6-9182-b5dc7682b9de.jsonl",
+      "bytes": 257078,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/dc96d400-07e9-4f87-b3fe-e6c5a4d2f169.jsonl",
+      "bytes": 255290,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/e5a25c2f-cd1c-4e96-9ac6-65bc102fc29c.jsonl",
+      "bytes": 433697,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/e85654be-422f-453a-9664-5158ff58ec24.jsonl",
+      "bytes": 388902,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/ed7d9d5e-b5f0-4daa-8faa-3f69bd01d597.jsonl",
+      "bytes": 289400,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/f8444c50-a427-45de-b045-1b185f0efc54.jsonl",
+      "bytes": 376466,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/main/tank/training/fde0322d-5dec-4a36-bf9f-ec5e23084816.jsonl",
+      "bytes": 376765,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/per_job.json",
+      "bytes": 34532,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training_index.json",
+      "bytes": 39098,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/05408a72-3f5c-4225-bb3d-5256df53aca8.jsonl",
+      "bytes": 232222,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/0b46420b-702b-4c37-a305-42051b7930bc.jsonl",
+      "bytes": 304492,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/0c7e2ff8-f9ff-48d7-b5b9-34f6c149e5aa.jsonl",
+      "bytes": 218668,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/18e788fe-c6be-48cd-b67f-c26324a4bd45.jsonl",
+      "bytes": 280494,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/214b8e98-265e-4e59-a40c-05e16b057b92.jsonl",
+      "bytes": 214955,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/24749d7d-d1de-4197-9b9d-3c5ea018ff0c.jsonl",
+      "bytes": 314603,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/2d2a39a2-3262-4fea-a3dd-79a794207968.jsonl",
+      "bytes": 254853,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/308dc54e-05ea-404d-ab8a-524ac1cf8d13.jsonl",
+      "bytes": 289108,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/340eab15-d818-4ed4-9af5-604488e161e5.jsonl",
+      "bytes": 294723,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/35176c41-e075-4cfa-a42f-7ca24c274d2b.jsonl",
+      "bytes": 121812,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/39ea3e8e-bb6f-4fad-83ca-eb61e44f6785.jsonl",
+      "bytes": 177002,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/3a955b83-3746-4e65-bf5a-7c779538d8ad.jsonl",
+      "bytes": 284952,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/3c8cbc18-875e-4b4c-b8d2-98d2dbfbf560.jsonl",
+      "bytes": 180176,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/3d86904c-e7f9-4a17-99cd-42870b608154.jsonl",
+      "bytes": 220644,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/44ae0ef8-eeb8-4412-9aaf-28fa7982a3ed.jsonl",
+      "bytes": 207846,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/47c41737-cb5b-47bb-bdfa-824a839a4ba9.jsonl",
+      "bytes": 241750,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/49c46abd-d2a7-4429-9bd4-256fa9facb19.jsonl",
+      "bytes": 389129,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/5026f254-a07d-4f27-af87-a99b5cf3b54a.jsonl",
+      "bytes": 294302,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/5d593371-1960-4043-bcd3-12d898174d66.jsonl",
+      "bytes": 139062,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/5ecb67e6-7d09-491e-b745-f4f8f637990b.jsonl",
+      "bytes": 125848,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/6983cb65-97b4-4e97-b71e-fcf3be3dd5d9.jsonl",
+      "bytes": 273884,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/77877524-9d01-4d12-9314-92bda3ddd5d6.jsonl",
+      "bytes": 234204,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/83562c31-f226-4f28-bfa3-4a7131e67d94.jsonl",
+      "bytes": 443960,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/89bd3ce8-dbac-4219-9e52-2fa95b97429d.jsonl",
+      "bytes": 151718,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/8cb408ab-25f2-4f2f-b661-4c196010b6ef.jsonl",
+      "bytes": 137052,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/900b688f-37fd-44b7-b53b-75e05f2224f4.jsonl",
+      "bytes": 287440,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/a4c8d14e-762e-40a0-81d1-fd330c358dcf.jsonl",
+      "bytes": 272788,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/b6e7a672-a79c-44b2-b7ee-265fc0968bd4.jsonl",
+      "bytes": 359734,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/b7a2fd45-ec31-435e-a1e2-3190e076e25e.jsonl",
+      "bytes": 241842,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/ca7d48d3-09df-44bf-a6d8-72846f984a9d.jsonl",
+      "bytes": 248036,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/cb37b485-bbfd-4f16-89b6-d352b33ae2a5.jsonl",
+      "bytes": 213860,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/ceec8d8a-f84c-43d5-a55b-09a3206036fc.jsonl",
+      "bytes": 248947,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/d41e27d6-c5be-47ad-869a-4841ed17ebf7.jsonl",
+      "bytes": 276392,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/d4714e80-b130-48ac-a0d5-2165a53e8529.jsonl",
+      "bytes": 351447,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/efd4e697-b94b-4214-bd2f-c8acc17ab89a.jsonl",
+      "bytes": 234757,
+      "reason": "tank_not_poker_plan_a_scope"
+    },
+    {
+      "original_source_path": "/opt/cursor/artifacts/trace-review-20261106-1600/test/tank/training/f3588c7d-ef8b-4bb7-8c37-9f4978eaff08.jsonl",
+      "bytes": 273989,
+      "reason": "tank_not_poker_plan_a_scope"
+    }
+  ]
+}

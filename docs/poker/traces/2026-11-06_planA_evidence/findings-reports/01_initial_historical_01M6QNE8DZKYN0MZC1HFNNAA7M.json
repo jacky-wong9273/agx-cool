@@ -1,0 +1,161 @@
+{
+  "captured_at_utc": "2026-11-06T05:10:08.601631+00:00",
+  "captured_at_hkt": "2026-11-06 13:10:08 HKT",
+  "window_start_utc": "2026-11-06T01:10:08.601631+00:00",
+  "window_start_hkt": "2026-11-06 09:10:08 HKT",
+  "method": "GET only. /me/competitions, /me/competitions/{id}/versions/{n} (source sha256), /jobs?mine=true, /jobs/{id}, /jobs/{id}/training.jsonl, /jobs/{id}/replay.json, public /jobs. No POST.",
+  "coverage": {
+    "mine_true_is_career_history": "Tank MAIN total was 6583 at list time and 6586 at 05:25Z. A 200-job page reached 2026-11-05. The 4h cut is the review window, not an API retention cap.",
+    "versions_rating_history": "First 5000 games only. Tank MAIN history ends 2026-10-31T17:15Z at games=5000. Not used.",
+    "public_feed": "12 pages (1200 succeeded) reached tank 2026-11-06T03:50Z and poker 2026-11-06T00:30Z. Offset 3000 still returned a tank job at 2026-11-06T01:35:04Z (x-request-id ad02a3530c304629ba5a60aab0672820). Public rows exist through this window if paged further.",
+    "header_complete_false": "v2 training headers say complete=false. Trailers say export_complete complete=true, and decision-line sha256 matched the trailer on every file in the first four batches.",
+    "gaps": [
+      "MAIN tank b6da477b initially HTTP 429, recovered (x-request-id f14d59f771c14243a6f7c8eb2192b4c0).",
+      "TEST poker c9989b95 and d1005a28 first returned training_export_preparing. Later bodies are schema v3 and omit source_hash.",
+      "MAIN tank 41802551 created 2026-11-06T05:25:03Z was queued; training GET 409 training_not_ready (x-request-id ce81c379933a40ddb1763b3d8edcfb27). Excluded."
+    ]
+  },
+  "deployed": {
+    "main_tank": {
+      "entry": "jacky-wong9273",
+      "version": 8,
+      "created_at": "2026-11-06T05:01:05.564344+00:00",
+      "notes": "ship dca7e2c: tank",
+      "source_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+      "source_bytes": 17027,
+      "version_get_x_request_id": "37143a0dcf1b4c5e810edb698b3de62a",
+      "previous_live": {
+        "version": 7,
+        "source_sha256": "f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719",
+        "source_bytes": 38272,
+        "created_at": "2026-10-15T06:48:34.543782+00:00"
+      },
+      "switch": "05:00Z round job 6d317fa3 still version 7. First version-8 round is 05:05Z job a43808fe."
+    },
+    "test_tank": {
+      "entry": "testing-jw2",
+      "version": 3,
+      "created_at": "2026-10-18T04:03:26.554956+00:00",
+      "notes": "ship 82cbdcb: tank",
+      "source_sha256": "e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1",
+      "source_bytes": 777605,
+      "identity": "v8.6 net_08, the file that was tank/runscript.js on main before dca7e2c. Not MAIN v7 and not sc1."
+    },
+    "main_poker": {
+      "entry": "jacky-wong9273",
+      "version": 10,
+      "created_at": "2026-10-26T08:08:42.275352+00:00",
+      "notes": "MAIN tip v10 net3_h505000_mbb+96 code_hash 9fb1d1cdee0b6443 Jacky OVERRIDE skip TEST",
+      "source_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+      "source_bytes": 1184992,
+      "version_get_x_request_id": "8df98f0a55ff43d3a241c93aff3d43f0",
+      "rollback_executed": false
+    },
+    "test_poker": {
+      "entry": "testing-jw2",
+      "version": 3,
+      "created_at": "2026-10-18T16:14:37.529573+00:00",
+      "notes": "ship b86af91: poker",
+      "source_sha256": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+      "source_bytes": 895553
+    }
+  },
+  "tank_main_v7_window": {
+    "n": 46,
+    "source_hash": "f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719",
+    "created_first": "2026-11-06T01:15:02.958001+00:00",
+    "created_last": "2026-11-06T05:00:03.028690+00:00",
+    "hkt": "2026-11-06 09:15:02 HKT to 13:00:03 HKT",
+    "faults": 0,
+    "decisions": "includes recovered b6da477b",
+    "mean_place": 2.391304347826087,
+    "mean_deaths": 1.934782608695652,
+    "mean_kills": 2.0,
+    "mean_lives_left": 1.065217391304348,
+    "median_stars": 6.0,
+    "mean_stars": 6.630434782608695,
+    "early_center_definition": "A death is a me.deaths increase. Early center: previous decision tick < 400 and previous cell Chebyshev distance to [10.5, 10.5] <= 3. The died event's second field matches the hit_taken seat, not our seat, so it was not used as the victim id.",
+    "matches_with_early_center_death": 31,
+    "early_center_deaths": 40,
+    "death_increments": 89
+  },
+  "tank_main_sc1_finished": [
+    {"job_id": "a43808fe-c163-434e-9aea-5317b17b9e72", "created_at": "2026-11-06T05:05:03.030117+00:00", "hkt": "2026-11-06 13:05:03 HKT", "seat": 3, "place": 2, "stars": 7, "deaths": 2, "kills": 2, "lives": 1, "faults": 0, "early_center": 1},
+    {"job_id": "e85654be-422f-453a-9664-5158ff58ec24", "created_at": "2026-11-06T05:10:04.599879+00:00", "hkt": "2026-11-06 13:10:04 HKT", "seat": 0, "place": 1, "stars": 14, "deaths": 2, "kills": 2, "lives": 1, "faults": 0, "early_center": 1, "note": "jobs list snapshot said queued; later GET succeeded, ranks [0,2,1,3]"},
+    {"job_id": "9c7180ed-e397-4281-98c4-b244bc970833", "created_at": "2026-11-06T05:15:03.149911+00:00", "hkt": "2026-11-06 13:15:03 HKT", "seat": 2, "place": 1, "stars": 9, "deaths": 2, "kills": 4, "lives": 1, "faults": 0, "early_center": 1},
+    {"job_id": "5df8ce5d-1d7d-4caa-a214-4c39cb30de8c", "created_at": "2026-11-06T05:20:03.340555+00:00", "hkt": "2026-11-06 13:20:03 HKT", "seat": 1, "place": 1, "stars": 5, "deaths": 2, "kills": 2, "lives": 1, "faults": 0, "early_center": 0}
+  ],
+  "tank_sc1_note": "Four finished matches. Pre-registered keep test is 50. Speech sc1, loadout shield, source_hash ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf on each training header. Each match ended with 2 deaths and 1 life. No keep or rollback call.",
+  "tank_test_v86": {
+    "n": 48,
+    "source_hash": "e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1",
+    "hkt": "2026-11-06 09:15:01 HKT to 13:10:01 HKT",
+    "faults": 0,
+    "mean_place": 2.3541666666666665,
+    "mean_deaths": 0.8958333333333334,
+    "mean_stars": 0.3958333333333333,
+    "matches_with_zero_stars": 33
+  },
+  "poker_main_v10": {
+    "n_jobs": 24,
+    "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "hkt": "2026-11-06 09:20:01 HKT to 13:10:01 HKT",
+    "mean_platform_score_mbb": 849.0659583333332,
+    "stdev": 2875.6920648167534,
+    "se": 586.998184680968,
+    "min": -1957.958,
+    "max": 10692.75,
+    "hands_with_a_decision": 5618,
+    "decisions": 7401,
+    "faults": 0,
+    "applied_action_auto": 0,
+    "vpip_pct": 23.317906728373085,
+    "pfr_pct": 23.068707725169098,
+    "premium_definition": "First preflop decision, hole ranks AA, KK, QQ, or AK.",
+    "premium_first_n": 62,
+    "premium_first_folds": 0,
+    "aa_kk_any_preflop_folds": 0,
+    "pot_fraction_definition": "(to - (me.bet + toCall)) / (pot + toCall), same multiplier as runscript raiseTo_.",
+    "raises": 1899,
+    "raise_pot_frac_p50": 1.8,
+    "raise_pot_frac_p90": 10.402,
+    "raise_pot_frac_mean": 4.293762644439647,
+    "raise_pot_frac_max": 42.06,
+    "preflop_raises_pot_frac_gt1_spr_gt3": 1081,
+    "preflop_raises_pot_frac_gt2_spr_gt3": 704,
+    "postflop_raises_pot_frac_gt1_spr_gt3": 219,
+    "raises_to_maxRaiseTo_minus_1": 111,
+    "those_cap_raises_all_spr_le_3": true,
+    "action_type_allin": 9,
+    "action_type_allin_all_spr_le_3": true,
+    "replay_crosscheck_job": "12a4ac10-1e76-49bb-a205-0f7de8e985c3",
+    "replay_note": "Replay acts 265 = training rows 265. Replay types fold 185, raise 61, bet 5, call 13, check 1. Training stored the 5 bets as raise (66). Replay all_in true on 12 acts; training action.type allin was 0 on this job. auto 0."
+  },
+  "poker_test_v3_hash_verified": {
+    "n_training_files": 23,
+    "n_scores": 23,
+    "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+    "mean_platform_score_mbb": -189.40221739130436,
+    "stdev": 51.846625916303736,
+    "se": 10.81076882377442,
+    "min": -250.0,
+    "max": -72.917,
+    "score_note": "8946d4d6 was queued in the list snapshot. Later GET succeeded, seat 4 score -193.75, x-request-id 605fe1e1922248438678f5de88e6e59b. Included in this mean.",
+    "hands_with_a_decision": 5407,
+    "decisions": 6170,
+    "faults": 0,
+    "applied_action_auto": 0,
+    "action_types": {"fold": 5271, "check": 899},
+    "vpip_pct": 0.0,
+    "pfr_pct": 0.0,
+    "premium_first_n": 64,
+    "premium_first_folds": 56,
+    "aa_kk_preflop_folds": 38,
+    "replay_crosscheck_job": "cb15c2bc-5efa-4f18-859d-315058f43f45",
+    "replay_note": "Player testing-jw2 index 4. Replay acts 318 match training 318: fold 214, check 104, no raise/bet/call/all-in, auto 0. Hand 94 holes at seat 1 (A[1]=4) are Ad Ah; training and replay both fold, toCall 100, pot 150, auto false.",
+    "v3_exports_without_hash": [
+      {"job_id": "c9989b95-b2d4-4fae-b143-aad5cfc7d987", "schema": "agent-tournament.training-export.v3", "actions": {"fold": 227, "check": 94}},
+      {"job_id": "d1005a28-febe-4418-8627-4145d9d1b350", "schema": "agent-tournament.training-export.v3", "actions": {"fold": 240, "check": 42}}
+    ]
+  }
+}

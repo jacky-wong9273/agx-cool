@@ -1,0 +1,341 @@
+{
+  "nothing_new_actionable": true,
+  "nothing_new_reason": "Sample grew. No decision threshold was crossed: sc1 is 38/50 with faults 0, poker MAIN v10 added no premium first-action fold, and TEST poker v3 is the same fold/check bot still live. HOLD tank. Do not keep or roll back sc1 on this sample.",
+  "captured_at_utc": "2026-11-06T08:11:25.488974+00:00",
+  "captured_at_hkt": "2026-11-06 16:11:25 HKT",
+  "late_job_refresh_note": "Two poker jobs were running in the 08:11Z list. GET /jobs/{id} after they finished is in job_refresh.json.",
+  "prior_findings_artifact": "/opt/cursor/artifacts/trace-review-20261106/corrected_findings.json",
+  "prior_captured_at_hkt": "2026-11-06 13:10:08 HKT",
+  "method": "GET only. /me/competitions, /me/competitions/{id}/versions/{n} source sha256, /jobs?mine=true, /jobs/{id}, /jobs/{id}/training.jsonl, public /jobs offset probes. No POST, no training, no repo edits.",
+  "versions_rating_history": "Not requested and not used. The platform history cap at game 5000 is not current evidence.",
+  "coverage": {
+    "four_hour_schedule_is_not_a_retention_cap": true,
+    "mine_true": "One or two pages of mine=true cover these windows. Tank list total was not treated as a 4h cap. Cadence has no gap: MAIN tank every 5 min from 05:05:03Z through 08:10:14Z (38 jobs); the frozen v7 block is 50 jobs from 00:55:03Z through 05:00:03Z.",
+    "training_exports": "109/109 training.jsonl GET 200. Every file: trailer export_complete complete=true, decision-line sha256 matches the trailer, row count matches. Headers still say complete=false. That header flag is not a gap.",
+    "schema_v3_without_source_hash": [
+      {
+        "account": "main",
+        "job_id": "16b7a809-35f8-4f9a-9f50-19872a303d71",
+        "created_at": "2026-11-06T08:00:01.542246+00:00",
+        "schema": "agent-tournament.training-export.v3",
+        "status": "succeeded",
+        "platform_score_mbb": 625.0,
+        "actions": {
+          "fold": 183,
+          "raise": 76,
+          "call": 19,
+          "check": 14
+        },
+        "premium_first": {
+          "QQ": 1,
+          "AK": 6,
+          "KK": 2,
+          "AA": 2
+        },
+        "premium_first_folds": 0,
+        "note": "Excluded from hash-verified v10 totals. Live version at the surrounding reads is still v10 9fb1d1cdee0b. Action mix matches v10, not the TEST fold-bot."
+      },
+      {
+        "account": "test",
+        "job_id": "2d39a0be-9cef-48ac-8511-8fc32e184573",
+        "created_at": "2026-11-06T06:40:01.998946+00:00",
+        "schema": "agent-tournament.training-export.v3",
+        "status": "succeeded",
+        "platform_score_mbb": -147.917,
+        "actions": {
+          "fold": 224,
+          "check": 123
+        },
+        "premium_first_folds": 5,
+        "premium_first_n": 6,
+        "note": "Same export gap as the prior window. The non-fold premium is a BB check with toCall 0, fold not legal (hand 72 AK)."
+      }
+    ],
+    "public_feed": {
+      "tank_total_reported": 333279,
+      "offset_0_oldest_hkt": "2026-11-06 16:05:03 HKT",
+      "offset_900_oldest_hkt": "2026-11-06 14:55:15 HKT",
+      "offset_6000_oldest": "2026-11-06T00:40:20.165809+00:00",
+      "offset_6000_x_request_id": "c1b3a73fc8d142c38eb12c4a48b4f118",
+      "offset_7500_oldest": "2026-11-05T22:50:01.554879+00:00",
+      "live_py_default_risk": "tank.scripted.live fetch defaults to 10 pages (1000 jobs). At 16:11 HKT that slice reached about 14:55 HKT, which does not contain the frozen v7 block (08:55\u201313:00 HKT) or the early sc1 matches. The v7 block is still pageable near offset 6000. A later rate has to page back through 00:55Z or load the mine=true records. It is not evidence that the API deleted those jobs."
+    }
+  },
+  "deployed": {
+    "main_tank": {
+      "entry": "jacky-wong9273",
+      "version": 8,
+      "created_at": "2026-11-06T05:01:05.564344+00:00",
+      "notes": "ship dca7e2c: tank",
+      "source_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+      "source_bytes": 17027,
+      "version_get_x_request_id": "dfb78bfe675d49a09f01475f33ce402a",
+      "me_x_request_id": "from me_competitions_main.json at 08:11:25Z",
+      "unchanged_since_prior_review": true
+    },
+    "test_tank": {
+      "entry": "testing-jw2",
+      "version": 3,
+      "notes": "ship 82cbdcb: tank",
+      "source_sha256": "e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1",
+      "source_bytes": 777605,
+      "version_get_x_request_id": "bca4fca795eb4518b5b5f9fd93f627ad",
+      "identity": "v8.6 net_08. Not sc1 and not MAIN v7.",
+      "unchanged_since_prior_review": true
+    },
+    "main_poker": {
+      "entry": "jacky-wong9273",
+      "version": 10,
+      "notes": "MAIN tip v10 net3_h505000_mbb+96 code_hash 9fb1d1cdee0b6443 Jacky OVERRIDE skip TEST",
+      "source_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+      "source_bytes": 1184992,
+      "version_get_x_request_id": "358e1bdc427f4780b517915656f1eb3b",
+      "rollback_executed": false,
+      "unchanged_since_prior_review": true
+    },
+    "test_poker": {
+      "entry": "testing-jw2",
+      "version": 3,
+      "notes": "ship b86af91: poker",
+      "source_sha256": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+      "source_bytes": 895553,
+      "version_get_x_request_id": "b6aee2112ebe455786c82dc8c5999b57",
+      "unchanged_since_prior_review": true,
+      "still_the_fold_bot": true
+    }
+  },
+  "career_standing_not_the_gate": {
+    "source": "GET /me/competitions at 2026-11-06T08:11:25Z. Career rating. Not live.py rate and not the 50-vs-50 keep metric.",
+    "main_tank": {
+      "rank": 147,
+      "rating": 2223.86,
+      "games": 6619,
+      "prior_end_about_13:23_HKT": {
+        "rank": 188,
+        "rating": 2044.24,
+        "games": 6585
+      }
+    },
+    "main_poker": {
+      "rank": 229,
+      "rating": 1165.96,
+      "games": 3313,
+      "prior_end_about_13:23_HKT": {
+        "rank": 222,
+        "rating": 1210.8,
+        "games": 3297
+      }
+    },
+    "test_tank": {
+      "rank": 267,
+      "rating": 1152.11,
+      "games": 6313
+    },
+    "test_poker": {
+      "rank": 222,
+      "rating": 1233.52,
+      "games": 3045,
+      "win_rate_percent": 4
+    }
+  },
+  "tank_gate": {
+    "rule": "Pre-registered in origin/main docs/tank/traces/2026-11-06_sc1_ea180f6d482e_tip.json (commit 8177020). Keep only if, at 50 rated succeeded MAIN sc1 matches, one python3 -m tank.scripted.live rate puts the sc1 block rating above the v7 block rating. Point rating, not a one-sided lower bound. Do not decide before 50. Comparison account jacky-wong9273. v7 window half-open [2026-11-06T00:55:03.223805Z, 2026-11-06T05:05:03.030117Z). sc1 starts at job a43808fe created 2026-11-06T05:05:03.030117Z.",
+    "rate_run_this_review": false,
+    "recommendation": "HOLD",
+    "v7_block_reconfirmed": {
+      "n": 50,
+      "ids_and_places_match_frozen_tip": true,
+      "oldest": "2026-11-06T00:55:03.223805+00:00",
+      "newest": "2026-11-06T05:00:03.028690+00:00",
+      "hkt": "2026-11-06 08:55:03 HKT to 13:00:03 HKT",
+      "mean_place_descriptive_not_the_metric": 2.38
+    },
+    "sc1_rated_succeeded": {
+      "n": 38,
+      "remaining_to_50": 12,
+      "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+      "speech_sc1": "38/38",
+      "loadout_shield": "38/38",
+      "rated": true,
+      "status": "succeeded",
+      "hkt": "2026-11-06 13:05:03 HKT to 16:10:14 HKT",
+      "cadence": "every 5 minutes, no gap",
+      "first_job_id": "a43808fe-c163-434e-9aea-5317b17b9e72",
+      "last_job_id": "6f1d06a8-16f0-49d7-8b3a-bc34d863748a",
+      "place_counts": {
+        "1": 22,
+        "2": 8,
+        "3": 6,
+        "4": 2
+      },
+      "mean_place_descriptive_not_the_metric": 1.6842105263157894,
+      "mean_score_descriptive": 0.7719298245614035,
+      "mean_deaths": 1.4736842105263157,
+      "death_increments": 56,
+      "median_stars": 5.0,
+      "mean_stars": 6.394736842105263,
+      "mean_kills": 2.9473684210526314,
+      "mean_lives_left": 1.5263157894736843,
+      "decision_faults": 0,
+      "outcome_faults": "[0, 0, 0, 0] on all 38",
+      "decisions": 14308,
+      "early_center_deaths": 23,
+      "matches_with_early_center_death": 21,
+      "early_center_definition": "A death is an increase in me.deaths. The cell on that row is the respawn. Early center uses the previous decision: tick < 400 and Chebyshev distance of that cell to [10.5, 10.5] <= 3.",
+      "hard_fail": false,
+      "hard_fail_note": "No decision fault, no thrown job error, hash matches the posted sc1 file, speech is sc1, shield loadout, stars are being taken (median 5). Early-center deaths are still common (21/38 matches) and are a description, not the pre-registered keep metric. Mean place 1.68 versus the v7 block's 2.38 is also a description. It is not a KEEP."
+    },
+    "prior_four_matches_still_inside_this_38": [
+      {
+        "job_id": "a43808fe-c163-434e-9aea-5317b17b9e72",
+        "place": 2,
+        "deaths": 2,
+        "stars": 7
+      },
+      {
+        "job_id": "e85654be-422f-453a-9664-5158ff58ec24",
+        "place": 1,
+        "deaths": 2,
+        "stars": 14
+      },
+      {
+        "job_id": "9c7180ed-e397-4281-98c4-b244bc970833",
+        "place": 1,
+        "deaths": 2,
+        "stars": 9
+      },
+      {
+        "job_id": "5df8ce5d-1d7d-4caa-a214-4c39cb30de8c",
+        "place": 1,
+        "deaths": 2,
+        "stars": 5
+      }
+    ]
+  },
+  "tank_test_new_window": {
+    "n": 36,
+    "source_hash": "e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1",
+    "hkt": "2026-11-06 13:15:01 HKT to 16:10:01 HKT",
+    "decision_faults": 0,
+    "decisions": 9722,
+    "mean_place": 2.8055555555555554,
+    "place_counts": {
+      "1": 6,
+      "2": 9,
+      "3": 7,
+      "4": 14
+    },
+    "mean_deaths": 1.0,
+    "median_stars": 0.0,
+    "mean_stars": 0.5833333333333334,
+    "zero_star_matches": 23,
+    "note": "Same v8.6 net as the prior window. Still mostly starless (23/36). Not sc1. No new action."
+  },
+  "poker_main_v10_new_window_hash_verified": {
+    "n_jobs": 17,
+    "excluded_no_hash_job": "16b7a809-35f8-4f9a-9f50-19872a303d71",
+    "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "hkt": "2026-11-06 13:20:01 HKT to 16:10:01 HKT",
+    "mean_platform_score_mbb": 1884.5221176470588,
+    "stdev": 4871.405859870804,
+    "se": 1181.4894650294207,
+    "min": -1784.958,
+    "max": 18992.25,
+    "hands": 3996,
+    "decisions": 5388,
+    "faults": 0,
+    "applied_action_auto": 0,
+    "vpip_pct": 23.34834834834835,
+    "pfr_pct": 22.7977977977978,
+    "action_types": {
+      "fold": 3048,
+      "raise": 1404,
+      "check": 576,
+      "call": 351,
+      "allin": 9
+    },
+    "premium_definition": "First preflop decision. Hole ranks AA, KK, QQ, or AK, either suit, either card order.",
+    "premium_first_by_pair": {
+      "AA": 11,
+      "KK": 15,
+      "QQ": 16,
+      "AK": 51
+    },
+    "premium_first_n": 93,
+    "premium_first_folds": 0,
+    "aa_kk_any_preflop_folds": 0,
+    "pot_fraction_definition": "(to - (me.bet + toCall)) / (pot + toCall).",
+    "raises": 1404,
+    "raise_pot_frac_p50": 1.7848809523809523,
+    "raise_pot_frac_p90": 10.356,
+    "raise_pot_frac_mean": 4.32961933894511,
+    "raise_pot_frac_max": 48.93,
+    "preflop_raises_pot_frac_gt1_spr_gt3": 783,
+    "preflop_raises_pot_frac_gt2_spr_gt3": 504,
+    "postflop_raises_pot_frac_gt1_spr_gt3": 180,
+    "raises_to_maxRaiseTo_minus_1": 89,
+    "cap_raises_all_spr_le_3": true,
+    "action_type_allin": 9,
+    "action_type_allin_all_spr_le_3": true,
+    "prior_counter_correction": "The 13:10 counter sorted AK into the string KA and then required AK, so it reported 0/62. A re-read of those same 24 MAIN files with AK included is AA 16, KK 23, QQ 23, AK 58, folds 0, so 0/120. This window adds 0/93. No new premium first-action fold, including AK.",
+    "plan_a_sizing": "This window still shows the v10 preflop overbet shape (p50 about 1.78x pot, p90 about 10.4x, 783 raises above pot at SPR>3). A Plan A menu capped at pot would still rewrite most of those raises. That corroborates the existing sizing risk. It is not a new failure mode and it is not approval to implement Plan A.",
+    "historical_rollback": "The n=1021 soft-watch ROLLBACK (premium fold 1/6096) was not executed. This window does not clear it and does not add another premium fold."
+  },
+  "poker_test_v3_new_window_hash_verified": {
+    "n_jobs": 16,
+    "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+    "hkt": "2026-11-06 13:30:01 HKT to 16:10:01 HKT",
+    "mean_platform_score_mbb": -196.484375,
+    "stdev": 42.32620695483276,
+    "se": 10.58155173870819,
+    "min": -250.0,
+    "max": -106.25,
+    "hands_note": "score uses the finished GET for 7d1e5da6 (-137.5). Decision counts are from the training export, trailer complete.",
+    "decisions": 3967,
+    "faults": 0,
+    "applied_action_auto": 0,
+    "action_types": {
+      "fold": 3694,
+      "check": 273,
+      "call": 0,
+      "bet": 0,
+      "raise": 0,
+      "allin": 0
+    },
+    "vpip_pct": 0.0,
+    "pfr_pct": 0.0,
+    "premium_first_by_pair": {
+      "AK": 49,
+      "QQ": 18,
+      "KK": 15,
+      "AA": 17
+    },
+    "premium_first_n": 99,
+    "premium_first_folds": 98,
+    "premium_non_fold": {
+      "job_id": "326ba02a-c059-4a5d-a0c2-3b913f4ca54e",
+      "hand": 87,
+      "cards": "AK",
+      "action": "check",
+      "position": "BB",
+      "toCall": 0,
+      "pot": 350,
+      "legal": [
+        "check",
+        "raise",
+        "allin"
+      ],
+      "note": "Fold is not legal. This is not a voluntary premium defense."
+    },
+    "premium_first_folds_when_fold_is_legal": "98/98",
+    "aa_kk_any_preflop_folds": 32,
+    "still_live_fold_bot": true
+  },
+  "proposed_for_jacky": [
+    "Tank MAIN sc1: HOLD. Do not keep and do not roll back. 38 of 50 rated succeeded matches are in. Faults are 0. The keep call waits for one live.py rate of both blocks after the 50th sc1 match. When that run happens, page the public tank feed back through 2026-11-06T00:55Z (on the order of 60 pages at today's density) or the default 10-page fetch will miss the frozen v7 block. The 50 v7 job ids and places on mine=true still match the tip file.",
+    "Poker MAIN v10: no change from this review. No new premium first-action fold. The earlier ROLLBACK recommendation is still not executed and this sample does not clear it. Plan A sizing risk is still visible and still not approved for implementation by this review.",
+    "TEST poker v3 799ebfe6 is still the live TEST entry and still fold/check only, including AA/KK when a fold is legal. Do not treat it as a healthy probe and do not ship it.",
+    "TEST tank stays the v8.6 net. No sc1 there. No change from this review."
+  ],
+  "artifact_root": "/opt/cursor/artifacts/trace-review-20261106-1600"
+}
