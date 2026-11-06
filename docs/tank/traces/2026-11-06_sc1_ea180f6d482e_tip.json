@@ -1,0 +1,153 @@
+{
+  "kind": "tank_main_tip",
+  "date": "2026-11-06",
+  "account": "main",
+  "display_name": "jacky-wong9273",
+  "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+  "why": "Jacky tip-go 2026-11-06: tip tank MAIN with the tuned scripted controller sc1 and skip the TEST A-B-C-A' path. Offline gates in the dig passed against frozen MAIN v7 and against stock controller. Live transfer was not measured. He asked for MAIN directly.",
+  "what": "tank/runscript.js on main is replaced with the exact bytes of tank/scripted/candidates/sc1.js from commit 33e31710. The file that was overwritten was the v8.6 net_08 TEST net (sha256 e2a26cd7...), which is not MAIN v7. Poker was not edited. TEST was not posted. No GPU training.",
+  "source": {
+    "pr": "https://github.com/jacky-wong9273/agx-cool/pull/122",
+    "branch": "cursor/tank-fresh-opinion-70f6",
+    "commit": "33e3171002a154a945d362228be1a3d98d2f07d5",
+    "docs": ["docs/tank/TIP_PATH_sc1.md#MAIN", "docs/tank/DIG_sc1.md"],
+    "candidate": "tank/scripted/candidates/sc1.js",
+    "sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+    "sha12_tip_go": "ea180f6d482e",
+    "bytes": 17027,
+    "header_comment": "The first line still says 'TEST candidate; not a MAIN tip.' The bytes were copied unchanged, so that comment stays. This trace is the MAIN tip record."
+  },
+  "replaced_runscript": {
+    "identity": "v8.6 net_08 TEST file, not MAIN v7",
+    "sha256": "e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1",
+    "bytes": 777605,
+    "main_commit_before": "1c8454a29bfee27cfd47c4f5c4e2daf0f155b48e",
+    "last_runscript_commit": "82cbdcbb3d74567566ca03b09e49d55effc2d8e7",
+    "last_runscript_subject": "Land tank v8.6 net_08 best.js → tank/runscript.js (TEST tip)",
+    "expected": true,
+    "note": "TIP_PATH_sc1.md MAIN step 1. Running submit.sh from main before this replace would have posted the net to MAIN. It was not posted."
+  },
+  "live_main_v7_before_this_tip": {
+    "agx_version": 7,
+    "code_hash": "f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719",
+    "code_hash_short": "f3cc65aa0dbb",
+    "created_at": "2026-10-15T06:48:34.543782+00:00",
+    "notes": "ship 922598a: tank",
+    "source_bytes": 38272,
+    "get_me_competitions_x_request_id": "23b5633d371143909b7f45f4836aff57",
+    "get_version_x_request_id": "58ecd8939c0540f4b08b80610cfdf1da",
+    "standing": {"rank": 202, "rating": 2000.14, "games": 6579, "provisional": false},
+    "in_flight_round": {
+      "round_id": "025e464e-32fa-44f6-b846-32e6b7c61fd6",
+      "state": "running",
+      "version": 7,
+      "job_id": "6d7b3d69-a0a1-4304-8f3a-fb74336aa7d0",
+      "job_created_at": "2026-11-06T04:55:02.880466+00:00"
+    },
+    "next_round_at_precheck": {
+      "start_at": "2026-11-06T05:00:00+00:00",
+      "end_at": "2026-11-06T05:05:00+00:00",
+      "interval_seconds": 300,
+      "timezone": "UTC"
+    }
+  },
+  "poker_untouched": {
+    "runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "live_version": 10,
+    "live_code_hash_short": "9fb1d1cdee0b",
+    "posted": false
+  },
+  "behaviour": {
+    "loadout": "shield",
+    "speech": "sc1",
+    "entrypoint": "act(o) -> TankKit.step -> onIdle",
+    "summary": "Controller decision order with tuned thresholds baked into P. No approach onto a firing line. Wide covered center hold. Turn-aware routes. Longer, slightly earlier fire with a hit-table floor and a short unshielded-fire delay. Tighter, longer shield look, cast at 1 hp or on a close line, one cast per call, dodge while shielded. Capped star and kit routes, ammo restock at 1, kit before star at 1 hp. v7 ring-exit is off."
+  },
+  "params": {
+    "loadout": "shield",
+    "speech": "sc1",
+    "threatLook": 14,
+    "threatR": 0.449,
+    "skillOnThreat": 1,
+    "skillHp": 1,
+    "skillRivalD": 9.421,
+    "oneCast": 1,
+    "dodge": 1,
+    "dodgeShielded": 1,
+    "fireRange": 8.353,
+    "fireCdMax": 2,
+    "fireAmmoMin": 1,
+    "skipGuarded": 0,
+    "skipShielded": 0,
+    "starSteps": 27,
+    "repairHp": 2,
+    "repairSteps": 16,
+    "ammoAt": 1,
+    "ammoSteps": 999,
+    "approachR": 0,
+    "approachCenterR": 4.44,
+    "approachHpMin": 2,
+    "holdR": 6,
+    "waitTicks": 2,
+    "stride": 1,
+    "skillLineR": 2,
+    "hitFloor": 0.581,
+    "earlyNoTrade": 21,
+    "starRace": 0,
+    "starRaceMargin": -1,
+    "repairFirstHp": 1,
+    "turnAware": 1,
+    "lineStep": 1,
+    "lowRetreatHp": 0,
+    "retreatR": 3.284,
+    "coverWait": 1,
+    "source_note": "Copied from the P block in sc1.js. Same values as docs/tank/traces/sc1_params.json on 33e31710. approachCenterR, approachHpMin, starRaceMargin, and retreatR are inert while approachR, starRace, and lowRetreatHp are 0."
+  },
+  "offline_gates_cited_from_dig": {
+    "commit": "33e3171002a154a945d362228be1a3d98d2f07d5",
+    "not_rerun_here": true,
+    "vs_frozen_v7": {"seeds": 200, "delta_place": -1.211, "se": 0.046, "upper_bound": -1.136, "bar": "upper < 0", "pass": true},
+    "vs_stock_controller_mixture": {"seeds": 200, "delta_place": -0.818, "se": 0.047, "upper_bound": -0.74, "bar": "upper < 0", "pass": true},
+    "worst_table_type_vs_v7": {"type": "field", "seeds": 69, "delta_place": -0.906, "bar": "no type worse than +0.10", "pass": true},
+    "budget_seconds_worst_seat": 0.51,
+    "throws": 0
+  },
+  "keep_or_rollback": {
+    "status": "pre-registered",
+    "decided": false,
+    "registered_before_sc1_main_matches": true,
+    "n": 50,
+    "keep_only_if": "sc1 block rating > v7 block rating",
+    "comparison": "point rating from tank.scripted.live rate. Not the TEST one-sided 90% lower bound.",
+    "tool": "python3 -m tank.scripted.live rate",
+    "tool_commit": "33e3171002a154a945d362228be1a3d98d2f07d5",
+    "tool_not_on_main": true,
+    "display_name": "jacky-wong9273",
+    "windows": {
+      "switch": "First round whose assigned version is this sc1 post (entry effective next_round). Drop the in-flight round and any round already assigned v7. Do not start the sc1 block at confirm time if that round is still v7.",
+      "v7": "The 50 rated succeeded matches for jacky-wong9273 immediately before the switch. These are MAIN v7 (code_hash f3cc65aa...), the live version before this tip.",
+      "sc1": "The next 50 rated succeeded matches for jacky-wong9273 from the switch onward. Score only after this count is reached."
+    },
+    "command_shape": "python3 -m tank.scripted.live fetch --out runs/live && python3 -m tank.scripted.live rate --data runs/live --block v7=jacky-wong9273@<t50_before_switch>..<switch> --block sc1=jacky-wong9273@<switch>..<t_when_sc1_n_is_50>",
+    "public_feed_note": "live.py fetch reads the newest public jobs (about 1,000, roughly 3.5 hours). Repeat the fetch so v7's last 50 and sc1's 50 are both in jobs.json. Fit uses the saved board.",
+    "on_keep": "Leave tank/runscript.js as sc1. Do not post again.",
+    "on_rollback": "Replace tank/runscript.js with the bytes of tank/v7_control.js and post with ./scripts/submit.sh tank from main using the MAIN key only. Poll status_url and confirm the version the same way as this tip. Do not post the original f3cc65aa bytes (HTTP 409, version immutable). Do not post poker. Do not post a TEST block."
+  },
+  "rollback_file": {
+    "path_on_this_branch": "tank/v7_control.js",
+    "source_commit": "33e3171002a154a945d362228be1a3d98d2f07d5",
+    "source_path": "tank/scripted/candidates/v7_control.js",
+    "sha256": "2ed1c7b4cbe94a9be677246ef62ac90d67b5102578cef0376e99a5cce9d5fa11",
+    "sha12_tip_go": "2ed1c7b4cbe9",
+    "bytes": 38362,
+    "behaviour": "MAIN v7 (f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719) plus one header comment line. Behaviour matches v7. The header is why the hash is new.",
+    "scripted_tree_copied": false
+  },
+  "submission": {
+    "status": "pending_land_on_main",
+    "script": "./scripts/submit.sh tank",
+    "key": "AGX_COOL_API_KEY from agx_cool_api_key",
+    "test_key_used": false,
+    "poker_posted": false
+  }
+}

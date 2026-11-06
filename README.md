@@ -17,7 +17,7 @@ Personal strategies for [AGX](https://agx.cool) competitions.
 
 ## Layout (2026-10-18)
 
-`main` holds `poker/v8`, `poker/v9`, `poker/v10`, and `tank/v8` through `tank/v8.7`. Live tips stay at `poker/runscript.js` (MAIN v9, sha256 `c85b255a1ced…`) and `tank/runscript.js` (v8.6 TEST tip already on `main`, sha256 `e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1`). This layout does not replace those bytes. Match dumps and checkpoints are not stored on `main`.
+`main` holds `poker/v8`, `poker/v9`, `poker/v10`, and `tank/v8` through `tank/v8.7`. At that layout, the tip files on `main` were `poker/runscript.js` (then MAIN v9, sha256 `c85b255a1ced…`) and `tank/runscript.js` (v8.6 TEST file, sha256 `e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1`). The layout commit did not replace those bytes. On 2026-11-06 the tank tip file was replaced with sc1, sha256 `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf` (see `docs/tank/REPORT.md`). Match dumps and checkpoints are not stored on `main`.
 
 Copying `poker/` or `tank/` from the matching train branch is enough to train. `sbatch` scripts live in the version folder and use Unix LF endings. Poker logs every 1000 hands. Tank logs every 100 rounds. The first log line is a version banner.
 

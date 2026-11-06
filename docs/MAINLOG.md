@@ -1,5 +1,14 @@
 # Main shipping log
 
+## 2026-11-06 — tank MAIN tip sc1 (skip TEST)
+
+Tank only. Poker was not edited and was not posted. TEST blocks A–B–C–A′ were not posted. No GPU training.
+
+- **Why:** Jacky tip-go 2026-11-06: tip tank MAIN with the tuned scripted controller sc1, and skip the TEST path. Source of the bytes and the MAIN steps is [PR #122](https://github.com/jacky-wong9273/agx-cool/pull/122) `cursor/tank-fresh-opinion-70f6` @ `33e3171002a154a945d362228be1a3d98d2f07d5`, `docs/tank/TIP_PATH_sc1.md` (MAIN) and `docs/tank/DIG_sc1.md`. Offline, sc1 beat frozen MAIN v7 (Δ place −1.211, upper bound −1.136 on 200 paired seeds). The live transfer was not measured. Jacky asked for MAIN directly.
+- **What changed:** Before this overwrite, `tank/runscript.js` on `main` `1c8454a` was the v8.6 `net_08` TEST file, sha256 `e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1`, 777,605 bytes, last changed in `82cbdcb`. That is the expected file. It is not MAIN v7 (`f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719`). Live tank on the MAIN account was still version 7. `tank/runscript.js` is now an exact byte copy of `tank/scripted/candidates/sc1.js` from `33e31710`: sha256 `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`, 17,027 bytes, TIP_GO `ea180f6d482e`. The built comment still says “not a MAIN tip”; the bytes were not edited to change it. `tank/v7_control.js` is the rollback file (sha256 `2ed1c7b4cbe94a9be677246ef62ac90d67b5102578cef0376e99a5cce9d5fa11`). The rest of `tank/scripted/` was not copied. `poker/runscript.js` stays sha256 `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc`.
+- **Keep or rollback (pre-registered before any sc1 MAIN match):** At 50 rated MAIN matches, keep sc1 only if its `live.py rate` rating on `jacky-wong9273` is above v7’s last 50 MAIN matches before the switch. Otherwise post `tank/v7_control.js` (v7 behaviour, this new hash). Rule, windows, and rollback bytes: `docs/tank/traces/2026-11-06_sc1_ea180f6d482e_tip.json`.
+- **What posted:** Pending. Post from this commit once it is on `main`, with `./scripts/submit.sh tank` and MAIN `AGX_COOL_API_KEY`. Poll `status_url`; on `passed`, confirm the version. The receipt lands in this entry and in the tip trace. Do not post poker.
+
 ## 2026-10-18 — layout only, not a tip
 
 Nothing was posted to agx.cool. `poker/runscript.js` (MAIN v9, sha256 `c85b255a1ced…`) and `tank/runscript.js` (v8.6 TEST tip, sha256 `e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1`) are unchanged from `main`.

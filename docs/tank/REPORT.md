@@ -2,6 +2,14 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-06 — MAIN tip sc1, tuned scripted controller (skip TEST)
+
+- **Why:** Jacky tip-go 2026-11-06: put sc1 on MAIN and skip TEST blocks A–B–C–A′. The candidate is the tuned scripted controller from [PR #122](https://github.com/jacky-wong9273/agx-cool/pull/122) @ `33e31710` (`docs/tank/DIG_sc1.md`). On the simulator, against frozen MAIN v7, sc1’s place delta was **−1.211** (SE 0.046, upper bound −1.136, 200 paired seeds × 4 rotations, stream 63,000,000). Against stock `controller.js` on mixture tables the delta was **−0.818** (upper bound −0.740). The worst table type versus v7 was field at −0.906. QuickJS budget projection was 0.51 s in the worst recorded seat, 0 throws. Those are simulator numbers. The TEST transfer blocks were the planned live check. Jacky asked to skip them and tip MAIN.
+- **What changed:** `tank/runscript.js` replaced with the exact `sc1.js` bytes. sha256 `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`, 17,027 bytes. Confirmed before overwrite: the file on `main` `1c8454a` was the v8.6 `net_08` TEST net, sha256 `e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1`, 777,605 bytes (`82cbdcb`), not MAIN v7. Live MAIN tank at the pre-check was still version **7**, `code_hash_short` `f3cc65aa0dbb` (`GET /me/competitions`, `x-request-id` `23b5633d371143909b7f45f4836aff57`; version 7 source sha256 `f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719`, `x-request-id` `58ecd8939c0540f4b08b80610cfdf1da`). Shield loadout. Speech tag `sc1`. Entrypoint `act` → kit `onIdle`. It does not walk onto a rival’s firing line, holds within 6 of center on a covered cell, fires when `fireCd <= 2` out to `fireRange` 8.353, and shields on a 14-step look at radius 0.449. Full `P` and the keep-or-rollback rule are in the tip trace. `tank/v7_control.js` is on this branch only as the rollback blob (sha256 `2ed1c7b4cbe94a9be677246ef62ac90d67b5102578cef0376e99a5cce9d5fa11`): MAIN v7 behaviour, one header line, so a later post is not an HTTP 409 duplicate of `f3cc65aa…`. `tank/scripted/` was not added. Poker was not edited (`poker/runscript.js` sha256 `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc`).
+- **Keep or rollback (pre-registered, not decided):** After 50 rated succeeded MAIN matches of sc1, keep it only if the sc1 block’s `live.py rate` rating is above the rating of v7’s last 50 MAIN matches before the switch. The account name is `jacky-wong9273`. The sc1 window starts at the first round assigned this version (`effective: next_round`; drop the in-flight v7 round). The comparison is the point rating, not the TEST one-sided lower bound. If sc1 is not above v7, replace `tank/runscript.js` with `tank/v7_control.js` and post that file the same way. Do not decide before 50 sc1 matches. Command and windows: `traces/2026-11-06_sc1_ea180f6d482e_tip.json`.
+- **Data-driven results:** No sc1 MAIN matches yet. Pre-tip live standing for version 7: rank 202, rating 2000.14, 6,579 games. The post from `main` is recorded below once `./scripts/submit.sh tank` returns a version.
+- **What posted:** Pending the land on `main`. Tank only, MAIN key `AGX_COOL_API_KEY` / `agx_cool_api_key`. The test key is not used. Poker is not posted.
+- **Traces:** `traces/2026-11-06_sc1_ea180f6d482e_tip.json`.
 
 ### 2026-10-18 — layout only, not a tip
 
@@ -23,6 +31,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-11-06 | sc1 `ea180f6d482e` from `33e31710` | post pending | `traces/2026-11-06_sc1_ea180f6d482e_tip.json` | MAIN tip of the tuned scripted controller. Keep-or-rollback at 50 matches is pre-registered there. Replaces the on-repo v8.6 net file; live account was still v7. |
 | 2026-10-15 | v7 `f3cc65aa0dbb` from `17b0d91` | admission `aaf3857a-aae7-5843-bf3c-9199b94e005d` | `traces/2026-10-15_v7_f3cc65aa0dbb_submission.json` | Main-account tip, agx version 7. No match traces yet. |
 | 2026-10-14 | v2 `f8bbf892a704` | `0d27dfa6-047c-4e37-89e2-bc817f90ea25` | `traces/2026-10-14_0d27dfa6-047c-4e37-89e2-bc817f90ea25_training.jsonl` | Version-2 baseline (seat 3): stars 4, early-center 0, faults 0/341 |
 | 2026-10-14 | v2 `f8bbf892a704` | `e5598719-1d80-49cf-b0a7-813a0924a273` | `traces/2026-10-14_e5598719-1d80-49cf-b0a7-813a0924a273_training.jsonl` | Version-2 baseline (seat 0): stars 3, early-center deaths at 230 and 393, faults 0/207. Kill-gate match. |
@@ -36,6 +45,10 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-11-06 — MAIN tip sc1 (`tank/runscript.js` → agx.cool)
+
+The full why / what / pre-registered keep-or-rollback entry is at the top of this file. Trace: `traces/2026-11-06_sc1_ea180f6d482e_tip.json`. Platform version is written there after the confirm POST.
 
 ### 2026-10-15 — v7 ring exit on the v6 star-farm (`main` → agx.cool version 7)
 
