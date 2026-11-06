@@ -55,9 +55,9 @@ Results are in [`traces/2026-11-06_planA_impl/test_results.json`](traces/2026-11
 | U1 / U3 / U4 | 10⁶ fuzz views plus the 718-view `cont_export` check set, for W0 and W1: 0 illegal actions, 0 totals off the menu, 0 jams above SPR 3, 0 R6 paths |
 | U2 | Exhaustive premium grid, the named spots (TEST v3 BB QQ vs 220) and every corpus premium spot: 0 folds in scope |
 | U5 / U6 / U9 | 7,750 parameters and 49 features. Δ ≡ 0 equals H1-v7′. Loader refusals hold |
-| U7 parity | Python vs JS on 20,000 fuzz, 718 check and 22,926 recorded views, W0 and W1: 0 action, provenance and teacher mismatches; phi max-abs 2.2e-16, Δ max-abs 0 |
-| U8 export | 63.8 KiB; no `Math.random`, `Date` or `require`. `act` mean 0.015 ms, p99 0.04 ms, worst 8.1 ms on an idle CPU. Under 4-process load one first-pass worst reading was 51.1 ms against the 50 ms gate, with mean 0.026 ms; recorded, not hidden |
-| G0 | W0 on 22,926 recorded plus 20,718 synthetic views: all `teacher` paths, JS = Python |
+| U7 parity | Python vs JS on 80,000 fuzz, 718 check and 22,926 recorded views (103,644 total), W0 and W1: 0 action, provenance and teacher mismatches; phi max-abs 2.2e-16, Δ max-abs 0 |
+| U8 export | 63.8 KiB; no `Math.random`, `Date` or `require`. `act` mean 0.012–0.033 ms and p99 0.03–0.20 ms. Worst ≤ 5.0 ms on every set except W1 fuzz, which had one 46.2 ms call mid-run (call 7,981 of 80,000), under the 50 ms gate. A first pass under 4-process CPU load read 51.1 ms worst (mean 0.026 ms). Not root-caused; possibly a GC pause in the evaluation harness, which retains every output. Re-check at G3 |
+| G0 | W0 on 103,644 views (≥ 10⁵): all `teacher` paths, JS = Python |
 | Evidence | Zip sha `5c9fac8a…a58`, 2,581,339 bytes, 120 manifest files, 2 gz files restored to their original hashes. Corrected counts as above. Cross-checks 12a4ac10 (265/265) and cb15c2bc (318/318) show 0 mismatches; the 5 mismatches in 12a4ac10 were opening raises that the replay names `bet` |
 | W2 / W3 checks | Label projection, gradient check (max relative error 4.6e-7), frozen-unit gradients exactly 0, motif compile equal to `w1_draft.json`. **0 optimizer steps, 0 matches** |
 | Boundaries | `poker/runscript.js` = `9fb1d1cd…`. No `tank/`, live runscript, deployment or `scripts/` path changed against `train/poker-v11` |
