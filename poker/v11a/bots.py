@@ -76,8 +76,10 @@ def materialize(name):
         if not os.path.exists(path):
             blob = subprocess.run(["git", "show", "%s:%s" % (spec["git"], spec["file"])], cwd=bootstrap.REPO,
                                   check=True, capture_output=True).stdout
-            with open(path, "wb") as fh:
+            tmp = "%s.%d.tmp" % (path, os.getpid())
+            with open(tmp, "wb") as fh:
                 fh.write(blob)
+            os.replace(tmp, path)
         with open(path, "rb") as fh:
             got = sha256_bytes(fh.read())
     if got != spec["sha256"]:

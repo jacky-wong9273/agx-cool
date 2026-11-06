@@ -588,8 +588,8 @@ def main(argv=None):
     if a.out:
         if a.out.endswith(".gz"):
             import gzip
-            with gzip.open(a.out, "wt") as fh:
-                fh.write(txt + "\n")
+            with gzip.GzipFile(a.out, "wb", mtime=0) as fh:
+                fh.write((txt + "\n").encode())
         else:
             with open(a.out, "w") as fh:
                 fh.write(txt + "\n")

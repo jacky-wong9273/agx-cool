@@ -359,19 +359,28 @@ def phase_fit(init_name, corpus, out, epochs=40, batch=1024, lr=1e-3, wd=1e-4, s
     return report
 
 
+def field_agreement(w):
+    """Agreement with v10 LIVE's recorded MAIN decisions (labels projected onto A(view)); eval only."""
+    import evidence
+    out = {}
+    for window in (None, "initial", "new"):
+        rows = list(evidence.iter_decisions(account="main", window=window))
+        rr = [row_of(r["observation"], r["action"]) for r in rows]
+        F = {"X": np.stack([r[0] for r in rr]), "M": np.stack([r[1] for r in rr]),
+             "KT": np.array([r[2] for r in rr]), "Y": np.array([r[3] for r in rr]),
+             "street": np.array([STREETS.index(r[4]) for r in rr])}
+        out[window or "both"] = agreement(w, F, np.arange(len(rr)))
+    out["source"] = "docs/poker/traces/2026-11-06_planA_evidence (hash-verified MAIN v10 exports only)"
+    return out
+
+
 def phase_report(weights_path, corpus, out):
     with open(weights_path) as fh:
         w = residual.parse(json.load(fh))
     C = _load_corpus(corpus)
     res = {"weights_sha256": residual.sha256_file(weights_path),
            "holdout": agreement(w, C, np.flatnonzero(C["split"] == 1))}
-    import evidence
-    rows = list(evidence.iter_decisions(account="main"))
-    rr = [row_of(r["observation"], r["action"]) for r in rows]
-    F = {"X": np.stack([r[0] for r in rr]), "M": np.stack([r[1] for r in rr]), "KT": np.array([r[2] for r in rr]),
-         "Y": np.array([r[3] for r in rr]), "street": np.array([STREETS.index(r[4]) for r in rr])}
-    res["field_main_v10"] = agreement(w, F, np.arange(len(rr)))
-    res["field_main_v10"]["source"] = "docs/poker/traces/2026-11-06_planA_evidence (hash-verified MAIN v10 only)"
+    res["field_main_v10"] = field_agreement(w)
     pre = res["holdout"]["preflop"]["agree"]
     post = res["holdout"]["postflop"]["agree"]
     res["plan_targets"] = {"preflop_ge_0.95": pre is not None and pre >= TARGETS["preflop"],

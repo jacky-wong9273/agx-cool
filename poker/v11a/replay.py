@@ -286,9 +286,9 @@ def main(argv=None):
             out["replay_%s" % bot] = {"account": acct, "jobs": len(jobs), "summary": summarize_replay(rows),
                                       "by_window": {w: summarize_replay([r for r in rows if r["window"] == w])
                                                     for w in ("initial", "new")}}
-            with gzip.open(os.path.join(a.out_dir, "replay_%s_decisions.jsonl.gz" % bot), "wt") as fh:
+            with gzip.GzipFile(os.path.join(a.out_dir, "replay_%s_decisions.jsonl.gz" % bot), "wb", mtime=0) as fh:
                 for r in rows:
-                    fh.write(json.dumps(r, sort_keys=True, separators=(",", ":")) + "\n")
+                    fh.write((json.dumps(r, sort_keys=True, separators=(",", ":")) + "\n").encode())
         out["pathology_recorded"] = {
             "main_v10": {w: pathology(recorded_pairs("main", w)) for w in ("initial", "new")},
             "test_v3": {w: pathology(recorded_pairs("test", w)) for w in ("initial", "new")},
