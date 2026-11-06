@@ -1,0 +1,12 @@
+{
+  "files": {
+    "w0_identity.json": {
+      "note": "W0 identity: zeros; equals H1-v7'. Not trained.",
+      "sha256": "f842d96c4b30466cafab67f2dbadc4f2ecbc3dffdfb2fb6a40e093973dc2d7d5"
+    },
+    "w1_draft.json": {
+      "note": "W1 draft: compiled M1-M8 from PLAN_v11_A \u00a74.5; unablated, untrained, not a tip.",
+      "sha256": "488d2a0d176a88fc5e127b394196a9604668b7aeb9f41b3c7201e8b7c0e7997d"
+    }
+  }
+}
