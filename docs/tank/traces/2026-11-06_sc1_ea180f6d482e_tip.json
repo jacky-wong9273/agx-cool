@@ -1,4 +1,14 @@
 {
+  "later_decision": {
+    "cycle": "2026-11-06 ~20:03 HKT",
+    "observed_at": "2026-11-06T12:32:16Z",
+    "decision": "KEEP",
+    "sc1_point_rating": 3200,
+    "v7_point_rating": 2120,
+    "scale_s": 925,
+    "evidence": "docs/tank/traces/2026-11-06_20hkt_sc1_first50_keep.json",
+    "note": "The keep_or_rollback object below is the pre-registration written at the tip. This field is the 20:32 HKT gate. No new bytes were posted."
+  },
   "kind": "tank_main_tip",
   "date": "2026-11-06",
   "account": "main",

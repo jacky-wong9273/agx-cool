@@ -1,0 +1,16 @@
+# Cycle ledger
+
+Cumulative record of autonomous learning / version-control cycles. One entry per run. Competition detail stays in `docs/tank/REPORT.md` and `docs/poker/REPORT.md`.
+
+## 2026-11-06 ~20:03 HKT — tank sc1 first-50 KEEP
+
+- **Observed:** 2026-11-06T12:32:16Z (20:32 HKT). Repo `main` at the start of the run was `8177020965f34d3b543b0c9539a192b96dfbd513`.
+- **Decision:** **KEEP** tank sc1. No tip change. No `./scripts/submit.sh`. Poker read only.
+- **Live tank MAIN:** version **8**, `code_hash` `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`, `code_hash_short` `ea180f6d482e`, created `2026-11-06T05:01:05.564344Z`. `GET /me/competitions` at `2026-11-06T12:32:16Z` (`x-request-id` `27909031e3e64d3ebfbf1dc13a0cd8db`): rank **138**, rating **2276.72**, games **6671**, provisional false. The leaderboard fetch at `2026-11-06T12:14:38Z` had 281 entries, rank 138, rating 2272.32. Version-8 source sha256 matches `tank/runscript.js` (17,027 bytes; version `x-request-id` `fc866a7a207145c59c62dcdd950f4b6d`).
+- **Live poker MAIN:** version **10**, `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc`. Rank **219** / 254, rating **1249.77**, games **3340**. Local `poker/runscript.js` matches.
+- **Gate:** 50/50 reached. sc1 `live.py rate` **3200** > v7 **2120** (s = 925, seed 7, 300 bootstraps; 90% intervals 2850–3540 and 1750–2490; difference +1080, one-sided lower bound +680). Window-only sensitivity s = 600: 2840 > 2070. Faults 0. Hashes verified on all 100 matches.
+- **Evidence:** `docs/tank/traces/2026-11-06_20hkt_sc1_first50_keep.json`, `docs/tank/traces/2026-11-06_20hkt_sc1_first50_matches.jsonl`, `docs/tank/traces/2026-11-06_20hkt_rate_jobs.json`, `docs/tank/traces/2026-11-06_20hkt_board.json`, `docs/tank/traces/2026-11-06_20hkt_post50_matches.jsonl`, `docs/tank/traces/2026-11-06_20hkt_weak_rounds.md`, `docs/poker/traces/2026-11-06_20hkt_readonly.json`.
+- **Method:** `tank.scripted.live.rate` from commit `33e3171002a154a945d362228be1a3d98d2f07d5`. Matches came from authenticated `mine=true` pagination (two pages, totals 6,667 at fetch, `x-request-id` `2d574cbd9f354c248e0c9ea4b355948a` and `dc8bbe1652bd41ab9bbd64bae441e026`). The public newest-1,000 feed was not the match source. game5000 version-rating history was not used. Opponent ratings are the leaderboard snapshot at `2026-11-06T12:14:38Z` (281 entries).
+- **Poker read:** 25 rated MAIN jobs from `2026-11-06T08:30:01Z` to `2026-11-06T12:30:01Z`, all hash `9fb1d1cd…`. Mean **+1244.58** mbb/hand, median +681.875, faults 0, VPIP 23.5%, PFR 23.0%, premium first-action folds **0/137**. TEST poker remains version 3 `799ebfe66d31…`. Newest TEST job `e34fb0c6-b063-42df-b122-9bd2455a6a00` returned only fold (236) and check (36), with premium folds 3/3.
+- **Top five:** Tank 5th on that board was `7777777` at 3378.25. Poker 5th was `ha2333ley` at 2426.77. Neither account is in the top five.
+- **Risk carried forward:** After the 50th sc1 match, 36 rated jobs through `2026-11-06T12:10:28Z` have mean place 2.50 and point rating 2250 at the same s = 925 (difference vs v7 +130, one-sided lower bound −300). Those 36 were not hash-checked one by one. The weak-round note is a candidate only.

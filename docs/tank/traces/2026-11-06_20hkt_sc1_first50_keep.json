@@ -1,0 +1,297 @@
+{
+ "kind": "tank_sc1_first50_keep",
+ "cycle": "2026-11-06 ~20:03 HKT",
+ "decision": "KEEP",
+ "decided": true,
+ "tip_change": false,
+ "submitted": false,
+ "account": "jacky-wong9273",
+ "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+ "method": {
+  "tool": "tank.scripted.live.rate",
+  "tool_commit": "33e3171002a154a945d362228be1a3d98d2f07d5",
+  "tool_path": "tank/scripted/live.py",
+  "boots": 300,
+  "seed": 7,
+  "rating_grid": "0..4500 step 10",
+  "scale_grid": "50..2000 step 25",
+  "keep_rule": "point rating sc1 > point rating v7",
+  "windows_half_open": true,
+  "dataset": "Authenticated mine=true career jobs, 200 succeeded rated MAIN tank jobs from 2026-11-05T19:35:03Z through 2026-11-06T12:10:28Z. The public newest-1000 feed was not the match source. game5000 version-rating history was not used.",
+  "board_fetched_at": "2026-11-06T12:14:38.442684+00:00"
+ },
+ "primary": {
+  "scale_s": 925.0,
+  "jobs_in_scale_fit": 200,
+  "v7": {
+   "entry": "jacky-wong9273",
+   "window": [
+    "2026-11-06T00:55:03.223805+00:00",
+    "2026-11-06T05:05:03.030117+00:00"
+   ],
+   "n": 50,
+   "mean_place": 2.38,
+   "rating": 2120.0,
+   "ci90": [
+    1750.0,
+    2490.0
+   ]
+  },
+  "sc1": {
+   "entry": "jacky-wong9273",
+   "window": [
+    "2026-11-06T05:05:03.030117+00:00",
+    "2026-11-06T09:15:06.802403+00:00"
+   ],
+   "n": 50,
+   "mean_place": 1.74,
+   "rating": 3200.0,
+   "ci90": [
+    2850.0,
+    3540.0
+   ],
+   "vs_v7": {
+    "diff": 1080.0,
+    "lower90_one_sided": 680.0,
+    "pass": true
+   }
+  }
+ },
+ "sensitivity_windows_only": {
+  "scale_s": 600.0,
+  "jobs_in_scale_fit": 100,
+  "v7": {
+   "entry": "jacky-wong9273",
+   "window": [
+    "2026-11-06T00:55:03.223805+00:00",
+    "2026-11-06T05:05:03.030117+00:00"
+   ],
+   "n": 50,
+   "mean_place": 2.38,
+   "rating": 2070.0,
+   "ci90": [
+    1830.0,
+    2310.0
+   ]
+  },
+  "sc1": {
+   "entry": "jacky-wong9273",
+   "window": [
+    "2026-11-06T05:05:03.030117+00:00",
+    "2026-11-06T09:15:06.802403+00:00"
+   ],
+   "n": 50,
+   "mean_place": 1.74,
+   "rating": 2840.0,
+   "ci90": [
+    2620.0,
+    3060.0
+   ],
+   "vs_v7": {
+    "diff": 770.0,
+    "lower90_one_sided": 520.0,
+    "pass": true
+   }
+  }
+ },
+ "post50_not_the_gate": {
+  "entry": "jacky-wong9273",
+  "window": [
+   "2026-11-06T09:15:06.802403+00:00",
+   "2026-11-06T12:15:00+00:00"
+  ],
+  "n": 36,
+  "mean_place": 2.5,
+  "rating": 2250.0,
+  "ci90": [
+   1840.0,
+   2570.0
+  ],
+  "vs_v7": {
+   "diff": 130.0,
+   "lower90_one_sided": -300.0,
+   "pass": false
+  }
+ },
+ "hashes": {
+  "sc1_n": 50,
+  "sc1_source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "v7_n": 50,
+  "v7_source_hash": "f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719",
+  "fault_rows_sc1": 0,
+  "fault_rows_v7": 0,
+  "outcome_faults_sc1": 0,
+  "outcome_faults_v7": 0,
+  "export_complete_both_blocks": true,
+  "frozen_v7_list_mismatches": 0
+ },
+ "opponent_board_rating_mean": {
+  "v7": 1972.4644,
+  "sc1_first50": 2159.974
+ },
+ "live_final_read": {
+  "observed_at": "2026-11-06T12:32:16Z",
+  "observed_at_hkt": "2026-11-06 20:32 HKT",
+  "me_competitions_x_request_id": "27909031e3e64d3ebfbf1dc13a0cd8db",
+  "tank": {
+   "current_version": {
+    "number": 8,
+    "code_hash_short": "ea180f6d482e",
+    "created_at": "2026-11-06T05:01:05.564344+00:00"
+   },
+   "standing": {
+    "rank": 138,
+    "rating": 2276.72,
+    "games": 6671,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 31,
+    "metric": {
+     "kind": "rating",
+     "value": 2276.72,
+     "unit": "rating"
+    }
+   },
+   "round_match": {
+    "round_id": "b3d258d3-25b0-47b7-a430-48b12c3b8ec9",
+    "round_state": "running",
+    "job_id": "b00ab1fd-751f-4648-bc50-d7d3f7e4db40",
+    "job_created_at": "2026-11-06T12:30:16.688002+00:00",
+    "state": "completed"
+   }
+  },
+  "poker": {
+   "current_version": {
+    "number": 10,
+    "code_hash_short": "9fb1d1cdee0b",
+    "created_at": "2026-10-26T08:08:42.275352+00:00"
+   },
+   "standing": {
+    "rank": 219,
+    "rating": 1249.77,
+    "games": 3340,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 27,
+    "metric": {
+     "kind": "rating",
+     "value": 1249.77,
+     "unit": "rating"
+    }
+   },
+   "round_match": {
+    "round_id": "0a40ff11-a706-4122-b6e3-406a04d2760c",
+    "round_state": "running",
+    "job_id": "37cd3a99-1fb4-4265-afc8-9699aa82a8c3",
+    "job_created_at": "2026-11-06T12:30:01.521900+00:00",
+    "state": "completed"
+   }
+  },
+  "test_me_competitions_x_request_id": "351ddd48d3a047e1ae743103feead09e",
+  "test_tank": {
+   "current_version": {
+    "number": 3,
+    "code_hash_short": "e2a26cd7c0db",
+    "created_at": "2026-10-18T04:03:26.554956+00:00"
+   },
+   "standing": {
+    "rank": 269,
+    "rating": 1131.04,
+    "games": 6366,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 19,
+    "metric": {
+     "kind": "rating",
+     "value": 1131.04,
+     "unit": "rating"
+    }
+   },
+   "round_match": {
+    "round_id": "b3d258d3-25b0-47b7-a430-48b12c3b8ec9",
+    "round_state": "running",
+    "job_id": "433937d0-fe2d-42e9-a742-ecc9bb2ee373",
+    "job_created_at": "2026-11-06T12:30:01.322300+00:00",
+    "state": "completed"
+   }
+  },
+  "test_poker": {
+   "current_version": {
+    "number": 3,
+    "code_hash_short": "799ebfe66d31",
+    "created_at": "2026-10-18T16:14:37.529573+00:00"
+   },
+   "standing": {
+    "rank": 227,
+    "rating": 1199.14,
+    "games": 3072,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 4,
+    "metric": {
+     "kind": "rating",
+     "value": 1199.14,
+     "unit": "rating"
+    }
+   },
+   "round_match": {
+    "round_id": "0a40ff11-a706-4122-b6e3-406a04d2760c",
+    "round_state": "running",
+    "job_id": "e34fb0c6-b063-42df-b122-9bd2455a6a00",
+    "job_created_at": "2026-11-06T12:30:01.521900+00:00",
+    "state": "completed"
+   }
+  }
+ },
+ "version_source_sha256": {
+  "tank_v8": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "tank_v8_bytes": 17027,
+  "tank_v8_x_request_id": "fc866a7a207145c59c62dcdd950f4b6d",
+  "tank_v7": "f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719",
+  "tank_v7_bytes": 38272,
+  "tank_v7_x_request_id": "0d367a81d9fd490a9535d2021ac69c0d",
+  "local_tank_runscript_matches_v8": true,
+  "local_v7_control_sha256": "2ed1c7b4cbe94a9be677246ef62ac90d67b5102578cef0376e99a5cce9d5fa11"
+ },
+ "place4_training_copies": [
+  {
+   "job_id": "3be57eab-2a5c-4afc-92ac-688806515496",
+   "path": "docs/tank/traces/2026-11-06_20hkt_weak/3be57eab-2a5c-4afc-92ac-688806515496_training.jsonl",
+   "sha256": "5ac849d597ef292a7dc22bd05692b9e1c78e2cca66e8e3ef62a56c2d1f320e46",
+   "bytes": 287928
+  },
+  {
+   "job_id": "042440ae-ecd1-4c9b-adc9-ac8b9b91a619",
+   "path": "docs/tank/traces/2026-11-06_20hkt_weak/042440ae-ecd1-4c9b-adc9-ac8b9b91a619_training.jsonl",
+   "sha256": "018c9d7bf29e3477902ce8a799ec348042ecbf9038e313e38af75097e29b2f20",
+   "bytes": 223595
+  },
+  {
+   "job_id": "6ce239f9-9ec9-4053-adc1-8a38fd8ead12",
+   "path": "docs/tank/traces/2026-11-06_20hkt_weak/6ce239f9-9ec9-4053-adc1-8a38fd8ead12_training.jsonl",
+   "sha256": "c4627814ea5769941ecdc53a052ae72c2d7be3dfea66439e1f5f52dace0532a2",
+   "bytes": 180171
+  },
+  {
+   "job_id": "5f5aaa58-251d-4217-a66b-1b427ba0d98a",
+   "path": "docs/tank/traces/2026-11-06_20hkt_weak/5f5aaa58-251d-4217-a66b-1b427ba0d98a_training.jsonl",
+   "sha256": "bd04eab9a8ab6cc2745af5cd6352ab63373e9bf8e91cf00f9a8765b0f494f211",
+   "bytes": 228698
+  }
+ ],
+ "evidence": {
+  "matches": "docs/tank/traces/2026-11-06_20hkt_sc1_first50_matches.jsonl",
+  "post50": "docs/tank/traces/2026-11-06_20hkt_post50_matches.jsonl",
+  "rate_jobs": "docs/tank/traces/2026-11-06_20hkt_rate_jobs.json",
+  "board": "docs/tank/traces/2026-11-06_20hkt_board.json",
+  "weak_note": "docs/tank/traces/2026-11-06_20hkt_weak_rounds.md"
+ }
+}

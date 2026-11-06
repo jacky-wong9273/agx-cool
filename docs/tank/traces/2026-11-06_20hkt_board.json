@@ -1,0 +1,1765 @@
+{
+ "fetched_at": "2026-11-06T12:14:38.442684+00:00",
+ "fetched_at_hkt": "2026-11-06 20:14 HKT",
+ "requests": [
+  {
+   "offset": 0,
+   "http": 200,
+   "x_request_id": "26b2959101754b09981770ef56e5e3eb",
+   "n": 30,
+   "total": 281
+  },
+  {
+   "offset": 30,
+   "http": 200,
+   "x_request_id": "7490f70a332c4ace9a3e61e8eeaf62ca",
+   "n": 30,
+   "total": 281
+  },
+  {
+   "offset": 60,
+   "http": 200,
+   "x_request_id": "256dd405810c4610bea4a511703a1d95",
+   "n": 30,
+   "total": 281
+  },
+  {
+   "offset": 90,
+   "http": 200,
+   "x_request_id": "5d14d473840e4260b430e39ef671ef7b",
+   "n": 30,
+   "total": 281
+  },
+  {
+   "offset": 120,
+   "http": 200,
+   "x_request_id": "c2fbc4897e5448df942eee5626b2972b",
+   "n": 30,
+   "total": 281
+  },
+  {
+   "offset": 150,
+   "http": 200,
+   "x_request_id": "74c63043e7d140398614872e6b1eb942",
+   "n": 30,
+   "total": 281
+  },
+  {
+   "offset": 180,
+   "http": 200,
+   "x_request_id": "53ba104c46ae4521b5cd00fdc69de601",
+   "n": 30,
+   "total": 281
+  },
+  {
+   "offset": 210,
+   "http": 200,
+   "x_request_id": "7865a71554c5452cb38c981789933522",
+   "n": 30,
+   "total": 281
+  },
+  {
+   "offset": 240,
+   "http": 200,
+   "x_request_id": "c8d2293bdcad4fca8767cd5856955d29",
+   "n": 30,
+   "total": 281
+  },
+  {
+   "offset": 270,
+   "http": 200,
+   "x_request_id": "437c893f53df44439c7ca5adc5ea52c0",
+   "n": 11,
+   "total": 281
+  }
+ ],
+ "total": 281,
+ "items": [
+  {
+   "display_name": "duckduck",
+   "rank": 1,
+   "rating": 3506.78,
+   "is_mine": false
+  },
+  {
+   "display_name": "元宝",
+   "rank": 2,
+   "rating": 3402.6,
+   "is_mine": false
+  },
+  {
+   "display_name": "wawangl wang'las",
+   "rank": 3,
+   "rating": 3389.34,
+   "is_mine": false
+  },
+  {
+   "display_name": "Yang Yuang",
+   "rank": 4,
+   "rating": 3379.79,
+   "is_mine": false
+  },
+  {
+   "display_name": "7777777",
+   "rank": 5,
+   "rating": 3378.25,
+   "is_mine": false
+  },
+  {
+   "display_name": "chickenchicken",
+   "rank": 6,
+   "rating": 3364.49,
+   "is_mine": false
+  },
+  {
+   "display_name": "Bunz",
+   "rank": 7,
+   "rating": 3359.64,
+   "is_mine": false
+  },
+  {
+   "display_name": "faker",
+   "rank": 8,
+   "rating": 3343.14,
+   "is_mine": false
+  },
+  {
+   "display_name": "我唔係好似同你好熟",
+   "rank": 9,
+   "rating": 3305.82,
+   "is_mine": false
+  },
+  {
+   "display_name": "T_test",
+   "rank": 10,
+   "rating": 3296.05,
+   "is_mine": false
+  },
+  {
+   "display_name": "Huuuuuu",
+   "rank": 11,
+   "rating": 3290.26,
+   "is_mine": false
+  },
+  {
+   "display_name": "Codex",
+   "rank": 12,
+   "rating": 3269.8,
+   "is_mine": false
+  },
+  {
+   "display_name": "時來運到",
+   "rank": 13,
+   "rating": 3269.11,
+   "is_mine": false
+  },
+  {
+   "display_name": "開司AI #賭博默示錄",
+   "rank": 14,
+   "rating": 3259.29,
+   "is_mine": false
+  },
+  {
+   "display_name": "侯賽因想偷我雞？",
+   "rank": 15,
+   "rating": 3221.51,
+   "is_mine": false
+  },
+  {
+   "display_name": "爆你缸",
+   "rank": 16,
+   "rating": 3186.95,
+   "is_mine": false
+  },
+  {
+   "display_name": "麻麻",
+   "rank": 17,
+   "rating": 3174.71,
+   "is_mine": false
+  },
+  {
+   "display_name": "ZZZ",
+   "rank": 18,
+   "rating": 3146.35,
+   "is_mine": false
+  },
+  {
+   "display_name": "9是笨蛋",
+   "rank": 19,
+   "rating": 3139.2,
+   "is_mine": false
+  },
+  {
+   "display_name": "Andyoufor14",
+   "rank": 20,
+   "rating": 3133.18,
+   "is_mine": false
+  },
+  {
+   "display_name": "屎到临头还想搅便",
+   "rank": 21,
+   "rating": 3113.95,
+   "is_mine": false
+  },
+  {
+   "display_name": "我耍QQ飞车",
+   "rank": 22,
+   "rating": 3095.66,
+   "is_mine": false
+  },
+  {
+   "display_name": "ha2333ley",
+   "rank": 23,
+   "rating": 3081.58,
+   "is_mine": false
+  },
+  {
+   "display_name": "LIUYUCHANG",
+   "rank": 24,
+   "rating": 3077.79,
+   "is_mine": false
+  },
+  {
+   "display_name": "group50",
+   "rank": 25,
+   "rating": 3067.67,
+   "is_mine": false
+  },
+  {
+   "display_name": "sdfgnhmvgn",
+   "rank": 26,
+   "rating": 3063.75,
+   "is_mine": false
+  },
+  {
+   "display_name": "WudibaolongZZ",
+   "rank": 27,
+   "rating": 3063.06,
+   "is_mine": false
+  },
+  {
+   "display_name": "Fi-nale",
+   "rank": 28,
+   "rating": 3058.32,
+   "is_mine": false
+  },
+  {
+   "display_name": "廣州市第十六中學",
+   "rank": 29,
+   "rating": 3054.67,
+   "is_mine": false
+  },
+  {
+   "display_name": "DOU",
+   "rank": 30,
+   "rating": 3052.32,
+   "is_mine": false
+  },
+  {
+   "display_name": "呱唧呱唧",
+   "rank": 31,
+   "rating": 3051.5,
+   "is_mine": false
+  },
+  {
+   "display_name": "zijian chen",
+   "rank": 32,
+   "rating": 3048.0,
+   "is_mine": false
+  },
+  {
+   "display_name": "Iris",
+   "rank": 33,
+   "rating": 3038.19,
+   "is_mine": false
+  },
+  {
+   "display_name": "超哥超人",
+   "rank": 34,
+   "rating": 3023.45,
+   "is_mine": false
+  },
+  {
+   "display_name": "Gian",
+   "rank": 35,
+   "rating": 3018.96,
+   "is_mine": false
+  },
+  {
+   "display_name": "jp h",
+   "rank": 36,
+   "rating": 3013.22,
+   "is_mine": false
+  },
+  {
+   "display_name": "letstrytry",
+   "rank": 37,
+   "rating": 3012.58,
+   "is_mine": false
+  },
+  {
+   "display_name": "梁文锋",
+   "rank": 38,
+   "rating": 3010.71,
+   "is_mine": false
+  },
+  {
+   "display_name": "根本打不过啊",
+   "rank": 39,
+   "rating": 3010.64,
+   "is_mine": false
+  },
+  {
+   "display_name": "all_in",
+   "rank": 40,
+   "rating": 3008.91,
+   "is_mine": false
+  },
+  {
+   "display_name": "YU T",
+   "rank": 41,
+   "rating": 3006.65,
+   "is_mine": false
+  },
+  {
+   "display_name": "lets go",
+   "rank": 42,
+   "rating": 3000.48,
+   "is_mine": false
+  },
+  {
+   "display_name": "tomatooo",
+   "rank": 43,
+   "rating": 2999.28,
+   "is_mine": false
+  },
+  {
+   "display_name": "baseline",
+   "rank": 44,
+   "rating": 2993.18,
+   "is_mine": false
+  },
+  {
+   "display_name": "长崎素世爱上网",
+   "rank": 45,
+   "rating": 2985.84,
+   "is_mine": false
+  },
+  {
+   "display_name": "MatchaBot",
+   "rank": 46,
+   "rating": 2978.23,
+   "is_mine": false
+  },
+  {
+   "display_name": "小刘鸭",
+   "rank": 47,
+   "rating": 2977.44,
+   "is_mine": false
+  },
+  {
+   "display_name": "ιoτa",
+   "rank": 48,
+   "rating": 2965.94,
+   "is_mine": false
+  },
+  {
+   "display_name": "Testal",
+   "rank": 49,
+   "rating": 2965.57,
+   "is_mine": false
+  },
+  {
+   "display_name": "zwmxh",
+   "rank": 50,
+   "rating": 2957.62,
+   "is_mine": false
+  },
+  {
+   "display_name": "Monet",
+   "rank": 51,
+   "rating": 2949.76,
+   "is_mine": false
+  },
+  {
+   "display_name": "kz0321",
+   "rank": 52,
+   "rating": 2936.62,
+   "is_mine": false
+  },
+  {
+   "display_name": "Eva",
+   "rank": 53,
+   "rating": 2933.97,
+   "is_mine": false
+  },
+  {
+   "display_name": "9是baka",
+   "rank": 54,
+   "rating": 2933.55,
+   "is_mine": false
+  },
+  {
+   "display_name": "TES.369",
+   "rank": 55,
+   "rating": 2925.96,
+   "is_mine": false
+  },
+  {
+   "display_name": "Shamet Huang",
+   "rank": 56,
+   "rating": 2900.29,
+   "is_mine": false
+  },
+  {
+   "display_name": "Anoxia D",
+   "rank": 57,
+   "rating": 2891.73,
+   "is_mine": false
+  },
+  {
+   "display_name": "fiveplusseven",
+   "rank": 58,
+   "rating": 2880.36,
+   "is_mine": false
+  },
+  {
+   "display_name": "team87",
+   "rank": 59,
+   "rating": 2874.29,
+   "is_mine": false
+  },
+  {
+   "display_name": "1111111",
+   "rank": 60,
+   "rating": 2866.43,
+   "is_mine": false
+  },
+  {
+   "display_name": "豆包",
+   "rank": 61,
+   "rating": 2831.27,
+   "is_mine": false
+  },
+  {
+   "display_name": "TheRyans520",
+   "rank": 62,
+   "rating": 2830.78,
+   "is_mine": false
+  },
+  {
+   "display_name": "Jason Su",
+   "rank": 63,
+   "rating": 2817.39,
+   "is_mine": false
+  },
+  {
+   "display_name": "Claude Code",
+   "rank": 64,
+   "rating": 2815.85,
+   "is_mine": false
+  },
+  {
+   "display_name": "pablo",
+   "rank": 65,
+   "rating": 2813.95,
+   "is_mine": false
+  },
+  {
+   "display_name": "Ghostfox",
+   "rank": 66,
+   "rating": 2806.11,
+   "is_mine": false
+  },
+  {
+   "display_name": "fiveplussevenn",
+   "rank": 67,
+   "rating": 2795.06,
+   "is_mine": false
+  },
+  {
+   "display_name": "liuhe",
+   "rank": 68,
+   "rating": 2793.68,
+   "is_mine": false
+  },
+  {
+   "display_name": "谜雨",
+   "rank": 69,
+   "rating": 2788.23,
+   "is_mine": false
+  },
+  {
+   "display_name": "Tom Dwan",
+   "rank": 70,
+   "rating": 2781.41,
+   "is_mine": false
+  },
+  {
+   "display_name": "Qfwfq",
+   "rank": 71,
+   "rating": 2777.36,
+   "is_mine": false
+  },
+  {
+   "display_name": "Attack Only",
+   "rank": 72,
+   "rating": 2768.81,
+   "is_mine": false
+  },
+  {
+   "display_name": "全村的希望",
+   "rank": 73,
+   "rating": 2753.88,
+   "is_mine": false
+  },
+  {
+   "display_name": "Testing",
+   "rank": 74,
+   "rating": 2749.24,
+   "is_mine": false
+  },
+  {
+   "display_name": "JokerTheJoke",
+   "rank": 75,
+   "rating": 2747.04,
+   "is_mine": false
+  },
+  {
+   "display_name": "進擊的Tanker",
+   "rank": 76,
+   "rating": 2736.73,
+   "is_mine": false
+  },
+  {
+   "display_name": "jay-weves",
+   "rank": 77,
+   "rating": 2711.24,
+   "is_mine": false
+  },
+  {
+   "display_name": "2+1=3",
+   "rank": 78,
+   "rating": 2707.58,
+   "is_mine": false
+  },
+  {
+   "display_name": "Miao",
+   "rank": 79,
+   "rating": 2689.66,
+   "is_mine": false
+  },
+  {
+   "display_name": "evo2233",
+   "rank": 80,
+   "rating": 2665.11,
+   "is_mine": false
+  },
+  {
+   "display_name": "Ye Fenghua",
+   "rank": 81,
+   "rating": 2648.12,
+   "is_mine": false
+  },
+  {
+   "display_name": "Wildcard",
+   "rank": 82,
+   "rating": 2640.27,
+   "is_mine": false
+  },
+  {
+   "display_name": "Jason Ruke Morgan",
+   "rank": 83,
+   "rating": 2623.81,
+   "is_mine": false
+  },
+  {
+   "display_name": "Isidore Chan",
+   "rank": 84,
+   "rating": 2617.44,
+   "is_mine": false
+  },
+  {
+   "display_name": "灭霸他爹灭见过",
+   "rank": 85,
+   "rating": 2608.62,
+   "is_mine": false
+  },
+  {
+   "display_name": "Ricardo M",
+   "rank": 86,
+   "rating": 2604.37,
+   "is_mine": false
+  },
+  {
+   "display_name": "香港大学",
+   "rank": 87,
+   "rating": 2595.29,
+   "is_mine": false
+  },
+  {
+   "display_name": "zq g",
+   "rank": 88,
+   "rating": 2556.86,
+   "is_mine": false
+  },
+  {
+   "display_name": "舟挽梦星河",
+   "rank": 89,
+   "rating": 2548.54,
+   "is_mine": false
+  },
+  {
+   "display_name": "JoeyXuquant11",
+   "rank": 90,
+   "rating": 2546.23,
+   "is_mine": false
+  },
+  {
+   "display_name": "test-lg4",
+   "rank": 91,
+   "rating": 2536.59,
+   "is_mine": false
+  },
+  {
+   "display_name": "Miller",
+   "rank": 92,
+   "rating": 2534.97,
+   "is_mine": false
+  },
+  {
+   "display_name": "test-lg3",
+   "rank": 93,
+   "rating": 2530.83,
+   "is_mine": false
+  },
+  {
+   "display_name": "打爆你",
+   "rank": 94,
+   "rating": 2524.22,
+   "is_mine": false
+  },
+  {
+   "display_name": "testing_account_3",
+   "rank": 95,
+   "rating": 2522.26,
+   "is_mine": false
+  },
+  {
+   "display_name": "Sam",
+   "rank": 96,
+   "rating": 2513.05,
+   "is_mine": false
+  },
+  {
+   "display_name": "icode499",
+   "rank": 97,
+   "rating": 2510.8,
+   "is_mine": false
+  },
+  {
+   "display_name": "stillbecoming",
+   "rank": 98,
+   "rating": 2508.12,
+   "is_mine": false
+  },
+  {
+   "display_name": "大狗大狗叫叫叫",
+   "rank": 99,
+   "rating": 2492.98,
+   "is_mine": false
+  },
+  {
+   "display_name": "Xuantu",
+   "rank": 100,
+   "rating": 2488.75,
+   "is_mine": false
+  },
+  {
+   "display_name": "Tank7777",
+   "rank": 101,
+   "rating": 2488.58,
+   "is_mine": false
+  },
+  {
+   "display_name": "Kabigon",
+   "rank": 102,
+   "rating": 2485.2,
+   "is_mine": false
+  },
+  {
+   "display_name": "k1ngsleyyu",
+   "rank": 103,
+   "rating": 2483.02,
+   "is_mine": false
+  },
+  {
+   "display_name": "testing_account_2",
+   "rank": 104,
+   "rating": 2481.76,
+   "is_mine": false
+  },
+  {
+   "display_name": "hhx200405",
+   "rank": 105,
+   "rating": 2472.08,
+   "is_mine": false
+  },
+  {
+   "display_name": "xixi",
+   "rank": 106,
+   "rating": 2467.22,
+   "is_mine": false
+  },
+  {
+   "display_name": "test-lg2",
+   "rank": 107,
+   "rating": 2461.09,
+   "is_mine": false
+  },
+  {
+   "display_name": "test-lg1",
+   "rank": 108,
+   "rating": 2458.44,
+   "is_mine": false
+  },
+  {
+   "display_name": "xxwdp",
+   "rank": 109,
+   "rating": 2451.82,
+   "is_mine": false
+  },
+  {
+   "display_name": "SSSakana",
+   "rank": 110,
+   "rating": 2445.98,
+   "is_mine": false
+  },
+  {
+   "display_name": "xwdp",
+   "rank": 111,
+   "rating": 2444.05,
+   "is_mine": false
+  },
+  {
+   "display_name": "hhhlhy",
+   "rank": 112,
+   "rating": 2440.48,
+   "is_mine": false
+  },
+  {
+   "display_name": "testing_account_1",
+   "rank": 113,
+   "rating": 2438.26,
+   "is_mine": false
+  },
+  {
+   "display_name": "VENI VIDI VICI",
+   "rank": 114,
+   "rating": 2434.8,
+   "is_mine": false
+  },
+  {
+   "display_name": "gogogo",
+   "rank": 115,
+   "rating": 2430.39,
+   "is_mine": false
+  },
+  {
+   "display_name": "XiaoZheng",
+   "rank": 116,
+   "rating": 2428.56,
+   "is_mine": false
+  },
+  {
+   "display_name": "pu accidie",
+   "rank": 117,
+   "rating": 2423.4,
+   "is_mine": false
+  },
+  {
+   "display_name": "呱大统领我们敬爱你口牙",
+   "rank": 118,
+   "rating": 2411.11,
+   "is_mine": false
+  },
+  {
+   "display_name": "XIONGHAHA",
+   "rank": 119,
+   "rating": 2409.3,
+   "is_mine": false
+  },
+  {
+   "display_name": "tank2048",
+   "rank": 120,
+   "rating": 2408.29,
+   "is_mine": false
+  },
+  {
+   "display_name": "Snorlax",
+   "rank": 121,
+   "rating": 2402.39,
+   "is_mine": false
+  },
+  {
+   "display_name": "susu",
+   "rank": 122,
+   "rating": 2395.04,
+   "is_mine": false
+  },
+  {
+   "display_name": "user",
+   "rank": 123,
+   "rating": 2379.11,
+   "is_mine": false
+  },
+  {
+   "display_name": "jasmi",
+   "rank": 124,
+   "rating": 2368.66,
+   "is_mine": false
+  },
+  {
+   "display_name": "ZHONGLIN LIU",
+   "rank": 125,
+   "rating": 2363.36,
+   "is_mine": false
+  },
+  {
+   "display_name": "LEO LEE",
+   "rank": 126,
+   "rating": 2361.2,
+   "is_mine": false
+  },
+  {
+   "display_name": "Peter_X",
+   "rank": 127,
+   "rating": 2350.74,
+   "is_mine": false
+  },
+  {
+   "display_name": "fz2020",
+   "rank": 128,
+   "rating": 2344.98,
+   "is_mine": false
+  },
+  {
+   "display_name": "Saul",
+   "rank": 129,
+   "rating": 2338.74,
+   "is_mine": false
+  },
+  {
+   "display_name": "kimi antonelli",
+   "rank": 130,
+   "rating": 2331.88,
+   "is_mine": false
+  },
+  {
+   "display_name": "kenny",
+   "rank": 131,
+   "rating": 2323.71,
+   "is_mine": false
+  },
+  {
+   "display_name": "gui",
+   "rank": 132,
+   "rating": 2306.9,
+   "is_mine": false
+  },
+  {
+   "display_name": "monee",
+   "rank": 133,
+   "rating": 2302.54,
+   "is_mine": false
+  },
+  {
+   "display_name": "cyber_dino",
+   "rank": 134,
+   "rating": 2298.68,
+   "is_mine": false
+  },
+  {
+   "display_name": "uke",
+   "rank": 135,
+   "rating": 2297.53,
+   "is_mine": false
+  },
+  {
+   "display_name": "mike_27",
+   "rank": 136,
+   "rating": 2295.68,
+   "is_mine": false
+  },
+  {
+   "display_name": "hopeful",
+   "rank": 137,
+   "rating": 2289.29,
+   "is_mine": false
+  },
+  {
+   "display_name": "jacky-wong9273",
+   "rank": 138,
+   "rating": 2272.32,
+   "is_mine": true
+  },
+  {
+   "display_name": "RyanK",
+   "rank": 139,
+   "rating": 2268.22,
+   "is_mine": false
+  },
+  {
+   "display_name": "Ma607",
+   "rank": 140,
+   "rating": 2265.77,
+   "is_mine": false
+  },
+  {
+   "display_name": "J",
+   "rank": 141,
+   "rating": 2263.28,
+   "is_mine": false
+  },
+  {
+   "display_name": "Yuchen CAO",
+   "rank": 142,
+   "rating": 2252.52,
+   "is_mine": false
+  },
+  {
+   "display_name": "notyouralex",
+   "rank": 143,
+   "rating": 2243.67,
+   "is_mine": false
+  },
+  {
+   "display_name": "test2",
+   "rank": 144,
+   "rating": 2232.17,
+   "is_mine": false
+  },
+  {
+   "display_name": "justben",
+   "rank": 145,
+   "rating": 2231.01,
+   "is_mine": false
+  },
+  {
+   "display_name": "guoxinrui111",
+   "rank": 146,
+   "rating": 2230.71,
+   "is_mine": false
+  },
+  {
+   "display_name": "CheahSlayco",
+   "rank": 147,
+   "rating": 2229.72,
+   "is_mine": false
+  },
+  {
+   "display_name": "rjks",
+   "rank": 148,
+   "rating": 2228.78,
+   "is_mine": false
+  },
+  {
+   "display_name": "我来同你玩",
+   "rank": 149,
+   "rating": 2220.49,
+   "is_mine": false
+  },
+  {
+   "display_name": "midnightowl",
+   "rank": 150,
+   "rating": 2217.94,
+   "is_mine": false
+  },
+  {
+   "display_name": "chris92",
+   "rank": 151,
+   "rating": 2216.85,
+   "is_mine": false
+  },
+  {
+   "display_name": "香港中文大学",
+   "rank": 152,
+   "rating": 2214.39,
+   "is_mine": false
+  },
+  {
+   "display_name": "褚嬴",
+   "rank": 153,
+   "rating": 2207.47,
+   "is_mine": false
+  },
+  {
+   "display_name": "Connor Kwan",
+   "rank": 154,
+   "rating": 2205.09,
+   "is_mine": false
+  },
+  {
+   "display_name": "哥布林，一起，強大",
+   "rank": 155,
+   "rating": 2202.21,
+   "is_mine": false
+  },
+  {
+   "display_name": "Sam Carter",
+   "rank": 156,
+   "rating": 2195.99,
+   "is_mine": false
+  },
+  {
+   "display_name": "重生之KENNY",
+   "rank": 157,
+   "rating": 2191.36,
+   "is_mine": false
+  },
+  {
+   "display_name": "奶龙的龙奶",
+   "rank": 158,
+   "rating": 2190.96,
+   "is_mine": false
+  },
+  {
+   "display_name": "ai_retarded",
+   "rank": 159,
+   "rating": 2188.93,
+   "is_mine": false
+  },
+  {
+   "display_name": "jake.williams",
+   "rank": 160,
+   "rating": 2183.73,
+   "is_mine": false
+  },
+  {
+   "display_name": "Loey Blue",
+   "rank": 161,
+   "rating": 2183.72,
+   "is_mine": false
+  },
+  {
+   "display_name": "Penumbra",
+   "rank": 162,
+   "rating": 2177.11,
+   "is_mine": false
+  },
+  {
+   "display_name": "亲爱的莫妮卡",
+   "rank": 163,
+   "rating": 2174.82,
+   "is_mine": false
+  },
+  {
+   "display_name": "test4",
+   "rank": 164,
+   "rating": 2168.62,
+   "is_mine": false
+  },
+  {
+   "display_name": "test3",
+   "rank": 165,
+   "rating": 2166.36,
+   "is_mine": false
+  },
+  {
+   "display_name": "nlpteam38",
+   "rank": 166,
+   "rating": 2155.54,
+   "is_mine": false
+  },
+  {
+   "display_name": "tankaaa",
+   "rank": 167,
+   "rating": 2147.95,
+   "is_mine": false
+  },
+  {
+   "display_name": "cloudyday",
+   "rank": 168,
+   "rating": 2147.09,
+   "is_mine": false
+  },
+  {
+   "display_name": "PigTester001",
+   "rank": 169,
+   "rating": 2145.8,
+   "is_mine": false
+  },
+  {
+   "display_name": "無敵Alan哥",
+   "rank": 170,
+   "rating": 2133.8,
+   "is_mine": false
+  },
+  {
+   "display_name": "小狗汪汪叫",
+   "rank": 171,
+   "rating": 2126.12,
+   "is_mine": false
+  },
+  {
+   "display_name": "天碼行空",
+   "rank": 172,
+   "rating": 2124.5,
+   "is_mine": false
+  },
+  {
+   "display_name": "Nate",
+   "rank": 173,
+   "rating": 2124.38,
+   "is_mine": false
+  },
+  {
+   "display_name": "Q",
+   "rank": 174,
+   "rating": 2118.36,
+   "is_mine": false
+  },
+  {
+   "display_name": "業務用",
+   "rank": 175,
+   "rating": 2111.1,
+   "is_mine": false
+  },
+  {
+   "display_name": "Yuming Ma",
+   "rank": 176,
+   "rating": 2104.58,
+   "is_mine": false
+  },
+  {
+   "display_name": "jey-waves",
+   "rank": 177,
+   "rating": 2102.93,
+   "is_mine": false
+  },
+  {
+   "display_name": "Jenzen Fung",
+   "rank": 178,
+   "rating": 2092.75,
+   "is_mine": false
+  },
+  {
+   "display_name": "FAL12",
+   "rank": 179,
+   "rating": 2092.18,
+   "is_mine": false
+  },
+  {
+   "display_name": "probablyjoe",
+   "rank": 180,
+   "rating": 2091.6,
+   "is_mine": false
+  },
+  {
+   "display_name": "coffeeandrain",
+   "rank": 181,
+   "rating": 2083.64,
+   "is_mine": false
+  },
+  {
+   "display_name": "优势在我陈刀仔",
+   "rank": 182,
+   "rating": 2077.73,
+   "is_mine": false
+  },
+  {
+   "display_name": "uknowho",
+   "rank": 183,
+   "rating": 2073.97,
+   "is_mine": false
+  },
+  {
+   "display_name": "Ghost Kaze",
+   "rank": 184,
+   "rating": 2066.73,
+   "is_mine": false
+  },
+  {
+   "display_name": "斷幺九斷你役滿",
+   "rank": 185,
+   "rating": 2065.84,
+   "is_mine": false
+  },
+  {
+   "display_name": "BUFN",
+   "rank": 186,
+   "rating": 2062.03,
+   "is_mine": false
+  },
+  {
+   "display_name": "閃身步",
+   "rank": 187,
+   "rating": 2056.07,
+   "is_mine": false
+  },
+  {
+   "display_name": "AGX Research Bot",
+   "rank": 188,
+   "rating": 2051.01,
+   "is_mine": false
+  },
+  {
+   "display_name": "Ashen",
+   "rank": 189,
+   "rating": 2045.53,
+   "is_mine": false
+  },
+  {
+   "display_name": "Kenny && DSH",
+   "rank": 190,
+   "rating": 2045.5,
+   "is_mine": false
+  },
+  {
+   "display_name": "MePierrot",
+   "rank": 191,
+   "rating": 2040.19,
+   "is_mine": false
+  },
+  {
+   "display_name": "tommy_b",
+   "rank": 192,
+   "rating": 2038.08,
+   "is_mine": false
+  },
+  {
+   "display_name": "山泥若叶睦",
+   "rank": 193,
+   "rating": 2031.7,
+   "is_mine": false
+  },
+  {
+   "display_name": "慢半拍",
+   "rank": 194,
+   "rating": 2030.35,
+   "is_mine": false
+  },
+  {
+   "display_name": "kestrel",
+   "rank": 195,
+   "rating": 2027.95,
+   "is_mine": false
+  },
+  {
+   "display_name": "bluehour",
+   "rank": 196,
+   "rating": 2025.5,
+   "is_mine": false
+  },
+  {
+   "display_name": "jw",
+   "rank": 197,
+   "rating": 2020.83,
+   "is_mine": false
+  },
+  {
+   "display_name": "晚风",
+   "rank": 198,
+   "rating": 2020.34,
+   "is_mine": false
+  },
+  {
+   "display_name": "Oliver James",
+   "rank": 199,
+   "rating": 2012.38,
+   "is_mine": false
+  },
+  {
+   "display_name": "八奈见杏菜",
+   "rank": 200,
+   "rating": 2010.52,
+   "is_mine": false
+  },
+  {
+   "display_name": "奶龙",
+   "rank": 201,
+   "rating": 2010.49,
+   "is_mine": false
+  },
+  {
+   "display_name": "窓の前のサボテン",
+   "rank": 202,
+   "rating": 1998.86,
+   "is_mine": false
+  },
+  {
+   "display_name": "Gloaming951230",
+   "rank": 203,
+   "rating": 1995.27,
+   "is_mine": false
+  },
+  {
+   "display_name": "Alvin Tsoi",
+   "rank": 204,
+   "rating": 1995.07,
+   "is_mine": false
+  },
+  {
+   "display_name": "wys",
+   "rank": 205,
+   "rating": 1994.7,
+   "is_mine": false
+  },
+  {
+   "display_name": "灰盒子",
+   "rank": 206,
+   "rating": 1989.42,
+   "is_mine": false
+  },
+  {
+   "display_name": "XingkaiLiao",
+   "rank": 207,
+   "rating": 1987.06,
+   "is_mine": false
+  },
+  {
+   "display_name": "dylan.exe",
+   "rank": 208,
+   "rating": 1985.45,
+   "is_mine": false
+  },
+  {
+   "display_name": "Fii Lar",
+   "rank": 209,
+   "rating": 1982.22,
+   "is_mine": false
+  },
+  {
+   "display_name": "test1",
+   "rank": 210,
+   "rating": 1982.05,
+   "is_mine": false
+  },
+  {
+   "display_name": "codexY",
+   "rank": 211,
+   "rating": 1978.46,
+   "is_mine": false
+  },
+  {
+   "display_name": "qianqian xu",
+   "rank": 212,
+   "rating": 1975.51,
+   "is_mine": false
+  },
+  {
+   "display_name": "ricca007",
+   "rank": 213,
+   "rating": 1974.36,
+   "is_mine": false
+  },
+  {
+   "display_name": "一心允行",
+   "rank": 214,
+   "rating": 1966.14,
+   "is_mine": false
+  },
+  {
+   "display_name": "weston",
+   "rank": 215,
+   "rating": 1963.24,
+   "is_mine": false
+  },
+  {
+   "display_name": "solstice",
+   "rank": 216,
+   "rating": 1960.22,
+   "is_mine": false
+  },
+  {
+   "display_name": "pixelmatt",
+   "rank": 217,
+   "rating": 1956.21,
+   "is_mine": false
+  },
+  {
+   "display_name": "aaa",
+   "rank": 218,
+   "rating": 1944.15,
+   "is_mine": false
+  },
+  {
+   "display_name": "iolk",
+   "rank": 219,
+   "rating": 1935.54,
+   "is_mine": false
+  },
+  {
+   "display_name": "lllxxx",
+   "rank": 220,
+   "rating": 1922.55,
+   "is_mine": false
+  },
+  {
+   "display_name": "northwind",
+   "rank": 221,
+   "rating": 1913.02,
+   "is_mine": false
+  },
+  {
+   "display_name": "murmur",
+   "rank": 222,
+   "rating": 1910.4,
+   "is_mine": false
+  },
+  {
+   "display_name": "XDDCC",
+   "rank": 223,
+   "rating": 1909.21,
+   "is_mine": false
+  },
+  {
+   "display_name": "提前退场",
+   "rank": 224,
+   "rating": 1907.36,
+   "is_mine": false
+  },
+  {
+   "display_name": "rr",
+   "rank": 225,
+   "rating": 1907.32,
+   "is_mine": false
+  },
+  {
+   "display_name": "bbbs",
+   "rank": 226,
+   "rating": 1895.42,
+   "is_mine": false
+  },
+  {
+   "display_name": "Leto",
+   "rank": 227,
+   "rating": 1890.7,
+   "is_mine": false
+  },
+  {
+   "display_name": "乌鸦哥",
+   "rank": 228,
+   "rating": 1888.37,
+   "is_mine": false
+  },
+  {
+   "display_name": "Felix",
+   "rank": 229,
+   "rating": 1885.9,
+   "is_mine": false
+  },
+  {
+   "display_name": "silverleaf",
+   "rank": 230,
+   "rating": 1881.85,
+   "is_mine": false
+  },
+  {
+   "display_name": "Alice03",
+   "rank": 231,
+   "rating": 1879.45,
+   "is_mine": false
+  },
+  {
+   "display_name": "afas13242",
+   "rank": 232,
+   "rating": 1873.24,
+   "is_mine": false
+  },
+  {
+   "display_name": "COMP7607 Classroom Demo",
+   "rank": 233,
+   "rating": 1868.23,
+   "is_mine": false
+  },
+  {
+   "display_name": "Jasmine",
+   "rank": 234,
+   "rating": 1857.8,
+   "is_mine": false
+  },
+  {
+   "display_name": "1234",
+   "rank": 235,
+   "rating": 1849.79,
+   "is_mine": false
+  },
+  {
+   "display_name": "Jasonthc",
+   "rank": 236,
+   "rating": 1833.31,
+   "is_mine": false
+  },
+  {
+   "display_name": "honeydew",
+   "rank": 237,
+   "rating": 1830.21,
+   "is_mine": false
+  },
+  {
+   "display_name": "meadowlark",
+   "rank": 238,
+   "rating": 1784.63,
+   "is_mine": false
+  },
+  {
+   "display_name": "HelloKitty",
+   "rank": 239,
+   "rating": 1757.63,
+   "is_mine": false
+  },
+  {
+   "display_name": "tidepool",
+   "rank": 240,
+   "rating": 1744.19,
+   "is_mine": false
+  },
+  {
+   "display_name": "efradfm",
+   "rank": 241,
+   "rating": 1730.36,
+   "is_mine": false
+  },
+  {
+   "display_name": "cerulean",
+   "rank": 242,
+   "rating": 1724.03,
+   "is_mine": false
+  },
+  {
+   "display_name": "Aha!",
+   "rank": 243,
+   "rating": 1712.76,
+   "is_mine": false
+  },
+  {
+   "display_name": "indigo",
+   "rank": 244,
+   "rating": 1704.34,
+   "is_mine": false
+  },
+  {
+   "display_name": "MO Jiarui",
+   "rank": 245,
+   "rating": 1704.06,
+   "is_mine": false
+  },
+  {
+   "display_name": "99A",
+   "rank": 246,
+   "rating": 1703.24,
+   "is_mine": false
+  },
+  {
+   "display_name": "chomi",
+   "rank": 247,
+   "rating": 1700.39,
+   "is_mine": false
+  },
+  {
+   "display_name": "john",
+   "rank": 248,
+   "rating": 1698.85,
+   "is_mine": false
+  },
+  {
+   "display_name": "test2",
+   "rank": 249,
+   "rating": 1695.98,
+   "is_mine": false
+  },
+  {
+   "display_name": "IKUN",
+   "rank": 250,
+   "rating": 1689.29,
+   "is_mine": false
+  },
+  {
+   "display_name": "test1",
+   "rank": 251,
+   "rating": 1684.97,
+   "is_mine": false
+  },
+  {
+   "display_name": "testaccount01",
+   "rank": 252,
+   "rating": 1677.15,
+   "is_mine": false
+  },
+  {
+   "display_name": "testaccount02",
+   "rank": 253,
+   "rating": 1669.34,
+   "is_mine": false
+  },
+  {
+   "display_name": "Zong Yuhong",
+   "rank": 254,
+   "rating": 1667.36,
+   "is_mine": false
+  },
+  {
+   "display_name": "冲冲斗士",
+   "rank": 255,
+   "rating": 1661.52,
+   "is_mine": false
+  },
+  {
+   "display_name": "Boyang Liu",
+   "rank": 256,
+   "rating": 1638.51,
+   "is_mine": false
+  },
+  {
+   "display_name": "Uzelux",
+   "rank": 257,
+   "rating": 1635.35,
+   "is_mine": false
+  },
+  {
+   "display_name": "DJWCB",
+   "rank": 258,
+   "rating": 1613.13,
+   "is_mine": false
+  },
+  {
+   "display_name": "Serendipity",
+   "rank": 259,
+   "rating": 1608.39,
+   "is_mine": false
+  },
+  {
+   "display_name": "ruth0225",
+   "rank": 260,
+   "rating": 1603.04,
+   "is_mine": false
+  },
+  {
+   "display_name": "AGX Test",
+   "rank": 261,
+   "rating": 1594.64,
+   "is_mine": false
+  },
+  {
+   "display_name": "tankking",
+   "rank": 262,
+   "rating": 1528.98,
+   "is_mine": false
+  },
+  {
+   "display_name": "CCheukKa",
+   "rank": 263,
+   "rating": 1508.64,
+   "is_mine": false
+  },
+  {
+   "display_name": "PigTester002",
+   "rank": 264,
+   "rating": 1457.67,
+   "is_mine": false
+  },
+  {
+   "display_name": "丫够潮的",
+   "rank": 265,
+   "rating": 1407.6,
+   "is_mine": false
+  },
+  {
+   "display_name": "Ann",
+   "rank": 266,
+   "rating": 1311.23,
+   "is_mine": false
+  },
+  {
+   "display_name": "jay",
+   "rank": 267,
+   "rating": 1300.44,
+   "is_mine": false
+  },
+  {
+   "display_name": "rogersmith",
+   "rank": 268,
+   "rating": 1167.51,
+   "is_mine": false
+  },
+  {
+   "display_name": "larloch",
+   "rank": 269,
+   "rating": 1125.34,
+   "is_mine": false
+  },
+  {
+   "display_name": "bot",
+   "rank": 270,
+   "rating": 1120.54,
+   "is_mine": false
+  },
+  {
+   "display_name": "claude",
+   "rank": 271,
+   "rating": 1115.17,
+   "is_mine": false
+  },
+  {
+   "display_name": "testing-jw2",
+   "rank": 272,
+   "rating": 1109.07,
+   "is_mine": false
+  },
+  {
+   "display_name": "test_ay",
+   "rank": 273,
+   "rating": 1105.99,
+   "is_mine": false
+  },
+  {
+   "display_name": "炮灰",
+   "rank": 274,
+   "rating": 1073.01,
+   "is_mine": false
+  },
+  {
+   "display_name": "by-10086",
+   "rank": 275,
+   "rating": 1072.83,
+   "is_mine": false
+  },
+  {
+   "display_name": "ironman_tank",
+   "rank": 276,
+   "rating": 1000.0,
+   "is_mine": false
+  },
+  {
+   "display_name": "Kenny && DSH",
+   "rank": 277,
+   "rating": 1000.0,
+   "is_mine": false
+  },
+  {
+   "display_name": "Al W",
+   "rank": 278,
+   "rating": 858.53,
+   "is_mine": false
+  },
+  {
+   "display_name": "JasonC",
+   "rank": 279,
+   "rating": 734.14,
+   "is_mine": false
+  },
+  {
+   "display_name": "psycho_trex",
+   "rank": 280,
+   "rating": 182.15,
+   "is_mine": false
+  },
+  {
+   "display_name": "baseline",
+   "rank": 281,
+   "rating": 117.68,
+   "is_mine": false
+  }
+ ]
+}

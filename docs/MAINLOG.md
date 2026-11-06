@@ -1,5 +1,9 @@
 # Main shipping log
 
+## 2026-11-06 20:32 HKT — tank sc1 first-50 KEEP (docs only)
+
+Nothing was posted. `tank/runscript.js` and `poker/runscript.js` were not edited. The pre-registered tank gate kept sc1: `live.py rate` 3200 against v7’s previous 50 at 2120, n = 50 each, faults 0. Ledger: `docs/CYCLE_LEDGER.md`. Tank detail: `docs/tank/REPORT.md`. Poker stayed version 10; the read-only window is `docs/poker/traces/2026-11-06_20hkt_readonly.json`.
+
 ## 2026-11-06 — tank MAIN tip sc1 (skip TEST)
 
 Tank only. Poker was not edited and was not posted. TEST blocks A–B–C–A′ were not posted. No GPU training.

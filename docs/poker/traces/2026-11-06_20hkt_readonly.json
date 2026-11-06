@@ -1,0 +1,143 @@
+{
+ "kind": "poker_readonly_health",
+ "cycle": "2026-11-06 ~20:03 HKT",
+ "mutation": false,
+ "main": {
+  "version": 10,
+  "code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "code_hash_short": "9fb1d1cdee0b",
+  "local_runscript_sha256_matches": true,
+  "standing_at_2026-11-06T12:32:16Z": {
+   "rank": 219,
+   "rating": 1249.77,
+   "games": 3340,
+   "wins": null,
+   "losses": null,
+   "draws": null,
+   "provisional": false,
+   "win_rate_percent": 27,
+   "metric": {
+    "kind": "rating",
+    "value": 1249.77,
+    "unit": "rating"
+   }
+  },
+  "leaderboard_total": 254,
+  "top5": [
+   {
+    "rank": 1,
+    "display_name": "gui",
+    "rating": 2592.8
+   },
+   {
+    "rank": 2,
+    "display_name": "侯賽因想偷我雞？",
+    "rating": 2543.98
+   },
+   {
+    "rank": 3,
+    "display_name": "gogogo",
+    "rating": 2477.04
+   },
+   {
+    "rank": 4,
+    "display_name": "Isidore Chan",
+    "rating": 2472.67
+   },
+   {
+    "rank": 5,
+    "display_name": "ha2333ley",
+    "rating": 2426.77
+   }
+  ],
+  "leaderboard_x_request_id": "8c07f0b78f41484d8e490eaa0f29a723",
+  "jobs_list_x_request_id": "813c60e879ba4c7bab107077ea604f29",
+  "window": {
+   "start": "2026-11-06T08:30:01.629780+00:00",
+   "end": "2026-11-06T12:30:01.521900+00:00",
+   "start_hkt": "2026-11-06 16:30 HKT",
+   "end_hkt": "2026-11-06 20:30 HKT",
+   "n_rated_succeeded": 25,
+   "source_hash_all": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "mean_mbb_per_hand": 1244.58,
+   "median_mbb_per_hand": 681.875,
+   "min_mbb_per_hand": -3944.0,
+   "max_mbb_per_hand": 11508.542,
+   "negative_jobs": 8,
+   "mean_place": 2.8,
+   "place_hist": {
+    "1": 10,
+    "2": 3,
+    "3": 4,
+    "4": 2,
+    "5": 2,
+    "6": 4
+   },
+   "hands_with_preflop_decision": 5892,
+   "vpip": 0.23506449422946368,
+   "pfr": 0.22963340122199594,
+   "premium_definition": "First preflop action with hole cards QQ, KK, AA, or AK",
+   "premium_folds": "0/137",
+   "decision_fault_rows": 0,
+   "export_complete": true
+  }
+ },
+ "test": {
+  "display_name": "testing-jw2",
+  "version": 3,
+  "code_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+  "code_hash_short": "799ebfe66d31",
+  "created_at": "2026-10-18T16:14:37.529573+00:00",
+  "standing": {
+   "rank": 227,
+   "rating": 1199.14,
+   "games": 3072,
+   "wins": null,
+   "losses": null,
+   "draws": null,
+   "provisional": false,
+   "win_rate_percent": 4,
+   "metric": {
+    "kind": "rating",
+    "value": 1199.14,
+    "unit": "rating"
+   }
+  },
+  "sample_job_id": "e34fb0c6-b063-42df-b122-9bd2455a6a00",
+  "sample_created_at": "2026-11-06T12:30:01.521900+00:00",
+  "sample_actions": {
+   "fold": 236,
+   "check": 36
+  },
+  "sample_other_actions": 0,
+  "sample_premium_folds": "3/3",
+  "sample_premium_examples": [
+   {
+    "hand": 9,
+    "cards": [
+     "Kh",
+     "As"
+    ],
+    "position": "SB"
+   },
+   {
+    "hand": 206,
+    "cards": [
+     "Ac",
+     "As"
+    ],
+    "position": "CO"
+   },
+   {
+    "hand": 213,
+    "cards": [
+     "As",
+     "Ah"
+    ],
+    "position": "HJ"
+   }
+  ],
+  "sample_decision_fault_rows": 0,
+  "jobs_list_x_request_id": "2d29a18e496f4fa1a403a5e6dc47ffdd"
+ }
+}

@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-06 20:32 HKT — sc1 first 50 KEEP (no new tip)
+
+- **Why:** The pre-registered gate in `traces/2026-11-06_sc1_ea180f6d482e_tip.json` is due. Keep sc1 if, at 50 rated succeeded MAIN matches, its `live.py rate` point rating on `jacky-wong9273` is above v7’s last 50 before the switch.
+- **What changed:** Nothing in `tank/runscript.js`. Nothing was posted. Poker was not edited. Decision **KEEP**.
+- **Data-driven results:** Both blocks are 50 rated succeeded MAIN matches. v7 is `b2f7cad3` `2026-11-06T00:55:03.223805Z` through `6d317fa3` `2026-11-06T05:00:03.028690Z`, source hash `f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719` on every match, and it matches the frozen list (0 id/place/seat mismatches). sc1 is `a43808fe` `2026-11-06T05:05:03.030117Z` through `5f5aaa58` `2026-11-06T09:10:09.769174Z` (window end `2026-11-06T09:15:06.802403Z`), source hash `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf` on every match. Decision faults 0 and outcome faults 0 on both blocks. `tank.scripted.live.rate` from `33e31710`, seed 7, 300 bootstraps, board fetched `2026-11-06T12:14:38Z`: scale s = 925 on 200 career jobs, **v7 rating 2120** (90% interval 1750–2490, mean place 2.38), **sc1 rating 3200** (2850–3540, mean place 1.74). Difference **+1080**, one-sided 90% lower bound +680. The keep rule is the point rating. A scale fit on the 100 window jobs only (s = 600) gives v7 2070 and sc1 2840, difference +770. Live tank at `2026-11-06T12:32:16Z` is still version **8**, `ea180f6d482e` (`x-request-id` `27909031e3e64d3ebfbf1dc13a0cd8db`), rank 138, rating 2276.72, 6,671 games. Version-8 source sha256 matches `tank/runscript.js`.
+- **Traces:** `traces/2026-11-06_20hkt_sc1_first50_keep.json`, `traces/2026-11-06_20hkt_sc1_first50_matches.jsonl`, `traces/2026-11-06_20hkt_rate_jobs.json`, `traces/2026-11-06_20hkt_board.json`, `traces/2026-11-06_20hkt_weak_rounds.md`.
+
 ### 2026-11-06 — MAIN tip sc1, tuned scripted controller (skip TEST)
 
 - **Why:** Jacky tip-go 2026-11-06: put sc1 on MAIN and skip TEST blocks A–B–C–A′. The candidate is the tuned scripted controller from [PR #122](https://github.com/jacky-wong9273/agx-cool/pull/122) @ `33e31710` (`docs/tank/DIG_sc1.md`). On the simulator, against frozen MAIN v7, sc1’s place delta was **−1.211** (SE 0.046, upper bound −1.136, 200 paired seeds × 4 rotations, stream 63,000,000). Against stock `controller.js` on mixture tables the delta was **−0.818** (upper bound −0.740). The worst table type versus v7 was field at −0.906. QuickJS budget projection was 0.51 s in the worst recorded seat, 0 throws. Those are simulator numbers. The TEST transfer blocks were the planned live check. Jacky asked to skip them and tip MAIN.
@@ -31,7 +38,8 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
-| 2026-11-06 | sc1 `ea180f6d482e` from `33e31710` | version 8, admission `262cddd7-b8e4-5c8b-8e6c-d6807541c91b`; first match `a43808fe-c163-434e-9aea-5317b17b9e72` | `traces/2026-11-06_sc1_ea180f6d482e_tip.json` | MAIN tip of the tuned scripted controller. v7’s previous 50 matches are frozen there. Keep-or-rollback waits for 50 sc1 matches. |
+| 2026-11-06 20:32 HKT | sc1 `ea180f6d482e` kept | v7 `b2f7cad3`…`6d317fa3`; sc1 `a43808fe`…`5f5aaa58` | `traces/2026-11-06_20hkt_sc1_first50_keep.json` and the matches, rate-jobs, and board files beside it | First-50 gate. `live.py rate` 3200 > 2120. KEEP. No new tip. |
+| 2026-11-06 | sc1 `ea180f6d482e` from `33e31710` | version 8, admission `262cddd7-b8e4-5c8b-8e6c-d6807541c91b`; first match `a43808fe-c163-434e-9aea-5317b17b9e72` | `traces/2026-11-06_sc1_ea180f6d482e_tip.json` | MAIN tip of the tuned scripted controller. v7’s previous 50 matches are frozen there. The 20:32 HKT entry above is the gate. |
 | 2026-10-15 | v7 `f3cc65aa0dbb` from `17b0d91` | admission `aaf3857a-aae7-5843-bf3c-9199b94e005d` | `traces/2026-10-15_v7_f3cc65aa0dbb_submission.json` | Main-account tip, agx version 7. No match traces yet. |
 | 2026-10-14 | v2 `f8bbf892a704` | `0d27dfa6-047c-4e37-89e2-bc817f90ea25` | `traces/2026-10-14_0d27dfa6-047c-4e37-89e2-bc817f90ea25_training.jsonl` | Version-2 baseline (seat 3): stars 4, early-center 0, faults 0/341 |
 | 2026-10-14 | v2 `f8bbf892a704` | `e5598719-1d80-49cf-b0a7-813a0924a273` | `traces/2026-10-14_e5598719-1d80-49cf-b0a7-813a0924a273_training.jsonl` | Version-2 baseline (seat 0): stars 3, early-center deaths at 230 and 393, faults 0/207. Kill-gate match. |
@@ -45,6 +53,10 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-11-06 20:32 HKT — KEEP sc1 after 50 rated MAIN matches
+
+The gate entry at the top of this file is the record. `tank/runscript.js` stays sc1. `tank/v7_control.js` was not posted. After the 50th sc1 match, 36 further rated matches through `2026-11-06T12:10:28Z` have mean place 2.50 and, at the same scale s = 925, point rating 2250 against v7’s 2120 (difference +130, one-sided 90% lower bound −300). That later block is outside the pre-registered gate.
 
 ### 2026-11-06 — MAIN tip sc1 (`tank/runscript.js` → agx.cool)
 

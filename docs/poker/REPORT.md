@@ -2,6 +2,12 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-06 20:32 HKT — read-only health (no tip)
+
+- **Why:** The 20:03 HKT cycle watches MAIN v10 and the known-bad TEST tip. It does not train, merge, or post poker.
+- **What changed:** Nothing. `poker/runscript.js` was not edited.
+- **Data-driven results:** Live MAIN poker is still version **10**, `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` (`GET /me/competitions` `x-request-id` `27909031e3e64d3ebfbf1dc13a0cd8db` at `2026-11-06T12:32:16Z`). Rank **219** / 254, rating **1249.77**, games 3,340. Fifth on that board is `ha2333ley` at 2426.77. Twenty-five rated succeeded jobs from `2026-11-06T08:30:01Z` through `2026-11-06T12:30:01Z` all carry that same source hash. Mean **+1244.58** mbb/hand (median +681.875, min −3944, max +11508.542, 8 negative). Decision faults **0**. VPIP **23.5%**, PFR **23.0%**. Premium first-action folds (QQ+/AK) **0/137**. TEST poker is still version **3**, `799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e`, rank 227, rating 1199.14. Newest TEST job `e34fb0c6-b063-42df-b122-9bd2455a6a00` (`2026-11-06T12:30:01Z`) returned fold 236 and check 36, and folded QQ+/AK on 3/3 first actions, including pocket aces.
+- **Traces:** `traces/2026-11-06_20hkt_readonly.json`.
 
 ### 2026-10-18 — layout only, not a tip
 
@@ -23,6 +29,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-11-06 20:32 HKT | MAIN v10 25 jobs `08:30Z`–`12:30Z`; TEST sample `e34fb0c6-b063-42df-b122-9bd2455a6a00` | `traces/2026-11-06_20hkt_readonly.json` | Read-only. MAIN premium folds 0/137, faults 0. TEST still fold/check. No tip. |
 | 2026-11-02 | MAIN v10 soft-watch n=1021 FLIP KEEP→ROLLBACK; code_hash 9fb1d1cdee0b6443 | `SOFTWATCH_MAINv10_net3_h505000_mbb96.md`; `traces/softwatch_n1021_summary.json`; `traces/softwatch_n1021_latest.json` | Expert ROLLBACK (mean 839.52 mbb; premium folds 1/6096 FAIL; fat_dom false). Docs only. Tip stays LIVE until Jacky tip-go / override. |
 | 2026-10-29 | MAIN v10 soft-watch n=435; code_hash 9fb1d1cdee0b6443 | `SOFTWATCH_MAINv10_net3_h505000_mbb96.md`; `traces/softwatch_n435_summary.json` | Expert KEEP (+806.843 mbb; fat-tail not dominating). No tip/merge. |
 | 2026-10-26 | MAIN tip v10 `net3_h505000_mbb+96` land; `code_hash` `9fb1d1cdee0b6443` | `poker/runscript.js` byte copy of `train/poker-v10` `poker/v10/export/net3_h505000_mbb+96.js` | Jacky OVERRIDE despite Expert (d) soft HOLD. Skip TEST once. Not #106 +92. Tank not tipped. |
