@@ -10,7 +10,10 @@
     "pr": "https://github.com/jacky-wong9273/agx-cool/pull/122",
     "branch": "cursor/tank-fresh-opinion-70f6",
     "commit": "33e3171002a154a945d362228be1a3d98d2f07d5",
-    "docs": ["docs/tank/TIP_PATH_sc1.md#MAIN", "docs/tank/DIG_sc1.md"],
+    "docs": [
+      "docs/tank/TIP_PATH_sc1.md#MAIN",
+      "docs/tank/DIG_sc1.md"
+    ],
     "candidate": "tank/scripted/candidates/sc1.js",
     "sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
     "sha12_tip_go": "ea180f6d482e",
@@ -23,7 +26,7 @@
     "bytes": 777605,
     "main_commit_before": "1c8454a29bfee27cfd47c4f5c4e2daf0f155b48e",
     "last_runscript_commit": "82cbdcbb3d74567566ca03b09e49d55effc2d8e7",
-    "last_runscript_subject": "Land tank v8.6 net_08 best.js → tank/runscript.js (TEST tip)",
+    "last_runscript_subject": "Land tank v8.6 net_08 best.js \u2192 tank/runscript.js (TEST tip)",
     "expected": true,
     "note": "TIP_PATH_sc1.md MAIN step 1. Running submit.sh from main before this replace would have posted the net to MAIN. It was not posted."
   },
@@ -36,7 +39,12 @@
     "source_bytes": 38272,
     "get_me_competitions_x_request_id": "23b5633d371143909b7f45f4836aff57",
     "get_version_x_request_id": "58ecd8939c0540f4b08b80610cfdf1da",
-    "standing": {"rank": 202, "rating": 2000.14, "games": 6579, "provisional": false},
+    "standing": {
+      "rank": 202,
+      "rating": 2000.14,
+      "games": 6579,
+      "provisional": false
+    },
     "in_flight_round": {
       "round_id": "025e464e-32fa-44f6-b846-32e6b7c61fd6",
       "state": "running",
@@ -106,9 +114,29 @@
   "offline_gates_cited_from_dig": {
     "commit": "33e3171002a154a945d362228be1a3d98d2f07d5",
     "not_rerun_here": true,
-    "vs_frozen_v7": {"seeds": 200, "delta_place": -1.211, "se": 0.046, "upper_bound": -1.136, "bar": "upper < 0", "pass": true},
-    "vs_stock_controller_mixture": {"seeds": 200, "delta_place": -0.818, "se": 0.047, "upper_bound": -0.74, "bar": "upper < 0", "pass": true},
-    "worst_table_type_vs_v7": {"type": "field", "seeds": 69, "delta_place": -0.906, "bar": "no type worse than +0.10", "pass": true},
+    "vs_frozen_v7": {
+      "seeds": 200,
+      "delta_place": -1.211,
+      "se": 0.046,
+      "upper_bound": -1.136,
+      "bar": "upper < 0",
+      "pass": true
+    },
+    "vs_stock_controller_mixture": {
+      "seeds": 200,
+      "delta_place": -0.818,
+      "se": 0.047,
+      "upper_bound": -0.74,
+      "bar": "upper < 0",
+      "pass": true
+    },
+    "worst_table_type_vs_v7": {
+      "type": "field",
+      "seeds": 69,
+      "delta_place": -0.906,
+      "bar": "no type worse than +0.10",
+      "pass": true
+    },
     "budget_seconds_worst_seat": 0.51,
     "throws": 0
   },
@@ -131,7 +159,1031 @@
     "command_shape": "python3 -m tank.scripted.live fetch --out runs/live && python3 -m tank.scripted.live rate --data runs/live --block v7=jacky-wong9273@<t50_before_switch>..<switch> --block sc1=jacky-wong9273@<switch>..<t_when_sc1_n_is_50>",
     "public_feed_note": "live.py fetch reads the newest public jobs (about 1,000, roughly 3.5 hours). Repeat the fetch so v7's last 50 and sc1's 50 are both in jobs.json. Fit uses the saved board.",
     "on_keep": "Leave tank/runscript.js as sc1. Do not post again.",
-    "on_rollback": "Replace tank/runscript.js with the bytes of tank/v7_control.js and post with ./scripts/submit.sh tank from main using the MAIN key only. Poll status_url and confirm the version the same way as this tip. Do not post the original f3cc65aa bytes (HTTP 409, version immutable). Do not post poker. Do not post a TEST block."
+    "on_rollback": "Replace tank/runscript.js with the bytes of tank/v7_control.js and post with ./scripts/submit.sh tank from main using the MAIN key only. Poll status_url and confirm the version the same way as this tip. Do not post the original f3cc65aa bytes (HTTP 409, version immutable). Do not post poker. Do not post a TEST block.",
+    "v7_block_frozen": {
+      "role": "The v7 side of the pre-registered comparison. Not a keep decision.",
+      "n": 50,
+      "display_name": "jacky-wong9273",
+      "window_inclusive_start": "2026-11-06T00:55:03.223805+00:00",
+      "window_inclusive_end": "2026-11-06T05:00:03.028690+00:00",
+      "window_for_live_py": [
+        "2026-11-06T00:55:03.223805+00:00",
+        "2026-11-06T05:05:03.030117+00:00"
+      ],
+      "live_py_note": "live.py windows are half-open [start, end). Use start at the oldest created_at and end at the first sc1 created_at so these 50 are inside and the sc1 job is outside.",
+      "mean_place_descriptive_not_the_metric": 2.38,
+      "rating": null,
+      "rating_note": "Do not freeze a v7 rating alone. When sc1 reaches 50 rated matches, run one live.py rate on both blocks against the same board. Keep only if that sc1 rating is above this v7 block's rating.",
+      "matches": [
+        {
+          "id": "6d317fa3-ba47-40b6-b9fc-db681c35e6b3",
+          "created_at": "2026-11-06T05:00:03.028690+00:00",
+          "seat": 3,
+          "place": 1,
+          "opponents": [
+            {
+              "display_name": "wys",
+              "place": 2
+            },
+            {
+              "display_name": "weston",
+              "place": 4
+            },
+            {
+              "display_name": "Ghost Kaze",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "6d7b3d69-a0a1-4304-8f3a-fb74336aa7d0",
+          "created_at": "2026-11-06T04:55:02.880466+00:00",
+          "seat": 3,
+          "place": 2,
+          "opponents": [
+            {
+              "display_name": "\u516b\u5948\u89c1\u674f\u83dc",
+              "place": 1
+            },
+            {
+              "display_name": "coffeeandrain",
+              "place": 4
+            },
+            {
+              "display_name": "\u4e00\u5fc3\u5141\u884c",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "54973f27-d3ba-432f-9ca0-78710e4b5a3f",
+          "created_at": "2026-11-06T04:50:02.934712+00:00",
+          "seat": 2,
+          "place": 4,
+          "opponents": [
+            {
+              "display_name": "Gloaming951230",
+              "place": 2
+            },
+            {
+              "display_name": "\u665a\u98ce",
+              "place": 1
+            },
+            {
+              "display_name": "iolk",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "bf39caa3-1be1-4bbe-a189-989d033c1956",
+          "created_at": "2026-11-06T04:45:01.347360+00:00",
+          "seat": 3,
+          "place": 1,
+          "opponents": [
+            {
+              "display_name": "john",
+              "place": 3
+            },
+            {
+              "display_name": "aaa",
+              "place": 4
+            },
+            {
+              "display_name": "Jasmine",
+              "place": 2
+            }
+          ]
+        },
+        {
+          "id": "807fd1b8-66e5-47f1-9630-1c62252c8471",
+          "created_at": "2026-11-06T04:40:03.017005+00:00",
+          "seat": 1,
+          "place": 1,
+          "opponents": [
+            {
+              "display_name": "rr",
+              "place": 3
+            },
+            {
+              "display_name": "iolk",
+              "place": 2
+            },
+            {
+              "display_name": "\u4e00\u5fc3\u5141\u884c",
+              "place": 4
+            }
+          ]
+        },
+        {
+          "id": "5ffa3d84-e4f6-45fb-8bd7-fd9e84f75ace",
+          "created_at": "2026-11-06T04:35:02.832650+00:00",
+          "seat": 0,
+          "place": 4,
+          "opponents": [
+            {
+              "display_name": "\u7070\u76d2\u5b50",
+              "place": 3
+            },
+            {
+              "display_name": "dylan.exe",
+              "place": 1
+            },
+            {
+              "display_name": "uknowho",
+              "place": 2
+            }
+          ]
+        },
+        {
+          "id": "131f8ce9-81c8-49b2-96b0-f80f171ba360",
+          "created_at": "2026-11-06T04:30:03.333860+00:00",
+          "seat": 3,
+          "place": 3,
+          "opponents": [
+            {
+              "display_name": "tommy_b",
+              "place": 1
+            },
+            {
+              "display_name": "ricca007",
+              "place": 4
+            },
+            {
+              "display_name": "Alvin Tsoi",
+              "place": 2
+            }
+          ]
+        },
+        {
+          "id": "86d90284-4915-4b42-aa67-58f0837b9ac9",
+          "created_at": "2026-11-06T04:25:03.128212+00:00",
+          "seat": 0,
+          "place": 4,
+          "opponents": [
+            {
+              "display_name": "\u9583\u8eab\u6b65",
+              "place": 2
+            },
+            {
+              "display_name": "test1",
+              "place": 1
+            },
+            {
+              "display_name": "Q",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "287325a4-70ad-4cd0-a698-fb5608e10df9",
+          "created_at": "2026-11-06T04:20:02.923183+00:00",
+          "seat": 2,
+          "place": 2,
+          "opponents": [
+            {
+              "display_name": "Nate",
+              "place": 3
+            },
+            {
+              "display_name": "probablyjoe",
+              "place": 1
+            },
+            {
+              "display_name": "bluehour",
+              "place": 4
+            }
+          ]
+        },
+        {
+          "id": "a23f37cb-7dfe-4b0b-b8b4-3f0522a44bd2",
+          "created_at": "2026-11-06T04:15:02.831829+00:00",
+          "seat": 3,
+          "place": 3,
+          "opponents": [
+            {
+              "display_name": "wys",
+              "place": 2
+            },
+            {
+              "display_name": "\u65b7\u5e7a\u4e5d\u65b7\u4f60\u5f79\u6eff",
+              "place": 1
+            },
+            {
+              "display_name": "codexY",
+              "place": 4
+            }
+          ]
+        },
+        {
+          "id": "241445c0-b146-4b22-81bf-113243f33064",
+          "created_at": "2026-11-06T04:10:02.930704+00:00",
+          "seat": 1,
+          "place": 1,
+          "opponents": [
+            {
+              "display_name": "FAL12",
+              "place": 2
+            },
+            {
+              "display_name": "COMP7607 Classroom Demo",
+              "place": 4
+            },
+            {
+              "display_name": "\u5c71\u6ce5\u82e5\u53f6\u7766",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "4bce705e-4aa4-4acd-ae66-55b5b9a5c31d",
+          "created_at": "2026-11-06T04:05:03.107201+00:00",
+          "seat": 1,
+          "place": 1,
+          "opponents": [
+            {
+              "display_name": "Ashen",
+              "place": 2
+            },
+            {
+              "display_name": "Oliver James",
+              "place": 3
+            },
+            {
+              "display_name": "\u4f18\u52bf\u5728\u6211\u9648\u5200\u4ed4",
+              "place": 4
+            }
+          ]
+        },
+        {
+          "id": "57d93a91-e07d-434c-9a4d-2d832c3a5945",
+          "created_at": "2026-11-06T04:00:03.068115+00:00",
+          "seat": 3,
+          "place": 1,
+          "opponents": [
+            {
+              "display_name": "pixelmatt",
+              "place": 2
+            },
+            {
+              "display_name": "jey-waves",
+              "place": 4
+            },
+            {
+              "display_name": "Fii Lar",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "1a8319e5-e508-41fe-872f-a27db7a45cf1",
+          "created_at": "2026-11-06T03:55:02.983986+00:00",
+          "seat": 1,
+          "place": 1,
+          "opponents": [
+            {
+              "display_name": "Felix",
+              "place": 4
+            },
+            {
+              "display_name": "Kenny && DSH",
+              "place": 2
+            },
+            {
+              "display_name": "ricca007",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "e079a86b-288f-46ee-8dc8-07fbe8cf8194",
+          "created_at": "2026-11-06T03:50:03.151231+00:00",
+          "seat": 0,
+          "place": 1,
+          "opponents": [
+            {
+              "display_name": "qianqian xu",
+              "place": 2
+            },
+            {
+              "display_name": "\u7a93\u306e\u524d\u306e\u30b5\u30dc\u30c6\u30f3",
+              "place": 3
+            },
+            {
+              "display_name": "afas13242",
+              "place": 4
+            }
+          ]
+        },
+        {
+          "id": "befe6619-2fae-4213-a196-dea176000523",
+          "created_at": "2026-11-06T03:45:02.759442+00:00",
+          "seat": 1,
+          "place": 1,
+          "opponents": [
+            {
+              "display_name": "\u516b\u5948\u89c1\u674f\u83dc",
+              "place": 3
+            },
+            {
+              "display_name": "Yuming Ma",
+              "place": 2
+            },
+            {
+              "display_name": "Leto",
+              "place": 4
+            }
+          ]
+        },
+        {
+          "id": "81ce15c2-def8-477d-9bcd-e00a0d0e65db",
+          "created_at": "2026-11-06T03:40:01.461397+00:00",
+          "seat": 1,
+          "place": 2,
+          "opponents": [
+            {
+              "display_name": "\u7121\u6575Alan\u54e5",
+              "place": 4
+            },
+            {
+              "display_name": "Felix",
+              "place": 1
+            },
+            {
+              "display_name": "lllxxx",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "cd6da265-96ab-41a9-b68d-dde0a8e6d73b",
+          "created_at": "2026-11-06T03:35:02.957346+00:00",
+          "seat": 2,
+          "place": 4,
+          "opponents": [
+            {
+              "display_name": "uknowho",
+              "place": 2
+            },
+            {
+              "display_name": "\u63d0\u524d\u9000\u573a",
+              "place": 3
+            },
+            {
+              "display_name": "AGX Research Bot",
+              "place": 1
+            }
+          ]
+        },
+        {
+          "id": "d61d07fa-0833-47a1-bb5a-cbf1996b3071",
+          "created_at": "2026-11-06T03:30:01.666986+00:00",
+          "seat": 2,
+          "place": 4,
+          "opponents": [
+            {
+              "display_name": "XingkaiLiao",
+              "place": 3
+            },
+            {
+              "display_name": "Ghost Kaze",
+              "place": 2
+            },
+            {
+              "display_name": "Alice03",
+              "place": 1
+            }
+          ]
+        },
+        {
+          "id": "07abae13-4bcb-4507-a1d5-c7345eaf773f",
+          "created_at": "2026-11-06T03:25:02.866828+00:00",
+          "seat": 2,
+          "place": 1,
+          "opponents": [
+            {
+              "display_name": "Kenny && DSH",
+              "place": 4
+            },
+            {
+              "display_name": "qianqian xu",
+              "place": 3
+            },
+            {
+              "display_name": "XDDCC",
+              "place": 2
+            }
+          ]
+        },
+        {
+          "id": "c242d327-e2be-402b-a2f0-29c5cdd136a8",
+          "created_at": "2026-11-06T03:20:03.189438+00:00",
+          "seat": 0,
+          "place": 2,
+          "opponents": [
+            {
+              "display_name": "chomi",
+              "place": 3
+            },
+            {
+              "display_name": "1234",
+              "place": 4
+            },
+            {
+              "display_name": "Fii Lar",
+              "place": 1
+            }
+          ]
+        },
+        {
+          "id": "308059c5-94f1-4bd0-a769-d4020ce1ba29",
+          "created_at": "2026-11-06T03:15:02.955672+00:00",
+          "seat": 3,
+          "place": 3,
+          "opponents": [
+            {
+              "display_name": "Ghost Kaze",
+              "place": 4
+            },
+            {
+              "display_name": "test1",
+              "place": 1
+            },
+            {
+              "display_name": "weston",
+              "place": 2
+            }
+          ]
+        },
+        {
+          "id": "91374ca3-7520-4031-9f19-242c9f892b23",
+          "created_at": "2026-11-06T03:10:04.771871+00:00",
+          "seat": 2,
+          "place": 3,
+          "opponents": [
+            {
+              "display_name": "\u4e00\u5fc3\u5141\u884c",
+              "place": 1
+            },
+            {
+              "display_name": "\u516b\u5948\u89c1\u674f\u83dc",
+              "place": 2
+            },
+            {
+              "display_name": "1234",
+              "place": 4
+            }
+          ]
+        },
+        {
+          "id": "7d955771-dafd-48de-801e-5d911c20f660",
+          "created_at": "2026-11-06T03:05:02.864270+00:00",
+          "seat": 0,
+          "place": 1,
+          "opponents": [
+            {
+              "display_name": "\u665a\u98ce",
+              "place": 4
+            },
+            {
+              "display_name": "\u5c71\u6ce5\u82e5\u53f6\u7766",
+              "place": 2
+            },
+            {
+              "display_name": "iolk",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "71e2ba05-f08c-462e-b33d-4dce33b647db",
+          "created_at": "2026-11-06T03:00:02.922712+00:00",
+          "seat": 1,
+          "place": 2,
+          "opponents": [
+            {
+              "display_name": "\u4e4c\u9e26\u54e5",
+              "place": 1
+            },
+            {
+              "display_name": "Jasmine",
+              "place": 3
+            },
+            {
+              "display_name": "lllxxx",
+              "place": 4
+            }
+          ]
+        },
+        {
+          "id": "fc6bd26f-c326-425d-9756-8c6b404250f1",
+          "created_at": "2026-11-06T02:55:02.891353+00:00",
+          "seat": 0,
+          "place": 4,
+          "opponents": [
+            {
+              "display_name": "qianqian xu",
+              "place": 3
+            },
+            {
+              "display_name": "Gloaming951230",
+              "place": 2
+            },
+            {
+              "display_name": "bluehour",
+              "place": 1
+            }
+          ]
+        },
+        {
+          "id": "56ce15eb-ebdb-4d0f-b8ae-ce80bd1bd66c",
+          "created_at": "2026-11-06T02:50:04.554257+00:00",
+          "seat": 2,
+          "place": 4,
+          "opponents": [
+            {
+              "display_name": "BUFN",
+              "place": 1
+            },
+            {
+              "display_name": "Nate",
+              "place": 2
+            },
+            {
+              "display_name": "jay-weves",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "a7d9e205-1f49-4e4e-bbcb-6917c169df26",
+          "created_at": "2026-11-06T02:45:02.850885+00:00",
+          "seat": 2,
+          "place": 4,
+          "opponents": [
+            {
+              "display_name": "tommy_b",
+              "place": 1
+            },
+            {
+              "display_name": "codexY",
+              "place": 2
+            },
+            {
+              "display_name": "rr",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "97c97e33-b47b-49dc-9ec3-60e4d7f46aa9",
+          "created_at": "2026-11-06T02:40:03.699461+00:00",
+          "seat": 1,
+          "place": 3,
+          "opponents": [
+            {
+              "display_name": "ricca007",
+              "place": 4
+            },
+            {
+              "display_name": "\u4e4c\u9e26\u54e5",
+              "place": 1
+            },
+            {
+              "display_name": "Alvin Tsoi",
+              "place": 2
+            }
+          ]
+        },
+        {
+          "id": "1718e83f-edfd-4618-8330-21fcded26330",
+          "created_at": "2026-11-06T02:35:03.001015+00:00",
+          "seat": 1,
+          "place": 4,
+          "opponents": [
+            {
+              "display_name": "tommy_b",
+              "place": 3
+            },
+            {
+              "display_name": "iolk",
+              "place": 1
+            },
+            {
+              "display_name": "jay-weves",
+              "place": 2
+            }
+          ]
+        },
+        {
+          "id": "84b88aa5-9b76-46be-9681-066e25fa86d3",
+          "created_at": "2026-11-06T02:30:05.406504+00:00",
+          "seat": 3,
+          "place": 2,
+          "opponents": [
+            {
+              "display_name": "COMP7607 Classroom Demo",
+              "place": 3
+            },
+            {
+              "display_name": "Ashen",
+              "place": 4
+            },
+            {
+              "display_name": "wys",
+              "place": 1
+            }
+          ]
+        },
+        {
+          "id": "0c7fbc0c-3d84-4c75-85cd-e45d7402a85b",
+          "created_at": "2026-11-06T02:25:03.091677+00:00",
+          "seat": 2,
+          "place": 4,
+          "opponents": [
+            {
+              "display_name": "\u7070\u76d2\u5b50",
+              "place": 2
+            },
+            {
+              "display_name": "Alice03",
+              "place": 3
+            },
+            {
+              "display_name": "codexY",
+              "place": 1
+            }
+          ]
+        },
+        {
+          "id": "cfad5c17-3c00-4c2c-86fc-521c45bf03fe",
+          "created_at": "2026-11-06T02:20:03.264092+00:00",
+          "seat": 3,
+          "place": 2,
+          "opponents": [
+            {
+              "display_name": "\u5c71\u6ce5\u82e5\u53f6\u7766",
+              "place": 4
+            },
+            {
+              "display_name": "FAL12",
+              "place": 1
+            },
+            {
+              "display_name": "\u63d0\u524d\u9000\u573a",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "13a9953d-1fae-4644-89e1-72ce731f3f53",
+          "created_at": "2026-11-06T02:15:03.050344+00:00",
+          "seat": 0,
+          "place": 3,
+          "opponents": [
+            {
+              "display_name": "Ashen",
+              "place": 4
+            },
+            {
+              "display_name": "\u4f18\u52bf\u5728\u6211\u9648\u5200\u4ed4",
+              "place": 1
+            },
+            {
+              "display_name": "Oliver James",
+              "place": 2
+            }
+          ]
+        },
+        {
+          "id": "3049e616-79c8-4883-aa21-b1770017e7b0",
+          "created_at": "2026-11-06T02:10:03.012960+00:00",
+          "seat": 2,
+          "place": 1,
+          "opponents": [
+            {
+              "display_name": "wys",
+              "place": 3
+            },
+            {
+              "display_name": "\u665a\u98ce",
+              "place": 2
+            },
+            {
+              "display_name": "tankaaa",
+              "place": 4
+            }
+          ]
+        },
+        {
+          "id": "17634f07-d9a0-431e-a3d5-c9339535d106",
+          "created_at": "2026-11-06T02:05:02.981351+00:00",
+          "seat": 2,
+          "place": 2,
+          "opponents": [
+            {
+              "display_name": "tommy_b",
+              "place": 4
+            },
+            {
+              "display_name": "tankaaa",
+              "place": 1
+            },
+            {
+              "display_name": "\u4e00\u5fc3\u5141\u884c",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "b6da477b-b262-40b8-a6e8-ef0008faf759",
+          "created_at": "2026-11-06T02:00:03.004179+00:00",
+          "seat": 3,
+          "place": 1,
+          "opponents": [
+            {
+              "display_name": "Kenny && DSH",
+              "place": 3
+            },
+            {
+              "display_name": "pixelmatt",
+              "place": 4
+            },
+            {
+              "display_name": "weston",
+              "place": 2
+            }
+          ]
+        },
+        {
+          "id": "2212507a-8484-40db-95e7-fa8727f6467c",
+          "created_at": "2026-11-06T01:55:02.893843+00:00",
+          "seat": 3,
+          "place": 1,
+          "opponents": [
+            {
+              "display_name": "Felix",
+              "place": 4
+            },
+            {
+              "display_name": "Leto",
+              "place": 3
+            },
+            {
+              "display_name": "pixelmatt",
+              "place": 2
+            }
+          ]
+        },
+        {
+          "id": "f9413c13-8d46-462a-8e0c-0365adfb9ce2",
+          "created_at": "2026-11-06T01:50:05.045216+00:00",
+          "seat": 1,
+          "place": 4,
+          "opponents": [
+            {
+              "display_name": "FAL12",
+              "place": 3
+            },
+            {
+              "display_name": "jay-weves",
+              "place": 1
+            },
+            {
+              "display_name": "\u516b\u5948\u89c1\u674f\u83dc",
+              "place": 2
+            }
+          ]
+        },
+        {
+          "id": "1b8a49be-d778-4002-b548-85115a4cff9d",
+          "created_at": "2026-11-06T01:45:02.933444+00:00",
+          "seat": 2,
+          "place": 4,
+          "opponents": [
+            {
+              "display_name": "jw",
+              "place": 1
+            },
+            {
+              "display_name": "\u7a93\u306e\u524d\u306e\u30b5\u30dc\u30c6\u30f3",
+              "place": 2
+            },
+            {
+              "display_name": "Jasonthc",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "2fc3ba20-0435-4350-8cba-3882fe8ea33b",
+          "created_at": "2026-11-06T01:40:03.179245+00:00",
+          "seat": 3,
+          "place": 1,
+          "opponents": [
+            {
+              "display_name": "\u4e00\u5fc3\u5141\u884c",
+              "place": 4
+            },
+            {
+              "display_name": "aaa",
+              "place": 3
+            },
+            {
+              "display_name": "probablyjoe",
+              "place": 2
+            }
+          ]
+        },
+        {
+          "id": "2c57e59c-dcd9-40a9-8bc2-ff0dd0a83c84",
+          "created_at": "2026-11-06T01:35:02.944496+00:00",
+          "seat": 0,
+          "place": 2,
+          "opponents": [
+            {
+              "display_name": "probablyjoe",
+              "place": 1
+            },
+            {
+              "display_name": "Fii Lar",
+              "place": 4
+            },
+            {
+              "display_name": "XDDCC",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "82c6dfbf-cc02-4d0e-b948-beebb8926b45",
+          "created_at": "2026-11-06T01:30:03.188480+00:00",
+          "seat": 1,
+          "place": 2,
+          "opponents": [
+            {
+              "display_name": "XDDCC",
+              "place": 4
+            },
+            {
+              "display_name": "uknowho",
+              "place": 1
+            },
+            {
+              "display_name": "qianqian xu",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "a377b15d-f69d-40c4-a28b-5906c2ad9ddf",
+          "created_at": "2026-11-06T01:25:03.022085+00:00",
+          "seat": 3,
+          "place": 4,
+          "opponents": [
+            {
+              "display_name": "weston",
+              "place": 3
+            },
+            {
+              "display_name": "bluehour",
+              "place": 1
+            },
+            {
+              "display_name": "\u516b\u5948\u89c1\u674f\u83dc",
+              "place": 2
+            }
+          ]
+        },
+        {
+          "id": "2abd58c9-e589-442a-bd1b-4e2b39ba9b62",
+          "created_at": "2026-11-06T01:20:05.114807+00:00",
+          "seat": 3,
+          "place": 1,
+          "opponents": [
+            {
+              "display_name": "wys",
+              "place": 4
+            },
+            {
+              "display_name": "ricca007",
+              "place": 3
+            },
+            {
+              "display_name": "AGX Research Bot",
+              "place": 2
+            }
+          ]
+        },
+        {
+          "id": "5a9f2583-5686-45b7-a608-fd9a79bd6970",
+          "created_at": "2026-11-06T01:15:02.958001+00:00",
+          "seat": 0,
+          "place": 4,
+          "opponents": [
+            {
+              "display_name": "\u5c71\u6ce5\u82e5\u53f6\u7766",
+              "place": 3
+            },
+            {
+              "display_name": "\u7070\u76d2\u5b50",
+              "place": 1
+            },
+            {
+              "display_name": "bluehour",
+              "place": 2
+            }
+          ]
+        },
+        {
+          "id": "8723b428-3416-4e89-a705-160347de41ad",
+          "created_at": "2026-11-06T01:10:05.079887+00:00",
+          "seat": 3,
+          "place": 2,
+          "opponents": [
+            {
+              "display_name": "Kenny && DSH",
+              "place": 4
+            },
+            {
+              "display_name": "afas13242",
+              "place": 1
+            },
+            {
+              "display_name": "Gloaming951230",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "2f6606f1-45e2-4110-8110-6efa15e06c68",
+          "created_at": "2026-11-06T01:05:03.116050+00:00",
+          "seat": 3,
+          "place": 3,
+          "opponents": [
+            {
+              "display_name": "Nate",
+              "place": 2
+            },
+            {
+              "display_name": "dylan.exe",
+              "place": 1
+            },
+            {
+              "display_name": "PigTester001",
+              "place": 4
+            }
+          ]
+        },
+        {
+          "id": "30e3b4d0-7826-43dd-bc43-d4543f589281",
+          "created_at": "2026-11-06T01:00:04.972762+00:00",
+          "seat": 2,
+          "place": 2,
+          "opponents": [
+            {
+              "display_name": "Ghost Kaze",
+              "place": 1
+            },
+            {
+              "display_name": "qianqian xu",
+              "place": 4
+            },
+            {
+              "display_name": "\u665a\u98ce",
+              "place": 3
+            }
+          ]
+        },
+        {
+          "id": "b2f7cad3-33bb-455e-8427-45f9361bc6f4",
+          "created_at": "2026-11-06T00:55:03.223805+00:00",
+          "seat": 1,
+          "place": 2,
+          "opponents": [
+            {
+              "display_name": "codexY",
+              "place": 1
+            },
+            {
+              "display_name": "rr",
+              "place": 4
+            },
+            {
+              "display_name": "lllxxx",
+              "place": 3
+            }
+          ]
+        }
+      ]
+    },
+    "sc1_block": {
+      "start": "2026-11-06T05:05:03.030117+00:00",
+      "n_so_far": 1,
+      "n_required": 50,
+      "decided": false,
+      "first_job_id": "a43808fe-c163-434e-9aea-5317b17b9e72"
+    }
   },
   "rollback_file": {
     "path_on_this_branch": "tank/v7_control.js",
@@ -144,10 +1196,79 @@
     "scripted_tree_copied": false
   },
   "submission": {
-    "status": "pending_land_on_main",
+    "status": "live",
     "script": "./scripts/submit.sh tank",
     "key": "AGX_COOL_API_KEY from agx_cool_api_key",
     "test_key_used": false,
-    "poker_posted": false
+    "poker_posted": false,
+    "main_sha": "dca7e2cf10f32eb409fcf2118df2a07fcaaa8fa3",
+    "notes": "ship dca7e2c: tank",
+    "pr": "https://github.com/jacky-wong9273/agx-cool/pull/123",
+    "post": {
+      "http": 202,
+      "code": "admission_checking",
+      "request_id": "262cddd7-b8e4-5c8b-8e6c-d6807541c91b",
+      "source_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+      "status_url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submission-check?source_sha256=ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+      "post_x_request_id": null,
+      "post_x_request_id_note": "scripts/submit.sh prints the body and not the POST x-request-id."
+    },
+    "status_poll": {
+      "http": 200,
+      "status": "passed",
+      "x_request_id": "d9d7f5333f6449e7a06c0c791f9426de"
+    },
+    "confirm": {
+      "http": 201,
+      "version": 8,
+      "code_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+      "code_hash_short": "ea180f6d482e",
+      "created_at": "2026-11-06T05:01:05.564344+00:00",
+      "entry": {
+        "state": "active",
+        "effective": "next_round",
+        "auto_match": true
+      },
+      "request_id": "262cddd7-b8e4-5c8b-8e6c-d6807541c91b",
+      "confirm_x_request_id": null,
+      "confirm_x_request_id_note": "The confirm was a second ./scripts/submit.sh tank. That script does not print x-request-id."
+    },
+    "version_source_check": {
+      "http": 200,
+      "x_request_id": "361c05b80b3347f5b640d0b2207d26ae",
+      "source_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+      "source_bytes": 17027,
+      "matches_tank_runscript_js": true,
+      "notes": "ship dca7e2c: tank"
+    },
+    "me_competitions_after_confirm": {
+      "x_request_id": "ae55262fc9854805b9295321659f0738",
+      "tank_current_version": 8,
+      "tank_code_hash_short": "ea180f6d482e",
+      "poker_current_version": 10,
+      "poker_code_hash_short": "9fb1d1cdee0b"
+    }
+  },
+  "switch": {
+    "confirm_at": "2026-11-06T05:01:05.564344+00:00",
+    "in_flight_v7_round_dropped": {
+      "job_id": "6d317fa3-ba47-40b6-b9fc-db681c35e6b3",
+      "created_at": "2026-11-06T05:00:03.028690+00:00",
+      "version": 7,
+      "why": "Assigned before confirm. effective is next_round, so this round stayed v7 and is inside the v7 baseline, not the sc1 block."
+    },
+    "first_sc1_round": {
+      "round_id": "6d85eaf9-a568-47c6-8809-11e53defcf2d",
+      "job_id": "a43808fe-c163-434e-9aea-5317b17b9e72",
+      "created_at": "2026-11-06T05:05:03.030117+00:00",
+      "version": 8,
+      "code_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+      "status": "succeeded",
+      "rated": true,
+      "place": 2,
+      "observed_at": "2026-11-06T05:06:20.855524+00:00",
+      "me_competitions_x_request_id": "3e58c95b840448669894f67c3bbe0ce4"
+    },
+    "sc1_window_start": "2026-11-06T05:05:03.030117+00:00"
   }
 }
