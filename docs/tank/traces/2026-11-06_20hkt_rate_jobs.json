@@ -1,0 +1,10627 @@
+{
+ "source": "GET /api/v1/jobs?game_id=tank&competition_id=4e549814-238e-529f-a048-6dc71fadd109&mine=true",
+ "account": "jacky-wong9273",
+ "pages": [
+  {
+   "offset": 0,
+   "http": 200,
+   "x_request_id": "2d574cbd9f354c248e0c9ea4b355948a",
+   "n": 100,
+   "total": 6667,
+   "newest": "2026-11-06T12:10:28.401844+00:00",
+   "oldest": "2026-11-06T03:55:02.983986+00:00"
+  },
+  {
+   "offset": 100,
+   "http": 200,
+   "x_request_id": "dc8bbe1652bd41ab9bbd64bae441e026",
+   "n": 100,
+   "total": 6667,
+   "newest": "2026-11-06T03:50:03.151231+00:00",
+   "oldest": "2026-11-05T19:35:03.213125+00:00"
+  }
+ ],
+ "note": "These 200 succeeded rated MAIN jobs are the jobs.json passed to live.rate. The gate blocks are the v7 and sc1 tags. post50 and context rows affect only the scale fit.",
+ "jobs": [
+  {
+   "id": "12364600-a6ee-4bfd-a849-33b14da638d1",
+   "created_at": "2026-11-06T12:10:28.401844+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "hopeful",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "midnightowl",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "cyber_dino",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     2,
+     0,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.3333333333333333,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "post50"
+  },
+  {
+   "id": "0cf501d6-0621-4442-b496-24af3258923f",
+   "created_at": "2026-11-06T12:05:07.333425+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "CheahSlayco",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u6211\u6765\u540c\u4f60\u73a9",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "PigTester001",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     3,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "post50"
+  },
+  {
+   "id": "382b3984-8a13-4047-921a-04b922a0cf32",
+   "created_at": "2026-11-06T12:00:17.082410+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "xwdp",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "uke",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "gui",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     0,
+     3,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     1.0,
+     0.0,
+     0.6666666666666666
+    ],
+    "winner": 1
+   },
+   "block": "post50"
+  },
+  {
+   "id": "063bc5b5-305d-4756-9ec6-dd9886ce5eb0",
+   "created_at": "2026-11-06T11:55:06.819554+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Saul",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "justben",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "LEO LEE",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     0,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "post50"
+  },
+  {
+   "id": "25835646-f9dc-462f-abc3-c5448be0e845",
+   "created_at": "2026-11-06T11:50:23.976724+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u54e5\u5e03\u6797\uff0c\u4e00\u8d77\uff0c\u5f37\u5927",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Yuchen CAO",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Connor Kwan",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     1,
+     3,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "post50"
+  },
+  {
+   "id": "01429eb2-17b9-46ba-a38e-5246f04feddf",
+   "created_at": "2026-11-06T11:45:07.036677+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "XIONGHAHA",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "kenny",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Ma607",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     1,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "post50"
+  },
+  {
+   "id": "903ea0bf-6816-4a6c-a977-736e9d35490b",
+   "created_at": "2026-11-06T11:40:29.290542+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "kimi antonelli",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "mike_27",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "user",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     1,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "post50"
+  },
+  {
+   "id": "d74bbc2b-a247-4338-a2a6-22291bebb21d",
+   "created_at": "2026-11-06T11:35:06.582296+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "testing_account_1",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "LEO LEE",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "ZHONGLIN LIU",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     1,
+     3,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "post50"
+  },
+  {
+   "id": "e5baa878-e667-4eb1-9f7c-050b2bdc3e67",
+   "created_at": "2026-11-06T11:30:14.950857+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "ai_retarded",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "cloudyday",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "rjks",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "post50"
+  },
+  {
+   "id": "27ce1651-5be6-47a6-8491-04f943cebaaf",
+   "created_at": "2026-11-06T11:25:28.781210+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "J",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Nate",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u5c0f\u72d7\u6c6a\u6c6a\u53eb",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "post50"
+  },
+  {
+   "id": "1b43c007-ead6-48fa-9467-112d63854e1a",
+   "created_at": "2026-11-06T11:20:27.290288+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Connor Kwan",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "test2",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "ZHONGLIN LIU",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     0,
+     3,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     1.0,
+     0.0,
+     0.6666666666666666
+    ],
+    "winner": 1
+   },
+   "block": "post50"
+  },
+  {
+   "id": "c4ad0515-99eb-448d-aec3-de10ea2ee382",
+   "created_at": "2026-11-06T11:15:10.536692+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "VENI VIDI VICI",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "xixi",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "pu accidie",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     1,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "post50"
+  },
+  {
+   "id": "d61c8dfa-f831-4ea7-8b67-36f6955402b5",
+   "created_at": "2026-11-06T11:10:16.413985+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "bbbs",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "cyber_dino",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Ma607",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     0,
+     2,
+     3
+    ],
+    "scores": [
+     0.6666666666666666,
+     1.0,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 1
+   },
+   "block": "post50"
+  },
+  {
+   "id": "17c6a98a-6fe6-491e-9bf2-c451edec3db8",
+   "created_at": "2026-11-06T11:05:06.747981+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "guoxinrui111",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Sam Carter",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "kenny",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     2,
+     1,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "post50"
+  },
+  {
+   "id": "494a0380-0a40-42f5-a5f4-819efb9dbb9a",
+   "created_at": "2026-11-06T11:00:16.612806+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "gui",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "J",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "XIONGHAHA",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     1,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "post50"
+  },
+  {
+   "id": "a838bfd0-e9fc-40d0-9d3e-1369b283d14e",
+   "created_at": "2026-11-06T10:55:12.284736+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "test-lg2",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "hhx200405",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "testing_account_2",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     1,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "post50"
+  },
+  {
+   "id": "649b9c0c-136f-4ffa-924e-4bb535a8097b",
+   "created_at": "2026-11-06T10:50:23.953441+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "monee",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "mike_27",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Yuchen CAO",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     0,
+     3,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     1.0,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 1
+   },
+   "block": "post50"
+  },
+  {
+   "id": "93a08507-1e2d-4012-8dec-5fc3d0c4e41f",
+   "created_at": "2026-11-06T10:45:06.577536+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u6211\u6765\u540c\u4f60\u73a9",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "monee",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "RyanK",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     3,
+     0,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.0,
+     1.0,
+     0.3333333333333333
+    ],
+    "winner": 2
+   },
+   "block": "post50"
+  },
+  {
+   "id": "1b0babbc-f144-4cd7-a7f3-e365a638901d",
+   "created_at": "2026-11-06T10:40:14.604099+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "pu accidie",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u54e5\u5e03\u6797\uff0c\u4e00\u8d77\uff0c\u5f37\u5927",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "gogogo",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     2,
+     3,
+     0
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "post50"
+  },
+  {
+   "id": "c5a54d51-fcb7-4d07-9a7f-2effc92fdd86",
+   "created_at": "2026-11-06T10:35:06.585860+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u9999\u6e2f\u4e2d\u6587\u5927\u5b66",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jake.williams",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "notyouralex",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     0,
+     1
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "post50"
+  },
+  {
+   "id": "76bc33fe-d670-4347-9f09-264b2763487b",
+   "created_at": "2026-11-06T10:30:10.138465+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "xxwdp",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "fz2020",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Saul",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     1,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "post50"
+  },
+  {
+   "id": "22c28a61-c515-4b20-b478-d87f4bcb542b",
+   "created_at": "2026-11-06T10:25:06.405159+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "cyber_dino",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "chris92",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "hopeful",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     1,
+     0,
+     3
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0,
+     0.0
+    ],
+    "winner": 2
+   },
+   "block": "post50"
+  },
+  {
+   "id": "3c45caa0-b3d0-4f9b-88dc-5dc9e7e9ab93",
+   "created_at": "2026-11-06T10:20:16.706392+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jasmi",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "user",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "RyanK",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     3,
+     2,
+     0
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.0,
+     0.3333333333333333,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "post50"
+  },
+  {
+   "id": "da3b70c6-40cc-470d-a86c-d93c2cdab89b",
+   "created_at": "2026-11-06T10:15:07.096548+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "rjks",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u5976\u9f99\u7684\u9f99\u5976",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "guoxinrui111",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     3,
+     0,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.0,
+     1.0,
+     0.3333333333333333
+    ],
+    "winner": 2
+   },
+   "block": "post50"
+  },
+  {
+   "id": "639b4eb5-6c92-4db5-850c-2a854e1ff72c",
+   "created_at": "2026-11-06T10:10:12.268450+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u6211\u6765\u540c\u4f60\u73a9",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "gui",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "justben",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     1,
+     2,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "post50"
+  },
+  {
+   "id": "0ff87cee-959e-4ee1-ad7b-1c293b13ee3f",
+   "created_at": "2026-11-06T10:05:06.443833+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Snorlax",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "RyanK",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Peter_X",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     0,
+     2,
+     3
+    ],
+    "scores": [
+     0.6666666666666666,
+     1.0,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 1
+   },
+   "block": "post50"
+  },
+  {
+   "id": "41c8634b-da78-44c0-82ca-81399a3649ca",
+   "created_at": "2026-11-06T10:00:15.167622+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jasmi",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u4eb2\u7231\u7684\u83ab\u59ae\u5361",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Peter_X",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     1,
+     3,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "post50"
+  },
+  {
+   "id": "7bb98408-6483-4a99-8fd7-0971bf931998",
+   "created_at": "2026-11-06T09:55:06.703242+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "midnightowl",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "tankaaa",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "uke",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     3,
+     0,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.0,
+     1.0,
+     0.3333333333333333
+    ],
+    "winner": 2
+   },
+   "block": "post50"
+  },
+  {
+   "id": "19de80e4-09e6-4d71-b0f4-9c62ab6a8118",
+   "created_at": "2026-11-06T09:50:10.547311+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "hopeful",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "PigTester001",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "midnightowl",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     1,
+     3,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "post50"
+  },
+  {
+   "id": "6e8f337b-5a3e-495b-acd5-c66a7fb27c80",
+   "created_at": "2026-11-06T09:45:06.591641+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "ZHONGLIN LIU",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "LEO LEE",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "cyber_dino",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     3,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "post50"
+  },
+  {
+   "id": "a3278404-dc31-4c4b-8950-c3a340715dfe",
+   "created_at": "2026-11-06T09:40:24.517954+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "kenny",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "notyouralex",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "CheahSlayco",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     3,
+     2,
+     0
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.0,
+     0.3333333333333333,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "post50"
+  },
+  {
+   "id": "c7996c07-f78a-42ea-882d-1f0198a8ec78",
+   "created_at": "2026-11-06T09:35:06.902138+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "CheahSlayco",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Q",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "justben",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     1,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "post50"
+  },
+  {
+   "id": "f6236de7-0a7b-4637-87a7-0848430327ef",
+   "created_at": "2026-11-06T09:30:10.734453+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Connor Kwan",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u54e5\u5e03\u6797\uff0c\u4e00\u8d77\uff0c\u5f37\u5927",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "susu",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     1,
+     2,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "post50"
+  },
+  {
+   "id": "7a98cac5-cdac-4598-acda-18fc537e1e57",
+   "created_at": "2026-11-06T09:25:07.307503+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "cloudyday",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Ma607",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "uke",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     0,
+     3,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     1.0,
+     0.0,
+     0.6666666666666666
+    ],
+    "winner": 1
+   },
+   "block": "post50"
+  },
+  {
+   "id": "e6cc11be-c502-4153-a197-c78c87d6601f",
+   "created_at": "2026-11-06T09:20:15.121777+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Connor Kwan",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "fz2020",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Yuchen CAO",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     1,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "post50"
+  },
+  {
+   "id": "fe08fbd9-4a74-49f4-806b-78a832093ca7",
+   "created_at": "2026-11-06T09:15:06.802403+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Loey Blue",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "test2",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "nlpteam38",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     0,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "post50"
+  },
+  {
+   "id": "5f5aaa58-251d-4217-a66b-1b427ba0d98a",
+   "created_at": "2026-11-06T09:10:09.769174+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "xixi",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "gui",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "J",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     3,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "93663d0d-1c67-4f03-9aec-dc577993cfb0",
+   "created_at": "2026-11-06T09:05:05.446317+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "mike_27",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "monee",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Yuchen CAO",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     1,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "4f6d3d7b-ef77-476b-8b18-052d2a29e7c8",
+   "created_at": "2026-11-06T09:00:07.597542+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "test4",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "test3",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "guoxinrui111",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     2,
+     1,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "91e677c0-f94d-437a-a7e8-eeba6972966a",
+   "created_at": "2026-11-06T08:55:05.001199+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "guoxinrui111",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "cyber_dino",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "pu accidie",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     0,
+     3,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     1.0,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 1
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "38554a6d-a367-4c90-9e9e-c1b913e0bd0f",
+   "created_at": "2026-11-06T08:50:06.808162+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Saul",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "XIONGHAHA",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Kabigon",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     1,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "6ce239f9-9ec9-4053-adc1-8a38fd8ead12",
+   "created_at": "2026-11-06T08:45:04.951935+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Ma607",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u54e5\u5e03\u6797\uff0c\u4e00\u8d77\uff0c\u5f37\u5927",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "user",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     1,
+     3,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "8fd7248b-2075-4c37-965b-c76dbf1f46ed",
+   "created_at": "2026-11-06T08:40:10.087975+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "k1ngsleyyu",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "ZHONGLIN LIU",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "fz2020",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "e11458c1-6dcc-403c-a7ac-d1652451912b",
+   "created_at": "2026-11-06T08:35:05.047350+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jake.williams",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "chris92",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "test2",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     0,
+     3,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     1.0,
+     0.0,
+     0.6666666666666666
+    ],
+    "winner": 1
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "94826115-b8e1-4153-8c2b-678f2681eef8",
+   "created_at": "2026-11-06T08:30:07.624919+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u9999\u6e2f\u4e2d\u6587\u5927\u5b66",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Ghost Kaze",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u7121\u6575Alan\u54e5",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "01e6c73f-b961-4b4c-b99e-00f12854001f",
+   "created_at": "2026-11-06T08:25:05.356530+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "J",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u6211\u6765\u540c\u4f60\u73a9",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "justben",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     2,
+     0,
+     3
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.3333333333333333,
+     1.0,
+     0.0
+    ],
+    "winner": 2
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "5b1f7aa0-267c-41b3-b98b-aa7e50df05ee",
+   "created_at": "2026-11-06T08:20:09.491655+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "chris92",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "midnightowl",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "RyanK",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "d26c12ab-8e77-42c0-a698-01a7755dbb5a",
+   "created_at": "2026-11-06T08:15:05.765820+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jasmi",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Peter_X",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "gui",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     1,
+     2,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "6f1d06a8-16f0-49d7-8b3a-bc34d863748a",
+   "created_at": "2026-11-06T08:10:14.734126+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "uke",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "testing_account_1",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "mike_27",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     2,
+     0,
+     3
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.3333333333333333,
+     1.0,
+     0.0
+    ],
+    "winner": 2
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "50e76a6f-8954-484e-b196-1d9ebfa06b84",
+   "created_at": "2026-11-06T08:05:05.098763+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "midnightowl",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "monee",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "hopeful",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     1,
+     3,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "42243624-9d24-4ef2-a4f9-d09e31f325ae",
+   "created_at": "2026-11-06T08:00:09.891691+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "cyber_dino",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u5976\u9f99\u7684\u9f99\u5976",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Penumbra",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     3,
+     0,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.0,
+     1.0,
+     0.3333333333333333
+    ],
+    "winner": 2
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "82c6a028-742f-400a-a007-b1ea0183498c",
+   "created_at": "2026-11-06T07:55:05.247425+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "CheahSlayco",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "rjks",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "MePierrot",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     0,
+     3,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     1.0,
+     0.0,
+     0.6666666666666666
+    ],
+    "winner": 1
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "ce7e1502-870a-47d6-9182-b5dc7682b9de",
+   "created_at": "2026-11-06T07:50:10.370884+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "RyanK",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "justben",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "guoxinrui111",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     0,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "4cdebf15-3dd7-4f00-95a8-c7a920caf2be",
+   "created_at": "2026-11-06T07:45:05.319366+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "coffeeandrain",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Jenzen Fung",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "wys",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     1,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "801884a0-26d6-42a3-8d6d-4e0fdfdd445a",
+   "created_at": "2026-11-06T07:40:04.985330+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "tankaaa",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Jenzen Fung",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jey-waves",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     3,
+     0,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.0,
+     1.0,
+     0.3333333333333333
+    ],
+    "winner": 2
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "1f0cc272-ca4a-4051-8b08-0042c3a837ba",
+   "created_at": "2026-11-06T07:35:05.867099+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u4eb2\u7231\u7684\u83ab\u59ae\u5361",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jw",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u5976\u9f99\u7684\u9f99\u5976",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     2,
+     0,
+     3
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.3333333333333333,
+     1.0,
+     0.0
+    ],
+    "winner": 2
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "8a34902c-cbb7-4c7b-85e7-63a2ca33f0ba",
+   "created_at": "2026-11-06T07:30:07.663117+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Ma607",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u5c0f\u72d7\u6c6a\u6c6a\u53eb",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "rjks",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     1,
+     3,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "fde0322d-5dec-4a36-bf9f-ec5e23084816",
+   "created_at": "2026-11-06T07:25:05.524774+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Loey Blue",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "tankaaa",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "nlpteam38",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     2,
+     1
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666
+    ],
+    "winner": 0
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "042440ae-ecd1-4c9b-adc9-ac8b9b91a619",
+   "created_at": "2026-11-06T07:20:06.676867+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "CheahSlayco",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u91cd\u751f\u4e4bKENNY",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "chris92",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     2,
+     1,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "775b926a-f52a-4b85-97e7-d34c70047ea3",
+   "created_at": "2026-11-06T07:15:05.623812+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "cloudyday",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "probablyjoe",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Sam Carter",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     2,
+     3,
+     0
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "6d97efe9-976e-4029-b98f-5032df2bf3b2",
+   "created_at": "2026-11-06T07:10:09.113706+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "PigTester001",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Yuchen CAO",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "J",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     1,
+     3,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "592e9435-f75b-41ed-b3d4-a08e486222c5",
+   "created_at": "2026-11-06T07:05:02.591170+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Yuming Ma",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u65b7\u5e7a\u4e5d\u65b7\u4f60\u5f79\u6eff",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "test3",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     0,
+     1,
+     3
+    ],
+    "scores": [
+     0.3333333333333333,
+     1.0,
+     0.6666666666666666,
+     0.0
+    ],
+    "winner": 1
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "f8444c50-a427-45de-b045-1b185f0efc54",
+   "created_at": "2026-11-06T07:00:03.372391+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u4f18\u52bf\u5728\u6211\u9648\u5200\u4ed4",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "test4",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jey-waves",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "507cde34-2b47-48d5-9757-27284c3b659b",
+   "created_at": "2026-11-06T06:55:05.299235+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Q",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u9999\u6e2f\u4e2d\u6587\u5927\u5b66",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Sam Carter",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     1,
+     0,
+     2
+    ],
+    "scores": [
+     0.0,
+     0.6666666666666666,
+     1.0,
+     0.3333333333333333
+    ],
+    "winner": 2
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "46be1d6f-6fcd-4892-8762-342ca634a48d",
+   "created_at": "2026-11-06T06:50:09.798462+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jake.williams",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "ai_retarded",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Connor Kwan",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     2,
+     1,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "446ce323-dc46-452c-bbf6-46dd75a707ee",
+   "created_at": "2026-11-06T06:45:07.046227+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "notyouralex",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "nlpteam38",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u9999\u6e2f\u4e2d\u6587\u5927\u5b66",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     2,
+     0,
+     3
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.3333333333333333,
+     1.0,
+     0.0
+    ],
+    "winner": 2
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "bb25ba9e-3653-475f-a8e6-fcbb0b73e004",
+   "created_at": "2026-11-06T06:40:09.569428+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u5929\u78bc\u884c\u7a7a",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u6211\u6765\u540c\u4f60\u73a9",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "cloudyday",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     1,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "c043818c-41d6-4796-bbea-fc9f28809ac5",
+   "created_at": "2026-11-06T06:35:03.529598+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "test2",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u9583\u8eab\u6b65",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Q",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     0,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "707e602c-70dd-4938-8d62-855b1e0f96d3",
+   "created_at": "2026-11-06T06:30:12.849257+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Ma607",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u5976\u9f99\u7684\u9f99\u5976",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u891a\u5b34",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     2,
+     1
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666
+    ],
+    "winner": 0
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "1c373150-78cb-47b4-8a69-36fc88f691b4",
+   "created_at": "2026-11-06T06:25:03.171674+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "test4",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "test1",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u91cd\u751f\u4e4bKENNY",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     2,
+     3,
+     0
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "e5a25c2f-cd1c-4e96-9ac6-65bc102fc29c",
+   "created_at": "2026-11-06T06:20:11.421556+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "notyouralex",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "midnightowl",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u4eb2\u7231\u7684\u83ab\u59ae\u5361",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     2,
+     1
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666
+    ],
+    "winner": 0
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "a7cc6517-4e82-4de4-b201-f20122ce9bfc",
+   "created_at": "2026-11-06T06:15:03.242760+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u5929\u78bc\u884c\u7a7a",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u5c71\u6ce5\u82e5\u53f6\u7766",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u9583\u8eab\u6b65",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     1,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "dc96d400-07e9-4f87-b3fe-e6c5a4d2f169",
+   "created_at": "2026-11-06T06:10:02.981443+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Nate",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "ai_retarded",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u5976\u9f99",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "3be57eab-2a5c-4afc-92ac-688806515496",
+   "created_at": "2026-11-06T06:05:05.157206+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u91cd\u751f\u4e4bKENNY",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Yuming Ma",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Connor Kwan",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     1,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "97683337-1f4a-4ab4-812a-704b51aa5d96",
+   "created_at": "2026-11-06T06:00:10.261138+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u5c0f\u72d7\u6c6a\u6c6a\u53eb",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "J",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "nlpteam38",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     0,
+     1
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "c77fd414-0ee2-4281-aea4-4320a4bd6120",
+   "created_at": "2026-11-06T05:55:02.801272+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "test1",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "test2",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u5976\u9f99\u7684\u9f99\u5976",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     0,
+     2,
+     1
+    ],
+    "scores": [
+     0.0,
+     1.0,
+     0.3333333333333333,
+     0.6666666666666666
+    ],
+    "winner": 1
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "1a1a99c7-6da3-44b0-8c8b-b94fb9a87622",
+   "created_at": "2026-11-06T05:50:09.672918+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Jenzen Fung",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jw",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "test3",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     1,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "ed7d9d5e-b5f0-4daa-8faa-3f69bd01d597",
+   "created_at": "2026-11-06T05:45:02.723258+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "BUFN",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "uknowho",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Alvin Tsoi",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     0,
+     1,
+     2
+    ],
+    "scores": [
+     0.0,
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 1
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "8de278b2-cbc6-45ae-8b78-0cb8d8d796c9",
+   "created_at": "2026-11-06T05:40:07.753083+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "rjks",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Oliver James",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Loey Blue",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     3,
+     0,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.0,
+     1.0,
+     0.3333333333333333
+    ],
+    "winner": 2
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "347f06ab-530c-4f1c-b711-c683a05c0a21",
+   "created_at": "2026-11-06T05:35:02.911444+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "MePierrot",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u4eb2\u7231\u7684\u83ab\u59ae\u5361",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u516b\u5948\u89c1\u674f\u83dc",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     0,
+     3,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     1.0,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 1
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "45f8a9cd-88c8-4edf-abae-1dd7c4bbb7ee",
+   "created_at": "2026-11-06T05:30:05.003923+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "tankaaa",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u696d\u52d9\u7528",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u4f18\u52bf\u5728\u6211\u9648\u5200\u4ed4",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     1,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "41802551-3017-4e04-b2e1-0287a423d8a9",
+   "created_at": "2026-11-06T05:25:03.121899+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Alice03",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u6162\u534a\u62cd",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "PigTester001",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     1,
+     2,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "5df8ce5d-1d7d-4caa-a214-4c39cb30de8c",
+   "created_at": "2026-11-06T05:20:03.340555+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "AGX Research Bot",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u65b7\u5e7a\u4e5d\u65b7\u4f60\u5f79\u6eff",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "pixelmatt",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     0,
+     3,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     1.0,
+     0.0,
+     0.6666666666666666
+    ],
+    "winner": 1
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "9c7180ed-e397-4281-98c4-b244bc970833",
+   "created_at": "2026-11-06T05:15:03.149911+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Fii Lar",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "tommy_b",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jey-waves",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     0,
+     1
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "e85654be-422f-453a-9664-5158ff58ec24",
+   "created_at": "2026-11-06T05:10:04.599879+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "qianqian xu",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "XDDCC",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "bluehour",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     2,
+     1,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "a43808fe-c163-434e-9aea-5317b17b9e72",
+   "created_at": "2026-11-06T05:05:03.030117+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u7a93\u306e\u524d\u306e\u30b5\u30dc\u30c6\u30f3",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "weston",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "probablyjoe",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     0,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "sc1"
+  },
+  {
+   "id": "6d317fa3-ba47-40b6-b9fc-db681c35e6b3",
+   "created_at": "2026-11-06T05:00:03.028690+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "wys",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "weston",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Ghost Kaze",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     3,
+     2,
+     0
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.0,
+     0.3333333333333333,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "v7"
+  },
+  {
+   "id": "6d7b3d69-a0a1-4304-8f3a-fb74336aa7d0",
+   "created_at": "2026-11-06T04:55:02.880466+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u516b\u5948\u89c1\u674f\u83dc",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "coffeeandrain",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u4e00\u5fc3\u5141\u884c",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     2,
+     1
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666
+    ],
+    "winner": 0
+   },
+   "block": "v7"
+  },
+  {
+   "id": "54973f27-d3ba-432f-9ca0-78710e4b5a3f",
+   "created_at": "2026-11-06T04:50:02.934712+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Gloaming951230",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u665a\u98ce",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "iolk",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     0,
+     3,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     1.0,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 1
+   },
+   "block": "v7"
+  },
+  {
+   "id": "bf39caa3-1be1-4bbe-a189-989d033c1956",
+   "created_at": "2026-11-06T04:45:01.347360+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "john",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "aaa",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Jasmine",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     1,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "v7"
+  },
+  {
+   "id": "807fd1b8-66e5-47f1-9630-1c62252c8471",
+   "created_at": "2026-11-06T04:40:03.017005+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "rr",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "iolk",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u4e00\u5fc3\u5141\u884c",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     0,
+     1,
+     3
+    ],
+    "scores": [
+     0.3333333333333333,
+     1.0,
+     0.6666666666666666,
+     0.0
+    ],
+    "winner": 1
+   },
+   "block": "v7"
+  },
+  {
+   "id": "5ffa3d84-e4f6-45fb-8bd7-fd9e84f75ace",
+   "created_at": "2026-11-06T04:35:02.832650+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u7070\u76d2\u5b50",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "dylan.exe",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "uknowho",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     0,
+     1
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "v7"
+  },
+  {
+   "id": "131f8ce9-81c8-49b2-96b0-f80f171ba360",
+   "created_at": "2026-11-06T04:30:03.333860+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "tommy_b",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "ricca007",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Alvin Tsoi",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     1,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "v7"
+  },
+  {
+   "id": "86d90284-4915-4b42-aa67-58f0837b9ac9",
+   "created_at": "2026-11-06T04:25:03.128212+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u9583\u8eab\u6b65",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "test1",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Q",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     1,
+     0,
+     2
+    ],
+    "scores": [
+     0.0,
+     0.6666666666666666,
+     1.0,
+     0.3333333333333333
+    ],
+    "winner": 2
+   },
+   "block": "v7"
+  },
+  {
+   "id": "287325a4-70ad-4cd0-a698-fb5608e10df9",
+   "created_at": "2026-11-06T04:20:02.923183+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Nate",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "probablyjoe",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "bluehour",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     0,
+     1,
+     3
+    ],
+    "scores": [
+     0.3333333333333333,
+     1.0,
+     0.6666666666666666,
+     0.0
+    ],
+    "winner": 1
+   },
+   "block": "v7"
+  },
+  {
+   "id": "a23f37cb-7dfe-4b0b-b8b4-3f0522a44bd2",
+   "created_at": "2026-11-06T04:15:02.831829+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "wys",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u65b7\u5e7a\u4e5d\u65b7\u4f60\u5f79\u6eff",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "codexY",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     0,
+     3,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     1.0,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 1
+   },
+   "block": "v7"
+  },
+  {
+   "id": "241445c0-b146-4b22-81bf-113243f33064",
+   "created_at": "2026-11-06T04:10:02.930704+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "FAL12",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "COMP7607 Classroom Demo",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u5c71\u6ce5\u82e5\u53f6\u7766",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     0,
+     3,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     1.0,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 1
+   },
+   "block": "v7"
+  },
+  {
+   "id": "4bce705e-4aa4-4acd-ae66-55b5b9a5c31d",
+   "created_at": "2026-11-06T04:05:03.107201+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Ashen",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Oliver James",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u4f18\u52bf\u5728\u6211\u9648\u5200\u4ed4",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     0,
+     2,
+     3
+    ],
+    "scores": [
+     0.6666666666666666,
+     1.0,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 1
+   },
+   "block": "v7"
+  },
+  {
+   "id": "57d93a91-e07d-434c-9a4d-2d832c3a5945",
+   "created_at": "2026-11-06T04:00:03.068115+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "pixelmatt",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jey-waves",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Fii Lar",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     3,
+     2,
+     0
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.0,
+     0.3333333333333333,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "v7"
+  },
+  {
+   "id": "1a8319e5-e508-41fe-872f-a27db7a45cf1",
+   "created_at": "2026-11-06T03:55:02.983986+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Felix",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Kenny && DSH",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "ricca007",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     0,
+     1,
+     2
+    ],
+    "scores": [
+     0.0,
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 1
+   },
+   "block": "v7"
+  },
+  {
+   "id": "e079a86b-288f-46ee-8dc8-07fbe8cf8194",
+   "created_at": "2026-11-06T03:50:03.151231+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "qianqian xu",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u7a93\u306e\u524d\u306e\u30b5\u30dc\u30c6\u30f3",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "afas13242",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "v7"
+  },
+  {
+   "id": "befe6619-2fae-4213-a196-dea176000523",
+   "created_at": "2026-11-06T03:45:02.759442+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u516b\u5948\u89c1\u674f\u83dc",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Yuming Ma",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Leto",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     0,
+     1,
+     3
+    ],
+    "scores": [
+     0.3333333333333333,
+     1.0,
+     0.6666666666666666,
+     0.0
+    ],
+    "winner": 1
+   },
+   "block": "v7"
+  },
+  {
+   "id": "81ce15c2-def8-477d-9bcd-e00a0d0e65db",
+   "created_at": "2026-11-06T03:40:01.461397+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u7121\u6575Alan\u54e5",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Felix",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "lllxxx",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     1,
+     0,
+     2
+    ],
+    "scores": [
+     0.0,
+     0.6666666666666666,
+     1.0,
+     0.3333333333333333
+    ],
+    "winner": 2
+   },
+   "block": "v7"
+  },
+  {
+   "id": "cd6da265-96ab-41a9-b68d-dde0a8e6d73b",
+   "created_at": "2026-11-06T03:35:02.957346+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "uknowho",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u63d0\u524d\u9000\u573a",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "AGX Research Bot",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     2,
+     3,
+     0
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "v7"
+  },
+  {
+   "id": "d61d07fa-0833-47a1-bb5a-cbf1996b3071",
+   "created_at": "2026-11-06T03:30:01.666986+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "XingkaiLiao",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Ghost Kaze",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Alice03",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     1,
+     3,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "v7"
+  },
+  {
+   "id": "07abae13-4bcb-4507-a1d5-c7345eaf773f",
+   "created_at": "2026-11-06T03:25:02.866828+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Kenny && DSH",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "qianqian xu",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "XDDCC",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     0,
+     1
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "v7"
+  },
+  {
+   "id": "c242d327-e2be-402b-a2f0-29c5cdd136a8",
+   "created_at": "2026-11-06T03:20:03.189438+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "chomi",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "1234",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Fii Lar",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     2,
+     3,
+     0
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "v7"
+  },
+  {
+   "id": "308059c5-94f1-4bd0-a769-d4020ce1ba29",
+   "created_at": "2026-11-06T03:15:02.955672+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Ghost Kaze",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "test1",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "weston",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     0,
+     1,
+     2
+    ],
+    "scores": [
+     0.0,
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 1
+   },
+   "block": "v7"
+  },
+  {
+   "id": "91374ca3-7520-4031-9f19-242c9f892b23",
+   "created_at": "2026-11-06T03:10:04.771871+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u4e00\u5fc3\u5141\u884c",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u516b\u5948\u89c1\u674f\u83dc",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "1234",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "v7"
+  },
+  {
+   "id": "7d955771-dafd-48de-801e-5d911c20f660",
+   "created_at": "2026-11-06T03:05:02.864270+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u665a\u98ce",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u5c71\u6ce5\u82e5\u53f6\u7766",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "iolk",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     1,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "v7"
+  },
+  {
+   "id": "71e2ba05-f08c-462e-b33d-4dce33b647db",
+   "created_at": "2026-11-06T03:00:02.922712+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u4e4c\u9e26\u54e5",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Jasmine",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "lllxxx",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "v7"
+  },
+  {
+   "id": "fc6bd26f-c326-425d-9756-8c6b404250f1",
+   "created_at": "2026-11-06T02:55:02.891353+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "qianqian xu",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Gloaming951230",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "bluehour",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     1,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "v7"
+  },
+  {
+   "id": "56ce15eb-ebdb-4d0f-b8ae-ce80bd1bd66c",
+   "created_at": "2026-11-06T02:50:04.554257+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "BUFN",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Nate",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jay-weves",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     3,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "v7"
+  },
+  {
+   "id": "a7d9e205-1f49-4e4e-bbcb-6917c169df26",
+   "created_at": "2026-11-06T02:45:02.850885+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "tommy_b",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "codexY",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "rr",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     3,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "v7"
+  },
+  {
+   "id": "97c97e33-b47b-49dc-9ec3-60e4d7f46aa9",
+   "created_at": "2026-11-06T02:40:03.699461+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "ricca007",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u4e4c\u9e26\u54e5",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Alvin Tsoi",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     0,
+     1
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "v7"
+  },
+  {
+   "id": "1718e83f-edfd-4618-8330-21fcded26330",
+   "created_at": "2026-11-06T02:35:03.001015+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "tommy_b",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "iolk",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jay-weves",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     0,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "v7"
+  },
+  {
+   "id": "84b88aa5-9b76-46be-9681-066e25fa86d3",
+   "created_at": "2026-11-06T02:30:05.406504+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "COMP7607 Classroom Demo",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Ashen",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "wys",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     0,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "v7"
+  },
+  {
+   "id": "0c7fbc0c-3d84-4c75-85cd-e45d7402a85b",
+   "created_at": "2026-11-06T02:25:03.091677+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u7070\u76d2\u5b50",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Alice03",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "codexY",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     2,
+     3,
+     0
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "v7"
+  },
+  {
+   "id": "cfad5c17-3c00-4c2c-86fc-521c45bf03fe",
+   "created_at": "2026-11-06T02:20:03.264092+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u5c71\u6ce5\u82e5\u53f6\u7766",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "FAL12",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u63d0\u524d\u9000\u573a",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     0,
+     2,
+     1
+    ],
+    "scores": [
+     0.0,
+     1.0,
+     0.3333333333333333,
+     0.6666666666666666
+    ],
+    "winner": 1
+   },
+   "block": "v7"
+  },
+  {
+   "id": "13a9953d-1fae-4644-89e1-72ce731f3f53",
+   "created_at": "2026-11-06T02:15:03.050344+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Ashen",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u4f18\u52bf\u5728\u6211\u9648\u5200\u4ed4",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Oliver James",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     0,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "v7"
+  },
+  {
+   "id": "3049e616-79c8-4883-aa21-b1770017e7b0",
+   "created_at": "2026-11-06T02:10:03.012960+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "wys",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u665a\u98ce",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "tankaaa",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     1,
+     0,
+     3
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0,
+     0.0
+    ],
+    "winner": 2
+   },
+   "block": "v7"
+  },
+  {
+   "id": "17634f07-d9a0-431e-a3d5-c9339535d106",
+   "created_at": "2026-11-06T02:05:02.981351+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "tommy_b",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "tankaaa",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u4e00\u5fc3\u5141\u884c",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     0,
+     1,
+     2
+    ],
+    "scores": [
+     0.0,
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 1
+   },
+   "block": "v7"
+  },
+  {
+   "id": "b6da477b-b262-40b8-a6e8-ef0008faf759",
+   "created_at": "2026-11-06T02:00:03.004179+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Kenny && DSH",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "pixelmatt",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "weston",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     1,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "v7"
+  },
+  {
+   "id": "2212507a-8484-40db-95e7-fa8727f6467c",
+   "created_at": "2026-11-06T01:55:02.893843+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Felix",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Leto",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "pixelmatt",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     1,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "v7"
+  },
+  {
+   "id": "f9413c13-8d46-462a-8e0c-0365adfb9ce2",
+   "created_at": "2026-11-06T01:50:05.045216+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "FAL12",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jay-weves",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u516b\u5948\u89c1\u674f\u83dc",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     0,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "v7"
+  },
+  {
+   "id": "1b8a49be-d778-4002-b548-85115a4cff9d",
+   "created_at": "2026-11-06T01:45:02.933444+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jw",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u7a93\u306e\u524d\u306e\u30b5\u30dc\u30c6\u30f3",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Jasonthc",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     3,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "v7"
+  },
+  {
+   "id": "2fc3ba20-0435-4350-8cba-3882fe8ea33b",
+   "created_at": "2026-11-06T01:40:03.179245+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u4e00\u5fc3\u5141\u884c",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "aaa",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "probablyjoe",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     1,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "v7"
+  },
+  {
+   "id": "2c57e59c-dcd9-40a9-8bc2-ff0dd0a83c84",
+   "created_at": "2026-11-06T01:35:02.944496+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "probablyjoe",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Fii Lar",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "XDDCC",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     0,
+     3,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     1.0,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 1
+   },
+   "block": "v7"
+  },
+  {
+   "id": "82c6dfbf-cc02-4d0e-b948-beebb8926b45",
+   "created_at": "2026-11-06T01:30:03.188480+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "XDDCC",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "uknowho",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "qianqian xu",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     1,
+     0,
+     2
+    ],
+    "scores": [
+     0.0,
+     0.6666666666666666,
+     1.0,
+     0.3333333333333333
+    ],
+    "winner": 2
+   },
+   "block": "v7"
+  },
+  {
+   "id": "a377b15d-f69d-40c4-a28b-5906c2ad9ddf",
+   "created_at": "2026-11-06T01:25:03.022085+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "weston",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "bluehour",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u516b\u5948\u89c1\u674f\u83dc",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     0,
+     1,
+     3
+    ],
+    "scores": [
+     0.3333333333333333,
+     1.0,
+     0.6666666666666666,
+     0.0
+    ],
+    "winner": 1
+   },
+   "block": "v7"
+  },
+  {
+   "id": "2abd58c9-e589-442a-bd1b-4e2b39ba9b62",
+   "created_at": "2026-11-06T01:20:05.114807+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "wys",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "ricca007",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "AGX Research Bot",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     1,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "v7"
+  },
+  {
+   "id": "5a9f2583-5686-45b7-a608-fd9a79bd6970",
+   "created_at": "2026-11-06T01:15:02.958001+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u5c71\u6ce5\u82e5\u53f6\u7766",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u7070\u76d2\u5b50",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "bluehour",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     0,
+     1
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "v7"
+  },
+  {
+   "id": "8723b428-3416-4e89-a705-160347de41ad",
+   "created_at": "2026-11-06T01:10:05.079887+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Kenny && DSH",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "afas13242",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Gloaming951230",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     0,
+     2,
+     1
+    ],
+    "scores": [
+     0.0,
+     1.0,
+     0.3333333333333333,
+     0.6666666666666666
+    ],
+    "winner": 1
+   },
+   "block": "v7"
+  },
+  {
+   "id": "2f6606f1-45e2-4110-8110-6efa15e06c68",
+   "created_at": "2026-11-06T01:05:03.116050+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Nate",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "dylan.exe",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "PigTester001",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     0,
+     3,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     1.0,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 1
+   },
+   "block": "v7"
+  },
+  {
+   "id": "30e3b4d0-7826-43dd-bc43-d4543f589281",
+   "created_at": "2026-11-06T01:00:04.972762+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Ghost Kaze",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "qianqian xu",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u665a\u98ce",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     1,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "v7"
+  },
+  {
+   "id": "b2f7cad3-33bb-455e-8427-45f9361bc6f4",
+   "created_at": "2026-11-06T00:55:03.223805+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "codexY",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "rr",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "lllxxx",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     3,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "v7"
+  },
+  {
+   "id": "8b62dfab-fca9-46e1-9cc9-971438bd6445",
+   "created_at": "2026-11-06T00:50:05.036894+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u4e4c\u9e26\u54e5",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Alvin Tsoi",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "uknowho",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     3,
+     2,
+     0
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.0,
+     0.3333333333333333,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "2494d63d-8fe9-4204-8747-16d514a34656",
+   "created_at": "2026-11-06T00:45:03.352043+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Leto",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u5c71\u6ce5\u82e5\u53f6\u7766",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "pixelmatt",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     2,
+     3,
+     0
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "00d8f124-fed5-4499-98a9-568935f10894",
+   "created_at": "2026-11-06T00:40:04.939474+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "iolk",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Ashen",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "MePierrot",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     0,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "context"
+  },
+  {
+   "id": "21c530ee-ccf4-41c4-be38-355f2ccd012f",
+   "created_at": "2026-11-06T00:35:03.128471+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "lllxxx",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "bluehour",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "ricca007",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     1,
+     0,
+     3
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0,
+     0.0
+    ],
+    "winner": 2
+   },
+   "block": "context"
+  },
+  {
+   "id": "e64f1800-45d4-4a87-acfb-210785104206",
+   "created_at": "2026-11-06T00:30:03.311917+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u4f18\u52bf\u5728\u6211\u9648\u5200\u4ed4",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Oliver James",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jay-weves",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     1,
+     0,
+     3
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0,
+     0.0
+    ],
+    "winner": 2
+   },
+   "block": "context"
+  },
+  {
+   "id": "8ceecd7b-4fc0-46ca-8810-63cbdc09f67a",
+   "created_at": "2026-11-06T00:25:02.984051+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u5976\u9f99",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u4f18\u52bf\u5728\u6211\u9648\u5200\u4ed4",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "tommy_b",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     2,
+     3,
+     0
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "6868f28b-343b-49eb-ae93-9792e9f24052",
+   "created_at": "2026-11-06T00:20:05.028709+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Ashen",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Oliver James",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jw",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     2,
+     3,
+     1
+    ],
+    "scores": [
+     1.0,
+     0.3333333333333333,
+     0.0,
+     0.6666666666666666
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "d982f57e-7af0-4f8a-a59e-6f070c019a69",
+   "created_at": "2026-11-06T00:15:03.338636+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u7a93\u306e\u524d\u306e\u30b5\u30dc\u30c6\u30f3",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Alice03",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Yuming Ma",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     0,
+     3,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     1.0,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 1
+   },
+   "block": "context"
+  },
+  {
+   "id": "4dae55dd-5b0e-4f57-95af-702b1854a980",
+   "created_at": "2026-11-06T00:10:03.426706+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "iolk",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "tankaaa",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "tommy_b",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     2,
+     3,
+     1
+    ],
+    "scores": [
+     1.0,
+     0.3333333333333333,
+     0.0,
+     0.6666666666666666
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "b2d99293-353a-4c6c-8145-509b0ef757f8",
+   "created_at": "2026-11-06T00:05:03.161534+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "weston",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "FAL12",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Yuming Ma",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     0,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "context"
+  },
+  {
+   "id": "217bccb3-29d7-4a73-9eda-e91c204183f3",
+   "created_at": "2026-11-06T00:00:03.646607+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Ghost Kaze",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "FAL12",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "BUFN",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     1,
+     2,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "b8d378e5-1117-44d3-beaa-3b85d9355eea",
+   "created_at": "2026-11-05T23:55:02.809296+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u4e00\u5fc3\u5141\u884c",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "aaa",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "probablyjoe",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     1,
+     2,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "25fe84f0-1345-4eb7-badc-57985f60f5f2",
+   "created_at": "2026-11-05T23:50:03.215647+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Nate",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Kenny && DSH",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "1234",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     2,
+     3,
+     1
+    ],
+    "scores": [
+     1.0,
+     0.3333333333333333,
+     0.0,
+     0.6666666666666666
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "a5eeb95e-af73-483c-8430-ca493a62609a",
+   "created_at": "2026-11-05T23:45:03.083332+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Alvin Tsoi",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Fii Lar",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "BUFN",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     0,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "context"
+  },
+  {
+   "id": "30903704-35d0-4c2e-8f7f-f66cdafe0b40",
+   "created_at": "2026-11-05T23:40:05.719403+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "tommy_b",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u7a93\u306e\u524d\u306e\u30b5\u30dc\u30c6\u30f3",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "XDDCC",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     0,
+     2,
+     1
+    ],
+    "scores": [
+     0.0,
+     1.0,
+     0.3333333333333333,
+     0.6666666666666666
+    ],
+    "winner": 1
+   },
+   "block": "context"
+  },
+  {
+   "id": "7e3c9e74-c2b3-4c68-8201-72ed0c424cd3",
+   "created_at": "2026-11-05T23:35:03.017966+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u65b7\u5e7a\u4e5d\u65b7\u4f60\u5f79\u6eff",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "wys",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u9583\u8eab\u6b65",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     2,
+     1,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "92c713fb-de30-4c9a-acca-61006954b9ae",
+   "created_at": "2026-11-05T23:30:03.072688+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Yuming Ma",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "coffeeandrain",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "test4",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     0,
+     3,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     1.0,
+     0.0,
+     0.6666666666666666
+    ],
+    "winner": 1
+   },
+   "block": "context"
+  },
+  {
+   "id": "2a020cba-d0eb-4bde-845e-77fccf17cd24",
+   "created_at": "2026-11-05T23:25:05.302680+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "pixelmatt",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Penumbra",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Ma607",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     1,
+     3,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "9db5fde3-e86e-4366-be21-9a4887274311",
+   "created_at": "2026-11-05T23:20:03.207594+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u5976\u9f99",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u7070\u76d2\u5b50",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "PigTester001",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "c2f7ab57-73ce-4d7d-9e15-28031d465b51",
+   "created_at": "2026-11-05T23:15:03.095326+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u516b\u5948\u89c1\u674f\u83dc",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "ricca007",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "AGX Research Bot",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     2,
+     3,
+     0
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "a59e6e2e-6ae4-406f-a7f2-0195fcc70076",
+   "created_at": "2026-11-05T23:10:04.826296+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "test1",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "tankaaa",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Fii Lar",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     2,
+     1
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "57f2be75-5b92-4f1a-9020-bdf3178ee3df",
+   "created_at": "2026-11-05T23:05:03.220450+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "MePierrot",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "AGX Research Bot",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "coffeeandrain",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     2,
+     1
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "6f70603c-772f-4260-af97-6d105e97adad",
+   "created_at": "2026-11-05T23:00:05.132942+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u696d\u52d9\u7528",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u665a\u98ce",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Ghost Kaze",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     0,
+     3,
+     1
+    ],
+    "scores": [
+     0.3333333333333333,
+     1.0,
+     0.0,
+     0.6666666666666666
+    ],
+    "winner": 1
+   },
+   "block": "context"
+  },
+  {
+   "id": "f4d8dd5e-0bc1-44c4-9d0c-60369d9dd1e8",
+   "created_at": "2026-11-05T22:55:05.687994+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u54e5\u5e03\u6797\uff0c\u4e00\u8d77\uff0c\u5f37\u5927",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u5929\u78bc\u884c\u7a7a",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jw",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     3,
+     0,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.0,
+     1.0,
+     0.3333333333333333
+    ],
+    "winner": 2
+   },
+   "block": "context"
+  },
+  {
+   "id": "c909499e-a9d3-4f62-8f79-a5e389f4e8dc",
+   "created_at": "2026-11-05T22:50:03.483427+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "bluehour",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "qianqian xu",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "codexY",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     1,
+     2,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "2d5aa2df-12e8-488d-88c9-2842f10b1c92",
+   "created_at": "2026-11-05T22:45:03.054222+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u91cd\u751f\u4e4bKENNY",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jay-weves",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u6162\u534a\u62cd",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     2,
+     3,
+     1
+    ],
+    "scores": [
+     1.0,
+     0.3333333333333333,
+     0.0,
+     0.6666666666666666
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "f938389d-c7f1-4e12-b4ec-08aeab7717c0",
+   "created_at": "2026-11-05T22:40:03.177071+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u5c0f\u72d7\u6c6a\u6c6a\u53eb",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u5976\u9f99",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "qianqian xu",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     2,
+     1
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "6c75ab87-93b3-428a-adfd-feab600d394f",
+   "created_at": "2026-11-05T22:35:03.319612+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u5c71\u6ce5\u82e5\u53f6\u7766",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u7070\u76d2\u5b50",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Ashen",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     0,
+     1
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     1.0,
+     0.6666666666666666
+    ],
+    "winner": 2
+   },
+   "block": "context"
+  },
+  {
+   "id": "27889ebb-1e73-4daf-b207-45c06d9e21e8",
+   "created_at": "2026-11-05T22:30:03.033554+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "uknowho",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jey-waves",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u4eb2\u7231\u7684\u83ab\u59ae\u5361",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     3,
+     2,
+     0
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.0,
+     0.3333333333333333,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "7f8bafef-29a7-4b3e-adbf-851f0201de1b",
+   "created_at": "2026-11-05T22:25:03.049101+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "tankaaa",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "iolk",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u4f18\u52bf\u5728\u6211\u9648\u5200\u4ed4",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     2,
+     0,
+     3
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.3333333333333333,
+     1.0,
+     0.0
+    ],
+    "winner": 2
+   },
+   "block": "context"
+  },
+  {
+   "id": "f6bcbd32-e3fa-4244-8b76-7f1f148cd855",
+   "created_at": "2026-11-05T22:20:03.452409+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "lllxxx",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u696d\u52d9\u7528",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u5c0f\u72d7\u6c6a\u6c6a\u53eb",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     1,
+     3,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "7bbb5582-a356-434b-a2ba-b2de2b06eab6",
+   "created_at": "2026-11-05T22:15:03.118931+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "weston",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "ai_retarded",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u6162\u534a\u62cd",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     3,
+     0,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.0,
+     1.0,
+     0.3333333333333333
+    ],
+    "winner": 2
+   },
+   "block": "context"
+  },
+  {
+   "id": "a5dc6d25-1fbb-4ce2-b1ce-cd3f4624b473",
+   "created_at": "2026-11-05T22:10:03.297126+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "probablyjoe",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u4f18\u52bf\u5728\u6211\u9648\u5200\u4ed4",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "FAL12",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     1,
+     2,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "d452819a-affb-4834-999b-985afce89811",
+   "created_at": "2026-11-05T22:05:03.039863+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u9583\u8eab\u6b65",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "test1",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Nate",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     1,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "3e7d2b49-0806-4939-8ef8-aab54437219f",
+   "created_at": "2026-11-05T22:00:03.019414+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u65b7\u5e7a\u4e5d\u65b7\u4f60\u5f79\u6eff",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Ghost Kaze",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jay-weves",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     0,
+     1,
+     3
+    ],
+    "scores": [
+     0.3333333333333333,
+     1.0,
+     0.6666666666666666,
+     0.0
+    ],
+    "winner": 1
+   },
+   "block": "context"
+  },
+  {
+   "id": "08273587-78ab-4c6a-95c9-0c1b038adf32",
+   "created_at": "2026-11-05T21:55:02.997698+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Ashen",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "MePierrot",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "AGX Research Bot",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "16c02fd2-69b2-4462-8de2-3b31a9888c32",
+   "created_at": "2026-11-05T21:50:03.283089+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jw",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "wys",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Yuming Ma",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     1,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "58285a40-8fa9-441a-8127-43bc829620f6",
+   "created_at": "2026-11-05T21:45:03.258564+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "test4",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u7a93\u306e\u524d\u306e\u30b5\u30dc\u30c6\u30f3",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "BUFN",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     2,
+     3,
+     1
+    ],
+    "scores": [
+     1.0,
+     0.3333333333333333,
+     0.0,
+     0.6666666666666666
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "942e87e7-3474-4383-93ce-4cae52b3d72f",
+   "created_at": "2026-11-05T21:40:07.048190+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "test3",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u65b7\u5e7a\u4e5d\u65b7\u4f60\u5f79\u6eff",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "midnightowl",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     1,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "d263f6cc-be70-4196-a7db-213d404a2e50",
+   "created_at": "2026-11-05T21:35:03.099324+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Oliver James",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u696d\u52d9\u7528",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u9583\u8eab\u6b65",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     2,
+     3,
+     0
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "6efa4f07-cad8-4ff4-af93-a0330d5f7186",
+   "created_at": "2026-11-05T21:30:03.279269+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Oliver James",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "ai_retarded",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "weston",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     0,
+     1,
+     3
+    ],
+    "scores": [
+     0.3333333333333333,
+     1.0,
+     0.6666666666666666,
+     0.0
+    ],
+    "winner": 1
+   },
+   "block": "context"
+  },
+  {
+   "id": "bfa92a03-76ad-4a74-bae3-b67f20765004",
+   "created_at": "2026-11-05T21:25:03.041667+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "bluehour",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "tankaaa",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Fii Lar",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "4f5df3de-17a0-49a4-b592-ca5a6e02a7de",
+   "created_at": "2026-11-05T21:20:10.282162+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "PigTester001",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jey-waves",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "cloudyday",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     3,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "68228ea3-4754-4616-aacd-2aa15e3c14ba",
+   "created_at": "2026-11-05T21:15:03.329270+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "FAL12",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u665a\u98ce",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u696d\u52d9\u7528",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     2,
+     3,
+     1
+    ],
+    "scores": [
+     1.0,
+     0.3333333333333333,
+     0.0,
+     0.6666666666666666
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "44345026-8a77-44f2-aaed-7f86c1bb6f8f",
+   "created_at": "2026-11-05T21:10:10.935804+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "test4",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "test3",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "coffeeandrain",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     3,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "1316b3b7-c468-418c-bb49-21e7f8204afd",
+   "created_at": "2026-11-05T21:05:03.076086+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "COMP7607 Classroom Demo",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u5976\u9f99",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Ghost Kaze",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     0,
+     2,
+     1
+    ],
+    "scores": [
+     0.0,
+     1.0,
+     0.3333333333333333,
+     0.6666666666666666
+    ],
+    "winner": 1
+   },
+   "block": "context"
+  },
+  {
+   "id": "36bf0189-33b0-4ac4-96a4-1ee053255d80",
+   "created_at": "2026-11-05T21:00:07.640663+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "cloudyday",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Penumbra",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "AGX Research Bot",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     2,
+     1,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "034532bb-49f8-4f97-aad7-f7dc9b471c81",
+   "created_at": "2026-11-05T20:55:03.194290+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "coffeeandrain",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "1234",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u5976\u9f99",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     3,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "79c06335-1e54-4512-adb8-afe99637a7a2",
+   "created_at": "2026-11-05T20:50:05.178218+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u5929\u78bc\u884c\u7a7a",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "nlpteam38",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u7070\u76d2\u5b50",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "684fe796-5a6b-4f4d-9adb-eb934b3b2c4d",
+   "created_at": "2026-11-05T20:45:05.711360+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "test4",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u54e5\u5e03\u6797\uff0c\u4e00\u8d77\uff0c\u5f37\u5927",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "Loey Blue",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     3,
+     1,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.0,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "6af04f72-7009-4a05-9170-8e974f321bb4",
+   "created_at": "2026-11-05T20:40:03.605650+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jay-weves",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u516b\u5948\u89c1\u674f\u83dc",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "PigTester001",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     2,
+     1,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "2524020c-fd2c-4677-9cf5-266b255bd665",
+   "created_at": "2026-11-05T20:35:06.228395+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Sam Carter",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "monee",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "RyanK",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     2,
+     3,
+     0
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "5463a5d4-d245-4f29-a699-e3a43d088378",
+   "created_at": "2026-11-05T20:30:03.709276+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u5929\u78bc\u884c\u7a7a",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u54e5\u5e03\u6797\uff0c\u4e00\u8d77\uff0c\u5f37\u5927",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "test2",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     0,
+     3,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     1.0,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 1
+   },
+   "block": "context"
+  },
+  {
+   "id": "2a4adca9-735f-4c97-8bb8-ab44c1e6b502",
+   "created_at": "2026-11-05T20:25:03.161847+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jw",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "\u6162\u534a\u62cd",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "BUFN",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     2,
+     3,
+     1
+    ],
+    "scores": [
+     1.0,
+     0.3333333333333333,
+     0.0,
+     0.6666666666666666
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "67936d79-ad08-4bcc-888d-a41bf0cfc07f",
+   "created_at": "2026-11-05T20:20:04.986349+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u4f18\u52bf\u5728\u6211\u9648\u5200\u4ed4",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "tankaaa",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u91cd\u751f\u4e4bKENNY",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     1,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "fe06ae37-eaba-4d68-be91-05de283ee97d",
+   "created_at": "2026-11-05T20:15:03.043195+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "probablyjoe",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "weston",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u9583\u8eab\u6b65",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     1,
+     0,
+     3
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0,
+     0.0
+    ],
+    "winner": 2
+   },
+   "block": "context"
+  },
+  {
+   "id": "3af0ba12-7e55-4438-898f-976f433fbf25",
+   "created_at": "2026-11-05T20:10:03.700526+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "tommy_b",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "MePierrot",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "uknowho",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     2,
+     1,
+     0
+    ],
+    "scores": [
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "6b19b237-f889-44e8-8e05-684b61e3b009",
+   "created_at": "2026-11-05T20:05:03.091657+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u4f18\u52bf\u5728\u6211\u9648\u5200\u4ed4",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Yuming Ma",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "pixelmatt",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     1,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "16d98f6f-7a2f-48a2-ad34-21eccdd0bc91",
+   "created_at": "2026-11-05T20:00:03.500679+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Alvin Tsoi",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u7a93\u306e\u524d\u306e\u30b5\u30dc\u30c6\u30f3",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "Nate",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "scores": [
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "1a452b8d-37c8-4567-89f3-28de16b225c4",
+   "created_at": "2026-11-05T19:55:03.174054+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "\u65b7\u5e7a\u4e5d\u65b7\u4f60\u5f79\u6eff",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u665a\u98ce",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "\u516b\u5948\u89c1\u674f\u83dc",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     0,
+     3,
+     1,
+     2
+    ],
+    "scores": [
+     1.0,
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 0
+   },
+   "block": "context"
+  },
+  {
+   "id": "9ff9db24-4a36-43cb-852e-f4bbb37abb76",
+   "created_at": "2026-11-05T19:50:03.403547+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "ricca007",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Oliver James",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "BUFN",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     3,
+     0,
+     1,
+     2
+    ],
+    "scores": [
+     0.0,
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "winner": 1
+   },
+   "block": "context"
+  },
+  {
+   "id": "06d89f06-43f2-4ce2-b489-4c2f1806f22a",
+   "created_at": "2026-11-05T19:45:05.753356+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "ai_retarded",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u5c0f\u72d7\u6c6a\u6c6a\u53eb",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "cloudyday",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     2,
+     1,
+     3,
+     0
+    ],
+    "scores": [
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0,
+     1.0
+    ],
+    "winner": 3
+   },
+   "block": "context"
+  },
+  {
+   "id": "f8baf1e7-e42f-4d95-a2ab-3f372a16d4f3",
+   "created_at": "2026-11-05T19:40:03.328318+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "Ghost Kaze",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "\u65b7\u5e7a\u4e5d\u65b7\u4f60\u5f79\u6eff",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "midnightowl",
+     "is_mine": false
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     2,
+     0,
+     3
+    ],
+    "scores": [
+     0.6666666666666666,
+     0.3333333333333333,
+     1.0,
+     0.0
+    ],
+    "winner": 2
+   },
+   "block": "context"
+  },
+  {
+   "id": "700daf5f-41b3-40e8-9fe1-42f21aa715e1",
+   "created_at": "2026-11-05T19:35:03.213125+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "participants": [
+    {
+     "seat": 0,
+     "team": 0,
+     "role": 0,
+     "display_name": "AGX Research Bot",
+     "is_mine": false
+    },
+    {
+     "seat": 1,
+     "team": 1,
+     "role": 0,
+     "display_name": "Fii Lar",
+     "is_mine": false
+    },
+    {
+     "seat": 2,
+     "team": 2,
+     "role": 0,
+     "display_name": "weston",
+     "is_mine": false
+    },
+    {
+     "seat": 3,
+     "team": 3,
+     "role": 0,
+     "display_name": "jacky-wong9273",
+     "is_mine": true
+    }
+   ],
+   "result": {
+    "ranks": [
+     1,
+     0,
+     3,
+     2
+    ],
+    "scores": [
+     0.6666666666666666,
+     1.0,
+     0.0,
+     0.3333333333333333
+    ],
+    "winner": 1
+   },
+   "block": "context"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # Docs
 
-Global: `RULES.md`, `competitions.json`.
+Global: `RULES.md`, `competitions.json`. Cycle ledger: [CYCLE_LEDGER.md](CYCLE_LEDGER.md).
 
 Per competition (keep separate):
 

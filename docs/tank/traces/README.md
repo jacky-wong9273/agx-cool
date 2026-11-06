@@ -5,3 +5,5 @@
 Daily consolidate previously used `data/tank/` on `dev`. That path is retired for new runs.
 
 `2026-11-06_sc1_ea180f6d482e_tip.json` is the MAIN sc1 tip record: why this file was posted, the hashes, and the pre-registered keep-or-rollback rule. It is not a match dump.
+
+`2026-11-06_20hkt_sc1_first50_keep.json` is the 20:32 HKT gate: KEEP, because the sc1 block’s `live.py rate` point rating is 3200 and the v7 block’s is 2120. The match rows, the jobs passed to `rate`, and the board snapshot sit beside that file. `2026-11-06_20hkt_weak/` holds the four last-place training exports cited by `2026-11-06_20hkt_weak_rounds.md`. The other gate exports were hashed into the match rows and are not stored here.

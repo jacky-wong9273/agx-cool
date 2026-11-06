@@ -2,4 +2,6 @@
 
 `main` does not store match dumps. Training and match data live on the revision’s train branch, inside that version’s folder.
 
+`2026-11-06_20hkt_readonly.json` is the 20:32 HKT read-only health snapshot for MAIN v10 and the TEST fold/check tip. It is not a match dump.
+
 Daily consolidate previously used `data/poker/` on `dev`. That path is retired for new runs.
