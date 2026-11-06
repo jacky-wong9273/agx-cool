@@ -3,6 +3,46 @@
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
 
+### 2026-11-06 — Plan A implemented (code, harness, evidence; untrained, not a tip)
+
+- **Why:** Jacky approved implementing Plan A at 2026-11-06 17:04 HKT. Trace-backed concerns, from the committed evidence zip `5c9fac8a…`:
+  - The premium-fold ROLLBACK root. MAIN v10 shows 0/120 folds in the initial window (this supersedes 62) and 0/93 in the new one. TEST v3 shows 98/99.
+  - MAIN v10's large raises are mostly preflop. In the new window, 783 of 1,010 preflop raises are above pot at SPR > 3.
+  - TEST v3 is pathological. It only ever folds or checks/calls, with logits around 1e10.
+  - v10 `passive_` provenance. 0 of 12,789 replayed decisions take a `passive_*` path.
+- **What changed:**
+  - New `poker/v11a/`:
+    - Rules: size menu, premium floor, jam floor at SPR ≤ 3, fail-safe.
+    - The H1-v7′ teacher.
+    - A 49-feature, 7,750-parameter residual. Only W0 (zeros) and the W1 motif draft exist, and neither is trained.
+    - JS export with `explain()`; H0 harness with probes C0–C3; replay and evidence tests.
+    - W2/W3 scripts that are not run, plus sbatch files with the exact lock line that are not submitted.
+  - Raw evidence committed under `traces/2026-11-06_planA_evidence/`.
+  - `poker/runscript.js` is unchanged (`9fb1d1cd…`), and no tank file is touched.
+- **Data-driven results (offline only; no live claim):**
+  - All correctness gates pass (U1–U9, G0, evidence).
+  - #104 and the −580.1 calibration both reproduce.
+  - G1: W0, the W1 draft and C3 FAIL; C0, C1 and C1′ PASS. W1 misses only on PFR, at 15.75 against the 15.8 floor.
+  - G2 on development seed 7700, 3,000 deals per panel, composite paired vs v10 (all FAIL):
+
+    | Policy | Composite (SE) | LCB90 |
+    | --- | ---: | ---: |
+    | C2 = W0 | +94.7 (77.7) | −33.2 |
+    | W1 draft | +128.0 (77.6) | +0.4 |
+    | C3 | +380.3 (77.3) | +253.1 |
+    | C1 | −314.9 (54.9) | −405.2 |
+    | C1′ | −204.9 (49.7) | −286.7 |
+    | C0 | exactly 0 | 0 |
+
+  - C1's loss sits in hands where v10 raised above pot preflop at SPR > 3. That is the plan's "menu lock binding, a Jacky call" case.
+  - Details: [IMPL_v11_A_planA.md](IMPL_v11_A_planA.md).
+- **Traces:**
+  - `traces/planA_impl_why_what.json`
+  - `traces/2026-11-06_planA_evidence/` (zip, manifest, coverage, findings reports)
+  - `traces/2026-11-06_planA_impl/` (replay summary and decisions, `h0/` readouts with `READOUT_MANIFEST.json`, `test_results.json`)
+  - Missing: war-counter definitions (UNVERIFIED), `fat_dom` (needs live jobs), and no fresh live traces fetched.
+
+
 ### 2026-11-05 — v11 plans A and B drafted (docs only, not a tip)
 
 - **Why:** Jacky asked for two v11 plans before any train code: the Expert hybrid (rules plus a ≤10k residual) and a pure weight-space net, each with a lock review and a calibrated P(success) for weight-space programming.

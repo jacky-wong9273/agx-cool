@@ -1,6 +1,7 @@
 # PLAN v11-A — Expert hybrid: rules plus a ≤10k residual net (draft, 2026-11-05)
 
 **Status:** draft for Jacky's review. Plan only. No trainer code, no harness code, no dig run, no GPU, no `tip.json`.  
+**Implementation (2026-11-06, approved by Jacky):** see [IMPL_v11_A_planA.md](IMPL_v11_A_planA.md) and `poker/v11a/`. Only the untrained W0 and W1 draft exist. W2 and W3 are not run, and nothing is a tip. The plan text below is unchanged.  
 **MAIN v10 stays LIVE and untouched.** `poker/runscript.js` sha256 `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc`, platform version 10, `net3_h505000_mbb+96`. Soft-watch n=1021 recommends ROLLBACK; that is a separate Jacky decision and this plan does not touch it.  
 **Branch:** `cursor/plan-poker-v11-hybrid-wsp-a79e` off `train/poker-v11` @ `c026150c` (seed `140f1aea` plus the PR #120 trace drop).  
 **Companions:** [PLAN_v11_B_weightspace.md](PLAN_v11_B_weightspace.md) · [PLAN_v11_COMPARE.md](PLAN_v11_COMPARE.md) · summary JSON [traces/plan_v11_why_what.json](traces/plan_v11_why_what.json)
