@@ -1,0 +1,206 @@
+{
+ "bots": {},
+ "by": "reference hand class",
+ "cand": "planA_js:w0_identity.json",
+ "n_deals": 3000,
+ "panels": {
+  "base5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 0,
+     "contrib_mbb": 78.36777777777777,
+     "hands": 56
+    },
+    "no_raise": {
+     "cand_allin": 14,
+     "contrib_mbb": 57.916666666666686,
+     "hands": 13668
+    },
+    "other_raise": {
+     "cand_allin": 2,
+     "contrib_mbb": 94.0344444444444,
+     "hands": 597
+    },
+    "postflop_gt_pot_spr_gt3": {
+     "cand_allin": 21,
+     "contrib_mbb": -528.7316666666665,
+     "hands": 536
+    },
+    "preflop_gt_pot_spr_gt3": {
+     "cand_allin": 169,
+     "contrib_mbb": -1978.3794444444409,
+     "hands": 3143
+    }
+   },
+   "paired_mbb": -2276.7922222222187
+  },
+  "esc5x5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 0,
+     "contrib_mbb": 16.61111111111111,
+     "hands": 3
+    },
+    "no_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 2.222222222222221,
+     "hands": 14067
+    },
+    "other_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 10.119444444444426,
+     "hands": 280
+    },
+    "preflop_gt_pot_spr_gt3": {
+     "cand_allin": 116,
+     "contrib_mbb": -2061.163333333308,
+     "hands": 3650
+    }
+   },
+   "paired_mbb": -2032.2105555555302
+  },
+  "h1v7x5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 0,
+     "contrib_mbb": -0.6111111111111107,
+     "hands": 4
+    },
+    "no_raise": {
+     "cand_allin": 19,
+     "contrib_mbb": 713.7638888888891,
+     "hands": 13823
+    },
+    "other_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 49.88055555555567,
+     "hands": 613
+    },
+    "preflop_gt_pot_spr_gt3": {
+     "cand_allin": 19,
+     "contrib_mbb": 227.29166666665992,
+     "hands": 3560
+    }
+   },
+   "paired_mbb": 990.3249999999936
+  },
+  "mixed5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 0,
+     "contrib_mbb": -0.3927777777777784,
+     "hands": 5
+    },
+    "no_raise": {
+     "cand_allin": 3,
+     "contrib_mbb": 95.11666666666635,
+     "hands": 13524
+    },
+    "other_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 87.02111111111131,
+     "hands": 408
+    },
+    "postflop_gt_pot_spr_gt3": {
+     "cand_allin": 1,
+     "contrib_mbb": 12.127777777777776,
+     "hands": 103
+    },
+    "preflop_gt_pot_spr_gt3": {
+     "cand_allin": 109,
+     "contrib_mbb": -776.5405555555633,
+     "hands": 3960
+    }
+   },
+   "paired_mbb": -582.6677777777857
+  },
+  "v10x5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 0,
+     "contrib_mbb": 22.0,
+     "hands": 8
+    },
+    "no_raise": {
+     "cand_allin": 34,
+     "contrib_mbb": 468.70555555555546,
+     "hands": 13799
+    },
+    "other_raise": {
+     "cand_allin": 26,
+     "contrib_mbb": 461.5977777777791,
+     "hands": 825
+    },
+    "preflop_gt_pot_spr_gt3": {
+     "cand_allin": 280,
+     "contrib_mbb": -104.54611111111095,
+     "hands": 3368
+    }
+   },
+   "paired_mbb": 847.7572222222236
+  },
+  "v8x5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 0,
+     "contrib_mbb": 43.69444444444444,
+     "hands": 10
+    },
+    "no_raise": {
+     "cand_allin": 1,
+     "contrib_mbb": 3.1522222222222216,
+     "hands": 13240
+    },
+    "other_raise": {
+     "cand_allin": 1,
+     "contrib_mbb": 126.26833333333349,
+     "hands": 296
+    },
+    "postflop_gt_pot_spr_gt3": {
+     "cand_allin": 2,
+     "contrib_mbb": 30.080555555555563,
+     "hands": 247
+    },
+    "preflop_gt_pot_spr_gt3": {
+     "cand_allin": 187,
+     "contrib_mbb": 1977.310000000038,
+     "hands": 4207
+    }
+   },
+   "paired_mbb": 2180.5055555555937
+  },
+  "v9x5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 0,
+     "contrib_mbb": 10.86111111111111,
+     "hands": 6
+    },
+    "no_raise": {
+     "cand_allin": 5,
+     "contrib_mbb": 8.36111111111106,
+     "hands": 13459
+    },
+    "other_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 64.6883333333333,
+     "hands": 310
+    },
+    "postflop_gt_pot_spr_gt3": {
+     "cand_allin": 0,
+     "contrib_mbb": 2.3377777777777773,
+     "hands": 8
+    },
+    "preflop_gt_pot_spr_gt3": {
+     "cand_allin": 177,
+     "contrib_mbb": 1449.6633333333466,
+     "hands": 4217
+    }
+   },
+   "paired_mbb": 1535.9116666666798
+  }
+ },
+ "ref": "v10",
+ "seconds": 0.8,
+ "seed": 7700
+}

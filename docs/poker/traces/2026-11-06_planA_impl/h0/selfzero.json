@@ -1,0 +1,20 @@
+{
+ "abs": 0.0,
+ "bots": {
+  "v10": {
+   "sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "what": "MAIN v10 LIVE runscript (in-tree, read-only)"
+  }
+ },
+ "n_deals": 200,
+ "paired": {
+  "abs": 0.0,
+  "deals": 200,
+  "lcb90": 0.0,
+  "mbb": 0.0,
+  "ref_abs": 0.0,
+  "se": 0.0
+ },
+ "seconds": 8.0,
+ "seed": 4242
+}

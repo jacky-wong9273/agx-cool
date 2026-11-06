@@ -1,0 +1,151 @@
+{
+ "bots": {},
+ "by": "reference hand class",
+ "cand": "planA_js:w0_identity.json",
+ "n_deals": 3000,
+ "panels": {
+  "base5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 206,
+     "contrib_mbb": -2497.947777777779,
+     "hands": 846
+    },
+    "no_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 0.0,
+     "hands": 16276
+    },
+    "other_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 0.0,
+     "hands": 878
+    }
+   },
+   "paired_mbb": -2497.947777777779
+  },
+  "esc5x5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 116,
+     "contrib_mbb": 349.40277777777766,
+     "hands": 385
+    },
+    "no_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 0.0,
+     "hands": 15380
+    },
+    "other_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 0.0,
+     "hands": 2235
+    }
+   },
+   "paired_mbb": 349.40277777777766
+  },
+  "h1v7x5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 38,
+     "contrib_mbb": 13.916666666666664,
+     "hands": 463
+    },
+    "no_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 0.0,
+     "hands": 15661
+    },
+    "other_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 0.0,
+     "hands": 1876
+    }
+   },
+   "paired_mbb": 13.916666666666664
+  },
+  "mixed5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 113,
+     "contrib_mbb": -150.88944444444422,
+     "hands": 467
+    },
+    "no_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 0.0,
+     "hands": 15660
+    },
+    "other_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 0.0,
+     "hands": 1873
+    }
+   },
+   "paired_mbb": -150.88944444444422
+  },
+  "v10x5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 340,
+     "contrib_mbb": 206.22888888888883,
+     "hands": 430
+    },
+    "no_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 0.0,
+     "hands": 16520
+    },
+    "other_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 0.0,
+     "hands": 1050
+    }
+   },
+   "paired_mbb": 206.22888888888883
+  },
+  "v8x5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 191,
+     "contrib_mbb": 1.9005555555555578,
+     "hands": 514
+    },
+    "no_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 0.0,
+     "hands": 16220
+    },
+    "other_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 0.0,
+     "hands": 1266
+    }
+   },
+   "paired_mbb": 1.9005555555555578
+  },
+  "v9x5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 182,
+     "contrib_mbb": 78.43833333333343,
+     "hands": 418
+    },
+    "no_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 0.0,
+     "hands": 15839
+    },
+    "other_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 0.0,
+     "hands": 1743
+    }
+   },
+   "paired_mbb": 78.43833333333343
+  }
+ },
+ "ref": "h1v7",
+ "seconds": 0.7,
+ "seed": 7700
+}

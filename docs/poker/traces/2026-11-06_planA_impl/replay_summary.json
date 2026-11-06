@@ -1,0 +1,519 @@
+{
+ "bytes": {
+  "testv3": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+  "v10": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc"
+ },
+ "crosscheck": [
+  {
+   "account": "main",
+   "events": 265,
+   "examples": [],
+   "hero_net": -45211,
+   "job": "12a4ac10-1e76-49bb-a205-0f7de8e985c3",
+   "mismatches": 0,
+   "net_matches_replay": true,
+   "opening_raise_named_bet_in_replay": 5,
+   "replay_faults": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "rows": 265
+  },
+  {
+   "account": "test",
+   "events": 318,
+   "examples": [],
+   "hero_net": -2125,
+   "job": "cb15c2bc-5efa-4f18-859d-315058f43f45",
+   "mismatches": 0,
+   "net_matches_replay": true,
+   "opening_raise_named_bet_in_replay": 0,
+   "replay_faults": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   "rows": 318
+  }
+ ],
+ "evidence_zip": {
+  "bytes": 2581339,
+  "path": "docs/poker/traces/2026-11-06_planA_evidence/agx-poker-plan-a-evidence-20261106_44f5.zip",
+  "sha256": "5c9fac8a4501286e06518dba3710ef1699f7e45f6c2e7cfe83456ea117709a58"
+ },
+ "manifest": {
+  "files": 120,
+  "gz_restored": 2
+ },
+ "pathology_recorded": {
+  "main_v10": {
+   "initial": {
+    "aakk_preflop_folds": 0,
+    "aggressive_pct": 25.780299959464937,
+    "decisions": 7401,
+    "flags": [],
+    "fold_when_legal_pct": 70.60089389173977,
+    "pathological": false,
+    "pf_first_decisions": 5618,
+    "pf_fold_pct": 73.86970452118192,
+    "premium_first_folds": 0,
+    "premium_first_n": 120,
+    "voluntary_pct": 30.914741251182274
+   },
+   "new": {
+    "aakk_preflop_folds": 0,
+    "aggressive_pct": 26.224944320712694,
+    "decisions": 5388,
+    "flags": [],
+    "fold_when_legal_pct": 69.22552804905746,
+    "pathological": false,
+    "pf_first_decisions": 3996,
+    "pf_fold_pct": 73.77377377377377,
+    "premium_first_folds": 0,
+    "premium_first_n": 93,
+    "voluntary_pct": 32.73942093541203
+   }
+  },
+  "test_v3": {
+   "initial": {
+    "aakk_preflop_folds": 38,
+    "aggressive_pct": 0.0,
+    "decisions": 6170,
+    "flags": [
+     "fold_check_only",
+     "premium_first_fold",
+     "aakk_preflop_fold"
+    ],
+    "fold_when_legal_pct": 100.0,
+    "pathological": true,
+    "pf_first_decisions": 5407,
+    "pf_fold_pct": 94.85851673756243,
+    "premium_first_folds": 113,
+    "premium_first_n": 123,
+    "voluntary_pct": 0.0
+   },
+   "new": {
+    "aakk_preflop_folds": 32,
+    "aggressive_pct": 0.0,
+    "decisions": 3967,
+    "flags": [
+     "fold_check_only",
+     "premium_first_fold",
+     "aakk_preflop_fold",
+     "pf_fold_ge_95"
+    ],
+    "fold_when_legal_pct": 100.0,
+    "pathological": true,
+    "pf_first_decisions": 3737,
+    "pf_fold_pct": 97.67192935509767,
+    "premium_first_folds": 98,
+    "premium_first_n": 99,
+    "voluntary_pct": 0.0
+   }
+  }
+ },
+ "planA_on_recorded": {
+  "main/W0_identity": {
+   "decisions": 12789,
+   "floor_scope_views": 224,
+   "jam_floor_views": 10761,
+   "pathology": {
+    "aakk_preflop_folds": 0,
+    "aggressive_pct": 13.355227148330597,
+    "decisions": 12789,
+    "flags": [],
+    "fold_when_legal_pct": 91.2964381463041,
+    "pathological": false,
+    "pf_first_decisions": 9614,
+    "pf_fold_pct": 87.85105055127939,
+    "premium_first_folds": 0,
+    "premium_first_n": 213,
+    "voluntary_pct": 13.355227148330597
+   },
+   "paths": {
+    "teacher": 12789
+   },
+   "py_js_action_mismatches": 0,
+   "violation_examples": [],
+   "violations": 0
+  },
+  "main/W1_draft": {
+   "decisions": 12789,
+   "floor_scope_views": 224,
+   "jam_floor_views": 10761,
+   "pathology": {
+    "aakk_preflop_folds": 0,
+    "aggressive_pct": 14.098053014309173,
+    "decisions": 12789,
+    "flags": [],
+    "fold_when_legal_pct": 89.56338567598621,
+    "pathological": false,
+    "pf_first_decisions": 9614,
+    "pf_fold_pct": 86.16600790513834,
+    "premium_first_folds": 0,
+    "premium_first_n": 213,
+    "voluntary_pct": 14.879974978497145
+   },
+   "paths": {
+    "residual_override": 219,
+    "teacher": 12570
+   },
+   "py_js_action_mismatches": 0,
+   "violation_examples": [],
+   "violations": 0
+  },
+  "test/W0_identity": {
+   "decisions": 10137,
+   "floor_scope_views": 222,
+   "jam_floor_views": 9885,
+   "pathology": {
+    "aakk_preflop_folds": 0,
+    "aggressive_pct": 8.533096576896519,
+    "decisions": 10137,
+    "flags": [],
+    "fold_when_legal_pct": 91.27718906860011,
+    "pathological": false,
+    "pf_first_decisions": 9144,
+    "pf_fold_pct": 87.67497812773404,
+    "premium_first_folds": 0,
+    "premium_first_n": 222,
+    "voluntary_pct": 8.533096576896519
+   },
+   "paths": {
+    "teacher": 10137
+   },
+   "py_js_action_mismatches": 0,
+   "violation_examples": [],
+   "violations": 0
+  },
+  "test/W1_draft": {
+   "decisions": 10137,
+   "floor_scope_views": 222,
+   "jam_floor_views": 9885,
+   "pathology": {
+    "aakk_preflop_folds": 0,
+    "aggressive_pct": 9.154582223537536,
+    "decisions": 10137,
+    "flags": [],
+    "fold_when_legal_pct": 89.72671500278862,
+    "pathological": false,
+    "pf_first_decisions": 9144,
+    "pf_fold_pct": 86.2095363079615,
+    "premium_first_folds": 0,
+    "premium_first_n": 222,
+    "voluntary_pct": 9.973364900858241
+   },
+   "paths": {
+    "residual_override": 146,
+    "teacher": 9991
+   },
+   "py_js_action_mismatches": 0,
+   "violation_examples": [],
+   "violations": 0
+  }
+ },
+ "replay_testv3": {
+  "account": "test",
+  "by_window": {
+   "initial": {
+    "decisions": 6170,
+    "explain_matches_act": 6170,
+    "floor_scope_fold_paths": {
+     "net_fold": 113
+    },
+    "floor_scope_folds": 113,
+    "fold_paths": {
+     "net_fold": 5271
+    },
+    "logit_absmax": {
+     "max": 13689108324.77946,
+     "min": 7543327493.979004,
+     "n": 6170,
+     "p50": 10124992392.889692
+    },
+    "mismatch_auto_n": 0,
+    "mismatch_n": 0,
+    "mismatches": [],
+    "net_fold_logit_margin": {
+     "max": 13695960939.091242,
+     "min": 9193997282.437542,
+     "n": 5271,
+     "p10": 9657819627.48498,
+     "p50": 10208983427.891512,
+     "p90": 10980778819.785494
+    },
+    "passive_examples": [],
+    "passive_fallbacks": 0,
+    "paths": {
+     "net_check_call": 899,
+     "net_fold": 5271
+    },
+    "recorded_equals_replayed": 6170
+   },
+   "new": {
+    "decisions": 3967,
+    "explain_matches_act": 3967,
+    "floor_scope_fold_paths": {
+     "net_fold": 98
+    },
+    "floor_scope_folds": 98,
+    "fold_paths": {
+     "net_fold": 3694
+    },
+    "logit_absmax": {
+     "max": 13827247428.890247,
+     "min": 7577868649.27557,
+     "n": 3967,
+     "p50": 10190044964.088802
+    },
+    "mismatch_auto_n": 0,
+    "mismatch_n": 0,
+    "mismatches": [],
+    "net_fold_logit_margin": {
+     "max": 13834169200.869314,
+     "min": 9273887988.86992,
+     "n": 3694,
+     "p10": 9665746023.275457,
+     "p50": 10232076787.546108,
+     "p90": 11018595259.832937
+    },
+    "passive_examples": [],
+    "passive_fallbacks": 0,
+    "paths": {
+     "net_check_call": 273,
+     "net_fold": 3694
+    },
+    "recorded_equals_replayed": 3967
+   }
+  },
+  "jobs": 39,
+  "summary": {
+   "decisions": 10137,
+   "explain_matches_act": 10137,
+   "floor_scope_fold_paths": {
+    "net_fold": 211
+   },
+   "floor_scope_folds": 211,
+   "fold_paths": {
+    "net_fold": 8965
+   },
+   "logit_absmax": {
+    "max": 13827247428.890247,
+    "min": 7543327493.979004,
+    "n": 10137,
+    "p50": 10154760907.742065
+   },
+   "mismatch_auto_n": 0,
+   "mismatch_n": 0,
+   "mismatches": [],
+   "net_fold_logit_margin": {
+    "max": 13834169200.869314,
+    "min": 9193997282.437542,
+    "n": 8965,
+    "p10": 9663754172.003872,
+    "p50": 10219383334.291553,
+    "p90": 10998808994.576006
+   },
+   "passive_examples": [],
+   "passive_fallbacks": 0,
+   "paths": {
+    "net_check_call": 1172,
+    "net_fold": 8965
+   },
+   "recorded_equals_replayed": 10137
+  }
+ },
+ "replay_v10": {
+  "account": "main",
+  "by_window": {
+   "initial": {
+    "decisions": 7401,
+    "explain_matches_act": 7401,
+    "floor_scope_fold_paths": {},
+    "floor_scope_folds": 0,
+    "fold_paths": {
+     "net_fold": 4265
+    },
+    "logit_absmax": {
+     "max": 52.837001,
+     "min": 0.215509,
+     "n": 7401,
+     "p50": 7.370378
+    },
+    "mismatch_auto_n": 0,
+    "mismatch_n": 0,
+    "mismatches": [],
+    "net_fold_logit_margin": {
+     "max": 19.074099,
+     "min": 0.005330000000000001,
+     "n": 4265,
+     "p10": 2.945876,
+     "p50": 8.317764,
+     "p90": 12.120407
+    },
+    "passive_examples": [],
+    "passive_fallbacks": 0,
+    "paths": {
+     "net_allin": 9,
+     "net_check_call": 1228,
+     "net_fold": 4265,
+     "net_raise": 1899
+    },
+    "recorded_equals_replayed": 7401
+   },
+   "new": {
+    "decisions": 5388,
+    "explain_matches_act": 5388,
+    "floor_scope_fold_paths": {},
+    "floor_scope_folds": 0,
+    "fold_paths": {
+     "net_fold": 3048
+    },
+    "logit_absmax": {
+     "max": 52.023879,
+     "min": 0.250603,
+     "n": 5388,
+     "p50": 7.447444
+    },
+    "mismatch_auto_n": 0,
+    "mismatch_n": 0,
+    "mismatches": [],
+    "net_fold_logit_margin": {
+     "max": 20.728134999999998,
+     "min": 0.013362999999999958,
+     "n": 3048,
+     "p10": 2.8092159999999997,
+     "p50": 8.476344,
+     "p90": 12.205141999999999
+    },
+    "passive_examples": [],
+    "passive_fallbacks": 0,
+    "paths": {
+     "net_allin": 9,
+     "net_check_call": 927,
+     "net_fold": 3048,
+     "net_raise": 1404
+    },
+    "recorded_equals_replayed": 5388
+   }
+  },
+  "jobs": 41,
+  "summary": {
+   "decisions": 12789,
+   "explain_matches_act": 12789,
+   "floor_scope_fold_paths": {},
+   "floor_scope_folds": 0,
+   "fold_paths": {
+    "net_fold": 7313
+   },
+   "logit_absmax": {
+    "max": 52.837001,
+    "min": 0.215509,
+    "n": 12789,
+    "p50": 7.409519
+   },
+   "mismatch_auto_n": 0,
+   "mismatch_n": 0,
+   "mismatches": [],
+   "net_fold_logit_margin": {
+    "max": 20.728134999999998,
+    "min": 0.005330000000000001,
+    "n": 7313,
+    "p10": 2.928959,
+    "p50": 8.358414999999999,
+    "p90": 12.197616
+   },
+   "passive_examples": [],
+   "passive_fallbacks": 0,
+   "paths": {
+    "net_allin": 18,
+    "net_check_call": 2155,
+    "net_fold": 7313,
+    "net_raise": 3303
+   },
+   "recorded_equals_replayed": 12789
+  }
+ },
+ "seconds": 28.6,
+ "size_contract_main_v10": {
+  "initial": {
+   "allin_spr_gt3": 0,
+   "allins": 9,
+   "cap_raises": 111,
+   "cap_raises_spr_gt3": 0,
+   "postflop_pot_frac_gt1_spr_gt3": 219,
+   "pot_frac_p50": 1.8,
+   "pot_frac_p90": 10.4,
+   "preflop_pot_frac_gt1_spr_gt3": 1081,
+   "preflop_pot_frac_gt2_spr_gt3": 704,
+   "preflop_raises": 1427,
+   "raises": 1899,
+   "snap": {
+    "C1": {
+     "preflop_gt1_spr_gt3_after_snap": 0,
+     "size_ratio_snapped_over_recorded_p50": 0.5871075964533908,
+     "to_class": {
+      "RL": 1482,
+      "RM": 304,
+      "RS": 59,
+      "allin": 63
+     }
+    },
+    "C1x": {
+     "preflop_gt1_spr_gt3_after_snap": 889,
+     "size_ratio_snapped_over_recorded_p50": 0.8174386920980926,
+     "to_class": {
+      "RL": 456,
+      "RM": 220,
+      "RS": 59,
+      "RX": 1110,
+      "allin": 63
+     }
+    }
+   }
+  },
+  "new": {
+   "allin_spr_gt3": 0,
+   "allins": 9,
+   "cap_raises": 89,
+   "cap_raises_spr_gt3": 0,
+   "postflop_pot_frac_gt1_spr_gt3": 180,
+   "pot_frac_p50": 1.785,
+   "pot_frac_p90": 10.356,
+   "preflop_pot_frac_gt1_spr_gt3": 783,
+   "preflop_pot_frac_gt2_spr_gt3": 504,
+   "preflop_raises": 1010,
+   "raises": 1404,
+   "snap": {
+    "C1": {
+     "preflop_gt1_spr_gt3_after_snap": 0,
+     "size_ratio_snapped_over_recorded_p50": 0.5892255892255892,
+     "to_class": {
+      "RL": 1159,
+      "RM": 165,
+      "RS": 43,
+      "allin": 46
+     }
+    },
+    "C1x": {
+     "preflop_gt1_spr_gt3_after_snap": 624,
+     "size_ratio_snapped_over_recorded_p50": 0.8223684210526315,
+     "to_class": {
+      "RL": 382,
+      "RM": 133,
+      "RS": 43,
+      "RX": 809,
+      "allin": 46
+     }
+    }
+   }
+  }
+ }
+}
