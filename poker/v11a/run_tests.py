@@ -2,7 +2,7 @@
 
     python3 run_tests.py [--full] [--write]
 
---full   U1 fuzz on 10^6 views (default 20,000).
+--full   U1 fuzz on 10^6 views (default 20,000); U7/G0 parity on 80,000 fuzz + 718 + recorded views.
 --write  also write docs/poker/traces/2026-11-06_planA_impl/test_results.json.
 
 Suites: test_rules (R0-R6, U1-U6, U9), test_export (U7/U8, G0 on JS), test_evidence
@@ -53,7 +53,7 @@ def main(argv):
     full = "--full" in argv
     suites = [
         ("test_rules", lambda: _suite("test_rules", ["--full"] if full else [])),
-        ("test_export", lambda: _suite("test_export", [])),
+        ("test_export", lambda: _suite("test_export", ["--n", "80000"] if full else [])),  # G0 >= 10^5 views
         ("test_evidence", lambda: _suite("test_evidence", [])),
         ("train_w3_check", lambda: __import__("train_w3").phase_check()),
         ("w2_ablate_check", lambda: __import__("w2_ablate").check()),
