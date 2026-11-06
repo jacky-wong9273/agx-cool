@@ -1,0 +1,161 @@
+{
+ "W0_identity": {
+  "both": {
+   "all": 0.6772226131832043,
+   "flop": {
+    "agree": 0.29764309764309765,
+    "n": 1485
+   },
+   "n": 12789,
+   "postflop": {
+    "agree": 0.4195064629847238,
+    "n": 2553
+   },
+   "preflop": {
+    "agree": 0.7415005861664713,
+    "n": 10236
+   },
+   "river": {
+    "agree": 0.5923423423423423,
+    "n": 444
+   },
+   "teacher_only": 0.6772226131832043,
+   "turn": {
+    "agree": 0.5865384615384616,
+    "n": 624
+   }
+  },
+  "initial": {
+   "all": 0.6858532630725578,
+   "flop": {
+    "agree": 0.31912144702842377,
+    "n": 774
+   },
+   "n": 7401,
+   "postflop": {
+    "agree": 0.4433566433566434,
+    "n": 1430
+   },
+   "preflop": {
+    "agree": 0.743928990118908,
+    "n": 5971
+   },
+   "river": {
+    "agree": 0.5824561403508772,
+    "n": 285
+   },
+   "teacher_only": 0.6858532630725578,
+   "turn": {
+    "agree": 0.5956873315363881,
+    "n": 371
+   }
+  },
+  "new": {
+   "all": 0.6653674832962138,
+   "flop": {
+    "agree": 0.2742616033755274,
+    "n": 711
+   },
+   "n": 5388,
+   "postflop": {
+    "agree": 0.38913624220837045,
+    "n": 1123
+   },
+   "preflop": {
+    "agree": 0.7381008206330598,
+    "n": 4265
+   },
+   "river": {
+    "agree": 0.610062893081761,
+    "n": 159
+   },
+   "teacher_only": 0.6653674832962138,
+   "turn": {
+    "agree": 0.5731225296442688,
+    "n": 253
+   }
+  },
+  "source": "docs/poker/traces/2026-11-06_planA_evidence (hash-verified MAIN v10 exports only)",
+  "weights_sha256": "f842d96c4b30466cafab67f2dbadc4f2ecbc3dffdfb2fb6a40e093973dc2d7d5"
+ },
+ "W1_draft": {
+  "both": {
+   "all": 0.6763624990225976,
+   "flop": {
+    "agree": 0.30168350168350166,
+    "n": 1485
+   },
+   "n": 12789,
+   "postflop": {
+    "agree": 0.4257735996866432,
+    "n": 2553
+   },
+   "preflop": {
+    "agree": 0.738862837045721,
+    "n": 10236
+   },
+   "river": {
+    "agree": 0.5923423423423423,
+    "n": 444
+   },
+   "teacher_only": 0.6772226131832043,
+   "turn": {
+    "agree": 0.6025641025641025,
+    "n": 624
+   }
+  },
+  "initial": {
+   "all": 0.6853127955681665,
+   "flop": {
+    "agree": 0.32558139534883723,
+    "n": 774
+   },
+   "n": 7401,
+   "postflop": {
+    "agree": 0.45104895104895104,
+    "n": 1430
+   },
+   "preflop": {
+    "agree": 0.7414168480991459,
+    "n": 5971
+   },
+   "river": {
+    "agree": 0.5824561403508772,
+    "n": 285
+   },
+   "teacher_only": 0.6858532630725578,
+   "turn": {
+    "agree": 0.6118598382749326,
+    "n": 371
+   }
+  },
+  "new": {
+   "all": 0.664068299925761,
+   "flop": {
+    "agree": 0.27566807313642755,
+    "n": 711
+   },
+   "n": 5388,
+   "postflop": {
+    "agree": 0.3935886019590383,
+    "n": 1123
+   },
+   "preflop": {
+    "agree": 0.7352872215709262,
+    "n": 4265
+   },
+   "river": {
+    "agree": 0.610062893081761,
+    "n": 159
+   },
+   "teacher_only": 0.6653674832962138,
+   "turn": {
+    "agree": 0.5889328063241107,
+    "n": 253
+   }
+  },
+  "source": "docs/poker/traces/2026-11-06_planA_evidence (hash-verified MAIN v10 exports only)",
+  "weights_sha256": "488d2a0d176a88fc5e127b394196a9604668b7aeb9f41b3c7201e8b7c0e7997d"
+ },
+ "note": "Untrained builds vs v10 LIVE's recorded MAIN decisions, v10 actions projected onto A(view) (premium fold -> check/call, jam above SPR 3 -> nearest bucket). Eval only; no fit."
+}

@@ -1,0 +1,374 @@
+{
+  "kind": "implementation_summary",
+  "not_a_tip": "Untrained W0/W1 draft only. No post, submit, tip, deployment, rollback, training, fitting or tuning was done.",
+  "date": "2026-11-06",
+  "approval": "Jacky 2026-11-06 17:04 HKT: 'Go ahead for plan a with Claude opus' (implementation + draft PR only)",
+  "branch": "cursor/impl-poker-v11-plan-a-20261106-a79e",
+  "forked_from": "cursor/plan-poker-v11-hybrid-wsp-a79e@8b7343acc11247f0ff9aa08ed67161050683319c (PR #121, unmerged)",
+  "pr_base": "train/poker-v11@c026150c5f916954c1ad8b1b3cd9592fe313a532",
+  "readout_code_commit": "e0072454854c8a41f7c94786c3ff92b91bed0c78",
+  "docs": {
+    "record": "docs/poker/IMPL_v11_A_planA.md",
+    "plan": "docs/poker/PLAN_v11_A_hybrid.md",
+    "code": "poker/v11a/",
+    "evidence": "docs/poker/traces/2026-11-06_planA_evidence/",
+    "outputs": "docs/poker/traces/2026-11-06_planA_impl/",
+    "readout_manifest": "docs/poker/traces/2026-11-06_planA_impl/h0/READOUT_MANIFEST.json",
+    "tests": "docs/poker/traces/2026-11-06_planA_impl/test_results.json"
+  },
+  "main_live": {
+    "version": 10,
+    "runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "touched": false
+  },
+  "evidence": {
+    "zip_sha256": "5c9fac8a4501286e06518dba3710ef1699f7e45f6c2e7cfe83456ea117709a58",
+    "zip_bytes": 2581339,
+    "collected_by": "Grok4.7xhigh bc-21f5e051; packaged byte-for-byte, no fresh collection",
+    "manifest_files": 120,
+    "gz_restored_to_original_hash": 2,
+    "hash_verified_files": {
+      "initial/main": 24,
+      "initial/test": 23,
+      "new/main": 17,
+      "new/test": 16
+    },
+    "hashless_schema_v3_excluded": [
+      "16b7a809",
+      "2d39a0be",
+      "c9989b95",
+      "d1005a28"
+    ],
+    "main_v10_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "test_v3_sha256_prefix": "799ebfe6",
+    "pooling": "MAIN and TEST never pooled"
+  },
+  "why": {
+    "premium_fold": {
+      "main_v10_initial": {
+        "premium_first_preflop_spots": 120,
+        "by_code": {
+          "AA": 16,
+          "KK": 23,
+          "QQ": 23,
+          "AK": 58
+        },
+        "folds": 0,
+        "supersedes": "62 (AK/KA ordering bug; reproduced in test_evidence)"
+      },
+      "main_v10_new": {
+        "premium_first_preflop_spots": 93,
+        "by_code": {
+          "AA": 11,
+          "KK": 15,
+          "QQ": 16,
+          "AK": 51
+        },
+        "folds": 0
+      },
+      "test_v3_new": {
+        "premium_first_preflop_spots": 99,
+        "folds": 98,
+        "aakk_any_preflop_folds": 32,
+        "only_non_fold": "326ba02a hand 87, BB AK check at toCall 0"
+      },
+      "test_v3_initial_this_counter": {
+        "premium_first_preflop_spots": 123,
+        "folds": 113,
+        "aakk_any_preflop_folds": 38,
+        "note": "this implementation's counter; not restated by the supplied reports"
+      },
+      "historical_live": "1/6096 live premium fold (soft-watch n=1021) predates these windows and is not cleared by them"
+    },
+    "large_raises_mostly_preflop_main_v10": {
+      "initial": {
+        "sized_raises": 1899,
+        "allins": 9,
+        "preflop": 1427,
+        "preflop_gt_pot_spr_gt3": 1081,
+        "preflop_gt_2pot_spr_gt3": 704,
+        "postflop_gt_pot_spr_gt3": 219,
+        "cap_raises": 111,
+        "cap_raises_spr_gt3": 0,
+        "allin_spr_gt3": 0,
+        "pot_frac_p50": 1.8,
+        "pot_frac_p90": 10.4
+      },
+      "new": {
+        "sized_raises": 1404,
+        "allins": 9,
+        "preflop": 1010,
+        "preflop_gt_pot_spr_gt3": 783,
+        "preflop_gt_2pot_spr_gt3": 504,
+        "postflop_gt_pot_spr_gt3": 180,
+        "cap_raises": 89,
+        "cap_raises_spr_gt3": 0,
+        "allin_spr_gt3": 0,
+        "pot_frac_p50": 1.785,
+        "pot_frac_p90": 10.356
+      },
+      "pot_frac_definition": "(to - (me.bet + toCall)) / (pot + toCall)"
+    },
+    "test_v3_pathology": {
+      "replayed_equals_recorded": "10137/10137",
+      "paths": {
+        "net_fold": 8965,
+        "net_check_call": 1172
+      },
+      "passive_fallbacks": 0,
+      "logit_absmax_per_decision": {
+        "min": 7540000000.0,
+        "p50": 10200000000.0,
+        "max": 13800000000.0
+      },
+      "cb15c2bc_hand94": "AdAh facing 100, pot 150, auto false, path net_fold",
+      "root_cause": "not claimed"
+    },
+    "v10_passive_provenance": {
+      "replayed_equals_recorded": "12789/12789",
+      "paths": {
+        "net_fold": 7313,
+        "net_check_call": 2155,
+        "net_raise": 3303,
+        "net_allin": 18
+      },
+      "passive_fallbacks": 0,
+      "logit_absmax_per_decision": {
+        "min": 0.2155,
+        "p50": 7.41,
+        "max": 52.84
+      }
+    },
+    "crosschecks": {
+      "12a4ac10": "265/265, 0 mismatches (5 opening raises named bet in replay)",
+      "cb15c2bc": "318/318, 0 mismatches"
+    }
+  },
+  "what": {
+    "rules": {
+      "menu_preflop": "RS floor(2.5*cur), RM 3*cur, RL cur+pot+toCall (cur = me.bet + toCall)",
+      "menu_postflop": "cur + floor(span/3), cur + floor(span/2), cur + span (span = pot + toCall)",
+      "clamp": "[minRaiseTo, maxRaiseTo - 1], dedupe to smaller class",
+      "premium_floor": "AA/KK every preflop decision; QQ/AK first preflop decision; no postflop floor",
+      "jam_floor": "allin only at SPR_eff <= 3.0",
+      "failsafe": "non-finite Delta -> k_T; exception -> check if free, else call in premium scope, else fold"
+    },
+    "teacher": {
+      "name": "H1-v7 prime",
+      "python": "poker/v10/h1v7.py sha256 e4bd73d205f8b24a01ed9b3d0bb17dcb1d99f1dc91224aa0961bcb92c470fa4b",
+      "js_embedded": "f8cb1d2 poker/runscript.js sha256 72dbc29446d32fcdffcca97c4c1db96dc636a9c6a6901914c202ec81a213457f"
+    },
+    "net": {
+      "dims": [
+        49,
+        64,
+        64,
+        6
+      ],
+      "params": 7750,
+      "kappa": 2.0,
+      "clip": 4.0,
+      "size_head": false
+    },
+    "weights": {
+      "w0_identity.json": {
+        "sha256_prefix": "f842d96c",
+        "trained": false,
+        "note": "zeros; equals H1-v7 prime"
+      },
+      "w1_draft.json": {
+        "sha256_prefix": "488d2a0d",
+        "trained": false,
+        "ablated": false,
+        "motifs": "M1-M8 (M9 off)",
+        "units": {
+          "l1": 42,
+          "l2": 14
+        },
+        "note": "compiled before probes ran; not selected on any result"
+      }
+    },
+    "exports": {
+      "planA_W0_identity.js": {
+        "sha256": "6d751151dd35e2b7b3754ea82920159c7aa3d18f388a4c8d1c8d5962d2c081d1",
+        "kib": 63.5
+      },
+      "planA_W1_draft.js": {
+        "sha256": "742fd491f2f498cd212db75c499a3593a6d807edc9d546e67bf240a163bbfa80",
+        "kib": 63.8
+      },
+      "contract": "act(view) -> {type, to?}; explain(view) -> provenance; not runscripts"
+    },
+    "b5_soft_size": "out",
+    "plan_b": "not approved, not implemented"
+  },
+  "offline_results": {
+    "calibration": {
+      "pr104_seed9102": {
+        "chips": -28866,
+        "mbb": -1202.75,
+        "zero_chip_hands": 117,
+        "raises": 63,
+        "derivation": "seq_mod6",
+        "match": true
+      },
+      "ref_580": {
+        "got_mbb": -580.087,
+        "got_se": 132.08,
+        "vpip": 25.11,
+        "target_mbb": -580.1,
+        "target_se": 132.1
+      },
+      "self_pair_v10x5": {
+        "paired": 0.0,
+        "note": "zero by symmetry when every seat runs the same bot"
+      }
+    },
+    "g1_b6_smoke": {
+      "C2_W0": {
+        "mbb": -15.8,
+        "paired_vs_v10": 252.6,
+        "se": 443.2,
+        "vpip": 14.0,
+        "pfr": 14.0,
+        "pf_fold": 85.22,
+        "pass": false
+      },
+      "W1_draft": {
+        "mbb": -6.2,
+        "paired_vs_v10": 262.2,
+        "se": 442.8,
+        "vpip": 15.83,
+        "pfr": 15.75,
+        "pf_fold": 83.29,
+        "paired_vs_C2": 9.6,
+        "se_vs_C2": 7.4,
+        "pass": false,
+        "fails": [
+          "pfr 15.75 < 15.8"
+        ]
+      },
+      "C3_H1v7": {
+        "mbb": -22.5,
+        "paired_vs_v10": 246.0,
+        "allin_spr_gt3": 21,
+        "pass": false
+      },
+      "C0": {
+        "paired_vs_v10": 0.0,
+        "pass": true
+      },
+      "C1": {
+        "paired_vs_v10": 145.1,
+        "se": 33.6,
+        "pass": true
+      },
+      "C1x": {
+        "paired_vs_v10": 53.0,
+        "se": 22.0,
+        "pass": true
+      },
+      "v10_same_hands_mbb": -268.5,
+      "faults_all": 0,
+      "premium_folds_all": 0
+    },
+    "g2_dev_seed_7700_3000_deals": {
+      "C0": {
+        "composite": 0.0,
+        "se": 0.0,
+        "note": "rows identical to v10"
+      },
+      "C1": {
+        "composite": -314.9,
+        "se": 54.9,
+        "lcb90": -405.2,
+        "base5": -2040.4,
+        "esc5x5": -358.8,
+        "mixed5": -637.7
+      },
+      "C1x": {
+        "composite": -204.9,
+        "se": 49.7,
+        "lcb90": -286.7,
+        "base5": -1497.2
+      },
+      "C2_W0": {
+        "composite": 94.7,
+        "se": 77.7,
+        "lcb90": -33.2,
+        "esc5x5": -2032.2,
+        "base5": -2276.8
+      },
+      "W1_draft": {
+        "composite": 128.0,
+        "se": 77.6,
+        "lcb90": 0.4,
+        "esc5x5": -2048.5,
+        "base5": -2093.3
+      },
+      "C3_H1v7": {
+        "composite": 380.3,
+        "se": 77.3,
+        "lcb90": 253.1,
+        "esc5x5": -2381.6,
+        "base5": 221.2
+      },
+      "pass_any": false,
+      "faults_all": 0,
+      "premium_folds_all": 0,
+      "seed_role": "development; a fresh seed set decides"
+    },
+    "attribution": {
+      "C1_vs_v10": "loss is in hands where v10 raised above pot preflop at SPR > 3 (base5 -1815, mixed5 -652, esc5x5 -427); same class gains vs v8/v9/h1v7 (+347/+334/+100)",
+      "C2_vs_C3": "projection changes only H1-v7 all-in hands: base5 -2498, esc5x5 +349, v10x5 +206"
+    },
+    "field_agreement_vs_v10_main": {
+      "W0": {
+        "all": 0.677,
+        "preflop": 0.742,
+        "postflop": 0.42
+      },
+      "W1_draft": {
+        "all": 0.676,
+        "preflop": 0.739,
+        "postflop": 0.426
+      },
+      "n": 12789
+    },
+    "plan_triggers": [
+      "§7 menu lock binding: C1 < -1 SE and C1' does not recover -> Jacky call",
+      "§8 C0 falsifier not fired (exactly 0)"
+    ]
+  },
+  "missing_coverage": [
+    "war counter definitions (abs5k, huge10, allin_our, war2) UNVERIFIED vs the soft-watch tool (not in git)",
+    "fat_dom needs live jobs; not computable offline",
+    "historical 1/6096 live premium fold not re-derived; no fresh live traces fetched",
+    "node >= 18 on Jacky's node for W2/W3 unverified"
+  ],
+  "jacky_only_next": [
+    "menu/jam-lock decision raised by C1",
+    "W2 yes + fresh G2 seed base -> w2.sbatch",
+    "W3 separate yes -> w3.sbatch",
+    "G1/G2 on fresh seeds, G3 U7/U8 on final weights",
+    "AD HARD-BLOCK, Expert re-smoke, TEST-only tip-go; MAIN v10 untouched until a separate flip"
+  ],
+  "tests": {
+    "command": "python3 poker/v11a/run_tests.py --full --write",
+    "head": "fc7e9cd0f675d45d4bd573a5087a54006a4484e7",
+    "dirty": false,
+    "all_pass": true,
+    "u1_u3_u4": "10^6 fuzz + 718 cont_export check views, W0 and W1: 0 violations",
+    "u7_g0": "103,644 views (80,000 fuzz + 718 + 22,926 recorded): 0 action/provenance/teacher mismatches; phi max-abs 2.2e-16; Delta max-abs 0; W0 all teacher paths",
+    "u8": {
+      "kib": 63.8,
+      "mean_ms": "0.012-0.033",
+      "p99_ms": "0.03-0.20",
+      "worst_ms": 46.16,
+      "worst_note": "one W1 fuzz call at index 7981; others <= 5.0 ms; an earlier loaded-CPU pass read 51.1 ms; not root-caused"
+    },
+    "evidence": "integrity, corrected counts, crosschecks, exact-bytes replay, pathology, Plan A on recorded: all pass",
+    "w2_w3_checks": "0 optimizer steps, 0 matches; gradcheck rel err 4.6e-7",
+    "boundaries": "poker/runscript.js 9fb1d1cd...; no tank/live/deploy/scripts path changed vs train/poker-v11"
+  }
+}

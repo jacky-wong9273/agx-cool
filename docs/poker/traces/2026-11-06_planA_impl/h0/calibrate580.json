@@ -1,0 +1,62 @@
+{
+ "bots": {
+  "h1v7": {
+   "sha256": null,
+   "what": "python rule bot h1v7"
+  },
+  "v10": {
+   "sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "what": "MAIN v10 LIVE runscript (in-tree, read-only)"
+  }
+ },
+ "got": {
+  "aakk_preflop_folds": 0,
+  "allin_spr_gt3": 0,
+  "allins": 1,
+  "cap_raises": 0,
+  "cap_raises_spr_gt3": 0,
+  "chips": -1044157,
+  "committed_per_vpip_pct": 11.194690265486726,
+  "faults": 0,
+  "floor_scope_folds": 0,
+  "ge_plus5000": 138,
+  "hands": 18000,
+  "le_minus5000": 312,
+  "mbb": -580.0872222222222,
+  "opp_faults": 0,
+  "paths": {},
+  "pf_fold_pct": 73.49284541402768,
+  "pfr_pct": 23.788888888888888,
+  "postflop_raises_pot_frac_gt1_spr_gt3": 0,
+  "preflop_raises_pot_frac_gt1_spr_gt3": 3695,
+  "preflop_raises_pot_frac_gt2_spr_gt3": 2294,
+  "premium_any_preflop_folds": 0,
+  "premium_first_action_folds": 0,
+  "premium_hands": 455,
+  "raise_pot_frac_p50": 2.176,
+  "raise_to_max": 9988,
+  "raise_to_min": 270,
+  "raises": 4361,
+  "se_deal": 132.08227258091668,
+  "vpip_pct": 25.11111111111111,
+  "war": {
+   "abs5k": 450,
+   "allin_our": 463,
+   "huge10": 450,
+   "war2": 535
+  },
+  "zero_chip_hands": 9257
+ },
+ "n_deals": 3000,
+ "seconds": 5.4,
+ "seed": 91020001,
+ "target": {
+  "committed_per_vpip_pct": 11.19,
+  "hands": 18000,
+  "mbb": -580.1,
+  "premium_first_action_folds": 0,
+  "se": 132.1,
+  "source": "torch .pt v10 (net3_h505000) on the retired v11 panel; JS weights have 6 sig. digits",
+  "vpip_pct": 25.11
+ }
+}

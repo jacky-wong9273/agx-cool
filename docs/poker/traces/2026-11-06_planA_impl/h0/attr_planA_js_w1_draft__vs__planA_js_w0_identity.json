@@ -1,0 +1,151 @@
+{
+ "bots": {},
+ "by": "reference hand class",
+ "cand": "planA_js:w1_draft.json",
+ "n_deals": 3000,
+ "panels": {
+  "base5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 205,
+     "contrib_mbb": -32.333333333333336,
+     "hands": 206
+    },
+    "no_raise": {
+     "cand_allin": 18,
+     "contrib_mbb": 81.24722222222219,
+     "hands": 16276
+    },
+    "other_raise": {
+     "cand_allin": 18,
+     "contrib_mbb": 134.59111111111108,
+     "hands": 1518
+    }
+   },
+   "paired_mbb": 183.50499999999994
+  },
+  "esc5x5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 116,
+     "contrib_mbb": 0.0,
+     "hands": 116
+    },
+    "no_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": -16.24999999999995,
+     "hands": 15380
+    },
+    "other_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 0.0,
+     "hands": 2504
+    }
+   },
+   "paired_mbb": -16.24999999999995
+  },
+  "h1v7x5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 38,
+     "contrib_mbb": 0.0,
+     "hands": 38
+    },
+    "no_raise": {
+     "cand_allin": 2,
+     "contrib_mbb": -15.58333333333334,
+     "hands": 15661
+    },
+    "other_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 0.0,
+     "hands": 2301
+    }
+   },
+   "paired_mbb": -15.58333333333334
+  },
+  "mixed5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 113,
+     "contrib_mbb": 0.0,
+     "hands": 113
+    },
+    "no_raise": {
+     "cand_allin": 5,
+     "contrib_mbb": 4.359999999999987,
+     "hands": 15660
+    },
+    "other_raise": {
+     "cand_allin": 4,
+     "contrib_mbb": 21.147222222222226,
+     "hands": 2227
+    }
+   },
+   "paired_mbb": 25.50722222222221
+  },
+  "v10x5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 340,
+     "contrib_mbb": 0.0,
+     "hands": 340
+    },
+    "no_raise": {
+     "cand_allin": 7,
+     "contrib_mbb": -8.174444444444443,
+     "hands": 16520
+    },
+    "other_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": 0.0,
+     "hands": 1140
+    }
+   },
+   "paired_mbb": -8.174444444444443
+  },
+  "v8x5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 191,
+     "contrib_mbb": 0.0,
+     "hands": 191
+    },
+    "no_raise": {
+     "cand_allin": 23,
+     "contrib_mbb": -0.9122222222222898,
+     "hands": 16220
+    },
+    "other_raise": {
+     "cand_allin": 9,
+     "contrib_mbb": 38.30777777777776,
+     "hands": 1589
+    }
+   },
+   "paired_mbb": 37.39555555555547
+  },
+  "v9x5": {
+   "classes": {
+    "allin": {
+     "cand_allin": 182,
+     "contrib_mbb": 0.0,
+     "hands": 182
+    },
+    "no_raise": {
+     "cand_allin": 10,
+     "contrib_mbb": 27.01444444444438,
+     "hands": 15839
+    },
+    "other_raise": {
+     "cand_allin": 0,
+     "contrib_mbb": -0.21166666666666667,
+     "hands": 1979
+    }
+   },
+   "paired_mbb": 26.802777777777713
+  }
+ },
+ "ref": "planA_js:w0_identity.json",
+ "seconds": 0.7,
+ "seed": 7700
+}

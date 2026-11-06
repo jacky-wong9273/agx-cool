@@ -1,0 +1,60 @@
+{
+  "kind": "plan_summary",
+  "not_a_trace": "No play data, no pilot artifacts, no checkpoints. A why/what index for the v11 plan docs.",
+  "date": "2026-11-05",
+  "branch": "cursor/plan-poker-v11-hybrid-wsp-a79e",
+  "base": "train/poker-v11@c026150c",
+  "main_live": {
+    "version": 10,
+    "tip": "net3_h505000_mbb+96",
+    "runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "touched": false,
+    "softwatch_n1021": {"mean_mbb": 839.52, "premium_folds": "1/6096", "fat_tail": "WARN", "recommend": "ROLLBACK"}
+  },
+  "docs": {
+    "plan_a": "docs/poker/PLAN_v11_A_hybrid.md",
+    "plan_b": "docs/poker/PLAN_v11_B_weightspace.md",
+    "compare": "docs/poker/PLAN_v11_COMPARE.md"
+  },
+  "why": [
+    "Premium fold is the ROLLBACK root (1/6096 live; TEST v3 BB QQ fold) and soft-rule PPO did not hold it",
+    "Early-best, late-flat: more hands did not move the frontier (v11 A2 LCB +578 at 500k to +585 at 2M)",
+    "Gate is not field: v10 reads -1202.75 on the 5xH1-v7 smoke and +839.52 live",
+    "B5 soft size is unsafe; escalator PFSP produced jam-heavy nets",
+    "No committed (d)+war scorer exists"
+  ],
+  "what": {
+    "recommend": "Plan A with lock amendments as the v11 line; Plan B as a capped probe on the same harness",
+    "plan_a": {
+      "policy": "H1-v7 prime prior (kappa 2 nats) + residual clip 4 nats over legal x menu x floors",
+      "net_params": 7750,
+      "features": 49,
+      "classes": ["fold", "check_call", "raise_small", "raise_mid", "raise_large", "jam"],
+      "floors": {"premium": "AA/KK every preflop decision; QQ/AK first preflop decision", "jam": "allin only at SPR_eff <= 3.0"}
+    },
+    "plan_b": {
+      "policy": "one MLP, platform legal mask only, safety by certificates over input regions",
+      "net_params": 8583,
+      "features": 64,
+      "classes": ["fold", "check_call", "s1", "s2", "s3", "s4_overbet", "jam"]
+    },
+    "lock_changes": [
+      "Premium floor widened and QQ/AK on by default",
+      "Preflop sizes as multiples of the last raise-to",
+      "Teacher is H1-v7 prime (projected), scored alone as probe C2",
+      "Teacher is prior and fallback, not default owner",
+      "Deterministic mix_unit input for frequencies",
+      "Decisive paired panel vs v10 LIVE (G2) added to the B6 smoke",
+      "Fail-safe never folds (v10 passive_ folds facing a bet)"
+    ],
+    "shared_first_steps": ["H0 harness (CPU)", "calibrate to #104 seed 9102", "probes C0-C3"]
+  },
+  "p_success": {
+    "tiers": {"S0": "unit gates", "S1": "B6 smoke", "S2": "decisive panel vs v10, fresh seeds", "S3": "TEST n>=100 within 1 SE of MAIN v10"},
+    "plan_a_pure_wsp": {"S0": 0.95, "S1": 0.70, "S2": 0.15, "S3": 0.07, "safe": 0.99},
+    "plan_a_with_w3": {"S0": 0.95, "S1": 0.70, "S2": 0.30, "S3": 0.17, "safe": 0.99},
+    "plan_b_pure_wsp": {"S0": 0.80, "S1": 0.45, "S2": 0.07, "S3": 0.03, "safe": 0.97},
+    "plan_b_distill_reference": {"S0": 0.75, "S1": 0.55, "S2": 0.25, "S3": 0.12, "safe": 0.95}
+  },
+  "not_done": ["no harness code", "no train", "no GPU", "no tip", "no runscript change", "no MAIN flip"]
+}

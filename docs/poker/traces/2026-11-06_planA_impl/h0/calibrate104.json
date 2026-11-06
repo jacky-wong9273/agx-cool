@@ -1,0 +1,80 @@
+{
+ "any_match": true,
+ "bots": {
+  "h1v7": {
+   "sha256": null,
+   "what": "python rule bot h1v7"
+  },
+  "v10": {
+   "sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "what": "MAIN v10 LIVE runscript (in-tree, read-only)"
+  }
+ },
+ "cand": "v10",
+ "seconds": 0.4,
+ "seed": 9102,
+ "target": {
+  "chips": -28866,
+  "ge_plus5000": 2,
+  "le_minus5000": 6,
+  "mbb": -1202.75,
+  "raise_to_max": 9927,
+  "raise_to_min": 271,
+  "raises": 63,
+  "zero_chip_hands": 117
+ },
+ "variants": {
+  "panel_40x6": {
+   "chips": -37570,
+   "faults": 0,
+   "ge_plus5000": 1,
+   "le_minus5000": 6,
+   "matches_target": false,
+   "mbb": -1565.4166666666667,
+   "premium_first_action_folds": 0,
+   "raise_to_max": 9927,
+   "raise_to_min": 305,
+   "raises": 62,
+   "zero_chip_hands": 126
+  },
+  "seq_div40": {
+   "chips": 12367,
+   "faults": 0,
+   "ge_plus5000": 2,
+   "le_minus5000": 2,
+   "matches_target": false,
+   "mbb": 515.2916666666666,
+   "premium_first_action_folds": 0,
+   "raise_to_max": 9906,
+   "raise_to_min": 275,
+   "raises": 64,
+   "zero_chip_hands": 120
+  },
+  "seq_mod6_b6": {
+   "chips": -28866,
+   "faults": 0,
+   "ge_plus5000": 2,
+   "le_minus5000": 6,
+   "matches_target": true,
+   "mbb": -1202.75,
+   "premium_first_action_folds": 0,
+   "raise_to_max": 9927,
+   "raise_to_min": 271,
+   "raises": 63,
+   "zero_chip_hands": 117
+  },
+  "seq_seat0": {
+   "chips": 9904,
+   "faults": 0,
+   "ge_plus5000": 3,
+   "le_minus5000": 3,
+   "matches_target": false,
+   "mbb": 412.6666666666667,
+   "premium_first_action_folds": 0,
+   "raise_to_max": 9897,
+   "raise_to_min": 280,
+   "raises": 54,
+   "zero_chip_hands": 131
+  }
+ }
+}

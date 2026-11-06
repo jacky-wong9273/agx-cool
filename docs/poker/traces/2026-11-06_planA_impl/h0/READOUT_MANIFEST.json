@@ -1,0 +1,690 @@
+{
+ "bots": {
+  "C0:v10": {
+   "sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "what": "probe C0"
+  },
+  "C1:v10": {
+   "sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "what": "probe C1"
+  },
+  "C1x:v10": {
+   "sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "what": "probe C1x"
+  },
+  "h1v7": {
+   "sha256": null,
+   "what": "python rule bot h1v7"
+  },
+  "planA_js:w0_identity.json": {
+   "sha256": "6d751151dd35e2b7b3754ea82920159c7aa3d18f388a4c8d1c8d5962d2c081d1",
+   "what": "/agent/repos/agx-cool/poker/v11a/exports/planA_W0_identity.js"
+  },
+  "planA_js:w1_draft.json": {
+   "sha256": "742fd491f2f498cd212db75c499a3593a6d807edc9d546e67bf240a163bbfa80",
+   "what": "/agent/repos/agx-cool/poker/v11a/exports/planA_W1_draft.js"
+  },
+  "v10": {
+   "sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "what": "MAIN v10 LIVE runscript (in-tree, read-only)"
+  }
+ },
+ "c0_rows_content_sha256": "39cee8f02f285d020a0c19778116c2bc48050a18ff53c18e06fef5296c2b6c87",
+ "c0_rows_identical_to_v10": true,
+ "code_commit": "e0072454854c8a41f7c94786c3ff92b91bed0c78",
+ "commands": [
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "panelrows",
+    "--cand",
+    "h1v7",
+    "--deals",
+    "3000",
+    "--seed",
+    "7700",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_h1v7.json.gz"
+   ],
+   "exit": 0,
+   "seconds": 105.9
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "panelrows",
+    "--cand",
+    "planA_js:w0_identity.json",
+    "--deals",
+    "3000",
+    "--seed",
+    "7700",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_planA_js_w0_identity.json.gz"
+   ],
+   "exit": 0,
+   "seconds": 115.4
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "panelrows",
+    "--cand",
+    "planA_js:w1_draft.json",
+    "--deals",
+    "3000",
+    "--seed",
+    "7700",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_planA_js_w1_draft.json.gz"
+   ],
+   "exit": 0,
+   "seconds": 116.0
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "panelrows",
+    "--cand",
+    "v10",
+    "--deals",
+    "3000",
+    "--seed",
+    "7700",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_v10.json.gz"
+   ],
+   "exit": 0,
+   "seconds": 148.4
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "smoke",
+    "--cand",
+    "planA_js:w0_identity.json",
+    "--ref",
+    "v10",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/smoke_w0.json",
+    "--trace"
+   ],
+   "exit": 0,
+   "seconds": 1.0
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "smoke",
+    "--cand",
+    "planA_js:w1_draft.json",
+    "--ref",
+    "v10",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/smoke_w1_vs_v10.json",
+    "--trace"
+   ],
+   "exit": 0,
+   "seconds": 1.0
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "smoke",
+    "--cand",
+    "planA_js:w1_draft.json",
+    "--ref",
+    "planA_js:w0_identity.json",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/smoke_w1_vs_c2.json"
+   ],
+   "exit": 0,
+   "seconds": 0.7
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "smoke",
+    "--cand",
+    "h1v7",
+    "--ref",
+    "v10",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/smoke_c3.json"
+   ],
+   "exit": 0,
+   "seconds": 0.7
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "smoke",
+    "--cand",
+    "C0:v10",
+    "--ref",
+    "v10",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/smoke_c0.json"
+   ],
+   "exit": 0,
+   "seconds": 1.0
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "smoke",
+    "--cand",
+    "C1:v10",
+    "--ref",
+    "v10",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/smoke_c1.json"
+   ],
+   "exit": 0,
+   "seconds": 1.0
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "smoke",
+    "--cand",
+    "C1x:v10",
+    "--ref",
+    "v10",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/smoke_c1x.json"
+   ],
+   "exit": 0,
+   "seconds": 1.1
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "calibrate",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/calibrate104.json"
+   ],
+   "exit": 0,
+   "seconds": 0.5
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "calibrate580",
+    "--deals",
+    "3000",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/calibrate580.json"
+   ],
+   "exit": 0,
+   "seconds": 5.5
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "selfzero",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/selfzero.json"
+   ],
+   "exit": 0,
+   "seconds": 8.1
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "panelrows",
+    "--cand",
+    "C0:v10",
+    "--deals",
+    "3000",
+    "--seed",
+    "7700",
+    "--out",
+    "/tmp/v11a_readout/rows_C0_v10.json.gz"
+   ],
+   "exit": 0,
+   "seconds": 175.2
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "panelrows",
+    "--cand",
+    "C1x:v10",
+    "--deals",
+    "3000",
+    "--seed",
+    "7700",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_C1x_v10.json.gz"
+   ],
+   "exit": 0,
+   "seconds": 176.3
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "panelrows",
+    "--cand",
+    "C1:v10",
+    "--deals",
+    "3000",
+    "--seed",
+    "7700",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_C1_v10.json.gz"
+   ],
+   "exit": 0,
+   "seconds": 178.6
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "merge",
+    "--rows",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_planA_js_w0_identity.json.gz",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_v10.json.gz",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/g2_planA_js_w0_identity.json"
+   ],
+   "exit": 0,
+   "seconds": 1.0
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "merge",
+    "--rows",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_planA_js_w1_draft.json.gz",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_v10.json.gz",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/g2_planA_js_w1_draft.json"
+   ],
+   "exit": 0,
+   "seconds": 1.1
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "merge",
+    "--rows",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_h1v7.json.gz",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_v10.json.gz",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/g2_h1v7.json"
+   ],
+   "exit": 0,
+   "seconds": 1.1
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "merge",
+    "--rows",
+    "/tmp/v11a_readout/rows_C0_v10.json.gz",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_v10.json.gz",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/g2_C0_v10.json"
+   ],
+   "exit": 0,
+   "seconds": 1.1
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "merge",
+    "--rows",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_C1_v10.json.gz",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_v10.json.gz",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/g2_C1_v10.json"
+   ],
+   "exit": 0,
+   "seconds": 1.1
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "merge",
+    "--rows",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_C1x_v10.json.gz",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_v10.json.gz",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/g2_C1x_v10.json"
+   ],
+   "exit": 0,
+   "seconds": 1.1
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "attribute",
+    "--rows",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_C1_v10.json.gz",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_v10.json.gz",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/attr_C1_v10__vs__v10.json"
+   ],
+   "exit": 0,
+   "seconds": 0.9
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "attribute",
+    "--rows",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_C1x_v10.json.gz",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_v10.json.gz",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/attr_C1x_v10__vs__v10.json"
+   ],
+   "exit": 0,
+   "seconds": 0.9
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "attribute",
+    "--rows",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_planA_js_w0_identity.json.gz",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_h1v7.json.gz",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/attr_planA_js_w0_identity__vs__h1v7.json"
+   ],
+   "exit": 0,
+   "seconds": 0.8
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "attribute",
+    "--rows",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_planA_js_w0_identity.json.gz",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_v10.json.gz",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/attr_planA_js_w0_identity__vs__v10.json"
+   ],
+   "exit": 0,
+   "seconds": 0.9
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/h0.py",
+    "attribute",
+    "--rows",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_planA_js_w1_draft.json.gz",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_planA_js_w0_identity.json.gz",
+    "--out",
+    "/agent/repos/agx-cool/docs/poker/traces/2026-11-06_planA_impl/h0/attr_planA_js_w1_draft__vs__planA_js_w0_identity.json"
+   ],
+   "exit": 0,
+   "seconds": 0.9
+  },
+  {
+   "argv": [
+    "python3",
+    "poker/v11a/replay.py"
+   ],
+   "exit": 0,
+   "seconds": 28.7
+  }
+ ],
+ "files": {
+  "docs/poker/traces/2026-11-06_planA_impl/h0/attr_C1_v10__vs__v10.json": {
+   "bytes": 4069,
+   "content_sha256": "63303b3fa31f8100eb3de8f804acc378dbf2513956ccb04e56babc3a8d77a656",
+   "sha256": "63303b3fa31f8100eb3de8f804acc378dbf2513956ccb04e56babc3a8d77a656"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/attr_C1x_v10__vs__v10.json": {
+   "bytes": 4075,
+   "content_sha256": "dff76670aca0c90df090c8dd6065edf6aaa27ab038140d5476eec1569f1a7b35",
+   "sha256": "dff76670aca0c90df090c8dd6065edf6aaa27ab038140d5476eec1569f1a7b35"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/attr_planA_js_w0_identity__vs__h1v7.json": {
+   "bytes": 2721,
+   "content_sha256": "fed0eb2fbdd8318b04d46659de47659c9a73e5adc14e0f179332797a16aa4b84",
+   "sha256": "fed0eb2fbdd8318b04d46659de47659c9a73e5adc14e0f179332797a16aa4b84"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/attr_planA_js_w0_identity__vs__v10.json": {
+   "bytes": 4208,
+   "content_sha256": "fea3572107f05c11ce76089a03b1cacf2aa671ca4e5d0f8d38e1fb7594b5264a",
+   "sha256": "fea3572107f05c11ce76089a03b1cacf2aa671ca4e5d0f8d38e1fb7594b5264a"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/attr_planA_js_w1_draft__vs__planA_js_w0_identity.json": {
+   "bytes": 2816,
+   "content_sha256": "29544afb879d3798f7d1729552d7abbb7a951fc33a005a1e4a0f7827a05a8087",
+   "sha256": "29544afb879d3798f7d1729552d7abbb7a951fc33a005a1e4a0f7827a05a8087"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/calibrate104.json": {
+   "bytes": 1648,
+   "content_sha256": "903ae60d51683631108be54836b2a8144bf9b78491437ac062b84ef44d2fe3c3",
+   "sha256": "903ae60d51683631108be54836b2a8144bf9b78491437ac062b84ef44d2fe3c3"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/calibrate580.json": {
+   "bytes": 1489,
+   "content_sha256": "d2c865b4889e577e0721343a12426a60c5a0dee0a6ff9184e91ce73153937a39",
+   "sha256": "d2c865b4889e577e0721343a12426a60c5a0dee0a6ff9184e91ce73153937a39"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/field_agreement_main_v10.json": {
+   "bytes": 3215,
+   "content_sha256": "eace66ab2b8494273a18c9a1c0277a90503fe8d7cd1f1a14dbea9c6b5876d34a",
+   "sha256": "eace66ab2b8494273a18c9a1c0277a90503fe8d7cd1f1a14dbea9c6b5876d34a"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/g2_C0_v10.json": {
+   "bytes": 16183,
+   "content_sha256": "36ee13dadd80cfe7c95a40e6f1eed45cc5570155135b69818ea4ca0376ac8d97",
+   "sha256": "36ee13dadd80cfe7c95a40e6f1eed45cc5570155135b69818ea4ca0376ac8d97"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/g2_C1_v10.json": {
+   "bytes": 16480,
+   "content_sha256": "14b1edbaa3f2375d4d2999f3cae9f38870ee89128a67676e6cacb43efb92c7f1",
+   "sha256": "14b1edbaa3f2375d4d2999f3cae9f38870ee89128a67676e6cacb43efb92c7f1"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/g2_C1x_v10.json": {
+   "bytes": 16490,
+   "content_sha256": "eaf3dc164a0cb51575b36d9a6da07bb87cf777f532dc385f051207d365883981",
+   "sha256": "eaf3dc164a0cb51575b36d9a6da07bb87cf777f532dc385f051207d365883981"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/g2_h1v7.json": {
+   "bytes": 16485,
+   "content_sha256": "b2738ec4caf9202b16c63354e139bae52eed7603fb295be46986b89937b6c504",
+   "sha256": "b2738ec4caf9202b16c63354e139bae52eed7603fb295be46986b89937b6c504"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/g2_planA_js_w0_identity.json": {
+   "bytes": 16499,
+   "content_sha256": "f0ee1619c26eb7ddde6517f0e18ec295e8b9ba6eefa85d10176f2513cab09a92",
+   "sha256": "f0ee1619c26eb7ddde6517f0e18ec295e8b9ba6eefa85d10176f2513cab09a92"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/g2_planA_js_w1_draft.json": {
+   "bytes": 16508,
+   "content_sha256": "686595b5df30ddf4f57003c62b972e6c4670c6672420183d3b082f5e2610ad63",
+   "sha256": "686595b5df30ddf4f57003c62b972e6c4670c6672420183d3b082f5e2610ad63"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_C1_v10.json.gz": {
+   "bytes": 868271,
+   "content_sha256": "098c05371a7ffcf7d256a96b38c6b1fbd378fef24d11630a7a78bba26a163e34",
+   "sha256": "b49dbafe24cad6e481ae080bd2dae6f590fbe1101a70d11b02435e6b3da10453"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_C1x_v10.json.gz": {
+   "bytes": 833638,
+   "content_sha256": "42c3cf024afee56633dcac57743e8a9b552ec9426737f57030b798a63b292f1c",
+   "sha256": "b2849338902c289e9c4a4d03fae81b1a62d46ac038a2d8e1397f3be0f2d1ae3e"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_h1v7.json.gz": {
+   "bytes": 422188,
+   "content_sha256": "be2d63a6bbbf59ec22a5edfe7d051ab26464cd5253180e81f15b58bda95d7f32",
+   "sha256": "5c8b075e8308ba68eb2ef32a67047912fa5e67dee2137a0dbcb8624b92d71445"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_planA_js_w0_identity.json.gz": {
+   "bytes": 455532,
+   "content_sha256": "4a9af4719c12dcf9d4ec87104b8c844c7cf324dca7bdb77714b20059bd5f93be",
+   "sha256": "cf08af23fcd7a1e63341a833d6d89b71c8d960689ad84ebf90508a9c1002644e"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_planA_js_w1_draft.json.gz": {
+   "bytes": 473933,
+   "content_sha256": "31d8b18f48aeb119f3ec4ea2f9f15f73484c7523f15e843849023b29be64fbc2",
+   "sha256": "ea9c74b599565cd1b7d03d9097772cb64b2b785affe88cdcb1389fd4b94d79a5"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/rows/rows_v10.json.gz": {
+   "bytes": 1162277,
+   "content_sha256": "ba926dc6d7e00887e9aa42bb6b4a8e2b25b63dc84b29aa843a26b774ae72af42",
+   "sha256": "45a9fd256dd2db46498582e7158ad2c7465d8a583f6a4fe5ce862b09501b6c6b"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/selfzero.json": {
+   "bytes": 341,
+   "content_sha256": "588dec35f8a7073149d5f33e5cb87b843331387f5d9b25091199ff40d9d7af9d",
+   "sha256": "588dec35f8a7073149d5f33e5cb87b843331387f5d9b25091199ff40d9d7af9d"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/smoke_c0.json": {
+   "bytes": 13621,
+   "content_sha256": "d14460c9cd98841777117cc5576b3148fa20a511cd9afc4f2ae6053002d10c89",
+   "sha256": "d14460c9cd98841777117cc5576b3148fa20a511cd9afc4f2ae6053002d10c89"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/smoke_c1.json": {
+   "bytes": 13843,
+   "content_sha256": "45e207cc9bbe81901ad81bf8b67df8a591124b5993fa5e42af152350f66ef9e4",
+   "sha256": "45e207cc9bbe81901ad81bf8b67df8a591124b5993fa5e42af152350f66ef9e4"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/smoke_c1x.json": {
+   "bytes": 13776,
+   "content_sha256": "ca8b8ce21a083e26992861f835538acc0f15ce6196f3e801c793c23aeef23256",
+   "sha256": "ca8b8ce21a083e26992861f835538acc0f15ce6196f3e801c793c23aeef23256"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/smoke_c3.json": {
+   "bytes": 13670,
+   "content_sha256": "85e63e687ef04304de5d8828eec204d76477b81865ffddee90bdf3a7785e3369",
+   "sha256": "85e63e687ef04304de5d8828eec204d76477b81865ffddee90bdf3a7785e3369"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/smoke_w0.json": {
+   "bytes": 14013,
+   "content_sha256": "c7ad36f77dbbb71f2b0fd1086fcd93dbee006967901185020531b42c5bd4298d",
+   "sha256": "c7ad36f77dbbb71f2b0fd1086fcd93dbee006967901185020531b42c5bd4298d"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/smoke_w1_vs_c2.json": {
+   "bytes": 13773,
+   "content_sha256": "86c594929a143e9b755d38bf3cece15ab16ea54e70c2a1a35a1246784f458743",
+   "sha256": "86c594929a143e9b755d38bf3cece15ab16ea54e70c2a1a35a1246784f458743"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/h0/smoke_w1_vs_v10.json": {
+   "bytes": 14144,
+   "content_sha256": "a3b0581552bbd86e0709f79bada1b90d3c98113a5ab23a6a5b2331b596f4eb4b",
+   "sha256": "a3b0581552bbd86e0709f79bada1b90d3c98113a5ab23a6a5b2331b596f4eb4b"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/replay_summary.json": {
+   "bytes": 11729,
+   "content_sha256": "d514e631bf410137b5b294db262bcbf488e30bd9791376d05c56805768d84baa",
+   "sha256": "d514e631bf410137b5b294db262bcbf488e30bd9791376d05c56805768d84baa"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/replay_testv3_decisions.jsonl.gz": {
+   "bytes": 559680,
+   "content_sha256": "23b5bab5356deff51f96cceda93d3f0fc2566a9768fa624df080f54c8832cbde",
+   "sha256": "6214168831daa74d8035e1f20b2280d7350bac754e67097d62ff442192f53fb1"
+  },
+  "docs/poker/traces/2026-11-06_planA_impl/replay_v10_decisions.jsonl.gz": {
+   "bytes": 544073,
+   "content_sha256": "92371b1ac576d5b6937b3085ac36ea516b54bbb6f531b83e0132850814f3e40f",
+   "sha256": "1488ddb98ba5606f78a45db06ef42810dfe495e7a0e3fb7459481bd33e108ce6"
+  }
+ },
+ "g1": {
+  "deal_derivation": "seq_mod6 (#104, reproduced exactly)",
+  "hands_per_seed": 240,
+  "opponents": "5 x H1-v7",
+  "seeds": [
+   9102,
+   9112,
+   9122,
+   9132,
+   9142
+  ]
+ },
+ "g2": {
+  "deals_per_panel": 3000,
+  "panel_seed": "seed_base + 1000 * panel index",
+  "panels": [
+   "h1v7x5",
+   "v8x5",
+   "v9x5",
+   "v10x5",
+   "esc5x5",
+   "mixed5",
+   "base5"
+  ],
+  "rotations": 6,
+  "seed_base": 7700,
+  "seed_role": "development seeds; no motif was authored or selected against them; a fresh seed set decides G2 (PLAN \u00a75.4)"
+ },
+ "poker_tree_dirty_at_run": false,
+ "probes": {
+  "C0:v10": "C0 (v10 + premium floor)",
+  "C1:v10": "C1 (v10 snapped to menu + jam floor)",
+  "C1x:v10": "C1' (C1 + 2x-pot bucket)",
+  "h1v7": "C3 (H1-v7 unprojected)",
+  "planA_js:w0_identity.json": "C2 = W0 (H1-v7')",
+  "planA_js:w1_draft.json": "W1 draft (untrained, unablated)",
+  "v10": "reference (MAIN v10 LIVE bytes)"
+ },
+ "seconds": 343.9,
+ "source_sha256": {
+  "MANIFEST.json": "803b6dc0069c22025cba5927a539675126e05276efc7cf10565cea52a4438a9b",
+  "act_template.js": "1c094b20ad927a93282872bf2a3fa2248fe2d6c9f141c53e770ab7a76707635c",
+  "bootstrap.py": "e88d8fdd0be8a838c5821cc4e348af3ae669ef481e845018fe5508bfacf4fbd8",
+  "bots.py": "d9fda494deeb9b5ce6b3b5af35bbc52626aa4c29b50d0ee305738c12d3ec9e81",
+  "evidence.py": "bcec4a5aed3cb33a31234f746642afe414a85a8db1b851f02bbd5cade3246db9",
+  "export_planA.py": "eb60a989465214d1d8f20c8d047180aa7e71a6c7d9e0cdfae802c7c29fa3133a",
+  "h0.py": "6b4a8212232e506141020a491884be5d25a9870b3326fa0814f28415725815b0",
+  "h1v7_f8cb1d2.js": "72dbc29446d32fcdffcca97c4c1db96dc636a9c6a6901914c202ec81a213457f",
+  "motifs.py": "4532ea1ee96656e2cb1db54a9bd1f8fd1183b834e189f6743dbfcb8be9935079",
+  "node_bridge.js": "0ec67003c8b8668bba917056bfc3fbf67cf78c45cb908663860f8d9a34392d5b",
+  "phi.py": "193dbe6f269ab87b32566b7cb200d19d3f2984e6feb550f36802362a69068e0c",
+  "planA_W0_identity.js": "6d751151dd35e2b7b3754ea82920159c7aa3d18f388a4c8d1c8d5962d2c081d1",
+  "planA_W1_draft.js": "742fd491f2f498cd212db75c499a3593a6d807edc9d546e67bf240a163bbfa80",
+  "policy.py": "a0bcac9d22eccecc135a495a8a1b275b53ce55ba24dd3fff148bbd5081c55724",
+  "readout.py": "6a25f62880c2f48bd85eedc16335e1e53d57e9c194ffc6608617918323d6b1c4",
+  "replay.py": "1b52037946359af2a818d1ea2c915b7e3e592acaaff35dd45ed0e39d5ef9e3fa",
+  "residual.py": "71346cbfa546e0be978692e05ce31518348af70c202358a6b3a132d3907a8ff4",
+  "rules.py": "51fcd6cecbc6649d4382c1b9c8f2cf54405456b7c9a788ba625e63c2c5f4417a",
+  "run_tests.py": "30fdce664ad54c7f342cfe2e9f40112b68df062b65b826e0cb21e1c7803cedca",
+  "teacher.py": "7e2a13ee9b08da6d27e399a9ce7c40196f9d98f0f23c0f9cb1c49254411f377a",
+  "test_evidence.py": "10f64485830afd7ac909f7afdc82708493228666856c51cc08e5ccf43ab20a2d",
+  "test_export.py": "3ea5d89de269883a0014fc0650748e52b1006557355664916ec3878d2988c18a",
+  "test_rules.py": "b7faa59e58bb74541421bffcd245d13dd6718936ab831520f1f5bb4e8c34db90",
+  "train_w3.py": "9d12c11b4c806fac5a777915be94293eee019eb18b720f69114ed74665c49106",
+  "w0_identity.json": "f842d96c4b30466cafab67f2dbadc4f2ecbc3dffdfb2fb6a40e093973dc2d7d5",
+  "w1_draft.json": "488d2a0d176a88fc5e127b394196a9604668b7aeb9f41b3c7201e8b7c0e7997d",
+  "w2_ablate.py": "18239ba8e9db34a73a0db22d5869fd825b8f1273b56eb35eb1872bb196bf8e32"
+ },
+ "unverified": [
+  "war counter definitions (abs5k, huge10, allin_our, war2): soft-watch tool not in git",
+  "fat_dom (core-job mean positive): needs live jobs, not computable offline"
+ ],
+ "what": "Plan A offline readout: evaluation of fixed policies only (no fit, no tuning, no selection)"
+}

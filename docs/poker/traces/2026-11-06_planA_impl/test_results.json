@@ -1,0 +1,738 @@
+{
+ "all_pass": true,
+ "dirty": false,
+ "full_fuzz": true,
+ "head": "fc7e9cd0f675d45d4bd573a5087a54006a4484e7",
+ "suites": {
+  "boundaries": {
+   "pass": true,
+   "result": {
+    "base": "origin/train/poker-v11",
+    "changed_paths": 77,
+    "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "tank_or_live_or_deploy_touched": []
+   },
+   "seconds": 0.0
+  },
+  "test_evidence": {
+   "pass": true,
+   "result": {
+    "test_archive_integrity": {
+     "files": 120,
+     "gz_restored": 2
+    },
+    "test_bytes_replay_and_provenance": {
+     "testv3": {
+      "cb15c2bc_hand94": {
+       "cards": [
+        "Ad",
+        "Ah"
+       ],
+       "path": "net_fold",
+       "pot": 150,
+       "toCall": 100
+      },
+      "decisions": 10137,
+      "logit_absmax": {
+       "max": 13827247428.890247,
+       "min": 7543327493.979004,
+       "n": 10137,
+       "p50": 10154760907.742065
+      },
+      "passive_fallbacks": 0,
+      "paths": {
+       "net_check_call": 1172,
+       "net_fold": 8965
+      }
+     },
+     "v10": {
+      "allins": {
+       "initial": 9,
+       "new": 9
+      },
+      "decisions": 12789,
+      "logit_absmax": {
+       "max": 52.837001,
+       "min": 0.215509,
+       "n": 12789,
+       "p50": 7.409519
+      },
+      "passive_fallbacks": 0,
+      "paths": {
+       "net_allin": 18,
+       "net_check_call": 2155,
+       "net_fold": 7313,
+       "net_raise": 3303
+      },
+      "raises": {
+       "initial": 1899,
+       "new": 1404
+      }
+     }
+    },
+    "test_corrected_counts": {
+     "main_initial": {
+      "buggy_counter_n": 62,
+      "folds": 0,
+      "n": 120
+     },
+     "main_new": {
+      "folds": 0,
+      "n": 93
+     },
+     "test_initial_this_counter": {
+      "aakk_any_preflop_folds": 38,
+      "by_code": {
+       "AA": 20,
+       "AK": 59,
+       "KK": 23,
+       "QQ": 21
+      },
+      "folds": 113,
+      "n": 123
+     },
+     "test_new": {
+      "aakk_any_preflop_folds": 32,
+      "folds": 98,
+      "n": 99
+     }
+    },
+    "test_file_classes": {
+     "hashless_excluded": [
+      "16b7a809",
+      "2d39a0be",
+      "c9989b95",
+      "d1005a28"
+     ],
+     "verified": {
+      "initial/main": 24,
+      "initial/test": 23,
+      "new/main": 17,
+      "new/test": 16
+     }
+    },
+    "test_pathology_detector": {
+     "main_v10/initial": {
+      "flags": [],
+      "pf_fold_pct": 73.87,
+      "voluntary_pct": 30.91
+     },
+     "main_v10/new": {
+      "flags": [],
+      "pf_fold_pct": 73.77,
+      "voluntary_pct": 32.74
+     },
+     "test_v3/initial": {
+      "flags": [
+       "fold_check_only",
+       "premium_first_fold",
+       "aakk_preflop_fold"
+      ],
+      "pf_fold_pct": 94.86,
+      "voluntary_pct": 0.0
+     },
+     "test_v3/new": {
+      "flags": [
+       "fold_check_only",
+       "premium_first_fold",
+       "aakk_preflop_fold",
+       "pf_fold_ge_95"
+      ],
+      "pf_fold_pct": 97.67,
+      "voluntary_pct": 0.0
+     }
+    },
+    "test_planA_on_recorded": {
+     "main/W0_identity": {
+      "decisions": 12789,
+      "paths": {
+       "teacher": 12789
+      },
+      "violations": 0
+     },
+     "main/W1_draft": {
+      "decisions": 12789,
+      "paths": {
+       "residual_override": 219,
+       "teacher": 12570
+      },
+      "violations": 0
+     },
+     "test/W0_identity": {
+      "decisions": 10137,
+      "paths": {
+       "teacher": 10137
+      },
+      "violations": 0
+     },
+     "test/W1_draft": {
+      "decisions": 10137,
+      "paths": {
+       "residual_override": 146,
+       "teacher": 9991
+      },
+      "violations": 0
+     }
+    },
+    "test_replay_crosscheck": [
+     {
+      "hero_net": -45211,
+      "job": "12a4ac10-1e76-49bb-a205-0f7de8e985c3",
+      "mismatches": 0,
+      "opening_raise_named_bet_in_replay": 5,
+      "rows": 265
+     },
+     {
+      "hero_net": -2125,
+      "job": "cb15c2bc-5efa-4f18-859d-315058f43f45",
+      "mismatches": 0,
+      "opening_raise_named_bet_in_replay": 0,
+      "rows": 318
+     }
+    ],
+    "test_size_contract_trace_facts": {
+     "initial": {
+      "allin_spr_gt3": 0,
+      "allins": 9,
+      "cap_raises": 111,
+      "cap_raises_spr_gt3": 0,
+      "postflop_pot_frac_gt1_spr_gt3": 219,
+      "pot_frac_p50": 1.8,
+      "pot_frac_p90": 10.4,
+      "preflop_pot_frac_gt1_spr_gt3": 1081,
+      "preflop_pot_frac_gt2_spr_gt3": 704,
+      "preflop_raises": 1427,
+      "raises": 1899
+     },
+     "new": {
+      "allin_spr_gt3": 0,
+      "allins": 9,
+      "cap_raises": 89,
+      "cap_raises_spr_gt3": 0,
+      "postflop_pot_frac_gt1_spr_gt3": 180,
+      "pot_frac_p50": 1.785,
+      "pot_frac_p90": 10.356,
+      "preflop_pot_frac_gt1_spr_gt3": 783,
+      "preflop_pot_frac_gt2_spr_gt3": 504,
+      "preflop_raises": 1010,
+      "raises": 1404
+     },
+     "snap_C1_new": {
+      "RL": 1159,
+      "RM": 165,
+      "RS": 43,
+      "allin": 46
+     },
+     "snap_C1x_new": {
+      "RL": 382,
+      "RM": 133,
+      "RS": 43,
+      "RX": 809,
+      "allin": 46
+     }
+    }
+   },
+   "seconds": 30.8
+  },
+  "test_export": {
+   "pass": true,
+   "result": {
+    "w0_identity.json": {
+     "embedded_h1v7_sha256": "72dbc29446d32fcdffcca97c4c1db96dc636a9c6a6901914c202ec81a213457f",
+     "export": "poker/v11a/exports/planA_W0_identity.js",
+     "export_check_718": {
+      "action_mismatches": 0,
+      "delta_maxabs": 0.0,
+      "js_first_ms": 1.369452,
+      "js_mean_ms": 0.03258348607242344,
+      "js_p99_ms": 0.203203,
+      "js_worst_index": 14,
+      "js_worst_ms": 5.00743,
+      "paths": {
+       "teacher": 718
+      },
+      "phi_maxabs": 2.220446049250313e-16,
+      "prov_mismatches": 0,
+      "teacher_raw_mismatches": 0,
+      "views": 718
+     },
+     "fuzz": {
+      "action_mismatches": 0,
+      "delta_maxabs": 0.0,
+      "js_first_ms": 1.74108,
+      "js_mean_ms": 0.012076682350000154,
+      "js_p99_ms": 0.026521,
+      "js_worst_index": 35,
+      "js_worst_ms": 4.869004,
+      "paths": {
+       "teacher": 80000
+      },
+      "phi_maxabs": 2.220446049250313e-16,
+      "prov_mismatches": 0,
+      "teacher_raw_mismatches": 0,
+      "views": 80000
+     },
+     "recorded": {
+      "action_mismatches": 0,
+      "delta_maxabs": 0.0,
+      "js_first_ms": 1.574434,
+      "js_mean_ms": 0.014210794469161759,
+      "js_p99_ms": 0.032158,
+      "js_worst_index": 16,
+      "js_worst_ms": 4.842837,
+      "paths": {
+       "teacher": 22926
+      },
+      "phi_maxabs": 1.1102230246251565e-16,
+      "prov_mismatches": 0,
+      "teacher_raw_mismatches": 0,
+      "views": 22926
+     },
+     "sha256": "6d751151dd35e2b7b3754ea82920159c7aa3d18f388a4c8d1c8d5962d2c081d1",
+     "size_kib": 63.5
+    },
+    "w1_draft.json": {
+     "embedded_h1v7_sha256": "72dbc29446d32fcdffcca97c4c1db96dc636a9c6a6901914c202ec81a213457f",
+     "export": "poker/v11a/exports/planA_W1_draft.js",
+     "export_check_718": {
+      "action_mismatches": 0,
+      "delta_maxabs": 0.0,
+      "js_first_ms": 1.438289,
+      "js_mean_ms": 0.030080888579387184,
+      "js_p99_ms": 0.163633,
+      "js_worst_index": 14,
+      "js_worst_ms": 4.927483,
+      "paths": {
+       "residual_override": 5,
+       "teacher": 713
+      },
+      "phi_maxabs": 2.220446049250313e-16,
+      "prov_mismatches": 0,
+      "teacher_raw_mismatches": 0,
+      "views": 718
+     },
+     "fuzz": {
+      "action_mismatches": 0,
+      "delta_maxabs": 0.0,
+      "js_first_ms": 1.639819,
+      "js_mean_ms": 0.012111560475000036,
+      "js_p99_ms": 0.027922,
+      "js_worst_index": 7981,
+      "js_worst_ms": 46.164164,
+      "paths": {
+       "residual_override": 889,
+       "teacher": 79111
+      },
+      "phi_maxabs": 2.220446049250313e-16,
+      "prov_mismatches": 0,
+      "teacher_raw_mismatches": 0,
+      "views": 80000
+     },
+     "recorded": {
+      "action_mismatches": 0,
+      "delta_maxabs": 0.0,
+      "js_first_ms": 1.648641,
+      "js_mean_ms": 0.013510204222280353,
+      "js_p99_ms": 0.031834,
+      "js_worst_index": 16,
+      "js_worst_ms": 4.955445,
+      "paths": {
+       "residual_override": 365,
+       "teacher": 22561
+      },
+      "phi_maxabs": 1.1102230246251565e-16,
+      "prov_mismatches": 0,
+      "teacher_raw_mismatches": 0,
+      "views": 22926
+     },
+     "sha256": "742fd491f2f498cd212db75c499a3593a6d807edc9d546e67bf240a163bbfa80",
+     "size_kib": 63.8
+    }
+   },
+   "seconds": 65.2
+  },
+  "test_rules": {
+   "pass": true,
+   "result": {
+    "test_pinned_deps": {
+     "pinned": 8
+    },
+    "test_r6_failsafe": {
+     "ok": 6
+    },
+    "test_size_contract": {
+     "ok": 11
+    },
+    "test_spr_boundary": {
+     "ok": 3
+    },
+    "test_teacher_projection": {
+     "ok": 6
+    },
+    "test_u1_export_check_set": {
+     "policies": 2,
+     "views": 718,
+     "violations": 0
+    },
+    "test_u1_u3_u4_fuzz": {
+     "policies": 2,
+     "views": 1000000,
+     "violations": 0
+    },
+    "test_u2_named_spots": {
+     "ok": 5
+    },
+    "test_u2_premium_grid": {
+     "decisions": 5472,
+     "folds_in_scope": 0
+    },
+    "test_u5_budget": {
+     "features": 49,
+     "params": 7750
+    },
+    "test_u6_identity": {
+     "equal_to_raw_h1v7": 19802,
+     "teacher_path": 20000,
+     "views": 20000
+    },
+    "test_u9_loader": {
+     "accepted": 2,
+     "refused": 3
+    }
+   },
+   "seconds": 245.4
+  },
+  "train_w3_check": {
+   "pass": true,
+   "result": {
+    "frozen_grad_zero": true,
+    "gradcheck_rel_err_max": 4.5529941995641213e-07,
+    "label_cases": [
+     "AA facing 100: fold -> check_call (premium floor)",
+     "72o facing 100: fold -> fold",
+     "AA facing 100, SPR > 3: allin -> raise_l",
+     "72o facing 100: raise to 9999 -> raise_l",
+     "72o facing 100: call -> check_call"
+    ],
+    "label_fuzz": {
+     "jam_above_spr3_to_bucket": 1428,
+     "premium_fold_to_cc": 68,
+     "views": 4000
+    },
+    "optimizer_steps": 0
+   },
+   "seconds": 0.7
+  },
+  "w2_ablate_check": {
+   "pass": true,
+   "result": {
+    "full_set_equals_w1_draft": true,
+    "matches_played": 0,
+    "order": [
+     "M1_HJ",
+     "M1_CO",
+     "M1_BTN",
+     "M1_SB",
+     "M2_pair",
+     "M2_sbw",
+     "M3_wet",
+     "M3_mw",
+     "M4_tp",
+     "M4_2p",
+     "M5",
+     "M6",
+     "M7",
+     "M8"
+    ],
+    "sets": [
+     {
+      "ids": [],
+      "l1": 0,
+      "l2": 0
+     },
+     {
+      "ids": [
+       "M1_HJ"
+      ],
+      "l1": 5,
+      "l2": 1
+     },
+     {
+      "ids": [
+       "M1_CO"
+      ],
+      "l1": 5,
+      "l2": 1
+     },
+     {
+      "ids": [
+       "M1_HJ",
+       "M1_CO"
+      ],
+      "l1": 8,
+      "l2": 2
+     },
+     {
+      "ids": [
+       "M1_BTN"
+      ],
+      "l1": 5,
+      "l2": 1
+     },
+     {
+      "ids": [
+       "M1_HJ",
+       "M1_CO",
+       "M1_BTN"
+      ],
+      "l1": 11,
+      "l2": 3
+     },
+     {
+      "ids": [
+       "M1_SB"
+      ],
+      "l1": 5,
+      "l2": 1
+     },
+     {
+      "ids": [
+       "M1_HJ",
+       "M1_CO",
+       "M1_BTN",
+       "M1_SB"
+      ],
+      "l1": 14,
+      "l2": 4
+     },
+     {
+      "ids": [
+       "M1_HJ",
+       "M1_CO",
+       "M1_BTN",
+       "M1_SB",
+       "M2_pair"
+      ],
+      "l1": 17,
+      "l2": 5
+     },
+     {
+      "ids": [
+       "M2_pair"
+      ],
+      "l1": 3,
+      "l2": 1
+     },
+     {
+      "ids": [
+       "M2_sbw"
+      ],
+      "l1": 5,
+      "l2": 1
+     },
+     {
+      "ids": [
+       "M1_HJ",
+       "M1_CO",
+       "M1_BTN",
+       "M1_SB",
+       "M2_pair",
+       "M2_sbw"
+      ],
+      "l1": 20,
+      "l2": 6
+     },
+     {
+      "ids": [
+       "M3_wet"
+      ],
+      "l1": 1,
+      "l2": 1
+     },
+     {
+      "ids": [
+       "M1_HJ",
+       "M1_CO",
+       "M1_BTN",
+       "M1_SB",
+       "M2_pair",
+       "M2_sbw",
+       "M3_wet"
+      ],
+      "l1": 21,
+      "l2": 7
+     },
+     {
+      "ids": [
+       "M3_mw"
+      ],
+      "l1": 5,
+      "l2": 1
+     },
+     {
+      "ids": [
+       "M1_HJ",
+       "M1_CO",
+       "M1_BTN",
+       "M1_SB",
+       "M2_pair",
+       "M2_sbw",
+       "M3_wet",
+       "M3_mw"
+      ],
+      "l1": 26,
+      "l2": 8
+     },
+     {
+      "ids": [
+       "M1_HJ",
+       "M1_CO",
+       "M1_BTN",
+       "M1_SB",
+       "M2_pair",
+       "M2_sbw",
+       "M3_wet",
+       "M3_mw",
+       "M4_tp"
+      ],
+      "l1": 29,
+      "l2": 9
+     },
+     {
+      "ids": [
+       "M4_tp"
+      ],
+      "l1": 3,
+      "l2": 1
+     },
+     {
+      "ids": [
+       "M4_2p"
+      ],
+      "l1": 3,
+      "l2": 1
+     },
+     {
+      "ids": [
+       "M1_HJ",
+       "M1_CO",
+       "M1_BTN",
+       "M1_SB",
+       "M2_pair",
+       "M2_sbw",
+       "M3_wet",
+       "M3_mw",
+       "M4_tp",
+       "M4_2p"
+      ],
+      "l1": 30,
+      "l2": 10
+     },
+     {
+      "ids": [
+       "M5"
+      ],
+      "l1": 9,
+      "l2": 1
+     },
+     {
+      "ids": [
+       "M1_HJ",
+       "M1_CO",
+       "M1_BTN",
+       "M1_SB",
+       "M2_pair",
+       "M2_sbw",
+       "M3_wet",
+       "M3_mw",
+       "M4_tp",
+       "M4_2p",
+       "M5"
+      ],
+      "l1": 35,
+      "l2": 11
+     },
+     {
+      "ids": [
+       "M1_HJ",
+       "M1_CO",
+       "M1_BTN",
+       "M1_SB",
+       "M2_pair",
+       "M2_sbw",
+       "M3_wet",
+       "M3_mw",
+       "M4_tp",
+       "M4_2p",
+       "M5",
+       "M6"
+      ],
+      "l1": 38,
+      "l2": 12
+     },
+     {
+      "ids": [
+       "M6"
+      ],
+      "l1": 9,
+      "l2": 1
+     },
+     {
+      "ids": [
+       "M1_HJ",
+       "M1_CO",
+       "M1_BTN",
+       "M1_SB",
+       "M2_pair",
+       "M2_sbw",
+       "M3_wet",
+       "M3_mw",
+       "M4_tp",
+       "M4_2p",
+       "M5",
+       "M6",
+       "M7"
+      ],
+      "l1": 41,
+      "l2": 13
+     },
+     {
+      "ids": [
+       "M7"
+      ],
+      "l1": 5,
+      "l2": 1
+     },
+     {
+      "ids": [
+       "M1_HJ",
+       "M1_CO",
+       "M1_BTN",
+       "M1_SB",
+       "M2_pair",
+       "M2_sbw",
+       "M3_wet",
+       "M3_mw",
+       "M4_tp",
+       "M4_2p",
+       "M5",
+       "M6",
+       "M7",
+       "M8"
+      ],
+      "l1": 42,
+      "l2": 14
+     },
+     {
+      "ids": [
+       "M8"
+      ],
+      "l1": 3,
+      "l2": 1
+     }
+    ]
+   },
+   "seconds": 0.6
+  }
+ }
+}
