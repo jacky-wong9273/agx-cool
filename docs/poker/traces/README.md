@@ -4,4 +4,6 @@
 
 `2026-11-06_20hkt_readonly.json` is the 20:32 HKT read-only health snapshot for MAIN v10 and the TEST fold/check tip. It is not a match dump.
 
+`2026-11-07_12hkt_readonly.json` is the 12:40 HKT read-only health snapshot for the same MAIN v10 hash and the same TEST tip. It is not a match dump.
+
 Daily consolidate previously used `data/poker/` on `dev`. That path is retired for new runs.
