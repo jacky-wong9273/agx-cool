@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-07 22:21 HKT — v9 plan for sc2 (DESIGN #1), no tip
+
+- **Why:** The 20:31 HKT keep left the early naked center death unmeasured as a fix. Across 399 hash-verified sc1 matches the pattern is 95/399. The 20:31 window is 9/48 with `skillCd` never 0, and place 1 in that window is 0/12. In 94/95 the hull is already inside Chebyshev 4 when hp first hits 1, after a shield command, with stars still 0. Place 4 is 30/79 on that pattern and 2.241 mean stars; place 4 without it is still 2.796 mean stars (n=49).
+- **What changed:** A plan only (`docs/tank/plans/PLAN_v9.md`). The proposed controller is sc2, a copy of sc1 that paths out past Chebyshev 4 while hp ≤ 1, the shield is down, `skillCd` &gt; 0, and stars are 0. `lowRetreatHp` stays 0. DESIGN #2 is stacked only if the offline early-naked rate stays above half of sc1. `tank/runscript.js` is still sc1, sha256 `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`. Nothing was posted. Poker was not edited.
+- **Data-driven results:** Live tank at `2026-11-07T14:21:29Z` is version **8** (`x-request-id` `21d5dfbc7030476a88c27412a04e1a62`), rank 127, rating 2361.24, games 6980. Version-8 source matches `tank/runscript.js` (`x-request-id` `0f93071d6c3f4f559125e16401d177f9`). Decision faults 0 and outcome faults 0 on the 399. This is not a new keep and not a rating. The 20:31 keep (fresh 2280 vs v7 2130) stands. 5th on the leaderboard page at `14:21:30Z` (`x-request-id` `3329b8c9c3324807a589cd08b01a4491`) is `我唔係好似同你好熟` at 3454.02.
+- **Traces:** `traces/2026-11-07_22hkt_v9_why.md`, `traces/2026-11-07_22hkt_v9/`.
+
 ### 2026-11-07 20:31 HKT — sc1 kept after the fresh-window check (no new tip)
 
 - **Why:** The 16:24 HKT keep left a fresh window, jobs created after `2026-11-07T08:20:28.538591Z`, still open. Keep sc1 unless that window (once it has 50 jobs) rates below v7 and the one-sided 90% lower bound of (v7 − fresh) is above 0 on isolated seeds 7 and 11, or a hash or fault breaks the tip.
@@ -59,6 +66,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-11-07 22:21 HKT | none — v9 plan, live tip still sc1 `ea180f6d482e` | sc1 `a43808fe`…`734d10bb` (399 hashed); early naked 95, including 20:31 window 9/48 and 4/21 after it | `traces/2026-11-07_22hkt_v9_why.md`, `traces/2026-11-07_22hkt_v9/` | Root-cause for DESIGN #1. No post. Plan `docs/tank/plans/PLAN_v9.md`. |
 | 2026-11-07 20:31 HKT | sc1 `ea180f6d482e` kept | fresh `5f7047cd`…`46ec9a8b` (n=48 in the rate); after the cutoff `3c15e91b`, `79f16768` | `traces/2026-11-07_20hkt_keep.json` and the matches, rate-jobs, board, and weak-round files beside it | Fresh-window check. `live.py rate` 2280 vs v7 2130. (v7 − fresh) lower bound −530. KEEP. No new tip. |
 | 2026-11-07 16:24 HKT | sc1 `ea180f6d482e` kept | fresh `58f85a44`…`04799fe2` (n=54); new rows `ba79b894`…`04799fe2` | `traces/2026-11-07_16hkt_keep.json` and the matches, rate-jobs, board, and weak-round files beside it | Fresh-window check. `live.py rate` 2360 vs v7 2130. (v7 − fresh) lower bound −550. KEEP. No new tip. |
 | 2026-11-07 12:40 HKT | sc1 `ea180f6d482e` kept | sc1 `a43808fe`…`ca4c09bc` (283 hashed) | `traces/2026-11-07_12hkt_keep.json` and the matches, rate-jobs, and board files beside it | Post-50 check. Full window 2540 vs v7 2130. KEEP. No new tip. |
