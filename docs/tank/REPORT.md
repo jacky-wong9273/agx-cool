@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-08 00:50 HKT — sc2 offline dig FAIL (DESIGN #1), no tip
+
+- **Why:** The v9 plan asked whether leaving Chebyshev 4 while naked at 1 hp, shield on cooldown, and stars 0 cuts the early-naked death. Live traces had shown the hull already inside that ring when hp first hits 1 (94/95), with place 1 at 11/106 over the full sc1 run.
+- **What changed:** `tank/scripted/candidates/sc2.js` (sha256 `961c033b8d1e265b9b603230226064f14829433b0882009c4096e1316385d58d`) is the live runscript plus that one block and speech `sc2`. `lowRetreatHp` stays 0. The harness counts the early-naked flag the traces use. `tank/runscript.js` is still sc1 `ea180f6d…`. Nothing was posted. Poker was not edited. DESIGN #2 was not built.
+- **Data-driven results:** **FAIL.** Paired versus sc1, stream `65_000_000`, 200 seeds × 4: early naked 110/800 vs 120/800 (half of sc1 is 60/800). Place delta +0.02625, upper bound +0.063629. Star medians both 5. Errors 0. v7 gate, stream `63_000_000`: delta −1.18625, upper bound −1.110453, errors 0. The early-rate kill fired. The +0.15 place kill did not.
+- **Traces:** `docs/tank/DIG_sc2.md`, `traces/sc2_2026-11-08/`.
+
 ### 2026-11-07 22:21 HKT — v9 plan for sc2 (DESIGN #1), no tip
 
 - **Why:** The 20:31 HKT keep left the early naked center death unmeasured as a fix. Across 399 hash-verified sc1 matches the pattern is 95/399. The 20:31 window is 9/48 with `skillCd` never 0, and place 1 in that window is 0/12. In 94/95 the hull is already inside Chebyshev 4 when hp first hits 1, after a shield command, with stars still 0. Place 4 is 30/79 on that pattern and 2.241 mean stars; place 4 without it is still 2.796 mean stars (n=49).
@@ -66,6 +73,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-11-08 | none — sc2 dig FAIL, live tip still sc1 `ea180f6d482e` | sim streams `65_000_000` (paired, 200×4) and `63_000_000` (v7 gate, 200×4) | `traces/sc2_2026-11-08/`, `docs/tank/DIG_sc2.md` | DESIGN #1 offline bar. Early 110/800 vs sc1 120/800. v7 upper bound −1.110. No post. |
 | 2026-11-07 22:21 HKT | none — v9 plan, live tip still sc1 `ea180f6d482e` | sc1 `a43808fe`…`734d10bb` (399 hashed); early naked 95, including 20:31 window 9/48 and 4/21 after it | `traces/2026-11-07_22hkt_v9_why.md`, `traces/2026-11-07_22hkt_v9/` | Root-cause for DESIGN #1. No post. Plan `docs/tank/plans/PLAN_v9.md`. |
 | 2026-11-07 20:31 HKT | sc1 `ea180f6d482e` kept | fresh `5f7047cd`…`46ec9a8b` (n=48 in the rate); after the cutoff `3c15e91b`, `79f16768` | `traces/2026-11-07_20hkt_keep.json` and the matches, rate-jobs, board, and weak-round files beside it | Fresh-window check. `live.py rate` 2280 vs v7 2130. (v7 − fresh) lower bound −530. KEEP. No new tip. |
 | 2026-11-07 16:24 HKT | sc1 `ea180f6d482e` kept | fresh `58f85a44`…`04799fe2` (n=54); new rows `ba79b894`…`04799fe2` | `traces/2026-11-07_16hkt_keep.json` and the matches, rate-jobs, board, and weak-round files beside it | Fresh-window check. `live.py rate` 2360 vs v7 2130. (v7 − fresh) lower bound −550. KEEP. No new tip. |
