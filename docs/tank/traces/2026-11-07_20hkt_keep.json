@@ -1,0 +1,753 @@
+{
+ "kind": "tank_sc1_cycle_keep",
+ "cycle": "2026-11-07 ~20:00-20:31 HKT",
+ "decision": "KEEP",
+ "decided": true,
+ "tip_change": false,
+ "submitted": false,
+ "poker_mutation": false,
+ "account": "jacky-wong9273",
+ "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+ "repo_main_at_start": "943e4982439e22c8f72d638838054e90069844e9",
+ "model": "Grok 4.7 reasoning_effort xhigh",
+ "auth": {
+  "key": "agx_cool_api_key as MAIN bearer",
+  "first_me_competitions": {
+   "fetched_at": "2026-11-07T11:58:43.454889+00:00",
+   "fetched_at_hkt": "2026-11-07T19:58:43.454889+08:00",
+   "http": 200,
+   "x_request_id": "4d238d7562774226a6189247795c7338"
+  },
+  "final_me_competitions": {
+   "status": 200,
+   "x_request_id": "39831fa0cdbc4fdd9e79f30d6babdc5c",
+   "fetched_at": "2026-11-07T12:31:32.608896+00:00"
+  },
+  "tank_version_source": {
+   "http": 200,
+   "x_request_id": "272b3f76b96e4d72a4210c28d30b6d06",
+   "fetched_at": "2026-11-07T12:31:36.623090+00:00",
+   "number": 8,
+   "created_at": "2026-11-06T05:01:05.564344+00:00",
+   "notes": "ship dca7e2c: tank",
+   "code_hash_short": "ea180f6d482e",
+   "source_bytes": 17027,
+   "source_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "local_bytes": 17027,
+   "local_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "match": true
+  },
+  "rollback_blob": {
+   "path": "tank/v7_control.js",
+   "bytes": 38362,
+   "sha256": "2ed1c7b4cbe94a9be677246ef62ac90d67b5102578cef0376e99a5cce9d5fa11",
+   "posted": false
+  }
+ },
+ "rule_this_cycle": {
+  "locked_before_rating": true,
+  "decision_statistic": "Isolated two-block bootstrap of (v7, fresh), not the shared four-block stream. The four-block call is sensitivity.",
+  "sufficiency": "Fresh n >= 50, the same bar as the 16:24 ledger.",
+  "keep_unless": [
+   "A. Correctness emergency: a decision fault, an outcome fault, or a source hash other than ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf on a succeeded MAIN tank export in this window.",
+   "B. Regression: the fresh window of succeeded rated MAIN jobs created at or after 2026-11-07T08:20:28.538592+00:00, once it has at least 50 jobs, has a live.rate point rating below v7's point rating on the same refit, AND the one-sided 90% lower bound of (v7 - fresh) is above 0 at the refit scale on isolated seed 7, AND isolated seed 11 agrees.",
+   "C. A new controller revision only if a pre-registered offline measurement beats sc1 on its own lower bound, and then only by a TEST post. No such measurement was run."
+  ],
+  "not_used": "The frozen first-50 gate stays the recorded first assessment. This cycle does not re-declare that gate. The platform rating move is not the rollback statistic.",
+  "v7_window": [
+   "2026-11-06T00:55:03.223805+00:00",
+   "2026-11-06T05:05:03.030117+00:00"
+  ],
+  "fresh_window": [
+   "2026-11-07T08:20:28.538592+00:00",
+   "2026-11-07T12:20:20.850712+00:00"
+  ],
+  "prior_ledger_last_job": "04799fe2-7f64-4750-b3d0-8d85e6f35e9b",
+  "prior_ledger_last_created_at": "2026-11-07T08:20:28.538591+00:00",
+  "result": "A did not fire on the 48 in-window matches or on the two hashed matches after the window. B did not fire: fresh n=48 is below the sufficiency bar of 50, the point rating 2280 is above v7 2130, and the isolated v7_minus_block_lower90 is -530 on seed 7 and -540 on seed 11. C was not opened. Decision KEEP."
+ },
+ "method": {
+  "tool": "tank.scripted.live.rate",
+  "tool_commit": "33e3171002a154a945d362228be1a3d98d2f07d5",
+  "tool_path": "tank/scripted/live.py",
+  "implementation_note": "Same grid and bootstrap as tank/scripted/live.py rate: scale 50..2000 step 25, rating 0..4500 step 10, 300 bootstraps, seeds 7 and 11. Opponent ratings are fixed at the frozen board. This cycle ran that arithmetic in the cycle script; it did not edit live.py.",
+  "boots": 300,
+  "primary_seed": 7,
+  "fresh_seed": 11,
+  "job_order": "created_at ascending",
+  "windows_half_open": true,
+  "dataset": "Authenticated mine=true succeeded tank jobs, 501 with results, 2026-11-05T18:40:08.688429+00:00 through 2026-11-07T12:20:20.850711+00:00.",
+  "board_fetched_at": "2026-11-07T12:23:09.260644+00:00",
+  "board_entries": 285,
+  "primary_scale_s": 1000.0,
+  "scale_jobs": 501,
+  "scale_pairs": 3005,
+  "calibration_of_16hkt_six_block": {
+   "ok": true,
+   "note": "Replaying the stored 453 jobs and the 283-entry 16hkt board reproduced that cycle's point ratings, ci90, and v7_minus bounds for seeds 7 and 11 at s=1000 before this refit."
+  },
+  "preliminary_unsaved_board": {
+   "note": "An earlier pass rated before the board file was saved. It is not the ledger rate. Same direction: fresh above v7, v7-minus lower bound below 0.",
+   "career_jobs": 498,
+   "board_entries_counted": 284,
+   "end": "2026-11-07T12:05:10.236877+00:00",
+   "scale_s": 975.0,
+   "fresh_n": 45,
+   "fresh_rating": 2290.0,
+   "v7_rating": 2130.0,
+   "v7_minus_seed7": -520.0,
+   "v7_minus_seed11": -550.0
+  },
+  "duplicate_display_names": [
+   "test2",
+   "test1",
+   "Kenny && DSH",
+   "baseline"
+  ],
+  "duplicate_name_rule": "The board map keeps the later row. Those later ratings are test2 1754.8, test1 1625.8, Kenny && DSH 1000.0, and baseline 385.61. Exclusion sensitivity keeps s=1000 and does not refit the scale.",
+  "dupes": [
+   {
+    "name": "test2",
+    "earlier": {
+     "rank": 154,
+     "rating": 2192.44,
+     "entry_id": "24263846-63ca-4b32-91ff-f5fb881e51db"
+    },
+    "later": {
+     "rank": 242,
+     "rating": 1754.8,
+     "entry_id": "eaa15fd6-dab3-4c5d-83a4-f9778db0ddea"
+    }
+   },
+   {
+    "name": "test1",
+    "earlier": {
+     "rank": 177,
+     "rating": 2093.06,
+     "entry_id": "ac4c03fe-633a-47ca-9e08-f449aa51929c"
+    },
+    "later": {
+     "rank": 255,
+     "rating": 1625.8,
+     "entry_id": "d92d9243-b25d-4909-ad90-6e53db04bb5b"
+    }
+   },
+   {
+    "name": "Kenny && DSH",
+    "earlier": {
+     "rank": 222,
+     "rating": 1913.4,
+     "entry_id": "7b7151f9-512e-4283-8b73-9a1acd12a143"
+    },
+    "later": {
+     "rank": 278,
+     "rating": 1000.0,
+     "entry_id": "8cd33f7c-02f1-4900-b8e7-51449ee52334"
+    }
+   },
+   {
+    "name": "baseline",
+    "earlier": {
+     "rank": 38,
+     "rating": 3008.21,
+     "entry_id": "994383ed-7f1b-4d13-a2b4-a44c126fa6a5"
+    },
+    "later": {
+     "rank": 284,
+     "rating": 385.61,
+     "entry_id": "eafffead-a2df-4648-8363-516c4ec7c941"
+    }
+   }
+  ],
+  "overlap_bad": []
+ },
+ "hashes": {
+  "prior_hashed": 328,
+  "in_rate_window": 48,
+  "after_rate_window": 2,
+  "combined_sc1": 378,
+  "rate_sc1_all_n": 376,
+  "first_id": "a43808fe-c163-434e-9aea-5317b17b9e72",
+  "first_created_at": "2026-11-06T05:05:03.030117+00:00",
+  "new_first_id": "5f7047cd-6fa9-4f43-8ba4-9a0be7b3e3df",
+  "new_first_created_at": "2026-11-07T08:25:07.044007+00:00",
+  "last_in_rate_id": "46ec9a8b-f2dd-44ce-b3fc-b511150534fb",
+  "last_in_rate_created_at": "2026-11-07T12:20:20.850711+00:00",
+  "last_hashed_id": "79f16768-15af-4159-afdc-7ec6ad00da3b",
+  "last_hashed_created_at": "2026-11-07T12:30:26.062687+00:00",
+  "after_window": [
+   {
+    "id": "3c15e91b-ff21-4d97-9c5f-a573c690279d",
+    "ordinal": 377,
+    "created_at": "2026-11-07T12:25:11.257627+00:00",
+    "place": 1,
+    "early_naked_center": false,
+    "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "speech": [
+     "sc1"
+    ],
+    "training_file_sha256": "e4deba56cbb03b85a00bc69afcdfe3241c29d9a517afc2a45796a2023be2477e",
+    "training_file_bytes": 372130,
+    "training_x_request_id": "f754ee7a02b145bd881e89a7d458c172"
+   },
+   {
+    "id": "79f16768-15af-4159-afdc-7ec6ad00da3b",
+    "ordinal": 378,
+    "created_at": "2026-11-07T12:30:26.062687+00:00",
+    "place": 4,
+    "early_naked_center": false,
+    "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "speech": [
+     "sc1"
+    ],
+    "training_file_sha256": "f4dfff1ba8c48f758e76d3dc8d9d2210416f140feec19cd688e28163133c26db",
+    "training_file_bytes": 282819,
+    "training_x_request_id": "f568411babeb408b8cc6af62c935cafc"
+   }
+  ],
+  "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+  "new_fault_rows": 0,
+  "new_outcome_faults": 0,
+  "speech_sc1": 50,
+  "tail_04799fe2_sha256_matched": "e22547f5283ca2f46ddb47e5f6ffa9c7660aee27f8eebc456416d2897d607ac5",
+  "tail_04799fe2_bytes": 242646,
+  "parser_reproduced_ba79b894_last_alive_tick": 164,
+  "parser_ba79b894_died_event_tick": 196,
+  "early_boolean_flips_vs_died_event_tick": 0
+ },
+ "rates": {
+  "scale_s": 1000.0,
+  "isolated_seed7": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2130.0,
+    "ci90": [
+     1750.0,
+     2500.0
+    ]
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-07T08:20:28.538592+00:00",
+     "2026-11-07T12:20:20.850712+00:00"
+    ],
+    "n": 48,
+    "mean_place": 2.5833333333333335,
+    "rating": 2280.0,
+    "ci90": [
+     1860.0,
+     2650.0
+    ],
+    "vs_v7": {
+     "diff": 150.0,
+     "lower90_one_sided": -310.0,
+     "pass": false,
+     "v7_minus_block_lower90": -530.0
+    }
+   }
+  },
+  "isolated_seed11": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2130.0,
+    "ci90": [
+     1770.0,
+     2540.0
+    ]
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-07T08:20:28.538592+00:00",
+     "2026-11-07T12:20:20.850712+00:00"
+    ],
+    "n": 48,
+    "mean_place": 2.5833333333333335,
+    "rating": 2280.0,
+    "ci90": [
+     1920.0,
+     2620.0
+    ],
+    "vs_v7": {
+     "diff": 150.0,
+     "lower90_one_sided": -210.0,
+     "pass": false,
+     "v7_minus_block_lower90": -540.0
+    }
+   }
+  },
+  "four_block_seed7": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2130.0,
+    "ci90": [
+     1770.0,
+     2500.0
+    ]
+   },
+   "b1": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T05:05:03.030117+00:00",
+     "2026-11-06T09:15:06.802403+00:00"
+    ],
+    "n": 50,
+    "mean_place": 1.74,
+    "rating": 3290.0,
+    "ci90": [
+     2910.0,
+     3770.0
+    ],
+    "vs_v7": {
+     "diff": 1160.0,
+     "lower90_one_sided": 710.0,
+     "pass": true,
+     "v7_minus_block_lower90": -1640.0
+    }
+   },
+   "sc1_all": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T05:05:03.030117+00:00",
+     "2026-11-07T12:20:20.850712+00:00"
+    ],
+    "n": 376,
+    "mean_place": 2.3882978723404253,
+    "rating": 2480.0,
+    "ci90": [
+     2360.0,
+     2600.0
+    ],
+    "vs_v7": {
+     "diff": 350.0,
+     "lower90_one_sided": 10.0,
+     "pass": true,
+     "v7_minus_block_lower90": -630.0
+    }
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-07T08:20:28.538592+00:00",
+     "2026-11-07T12:20:20.850712+00:00"
+    ],
+    "n": 48,
+    "mean_place": 2.5833333333333335,
+    "rating": 2280.0,
+    "ci90": [
+     1900.0,
+     2630.0
+    ],
+    "vs_v7": {
+     "diff": 150.0,
+     "lower90_one_sided": -250.0,
+     "pass": false,
+     "v7_minus_block_lower90": -560.0
+    }
+   }
+  },
+  "four_block_seed11": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2130.0,
+    "ci90": [
+     1790.0,
+     2440.0
+    ]
+   },
+   "b1": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T05:05:03.030117+00:00",
+     "2026-11-06T09:15:06.802403+00:00"
+    ],
+    "n": 50,
+    "mean_place": 1.74,
+    "rating": 3290.0,
+    "ci90": [
+     2930.0,
+     3700.0
+    ],
+    "vs_v7": {
+     "diff": 1160.0,
+     "lower90_one_sided": 790.0,
+     "pass": true,
+     "v7_minus_block_lower90": -1590.0
+    }
+   },
+   "sc1_all": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T05:05:03.030117+00:00",
+     "2026-11-07T12:20:20.850712+00:00"
+    ],
+    "n": 376,
+    "mean_place": 2.3882978723404253,
+    "rating": 2480.0,
+    "ci90": [
+     2350.0,
+     2620.0
+    ],
+    "vs_v7": {
+     "diff": 350.0,
+     "lower90_one_sided": 50.0,
+     "pass": true,
+     "v7_minus_block_lower90": -680.0
+    }
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-07T08:20:28.538592+00:00",
+     "2026-11-07T12:20:20.850712+00:00"
+    ],
+    "n": 48,
+    "mean_place": 2.5833333333333335,
+    "rating": 2280.0,
+    "ci90": [
+     1930.0,
+     2670.0
+    ],
+    "vs_v7": {
+     "diff": 150.0,
+     "lower90_one_sided": -220.0,
+     "pass": false,
+     "v7_minus_block_lower90": -570.0
+    }
+   }
+  },
+  "s925_isolated_seed7": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1770.0,
+     2460.0
+    ]
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-07T08:20:28.538592+00:00",
+     "2026-11-07T12:20:20.850712+00:00"
+    ],
+    "n": 48,
+    "mean_place": 2.5833333333333335,
+    "rating": 2290.0,
+    "ci90": [
+     1900.0,
+     2630.0
+    ],
+    "vs_v7": {
+     "diff": 170.0,
+     "lower90_one_sided": -260.0,
+     "pass": false,
+     "v7_minus_block_lower90": -520.0
+    }
+   }
+  },
+  "s925_isolated_seed11": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1780.0,
+     2490.0
+    ]
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-07T08:20:28.538592+00:00",
+     "2026-11-07T12:20:20.850712+00:00"
+    ],
+    "n": 48,
+    "mean_place": 2.5833333333333335,
+    "rating": 2290.0,
+    "ci90": [
+     1950.0,
+     2600.0
+    ],
+    "vs_v7": {
+     "diff": 170.0,
+     "lower90_one_sided": -170.0,
+     "pass": false,
+     "v7_minus_block_lower90": -520.0
+    }
+   }
+  },
+  "duplicate_exclusion_seed7": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 44,
+    "mean_place": 2.4318181818181817,
+    "rating": 2090.0,
+    "ci90": [
+     1680.0,
+     2460.0
+    ]
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-07T08:20:28.538592+00:00",
+     "2026-11-07T12:20:20.850712+00:00"
+    ],
+    "n": 47,
+    "mean_place": 2.574468085106383,
+    "rating": 2300.0,
+    "ci90": [
+     1920.0,
+     2640.0
+    ],
+    "vs_v7": {
+     "diff": 210.0,
+     "lower90_one_sided": -230.0,
+     "pass": false,
+     "v7_minus_block_lower90": -630.0
+    }
+   }
+  },
+  "duplicate_exclusion_seed11": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 44,
+    "mean_place": 2.4318181818181817,
+    "rating": 2090.0,
+    "ci90": [
+     1730.0,
+     2480.0
+    ]
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-07T08:20:28.538592+00:00",
+     "2026-11-07T12:20:20.850712+00:00"
+    ],
+    "n": 47,
+    "mean_place": 2.574468085106383,
+    "rating": 2300.0,
+    "ci90": [
+     1890.0,
+     2720.0
+    ],
+    "vs_v7": {
+     "diff": 210.0,
+     "lower90_one_sided": -200.0,
+     "pass": false,
+     "v7_minus_block_lower90": -610.0
+    }
+   }
+  },
+  "opponent_mean": {
+   "v7": {
+    "n": 50,
+    "mean_opponent_rating": 1970.33
+   },
+   "sc1_all": {
+    "n": 376,
+    "mean_opponent_rating": 2336.1
+   },
+   "fresh": {
+    "n": 48,
+    "mean_opponent_rating": 2389.35
+   }
+  }
+ },
+ "standings": {
+  "start": {
+   "current_version": {
+    "number": 8,
+    "code_hash_short": "ea180f6d482e",
+    "created_at": "2026-11-06T05:01:05.564344+00:00"
+   },
+   "standing": {
+    "rank": 124,
+    "rating": 2391.55,
+    "games": 6952,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 31,
+    "metric": {
+     "kind": "rating",
+     "value": 2391.55,
+     "unit": "rating"
+    }
+   },
+   "queue": {
+    "state": "idle",
+    "pending": 0
+   },
+   "round_match": {
+    "round_id": "0846c276-f590-4e12-9e5c-f10aa25877d0",
+    "round_start_at": "2026-11-07T11:55:00+00:00",
+    "round_end_at": "2026-11-07T12:00:00+00:00",
+    "round_state": "completed",
+    "state": "completed",
+    "reason_code": "completed",
+    "job_id": "a6e438f4-456e-45b6-a058-2b0d6331f9be",
+    "job_created_at": "2026-11-07T11:55:10.699017+00:00",
+    "assigned_at": "2026-11-07T11:55:10.699017+00:00",
+    "version": {
+     "number": 8,
+     "code_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+     "code_hash_short": "ea180f6d482e"
+    },
+    "role": 0,
+    "message": null,
+    "message_en": null
+   }
+  },
+  "final": {
+   "current_version": {
+    "number": 8,
+    "code_hash_short": "ea180f6d482e",
+    "created_at": "2026-11-06T05:01:05.564344+00:00"
+   },
+   "standing": {
+    "rank": 125,
+    "rating": 2388.71,
+    "games": 6958,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 31,
+    "metric": {
+     "kind": "rating",
+     "value": 2388.71,
+     "unit": "rating"
+    }
+   },
+   "queue": {
+    "state": "queued",
+    "pending": 1
+   },
+   "round_match": {
+    "round_id": "beb62c9d-e406-444d-bb93-c72c7821b76a",
+    "round_start_at": "2026-11-07T12:30:00+00:00",
+    "round_end_at": "2026-11-07T12:35:00+00:00",
+    "round_state": "running",
+    "state": "queued",
+    "reason_code": null,
+    "job_id": "79f16768-15af-4159-afdc-7ec6ad00da3b",
+    "job_created_at": "2026-11-07T12:30:26.062687+00:00",
+    "assigned_at": "2026-11-07T12:30:26.062687+00:00",
+    "version": {
+     "number": 8,
+     "code_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+     "code_hash_short": "ea180f6d482e"
+    },
+    "role": 0,
+    "message": null,
+    "message_en": null
+   }
+  },
+  "prior_cycle": {
+   "rank": 121,
+   "rating": 2416.38,
+   "games": 6909,
+   "read": "2026-11-07T08:23:50Z"
+  },
+  "board_row_at_freeze": {
+   "rank": 125,
+   "rating": 2380.28,
+   "entry_id": "d05deaff-2e64-441d-99d7-b15961451d3d"
+  },
+  "closing_top5": {
+   "fetched_at": "2026-11-07T12:31:35.058265+00:00",
+   "x_request_id": "52c0cb3fe9b74eadb678b33efd2ca7c8",
+   "total": 285,
+   "top5": [
+    {
+     "rank": 1,
+     "display_name": "爆你缸",
+     "rating": 3528.24,
+     "entry_id": "6fa38331-7902-4343-8990-73891232f106"
+    },
+    {
+     "rank": 2,
+     "display_name": "faker",
+     "rating": 3508.41,
+     "entry_id": "04fdbf99-dc9f-403c-b67c-dee1bdc5cf32"
+    },
+    {
+     "rank": 3,
+     "display_name": "時來運到",
+     "rating": 3492.45,
+     "entry_id": "9253854f-e8c4-4342-afb8-6f1d9298a7bf"
+    },
+    {
+     "rank": 4,
+     "display_name": "侯賽因想偷我雞？",
+     "rating": 3488.32,
+     "entry_id": "d2a6f4d7-7ef0-48cc-8cb2-c652d1d5aad5"
+    },
+    {
+     "rank": 5,
+     "display_name": "duckduck",
+     "rating": 3484.47,
+     "entry_id": "d0526f5f-dad5-4aa9-912f-512f3ba7b06a"
+    }
+   ]
+  }
+ },
+ "next_cycle": {
+  "fresh_start_exclusive_created_at": "2026-11-07T12:30:26.062688+00:00",
+  "last_hashed_id": "79f16768-15af-4159-afdc-7ec6ad00da3b",
+  "keep_unless": "A hash or fault other than ea180f6d on a succeeded MAIN export, or a fresh window of jobs created at or after 2026-11-07T12:30:26.062688Z with n>=50 whose point rating is below v7 and whose isolated v7-minus-fresh lower bound is above 0 on seeds 7 and 11, or a pre-registered offline measurement of the cooldown ring-exit that beats sc1 on its own lower bound and then only via TEST."
+ }
+}
