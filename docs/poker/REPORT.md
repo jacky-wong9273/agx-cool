@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-07 16:24 HKT — read-only health (no tip)
+
+- **Why:** This cycle watches MAIN v10 and the known-bad TEST tip. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
+- **What changed:** Nothing. `poker/runscript.js` was not edited.
+- **Data-driven results:** Live MAIN poker is still version **10**, `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` (`GET /me/competitions` `x-request-id` `a2eac2f4e6264d67b2134e4b3bda6b65` at `2026-11-07T08:23:50Z`; version source `x-request-id` `85e52837a8f94ae1ad934de0e65dd37e`). Rank **227** / 257, rating **1247.44**, games 3,459. Fifth on the closing leaderboard was `ha2333ley` at 2402.57 (`x-request-id` `538c3d1922484c6f93d558ae52fb5bf0`). Twenty-one rated succeeded jobs from `2026-11-07T04:50:01Z` through `2026-11-07T08:20:01Z` all carry that same source hash and version id `89f7b5cd-ba58-4dba-bb46-ac89de26d070`. Mean **+507.556** mbb/hand (median +230.667, min −2930.125, max +6121.542, 9 negative). Decision faults **0**. VPIP **24.1%** (1,186/4,925), PFR **23.8%** (1,172/4,925). Premium first-action folds (QQ+/AK) **0/105**. The trailing 4 hours, 23 jobs from `2026-11-07T04:30:01Z`, mean **+400.757** mbb/hand, premium folds **0/115**, faults 0. One export (`2bf35a93`, +4630.667 mbb) came back as schema v3 with `source_hash` null and is excluded from those 21. TEST poker is still version **3**, `799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e`, rank 235, rating 1115.38. Newest succeeded TEST job `37f6fd5b-11cb-4622-834f-03c0d888bc17` (`2026-11-07T08:00:01Z`) returned fold 229 and check 8, and folded QQ/KK/AK on 4/4 first actions.
+- **Traces:** `traces/2026-11-07_16hkt_readonly.json`.
+
 ### 2026-11-07 12:40 HKT — read-only health (no tip)
 
 - **Why:** This cycle watches MAIN v10 and the known-bad TEST tip. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
@@ -36,6 +43,8 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-11-07 16:24 HKT | MAIN v10 21 jobs `04:50Z`–`08:20Z`; redacted `2bf35a93`; TEST sample `37f6fd5b-11cb-4622-834f-03c0d888bc17` | `traces/2026-11-07_16hkt_readonly.json` | Read-only. MAIN premium folds 0/105, faults 0. TEST still fold/check, premium folds 4/4. No tip. |
+| 2026-11-07 12:40 HKT | MAIN v10 95 jobs `12:40Z`–`04:40Z`; TEST sample `d8f5dd78-555e-4623-9100-c8beb8cdcd59` | `traces/2026-11-07_12hkt_readonly.json` | Read-only. MAIN premium folds 0/573, faults 0. TEST still fold/check. No tip. |
 | 2026-11-06 20:32 HKT | MAIN v10 25 jobs `08:30Z`–`12:30Z`; TEST sample `e34fb0c6-b063-42df-b122-9bd2455a6a00` | `traces/2026-11-06_20hkt_readonly.json` | Read-only. MAIN premium folds 0/137, faults 0. TEST still fold/check. No tip. |
 | 2026-11-02 | MAIN v10 soft-watch n=1021 FLIP KEEP→ROLLBACK; code_hash 9fb1d1cdee0b6443 | `SOFTWATCH_MAINv10_net3_h505000_mbb96.md`; `traces/softwatch_n1021_summary.json`; `traces/softwatch_n1021_latest.json` | Expert ROLLBACK (mean 839.52 mbb; premium folds 1/6096 FAIL; fat_dom false). Docs only. Tip stays LIVE until Jacky tip-go / override. |
 | 2026-10-29 | MAIN v10 soft-watch n=435; code_hash 9fb1d1cdee0b6443 | `SOFTWATCH_MAINv10_net3_h505000_mbb96.md`; `traces/softwatch_n435_summary.json` | Expert KEEP (+806.843 mbb; fat-tail not dominating). No tip/merge. |
