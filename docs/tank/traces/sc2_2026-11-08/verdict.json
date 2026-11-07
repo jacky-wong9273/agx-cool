@@ -1,0 +1,178 @@
+{
+ "verdict": "FAIL",
+ "next": "stack #2",
+ "definition": "first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "gate_seed_base": 63000000,
+  "gate_seeds": 200,
+  "z": 1.645
+ },
+ "files": {
+  "sc2_sha256": "961c033b8d1e265b9b603230226064f14829433b0882009c4096e1316385d58d",
+  "sc2_bytes": 17720,
+  "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "runscript_unchanged": true,
+  "lowRetreatHp": 0
+ },
+ "paired": {
+  "mean_delta_place": 0.02625,
+  "se_delta_place": 0.022722759659263733,
+  "ucb_delta_place": 0.06362893963948885,
+  "sc2": {
+   "n": 800,
+   "place": 1.48375,
+   "se_place": 0.027052443794768087,
+   "stars": 5.705,
+   "stars_median": 5.0,
+   "kills": 3.91875,
+   "deaths": 1.31375,
+   "lives": 1.68625,
+   "score": 26.53875,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 110,
+   "early_naked_rate": 0.1375,
+   "place4_n": 26,
+   "place4_stars": 1.2692307692307692
+  },
+  "sc1": {
+   "n": 800,
+   "place": 1.4575,
+   "se_place": 0.025711252850725546,
+   "stars": 5.7475,
+   "stars_median": 5.0,
+   "kills": 4.03,
+   "deaths": 1.31875,
+   "lives": 1.68125,
+   "score": 26.9475,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 120,
+   "early_naked_rate": 0.15,
+   "place4_n": 20,
+   "place4_stars": 1.75
+  },
+  "early_half_of_sc1": 0.075,
+  "by_kind": {
+   "ctrl": {
+    "n": 60,
+    "mean_delta": 0.0375,
+    "se_delta": 0.05663124100377033
+   },
+   "field": {
+    "n": 69,
+    "mean_delta": 0.03260869565217391,
+    "se_delta": 0.03572752107114174
+   },
+   "tier": {
+    "n": 71,
+    "mean_delta": 0.01056338028169014,
+    "se_delta": 0.025293359149391507
+   }
+  },
+  "early_per_seed_delta": {
+   "mean": -0.0125,
+   "se": 0.010141895296294723,
+   "ucb": 0.004183417762404818,
+   "lcb": -0.02918341776240482,
+   "n_seeds": 200
+  }
+ },
+ "gate_v7": {
+  "mean_delta_place": -1.18625,
+  "se_delta_place": 0.04607719312339515,
+  "ucb_delta_place": -1.110453017312015,
+  "delta_by_rotation": [
+   -1.24,
+   -1.19,
+   -1.28,
+   -1.035
+  ],
+  "pass_field": true,
+  "sc2": {
+   "n": 800,
+   "place": 1.4375,
+   "se_place": 0.024665312882152297,
+   "stars": 4.29,
+   "stars_median": 4.0,
+   "kills": 4.25375,
+   "deaths": 0.975,
+   "lives": 2.025,
+   "score": 25.39125,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 91,
+   "early_naked_rate": 0.11375,
+   "place4_n": 16,
+   "place4_stars": 0.9375
+  },
+  "v7": {
+   "n": 800,
+   "place": 2.62375,
+   "se_place": 0.03942937694896064,
+   "stars": 3.44625,
+   "stars_median": 3.0,
+   "kills": 2.5375,
+   "deaths": 2.66875,
+   "lives": 0.33125,
+   "score": 15.1675,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 361,
+   "early_naked_rate": 0.45125,
+   "place4_n": 231,
+   "place4_stars": 1.4588744588744589
+  },
+  "one_v_three": {
+   "n": 200,
+   "place": 1.47,
+   "se_place": 0.05156349454652241,
+   "stars": 4.73,
+   "stars_median": 5.0,
+   "kills": 4.14,
+   "deaths": 1.085,
+   "lives": 1.915,
+   "score": 25.71,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 17,
+   "early_naked_rate": 0.085,
+   "place4_n": 5,
+   "place4_stars": 1.0
+  }
+ },
+ "pass_bar": {
+  "early_naked_le_half_sc1": false,
+  "place_mean_le_sc1": false,
+  "place_ucb_le_0": false,
+  "errors_0": true,
+  "v7_ucb_lt_0": true
+ },
+ "kills": {
+  "place_ge_plus_0_15": false,
+  "star_median_down_2": false,
+  "early_rate_miss": true,
+  "v7_ucb_ge_0": false,
+  "any_error": false
+ },
+ "soft_place4_stars": {
+  "sc2": 1.2692307692307692,
+  "sc2_n": 26,
+  "sc1": 1.75,
+  "sc1_n": 20,
+  "sc1_minus_sc2": 0.48076923076923084,
+  "worse_by_more_than_0_5": false
+ },
+ "callcheck_open_loop": {
+  "seed_base": 91000000,
+  "matches": 12,
+  "calls": 4118,
+  "mismatches": 41,
+  "throws": 0,
+  "note": "sc1 trajectories replayed through sc2. Speech differs on the first call. Later mismatches replace a shot with a turn and a go."
+ }
+}

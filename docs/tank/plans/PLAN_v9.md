@@ -1,6 +1,6 @@
 # Tank v9 plan — sc2, DESIGN #1 only
 
-**Status: proposed. Not live. Not posted.** Live MAIN remains sc1, agx.cool tank version 8, sha256 `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`, file `tank/runscript.js`. This plan does not replace that file, does not edit a tip record, and does not run `./scripts/submit.sh`.
+**Status: dig ran, FAIL, not live.** Live MAIN remains sc1, agx.cool tank version 8, sha256 `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`, file `tank/runscript.js`. The offline dig is `docs/tank/DIG_sc2.md`. sc2 early-naked rate on stream `65_000_000` is 110/800 against sc1 120/800 (half would be 60/800). Place delta is +0.02625, upper bound +0.063629. The v7 gate on stream `63_000_000` still passes (upper bound −1.110). Next call is stack DESIGN #2 offline. No tip.
 
 Ask: Jacky GO 2026-11-07 ~21:29 HKT, plus the Tank Expert DESIGN note the same day. Soft pick: ship the measurement of **DESIGN #1 alone**. Stack DESIGN #2 only if that measurement still leaks early naked center deaths. Weight-space editing and CMA-ES stay deferred (DESIGN #5).
 
