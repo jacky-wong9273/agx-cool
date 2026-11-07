@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-07 20:31 HKT — sc1 kept after the fresh-window check (no new tip)
+
+- **Why:** The 16:24 HKT keep left a fresh window, jobs created after `2026-11-07T08:20:28.538591Z`, still open. Keep sc1 unless that window (once it has 50 jobs) rates below v7 and the one-sided 90% lower bound of (v7 − fresh) is above 0 on isolated seeds 7 and 11, or a hash or fault breaks the tip.
+- **What changed:** Nothing in `tank/runscript.js`. Nothing was posted. Poker files were not edited. Decision **KEEP**.
+- **Data-driven results:** 48 new succeeded rated MAIN matches inside the rate window, ordinals 329–376, from `5f7047cd` (`2026-11-07T08:25:07Z`) through `46ec9a8b` (`2026-11-07T12:20:20Z`) all carry source hash `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`, version id `d7d4a927-d205-4c3b-a7f6-eb753309e16d`, and speech `sc1`. Decision faults 0 and outcome faults 0. Two later matches, `3c15e91b` (place 1) and `79f16768` (place 4), hash the same way and sit outside the bootstrap. Together with the prior 328, that is 378 hashed sc1 matches. The prior tail export `04799fe2` matches its stored sha256. `tank.scripted.live.rate` arithmetic from `33e31710`, isolated seed 7, 300 bootstraps, board fetched `2026-11-07T12:23:09Z`, scale s = 1000 on 501 career jobs (3,005 pairs): v7 rating **2130** (90% interval 1750–2500, mean place 2.38) and the fresh 48-match window **2280** (1860–2650, mean place 2.583). Difference **+150**. The one-sided 90% lower bound of (v7 − fresh) is **−530** (isolated seed 11: **−540**). The window has 48 jobs, short of the pre-registered bar of 50, and the point rating is above v7, so the rollback rule does not fire. The 376-match sc1 window on the four-block call rates **2480**, difference +350, lower bound +10 (seed 11: +50). Live tank at `2026-11-07T12:31:32Z` is still version **8** (`x-request-id` `39831fa0cdbc4fdd9e79f30d6babdc5c`), rank 125, rating 2388.71, 6,958 games. Version-8 source sha256 matches `tank/runscript.js` (`x-request-id` `272b3f76b96e4d72a4210c28d30b6d06`).
+- **Traces:** `traces/2026-11-07_20hkt_keep.json`, `traces/2026-11-07_20hkt_sc1_matches.jsonl`, `traces/2026-11-07_20hkt_rate_jobs.json`, `traces/2026-11-07_20hkt_board.json`, `traces/2026-11-07_20hkt_weak_rounds.md`.
+
 ### 2026-11-07 16:24 HKT — sc1 kept after the fresh-window check (no new tip)
 
 - **Why:** The 12:40 HKT keep left a fresh window, jobs created after `2026-11-07T03:50:30.663806Z`, still open. Keep sc1 unless that window (once it has 50 jobs) rates below v7 and the one-sided 90% lower bound of (v7 − fresh) is above 0 on seeds 7 and 11, or a hash or fault breaks the tip.
@@ -52,6 +59,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-11-07 20:31 HKT | sc1 `ea180f6d482e` kept | fresh `5f7047cd`…`46ec9a8b` (n=48 in the rate); after the cutoff `3c15e91b`, `79f16768` | `traces/2026-11-07_20hkt_keep.json` and the matches, rate-jobs, board, and weak-round files beside it | Fresh-window check. `live.py rate` 2280 vs v7 2130. (v7 − fresh) lower bound −530. KEEP. No new tip. |
 | 2026-11-07 16:24 HKT | sc1 `ea180f6d482e` kept | fresh `58f85a44`…`04799fe2` (n=54); new rows `ba79b894`…`04799fe2` | `traces/2026-11-07_16hkt_keep.json` and the matches, rate-jobs, board, and weak-round files beside it | Fresh-window check. `live.py rate` 2360 vs v7 2130. (v7 − fresh) lower bound −550. KEEP. No new tip. |
 | 2026-11-07 12:40 HKT | sc1 `ea180f6d482e` kept | sc1 `a43808fe`…`ca4c09bc` (283 hashed) | `traces/2026-11-07_12hkt_keep.json` and the matches, rate-jobs, and board files beside it | Post-50 check. Full window 2540 vs v7 2130. KEEP. No new tip. |
 | 2026-11-06 20:32 HKT | sc1 `ea180f6d482e` kept | v7 `b2f7cad3`…`6d317fa3`; sc1 `a43808fe`…`5f5aaa58` | `traces/2026-11-06_20hkt_sc1_first50_keep.json` and the matches, rate-jobs, and board files beside it | First-50 gate. `live.py rate` 3200 > 2120. KEEP. No new tip. |
