@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-07 12:40 HKT — sc1 kept after the post-50 check (no new tip)
+
+- **Why:** The first-50 keep left 36 later matches unverified, and every sc1 match since `a43808fe` needed a hash check plus a fresh `live.py rate` before any tip change.
+- **What changed:** Nothing in `tank/runscript.js`. Nothing was posted. Poker files were not edited. Decision **KEEP**.
+- **Data-driven results:** 283 succeeded rated MAIN matches from `a43808fe` (`2026-11-06T05:05:03Z`) through `ca4c09bc-c56a-43e9-a2aa-0523e5d1ac47` (`2026-11-07T04:35:10Z`) all carry source hash `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`, version id `d7d4a927-d205-4c3b-a7f6-eb753309e16d`, and speech `sc1`. Decision faults 0 and outcome faults 0. The first 50 export sha256 values match the previous cycle. The old post-50 block of 36 is inside this set. `tank.scripted.live.rate` from `33e31710`, seed 7, 300 bootstraps, board fetched `2026-11-07T03:55:13Z`, scale s = 1000 on 399 career jobs: v7 rating **2130** (90% interval 1760–2490, mean place 2.38) and the 274-match sc1 window **2540** (2390–2670, mean place 2.325). Difference **+410**, one-sided 90% lower bound **+100**. Fresh seed 11 gives the same point ratings and a lower bound of **+90**. The 224 matches after the first 50 rate **2390**, difference +260, lower bound −50 (seed 11: −90). Blocks of 50 after the first sit at 2430, 2380, 2340, and 2350, each with a negative lower bound. At s = 925 the point ratings are v7 2120 and sc1 2520. Live tank at `2026-11-07T04:40:29Z` is still version **8** (`x-request-id` `69e41eb98670458abe2cda48e01a7afa`), rank 120, rating 2409.05, 6,864 games. Version-8 source sha256 matches `tank/runscript.js` (`x-request-id` `3203c06822df4c1aab888cf0ee90db3f`).
+- **Traces:** `traces/2026-11-07_12hkt_keep.json`, `traces/2026-11-07_12hkt_sc1_matches.jsonl`, `traces/2026-11-07_12hkt_rate_jobs.json`, `traces/2026-11-07_12hkt_board.json`, `traces/2026-11-07_12hkt_weak_rounds.md`.
+
 ### 2026-11-06 20:32 HKT — sc1 first 50 KEEP (no new tip)
 
 - **Why:** The pre-registered gate in `traces/2026-11-06_sc1_ea180f6d482e_tip.json` is due. Keep sc1 if, at 50 rated succeeded MAIN matches, its `live.py rate` point rating on `jacky-wong9273` is above v7’s last 50 before the switch.

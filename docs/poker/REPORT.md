@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-07 12:40 HKT — read-only health (no tip)
+
+- **Why:** This cycle watches MAIN v10 and the known-bad TEST tip. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
+- **What changed:** Nothing. `poker/runscript.js` was not edited.
+- **Data-driven results:** Live MAIN poker is still version **10**, `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` (`GET /me/competitions` `x-request-id` `69e41eb98670458abe2cda48e01a7afa` at `2026-11-07T04:40:29Z`; version source `x-request-id` `d4ce85db3d81429da99065ff66971b52`). Rank **222** / 257, rating **1273.30**, games 3,436. Fifth on the following leaderboard page was `gogogo` at 2388.27. Ninety-five rated succeeded jobs from `2026-11-06T12:40:01Z` through `2026-11-07T04:40:01Z` all carry that same source hash and version id `89f7b5cd-ba58-4dba-bb46-ac89de26d070`. Mean **+750.509** mbb/hand (median +270.167, min −3798.792, max +9456.042, 39 negative). Decision faults **0**. VPIP **25.0%** (5,575/22,283), PFR **24.7%** (5,499/22,283). Premium first-action folds (QQ+/AK) **0/573**. The trailing 4 hours, 25 jobs from `2026-11-07T00:40:01Z`, mean **+367.470** mbb/hand, premium folds **0/155**, faults 0. Two large exports (`a355b14f`, `5ae089d3`) came back as schema v3 with `source_hash` null and are excluded from those 95. TEST poker is still version **3**, `799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e`, rank 236, rating 1107.95. Newest succeeded TEST job `d8f5dd78-555e-4623-9100-c8beb8cdcd59` (`2026-11-07T04:30:01Z`) returned fold 211 and check 54, and folded AK on 2/2 first actions.
+- **Traces:** `traces/2026-11-07_12hkt_readonly.json`.
+
 ### 2026-11-06 20:32 HKT — read-only health (no tip)
 
 - **Why:** The 20:03 HKT cycle watches MAIN v10 and the known-bad TEST tip. It does not train, merge, or post poker.
