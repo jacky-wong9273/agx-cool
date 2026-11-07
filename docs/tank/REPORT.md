@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-07 16:24 HKT — sc1 kept after the fresh-window check (no new tip)
+
+- **Why:** The 12:40 HKT keep left a fresh window, jobs created after `2026-11-07T03:50:30.663806Z`, still open. Keep sc1 unless that window (once it has 50 jobs) rates below v7 and the one-sided 90% lower bound of (v7 − fresh) is above 0 on seeds 7 and 11, or a hash or fault breaks the tip.
+- **What changed:** Nothing in `tank/runscript.js`. Nothing was posted. Poker files were not edited. Decision **KEEP**.
+- **Data-driven results:** 45 new succeeded rated MAIN matches, ordinals 284–328, from `ba79b894` (`2026-11-07T04:40:30Z`) through `04799fe2` (`2026-11-07T08:20:28Z`) all carry source hash `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`, version id `d7d4a927-d205-4c3b-a7f6-eb753309e16d`, and speech `sc1`. Decision faults 0 and outcome faults 0. Together with the prior 283, that is 328 hashed sc1 matches. The nine earlier tail files match their stored sha256 values. `tank.scripted.live.rate` arithmetic from `33e31710`, seed 7, 300 bootstraps, board fetched `2026-11-07T08:00:46Z`, scale s = 1000 on 453 career jobs: v7 rating **2130** (90% interval 1800–2510, mean place 2.38) and the fresh 54-match window **2360** (2060–2640, mean place 2.537). Difference **+230**. The one-sided 90% lower bound of (v7 − fresh) is **−550** (seed 11: **−560**). The full 328-match window rates **2510**, difference +380, lower bound +40 (seed 11: +80). Live tank at `2026-11-07T08:23:50Z` is still version **8** (`x-request-id` `a2eac2f4e6264d67b2134e4b3bda6b65`), rank 121, rating 2416.38, 6,909 games. Version-8 source sha256 matches `tank/runscript.js` (`x-request-id` `e498425d84544c109f148d9b1403ce4b`).
+- **Traces:** `traces/2026-11-07_16hkt_keep.json`, `traces/2026-11-07_16hkt_sc1_matches.jsonl`, `traces/2026-11-07_16hkt_rate_jobs.json`, `traces/2026-11-07_16hkt_board.json`, `traces/2026-11-07_16hkt_weak_rounds.md`.
+
 ### 2026-11-07 12:40 HKT — sc1 kept after the post-50 check (no new tip)
 
 - **Why:** The first-50 keep left 36 later matches unverified, and every sc1 match since `a43808fe` needed a hash check plus a fresh `live.py rate` before any tip change.
@@ -45,6 +52,8 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-11-07 16:24 HKT | sc1 `ea180f6d482e` kept | fresh `58f85a44`…`04799fe2` (n=54); new rows `ba79b894`…`04799fe2` | `traces/2026-11-07_16hkt_keep.json` and the matches, rate-jobs, board, and weak-round files beside it | Fresh-window check. `live.py rate` 2360 vs v7 2130. (v7 − fresh) lower bound −550. KEEP. No new tip. |
+| 2026-11-07 12:40 HKT | sc1 `ea180f6d482e` kept | sc1 `a43808fe`…`ca4c09bc` (283 hashed) | `traces/2026-11-07_12hkt_keep.json` and the matches, rate-jobs, and board files beside it | Post-50 check. Full window 2540 vs v7 2130. KEEP. No new tip. |
 | 2026-11-06 20:32 HKT | sc1 `ea180f6d482e` kept | v7 `b2f7cad3`…`6d317fa3`; sc1 `a43808fe`…`5f5aaa58` | `traces/2026-11-06_20hkt_sc1_first50_keep.json` and the matches, rate-jobs, and board files beside it | First-50 gate. `live.py rate` 3200 > 2120. KEEP. No new tip. |
 | 2026-11-06 | sc1 `ea180f6d482e` from `33e31710` | version 8, admission `262cddd7-b8e4-5c8b-8e6c-d6807541c91b`; first match `a43808fe-c163-434e-9aea-5317b17b9e72` | `traces/2026-11-06_sc1_ea180f6d482e_tip.json` | MAIN tip of the tuned scripted controller. v7’s previous 50 matches are frozen there. The 20:32 HKT entry above is the gate. |
 | 2026-10-15 | v7 `f3cc65aa0dbb` from `17b0d91` | admission `aaf3857a-aae7-5843-bf3c-9199b94e005d` | `traces/2026-10-15_v7_f3cc65aa0dbb_submission.json` | Main-account tip, agx version 7. No match traces yet. |
