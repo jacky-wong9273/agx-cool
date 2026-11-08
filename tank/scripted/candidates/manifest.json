@@ -1,0 +1,132 @@
+{
+ "note": "Rendered by tank/scripted/build.py. Nothing here has been posted. Posting needs Jacky's tip-go.",
+ "candidates": {
+  "controller_transfer": {
+   "file": "tank/scripted/candidates/controller_transfer.js",
+   "sha256": "7f22dc773865d9175bb4e5b44f8f6c5acc1018a6618ad8202dc50aef0f0aa774",
+   "bytes": 11137,
+   "source": "controller",
+   "callcheck": {
+    "matches": 24,
+    "calls": 5832,
+    "mismatches": 0,
+    "throws_a": 0,
+    "throws_b": 0
+   },
+   "budget": {
+    "calls": 5832,
+    "throws": 0,
+    "mean_act_ms": 0.16811793141289244,
+    "max_act_ms": 1.8960510000001207,
+    "seat_s_max": 0.38890519200001716,
+    "seat_s_at_600_calls": 0.4883010568691304,
+    "ok": true,
+    "platform_ok": true
+   },
+   "budget_bar": "tip bar (3 s seat at 600 calls)",
+   "ok": true
+  },
+  "v7_control": {
+   "file": "tank/scripted/candidates/v7_control.js",
+   "sha256": "2ed1c7b4cbe94a9be677246ef62ac90d67b5102578cef0376e99a5cce9d5fa11",
+   "bytes": 38362,
+   "source": "v7",
+   "callcheck": {
+    "matches": 24,
+    "calls": 4182,
+    "mismatches": 0,
+    "throws_a": 0,
+    "throws_b": 0
+   },
+   "budget": {
+    "calls": 4182,
+    "throws": 0,
+    "mean_act_ms": 1.5505797570540198,
+    "max_act_ms": 5.65508699999917,
+    "seat_s_max": 2.3366130719999334,
+    "seat_s_at_600_calls": 4.47424483791558,
+    "ok": false,
+    "platform_ok": true
+   },
+   "budget_bar": "platform limits (10 s seat, 200 ms act, 2 s init)",
+   "ok": true
+  },
+  "v7_control_end": {
+   "file": "tank/scripted/candidates/v7_control_end.js",
+   "sha256": "84906d9df1d3634e252c8a92dc735fa524e548ee9e3886913308e105d767b587",
+   "bytes": 38370,
+   "source": "v7",
+   "callcheck": {
+    "matches": 24,
+    "calls": 4182,
+    "mismatches": 0,
+    "throws_a": 0,
+    "throws_b": 0
+   },
+   "budget": {
+    "calls": 4182,
+    "throws": 0,
+    "mean_act_ms": 1.5453442245337246,
+    "max_act_ms": 4.64059799999994,
+    "seat_s_max": 2.375837011200145,
+    "seat_s_at_600_calls": 4.459042937857129,
+    "ok": false,
+    "platform_ok": true
+   },
+   "budget_bar": "platform limits (10 s seat, 200 ms act, 2 s init)",
+   "ok": true
+  },
+  "sc1": {
+   "file": "tank/scripted/candidates/sc1.js",
+   "sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "bytes": 17027,
+   "source": "sc1_source",
+   "callcheck": {
+    "matches": 24,
+    "calls": 8526,
+    "mismatches": 0,
+    "throws_a": 0,
+    "throws_b": 0
+   },
+   "budget": {
+    "calls": 8526,
+    "throws": 0,
+    "mean_act_ms": 0.15276964696221268,
+    "max_act_ms": 3.3625389999976107,
+    "seat_s_max": 0.5091538272000208,
+    "seat_s_at_600_calls": 0.44927896885116714,
+    "ok": true,
+    "platform_ok": true
+   },
+   "budget_bar": "tip bar (3 s seat at 600 calls)",
+   "ok": true,
+   "params_vs_controller": {
+    "threatLook": 14,
+    "threatR": 0.449,
+    "skillHp": 1,
+    "skillRivalD": 9.421,
+    "oneCast": 1,
+    "dodgeShielded": 1,
+    "fireRange": 8.353,
+    "fireCdMax": 2,
+    "starSteps": 27,
+    "repairSteps": 16,
+    "ammoAt": 1,
+    "approachR": 0.0,
+    "approachCenterR": 4.44,
+    "approachHpMin": 2,
+    "holdR": 6.0,
+    "skillLineR": 2,
+    "hitFloor": 0.581,
+    "earlyNoTrade": 21,
+    "starRaceMargin": -1,
+    "repairFirstHp": 1,
+    "turnAware": 1,
+    "lineStep": 1,
+    "retreatR": 3.284,
+    "coverWait": 1
+   },
+   "tuned_from": "docs/tank/traces/sc1_params.json"
+  }
+ }
+}
