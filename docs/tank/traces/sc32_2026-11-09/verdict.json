@@ -1,0 +1,96 @@
+{
+ "verdict": "FAIL",
+ "candidate": "sc32",
+ "tie": false,
+ "null_lever": false,
+ "identical_800": false,
+ "tip": false,
+ "test_tip": "not posted",
+ "main_tip": false,
+ "follow_on_design": "not opened",
+ "runscript_unchanged": true,
+ "poker_unchanged": true,
+ "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "kit_definition": "pre_star_kit counts decisions where the existing repairFirstHp gate's takeKit already queued a step and the same return ran. The candidate file does not contain the counter. The harness rewrites that one return at load time. sc32 has repairFirstHp 0, so the comparison is false and the count stays 0. It is not a pass bar.",
+ "outcome_row_definition": "An outcome row differs when place, stars, kills, deaths, early_naked, or stars_at_first_death differs. Identical 800/800 on those fields is a null lever.",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc32.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "z": 1.645,
+  "workers": 4,
+  "wall_s": 151,
+  "harness_exit_code": 1,
+  "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. The dig bar is upper bound <= 0. The stored upper bound is above 0, so both fail. Early naked is also worse.",
+  "prefix_seeds": 2,
+  "prefix_workers": 4,
+  "prefix_pre_star_kit_sc32": 0,
+  "prefix_pre_star_kit_sc1": 118,
+  "prefix_aim_wait_2_sc1": 215,
+  "prefix_aim_wait_cmds_sc1": 430,
+  "prefix_ammo1_fired_sc1": 43
+ },
+ "place": {
+  "sc32": 1.46625,
+  "sc1": 1.4575,
+  "delta": 0.00875,
+  "se": 0.017755448947764835,
+  "upper_bound": 0.03795771351907316,
+  "match_sum": 7.0,
+  "place_sums": [
+   1173.0,
+   1166.0
+  ]
+ },
+ "early_naked": {
+  "sc32": 122,
+  "sc1": 120,
+  "n": 800
+ },
+ "stars_median": {
+  "sc32": 5.0,
+  "sc1": 5.0
+ },
+ "faults": {
+  "errors": [
+   0,
+   0
+  ],
+  "fallbacks": [
+   0,
+   0
+  ]
+ },
+ "pre_star_kit": {
+  "sc32": 0,
+  "sc1": 7557,
+  "sc32_rows_at_0": 800,
+  "sc1_rows_above_0": 593
+ },
+ "kills": {
+  "sc32": 4.00875,
+  "sc1": 4.03
+ },
+ "deaths": {
+  "sc32": 1.40375,
+  "sc1": 1.31875
+ },
+ "identical_outcome_rows": 433,
+ "differing_outcome_rows": 367,
+ "seeds_with_a_differing_row": 165,
+ "bars": {
+  "place_upper_bound_le_0": false,
+  "faults_0": true,
+  "early_naked_not_worse": false,
+  "non_null_lever": true,
+  "interesting_mean_place_better": false,
+  "interesting_pre_star_kit_zero_with_ub_le_0": false,
+  "kill_place_upper_bound_gt_0": true,
+  "kill_early_worse": true,
+  "kill_star_median_down_2": false,
+  "kill_errors": false,
+  "kill_null_lever": false
+ }
+}
