@@ -1,0 +1,138 @@
+{
+ "n_seeds": 200,
+ "mean_delta": 0.7375,
+ "se_delta": 0.0395384012812784,
+ "ucb_delta": 0.802540670107703,
+ "z": 1.645,
+ "min_seeds": 200,
+ "pass": false,
+ "design": "per seed: one mixture table [cand|ref, o1, o2, o3], 4 rotations, same match seed",
+ "ref": "ref:sc1",
+ "seed_base": 65000000,
+ "holdout_bots_in_tables": true,
+ "holdout_bot_every_table": false,
+ "holdout_bots": [
+  "ambusher",
+  "edge"
+ ],
+ "by_kind": {
+  "ctrl": {
+   "n": 60,
+   "mean_delta": 0.9625,
+   "se_delta": 0.06691998130831392
+  },
+  "field": {
+   "n": 69,
+   "mean_delta": 0.6413043478260869,
+   "se_delta": 0.06182570206462186
+  },
+  "tier": {
+   "n": 71,
+   "mean_delta": 0.6408450704225352,
+   "se_delta": 0.06962323049458378
+  }
+ },
+ "by_opponent": {
+  "ambusher": {
+   "n": 13,
+   "mean_delta": 0.7884615384615384,
+   "se_delta": 0.13822986315928093
+  },
+  "controller": {
+   "n": 61,
+   "mean_delta": 0.8770491803278688,
+   "se_delta": 0.07810576557096127
+  },
+  "ctrl_route": {
+   "n": 21,
+   "mean_delta": 0.7976190476190477,
+   "se_delta": 0.1418616105692022
+  },
+  "ctrl_tight": {
+   "n": 40,
+   "mean_delta": 0.80625,
+   "se_delta": 0.06546645989966825
+  },
+  "ctrl_turtle": {
+   "n": 44,
+   "mean_delta": 0.9829545454545454,
+   "se_delta": 0.06471892353864932
+  },
+  "ctrl_wide": {
+   "n": 33,
+   "mean_delta": 0.8484848484848485,
+   "se_delta": 0.10375262064244196
+  },
+  "edge": {
+   "n": 6,
+   "mean_delta": 0.7083333333333334,
+   "se_delta": 0.18726837545203526
+  },
+  "hunter": {
+   "n": 14,
+   "mean_delta": 0.7142857142857143,
+   "se_delta": 0.13832083379312204
+  },
+  "rusher": {
+   "n": 18,
+   "mean_delta": 0.6111111111111112,
+   "se_delta": 0.09739713490736097
+  },
+  "sniper": {
+   "n": 9,
+   "mean_delta": 0.5,
+   "se_delta": 0.14433756729740643
+  },
+  "v5": {
+   "n": 95,
+   "mean_delta": 0.6289473684210526,
+   "se_delta": 0.0568468746702996
+  },
+  "v6": {
+   "n": 96,
+   "mean_delta": 0.625,
+   "se_delta": 0.057234321380266656
+  },
+  "v7": {
+   "n": 92,
+   "mean_delta": 0.6413043478260869,
+   "se_delta": 0.05952415574243052
+  }
+ },
+ "cand": {
+  "n": 800,
+  "place": 2.195,
+  "se_place": 0.03378454519995733,
+  "stars": 4.88375,
+  "stars_median": 4.0,
+  "kills": 2.455,
+  "deaths": 1.7425,
+  "lives": 1.2575,
+  "score": 19.6475,
+  "errors": 0,
+  "fallbacks": 0,
+  "early_naked_n": 170,
+  "early_naked_rate": 0.2125,
+  "place4_n": 98,
+  "place4_stars": 1.8877551020408163
+ },
+ "ref_same_seat": {
+  "n": 800,
+  "place": 1.4575,
+  "se_place": 0.025711252850725546,
+  "stars": 5.7475,
+  "stars_median": 5.0,
+  "kills": 4.03,
+  "deaths": 1.31875,
+  "lives": 1.68125,
+  "score": 26.9475,
+  "errors": 0,
+  "fallbacks": 0,
+  "early_naked_n": 120,
+  "early_naked_rate": 0.15,
+  "place4_n": 20,
+  "place4_stars": 1.75
+ },
+ "cand_spec": "tank/scripted/candidates/sc4.js",
+ "ref_spec": "tank/scripted/candidates/sc1.js"
+}
