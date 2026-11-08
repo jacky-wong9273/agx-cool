@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-08 16:12 HKT — read-only health (no tip)
+
+- **Why:** This cycle watches MAIN v10 and the known-bad TEST tip. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
+- **What changed:** Nothing. `poker/runscript.js` was not edited. Draft PR #125 was not merged.
+- **Data-driven results:** Live MAIN poker is still version **10**, `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` (`GET /me/competitions` `x-request-id` `daa4e7c0d3d742a2862e4a56753ab015` at `2026-11-08T08:12:09Z`; version source `x-request-id` `f32e904aba934c5b8ae1864ca0fef0f0`). Rank **227**, rating **1247.68**, games 3,599. The closing leaderboard (`x-request-id` `e5e0be6545e640279f456c86c4f73d25`, 260 entries) has fifth `k1ngsleyyu` at 2380.12. The own row on the following page (`x-request-id` `873f83f90cd34b6dbdd9e68d66f8939e`) is rank 227, rating 1247.68, the same cell as `/me`. The gap to fifth is 1132.44. Twenty rated succeeded jobs from `2026-11-08T04:40:01Z` through `2026-11-08T07:50:01Z` all carry that same source hash and version id `89f7b5cd-ba58-4dba-bb46-ac89de26d070`. Mean **+53.160** mbb/hand (median −101.6875, the midpoint of −128.625 and −74.75, min −2526.208, max +2546.375, 12 negative). Decision faults **0**. VPIP **24.7%** (1,152/4,667), PFR **24.1%** (1,125/4,667). Premium first-action folds (QQ+/AK) **0/128**. Job `b6bcd1c5` (`2026-11-08T04:30:01Z`, place 1, +15073.792 mbb/hand) came back as schema v3 with `source_hash` null and is outside those 20. Its export body has faults 0 and premium folds 0/5. One later job, `12448f74` (place 2, +747.917), hashes as v10, faults 0, premium folds 0/4. The trailing 4 hours through `12448f74` is 23 hash-verified jobs, mean **+233.116** mbb/hand, median −28.333, premium folds **0/141**, VPIP **25.0%** (1,343/5,364), PFR **24.5%** (1,315/5,364), faults 0. TEST poker is still version **3**, `799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e`, rank 231, rating 1169.87, games 3,330. Newest succeeded TEST job `4d0335e6-4ffe-4f3e-86f5-0a506017d95e` (`2026-11-08T07:50:01Z`) returned fold 228 and check 5, and folded AA, KK, QQ, and AK on 6/6 first actions (AK three times).
+- **Traces:** `traces/2026-11-08_16hkt_readonly.json`.
+
 ### 2026-11-08 12:22 HKT — read-only health (no tip)
 
 - **Why:** This cycle watches MAIN v10 and the known-bad TEST tip. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
