@@ -1,0 +1,122 @@
+{
+ "verdict": "FAIL",
+ "candidate": "sc5",
+ "tip": false,
+ "runscript_unchanged": true,
+ "terrain_stack": "STOP",
+ "design_3_covered_hold": "not opened; early-naked is worse than sc1 and the place upper bound is above 0",
+ "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc5.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "z": 1.645
+ },
+ "files": {
+  "sc5_sha256": "3bf007ad80756fe7201dac92ba44a92d82eabe27bd8e2cf873dd61624ca9a525",
+  "sc5_commit": "69c99d1e7cb4568594a59c03f4fd60b82687f911",
+  "sc5_bytes": 18378,
+  "sc1_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf"
+ },
+ "paired": {
+  "mean_delta_place": 0.00625,
+  "se_delta_place": 0.025524491883868093,
+  "ucb_delta_place": 0.04823778914896301,
+  "sc5": {
+   "n": 800,
+   "place": 1.46375,
+   "se_place": 0.02620526314780692,
+   "stars": 5.6075,
+   "stars_median": 5.0,
+   "kills": 3.99625,
+   "deaths": 1.2475,
+   "lives": 1.7525,
+   "score": 26.70875,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 129,
+   "early_naked_rate": 0.16125,
+   "place4_n": 24,
+   "place4_stars": 1.6666666666666667
+  },
+  "sc1": {
+   "n": 800,
+   "place": 1.4575,
+   "se_place": 0.025711252850725546,
+   "stars": 5.7475,
+   "stars_median": 5.0,
+   "kills": 4.03,
+   "deaths": 1.31875,
+   "lives": 1.68125,
+   "score": 26.9475,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 120,
+   "early_naked_rate": 0.15,
+   "place4_n": 20,
+   "place4_stars": 1.75
+  },
+  "by_kind": {
+   "ctrl": {
+    "n": 60,
+    "mean_delta": 0.008333333333333333,
+    "se_delta": 0.0569860557166344
+   },
+   "field": {
+    "n": 69,
+    "mean_delta": -0.014492753623188406,
+    "se_delta": 0.040930427857924216
+   },
+   "tier": {
+    "n": 71,
+    "mean_delta": 0.02464788732394366,
+    "se_delta": 0.03621800245246138
+   }
+  }
+ },
+ "bars": {
+  "place_ub_le_0": {
+   "value": 0.04823778914896301,
+   "pass": false
+  },
+  "errors_0": {
+   "sc5_errors": 0,
+   "sc5_fallbacks": 0,
+   "sc1_errors": 0,
+   "sc1_fallbacks": 0,
+   "pass": true
+  },
+  "early_naked_not_worse": {
+   "sc5": 129,
+   "sc1": 120,
+   "pass": false
+  },
+  "soft_place4_stars_within_0_5": {
+   "sc5": 1.6666666666666667,
+   "sc1": 1.75,
+   "sc5_minus_sc1": -0.08333333333333326,
+   "pass": true
+  }
+ },
+ "kills": {
+  "place_delta_ge_0_15": {
+   "value": 0.00625,
+   "fired": false
+  },
+  "star_median_down_by_2": {
+   "sc5": 5.0,
+   "sc1": 5.0,
+   "drop": 0.0,
+   "fired": false
+  },
+  "early_naked_worse": {
+   "fired": true
+  },
+  "any_error": {
+   "fired": false
+  }
+ }
+}
