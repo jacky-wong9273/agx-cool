@@ -1,0 +1,108 @@
+{
+ "verdict": "FAIL",
+ "candidate": "sc31",
+ "tie": false,
+ "null_lever": false,
+ "identical_800": false,
+ "tip": false,
+ "test_tip": "not posted",
+ "main_tip": false,
+ "follow_on_design": "not opened",
+ "runscript_unchanged": true,
+ "poker_unchanged": true,
+ "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "wait_definition": "aim_wait_1, aim_wait_2, and aim_wait_other count decisions whose returned command list already contains 1, 2, or more wait commands. aim_wait_cmds is the sum of those wait commands. aimOrWait is the only me.wait in the file, and it pushes P.waitTicks waits. The tally reads the list the bot already returned and does not rewrite it. It is not a pass bar.",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc31.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "z": 1.645,
+  "workers": 4,
+  "wall_s": 153,
+  "harness_exit_code": 1,
+  "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. The dig bar is upper bound <= 0. The stored upper bound is above 0, so both fail. Early naked is also worse.",
+  "prefix_seeds": 2,
+  "prefix_workers": 4,
+  "prefix_aim_wait_1_sc31": 165,
+  "prefix_aim_wait_2_sc31": 0,
+  "prefix_aim_wait_cmds_sc31": 165,
+  "prefix_aim_wait_1_sc1": 0,
+  "prefix_aim_wait_2_sc1": 215,
+  "prefix_aim_wait_cmds_sc1": 430,
+  "prefix_ammo1_fired_sc1": 43
+ },
+ "place": {
+  "sc31": 1.4675,
+  "sc1": 1.4575,
+  "delta": 0.01,
+  "se": 0.03281400301654538,
+  "upper_bound": 0.06397903496221714,
+  "match_sum": 8.0,
+  "place_sums": [
+   1174.0,
+   1166.0
+  ]
+ },
+ "early_naked": {
+  "sc31": 125,
+  "sc1": 120,
+  "n": 800
+ },
+ "stars_median": {
+  "sc31": 5.0,
+  "sc1": 5.0
+ },
+ "faults": {
+  "errors": [
+   0,
+   0
+  ],
+  "fallbacks": [
+   0,
+   0
+  ]
+ },
+ "aim_wait": {
+  "len_1": [
+   38239,
+   0
+  ],
+  "len_2": [
+   0,
+   36114
+  ],
+  "other": [
+   0,
+   0
+  ],
+  "cmds": [
+   38239,
+   72228
+  ]
+ },
+ "kills": {
+  "sc31": 3.995,
+  "sc1": 4.03
+ },
+ "deaths": {
+  "sc31": 1.3575,
+  "sc1": 1.31875
+ },
+ "identical_outcome_rows": 54,
+ "differing_outcome_rows": 746,
+ "bars": {
+  "place_upper_bound_le_0": false,
+  "faults_0": true,
+  "early_naked_not_worse": false,
+  "non_null_lever": true,
+  "interesting_mean_place_better": false,
+  "interesting_shorter_idle_with_ub_le_0": false,
+  "kill_place_upper_bound_gt_0": true,
+  "kill_early_worse": true,
+  "kill_star_median_down_2": false,
+  "kill_errors": false,
+  "kill_null_lever": false
+ }
+}
