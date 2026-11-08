@@ -1,0 +1,148 @@
+{
+ "verdict": "FAIL",
+ "candidate": "sc6",
+ "tip": false,
+ "test_tip": false,
+ "main_tip": false,
+ "follow_on_design": "not opened",
+ "runscript_unchanged": true,
+ "poker_unchanged": true,
+ "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc6.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "z": 1.645,
+  "workers": 4
+ },
+ "files": {
+  "sc6_sha256": "1bacc314f5af16ebb2bc925a29470b0e27f1726b375cadc9cae61f080763e8f8",
+  "sc6_commit": "231ff531f9638d49eeda4129940ea4925a228122",
+  "sc6_bytes": 17730,
+  "sc1_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "platform_maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+  "platform_maps_git_blob": "e8f515c7189dbba0c410ca759393a0b4ee81d24d"
+ },
+ "maps": {
+  "re_pulled": false,
+  "reason": "platform_maps.json blob matches 33e31710 and the sc5 dig. Both sides share the match seed. The sc1 column matches the published house column.",
+  "n_maps": 32,
+  "sc1_house_column_match": {
+   "place": true,
+   "early_naked_n": true,
+   "stars": true,
+   "stars_median": true,
+   "place4_n": true,
+   "place4_stars": true,
+   "kinds": {
+    "ctrl": 60,
+    "field": 69,
+    "tier": 71
+   }
+  }
+ },
+ "paired": {
+  "mean_delta_place": 0.0725,
+  "se_delta_place": 0.02866315811570367,
+  "ucb_delta_place": 0.11965089510033253,
+  "harness_pass_field": false,
+  "sc6": {
+   "n": 800,
+   "place": 1.53,
+   "se_place": 0.024487231992679964,
+   "stars": 5.46875,
+   "stars_median": 5.0,
+   "kills": 3.82625,
+   "deaths": 1.0925,
+   "lives": 1.9075,
+   "score": 26.23125,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 108,
+   "early_naked_rate": 0.135,
+   "place4_n": 10,
+   "place4_stars": 1.7
+  },
+  "sc1": {
+   "n": 800,
+   "place": 1.4575,
+   "se_place": 0.025711252850725546,
+   "stars": 5.7475,
+   "stars_median": 5.0,
+   "kills": 4.03,
+   "deaths": 1.31875,
+   "lives": 1.68125,
+   "score": 26.9475,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 120,
+   "early_naked_rate": 0.15,
+   "place4_n": 20,
+   "place4_stars": 1.75
+  },
+  "by_kind": {
+   "ctrl": {
+    "n": 60,
+    "mean_delta": 0.058333333333333334,
+    "se_delta": 0.056174750880932614
+   },
+   "field": {
+    "n": 69,
+    "mean_delta": 0.050724637681159424,
+    "se_delta": 0.049394163742181287
+   },
+   "tier": {
+    "n": 71,
+    "mean_delta": 0.1056338028169014,
+    "se_delta": 0.04476126361146677
+   }
+  }
+ },
+ "bars": {
+  "place_ub_le_0": {
+   "value": 0.11965089510033253,
+   "pass": false
+  },
+  "faults_0": {
+   "sc6_errors": 0,
+   "sc6_fallbacks": 0,
+   "sc1_errors": 0,
+   "sc1_fallbacks": 0,
+   "pass": true
+  },
+  "early_naked_not_worse": {
+   "sc6": 108,
+   "sc1": 120,
+   "pass": true
+  }
+ },
+ "interesting": {
+  "place_mean_better": false,
+  "sc6_place": 1.53,
+  "sc1_place": 1.4575,
+  "place4_stars_plus_0_4": false,
+  "place4_stars_sc6_minus_sc1": -0.050000000000000044
+ },
+ "kills": {
+  "place_ub_gt_0": {
+   "value": 0.11965089510033253,
+   "fired": true
+  },
+  "early_naked_worse": {
+   "fired": false
+  },
+  "star_median_down_by_2": {
+   "sc6": 5.0,
+   "sc1": 5.0,
+   "drop": 0.0,
+   "fired": false
+  },
+  "any_error": {
+   "fired": false
+  }
+ }
+}
