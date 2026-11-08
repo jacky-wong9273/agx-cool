@@ -1,0 +1,117 @@
+{
+  "verdict": "FAIL",
+  "candidate": "sc30",
+  "tie": false,
+  "null_lever": false,
+  "identical_800": false,
+  "tip": false,
+  "test_tip": "not posted",
+  "main_tip": false,
+  "follow_on_design": "not opened",
+  "runscript_unchanged": true,
+  "poker_unchanged": true,
+  "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+  "ammo_definition": "ammo1_early counts a shootIfLined return where ammo is 1, fireCd is at most fireCdMax, and ammo < fireAmmoMin. The same return false then runs. ammo1_would counts that return when a dry copy of the lined-target loop finds a shot. ammo1_blank counts that return when the dry loop does not. The dry copy does not aim and does not fire. ammo1_fired counts a shootIfLined return that has already queued aim and fire while ammo is 1. ammo1_mismatch counts that queued fire when ammo < fireAmmoMin. SC_AMMO1_COUNT=0 skips this tally. SC_APPROACH_COUNT=0 loads the file bytes with every JavaScript counter skipped. The counter does not queue a command. It is not a pass bar.",
+  "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc30.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+  "streams": {
+    "paired_seed_base": 65000000,
+    "paired_seeds": 200,
+    "paired_rotations": 4,
+    "paired_matches_per_side": 800,
+    "z": 1.645,
+    "workers": 4,
+    "wall_s": 149.301,
+    "harness_progress_s": 149,
+    "harness_exit_code": 1,
+    "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. The dig bar is upper bound <= 0. The stored upper bound is above 0, so both fail.",
+    "prefix_seeds": 2,
+    "prefix_workers": 4,
+    "prefix_outcome_rows_matched_with_counters_off": 16,
+    "prefix_ammo1_early_sc30": 77,
+    "prefix_ammo1_would_sc30": 30,
+    "prefix_ammo1_blank_sc30": 47,
+    "prefix_ammo1_fired_sc30": 0,
+    "prefix_ammo1_fired_sc1": 43,
+    "prefix_ammo1_early_sc1": 0
+  },
+  "files": {
+    "sc30_sha256": "7711b82d731100853af56d9c18e097a6c991a1911e8de0cdb4408a33297ab90f",
+    "sc30_commit": "71245acbc63366c4377a48af92e4d360dfba59cc",
+    "sc30_bytes": 17934,
+    "sc1_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+    "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+    "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "platform_maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+    "platform_maps_git_blob": "e8f515c7189dbba0c410ca759393a0b4ee81d24d",
+    "platform_maps_replaced": false,
+    "sc1_column_matches_house": true
+  },
+  "place": {
+    "sc30": 1.495,
+    "sc1": 1.4575,
+    "delta": 0.0375,
+    "se": 0.029641386759819893,
+    "upper_bound": 0.08626008121990372,
+    "match_sum": 30.0,
+    "place_sums": [
+      1196.0,
+      1166.0
+    ]
+  },
+  "early_naked": {
+    "sc30": 115,
+    "sc1": 120,
+    "n": 800
+  },
+  "stars_median": {
+    "sc30": 5,
+    "sc1": 5
+  },
+  "faults": {
+    "errors": [
+      0,
+      0
+    ],
+    "fallbacks": [
+      0,
+      0
+    ]
+  },
+  "ammo1": {
+    "early": [
+      5529,
+      0
+    ],
+    "would": [
+      2428,
+      0
+    ],
+    "blank": [
+      3101,
+      0
+    ],
+    "fired": [
+      0,
+      3066
+    ],
+    "mismatch": [
+      0,
+      0
+    ]
+  },
+  "identical_outcome_rows": 223,
+  "differing_outcome_rows": 577,
+  "bars": {
+    "place_upper_bound_le_0": false,
+    "faults_0": true,
+    "early_naked_not_worse": true,
+    "non_null_lever": true,
+    "interesting_mean_place_better": false,
+    "interesting_ammo1_refusals_up_with_ub_le_0": false,
+    "kill_place_upper_bound_gt_0": true,
+    "kill_early_worse": false,
+    "kill_star_median_down_2": false,
+    "kill_errors": false,
+    "kill_null_lever": false
+  }
+}
