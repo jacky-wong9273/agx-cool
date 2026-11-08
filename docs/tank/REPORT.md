@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-08 — sc5 terrain DESIGN #2 offline FAIL, no tip
+
+- **Why:** Expert stopped terrain DESIGN #1. The cover-break above fire was poison (place upper bound +0.803, early naked 170/800 vs sc1 120/800). DESIGN #2 is the next measurement only: while hp ≤ 1 and the shield is down, on a cell beside solid, refuse a step that loses that adjacency. Fire order stays where sc1 has it.
+- **What changed:** Nothing in `tank/runscript.js` (still `ea180f6d…`). The measured file is the existing `tank/scripted/candidates/sc5.js`, sha256 `3bf007ad80756fe7201dac92ba44a92d82eabe27bd8e2cf873dd61624ca9a525`, speech `sc5`, `lineStep` 1. It is not a controller stack of sc2, sc3, or sc4. The existing `takeKit` path may still leave cover. Nothing was posted. Poker was not edited. This measurement did not edit `sc5.js`.
+- **Data-driven results:** **FAIL.** Paired versus sc1, stream `65_000_000`, 200 seeds × 4: place delta **+0.00625**, SE 0.025524491883868093, upper bound **+0.04823778914896301**. Early naked 129/800 vs sc1 120/800. Star medians both 5. Errors 0 and fallbacks 0 on both sides. Place-4 mean stars 1.6666666666666667 (n=24) vs 1.75 (n=20), inside 0.5. The place upper-bound bar fails. The early-naked kill fires. The +0.15 place kill does not, and the star-median kill does not. The sc1 column matches the sc2 and sc4 digs on this stream. Terrain stack **STOP**. DESIGN #3 (covered hold inside `holdR`) was not opened.
+- **Traces:** `docs/tank/DIG_sc5.md`, `traces/sc5_2026-11-08/`.
+
 ### 2026-11-08 — sc4 terrain DESIGN #1 offline FAIL, no tip
 
 - **Why:** Expert's terrain read is weakly correlated open-cell hygiene, not the early-naked root, and height is not in the observation. The locked candidate steps off a rival line inside Chebyshev 3 before firing while the shield is down, preferring a cell beside solid terrain. The question is whether that beats sc1 on place without making early-naked worse.
@@ -80,6 +87,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-11-08 | none — sc5 dig FAIL, live tip still sc1 `ea180f6d482e` | sim stream `65_000_000` (paired, 200×4) | `traces/sc5_2026-11-08/`, `docs/tank/DIG_sc5.md` | Terrain DESIGN #2. Place delta +0.00625, upper bound +0.048238. Early 129/800 vs sc1 120/800. Errors 0. Terrain stack STOP. No post. |
 | 2026-11-08 | none — sc4 dig FAIL, live tip still sc1 `ea180f6d482e` | sim stream `65_000_000` (paired, 200×4); map re-pull 30 jobs, ordinals 379–515 | `traces/sc4_2026-11-08/`, `traces/2026-11-08_sc4_maps/`, `docs/tank/DIG_sc4.md` | Terrain DESIGN #1. Place delta +0.7375, upper bound +0.803. Early 170/800 vs sc1 120/800. Errors 0. No post. |
 | 2026-11-08 | none — sc2 dig FAIL, live tip still sc1 `ea180f6d482e` | sim streams `65_000_000` (paired, 200×4) and `63_000_000` (v7 gate, 200×4) | `traces/sc2_2026-11-08/`, `docs/tank/DIG_sc2.md` | DESIGN #1 offline bar. Early 110/800 vs sc1 120/800. v7 upper bound −1.110. No post. |
 | 2026-11-07 22:21 HKT | none — v9 plan, live tip still sc1 `ea180f6d482e` | sc1 `a43808fe`…`734d10bb` (399 hashed); early naked 95, including 20:31 window 9/48 and 4/21 after it | `traces/2026-11-07_22hkt_v9_why.md`, `traces/2026-11-07_22hkt_v9/` | Root-cause for DESIGN #1. No post. Plan `docs/tank/plans/PLAN_v9.md`. |
