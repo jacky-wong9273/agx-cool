@@ -1,0 +1,320 @@
+"""Offline gates for the scripted line. CPU only; every number is simulated place (1 best, 4 worst).
+
+    python3 -m tank.scripted.evaluate gate  --cand controller --seeds 200        # vs frozen MAIN v7
+    python3 -m tank.scripted.evaluate paired --cand params:tuned.json --ref controller --seeds 200
+    python3 -m tank.scripted.evaluate rr --bots controller,v5,v6,v7,rusher,sniper,ambusher --seeds 6
+
+``gate`` is ``tank.v8.gate_v7`` on the frozen engine: for seed s and
+rotation r, A = rotate([cand, v7, v5, v6], r) and B = rotate([v7', v7, v5,
+v6], r) share a match seed; delta = place_A(cand) - place_B(v7'). The unit
+of the SE is the seed (mean of its four rotations). Pass: at least
+``--min-seeds`` seeds and mean + z SE < 0. The [cand, v7, v7', v7''] table
+is reported.
+
+``paired`` is the same design against any reference bot on tables drawn from
+the tuning mixture (``tank.scripted.pool``): for each seed one table type and
+three opponents, four rotations, A = [cand, opps], B = [ref, opps]. It reports
+the overall delta, the delta per table type, and the delta on tables that
+seat each opponent, including the leave-out bots the tuner never saw.
+``--force-holdout`` puts one leave-out bot in the first opponent seat of
+every table, for the overfitting check.
+
+``rr`` plays every 4-of-N table of ``--bots`` for ``--seeds`` seeds x 4
+rotations on native loadouts.
+
+A candidate is a roster name, a path to a .js module, ``sc:{json params}``,
+or ``params:<file>`` (a JSON object of sc params, or a tuning summary with a
+``params`` field).
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import math
+import random
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+from tank.scripted.engine.constants import V812A_PICK_Z
+from tank.scripted.harness import Bot, Pool
+from tank.scripted.pool import HOLDOUT, ROSTER, draw_table, rotate, sc
+
+GATE_SEED_BASE = 61_000_000  # tank.v8.gate_v7's stream: reproduces the 2026-11-05 opinion numbers
+HELDOUT_GATE_SEED_BASE = 63_000_000  # final gate of a tuned candidate; never used by the tuner
+VALIDATION_SEED_BASE = 64_000_000  # picks among tuned candidates; the final gates never reuse it
+PAIRED_SEED_BASE = 65_000_000
+LEAVE_OUT_SEED_BASE = 66_000_000
+RR_SEED_BASE = 71_000_000
+
+
+def resolve(spec: str, name: str | None = None) -> Bot:
+    if spec in ROSTER:
+        return ROSTER[spec]
+    if spec.startswith("sc:"):
+        return sc(name or "sc", json.loads(spec[3:]))
+    if spec.startswith("params:"):
+        doc = json.loads(Path(spec[7:]).read_text())
+        return sc(name or Path(spec[7:]).stem, doc.get("params", doc))
+    path = Path(spec)
+    if path.suffix == ".js" and path.is_file():
+        return Bot(name or path.stem, str(path.resolve()))
+    raise SystemExit(f"unknown candidate {spec!r}")
+
+
+def mean(xs):
+    return sum(xs) / len(xs) if xs else None
+
+
+def median(xs):
+    xs = sorted(x for x in xs if x is not None)
+    n = len(xs)
+    if not n:
+        return None
+    if n % 2:
+        return xs[n // 2]
+    return (xs[n // 2 - 1] + xs[n // 2]) / 2
+
+
+def se(xs):
+    if len(xs) < 2:
+        return None
+    m = mean(xs)
+    return math.sqrt(sum((x - m) ** 2 for x in xs) / (len(xs) - 1) / len(xs))
+
+
+def _first_death_stars(rows: list[dict]) -> list:
+    return [r["stars_at_first_death"] for r in rows if r.get("stars_at_first_death") is not None]
+
+
+def _stat(rows: list[dict]) -> dict:
+    place4 = [r for r in rows if r["place"] == 4]
+    early_n = sum(1 for r in rows if r.get("early_naked"))
+    sad = _first_death_stars(rows)
+    by_place = {}
+    for place in (1, 2, 3, 4):
+        group = [r for r in rows if r["place"] == place]
+        died = _first_death_stars(group)
+        by_place[str(place)] = {
+            "n": len(group),
+            "n_died": len(died),
+            "stars_at_first_death": mean(died),
+        }
+    return {
+        "n": len(rows),
+        "place": mean([r["place"] for r in rows]),
+        "se_place": se([r["place"] for r in rows]),
+        "stars": mean([r["stars"] for r in rows]),
+        "stars_median": median([r["stars"] for r in rows]),
+        "kills": mean([r["kills"] for r in rows]),
+        "deaths": mean([r["deaths"] for r in rows]),
+        "lives": mean([r["lives"] for r in rows]),
+        "score": mean([r["score"] for r in rows]),
+        "errors": sum(r["errors"] for r in rows),
+        "fallbacks": sum(r.get("fallbacks") or 0 for r in rows),
+        "early_naked_n": early_n,
+        "early_naked_rate": (early_n / len(rows)) if rows else None,
+        "place4_n": len(place4),
+        "place4_stars": mean([r["stars"] for r in place4]),
+        "stars_at_first_death_n": len(sad),
+        "stars_at_first_death": mean(sad),
+        "stars_at_first_death_by_place": by_place,
+    }
+
+
+def _compact(side: str, seed: int, rot: int, row: dict) -> dict:
+    return {
+        "side": side,
+        "seed": seed,
+        "rot": rot,
+        "place": row["place"],
+        "stars": row["stars"],
+        "kills": row["kills"],
+        "deaths": row["deaths"],
+        "errors": row["errors"],
+        "fallbacks": row.get("fallbacks"),
+        "early_naked": bool(row.get("early_naked")),
+        "stars_at_first_death": row.get("stars_at_first_death"),
+    }
+
+
+def _delta_summary(per_seed: list[float], z: float, min_seeds: int) -> dict:
+    m, s = mean(per_seed), se(per_seed)
+    ucb = None if m is None or s is None else m + z * s
+    return {
+        "n_seeds": len(per_seed),
+        "mean_delta": m,
+        "se_delta": s,
+        "ucb_delta": ucb,
+        "z": z,
+        "min_seeds": min_seeds,
+        "pass": bool(len(per_seed) >= min_seeds and ucb is not None and ucb < 0.0),
+    }
+
+
+def gate(pool: Pool, cand: Bot, seeds: int, seed_base: int = GATE_SEED_BASE, one_v_three: int = 50,
+         z: float = V812A_PICK_Z, min_seeds: int = 200) -> dict:
+    v7 = ROSTER["v7"]
+    v7b = Bot("v7'", v7.file)  # same module; the harness gives every seat its own slot
+    tasks = []
+    for s in range(seeds):
+        src = seed_base + s
+        for r in range(4):
+            tasks.append((("A", s, r), rotate([cand, v7, ROSTER["v5"], ROSTER["v6"]], r), src))
+            tasks.append((("B", s, r), rotate([v7b, v7, ROSTER["v5"], ROSTER["v6"]], r), src))
+            if s < one_v_three:
+                tasks.append((("T", s, r), rotate([cand, v7, v7b, Bot("v7''", v7.file)], r), src))
+    res = pool.run(tasks, label=f"gate {cand.name}")
+    per_seed, rows_a, rows_b, trio = [], [], [], []
+    compact = []
+    by_rot = defaultdict(list)
+    for s in range(seeds):
+        ds = []
+        for r in range(4):
+            a, b = res[("A", s, r)], res[("B", s, r)]
+            if a["match_seed"] != b["match_seed"]:
+                raise RuntimeError("A and B drew different match seeds")
+            ca, cb = a["seats"][r], b["seats"][r]
+            ds.append(ca["place"] - cb["place"])
+            by_rot[r].append(ca["place"] - cb["place"])
+            rows_a.append(ca)
+            rows_b.append(cb)
+            compact.append(_compact("cand", s, r, ca))
+            compact.append(_compact("v7", s, r, cb))
+            if ("T", s, r) in res:
+                trio.append(res[("T", s, r)]["seats"][r])
+        per_seed.append(mean(ds))
+    out = _delta_summary(per_seed, z, min_seeds)
+    out.update(
+        {
+            "design": "A = rotate([cand, v7, v5, v6], r), B = rotate([v7', v7, v5, v6], r), same match seed",
+            "seed_base": seed_base,
+            "delta_by_rotation": [mean(by_rot[r]) for r in range(4)],
+            "cand": _stat(rows_a),
+            "v7_same_seat": _stat(rows_b),
+            "one_v_three": _stat(trio) if trio else None,
+            "rows": compact,
+        }
+    )
+    return out
+
+
+def paired(pool: Pool, cand: Bot, ref: Bot, seeds: int, seed_base: int = PAIRED_SEED_BASE,
+           holdout: bool = True, z: float = V812A_PICK_Z, min_seeds: int = 200, force_holdout: bool = False) -> dict:
+    tables = []
+    tasks = []
+    for s in range(seeds):
+        rng = random.Random(seed_base + s)
+        kind, opps = draw_table(rng, holdout=holdout)
+        if force_holdout:
+            opps[0] = rng.choice(HOLDOUT)
+        tables.append((kind, opps))
+        bots = [ROSTER[o] for o in opps]
+        for r in range(4):
+            tasks.append((("A", s, r), rotate([cand] + bots, r), seed_base + s))
+            tasks.append((("B", s, r), rotate([ref] + bots, r), seed_base + s))
+    res = pool.run(tasks, label=f"paired {cand.name} vs {ref.name}")
+    per_seed, rows_a, rows_b = [], [], []
+    compact = []
+    by_kind, by_opp = defaultdict(list), defaultdict(list)
+    for s, (kind, opps) in enumerate(tables):
+        ds = []
+        for r in range(4):
+            ca, cb = res[("A", s, r)]["seats"][r], res[("B", s, r)]["seats"][r]
+            ds.append(ca["place"] - cb["place"])
+            rows_a.append(ca)
+            rows_b.append(cb)
+            compact.append(_compact("cand", s, r, ca))
+            compact.append(_compact("ref", s, r, cb))
+        d = mean(ds)
+        per_seed.append(d)
+        by_kind[kind].append(d)
+        for o in set(opps):
+            by_opp[o].append(d)
+    out = _delta_summary(per_seed, z, min_seeds)
+    out.update(
+        {
+            "design": "per seed: one mixture table [cand|ref, o1, o2, o3], 4 rotations, same match seed",
+            "ref": ref.name,
+            "seed_base": seed_base,
+            "holdout_bots_in_tables": bool(holdout),
+            "holdout_bot_every_table": bool(force_holdout),
+            "holdout_bots": list(HOLDOUT),
+            "by_kind": {k: {"n": len(v), "mean_delta": mean(v), "se_delta": se(v)} for k, v in sorted(by_kind.items())},
+            "by_opponent": {k: {"n": len(v), "mean_delta": mean(v), "se_delta": se(v)} for k, v in sorted(by_opp.items())},
+            "cand": _stat(rows_a),
+            "ref_same_seat": _stat(rows_b),
+            "rows": compact,
+        }
+    )
+    return out
+
+
+def round_robin(pool: Pool, bots: dict[str, Bot], seeds: int, seed_base: int = RR_SEED_BASE) -> dict:
+    names = list(bots)
+    tasks = []
+    for ti, combo in enumerate(itertools.combinations(names, 4)):
+        for s in range(seeds):
+            src = seed_base + ti * 100 + s
+            for r in range(4):
+                tasks.append(((ti, s, r), rotate([bots[n] for n in combo], r), src))
+    res = pool.run(tasks, label="rr")
+    rows = defaultdict(list)
+    names_of = {b.name: n for n, b in bots.items()}
+    for m in res.values():
+        for seat in m["seats"]:
+            rows[names_of.get(seat["bot"], seat["bot"])].append(seat)
+    table = {n: _stat(rows[n]) for n in names}
+    order = sorted(names, key=lambda n: table[n]["place"])
+    return {"design": "every 4-of-N table, seeds x 4 rotations, native loadouts", "matches": len(res),
+            "seed_base": seed_base, "seeds_per_table": seeds, "order": order, "bots": table}
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("mode", choices=("gate", "paired", "rr"))
+    p.add_argument("--cand", default="controller")
+    p.add_argument("--cand-name", default=None)
+    p.add_argument("--ref", default="controller")
+    p.add_argument("--bots", default="controller,v5,v6,v7,rusher,sniper,ambusher")
+    p.add_argument("--seeds", type=int, default=200)
+    p.add_argument("--min-seeds", type=int, default=200)
+    p.add_argument("--one-v-three", type=int, default=50)
+    p.add_argument("--seed-base", type=int, default=None)
+    p.add_argument("--no-holdout", action="store_true", help="paired: keep leave-out bots off the tables")
+    p.add_argument("--force-holdout", action="store_true", help="paired: seat one leave-out bot at every table")
+    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--out", default=None)
+    args = p.parse_args(argv)
+    with Pool(args.workers) as pool:
+        if args.mode == "gate":
+            cand = resolve(args.cand, args.cand_name)
+            rep = gate(pool, cand, args.seeds, args.seed_base or GATE_SEED_BASE, args.one_v_three, min_seeds=args.min_seeds)
+            rep["cand_spec"] = args.cand
+            ok = rep["pass"]
+        elif args.mode == "paired":
+            cand = resolve(args.cand, args.cand_name)
+            ref = resolve(args.ref, "ref_" + args.ref if args.ref in ROSTER else None)
+            ref = Bot("ref:" + ref.name, ref.file, ref.params)
+            rep = paired(pool, cand, ref, args.seeds, args.seed_base or PAIRED_SEED_BASE, not args.no_holdout,
+                         min_seeds=args.min_seeds, force_holdout=args.force_holdout)
+            rep["cand_spec"], rep["ref_spec"] = args.cand, args.ref
+            ok = rep["pass"]
+        else:
+            bots = {}
+            for spec in args.bots.split(","):
+                name, _, s = spec.partition("=")
+                bots[name] = resolve(s or name, name)
+            rep = round_robin(pool, bots, args.seeds, args.seed_base or RR_SEED_BASE)
+            ok = True
+    print(json.dumps({k: v for k, v in rep.items() if k != "rows"}, indent=1))
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps(rep, indent=1))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
