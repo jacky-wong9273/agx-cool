@@ -1,0 +1,106 @@
+{
+ "verdict": "FAIL",
+ "candidate": "sc24",
+ "tip": false,
+ "test_tip": false,
+ "main_tip": false,
+ "follow_on_design": "not opened",
+ "runscript_unchanged": true,
+ "poker_unchanged": true,
+ "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "skill_rival_definition": "skill_rival_mid_refused counts a decision that reaches the skillHp line with skillHp > 0, a rival, hp <= skillHp, skillCd === 0, and nearest-rival Euclidean t.d in (5, 9.421] while t.d > P.skillRivalD, so the existing gate does not call castSkill. skill_rival_mid_fired counts the existing gate when t.d is in that band and useSkill() will run. skill_rival_mid_swallowed counts that same gate when oneCast already consumed the cast. The replacement then calls the same castSkill(). SC_SKILL_COUNT=0 skips the skillHp replacement, including this tally. SC_APPROACH_COUNT=0 loads the file bytes with every JavaScript counter skipped. The counter does not queue a command. It is not a pass bar. sc1 skillRivalD is 9.421, so a band distance is inside the gate and refused stays 0. sc24 skillRivalD is 5, so a band distance is outside the gate and fired and swallowed stay 0.",
+ "skill_cd_definition": "skill_cd_at_first_death is me.skillCd on the last decision before deaths increases. skill_cd_early is the mean of that value on early-naked matches. It is observation accounting. It does not change a command.",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc24.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "z": 1.645,
+  "workers": 4,
+  "wall_s": 149.059,
+  "wall_s_exact": 149.059114604,
+  "harness_progress_s": 149,
+  "harness_exit_code": 1,
+  "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. The dig bar is upper bound <= 0. The stored upper bound is above 0, so both fail. Early naked is not worse.",
+  "prefix_seeds": 2,
+  "prefix_workers": 1,
+  "prefix_outcome_rows_matched_with_counters_off": 16,
+  "prefix_sc24_skill_rival_mid_fired": 0,
+  "prefix_sc24_skill_rival_mid_refused": 2,
+  "prefix_sc24_skill_rival_mid_swallowed": 0,
+  "prefix_sc1_skill_rival_mid_fired": 1,
+  "prefix_sc1_skill_rival_mid_refused": 0,
+  "prefix_sc1_skill_rival_mid_swallowed": 0
+ },
+ "files": {
+  "sc24_sha256": "5eb62202fa4914610b8f4dea1e634f0a82f0d9f51ad162b823cb3611a67a921c",
+  "sc24_commit": "e9f692d3deb83dbc68155f8989e899daf695285c",
+  "sc24_bytes": 17815,
+  "sc1_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "platform_maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+  "platform_maps_git_blob": "e8f515c7189dbba0c410ca759393a0b4ee81d24d"
+ },
+ "maps": {
+  "re_pulled": false,
+  "reason": "platform_maps.json blob matches 33e31710. Both sides share the match seed. The sc1 column matches the published house column.",
+  "n_maps": 32,
+  "sc1_house_column_match": true,
+  "kinds": {
+   "ctrl": 60,
+   "field": 69,
+   "tier": 71
+  }
+ },
+ "paired": {
+  "mean_delta_place": -0.00625,
+  "se_delta_place": 0.004496474051350943,
+  "ucb_delta_place": 0.0011466998144723005,
+  "harness_pass_field": false,
+  "identical_outcome_matches": 779,
+  "differing_outcome_matches": 21,
+  "place_differing_matches": 13,
+  "nonzero_seed_means": 13,
+  "place_point_sum": -5.0,
+  "seed_mean_sum": -1.25,
+  "place_sum_sc24": 1161.0,
+  "place_sum_sc1": 1166.0,
+  "early_both": 119,
+  "early_sc24_only": 0,
+  "early_sc1_only": 1,
+  "min_seed_mean": {
+   "mean": -0.25,
+   "seeds": [
+    5,
+    10,
+    13,
+    62,
+    117,
+    147,
+    169,
+    192,
+    199
+   ]
+  },
+  "max_seed_mean": {
+   "mean": 0.25,
+   "seeds": [
+    11,
+    48,
+    98,
+    141
+   ]
+  }
+ },
+ "bars": {
+  "place_ub_le_0": false,
+  "faults_0": true,
+  "early_naked_not_worse": true,
+  "kill_place_ub_gt_0": true,
+  "kill_early_worse": false,
+  "kill_star_median_down_2": false,
+  "kill_any_error": false
+ }
+}
