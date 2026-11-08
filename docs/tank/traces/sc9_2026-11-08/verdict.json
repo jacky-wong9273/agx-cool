@@ -1,0 +1,215 @@
+{
+ "verdict": "FAIL",
+ "candidate": "sc9",
+ "tip": false,
+ "test_tip": false,
+ "main_tip": false,
+ "follow_on_design": "not opened",
+ "runscript_unchanged": true,
+ "poker_unchanged": true,
+ "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "bank_close_definition": "On an onIdle entry, bank_star2 counts me.stars >= 2 and bank_close counts those entries whose Euclidean dist to floor(center) is <= 4. The fraction is bank_close / bank_star2. The bridge counts the cell at entry and does not queue a command. Not a pass bar.",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc9.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "z": 1.645,
+  "workers": 4,
+  "wall_s": 135,
+  "harness_exit_code": 1,
+  "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. The dig bar is upper bound <= 0. The stored upper bound is above 0, so both fail."
+ },
+ "files": {
+  "sc9_sha256": "68040cb01e7ec0be55ee2b6414c87428106190e83ecbfd9d61edf12e601ea84b",
+  "sc9_commit": "f27e1eb8af2607fb93326a5a7798c34288079883",
+  "sc9_bytes": 17780,
+  "sc1_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "platform_maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+  "platform_maps_git_blob": "e8f515c7189dbba0c410ca759393a0b4ee81d24d"
+ },
+ "maps": {
+  "re_pulled": false,
+  "reason": "platform_maps.json blob matches 33e31710 and the sc6, sc7, and sc8 digs. Both sides share the match seed. The sc1 column matches the published house column.",
+  "n_maps": 32,
+  "sc1_house_column_match": {
+   "place": true,
+   "se_place": true,
+   "early_naked_n": true,
+   "stars": true,
+   "stars_median": true,
+   "deaths": true,
+   "kills": true,
+   "lives": true,
+   "score": true,
+   "place4_n": true,
+   "place4_stars": true,
+   "errors": true,
+   "stars_at_first_death": true,
+   "stars_at_first_death_n": true,
+   "kinds": {
+    "ctrl": 60,
+    "field": 69,
+    "tier": 71
+   }
+  }
+ },
+ "paired": {
+  "mean_delta_place": -0.00875,
+  "se_delta_place": 0.02353613040993287,
+  "ucb_delta_place": 0.029966934524339572,
+  "harness_pass_field": false,
+  "sc9": {
+   "n": 800,
+   "place": 1.44875,
+   "se_place": 0.025137256193470483,
+   "stars": 5.78625,
+   "stars_median": 5.0,
+   "kills": 3.99875,
+   "deaths": 1.35125,
+   "lives": 1.64875,
+   "score": 26.86625,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 120,
+   "early_naked_rate": 0.15,
+   "place4_n": 16,
+   "place4_stars": 1.8125,
+   "stars_at_first_death_n": 631,
+   "stars_at_first_death": 1.6291600633914423,
+   "approach_fires": 0,
+   "approach_decisions": 269765,
+   "approach_share": 0.0,
+   "bank_close": 113083,
+   "bank_star2": 147296,
+   "bank_decisions": 269765,
+   "bank_close_given_star2": 0.7677262111666304
+  },
+  "sc1": {
+   "n": 800,
+   "place": 1.4575,
+   "se_place": 0.025711252850725546,
+   "stars": 5.7475,
+   "stars_median": 5.0,
+   "kills": 4.03,
+   "deaths": 1.31875,
+   "lives": 1.68125,
+   "score": 26.9475,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 120,
+   "early_naked_rate": 0.15,
+   "place4_n": 20,
+   "place4_stars": 1.75,
+   "stars_at_first_death_n": 636,
+   "stars_at_first_death": 1.6823899371069182,
+   "approach_fires": 0,
+   "approach_decisions": 276426,
+   "approach_share": 0.0,
+   "bank_close": 103857,
+   "bank_star2": 153957,
+   "bank_decisions": 276426,
+   "bank_close_given_star2": 0.6745844618952045
+  },
+  "by_kind": {
+   "ctrl": {
+    "n": 60,
+    "mean_delta": -0.016666666666666666,
+    "se_delta": 0.04711547700340095
+   },
+   "field": {
+    "n": 69,
+    "mean_delta": 0.018115942028985508,
+    "se_delta": 0.03975322179264331
+   },
+   "tier": {
+    "n": 71,
+    "mean_delta": -0.028169014084507043,
+    "se_delta": 0.0366989546719012
+   }
+  }
+ },
+ "soft": {
+  "bank_close_given_star2": {
+   "sc9_close": 113083,
+   "sc9_star2": 147296,
+   "sc9_decisions": 269765,
+   "sc9_pooled": 0.7677262111666304,
+   "sc9_mean_per_match": 0.7655555562816707,
+   "sc9_matches_with_star2_tick": 744,
+   "sc1_close": 103857,
+   "sc1_star2": 153957,
+   "sc1_decisions": 276426,
+   "sc1_pooled": 0.6745844618952045,
+   "sc1_mean_per_match": 0.6774932477091873,
+   "sc1_matches_with_star2_tick": 744,
+   "pass_bar": false
+  }
+ },
+ "checks": {
+  "recomputed_ucb_matches_summary": true,
+  "prefix_seeds": 8,
+  "prefix_rows": 64,
+  "prefix_outcome_match_with_SC_APPROACH_COUNT_0": true,
+  "unarmed_matches": 56,
+  "unarmed_matches_identical_to_sc1": 56,
+  "end_stars_ge_2_matches": 746,
+  "end_stars_ge_2_same_set_both_sides": true,
+  "end_stars_lt_2_matches": 54,
+  "end_stars_lt_2_identical_to_sc1": 54
+ },
+ "bars": {
+  "place_ub_le_0": {
+   "value": 0.029966934524339572,
+   "pass": false
+  },
+  "faults_0": {
+   "sc9_errors": 0,
+   "sc9_fallbacks": 0,
+   "sc1_errors": 0,
+   "sc1_fallbacks": 0,
+   "pass": true
+  },
+  "early_naked_not_worse": {
+   "sc9": 120,
+   "sc1": 120,
+   "pass": true
+  }
+ },
+ "interesting": {
+  "place_mean_better": true,
+  "sc9_place": 1.44875,
+  "sc1_place": 1.4575,
+  "place_delta": -0.00875,
+  "end_stars_ge_2": {
+   "n": 746,
+   "sc9_place": 1.3981233243967828,
+   "sc1_place": 1.4075067024128687,
+   "place_delta": -0.00938337801608579,
+   "better_by_at_least_0_05": false
+  }
+ },
+ "kills": {
+  "place_ub_gt_0": {
+   "value": 0.029966934524339572,
+   "fired": true
+  },
+  "early_naked_worse": {
+   "sc9": 120,
+   "sc1": 120,
+   "fired": false
+  },
+  "star_median_down_by_2": {
+   "sc9": 5.0,
+   "sc1": 5.0,
+   "drop": 0.0,
+   "fired": false
+  },
+  "any_error": {
+   "fired": false
+  }
+ }
+}
