@@ -1,0 +1,867 @@
+{
+ "kind": "tank_sc1_cycle_keep",
+ "cycle": "2026-11-08 ~12:00-12:22 HKT",
+ "decision": "KEEP",
+ "decided": true,
+ "tip_change": false,
+ "submitted": false,
+ "poker_mutation": false,
+ "sc2_mutation": false,
+ "design2": false,
+ "prs_left_untouched": [
+  130,
+  131,
+  125
+ ],
+ "account": "jacky-wong9273",
+ "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+ "repo_main_at_start": "de1ee724b2000bb26f4e66323c020879fc3cdfd8",
+ "branch": "cursor/tank-sc1-12hkt-keep-eff7",
+ "model": "Grok 4.7",
+ "auth": {
+  "key": "agx_cool_api_key as MAIN bearer",
+  "test_key_used_for": "read-only TEST poker and tank standing, TEST version hashes, and the newest TEST poker export",
+  "first_me_competitions": {
+   "status": 200,
+   "x_request_id": "dedba83538fb46fbb6767e4dd7538ab6",
+   "fetched_at": "2026-11-08T04:01:17.560785+00:00",
+   "url": "https://agx.cool/api/v1/me/competitions"
+  },
+  "final_me_competitions": {
+   "status": 200,
+   "x_request_id": "f1da6889fa354f6ea21fcc24d62f69dd",
+   "fetched_at": "2026-11-08T04:22:48.402152+00:00",
+   "url": "https://agx.cool/api/v1/me/competitions"
+  },
+  "tank_version_source": {
+   "http": 200,
+   "x_request_id": "f953f982942b422d994e71088fade437",
+   "fetched_at": "2026-11-08T04:07:44.277579+00:00",
+   "number": 8,
+   "created_at": "2026-11-06T05:01:05.564344+00:00",
+   "notes": "ship dca7e2c: tank",
+   "code_hash_short": "ea180f6d482e",
+   "source_bytes": 17027,
+   "source_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "local_bytes": 17027,
+   "local_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "match": true
+  },
+  "rollback_blob": {
+   "path": "tank/v7_control.js",
+   "bytes": 38362,
+   "sha256": "2ed1c7b4cbe94a9be677246ef62ac90d67b5102578cef0376e99a5cce9d5fa11",
+   "posted": false
+  }
+ },
+ "rule_this_cycle": {
+  "locked_before_rating": true,
+  "locked_at": "2026-11-08T04:01:17.560785+00:00",
+  "decision_statistic": "Isolated two-block bootstrap of (v7, fresh) on the refit scale from tank/scripted/live.py at 33e3171002a154a945d362228be1a3d98d2f07d5. The four-block call and the fixed s=1000 call are sensitivity. The decision statistic is the refit, not the frozen 2130 label and not the first-50 gate.",
+  "sufficiency": "Fresh n >= 50.",
+  "frozen_v7_last50": 2130,
+  "frozen_v7_note": "2130 is the v7 last-50 point from the later cycles at s=1000. It is not the first-50 gate (v7 2120 vs first50 sc1 3200). On this board the same block at fixed s=1000 rates 2120.",
+  "keep_unless": [
+   "A. Correctness emergency: a decision fault, an outcome fault, or a source hash other than ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf on a succeeded MAIN tank export created at or after 2026-11-08T00:15:08.233204Z.",
+   "B. Regression: that fresh window has at least 50 jobs, its isolated point rating is below refit v7, and the one-sided 90% lower bound of (v7 - fresh) is above 0 on isolated seed 7 and isolated seed 11.",
+   "C. A new controller only after its own pre-registered offline measurement, and then only by a TEST post. sc2 DESIGN #2 stays parked until Jacky's own-words GO. This cycle does not start it."
+  ],
+  "not_used": [
+   "Platform rank or rating drift is not the rollback statistic.",
+   "The recorded first-50 gate is not re-declared and is not replaced with a four-hour subset.",
+   "The sc2 offline FAIL is not a live claim.",
+   "game5000 version-rating history is not evidence.",
+   "The public newest-1000 feed is not the match source."
+  ],
+  "v7_window": [
+   "2026-11-06T00:55:03.223805+00:00",
+   "2026-11-06T05:05:03.030117+00:00"
+  ],
+  "fresh_window": [
+   "2026-11-08T00:15:08.233204+00:00",
+   "2026-11-08T04:05:06.990475+00:00"
+  ],
+  "prior_ledger_last_job": "e0c0f964-0639-457e-85bf-eeaf018b894a",
+  "prior_ledger_last_created_at": "2026-11-08T00:15:08.233203+00:00",
+  "result": "A did not fire. All 46 fresh matches, and the two succeeded matches hashed after the freeze, have source hash ea180f6d…, version id d7d4a927-d205-4c3b-a7f6-eb753309e16d, speech sc1, decision faults 0, and outcome faults 0. B did not fire: fresh n=46 is short of 50, the refit point rating 2220 is above refit v7 2100, and the isolated v7_minus_block_lower90 is -470 on seed 7 and -480 on seed 11. At fixed s=1000 the v7 block rates 2120 and the fresh window rates 2210; the isolated v7_minus_block_lower90 is -500 on seed 7 and -510 on seed 11. Holding the comparison value at 2130 on the refit-scale fresh samples gives delta +90 and a (2130 - fresh) lower bound of -340 on seed 7 and -350 on seed 11. C was not opened. Decision KEEP."
+ },
+ "method": {
+  "tool": "tank.scripted.live.rate",
+  "tool_commit": "33e3171002a154a945d362228be1a3d98d2f07d5",
+  "tool_path": "tank/scripted/live.py",
+  "implementation_note": "Same grid and bootstrap as tank/scripted/live.py rate: scale 50..2000 step 25, rating 0..4500 step 10, 300 bootstraps, seeds 7 and 11. Opponent ratings are fixed at the frozen board. This cycle ran that arithmetic in the cycle script; it did not edit live.py. Replaying the stored 640 jobs on the 08:18 HKT board reproduced that cycle's scale 925, 3839 pairs, and isolated point ratings before this refit: v7 2110, fresh n=137 rating 2110, seed 7 (v7 - fresh) lower bound -300, seed 11 lower bound -310.",
+  "boots": 300,
+  "primary_seed": 7,
+  "fresh_seed": 11,
+  "job_order": "created_at ascending",
+  "windows_half_open": true,
+  "dataset": "Authenticated mine=true succeeded tank jobs, 686 with results, 2026-11-05T18:40:08.688429+00:00 through 2026-11-08T04:05:06.990474+00:00.",
+  "board_fetched_at": "2026-11-08T04:07:38.052052+00:00",
+  "board_entries": 286,
+  "primary_scale_s": 850.0,
+  "scale_jobs": 686,
+  "scale_pairs": 4115,
+  "duplicate_display_names": [
+   "test1",
+   "test2",
+   "Kenny && DSH",
+   "baseline"
+  ],
+  "duplicate_name_rule": "The board map keeps the later row. Exclusion sensitivity keeps the refit scale and does not refit it.",
+  "dupes": [
+   {
+    "name": "test1",
+    "earlier": {
+     "rank": 64,
+     "rating": 2883.16,
+     "entry_id": "ac4c03fe-633a-47ca-9e08-f449aa51929c"
+    },
+    "later": {
+     "rank": 244,
+     "rating": 1715.46,
+     "entry_id": "d92d9243-b25d-4909-ad90-6e53db04bb5b"
+    }
+   },
+   {
+    "name": "test2",
+    "earlier": {
+     "rank": 157,
+     "rating": 2197.94,
+     "entry_id": "24263846-63ca-4b32-91ff-f5fb881e51db"
+    },
+    "later": {
+     "rank": 250,
+     "rating": 1678.78,
+     "entry_id": "eaa15fd6-dab3-4c5d-83a4-f9778db0ddea"
+    }
+   },
+   {
+    "name": "Kenny && DSH",
+    "earlier": {
+     "rank": 206,
+     "rating": 1995.13,
+     "entry_id": "7b7151f9-512e-4283-8b73-9a1acd12a143"
+    },
+    "later": {
+     "rank": 277,
+     "rating": 1000.0,
+     "entry_id": "8cd33f7c-02f1-4900-b8e7-51449ee52334"
+    }
+   },
+   {
+    "name": "baseline",
+    "earlier": {
+     "rank": 45,
+     "rating": 2967.51,
+     "entry_id": "994383ed-7f1b-4d13-a2b4-a44c126fa6a5"
+    },
+    "later": {
+     "rank": 285,
+     "rating": 412.71,
+     "entry_id": "eafffead-a2df-4648-8363-516c4ec7c941"
+    }
+   }
+  ]
+ },
+ "hashes": {
+  "new_in_rate": 46,
+  "ordinals": [
+   516,
+   561
+  ],
+  "combined_with_prior_515": 561,
+  "hashed_after_freeze": 2,
+  "combined_hashed_sc1": 563,
+  "bad_hash": 0,
+  "bad_version": 0,
+  "decision_faults": 0,
+  "outcome_faults": 0,
+  "incomplete": 0,
+  "missing_opponent_ratings": 0,
+  "tail_e0c0f964_sha256_matched": "1ab9c0cd2b6d1630983f990f141d0dc228038dca308f0ac253757757c4175837",
+  "tail_e0c0f964_bytes": 354867,
+  "parser_reproduced_e0c0f964": true,
+  "after_freeze": [
+   {
+    "id": "5eff026d-9d2f-494e-9207-798ccbf68ba4",
+    "status": "running",
+    "created_at": "2026-11-08T04:20:24.364534+00:00",
+    "error": null,
+    "rated": true
+   },
+   {
+    "id": "3c8fd3d5-f503-4158-91ef-7be107f6e61f",
+    "status": "succeeded",
+    "created_at": "2026-11-08T04:15:07.263543+00:00",
+    "rated": true,
+    "place": 4,
+    "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+    "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "export_complete": true,
+    "speech": [
+     "sc1"
+    ],
+    "early_naked_center": false,
+    "training_file_sha256": "f07681e7183ca08b0ca5cb272265ba598cf1c702642cc036858e5b60311bf0a3",
+    "training_file_bytes": 270130,
+    "training_x_request_id": "a287cb98aa0043bf8e6de51e0b96567e",
+    "in_rate": false
+   },
+   {
+    "id": "dc9d8d24-f3b5-4bbf-b0d5-b55f4158c9fb",
+    "status": "succeeded",
+    "created_at": "2026-11-08T04:10:17.899934+00:00",
+    "rated": true,
+    "place": 1,
+    "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+    "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "export_complete": true,
+    "speech": [
+     "sc1"
+    ],
+    "early_naked_center": false,
+    "training_file_sha256": "58a2f8021d09bd4bfb4333b21a0b250777ef9c0890d1c29606418b25ae1a2712",
+    "training_file_bytes": 336922,
+    "training_x_request_id": "9c44a1ef5963432396365d7bbdb97264",
+    "in_rate": false
+   }
+  ]
+ },
+ "rates": {
+  "scale_s": 850.0,
+  "scale_pairs": 4115,
+  "scale_jobs": 686,
+  "isolated_seed7": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2100.0,
+    "ci90": [
+     1770.0,
+     2440.0
+    ]
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-08T00:15:08.233204+00:00",
+     "2026-11-08T04:05:06.990475+00:00"
+    ],
+    "n": 46,
+    "mean_place": 2.5217391304347827,
+    "rating": 2220.0,
+    "ci90": [
+     1900.0,
+     2540.0
+    ],
+    "vs_v7": {
+     "diff": 120.0,
+     "lower90_one_sided": -260.0,
+     "pass": false,
+     "v7_minus_block_lower90": -470.0
+    }
+   }
+  },
+  "constant_2130_seed7": {
+   "fresh_point": 2220.0,
+   "delta_vs_2130": 90.0,
+   "lower90_fresh_minus_2130": -150.0,
+   "lower90_2130_minus_fresh": -340.0
+  },
+  "isolated_seed11": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2100.0,
+    "ci90": [
+     1780.0,
+     2440.0
+    ]
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-08T00:15:08.233204+00:00",
+     "2026-11-08T04:05:06.990475+00:00"
+    ],
+    "n": 46,
+    "mean_place": 2.5217391304347827,
+    "rating": 2220.0,
+    "ci90": [
+     1910.0,
+     2520.0
+    ],
+    "vs_v7": {
+     "diff": 120.0,
+     "lower90_one_sided": -230.0,
+     "pass": false,
+     "v7_minus_block_lower90": -480.0
+    }
+   }
+  },
+  "constant_2130_seed11": {
+   "lower90_fresh_minus_2130": -160.0,
+   "lower90_2130_minus_fresh": -350.0
+  },
+  "s1000_isolated_seed7": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1740.0,
+     2520.0
+    ]
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-08T00:15:08.233204+00:00",
+     "2026-11-08T04:05:06.990475+00:00"
+    ],
+    "n": 46,
+    "mean_place": 2.5217391304347827,
+    "rating": 2210.0,
+    "ci90": [
+     1850.0,
+     2590.0
+    ],
+    "vs_v7": {
+     "diff": 90.0,
+     "lower90_one_sided": -350.0,
+     "pass": false,
+     "v7_minus_block_lower90": -500.0
+    }
+   }
+  },
+  "s1000_isolated_seed11": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1750.0,
+     2530.0
+    ]
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-08T00:15:08.233204+00:00",
+     "2026-11-08T04:05:06.990475+00:00"
+    ],
+    "n": 46,
+    "mean_place": 2.5217391304347827,
+    "rating": 2210.0,
+    "ci90": [
+     1860.0,
+     2570.0
+    ],
+    "vs_v7": {
+     "diff": 90.0,
+     "lower90_one_sided": -320.0,
+     "pass": false,
+     "v7_minus_block_lower90": -510.0
+    }
+   }
+  },
+  "four_block_seed7": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2100.0,
+    "ci90": [
+     1770.0,
+     2410.0
+    ]
+   },
+   "b1": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T05:05:03.030117+00:00",
+     "2026-11-06T09:15:06.802403+00:00"
+    ],
+    "n": 50,
+    "mean_place": 1.74,
+    "rating": 3130.0,
+    "ci90": [
+     2790.0,
+     3490.0
+    ],
+    "vs_v7": {
+     "diff": 1030.0,
+     "lower90_one_sided": 660.0,
+     "pass": true,
+     "v7_minus_block_lower90": -1390.0
+    }
+   },
+   "sc1_all": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T05:05:03.030117+00:00",
+     "2026-11-08T04:05:06.990475+00:00"
+    ],
+    "n": 561,
+    "mean_place": 2.4705882352941178,
+    "rating": 2370.0,
+    "ci90": [
+     2290.0,
+     2450.0
+    ],
+    "vs_v7": {
+     "diff": 270.0,
+     "lower90_one_sided": 20.0,
+     "pass": true,
+     "v7_minus_block_lower90": -530.0
+    }
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-08T00:15:08.233204+00:00",
+     "2026-11-08T04:05:06.990475+00:00"
+    ],
+    "n": 46,
+    "mean_place": 2.5217391304347827,
+    "rating": 2220.0,
+    "ci90": [
+     1910.0,
+     2510.0
+    ],
+    "vs_v7": {
+     "diff": 120.0,
+     "lower90_one_sided": -210.0,
+     "pass": false,
+     "v7_minus_block_lower90": -450.0
+    }
+   }
+  },
+  "four_block_seed11": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2100.0,
+    "ci90": [
+     1770.0,
+     2420.0
+    ]
+   },
+   "b1": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T05:05:03.030117+00:00",
+     "2026-11-06T09:15:06.802403+00:00"
+    ],
+    "n": 50,
+    "mean_place": 1.74,
+    "rating": 3130.0,
+    "ci90": [
+     2810.0,
+     3430.0
+    ],
+    "vs_v7": {
+     "diff": 1030.0,
+     "lower90_one_sided": 650.0,
+     "pass": true,
+     "v7_minus_block_lower90": -1410.0
+    }
+   },
+   "sc1_all": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T05:05:03.030117+00:00",
+     "2026-11-08T04:05:06.990475+00:00"
+    ],
+    "n": 561,
+    "mean_place": 2.4705882352941178,
+    "rating": 2370.0,
+    "ci90": [
+     2290.0,
+     2440.0
+    ],
+    "vs_v7": {
+     "diff": 270.0,
+     "lower90_one_sided": -10.0,
+     "pass": false,
+     "v7_minus_block_lower90": -540.0
+    }
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-08T00:15:08.233204+00:00",
+     "2026-11-08T04:05:06.990475+00:00"
+    ],
+    "n": 46,
+    "mean_place": 2.5217391304347827,
+    "rating": 2220.0,
+    "ci90": [
+     1950.0,
+     2520.0
+    ],
+    "vs_v7": {
+     "diff": 120.0,
+     "lower90_one_sided": -240.0,
+     "pass": false,
+     "v7_minus_block_lower90": -490.0
+    }
+   }
+  },
+  "duplicate_exclusion_seed7": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 44,
+    "mean_place": 2.4318181818181817,
+    "rating": 2070.0,
+    "ci90": [
+     1690.0,
+     2380.0
+    ]
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-08T00:15:08.233204+00:00",
+     "2026-11-08T04:05:06.990475+00:00"
+    ],
+    "n": 45,
+    "mean_place": 2.533333333333333,
+    "rating": 2210.0,
+    "ci90": [
+     1850.0,
+     2550.0
+    ],
+    "vs_v7": {
+     "diff": 140.0,
+     "lower90_one_sided": -220.0,
+     "pass": false,
+     "v7_minus_block_lower90": -530.0
+    }
+   }
+  },
+  "duplicate_exclusion_seed11": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 44,
+    "mean_place": 2.4318181818181817,
+    "rating": 2070.0,
+    "ci90": [
+     1750.0,
+     2420.0
+    ]
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-08T00:15:08.233204+00:00",
+     "2026-11-08T04:05:06.990475+00:00"
+    ],
+    "n": 45,
+    "mean_place": 2.533333333333333,
+    "rating": 2210.0,
+    "ci90": [
+     1890.0,
+     2500.0
+    ],
+    "vs_v7": {
+     "diff": 140.0,
+     "lower90_one_sided": -260.0,
+     "pass": false,
+     "v7_minus_block_lower90": -510.0
+    }
+   }
+  },
+  "opponent_mean": {
+   "v7": {
+    "n": 50,
+    "mean_opponent_rating": 1961.12,
+    "rated_opponents": 150
+   },
+   "sc1_all": {
+    "n": 561,
+    "mean_opponent_rating": 2335.5,
+    "rated_opponents": 1683
+   },
+   "fresh": {
+    "n": 46,
+    "mean_opponent_rating": 2242.18,
+    "rated_opponents": 138
+   }
+  }
+ },
+ "early_naked_center": {
+  "n": 13,
+  "window_n": 46,
+  "skillCd_min": 10,
+  "skillCd_max": 75,
+  "skillCd_mean": 36.84615384615385,
+  "skillCd_zero": 0,
+  "shield_effect_up": 0,
+  "by_place": {
+   "3": 3,
+   "4": 4,
+   "2": 5,
+   "1": 1
+  },
+  "after_freeze_early": 0,
+  "after_freeze_n": 2
+ },
+ "place_table": {
+  "1": {
+   "n": 11,
+   "mean_stars": 10.090909090909092,
+   "mean_kills": 3.5454545454545454,
+   "mean_deaths": 1.7272727272727273,
+   "mean_lives": 1.2727272727272727,
+   "mean_score": 33.36363636363637,
+   "early": 1,
+   "mean_first_death_tick": 452.8181818181818,
+   "mean_stars_at_first_death": 3.090909090909091,
+   "mean_rejected": 13.363636363636363,
+   "deaths": 19,
+   "deaths_hp1": 19
+  },
+  "2": {
+   "n": 12,
+   "mean_stars": 5.666666666666667,
+   "mean_kills": 2.5,
+   "mean_deaths": 1.8333333333333333,
+   "mean_lives": 1.1666666666666667,
+   "mean_score": 21.166666666666668,
+   "early": 5,
+   "mean_first_death_tick": 237.91666666666666,
+   "mean_stars_at_first_death": 1.0,
+   "mean_rejected": 9.833333333333334,
+   "deaths": 22,
+   "deaths_hp1": 22
+  },
+  "3": {
+   "n": 11,
+   "mean_stars": 4.0,
+   "mean_kills": 2.727272727272727,
+   "mean_deaths": 1.9090909090909092,
+   "mean_lives": 1.0909090909090908,
+   "mean_score": 18.363636363636363,
+   "early": 3,
+   "mean_first_death_tick": 281.0,
+   "mean_stars_at_first_death": 1.0909090909090908,
+   "mean_rejected": 12.090909090909092,
+   "deaths": 21,
+   "deaths_hp1": 19
+  },
+  "4": {
+   "n": 12,
+   "mean_stars": 2.5,
+   "mean_kills": 1.4166666666666667,
+   "mean_deaths": 2.0,
+   "mean_lives": 1.0,
+   "mean_score": 11.25,
+   "early": 4,
+   "mean_first_death_tick": 217.66666666666666,
+   "mean_stars_at_first_death": 0.75,
+   "mean_rejected": 11.25,
+   "deaths": 24,
+   "deaths_hp1": 23
+  }
+ },
+ "standings": {
+  "start": {
+   "current_version": {
+    "number": 8,
+    "code_hash_short": "ea180f6d482e",
+    "created_at": "2026-11-06T05:01:05.564344+00:00"
+   },
+   "standing": {
+    "rank": 146,
+    "rating": 2261.31,
+    "games": 7140,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 30,
+    "metric": {
+     "kind": "rating",
+     "value": 2261.31,
+     "unit": "rating"
+    }
+   },
+   "queue": {
+    "state": "queued",
+    "pending": 1
+   },
+   "round_match": {
+    "round_id": "1a74932c-ca85-456c-9bcc-79c27b1ea22c",
+    "round_start_at": "2026-11-08T04:00:00+00:00",
+    "round_end_at": "2026-11-08T04:05:00+00:00",
+    "round_state": "running",
+    "state": "queued",
+    "reason_code": null,
+    "job_id": "c40b4dff-263d-4fad-9fd5-d440c0629dbd",
+    "job_created_at": "2026-11-08T04:00:22.441937+00:00",
+    "assigned_at": "2026-11-08T04:00:22.441937+00:00",
+    "version": {
+     "number": 8,
+     "code_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+     "code_hash_short": "ea180f6d482e"
+    },
+    "role": 0,
+    "message": null,
+    "message_en": null
+   }
+  },
+  "final": {
+   "current_version": {
+    "number": 8,
+    "code_hash_short": "ea180f6d482e",
+    "created_at": "2026-11-06T05:01:05.564344+00:00"
+   },
+   "standing": {
+    "rank": 146,
+    "rating": 2258.52,
+    "games": 7144,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 30,
+    "metric": {
+     "kind": "rating",
+     "value": 2258.52,
+     "unit": "rating"
+    }
+   },
+   "queue": {
+    "state": "running",
+    "pending": 0
+   },
+   "round_match": {
+    "round_id": "a562bb3c-c034-4fe7-83c0-6d053dbde46b",
+    "round_start_at": "2026-11-08T04:20:00+00:00",
+    "round_end_at": "2026-11-08T04:25:00+00:00",
+    "round_state": "running",
+    "state": "running",
+    "reason_code": null,
+    "job_id": "5eff026d-9d2f-494e-9207-798ccbf68ba4",
+    "job_created_at": "2026-11-08T04:20:24.364534+00:00",
+    "assigned_at": "2026-11-08T04:20:24.364534+00:00",
+    "version": {
+     "number": 8,
+     "code_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+     "code_hash_short": "ea180f6d482e"
+    },
+    "role": 0,
+    "message": null,
+    "message_en": null
+   }
+  },
+  "prior_cycle": {
+   "rank": 146,
+   "rating": 2267.17,
+   "games": 7096,
+   "read": "2026-11-08T00:18:37Z"
+  },
+  "board_row_at_freeze": {
+   "entry_id": "d05deaff-2e64-441d-99d7-b15961451d3d",
+   "display_name": "jacky-wong9273",
+   "rank": 145,
+   "rating": 2262.97,
+   "win_rate_percent": 30,
+   "is_mine": true
+  },
+  "closing_top5": {
+   "fetched_at": "2026-11-08T04:22:49.846339+00:00",
+   "x_request_id": "259a7766c75649a29be20e1b6f574976",
+   "total": 287,
+   "top5": [
+    {
+     "rank": 1,
+     "display_name": "duckduck",
+     "rating": 3837.38,
+     "entry_id": "d0526f5f-dad5-4aa9-912f-512f3ba7b06a"
+    },
+    {
+     "rank": 2,
+     "display_name": "爆你缸",
+     "rating": 3633.16,
+     "entry_id": "6fa38331-7902-4343-8990-73891232f106"
+    },
+    {
+     "rank": 3,
+     "display_name": "時來運到",
+     "rating": 3612.84,
+     "entry_id": "9253854f-e8c4-4342-afb8-6f1d9298a7bf"
+    },
+    {
+     "rank": 4,
+     "display_name": "我唔係好似同你好熟",
+     "rating": 3600.22,
+     "entry_id": "aeb576b7-b3a5-4e9a-b297-dc53d6bda3f0"
+    },
+    {
+     "rank": 5,
+     "display_name": "侯賽因想偷我雞？",
+     "rating": 3573.46,
+     "entry_id": "d2a6f4d7-7ef0-48cc-8cb2-c652d1d5aad5"
+    }
+   ],
+   "mine": {
+    "entry_id": "d05deaff-2e64-441d-99d7-b15961451d3d",
+    "display_name": "jacky-wong9273",
+    "rank": 146,
+    "rating": 2258.52,
+    "win_rate_percent": 30,
+    "is_mine": true
+   },
+   "gap_to_fifth": 1314.94
+  }
+ },
+ "next_cycle": {
+  "fresh_start_exclusive_created_at": "2026-11-08T04:15:07.263544+00:00",
+  "last_hashed_id": "3c8fd3d5-f503-4158-91ef-7be107f6e61f",
+  "unhashed_running_at_close": "5eff026d-9d2f-494e-9207-798ccbf68ba4",
+  "keep_unless": "A hash or fault other than ea180f6d on a succeeded MAIN export, or a fresh window of jobs created at or after 2026-11-08T04:15:07.263544Z with n>=50 whose point rating is below the refit v7 and whose isolated v7-minus-fresh lower bound is above 0 on seeds 7 and 11. The frozen comparison value for that v7 block at s=1000 remains separate from the first-50 gate of 2120/3200. On this board that fixed-scale v7 point was 2120, not the older 2130 label. A new controller still needs its own offline measurement before any TEST post. sc2 DESIGN #2 stays parked until Jacky's own-words GO."
+ }
+}

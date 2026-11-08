@@ -1,0 +1,1102 @@
+{
+ "kind": "poker_readonly_health",
+ "cycle": "2026-11-08 ~12:00-12:22 HKT",
+ "mutation": false,
+ "autonomy": "Poker autonomous improvement stays off until an initial v11 is verifiably live on MAIN with a matching version and code hash. This read does not change code, the tip, TEST, or any poker PR. Draft PR #125 was not merged. MAIN v10 stays read-only.",
+ "main": {
+  "version": 10,
+  "code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "code_hash_short": "9fb1d1cdee0b",
+  "version_source": {
+   "http": 200,
+   "x_request_id": "383d6a0693e040479694735603adc056",
+   "fetched_at": "2026-11-08T04:07:46.336545+00:00",
+   "number": 10,
+   "created_at": "2026-10-26T08:08:42.275352+00:00",
+   "notes": "MAIN tip v10 net3_h505000_mbb+96 code_hash 9fb1d1cdee0b6443 Jacky OVERRIDE skip TEST",
+   "code_hash_short": "9fb1d1cdee0b",
+   "source_bytes": 1184992,
+   "source_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "local_bytes": 1184992,
+   "local_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "match": true
+  },
+  "standing_at_start": {
+   "current_version": {
+    "number": 10,
+    "code_hash_short": "9fb1d1cdee0b",
+    "created_at": "2026-10-26T08:08:42.275352+00:00"
+   },
+   "standing": {
+    "rank": 227,
+    "rating": 1259.68,
+    "games": 3574,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 27,
+    "metric": {
+     "kind": "rating",
+     "value": 1259.68,
+     "unit": "rating"
+    }
+   },
+   "queue": {
+    "state": "running",
+    "pending": 0
+   },
+   "round_match": {
+    "round_id": "24402ba0-52f1-4e13-b48d-9393bbd53aff",
+    "round_start_at": "2026-11-08T04:00:00+00:00",
+    "round_end_at": "2026-11-08T04:10:00+00:00",
+    "round_state": "running",
+    "state": "running",
+    "reason_code": null,
+    "job_id": "656dabf5-68a7-4ab0-b9e8-a520dc9e1029",
+    "job_created_at": "2026-11-08T04:00:01.479834+00:00",
+    "assigned_at": "2026-11-08T04:00:01.479834+00:00",
+    "version": {
+     "number": 10,
+     "code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+     "code_hash_short": "9fb1d1cdee0b"
+    },
+    "role": 0,
+    "message": null,
+    "message_en": null
+   }
+  },
+  "standing_at_final": {
+   "current_version": {
+    "number": 10,
+    "code_hash_short": "9fb1d1cdee0b",
+    "created_at": "2026-10-26T08:08:42.275352+00:00"
+   },
+   "standing": {
+    "rank": 222,
+    "rating": 1279.3,
+    "games": 3576,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 27,
+    "metric": {
+     "kind": "rating",
+     "value": 1279.3,
+     "unit": "rating"
+    }
+   },
+   "queue": {
+    "state": "running",
+    "pending": 0
+   },
+   "round_match": {
+    "round_id": "c74058b0-3db0-421f-99af-c923b03f9eeb",
+    "round_start_at": "2026-11-08T04:20:00+00:00",
+    "round_end_at": "2026-11-08T04:30:00+00:00",
+    "round_state": "running",
+    "state": "running",
+    "reason_code": null,
+    "job_id": "9e6f44cc-ac6b-4b99-9854-6bdb4d599b71",
+    "job_created_at": "2026-11-08T04:20:01.736059+00:00",
+    "assigned_at": "2026-11-08T04:20:01.736059+00:00",
+    "version": {
+     "number": 10,
+     "code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+     "code_hash_short": "9fb1d1cdee0b"
+    },
+    "role": 0,
+    "message": null,
+    "message_en": null
+   }
+  },
+  "closing_board": {
+   "fetched_at": "2026-11-08T04:22:52.861120+00:00",
+   "x_request_id": "435471aa7b214ccfa85fb684b6ead61d",
+   "total": 258,
+   "top5": [
+    {
+     "rank": 1,
+     "display_name": "gui",
+     "rating": 2494.27,
+     "entry_id": "263275f8-5dc2-4e76-a573-e4a9383c68f0"
+    },
+    {
+     "rank": 2,
+     "display_name": "gogogo",
+     "rating": 2422.42,
+     "entry_id": "71bba7ba-91f0-458a-9795-095867cd5c47"
+    },
+    {
+     "rank": 3,
+     "display_name": "侯賽因想偷我雞？",
+     "rating": 2416.42,
+     "entry_id": "1793c2a2-0309-4ada-b684-63f7b36033f2"
+    },
+    {
+     "rank": 4,
+     "display_name": "duckduck",
+     "rating": 2370.09,
+     "entry_id": "348c573c-f678-4610-847d-c33f53bc334a"
+    },
+    {
+     "rank": 5,
+     "display_name": "Isidore Chan",
+     "rating": 2368.15,
+     "entry_id": "06bed5b1-8e7a-43fa-9f83-9f0ff60b8640"
+    }
+   ],
+   "mine": {
+    "entry_id": "f92cec8b-0753-4df0-81db-eeace0504d94",
+    "display_name": "jacky-wong9273",
+    "rank": 222,
+    "rating": 1288.51,
+    "win_rate_percent": 27,
+    "is_mine": true
+   }
+  }
+ },
+ "since_prior": {
+  "n": 23,
+  "start": "2026-11-08T00:20:01.920378+00:00",
+  "end": "2026-11-08T04:00:01.479834+00:00",
+  "first_id": "ba67ea5e-d74d-406d-b0ac-4c1084b23d08",
+  "last_id": "656dabf5-68a7-4ab0-b9e8-a520dc9e1029",
+  "mean_mbb_per_hand": 339.431,
+  "median_mbb_per_hand": 504.167,
+  "min_mbb_per_hand": -3051.167,
+  "max_mbb_per_hand": 4759.958,
+  "negative_jobs": 9,
+  "mean_place": 3.347826086956522,
+  "place_hist": {
+   "2": 7,
+   "6": 5,
+   "1": 4,
+   "3": 2,
+   "4": 2,
+   "5": 3
+  },
+  "hands_with_preflop_decision": 5385,
+  "vpip_hands": 1305,
+  "pfr_hands": 1279,
+  "premium_hands": 119,
+  "premium_folds": 0,
+  "decision_fault_rows": 0,
+  "export_complete": 23,
+  "source_hashes": {
+   "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc": 23
+  },
+  "version_ids": {
+   "89f7b5cd-ba58-4dba-bb46-ac89de26d070": 23
+  },
+  "cutoff_exclusive": "2026-11-08T00:10:01.619554+00:00",
+  "prior_last_id": "ac955a77-e97c-4978-91d0-17f93ae2883f"
+ },
+ "after_freeze": [
+  {
+   "id": "d8252ee5-978a-412f-a611-04e12a4a32ba",
+   "created_at": "2026-11-08T04:10:07.740707+00:00",
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "training_file_sha256": "c7c68fb9c8eb935a68ea77056857943de56d5cc339318bfdd013d36184280b38",
+   "training_file_bytes": 352207,
+   "training_x_request_id": "26a276d19d084653b3897d2fcd0dcae5",
+   "in_rate": false,
+   "place": 1,
+   "mbb_per_hand": 678.625,
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 225,
+   "vpip_hands": 59,
+   "pfr_hands": 59,
+   "premium_hands": 4,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "first_actions": {
+    "fold": 166,
+    "raise": 59
+   },
+   "export_complete": true,
+   "export_sha256": "83fed834b8eea5e8214715a24b97b63f24a4da3ec643c4a1a107978307c0e78e"
+  },
+  {
+   "id": "9e6f44cc-ac6b-4b99-9854-6bdb4d599b71",
+   "created_at": "2026-11-08T04:20:01.736059+00:00",
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "training_file_sha256": "c71f4e81ccfcd3c15998e8bc2a0d9a3e565c818035f10cf1e1121b74053e90b0",
+   "training_file_bytes": 454214,
+   "training_x_request_id": "8024e7f64c0d4107810880dfb858dff7",
+   "in_rate": false,
+   "place": 1,
+   "mbb_per_hand": 2871.917,
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 232,
+   "vpip_hands": 64,
+   "pfr_hands": 64,
+   "premium_hands": 5,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "first_actions": {
+    "fold": 167,
+    "raise": 64,
+    "check": 1
+   },
+   "export_complete": true,
+   "export_sha256": "a5a71cd0c137873456dea0f7f69629d63043127c0aa4f89a5acc18a53ee36997"
+  }
+ ],
+ "trailing_4h": {
+  "n": 25,
+  "start": "2026-11-08T00:20:01.920378+00:00",
+  "end": "2026-11-08T04:20:01.736059+00:00",
+  "first_id": "ba67ea5e-d74d-406d-b0ac-4c1084b23d08",
+  "last_id": "9e6f44cc-ac6b-4b99-9854-6bdb4d599b71",
+  "mean_mbb_per_hand": 454.298,
+  "median_mbb_per_hand": 589.708,
+  "min_mbb_per_hand": -3051.167,
+  "max_mbb_per_hand": 4759.958,
+  "negative_jobs": 9,
+  "mean_place": 3.16,
+  "place_hist": {
+   "2": 7,
+   "6": 5,
+   "1": 6,
+   "3": 2,
+   "4": 2,
+   "5": 3
+  },
+  "hands_with_preflop_decision": 5842,
+  "vpip_hands": 1428,
+  "pfr_hands": 1402,
+  "premium_hands": 128,
+  "premium_folds": 0,
+  "decision_fault_rows": 0,
+  "export_complete": 25,
+  "source_hashes": {
+   "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc": 25
+  },
+  "version_ids": {
+   "89f7b5cd-ba58-4dba-bb46-ac89de26d070": 25
+  },
+  "note": "Hash-verified jobs whose created_at is within 4 hours of the last hash-verified job this cycle, 9e6f44cc at 2026-11-08T04:20:01.736059Z. That set is the 23 jobs after ac955a77 plus the two jobs hashed after the 04:00Z freeze."
+ },
+ "reverified_prior_tails": [
+  {
+   "id": "ac955a77-e97c-4978-91d0-17f93ae2883f",
+   "training_file_sha256": "630aebd6606bbf6ae019bebf0286d0a2ca21bc4d517d4333720064faa047a185",
+   "training_file_bytes": 489595,
+   "matched_prior_file": true,
+   "parser_reproduced_prior_counts": true
+  },
+  {
+   "id": "de4509ca-8b98-462a-9187-468309969fae",
+   "training_file_sha256": "aa6339926b94e42b2216d77de4b70a0cc71eab54f2960e82c5d1135039ce6ffc",
+   "training_file_bytes": 446359,
+   "training_x_request_id": "b5e1c633110a48238137e4a5140ae8ca",
+   "matched_prior_file": true
+  }
+ ],
+ "jobs": [
+  {
+   "id": "ba67ea5e-d74d-406d-b0ac-4c1084b23d08",
+   "created_at": "2026-11-08T00:20:01.920378+00:00",
+   "place": 2,
+   "mbb_per_hand": 1393.292,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 240,
+   "vpip_hands": 63,
+   "pfr_hands": 63,
+   "premium_hands": 8,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "b52545057dcc9d2c2fc84bfd51cbbfd42fffa8b7f6e501af485338b63edc180f",
+   "training_file_bytes": 720414,
+   "export_complete": true,
+   "export_sha256": "348f275c1f5cc446428c52b27b0ac33c4a4a38ba38c6be2ae12e5d6bbdfba1e3",
+   "training_x_request_id": "a812a575c7574c80a2ebac0afebb4eb6",
+   "training_fetched_at": "2026-11-08T04:14:52.395415+00:00",
+   "first_actions": {
+    "fold": 164,
+    "raise": 63,
+    "check": 13
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/ba67ea5e-d74d-406d-b0ac-4c1084b23d08/training.jsonl"
+  },
+  {
+   "id": "5aa16829-2a29-4109-a13c-4141b34ed627",
+   "created_at": "2026-11-08T00:30:01.602015+00:00",
+   "place": 6,
+   "mbb_per_hand": -3051.167,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 234,
+   "vpip_hands": 62,
+   "pfr_hands": 62,
+   "premium_hands": 6,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "73fd7673654c59b78cdd06ea67bd00278f242d45818d629c94b89f56e5f1720d",
+   "training_file_bytes": 512830,
+   "export_complete": true,
+   "export_sha256": "e08d5cf4c21975ea09d2c5c0df75edf89cfbf689eaa4b393c99f05d7d3d77eaa",
+   "training_x_request_id": "337aa562f6e64ced98aca16edc77017c",
+   "training_fetched_at": "2026-11-08T04:15:20.629491+00:00",
+   "first_actions": {
+    "fold": 171,
+    "raise": 62,
+    "check": 1
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/5aa16829-2a29-4109-a13c-4141b34ed627/training.jsonl"
+  },
+  {
+   "id": "addc748a-5ae4-451e-aefb-184e6e69bbff",
+   "created_at": "2026-11-08T00:40:07.900637+00:00",
+   "place": 1,
+   "mbb_per_hand": 589.708,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 234,
+   "vpip_hands": 57,
+   "pfr_hands": 57,
+   "premium_hands": 5,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "9c5facf3579c1ac9db3f96b7d506d8d4ae1910ad3c76d1fb98afa3954015089f",
+   "training_file_bytes": 416757,
+   "export_complete": true,
+   "export_sha256": "15d4aab8494cad80306727ce7f19e490f33d7647066ab85f81f627ca3a5f4315",
+   "training_x_request_id": "ef499022451a4e25b5c9c8402adc2386",
+   "training_fetched_at": "2026-11-08T04:13:49.718635+00:00",
+   "first_actions": {
+    "fold": 175,
+    "check": 2,
+    "raise": 57
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/addc748a-5ae4-451e-aefb-184e6e69bbff/training.jsonl"
+  },
+  {
+   "id": "4c466ae2-869f-4c59-b3e9-bbe16859be92",
+   "created_at": "2026-11-08T00:50:01.579859+00:00",
+   "place": 6,
+   "mbb_per_hand": -1434.375,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 220,
+   "vpip_hands": 50,
+   "pfr_hands": 50,
+   "premium_hands": 6,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "0e5a3d1b65071a27a46e7f216c22ead77ec91664a5fecc2fb9d940ba4e13d662",
+   "training_file_bytes": 420931,
+   "export_complete": true,
+   "export_sha256": "26ca98cade2aff53f31db5dd30839da69fda6f52803d0ed1496cf581bca251fa",
+   "training_x_request_id": "99f9ca099a48459d95465cdeda031358",
+   "training_fetched_at": "2026-11-08T04:13:47.423302+00:00",
+   "first_actions": {
+    "fold": 158,
+    "raise": 50,
+    "check": 12
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/4c466ae2-869f-4c59-b3e9-bbe16859be92/training.jsonl"
+  },
+  {
+   "id": "54f90cd5-7e58-43aa-b241-7af46e363fc5",
+   "created_at": "2026-11-08T01:00:01.492749+00:00",
+   "place": 3,
+   "mbb_per_hand": 90.792,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 233,
+   "vpip_hands": 54,
+   "pfr_hands": 54,
+   "premium_hands": 8,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "bf14423f756fa0dbb0d460401a7d2c3c5a943efcb1c27f9d3b37565cb2d6cdec",
+   "training_file_bytes": 461371,
+   "export_complete": true,
+   "export_sha256": "a505c8ed62a8bc284bbd94742dca51c007002eba086db822d3b907da9392e442",
+   "training_x_request_id": "ed6e5568867a4d7fa3eb998ac4ca295b",
+   "training_fetched_at": "2026-11-08T04:13:45.584970+00:00",
+   "first_actions": {
+    "fold": 175,
+    "raise": 54,
+    "check": 4
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/54f90cd5-7e58-43aa-b241-7af46e363fc5/training.jsonl"
+  },
+  {
+   "id": "5c26140a-1b2b-4a00-a1ac-cd654de59b9f",
+   "created_at": "2026-11-08T01:10:01.668419+00:00",
+   "place": 2,
+   "mbb_per_hand": 1150.417,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 231,
+   "vpip_hands": 64,
+   "pfr_hands": 61,
+   "premium_hands": 7,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "9825abf39bde191b3f638e35f10fc17beb5edd5afcb6cab17720dbfe1d3c3e49",
+   "training_file_bytes": 401223,
+   "export_complete": true,
+   "export_sha256": "52c7fbb14fedaf39d1e08f150b1dd0cea36add6124d9d7121f9f21b236b651e6",
+   "training_x_request_id": "7c50572f70c54157bdac883b5808a27a",
+   "training_fetched_at": "2026-11-08T04:13:48.001614+00:00",
+   "first_actions": {
+    "fold": 164,
+    "raise": 61,
+    "call": 3,
+    "check": 3
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/5c26140a-1b2b-4a00-a1ac-cd654de59b9f/training.jsonl"
+  },
+  {
+   "id": "b2bb304f-4197-4c66-a443-28f4694621af",
+   "created_at": "2026-11-08T01:20:08.778152+00:00",
+   "place": 4,
+   "mbb_per_hand": -100.208,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 230,
+   "vpip_hands": 59,
+   "pfr_hands": 59,
+   "premium_hands": 6,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "43b116f19036de919825d1f6615f0bb65bcad1a8abf21c70b9b25d4e1035534d",
+   "training_file_bytes": 385634,
+   "export_complete": true,
+   "export_sha256": "8d62ebcd9fd3aa09570e91a3f782d08cd00b8029473a66fd316a44ced4814e4b",
+   "training_x_request_id": "f0d341f0ceda4398ba60398d835dcfc8",
+   "training_fetched_at": "2026-11-08T04:13:24.205253+00:00",
+   "first_actions": {
+    "fold": 167,
+    "raise": 59,
+    "check": 4
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/b2bb304f-4197-4c66-a443-28f4694621af/training.jsonl"
+  },
+  {
+   "id": "b83240a9-3998-4658-bd51-e4735c1de993",
+   "created_at": "2026-11-08T01:30:01.785170+00:00",
+   "place": 1,
+   "mbb_per_hand": 859.833,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 237,
+   "vpip_hands": 63,
+   "pfr_hands": 63,
+   "premium_hands": 8,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "b92002059fa4b33857f1136158ee4ada294ed130faa5d4c3aa0904967079ce50",
+   "training_file_bytes": 450653,
+   "export_complete": true,
+   "export_sha256": "818fd39a8fb582423fa1057687018bbf542f921252e9ad92cf5b9748ef98053d",
+   "training_x_request_id": "9810ce779fbc4e1da32fc5083cd82cab",
+   "training_fetched_at": "2026-11-08T04:13:21.694200+00:00",
+   "first_actions": {
+    "fold": 171,
+    "raise": 63,
+    "check": 3
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/b83240a9-3998-4658-bd51-e4735c1de993/training.jsonl"
+  },
+  {
+   "id": "bbd5da24-5183-46c0-a0ad-e349937d032a",
+   "created_at": "2026-11-08T01:40:01.632289+00:00",
+   "place": 6,
+   "mbb_per_hand": -1331.958,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 226,
+   "vpip_hands": 52,
+   "pfr_hands": 52,
+   "premium_hands": 3,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "6e5733877d7d9aedecfcd6e6d02b8dbd81bec8f592edd86d64d68951c70f6fcc",
+   "training_file_bytes": 482974,
+   "export_complete": true,
+   "export_sha256": "272669fd08b8dac01fd8f7bc8678868096aa876053c5c8801fb48807515fc0e4",
+   "training_x_request_id": "e467824584964a29891674bc2565f058",
+   "training_fetched_at": "2026-11-08T04:13:19.613731+00:00",
+   "first_actions": {
+    "check": 5,
+    "fold": 169,
+    "raise": 52
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/bbd5da24-5183-46c0-a0ad-e349937d032a/training.jsonl"
+  },
+  {
+   "id": "1d7d30a6-2621-4496-bacf-926c991bc103",
+   "created_at": "2026-11-08T01:50:01.800293+00:00",
+   "place": 1,
+   "mbb_per_hand": 2943.0,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 238,
+   "vpip_hands": 50,
+   "pfr_hands": 49,
+   "premium_hands": 7,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "c97710a0f5793d4fb178114e4f2cb5e534e9ab9fbf0d536e92ea2e9cfc2bfd44",
+   "training_file_bytes": 500263,
+   "export_complete": true,
+   "export_sha256": "cb4ac8a93484365022c206c0ed35efd0b2741ed8b7ad220c5207f8e8727be075",
+   "training_x_request_id": "1aeffb5a504c43bb8977f34ac2af1eb7",
+   "training_fetched_at": "2026-11-08T04:14:55.479331+00:00",
+   "first_actions": {
+    "fold": 181,
+    "raise": 49,
+    "check": 7,
+    "call": 1
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/1d7d30a6-2621-4496-bacf-926c991bc103/training.jsonl"
+  },
+  {
+   "id": "209b4b63-e966-4728-8778-af1bbfff12ac",
+   "created_at": "2026-11-08T02:00:01.714436+00:00",
+   "place": 2,
+   "mbb_per_hand": 1021.333,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 240,
+   "vpip_hands": 56,
+   "pfr_hands": 56,
+   "premium_hands": 4,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "ab69e1003f6799b1bdaed3bd5bc79580a49df3d6d506f80b1ac0df386dd905b9",
+   "training_file_bytes": 563742,
+   "export_complete": true,
+   "export_sha256": "2c592a0e3fc31c693402b7f841ab1c422d64a0c5769672be10d0eee3de5b9c45",
+   "training_x_request_id": "45473117f9b8410b9fb372b102f1aae0",
+   "training_fetched_at": "2026-11-08T04:13:43.773994+00:00",
+   "first_actions": {
+    "fold": 176,
+    "raise": 56,
+    "check": 8
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/209b4b63-e966-4728-8778-af1bbfff12ac/training.jsonl"
+  },
+  {
+   "id": "83923deb-7e67-49a2-9dcc-49ff19b06393",
+   "created_at": "2026-11-08T02:10:01.624626+00:00",
+   "place": 3,
+   "mbb_per_hand": 798.458,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 238,
+   "vpip_hands": 57,
+   "pfr_hands": 57,
+   "premium_hands": 2,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "0a87ac235b114ea7282a5f390bb39777162f81e44a8664e2ef3fb1342f2fb0e0",
+   "training_file_bytes": 515991,
+   "export_complete": true,
+   "export_sha256": "10c8763bde9ebd151816d7634a8a7d6906ebd02a6310853c4b81c6a62154f7f5",
+   "training_x_request_id": "5e2b0a1353d34ed08b3af23ec0d7e600",
+   "training_fetched_at": "2026-11-08T04:13:50.962733+00:00",
+   "first_actions": {
+    "fold": 181,
+    "raise": 57
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/83923deb-7e67-49a2-9dcc-49ff19b06393/training.jsonl"
+  },
+  {
+   "id": "539ee684-b7e7-4f48-9a6d-eb9f1fa8d9ea",
+   "created_at": "2026-11-08T02:20:01.516560+00:00",
+   "place": 4,
+   "mbb_per_hand": 340.458,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 240,
+   "vpip_hands": 49,
+   "pfr_hands": 41,
+   "premium_hands": 5,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "4d8b605b80eaf960c6b3b79a414e235b9ced1a1c24f3f7e64c8b7b45aa42b548",
+   "training_file_bytes": 633723,
+   "export_complete": true,
+   "export_sha256": "9b26e108dd05c0c72e6b89dbbdcf4ed5fcbaa1b9de05261e314c24de48afd82c",
+   "training_x_request_id": "eb2cabedba21485d80a179cc68ef7154",
+   "training_fetched_at": "2026-11-08T04:12:16.473108+00:00",
+   "first_actions": {
+    "raise": 41,
+    "fold": 182,
+    "call": 8,
+    "check": 9
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/539ee684-b7e7-4f48-9a6d-eb9f1fa8d9ea/training.jsonl"
+  },
+  {
+   "id": "403fab8a-95fa-40fa-b7dc-8d4fd0f49ba7",
+   "created_at": "2026-11-08T02:30:01.587480+00:00",
+   "place": 2,
+   "mbb_per_hand": 504.167,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 237,
+   "vpip_hands": 61,
+   "pfr_hands": 60,
+   "premium_hands": 6,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "c8186a401c226ea2119da571030915a654e38f11e0967bfc1ef29817d8a06af9",
+   "training_file_bytes": 592021,
+   "export_complete": true,
+   "export_sha256": "b6e267442d9f4841e1745f72fa5b158ecd5a96e8cf53902d1e483cd7fab9c28f",
+   "training_x_request_id": "d0652079c4414fef809dc0ad9a55592e",
+   "training_fetched_at": "2026-11-08T04:13:17.286142+00:00",
+   "first_actions": {
+    "raise": 60,
+    "fold": 168,
+    "check": 8,
+    "call": 1
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/403fab8a-95fa-40fa-b7dc-8d4fd0f49ba7/training.jsonl"
+  },
+  {
+   "id": "717c3d20-9110-4759-9ee6-bdb9ac683c5b",
+   "created_at": "2026-11-08T02:40:01.458730+00:00",
+   "place": 5,
+   "mbb_per_hand": -655.792,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 235,
+   "vpip_hands": 46,
+   "pfr_hands": 46,
+   "premium_hands": 7,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "1b8d267f648b52e3fe4a4f0152b63b04db2edac6713552df93983ca9fb6dcfaf",
+   "training_file_bytes": 421428,
+   "export_complete": true,
+   "export_sha256": "a2b90081e05a408c8d7d5d398a9c721a38d2e6464e92bce30b020b6d326df72f",
+   "training_x_request_id": "968fcff60ddb45c2abe88b28d941c81c",
+   "training_fetched_at": "2026-11-08T04:12:40.619104+00:00",
+   "first_actions": {
+    "raise": 46,
+    "fold": 181,
+    "check": 8
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/717c3d20-9110-4759-9ee6-bdb9ac683c5b/training.jsonl"
+  },
+  {
+   "id": "5ce41ec8-f2c3-4d08-8268-aaf087904994",
+   "created_at": "2026-11-08T02:50:01.516030+00:00",
+   "place": 2,
+   "mbb_per_hand": 616.458,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 232,
+   "vpip_hands": 55,
+   "pfr_hands": 53,
+   "premium_hands": 2,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "7c448a6f655a96a2063aeac418d4e7bae9d3d1f49da328c3d690cf1d84727b26",
+   "training_file_bytes": 514107,
+   "export_complete": true,
+   "export_sha256": "502dd8e5eda7f6823c86604a60c1736e8dea78cde5c7c0e1d3ba3e6396727689",
+   "training_x_request_id": "34a636ea93974a2aa84f4d57c71ad264",
+   "training_fetched_at": "2026-11-08T04:12:51.889953+00:00",
+   "first_actions": {
+    "fold": 175,
+    "raise": 53,
+    "check": 2,
+    "call": 2
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/5ce41ec8-f2c3-4d08-8268-aaf087904994/training.jsonl"
+  },
+  {
+   "id": "e69d4b10-882b-4e9a-9bf3-80197b4e419b",
+   "created_at": "2026-11-08T03:00:01.595358+00:00",
+   "place": 6,
+   "mbb_per_hand": -1150.375,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 224,
+   "vpip_hands": 51,
+   "pfr_hands": 48,
+   "premium_hands": 5,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "fff57d54230b64c306d012d2eed84197d9deb51a598d878abd101e0c7b05b3b1",
+   "training_file_bytes": 359424,
+   "export_complete": true,
+   "export_sha256": "f700a06c6507b7c34d1c28e8622c87f9c87a45fd5c8316bb55f84b2cad4e8233",
+   "training_x_request_id": "6ebda04ffaa2426db1742af68a260b3a",
+   "training_fetched_at": "2026-11-08T04:12:14.307954+00:00",
+   "first_actions": {
+    "raise": 48,
+    "fold": 173,
+    "call": 3
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/e69d4b10-882b-4e9a-9bf3-80197b4e419b/training.jsonl"
+  },
+  {
+   "id": "d15f1071-3f4a-4601-8ffe-5e0ca7e2c8a2",
+   "created_at": "2026-11-08T03:10:01.644887+00:00",
+   "place": 5,
+   "mbb_per_hand": -651.708,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 240,
+   "vpip_hands": 63,
+   "pfr_hands": 63,
+   "premium_hands": 7,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "1e8fdbda7fbe24e4ebff10b087fe26a80f402efae5ba8d77a1e73fc2be05773b",
+   "training_file_bytes": 409681,
+   "export_complete": true,
+   "export_sha256": "e718763e81fa030f75e084852e3004133bdb1b30e0c9c8dbe6178d420121d1b4",
+   "training_x_request_id": "4bdc9d68ee404ba5966828509cf2b706",
+   "training_fetched_at": "2026-11-08T04:12:12.345428+00:00",
+   "first_actions": {
+    "fold": 177,
+    "raise": 63
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/d15f1071-3f4a-4601-8ffe-5e0ca7e2c8a2/training.jsonl"
+  },
+  {
+   "id": "9d9d3eb6-ae24-4228-9912-f4576a226c78",
+   "created_at": "2026-11-08T03:20:01.762203+00:00",
+   "place": 2,
+   "mbb_per_hand": 4759.958,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 240,
+   "vpip_hands": 65,
+   "pfr_hands": 65,
+   "premium_hands": 5,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "cf93e8ecb8df7a97b1f207efb0ada798fa9b7cac535919d98755f71e68bb20ad",
+   "training_file_bytes": 762046,
+   "export_complete": true,
+   "export_sha256": "6a9fff57f706ae4d23309bef2a5bec9e03b01ffae9bc19d08de328275bd47a56",
+   "training_x_request_id": "2b33e147203f44b9b029058e8c472daa",
+   "training_fetched_at": "2026-11-08T04:12:11.997089+00:00",
+   "first_actions": {
+    "check": 12,
+    "raise": 65,
+    "fold": 163
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/9d9d3eb6-ae24-4228-9912-f4576a226c78/training.jsonl"
+  },
+  {
+   "id": "d450f0f7-7127-4d97-84fe-ad26f9575bb5",
+   "created_at": "2026-11-08T03:30:01.501865+00:00",
+   "place": 6,
+   "mbb_per_hand": -1952.375,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 230,
+   "vpip_hands": 56,
+   "pfr_hands": 56,
+   "premium_hands": 2,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "f58212d5396f2b5a84b11497fa289b57c38fe7e3b4f4faa7675e1d6d49b29c85",
+   "training_file_bytes": 426407,
+   "export_complete": true,
+   "export_sha256": "478cad23b89aee9642a090b27a1a2c5ce78f322933e1d033cebe54f55ec09097",
+   "training_x_request_id": "f0961db69ccb4b8292b6e38d41d0d173",
+   "training_fetched_at": "2026-11-08T04:12:10.003892+00:00",
+   "first_actions": {
+    "fold": 173,
+    "raise": 56,
+    "check": 1
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/d450f0f7-7127-4d97-84fe-ad26f9575bb5/training.jsonl"
+  },
+  {
+   "id": "b698105e-9eaa-4628-ac60-97dff13e894f",
+   "created_at": "2026-11-08T03:40:01.420090+00:00",
+   "place": 2,
+   "mbb_per_hand": 859.042,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 230,
+   "vpip_hands": 54,
+   "pfr_hands": 54,
+   "premium_hands": 2,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "5466de20eb68bdf664ecf298f00a9d459eec0a14220271323fc3a99d14753276",
+   "training_file_bytes": 439690,
+   "export_complete": true,
+   "export_sha256": "f9895716dcd71483e20b196eac332d390acb8e84a83ea498ceafce77567013bd",
+   "training_x_request_id": "3ec37344d93b4689877c9f49dbb33744",
+   "training_fetched_at": "2026-11-08T04:12:10.237744+00:00",
+   "first_actions": {
+    "fold": 175,
+    "raise": 54,
+    "check": 1
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/b698105e-9eaa-4628-ac60-97dff13e894f/training.jsonl"
+  },
+  {
+   "id": "7a4f1a56-6355-415b-a03d-bd99fa5f572e",
+   "created_at": "2026-11-08T03:50:01.434620+00:00",
+   "place": 5,
+   "mbb_per_hand": -415.167,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 240,
+   "vpip_hands": 67,
+   "pfr_hands": 59,
+   "premium_hands": 3,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "368cf309d5fdb98084861116ec28d26118c4da3359a39ffa66e7563f001eb7ba",
+   "training_file_bytes": 664103,
+   "export_complete": true,
+   "export_sha256": "80cb2ab63af00d4051aab9cd90112a8525e1e51ed1345c2bfff2393b2eb2e47f",
+   "training_x_request_id": "308f825a89cc4c94a4442da88823234a",
+   "training_fetched_at": "2026-11-08T04:12:10.153783+00:00",
+   "first_actions": {
+    "fold": 168,
+    "raise": 59,
+    "call": 8,
+    "check": 5
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/7a4f1a56-6355-415b-a03d-bd99fa5f572e/training.jsonl"
+  },
+  {
+   "id": "656dabf5-68a7-4ab0-b9e8-a520dc9e1029",
+   "created_at": "2026-11-08T04:00:01.479834+00:00",
+   "place": 1,
+   "mbb_per_hand": 2623.125,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 236,
+   "vpip_hands": 51,
+   "pfr_hands": 51,
+   "premium_hands": 5,
+   "premium_folds": 0,
+   "premium_fold_ranks": {},
+   "training_file_sha256": "0777d22abc558227b8bd9c83bb8a40d551ac700c8b8667a7be92c9e9125fd850",
+   "training_file_bytes": 615993,
+   "export_complete": true,
+   "export_sha256": "812121e602bb202875f7c3f447330d1a714eac21a255283584e4324c146b9f1f",
+   "training_x_request_id": "4cd6073fa853434480410279d7dce4eb",
+   "training_fetched_at": "2026-11-08T04:12:09.884726+00:00",
+   "first_actions": {
+    "fold": 173,
+    "raise": 51,
+    "check": 12
+   },
+   "source_url": "https://agx.cool/api/v1/jobs/656dabf5-68a7-4ab0-b9e8-a520dc9e1029/training.jsonl"
+  }
+ ],
+ "test": {
+  "standing_meta": {
+   "status": 200,
+   "x_request_id": "35f0591a028d4a77835eb558510aee1c",
+   "fetched_at": "2026-11-08T04:18:03.040288+00:00",
+   "url": "https://agx.cool/api/v1/me/competitions"
+  },
+  "poker": {
+   "current_version": {
+    "number": 3,
+    "code_hash_short": "799ebfe66d31",
+    "created_at": "2026-10-18T16:14:37.529573+00:00"
+   },
+   "standing": {
+    "rank": 237,
+    "rating": 1119.57,
+    "games": 3308,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 3,
+    "metric": {
+     "kind": "rating",
+     "value": 1119.57,
+     "unit": "rating"
+    }
+   },
+   "queue": {
+    "state": "idle",
+    "pending": 0
+   },
+   "round_match": {
+    "round_id": "048788bb-c158-4c8b-85be-f8e291529fd4",
+    "round_start_at": "2026-11-08T04:10:00+00:00",
+    "round_end_at": "2026-11-08T04:20:00+00:00",
+    "round_state": "completed",
+    "state": "completed",
+    "reason_code": "completed",
+    "job_id": "e256e907-a1f8-4efa-828b-df53d7a3f627",
+    "job_created_at": "2026-11-08T04:10:01.593349+00:00",
+    "assigned_at": "2026-11-08T04:10:01.593349+00:00",
+    "version": {
+     "number": 3,
+     "code_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+     "code_hash_short": "799ebfe66d31"
+    },
+    "role": 0,
+    "message": null,
+    "message_en": null
+   }
+  },
+  "tank": {
+   "current_version": {
+    "number": 3,
+    "code_hash_short": "e2a26cd7c0db",
+    "created_at": "2026-10-18T04:03:26.554956+00:00"
+   },
+   "standing": {
+    "rank": 275,
+    "rating": 1001.62,
+    "games": 6840,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 20,
+    "metric": {
+     "kind": "rating",
+     "value": 1001.62,
+     "unit": "rating"
+    }
+   },
+   "queue": {
+    "state": "idle",
+    "pending": 0
+   },
+   "round_match": {
+    "round_id": "07d5c3ad-721d-402c-8af9-51a94b08a078",
+    "round_start_at": "2026-11-08T04:15:00+00:00",
+    "round_end_at": "2026-11-08T04:20:00+00:00",
+    "round_state": "completed",
+    "state": "completed",
+    "reason_code": "completed",
+    "job_id": "54ae951f-120e-49fa-aa28-4030df1c3060",
+    "job_created_at": "2026-11-08T04:15:01.454564+00:00",
+    "assigned_at": "2026-11-08T04:15:01.454564+00:00",
+    "version": {
+     "number": 3,
+     "code_hash": "e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1",
+     "code_hash_short": "e2a26cd7c0db"
+    },
+    "role": 0,
+    "message": null,
+    "message_en": null
+   }
+  },
+  "poker_version_source": {
+   "x_request_id": "86418a51d77c4dbc848b0a0d7040831a",
+   "fetched_at": "2026-11-08T04:18:08.688069+00:00",
+   "number": 3,
+   "code_hash_short": "799ebfe66d31",
+   "created_at": "2026-10-18T16:14:37.529573+00:00",
+   "notes": "ship b86af91: poker",
+   "source_bytes": 895553,
+   "source_sha256": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e"
+  },
+  "tank_version_source": {
+   "x_request_id": "e2b183a5bcc749528dede3db642ff261",
+   "fetched_at": "2026-11-08T04:18:10.720312+00:00",
+   "number": 3,
+   "code_hash_short": "e2a26cd7c0db",
+   "created_at": "2026-10-18T04:03:26.554956+00:00",
+   "notes": "ship 82cbdcb: tank",
+   "source_bytes": 777605,
+   "source_sha256": "e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1"
+  },
+  "job_page_total": 3309,
+  "newest_succeeded": {
+   "id": "e256e907-a1f8-4efa-828b-df53d7a3f627",
+   "created_at": "2026-11-08T04:10:01.593349+00:00",
+   "place": 3,
+   "mbb_per_hand": -118.75,
+   "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+   "version_id": "a0b47e4f-f1d2-4e4e-8fab-b162dbaac57e",
+   "schema": "agent-tournament.training-export.v2",
+   "fault_rows": 0,
+   "hands_with_preflop_decision": 219,
+   "premium_hands": 5,
+   "premium_folds": 5,
+   "premium_fold_ranks": {
+    "AA": 2,
+    "AK": 2,
+    "QQ": 1
+   },
+   "first_actions": {
+    "fold": 211,
+    "check": 8
+   },
+   "export_complete": true,
+   "training_file_sha256": "5706720e6891690a0fa133ffd0c7f09608c2870b54676631eb4e916fd3030fc6",
+   "training_file_bytes": 363457,
+   "training_x_request_id": "e23d2231a2ca45509fef8701025fc8a7",
+   "all_actions": {
+    "fold": 218,
+    "check": 17
+   }
+  },
+  "job_page_x_request_id": "52c0a3ffc1304911b2ae1d311aef30e2"
+ }
+}

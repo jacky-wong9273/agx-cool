@@ -1,5 +1,9 @@
 # Main shipping log
 
+## 2026-11-08 12:22 HKT — tank sc1 KEEP (docs only)
+
+Nothing was posted. `tank/runscript.js` stays sha256 `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf` (17,027 bytes), live tank version 8. `poker/runscript.js` stays sha256 `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc`, live poker version 10. The fresh 46-match window rates 2220 against refit v7 at 2100, and the (v7 − fresh) bound stays below zero. Ledger: `docs/CYCLE_LEDGER.md`. Tank detail: `docs/tank/REPORT.md`. Poker stayed read-only: `docs/poker/traces/2026-11-08_12hkt_readonly.json`.
+
 ## 2026-11-06 20:32 HKT — tank sc1 first-50 KEEP (docs only)
 
 Nothing was posted. `tank/runscript.js` and `poker/runscript.js` were not edited. The pre-registered tank gate kept sc1: `live.py rate` 3200 against v7’s previous 50 at 2120, n = 50 each, faults 0. Ledger: `docs/CYCLE_LEDGER.md`. Tank detail: `docs/tank/REPORT.md`. Poker stayed version 10; the read-only window is `docs/poker/traces/2026-11-06_20hkt_readonly.json`.

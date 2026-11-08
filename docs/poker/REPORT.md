@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-08 12:22 HKT — read-only health (no tip)
+
+- **Why:** This cycle watches MAIN v10 and the known-bad TEST tip. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
+- **What changed:** Nothing. `poker/runscript.js` was not edited. Draft PR #125 was not merged.
+- **Data-driven results:** Live MAIN poker is still version **10**, `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` (`GET /me/competitions` `x-request-id` `f1da6889fa354f6ea21fcc24d62f69dd` at `2026-11-08T04:22:48Z`; version source `x-request-id` `383d6a0693e040479694735603adc056`). Rank **222**, rating **1279.30**, games 3,576. The closing leaderboard a few seconds later (`x-request-id` `435471aa7b214ccfa85fb684b6ead61d`, 258 entries) has fifth `Isidore Chan` at 2368.15 and an own row of rank 222, rating 1288.51. The gap to fifth is 1088.85 from the `/me` rating and 1079.64 from that board row. Twenty-three rated succeeded jobs from `2026-11-08T00:20:01Z` through `2026-11-08T04:00:01Z` all carry that same source hash and version id `89f7b5cd-ba58-4dba-bb46-ac89de26d070`. Mean **+339.431** mbb/hand (median +504.167, min −3051.167, max +4759.958, 9 negative). Decision faults **0**. VPIP **24.2%** (1,305/5,385), PFR **23.8%** (1,279/5,385). Premium first-action folds (QQ+/AK) **0/119**. Two later jobs, `d8252ee5` (place 1, +678.625) and `9e6f44cc` (place 1, +2871.917), hash the same way, faults 0, premium folds 0/4 and 0/5. The trailing 4 hours through `9e6f44cc` is 25 jobs, mean **+454.298** mbb/hand, median +589.708, premium folds **0/128**, VPIP **24.4%** (1,428/5,842), PFR **24.0%** (1,402/5,842), faults 0. No schema-v3 export was excluded. TEST poker is still version **3**, `799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e`, rank 237, rating 1119.57, games 3,308. Newest succeeded TEST job `e256e907-a1f8-4efa-828b-df53d7a3f627` (`2026-11-08T04:10:01Z`) returned fold 211 and check 8, and folded AA, AK, and QQ on 5/5 first actions (AA twice, AK twice, QQ once).
+- **Traces:** `traces/2026-11-08_12hkt_readonly.json`.
+
 ### 2026-11-08 08:18 HKT — read-only health (no tip)
 
 - **Why:** This cycle watches MAIN v10 and the known-bad TEST tip. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
@@ -57,6 +64,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-11-08 12:22 HKT | MAIN v10 23 jobs `00:20Z`–`04:00Z`; after the freeze `d8252ee5`, `9e6f44cc`; TEST sample `e256e907-a1f8-4efa-828b-df53d7a3f627` | `traces/2026-11-08_12hkt_readonly.json` | Read-only. MAIN premium folds 0/119 in the 23 and 0/128 across the trailing 25, faults 0. TEST still fold/check, premium folds 5/5. No tip. v11 is not live. |
 | 2026-11-08 08:18 HKT | MAIN v10 67 jobs `12:40Z`–`00:10Z`; schema-v3 `2190705f`; TEST sample `e3d667e3-ae16-4e9d-a6d1-97408b8323f6` | `traces/2026-11-08_08hkt_readonly.json` | Read-only. MAIN premium folds 0/425, faults 0. TEST still fold/check, premium folds 5/5. No tip. v11 is not live. |
 | 2026-11-07 20:31 HKT | MAIN v10 25 jobs `08:30Z`–`12:30Z`, including `cd780ad3`; TEST sample `102f75ae-6d29-4ff4-80e5-64a322c0fa49` | `traces/2026-11-07_20hkt_readonly.json` | Read-only. MAIN premium folds 0/142, faults 0. TEST still fold/check, premium folds 6/6. No tip. v11 is not live. |
 | 2026-11-07 16:24 HKT | MAIN v10 21 jobs `04:50Z`–`08:20Z`; redacted `2bf35a93`; TEST sample `37f6fd5b-11cb-4622-834f-03c0d888bc17` | `traces/2026-11-07_16hkt_readonly.json` | Read-only. MAIN premium folds 0/105, faults 0. TEST still fold/check, premium folds 4/4. No tip. |
