@@ -1,0 +1,204 @@
+{
+ "verdict": "FAIL",
+ "candidate": "sc14",
+ "tip": false,
+ "test_tip": false,
+ "main_tip": false,
+ "follow_on_design": "not opened",
+ "runscript_unchanged": true,
+ "poker_unchanged": true,
+ "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "banked_shoot_definition": "banked_shoot_returns counts every shootIfLined truthy return on a call with stars >= 2 and hp >= 2. Aim and fire are already queued, the counter increments, then the same return runs. Not a pass bar. The paired-path count can rise when the trajectories diverge.",
+ "same_observation_definition": "First 20 seeds of stream 65000000, four rotations, sc1 trajectories replayed through the raw sc14 and sc1 bytes (SC_APPROACH_COUNT=0). A banked call has stars >= 2 and hp >= 2 on that observation.",
+ "end_stars_definition": "end stars >= 2 is the final star count. On this stream the sc14 set and the sc1 set are the same 746 matches. The place sums on that set are 1057 and 1050.",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc14.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "z": 1.645,
+  "workers": 4,
+  "wall_s": 132.498,
+  "harness_exit_code": 1,
+  "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. The dig bar is upper bound <= 0. The stored upper bound is above 0, so both fail.",
+  "prefix_seeds": 2,
+  "prefix_outcome_rows_matched_with_counters_off": 16,
+  "prefix_banked_shoot_returns": {
+   "sc14": 154,
+   "sc1": 155
+  },
+  "same_observation_seeds": 20,
+  "same_observation_calls": 27238,
+  "same_observation_banked_calls": 12705,
+  "same_observation_unbanked_calls": 14533,
+  "same_observation_sc1_fire_sc14_not": 9,
+  "same_observation_sc14_fire_sc1_not": 0,
+  "same_observation_both_fire": 1569,
+  "same_observation_banked_command_mismatches": 11,
+  "same_observation_unbanked_command_mismatches": 0,
+  "same_observation_errors": 0
+ },
+ "files": {
+  "sc14_sha256": "ed0b4c57a369cbc1aeddb70dba9d150e252cc00f7e8b1f2bfa353d8aafc0c38c",
+  "sc14_commit": "174dcdb82556292ab4d2f1ac49df83f8f3004136",
+  "sc14_bytes": 18017,
+  "sc1_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "platform_maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+  "platform_maps_git_blob": "e8f515c7189dbba0c410ca759393a0b4ee81d24d"
+ },
+ "maps": {
+  "re_pulled": false,
+  "reason": "platform_maps.json blob matches 33e31710. Both sides share the match seed. The sc1 column matches the published house column.",
+  "n_maps": 32,
+  "sc1_house_column_match": true,
+  "kinds": {
+   "ctrl": 60,
+   "field": 69,
+   "tier": 71
+  }
+ },
+ "paired": {
+  "mean_delta_place": 0.00875,
+  "se_delta_place": 0.008193923934674777,
+  "ucb_delta_place": 0.02222900487254001,
+  "harness_pass_field": false,
+  "identical_outcome_matches": 711,
+  "differing_outcome_matches": 89,
+  "place_differing_matches": 22,
+  "nonzero_seed_means": 20,
+  "place_point_sum": 7.0,
+  "seed_mean_sum": 1.75,
+  "early_both": 120,
+  "early_sc14_only": 0,
+  "early_sc1_only": 0,
+  "end_stars_ge2_n": 746,
+  "end_stars_ge2_sets_equal": true,
+  "end_stars_ge2_place_sum_sc14": 1057.0,
+  "end_stars_ge2_place_sum_sc1": 1050.0,
+  "end_stars_ge2_place_sc14": 1.4168900804289544,
+  "end_stars_ge2_place_sc1": 1.4075067024128687,
+  "end_stars_ge2_place_delta": 0.00938337801608579,
+  "min_seed_mean": {
+   "seed": 38,
+   "mean": -0.75
+  },
+  "max_seed_mean": {
+   "seed": 44,
+   "mean": 0.5
+  },
+  "banked_shoot_matches_sc14": 738,
+  "banked_shoot_matches_sc1": 738,
+  "sc14": {
+   "n": 800,
+   "place": 1.46625,
+   "se_place": 0.026149683158436323,
+   "stars": 5.80875,
+   "stars_median": 5.0,
+   "kills": 4.035,
+   "deaths": 1.315,
+   "lives": 1.685,
+   "score": 27.0925,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 120,
+   "early_naked_rate": 0.15,
+   "place4_n": 21,
+   "place4_stars": 1.9047619047619047,
+   "stars_at_first_death_n": 637,
+   "stars_at_first_death": 1.7205651491365777,
+   "banked_shoot_returns": 16910
+  },
+  "sc1": {
+   "n": 800,
+   "place": 1.4575,
+   "se_place": 0.025711252850725546,
+   "stars": 5.7475,
+   "stars_median": 5.0,
+   "kills": 4.03,
+   "deaths": 1.31875,
+   "lives": 1.68125,
+   "score": 26.9475,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 120,
+   "early_naked_rate": 0.15,
+   "place4_n": 20,
+   "place4_stars": 1.75,
+   "stars_at_first_death_n": 636,
+   "stars_at_first_death": 1.6823899371069182,
+   "banked_shoot_returns": 16850
+  },
+  "by_kind": {
+   "ctrl": {
+    "n": 60,
+    "mean_delta": 0.03333333333333333,
+    "se_delta": 0.017290581784767795
+   },
+   "field": {
+    "n": 69,
+    "mean_delta": -0.007246376811594203,
+    "se_delta": 0.017858356281768305
+   },
+   "tier": {
+    "n": 71,
+    "mean_delta": 0.0035211267605633804,
+    "se_delta": 0.0035211267605633804
+   }
+  }
+ },
+ "bars": [
+  {
+   "bar": "Place upper bound <= 0",
+   "result": "Fail",
+   "detail": "+0.02222900487254001"
+  },
+  {
+   "bar": "Faults 0",
+   "result": "Pass",
+   "detail": "0 errors, 0 fallbacks, both sides"
+  },
+  {
+   "bar": "Early-naked not worse than sc1",
+   "result": "Pass",
+   "detail": "120/800 versus 120/800, the same matches"
+  },
+  {
+   "bar": "Interesting: mean place better",
+   "result": "No",
+   "detail": "1.46625 versus 1.4575. Seed delta +0.00875."
+  },
+  {
+   "bar": "Interesting: end stars >= 2, place mean better by >= 0.05",
+   "result": "No",
+   "detail": "Delta on the 746 matches is +0.00938337801608579."
+  },
+  {
+   "bar": "Interesting: kills not down while place upper bound <= 0",
+   "result": "No",
+   "detail": "Kills 4.035 versus 4.03 are not down. The place upper bound is +0.02222900487254001."
+  },
+  {
+   "bar": "Kill: place upper bound > 0",
+   "result": "Yes",
+   "detail": "+0.02222900487254001"
+  },
+  {
+   "bar": "Kill: early-naked worse",
+   "result": "No",
+   "detail": "120 versus 120"
+  },
+  {
+   "bar": "Kill: star median down by 2",
+   "result": "No",
+   "detail": "Medians are 5 and 5. The drop is 0."
+  },
+  {
+   "bar": "Kill: any error",
+   "result": "No",
+   "detail": "0 errors, 0 fallbacks"
+  }
+ ]
+}
