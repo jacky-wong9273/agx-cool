@@ -1,0 +1,393 @@
+{
+ "verdict": "FAIL",
+ "candidate": "sc23",
+ "tip": false,
+ "test_tip": false,
+ "main_tip": false,
+ "follow_on_design": "not opened",
+ "runscript_unchanged": true,
+ "poker_unchanged": true,
+ "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "threat_look_definition": "threat_look_seen counts a decision whose shell, already returned by incoming(), first crosses the seat cell at half-step k in (14, 22]. The first k is the same crossing predicate as the incoming loop, scanned from k = 0 through k = 22. threat_look_casts counts the existing skillOnThreat line on that same shell, then calls castSkill(). threat_look_dodges counts the existing dodge() return on that same shell, then returns. SC_THREATLOOK_COUNT=0 skips the insertion. SC_APPROACH_COUNT=0 loads the file bytes with every JavaScript counter skipped. The counter does not queue a command. It is not a pass bar. sc1 threatLook is 14, so a shell whose first crossing is past 14 is not returned and the three counts stay 0. sc23 threatLook is 22, so that shell can be returned.",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc23.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "z": 1.645,
+  "workers": 4,
+  "wall_s": 146.817,
+  "wall_s_exact": 146.81678537799996,
+  "harness_progress_s": 147,
+  "harness_exit_code": 1,
+  "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. The dig bar is upper bound <= 0. The stored upper bound is above 0, so both fail. Early naked is not worse.",
+  "prefix_seeds": 2,
+  "prefix_workers": 1,
+  "prefix_outcome_rows_matched_with_counters_off": 16,
+  "prefix_sc23_threat_look_seen": 1,
+  "prefix_sc23_threat_look_casts": 0,
+  "prefix_sc23_threat_look_dodges": 1,
+  "prefix_sc1_threat_look_seen": 0,
+  "prefix_sc1_threat_look_casts": 0,
+  "prefix_sc1_threat_look_dodges": 0,
+  "prefix_sc1_cover": {
+   "attempts": 95,
+   "steps": 91,
+   "lined_in_hold_decisions": 604,
+   "lined_in_hold_move_decisions": 233,
+   "lined_in_hold_go_ticks": 233
+  },
+  "prefix_sc1_fire_band_fired": 21,
+  "prefix_sc1_fire_band_refused": 0
+ },
+ "files": {
+  "sc23_sha256": "8a6716a60bc4415348289b0e8d815a247e8ef2f9f7abdf68143b1292610fc8ce",
+  "sc23_commit": "45a9380c0b61597c2a64b4cc871223fe7f7e93b1",
+  "sc23_bytes": 17795,
+  "sc1_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "platform_maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+  "platform_maps_git_blob": "e8f515c7189dbba0c410ca759393a0b4ee81d24d"
+ },
+ "maps": {
+  "re_pulled": false,
+  "reason": "platform_maps.json blob matches 33e31710. Both sides share the match seed. The sc1 column matches the published house column.",
+  "n_maps": 32,
+  "sc1_house_column_match": true,
+  "kinds": {
+   "ctrl": 60,
+   "field": 69,
+   "tier": 71
+  }
+ },
+ "paired": {
+  "mean_delta_place": 0.0,
+  "se_delta_place": 0.006630976492661632,
+  "ucb_delta_place": 0.010907956330428386,
+  "harness_pass_field": false,
+  "identical_outcome_matches": 779,
+  "differing_outcome_matches": 21,
+  "place_differing_matches": 10,
+  "nonzero_seed_means": 9,
+  "place_point_sum": 0.0,
+  "seed_mean_sum": 0.0,
+  "place_sum_sc23": 1166.0,
+  "place_sum_sc1": 1166.0,
+  "early_both": 120,
+  "early_sc23_only": 0,
+  "early_sc1_only": 0,
+  "min_seed_mean": {
+   "mean": -0.75,
+   "seeds": [
+    48
+   ]
+  },
+  "max_seed_mean": {
+   "mean": 0.75,
+   "seeds": [
+    81
+   ]
+  },
+  "seed_means": {
+   "-0.75": [
+    48
+   ],
+   "-0.5": [
+    160
+   ],
+   "-0.25": [
+    158,
+    179
+   ],
+   "0.25": [
+    12,
+    42,
+    63,
+    66
+   ],
+   "0.75": [
+    81
+   ]
+  },
+  "by_kind": {
+   "ctrl": {
+    "n": 60,
+    "mean_delta": 0.0125,
+    "se_delta": 0.01384054675449192
+   },
+   "field": {
+    "n": 69,
+    "mean_delta": -0.0036231884057971015,
+    "se_delta": 0.00964628259389033
+   },
+   "tier": {
+    "n": 71,
+    "mean_delta": -0.007042253521126761,
+    "se_delta": 0.011182399159107539
+   }
+  },
+  "end_stars_ge2_paired": {
+   "n": 746,
+   "sc23_place": 1.4075067024128687,
+   "sc1_place": 1.4075067024128687,
+   "delta": 0.0,
+   "only_sc23": 0,
+   "only_sc1": 0,
+   "neither": 54,
+   "sc23_own_n": 746,
+   "sc23_own_place": 1.4075067024128687,
+   "sc1_own_n": 746,
+   "sc1_own_place": 1.4075067024128687
+  }
+ },
+ "columns": {
+  "sc23": {
+   "n": 800,
+   "place": 1.4575,
+   "se_place": 0.025405195678430113,
+   "stars": 5.75125,
+   "stars_median": 5.0,
+   "kills": 4.03875,
+   "deaths": 1.3225,
+   "lives": 1.6775,
+   "score": 26.97375,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 120,
+   "early_naked_rate": 0.15,
+   "place4_n": 18,
+   "place4_stars": 1.6666666666666667,
+   "stars_at_first_death_n": 637,
+   "stars_at_first_death": 1.6875981161695448,
+   "stars_at_first_death_by_place": {
+    "1": {
+     "n": 523,
+     "n_died": 385,
+     "stars_at_first_death": 2.0103896103896104
+    },
+    "2": {
+     "n": 206,
+     "n_died": 187,
+     "stars_at_first_death": 1.2887700534759359
+    },
+    "3": {
+     "n": 53,
+     "n_died": 47,
+     "stars_at_first_death": 1.0638297872340425
+    },
+    "4": {
+     "n": 18,
+     "n_died": 18,
+     "stars_at_first_death": 0.5555555555555556
+    }
+   },
+   "approach_fires": 0,
+   "approach_decisions": 276581,
+   "approach_share": 0.0,
+   "bank_close": 103710,
+   "bank_star2": 154057,
+   "bank_decisions": 276581,
+   "bank_close_given_star2": 0.6731923898297384,
+   "bank_close3": 76786,
+   "bank_star3": 108156,
+   "bank_close_given_star3": 0.709955989496653,
+   "post_death_idle": 132988,
+   "long_star_takes": 0,
+   "long_star_share": 0.0,
+   "early_window_returns": 88,
+   "early_window_suppressed": 0,
+   "early_window_mismatch": 0,
+   "banked_floor_loosen": 0,
+   "banked_shoot_returns": 16872,
+   "low_retreat_entries": 0,
+   "low_retreat_kit": 0,
+   "low_retreat_aim": 0,
+   "low_retreat_flee": 0,
+   "low_retreat_fall": 0,
+   "shield_lined_skipped": 0,
+   "shield_lined_fired": 11238,
+   "shield_lined_best": 11238,
+   "cover_seek_attempts": 8669,
+   "cover_seek_steps": 8652,
+   "lined_in_hold_decisions": 57279,
+   "lined_in_hold_move_decisions": 22211,
+   "lined_in_hold_go_ticks": 22213,
+   "skill_hp2_gates": 0,
+   "skill_hp2_casts": 0,
+   "skill_line_mid_gates": 0,
+   "skill_line_mid_casts": 0,
+   "go_for_issues": 53197,
+   "go_for_steps": 53197,
+   "go_for_double": 0,
+   "go_for_steps_per_issue": 1.0,
+   "step_issues": 107567,
+   "step_steps": 107567,
+   "step_double": 0,
+   "step_steps_per_issue": 1.0,
+   "fire_band_gates": 1415,
+   "fire_band_fired": 1415,
+   "fire_band_refused": 0,
+   "fire_band_mismatch": 0,
+   "threat_look_seen": 30,
+   "threat_look_casts": 9,
+   "threat_look_dodges": 30,
+   "first_star_tick_n": 787,
+   "first_star_tick": 209.42312579415503,
+   "first_star_tick_median": 161,
+   "first_cheb6_tick_n": 800,
+   "first_cheb6_tick": 19.1475,
+   "first_cheb6_tick_median": 18.0,
+   "center_le5_ticks": 557865,
+   "center_alive_ticks": 664143,
+   "center_le5_share": 0.8399772338186204,
+   "ammo_at_first_death_n": 637,
+   "ammo_at_first_death": 2.072213500784929,
+   "ammo_at_death_n": 1058,
+   "ammo_at_death": 2.0982986767485823
+  },
+  "sc1": {
+   "n": 800,
+   "place": 1.4575,
+   "se_place": 0.025711252850725546,
+   "stars": 5.7475,
+   "stars_median": 5.0,
+   "kills": 4.03,
+   "deaths": 1.31875,
+   "lives": 1.68125,
+   "score": 26.9475,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 120,
+   "early_naked_rate": 0.15,
+   "place4_n": 20,
+   "place4_stars": 1.75,
+   "stars_at_first_death_n": 636,
+   "stars_at_first_death": 1.6823899371069182,
+   "stars_at_first_death_by_place": {
+    "1": {
+     "n": 526,
+     "n_died": 388,
+     "stars_at_first_death": 2.020618556701031
+    },
+    "2": {
+     "n": 202,
+     "n_died": 182,
+     "stars_at_first_death": 1.2472527472527473
+    },
+    "3": {
+     "n": 52,
+     "n_died": 46,
+     "stars_at_first_death": 1.0217391304347827
+    },
+    "4": {
+     "n": 20,
+     "n_died": 20,
+     "stars_at_first_death": 0.6
+    }
+   },
+   "approach_fires": 0,
+   "approach_decisions": 276426,
+   "approach_share": 0.0,
+   "bank_close": 103857,
+   "bank_star2": 153957,
+   "bank_decisions": 276426,
+   "bank_close_given_star2": 0.6745844618952045,
+   "bank_close3": 76958,
+   "bank_star3": 108095,
+   "bank_close_given_star3": 0.7119478236736204,
+   "post_death_idle": 132701,
+   "long_star_takes": 0,
+   "long_star_share": 0.0,
+   "early_window_returns": 88,
+   "early_window_suppressed": 0,
+   "early_window_mismatch": 0,
+   "banked_floor_loosen": 0,
+   "banked_shoot_returns": 16850,
+   "low_retreat_entries": 0,
+   "low_retreat_kit": 0,
+   "low_retreat_aim": 0,
+   "low_retreat_flee": 0,
+   "low_retreat_fall": 0,
+   "shield_lined_skipped": 0,
+   "shield_lined_fired": 11246,
+   "shield_lined_best": 11246,
+   "cover_seek_attempts": 8688,
+   "cover_seek_steps": 8671,
+   "lined_in_hold_decisions": 57222,
+   "lined_in_hold_move_decisions": 22198,
+   "lined_in_hold_go_ticks": 22201,
+   "skill_hp2_gates": 0,
+   "skill_hp2_casts": 0,
+   "skill_line_mid_gates": 0,
+   "skill_line_mid_casts": 0,
+   "go_for_issues": 53019,
+   "go_for_steps": 53019,
+   "go_for_double": 0,
+   "go_for_steps_per_issue": 1.0,
+   "step_issues": 107363,
+   "step_steps": 107363,
+   "step_double": 0,
+   "step_steps_per_issue": 1.0,
+   "fire_band_gates": 1404,
+   "fire_band_fired": 1404,
+   "fire_band_refused": 0,
+   "fire_band_mismatch": 0,
+   "threat_look_seen": 0,
+   "threat_look_casts": 0,
+   "threat_look_dodges": 0,
+   "first_star_tick_n": 787,
+   "first_star_tick": 209.3672172808132,
+   "first_star_tick_median": 161,
+   "first_cheb6_tick_n": 800,
+   "first_cheb6_tick": 19.1475,
+   "first_cheb6_tick_median": 18.0,
+   "center_le5_ticks": 557469,
+   "center_alive_ticks": 663500,
+   "center_le5_share": 0.8401944235116805,
+   "ammo_at_first_death_n": 636,
+   "ammo_at_first_death": 2.0770440251572326,
+   "ammo_at_death_n": 1055,
+   "ammo_at_death": 2.0995260663507107
+  }
+ },
+ "bars": {
+  "place_ucb_le_0": {
+   "pass": false,
+   "value": 0.010907956330428386
+  },
+  "faults_0": {
+   "pass": true,
+   "sc23_errors": 0,
+   "sc23_fallbacks": 0,
+   "sc1_errors": 0,
+   "sc1_fallbacks": 0
+  },
+  "early_naked_not_worse": {
+   "pass": true,
+   "sc23": 120,
+   "sc1": 120
+  },
+  "interesting_mean_place_better": false,
+  "interesting_early_naked_clearly_down": false,
+  "interesting_threat_triggers_up_with_place_ucb_le_0": false,
+  "kill_place_ucb_gt_0": true,
+  "kill_early_worse": false,
+  "kill_star_median_down_by_2": false,
+  "kill_any_error": false,
+  "star_median": {
+   "sc23": 5.0,
+   "sc1": 5.0
+  },
+  "threat_look": {
+   "sc23_seen": 30,
+   "sc23_casts": 9,
+   "sc23_dodges": 30,
+   "sc1_seen": 0,
+   "sc1_casts": 0,
+   "sc1_dodges": 0,
+   "matches_seen_gt_0_sc23": 29
+  }
+ }
+}
