@@ -1,0 +1,205 @@
+{
+ "verdict": "FAIL",
+ "candidate": "sc15",
+ "tip": false,
+ "test_tip": false,
+ "main_tip": false,
+ "follow_on_design": "not opened",
+ "runscript_unchanged": true,
+ "poker_unchanged": true,
+ "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "low_retreat_definition": "low_retreat_entries counts calls where the existing lowRetreatHp gate is true. low_retreat_kit, low_retreat_flee, and low_retreat_aim count the three returns in that block, after the command is queued. low_retreat_fall counts a true gate with none of those returns. Not a pass bar. sc1 stays at 0 because lowRetreatHp is 0.",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc15.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "z": 1.645,
+  "workers": 4,
+  "wall_s": 132.133,
+  "harness_exit_code": 1,
+  "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. The dig bar is upper bound <= 0. The stored upper bound is above 0, so both fail.",
+  "prefix_seeds": 2,
+  "prefix_outcome_rows_matched_with_counters_off": 16,
+  "prefix_low_retreat": {
+   "sc15": {
+    "entries": 19,
+    "kit": 8,
+    "aim": 1,
+    "flee": 9,
+    "fall": 1
+   },
+   "sc1": {
+    "entries": 0,
+    "kit": 0,
+    "aim": 0,
+    "flee": 0,
+    "fall": 0
+   }
+  }
+ },
+ "files": {
+  "sc15_sha256": "eeafa657630789e78a8e9b49fc95b19596e7048499e981afc8b2192b0db71b7e",
+  "sc15_commit": "21bdde0820b3e6ac33eda3c96e6e8dbf9b1854db",
+  "sc15_bytes": 17572,
+  "sc1_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "platform_maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+  "platform_maps_git_blob": "e8f515c7189dbba0c410ca759393a0b4ee81d24d"
+ },
+ "maps": {
+  "re_pulled": false,
+  "reason": "platform_maps.json blob matches 33e31710. Both sides share the match seed. The sc1 column matches the published house column.",
+  "n_maps": 32,
+  "sc1_house_column_match": true,
+  "kinds": {
+   "ctrl": 60,
+   "field": 69,
+   "tier": 71
+  }
+ },
+ "paired": {
+  "mean_delta_place": 0.01875,
+  "se_delta_place": 0.024488325338606707,
+  "ucb_delta_place": 0.05903329518200803,
+  "harness_pass_field": false,
+  "identical_outcome_matches": 397,
+  "differing_outcome_matches": 403,
+  "place_differing_matches": 169,
+  "nonzero_seed_means": 113,
+  "place_point_sum": 15.0,
+  "seed_mean_sum": 3.75,
+  "early_both": 98,
+  "early_sc15_only": 23,
+  "early_sc1_only": 22,
+  "matches_with_low_retreat_entries_sc15": 667,
+  "matches_with_low_retreat_entries_sc1": 0,
+  "min_seed_mean": {
+   "seed": 23,
+   "mean": -1.0
+  },
+  "max_seed_mean": {
+   "seed": 30,
+   "mean": 1.0
+  },
+  "by_kind": {
+   "ctrl": {
+    "n": 60,
+    "mean_delta": 0.025,
+    "se_delta": 0.05752056866207982
+   },
+   "field": {
+    "n": 69,
+    "mean_delta": 0.007246376811594203,
+    "se_delta": 0.03263236802963081
+   },
+   "tier": {
+    "n": 71,
+    "mean_delta": 0.02464788732394366,
+    "se_delta": 0.037914353862481646
+   }
+  },
+  "sc15": {
+   "n": 800,
+   "place": 1.47625,
+   "se_place": 0.02628275862854598,
+   "stars": 5.6075,
+   "stars_median": 5.0,
+   "kills": 4.02,
+   "deaths": 1.275,
+   "lives": 1.725,
+   "score": 26.725,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 121,
+   "early_naked_rate": 0.15125,
+   "place4_n": 23,
+   "place4_stars": 1.434782608695652,
+   "stars_at_first_death_n": 624,
+   "stars_at_first_death": 1.6394230769230769,
+   "low_retreat_entries": 3934,
+   "low_retreat_kit": 1403,
+   "low_retreat_aim": 813,
+   "low_retreat_flee": 1715,
+   "low_retreat_fall": 3
+  },
+  "sc1": {
+   "n": 800,
+   "place": 1.4575,
+   "se_place": 0.025711252850725546,
+   "stars": 5.7475,
+   "stars_median": 5.0,
+   "kills": 4.03,
+   "deaths": 1.31875,
+   "lives": 1.68125,
+   "score": 26.9475,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 120,
+   "early_naked_rate": 0.15,
+   "place4_n": 20,
+   "place4_stars": 1.75,
+   "stars_at_first_death_n": 636,
+   "stars_at_first_death": 1.6823899371069182,
+   "low_retreat_entries": 0,
+   "low_retreat_kit": 0,
+   "low_retreat_aim": 0,
+   "low_retreat_flee": 0,
+   "low_retreat_fall": 0
+  }
+ },
+ "bars": [
+  {
+   "bar": "Place upper bound <= 0",
+   "result": "Fail",
+   "detail": "+0.05903329518200803"
+  },
+  {
+   "bar": "Faults 0",
+   "result": "Pass",
+   "detail": "0 errors, 0 fallbacks, both sides"
+  },
+  {
+   "bar": "Early-naked not worse than sc1",
+   "result": "Fail",
+   "detail": "121/800 versus 120/800"
+  },
+  {
+   "bar": "Interesting: mean place better",
+   "result": "No",
+   "detail": "1.47625 versus 1.4575. Seed delta +0.01875."
+  },
+  {
+   "bar": "Interesting: early-naked clearly down",
+   "result": "No",
+   "detail": "121 versus 120."
+  },
+  {
+   "bar": "Interesting: deaths down while place upper bound <= 0",
+   "result": "No",
+   "detail": "Deaths 1.275 versus 1.31875 are down. The place upper bound is +0.05903329518200803."
+  },
+  {
+   "bar": "Kill: place upper bound > 0",
+   "result": "Yes",
+   "detail": "+0.05903329518200803"
+  },
+  {
+   "bar": "Kill: early-naked worse",
+   "result": "Yes",
+   "detail": "121 versus 120"
+  },
+  {
+   "bar": "Kill: star median down by 2",
+   "result": "No",
+   "detail": "Medians are 5 and 5. The drop is 0."
+  },
+  {
+   "bar": "Kill: any error",
+   "result": "No",
+   "detail": "0 errors, 0 fallbacks"
+  }
+ ]
+}
