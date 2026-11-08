@@ -1,0 +1,318 @@
+"""Slim match runner for the scripted line: the frozen v8.12a engine and a node bridge, no trainer.
+
+One match is ``play(bridge, bots, src)``. It reproduces the held-eval path of
+``tank.v8.train.play_round`` (``--full``: platform engine, platform maps,
+platform shell rules, 1200 ticks) for scripted seats only:
+
+* the match seed is ``Random(src).randrange(1 << 30)``, so a ``src`` names the
+  same map, spawns and pickups as in ``tank.v8.gate_v7``;
+* every seat starts on shield and takes its module's first-call ``loadout``;
+* a reply that throws, is not ok, or has no commands is ``fallback_act``
+  (one wait); commands pass ``sanitize_commands``;
+* one difference: each seat's ``Math.random`` is seeded from (match seed,
+  seat), so rusher, sniper and ambusher replay exactly (the trainer left
+  them unseeded). Deterministic modules match the trainer bit for bit.
+
+The reward sheet is ``place_only``. Rewards are accounting only; physics,
+cadence and standings do not read them (``tests`` replays gate seeds through
+both paths and requires identical outcomes).
+
+``Pool`` runs tasks over spawn workers, each with its own bridge.
+"""
+
+from __future__ import annotations
+
+import json
+import multiprocessing as mp
+import os
+import random
+import subprocess
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from tank.scripted.engine.actions import fallback_act, sanitize_commands
+from tank.scripted.engine.constants import LOADOUTS, MAX_TICKS
+from tank.scripted.engine.sim import Match
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+BRIDGE = HERE / "bridge.js"
+REWARD_MODE = "place_only"
+
+
+@dataclass(frozen=True)
+class Bot:
+    """A seat's module. ``params`` is a sorted tuple of (name, value) pairs for ``__SC_PARAMS``."""
+
+    name: str
+    file: str
+    params: tuple = ()
+
+    @property
+    def key(self) -> tuple:
+        return (self.file, self.params)
+
+    def with_params(self, name: str, params: dict | None) -> "Bot":
+        return Bot(name, self.file, tuple(sorted((params or {}).items())))
+
+
+def match_seed(src: int) -> int:
+    return random.Random(src).randrange(1 << 30)
+
+
+class Bridge:
+    """One node process. A slot is one (module, params, copy) so two seats never share module state."""
+
+    def __init__(self) -> None:
+        self.proc = subprocess.Popen(
+            ["node", str(BRIDGE)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1
+        )
+        self.slots: dict[tuple, str] = {}
+
+    def _rpc(self, msg: dict) -> dict:
+        self.proc.stdin.write(json.dumps(msg, separators=(",", ":")) + "\n")
+        self.proc.stdin.flush()
+        line = self.proc.stdout.readline()
+        if not line:
+            raise RuntimeError("bridge closed")
+        return json.loads(line)
+
+    def slot(self, bot: Bot, copy: int) -> str:
+        k = (bot.key, copy)
+        if k not in self.slots:
+            sid = str(len(self.slots))
+            res = self._rpc({"op": "load", "slot": sid, "file": bot.file, "params": dict(bot.params) or None})
+            if not res.get("ok"):
+                raise RuntimeError(f"load {bot.name}: {res.get('error')}")
+            self.slots[k] = sid
+        return self.slots[k]
+
+    def make_room(self, n: int, limit: int = 400) -> None:
+        """Tuning loads a new parameter set per candidate; restart before the slot table grows past ``limit``."""
+        if len(self.slots) + n > limit:
+            self.close()
+            self.__init__()
+
+    def reset(self, sid: str, seed: int | None = None) -> None:
+        res = self._rpc({"op": "reset", "slot": sid, "seed": seed})
+        if not res.get("ok"):
+            raise RuntimeError(f"reset {sid}: {res.get('error')}")
+
+    def act(self, sid: str, obs: dict) -> tuple[dict | None, bool, dict]:
+        res = self._rpc({"op": "act", "slot": sid, "obs": {k: v for k, v in obs.items() if not k.startswith("_")}})
+        if not res.get("ok"):
+            return None, bool(res.get("err")), {}
+        meta = {
+            "approach_fires": int(res.get("approachFires") or 0),
+            "approach_decisions": int(res.get("approachDecisions") or 0),
+        }
+        return res.get("out"), False, meta
+
+    def close(self) -> None:
+        try:
+            self.proc.stdin.write(json.dumps({"op": "close"}) + "\n")
+            self.proc.stdin.flush()
+            self.proc.wait(timeout=2)
+        except Exception:
+            self.proc.kill()
+        for fh in (self.proc.stdin, self.proc.stdout):
+            try:
+                fh.close()
+            except Exception:
+                pass
+
+
+# Same cell the live sc1 traces use: floor(center) on a 21-map is [10, 10].
+EARLY_NAKED_CENTER = (10, 10)
+
+
+def early_naked_snapshot(prev: dict | None) -> bool:
+    """First-death last-alive row from the weak-round definition.
+
+    Tick is the last decision before ``deaths`` increases. Flag when that
+    decision has tick < 400, hp 1, shieldHp 0, stars 0, and Chebyshev distance
+    at most 4 from cell [10, 10].
+    """
+    if not prev:
+        return False
+    cell = prev.get("cell")
+    if not cell or len(cell) < 2:
+        return False
+    cheb = max(abs(int(cell[0]) - EARLY_NAKED_CENTER[0]), abs(int(cell[1]) - EARLY_NAKED_CENTER[1]))
+    return bool(
+        prev["tick"] < 400
+        and prev["hp"] == 1
+        and prev["shieldHp"] == 0
+        and prev["stars"] == 0
+        and cheb <= 4
+    )
+
+
+class EarlyNaked:
+    """Score a seat's first death from the observation stream, not the respawn row.
+
+    ``stars_at_first_death`` is the star count on that same pre-death decision.
+    It is accounting for the dig. It does not change the early-naked flag or any command.
+    """
+
+    def __init__(self) -> None:
+        self.last: dict | None = None
+        self.done = False
+        self.flag = False
+        self.stars_at_first_death: int | None = None
+
+    def _mark(self) -> None:
+        self.done = True
+        self.flag = early_naked_snapshot(self.last)
+        self.stars_at_first_death = int(self.last["stars"])
+
+    def see(self, obs: dict) -> None:
+        me = obs["me"]
+        if not self.done and self.last is not None and me["deaths"] > self.last["deaths"]:
+            self._mark()
+        self.last = {
+            "tick": obs["tick"],
+            "hp": me["hp"],
+            "shieldHp": me["shieldHp"],
+            "stars": me["stars"],
+            "cell": me.get("cell"),
+            "deaths": me["deaths"],
+        }
+
+    def finish(self, deaths: int) -> None:
+        if not self.done and self.last is not None and deaths > self.last["deaths"]:
+            self._mark()
+
+
+def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, record: tuple = ()) -> dict:
+    """Play one 4-seat match. ``record`` lists seats whose observations are returned."""
+    seed = match_seed(src)
+    m = Match(
+        seed=seed,
+        map_name="platform",
+        max_ticks=ticks,
+        reward_mode=REWARD_MODE,
+        loadouts=["shield"] * 4,
+        rules="official",
+        shell_rules="platform",
+        engine="platform",
+    )
+    bridge.make_room(len(bots))
+    seen: dict[tuple, int] = {}
+    sids = []
+    for b in bots:
+        c = seen.get(b.key, 0)
+        seen[b.key] = c + 1
+        sids.append(bridge.slot(b, c))
+    for seat, sid in enumerate(sids):
+        bridge.reset(sid, (seed * 4 + seat) & 0xFFFFFFFF)
+    errors = [0] * 4
+    calls = [0] * 4
+    fallbacks = [0] * 4
+    approach_fires = [0] * 4
+    approach_decisions = [0] * 4
+    early = [EarlyNaked() for _ in range(4)]
+    recorded: dict[int, list] = {s: [] for s in record}
+    while m.tick < m.max_ticks:
+        for seat in m.begin():
+            obs = m.observation(seat)
+            early[seat].see(obs)
+            if seat in recorded:
+                recorded[seat].append({k: v for k, v in obs.items() if not k.startswith("_")})
+            out, err, meta = bridge.act(sids[seat], obs)
+            calls[seat] += 1
+            errors[seat] += int(err)
+            if meta:
+                approach_fires[seat] = int(meta["approach_fires"])
+                approach_decisions[seat] = int(meta["approach_decisions"])
+            if not isinstance(out, dict) or not out.get("commands"):
+                fallbacks[seat] += 1
+                out = fallback_act(bool(obs.get("first")))
+            if obs.get("first") and out.get("loadout") in LOADOUTS:
+                m.tanks[seat].skill = out["loadout"]
+            m.tanks[seat].queue = sanitize_commands(out.get("commands"), obs)
+        _, done = m.finish({})
+        if done:
+            break
+    for s, t in enumerate(m.tanks):
+        early[s].finish(int(t.deaths))
+    places = m.shared_places()
+    seats = []
+    for s, t in enumerate(m.tanks):
+        seats.append(
+            {
+                "bot": bots[s].name,
+                "place": places[s] + 1.0,
+                "early_naked": bool(early[s].flag),
+                "stars_at_first_death": early[s].stars_at_first_death,
+                "score": int(t.score()),
+                "stars": int(t.stars),
+                "kills": int(t.kills),
+                "deaths": int(t.deaths),
+                "lives": int(t.lives),
+                "shots": int(t.shots),
+                "hp": int(t.hp),
+                "alive_ticks": int(t.alive_ticks),
+                "loadout": t.skill,
+                "calls": calls[s],
+                "errors": errors[s],
+                "fallbacks": fallbacks[s],
+                "approach_fires": approach_fires[s],
+                "approach_decisions": approach_decisions[s],
+            }
+        )
+    out = {"src": src, "match_seed": seed, "ticks": m.tick, "seats": seats}
+    if record:
+        out["obs"] = recorded
+    return out
+
+
+# ---- worker pool ---------------------------------------------------------
+
+_BRIDGE: Bridge | None = None
+
+
+def _init() -> None:
+    global _BRIDGE
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    _BRIDGE = Bridge()
+
+
+def _task(task: tuple) -> tuple:
+    tag, bots, src, ticks = task
+    return tag, play(_BRIDGE, list(bots), src, ticks)
+
+
+@dataclass
+class Pool:
+    workers: int = max(1, (os.cpu_count() or 2))
+    _pool: object = field(default=None, init=False, repr=False)
+
+    def __enter__(self) -> "Pool":
+        if self.workers > 1:
+            self._pool = mp.get_context("spawn").Pool(self.workers, initializer=_init)
+        else:
+            _init()
+        return self
+
+    def __exit__(self, *exc) -> None:
+        if self._pool is not None:
+            self._pool.terminate()
+            self._pool.join()
+        elif _BRIDGE is not None:
+            _BRIDGE.close()
+
+    def run(self, tasks: list[tuple], label: str = "", every: float = 30.0) -> dict:
+        """``tasks`` are (tag, bots, src[, ticks]). Returns {tag: match}."""
+        norm = [(t[0], tuple(t[1]), t[2], t[3] if len(t) > 3 else MAX_TICKS) for t in tasks]
+        out: dict = {}
+        t0 = last = time.perf_counter()
+        it = map(_task, norm) if self._pool is None else self._pool.imap_unordered(_task, norm, chunksize=2)
+        for k, (tag, res) in enumerate(it, 1):
+            out[tag] = res
+            now = time.perf_counter()
+            if label and (now - last >= every or k == len(norm)):
+                last = now
+                print(f"{label} {k}/{len(norm)} {now - t0:.0f}s", flush=True)
+        return out
