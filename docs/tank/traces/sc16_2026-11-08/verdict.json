@@ -1,0 +1,207 @@
+{
+ "verdict": "FAIL",
+ "candidate": "sc16",
+ "tip": false,
+ "test_tip": false,
+ "main_tip": false,
+ "follow_on_design": "not opened",
+ "runscript_unchanged": true,
+ "poker_unchanged": true,
+ "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "shield_line_definition": "On a call that can shoot (not the early-silence window, ammo and fire cooldown allow it): shield_lined_skipped counts shielded rivals inside fireRange with a clear shot that passes the hit floor and that P.skipShielded removes from targets. shield_lined_best counts those calls whose nearest legal lined rival, ignoring skipShielded, is shielded. shield_lined_fired counts shootIfLined returns whose chosen rival is shielded, after aim and fire are already queued. Not a pass bar. The counters do not queue a command.",
+ "ammo_definition": "ammo_at_first_death is the ammo on the last decision before the first death. ammo_at_death is the mean ammo on the last decision before every death. Not a pass bar.",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc16.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "z": 1.645,
+  "workers": 4,
+  "wall_s": 134.883,
+  "harness_exit_code": 1,
+  "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. The dig bar is upper bound <= 0. The stored upper bound is above 0, so both fail.",
+  "prefix_seeds": 2,
+  "prefix_outcome_rows_matched_with_counters_off": 16,
+  "prefix_shield_line": {
+   "sc16": {
+    "skipped": 143,
+    "fired": 0,
+    "best": 130
+   },
+   "sc1": {
+    "skipped": 0,
+    "fired": 91,
+    "best": 91
+   }
+  }
+ },
+ "files": {
+  "sc16_sha256": "6cd3667f21c426a62ae636169ff1f352c982dc23b71fac087cb01ab6ca77f776",
+  "sc16_commit": "7294fe6c4df8dacec38d50821b40f247d60e9862",
+  "sc16_bytes": 17567,
+  "sc1_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "platform_maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+  "platform_maps_git_blob": "e8f515c7189dbba0c410ca759393a0b4ee81d24d"
+ },
+ "maps": {
+  "re_pulled": false,
+  "reason": "platform_maps.json blob matches 33e31710. Both sides share the match seed. The sc1 column matches the published house column.",
+  "n_maps": 32,
+  "sc1_house_column_match": true,
+  "kinds": {
+   "ctrl": 60,
+   "field": 69,
+   "tier": 71
+  }
+ },
+ "paired": {
+  "mean_delta_place": 0.05125,
+  "se_delta_place": 0.0326921023379712,
+  "ucb_delta_place": 0.10502850834596261,
+  "harness_pass_field": false,
+  "identical_outcome_matches": 20,
+  "differing_outcome_matches": 780,
+  "place_differing_matches": 384,
+  "nonzero_seed_means": 146,
+  "place_point_sum": 41.0,
+  "seed_mean_sum": 10.25,
+  "early_both": 47,
+  "early_sc16_only": 66,
+  "early_sc1_only": 73,
+  "matches_with_shield_skip_and_sc1_fire": 788,
+  "matches_with_neither_shield_event": 12,
+  "matches_with_only_one_side": 0,
+  "min_seed_mean": {
+   "seed": 199,
+   "mean": -1.25
+  },
+  "max_seed_mean": {
+   "seed": 30,
+   "mean": 1.5
+  },
+  "by_kind": {
+   "ctrl": {
+    "n": 60,
+    "mean_delta": 0.15,
+    "se_delta": 0.06701884379582218
+   },
+   "field": {
+    "n": 69,
+    "mean_delta": -0.018115942028985508,
+    "se_delta": 0.04479482227222955
+   },
+   "tier": {
+    "n": 71,
+    "mean_delta": 0.035211267605633804,
+    "se_delta": 0.057245582418522026
+   }
+  },
+  "sc16": {
+   "n": 800,
+   "place": 1.50875,
+   "se_place": 0.025874527258020242,
+   "stars": 5.875,
+   "stars_median": 5.0,
+   "kills": 3.89,
+   "deaths": 1.37125,
+   "lives": 1.62875,
+   "score": 26.6775,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 113,
+   "early_naked_rate": 0.14125,
+   "place4_n": 17,
+   "place4_stars": 2.1176470588235294,
+   "stars_at_first_death_n": 654,
+   "stars_at_first_death": 1.7186544342507646,
+   "shield_lined_skipped": 12814,
+   "shield_lined_fired": 0,
+   "shield_lined_best": 11666,
+   "ammo_at_first_death_n": 654,
+   "ammo_at_first_death": 2.6666666666666665,
+   "ammo_at_death_n": 1097,
+   "ammo_at_death": 2.7465815861440293
+  },
+  "sc1": {
+   "n": 800,
+   "place": 1.4575,
+   "se_place": 0.025711252850725546,
+   "stars": 5.7475,
+   "stars_median": 5.0,
+   "kills": 4.03,
+   "deaths": 1.31875,
+   "lives": 1.68125,
+   "score": 26.9475,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 120,
+   "early_naked_rate": 0.15,
+   "place4_n": 20,
+   "place4_stars": 1.75,
+   "stars_at_first_death_n": 636,
+   "stars_at_first_death": 1.6823899371069182,
+   "shield_lined_skipped": 0,
+   "shield_lined_fired": 11246,
+   "shield_lined_best": 11246,
+   "ammo_at_first_death_n": 636,
+   "ammo_at_first_death": 2.0770440251572326,
+   "ammo_at_death_n": 1055,
+   "ammo_at_death": 2.0995260663507107
+  }
+ },
+ "bars": [
+  {
+   "bar": "Place upper bound <= 0",
+   "result": "Fail",
+   "detail": "+0.10502850834596261"
+  },
+  {
+   "bar": "Faults 0",
+   "result": "Pass",
+   "detail": "0 errors, 0 fallbacks, both sides"
+  },
+  {
+   "bar": "Early-naked not worse than sc1",
+   "result": "Pass",
+   "detail": "113/800 versus 120/800"
+  },
+  {
+   "bar": "Interesting: mean place better",
+   "result": "No",
+   "detail": "1.50875 versus 1.4575. Seed delta +0.05125."
+  },
+  {
+   "bar": "Interesting: kills up while place upper bound <= 0",
+   "result": "No",
+   "detail": "Kills 3.89 versus 4.03 are down. The place upper bound is +0.10502850834596261."
+  },
+  {
+   "bar": "Interesting: shielded-lined skips clearly fire",
+   "result": "Yes",
+   "detail": "sc16 skipped 12814 lined shielded targets and fired 0. sc1 fired 11246 and skipped 0. 788 of 800 paired matches record both. 12 record neither."
+  },
+  {
+   "bar": "Kill: place upper bound > 0",
+   "result": "Yes",
+   "detail": "+0.10502850834596261"
+  },
+  {
+   "bar": "Kill: early-naked worse",
+   "result": "No",
+   "detail": "113 versus 120"
+  },
+  {
+   "bar": "Kill: star median down by 2",
+   "result": "No",
+   "detail": "Medians are 5 and 5. The drop is 0."
+  },
+  {
+   "bar": "Kill: any error",
+   "result": "No",
+   "detail": "0 errors, 0 fallbacks"
+  }
+ ]
+}
