@@ -1,0 +1,282 @@
+{
+ "verdict": "FAIL",
+ "candidate": "sc18",
+ "tip": false,
+ "test_tip": false,
+ "main_tip": false,
+ "follow_on_design": "not opened",
+ "runscript_unchanged": true,
+ "poker_unchanged": true,
+ "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "skill_definition": "skill_hp2_gates counts entries to the existing skillHp gate while me.hp === 2. skill_hp2_casts counts those entries on which useSkill() runs. The useSkill predicate is !(oneCast && cast), read before castSkill() sets cast. The replacement calls the same castSkill(). sc1 has skillHp 1, so both stay 0. The counters do not queue a command and are not pass bars.",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc18.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "z": 1.645,
+  "workers": 4,
+  "wall_s": 139.909,
+  "wall_s_exact": 139.9094808101654,
+  "harness_exit_code": 1,
+  "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. The dig bar is upper bound <= 0. The stored upper bound is above 0, so both fail. Early naked is also worse.",
+  "prefix_seeds": 2,
+  "prefix_outcome_rows_matched_with_counters_off": 16,
+  "prefix_skill": {
+   "sc18": {
+    "gates": 11,
+    "casts": 11
+   },
+   "sc1": {
+    "gates": 0,
+    "casts": 0
+   }
+  },
+  "prefix_sc1_cover": {
+   "attempts": 95,
+   "steps": 91,
+   "lined_in_hold_decisions": 604,
+   "lined_in_hold_move_decisions": 233,
+   "lined_in_hold_go_ticks": 233
+  }
+ },
+ "files": {
+  "sc18_sha256": "4635c7b699bf80067036649343f534b8ddd493006bfa052a5d022108c4944ecb",
+  "sc18_commit": "16e9bf3dd2ca68c05c9813c91aad96e0ecfd1232",
+  "sc18_bytes": 17845,
+  "sc1_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "platform_maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+  "platform_maps_git_blob": "e8f515c7189dbba0c410ca759393a0b4ee81d24d"
+ },
+ "maps": {
+  "re_pulled": false,
+  "reason": "platform_maps.json blob matches 33e31710. Both sides share the match seed. The sc1 column matches the published house column.",
+  "n_maps": 32,
+  "sc1_house_column_match": true,
+  "kinds": {
+   "ctrl": 60,
+   "field": 69,
+   "tier": 71
+  }
+ },
+ "paired": {
+  "mean_delta_place": 0.02875,
+  "se_delta_place": 0.01791393964677624,
+  "ucb_delta_place": 0.05821843071894692,
+  "harness_pass_field": false,
+  "identical_outcome_matches": 510,
+  "differing_outcome_matches": 290,
+  "place_differing_matches": 102,
+  "nonzero_seed_means": 76,
+  "place_point_sum": 23.0,
+  "seed_mean_sum": 5.75,
+  "early_both": 117,
+  "early_sc18_only": 5,
+  "early_sc1_only": 3,
+  "matches_with_sc18_hp2_gate": 647,
+  "matches_with_sc18_hp2_cast": 644,
+  "matches_with_sc18_suppressed_cast": 17,
+  "suppressed_casts": 17,
+  "matches_with_sc1_hp2_gate": 0,
+  "min_seed_mean": {
+   "seed": 41,
+   "mean": -1.0
+  },
+  "max_seed_mean": {
+   "seed": 59,
+   "mean": 1.0
+  },
+  "by_kind": {
+   "ctrl": {
+    "n": 60,
+    "mean_delta": 0.04583333333333333,
+    "se_delta": 0.034389174872323514
+   },
+   "field": {
+    "n": 69,
+    "mean_delta": 0.0036231884057971015,
+    "se_delta": 0.027551371079468985
+   },
+   "tier": {
+    "n": 71,
+    "mean_delta": 0.03873239436619718,
+    "se_delta": 0.0315781611986308
+   }
+  },
+  "sc18": {
+   "n": 800,
+   "place": 1.48625,
+   "se_place": 0.02682187424561452,
+   "stars": 5.5875,
+   "stars_median": 5.0,
+   "kills": 3.99125,
+   "deaths": 1.34625,
+   "lives": 1.65375,
+   "score": 26.45625,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 122,
+   "early_naked_rate": 0.1525,
+   "place4_n": 19,
+   "place4_stars": 1.894736842105263,
+   "stars_at_first_death_n": 648,
+   "stars_at_first_death": 1.6867283950617284,
+   "stars_at_first_death_by_place": {
+    "1": {
+     "n": 522,
+     "n_died": 395,
+     "stars_at_first_death": 2.050632911392405
+    },
+    "2": {
+     "n": 186,
+     "n_died": 168,
+     "stars_at_first_death": 1.2321428571428572
+    },
+    "3": {
+     "n": 73,
+     "n_died": 66,
+     "stars_at_first_death": 0.9696969696969697
+    },
+    "4": {
+     "n": 19,
+     "n_died": 19,
+     "stars_at_first_death": 0.631578947368421
+    }
+   },
+   "approach_fires": 0,
+   "approach_decisions": 272783,
+   "approach_share": 0.0,
+   "bank_close": 101026,
+   "bank_star2": 150991,
+   "bank_decisions": 272783,
+   "bank_close_given_star2": 0.6690862369280288,
+   "bank_close3": 73731,
+   "bank_star3": 104699,
+   "bank_close_given_star3": 0.7042187604466136,
+   "post_death_idle": 132039,
+   "long_star_takes": 0,
+   "long_star_share": 0.0,
+   "early_window_returns": 88,
+   "early_window_suppressed": 0,
+   "early_window_mismatch": 0,
+   "banked_floor_loosen": 0,
+   "banked_shoot_returns": 16622,
+   "low_retreat_entries": 0,
+   "low_retreat_kit": 0,
+   "low_retreat_aim": 0,
+   "low_retreat_flee": 0,
+   "low_retreat_fall": 0,
+   "shield_lined_skipped": 0,
+   "shield_lined_fired": 11122,
+   "shield_lined_best": 11122,
+   "cover_seek_attempts": 8589,
+   "cover_seek_steps": 8571,
+   "lined_in_hold_decisions": 56402,
+   "lined_in_hold_move_decisions": 21786,
+   "lined_in_hold_go_ticks": 21788,
+   "skill_hp2_gates": 1318,
+   "skill_hp2_casts": 1301,
+   "ammo_at_first_death_n": 648,
+   "ammo_at_first_death": 2.0925925925925926,
+   "ammo_at_death_n": 1077,
+   "ammo_at_death": 2.109563602599814
+  },
+  "sc1": {
+   "n": 800,
+   "place": 1.4575,
+   "se_place": 0.025711252850725546,
+   "stars": 5.7475,
+   "stars_median": 5.0,
+   "kills": 4.03,
+   "deaths": 1.31875,
+   "lives": 1.68125,
+   "score": 26.9475,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 120,
+   "early_naked_rate": 0.15,
+   "place4_n": 20,
+   "place4_stars": 1.75,
+   "stars_at_first_death_n": 636,
+   "stars_at_first_death": 1.6823899371069182,
+   "stars_at_first_death_by_place": {
+    "1": {
+     "n": 526,
+     "n_died": 388,
+     "stars_at_first_death": 2.020618556701031
+    },
+    "2": {
+     "n": 202,
+     "n_died": 182,
+     "stars_at_first_death": 1.2472527472527473
+    },
+    "3": {
+     "n": 52,
+     "n_died": 46,
+     "stars_at_first_death": 1.0217391304347827
+    },
+    "4": {
+     "n": 20,
+     "n_died": 20,
+     "stars_at_first_death": 0.6
+    }
+   },
+   "approach_fires": 0,
+   "approach_decisions": 276426,
+   "approach_share": 0.0,
+   "bank_close": 103857,
+   "bank_star2": 153957,
+   "bank_decisions": 276426,
+   "bank_close_given_star2": 0.6745844618952045,
+   "bank_close3": 76958,
+   "bank_star3": 108095,
+   "bank_close_given_star3": 0.7119478236736204,
+   "post_death_idle": 132701,
+   "long_star_takes": 0,
+   "long_star_share": 0.0,
+   "early_window_returns": 88,
+   "early_window_suppressed": 0,
+   "early_window_mismatch": 0,
+   "banked_floor_loosen": 0,
+   "banked_shoot_returns": 16850,
+   "low_retreat_entries": 0,
+   "low_retreat_kit": 0,
+   "low_retreat_aim": 0,
+   "low_retreat_flee": 0,
+   "low_retreat_fall": 0,
+   "shield_lined_skipped": 0,
+   "shield_lined_fired": 11246,
+   "shield_lined_best": 11246,
+   "cover_seek_attempts": 8688,
+   "cover_seek_steps": 8671,
+   "lined_in_hold_decisions": 57222,
+   "lined_in_hold_move_decisions": 22198,
+   "lined_in_hold_go_ticks": 22201,
+   "skill_hp2_gates": 0,
+   "skill_hp2_casts": 0,
+   "ammo_at_first_death_n": 636,
+   "ammo_at_first_death": 2.0770440251572326,
+   "ammo_at_death_n": 1055,
+   "ammo_at_death": 2.0995260663507107
+  }
+ },
+ "bars": {
+  "place_ucb_le_0": false,
+  "faults_0": true,
+  "early_not_worse": false,
+  "interesting_mean_place_better": false,
+  "interesting_early_naked_clearly_down": false,
+  "interesting_deaths_down_with_place_ucb_le_0": false,
+  "soft_skill_hp2_casts_sc18_vs_sc1": {
+   "sc18": 1301,
+   "sc1": 0
+  },
+  "kill_place_ucb_gt_0": true,
+  "kill_early_worse": true,
+  "kill_star_median_down_2": false,
+  "kill_any_error": false
+ }
+}
