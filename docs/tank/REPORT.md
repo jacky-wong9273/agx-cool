@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-08 12:18 HKT — sc3 offline dig FAIL (DESIGN #2), no tip
+
+- **Why:** sc2’s cooldown exit missed the early-naked half bar (110/800 vs sc1 120/800). The shield on those deaths was already spent, so DESIGN #2 re-times the cast: on the unstarred center approach, cast only when a rival is within `skillLineR`, and hold the shell cast until then. The sc2 exit stays above that cast.
+- **What changed:** `tank/scripted/candidates/sc3.js` (sha256 `6a6a8cf1a5f12c29458c4fc0e18fa7f8e51e08f85e4536146815b1416a6ff475`) is sc2 plus that hold and the cast under the exit. Speech is `sc3`. `lowRetreatHp` stays 0. `sc2.js` was not edited. The harness records whether a skill command was issued before the first death. `tank/runscript.js` is still sc1 `ea180f6d…`. Nothing was posted. Poker logic was not edited. Open-cell terrain was not part of this dig.
+- **Data-driven results:** **FAIL.** Paired versus sc1, stream `65_000_000`, 200 seeds × 4: early naked 115/800 vs 120/800 (half of sc1 is 60/800). Prior skill on the sc3 early deaths is 115/115. Place delta +0.04875, upper bound +0.104879. Star medians both 5. Errors 0. v7 gate, stream `63_000_000`: delta −1.1875, upper bound −1.111773, errors 0. The early-rate kill fired. The +0.15 place kill did not. Cast stacking stops. DESIGN #4 and weight-space stay closed.
+- **Traces:** `docs/tank/DIG_sc3.md`, `traces/sc3_2026-11-08/`.
+
 ### 2026-11-08 08:18 HKT — sc1 kept after the fresh-window check (no new tip)
 
 - **Why:** The 20:31 HKT keep left a fresh window, jobs created at or after `2026-11-07T12:30:26.062688Z`, still open. Keep sc1 unless that window (once it has 50 jobs) rates below the refit v7 and the one-sided 90% lower bound of (v7 − fresh) is above 0 on isolated seeds 7 and 11, or a hash or fault breaks the tip. The comparison against the frozen v7 last-50 value 2130 stays separate from the first-50 gate of 2120/3200.
@@ -80,6 +87,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-11-08 12:18 HKT | none — sc3 dig FAIL, live tip still sc1 `ea180f6d482e` | sim streams `65_000_000` (paired, 200×4) and `63_000_000` (v7 gate, 200×4) | `traces/sc3_2026-11-08/`, `docs/tank/DIG_sc3.md` | DESIGN #2 offline bar. Early 115/800 vs sc1 120/800. Prior skill 115/115. v7 upper bound −1.112. No post. |
 | 2026-11-08 08:18 HKT | sc1 `ea180f6d482e` kept | fresh `09281939`…`e0c0f964` (n=137) | `traces/2026-11-08_08hkt_keep.json` and the matches, rate-jobs, board, and weak-round files beside it | Fresh-window check. Refit `live.py rate` 2110 vs v7 2110. (v7 − fresh) lower bound −300. At s = 1000, 2090 vs 2130, lower bound −290. KEEP. No new tip. |
 | 2026-11-08 | none — sc2 dig FAIL, live tip still sc1 `ea180f6d482e` | sim streams `65_000_000` (paired, 200×4) and `63_000_000` (v7 gate, 200×4) | `traces/sc2_2026-11-08/`, `docs/tank/DIG_sc2.md` | DESIGN #1 offline bar. Early 110/800 vs sc1 120/800. v7 upper bound −1.110. No post. |
 | 2026-11-07 22:21 HKT | none — v9 plan, live tip still sc1 `ea180f6d482e` | sc1 `a43808fe`…`734d10bb` (399 hashed); early naked 95, including 20:31 window 9/48 and 4/21 after it | `traces/2026-11-07_22hkt_v9_why.md`, `traces/2026-11-07_22hkt_v9/` | Root-cause for DESIGN #1. No post. Plan `docs/tank/plans/PLAN_v9.md`. |

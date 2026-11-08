@@ -39,6 +39,25 @@ class EarlyNakedDef(unittest.TestCase):
         t.see({"tick": 530, "me": {"hp": 3, "shieldHp": 0, "stars": 3, "cell": [2, 2], "deaths": 1}})
         self.assertFalse(t.flag)
 
+    def test_skill_before_death_counts_a_cast_this_life(self):
+        t = EarlyNaked()
+        t.see({"tick": 40, "me": {"hp": 3, "shieldHp": 0, "stars": 0, "cell": [14, 13], "deaths": 0}})
+        t.note({"commands": [{"type": "turn"}, {"type": "skill"}]})
+        t.see({"tick": 164, "me": {"hp": 1, "shieldHp": 0, "stars": 0, "cell": [9, 9], "deaths": 0}})
+        t.note({"commands": [{"type": "fire"}]})
+        t.see({"tick": 190, "me": {"hp": 3, "shieldHp": 0, "stars": 0, "cell": [18, 2], "deaths": 1}})
+        self.assertTrue(t.flag)
+        self.assertTrue(t.skill_before)
+
+    def test_skill_after_the_death_does_not_count(self):
+        t = EarlyNaked()
+        t.see({"tick": 164, "me": {"hp": 1, "shieldHp": 0, "stars": 0, "cell": [9, 9], "deaths": 0}})
+        t.note({"commands": [{"type": "fire"}]})
+        t.see({"tick": 190, "me": {"hp": 3, "shieldHp": 0, "stars": 0, "cell": [18, 2], "deaths": 1}})
+        t.note({"commands": [{"type": "skill"}]})
+        self.assertTrue(t.flag)
+        self.assertFalse(t.skill_before)
+
     def test_finish_covers_a_death_with_no_later_decision(self):
         t = EarlyNaked()
         t.see({"tick": 120, "me": {"hp": 1, "shieldHp": 0, "stars": 0, "cell": [10, 12], "deaths": 0}})

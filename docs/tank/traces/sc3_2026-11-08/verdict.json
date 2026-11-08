@@ -1,0 +1,211 @@
+{
+ "verdict": "FAIL",
+ "next": "stop cast stacking; do not open DESIGN #4 or weight-space",
+ "definition": "first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "gate_seed_base": 63000000,
+  "gate_seeds": 200,
+  "z": 1.645
+ },
+ "files": {
+  "sc3_sha256": "6a6a8cf1a5f12c29458c4fc0e18fa7f8e51e08f85e4536146815b1416a6ff475",
+  "sc3_bytes": 18476,
+  "sc2_sha256": "961c033b8d1e265b9b603230226064f14829433b0882009c4096e1316385d58d",
+  "sc2_bytes": 17720,
+  "sc1_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "runscript_bytes": 17027,
+  "runscript_unchanged": true,
+  "lowRetreatHp": 0
+ },
+ "paired": {
+  "mean_delta_place": 0.04875,
+  "se_delta_place": 0.03412112164350778,
+  "ucb_delta_place": 0.1048792451035703,
+  "sc3": {
+   "n": 800,
+   "place": 1.50625,
+   "se_place": 0.027516315276267984,
+   "stars": 5.5425,
+   "stars_median": 5.0,
+   "kills": 3.98125,
+   "deaths": 1.35625,
+   "lives": 1.64375,
+   "score": 26.31625,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 115,
+   "early_naked_rate": 0.14375,
+   "early_skill_before_n": 115,
+   "early_skill_before_rate": 1.0,
+   "place4_n": 28,
+   "place4_stars": 1.2142857142857142
+  },
+  "sc1": {
+   "n": 800,
+   "place": 1.4575,
+   "se_place": 0.025711252850725546,
+   "stars": 5.7475,
+   "stars_median": 5.0,
+   "kills": 4.03,
+   "deaths": 1.31875,
+   "lives": 1.68125,
+   "score": 26.9475,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 120,
+   "early_naked_rate": 0.15,
+   "early_skill_before_n": 120,
+   "early_skill_before_rate": 1.0,
+   "place4_n": 20,
+   "place4_stars": 1.75
+  },
+  "early_half_of_sc1": 0.075,
+  "early_half_count": 60.0,
+  "by_kind": {
+   "ctrl": {
+    "n": 60,
+    "mean_delta": 0.09166666666666666,
+    "se_delta": 0.0776978672084262
+   },
+   "field": {
+    "n": 69,
+    "mean_delta": 0.018115942028985508,
+    "se_delta": 0.049860964133722555
+   },
+   "tier": {
+    "n": 71,
+    "mean_delta": 0.04225352112676056,
+    "se_delta": 0.05138570649818733
+   }
+  },
+  "early_per_seed_delta": {
+   "mean": -0.00625,
+   "se": 0.012710229627584611,
+   "ucb": 0.014658327737376685,
+   "n_seeds": 200
+  },
+  "early_skill_before": {
+   "sc3": {
+    "n": 115,
+    "of": 115,
+    "rate": 1.0
+   },
+   "sc1": {
+    "n": 120,
+    "of": 120,
+    "rate": 1.0
+   }
+  }
+ },
+ "gate_v7": {
+  "mean_delta_place": -1.1875,
+  "se_delta_place": 0.046034657579832855,
+  "ucb_delta_place": -1.1117729882811749,
+  "delta_by_rotation": [
+   -1.215,
+   -1.175,
+   -1.285,
+   -1.075
+  ],
+  "pass_field": true,
+  "sc3": {
+   "n": 800,
+   "place": 1.43625,
+   "se_place": 0.02375658626810452,
+   "stars": 4.37625,
+   "stars_median": 4.0,
+   "kills": 4.1925,
+   "deaths": 0.93625,
+   "lives": 2.06375,
+   "score": 25.4575,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 84,
+   "early_naked_rate": 0.105,
+   "early_skill_before_n": 84,
+   "early_skill_before_rate": 1.0,
+   "place4_n": 12,
+   "place4_stars": 1.3333333333333333
+  },
+  "v7": {
+   "n": 800,
+   "place": 2.62375,
+   "se_place": 0.03942937694896064,
+   "stars": 3.44625,
+   "stars_median": 3.0,
+   "kills": 2.5375,
+   "deaths": 2.66875,
+   "lives": 0.33125,
+   "score": 15.1675,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 361,
+   "early_naked_rate": 0.45125,
+   "early_skill_before_n": 361,
+   "early_skill_before_rate": 1.0,
+   "place4_n": 231,
+   "place4_stars": 1.4588744588744589
+  },
+  "one_v_three": {
+   "n": 200,
+   "place": 1.44,
+   "se_place": 0.04994469302948057,
+   "stars": 4.69,
+   "stars_median": 4.0,
+   "kills": 4.365,
+   "deaths": 1.095,
+   "lives": 1.905,
+   "score": 26.285,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 24,
+   "early_naked_rate": 0.12,
+   "early_skill_before_n": 24,
+   "early_skill_before_rate": 1.0,
+   "place4_n": 4,
+   "place4_stars": 0.75
+  }
+ },
+ "pass_bar": {
+  "early_naked_le_half_sc1": false,
+  "place_mean_le_sc1": false,
+  "place_ucb_le_0": false,
+  "errors_0": true,
+  "v7_ucb_lt_0": true
+ },
+ "kills": {
+  "place_ge_plus_0_15": false,
+  "star_median_down_2": false,
+  "early_rate_miss": true,
+  "v7_ucb_ge_0": false,
+  "any_error": false
+ },
+ "soft_place4_stars": {
+  "sc3": 1.2142857142857142,
+  "sc3_n": 28,
+  "sc1": 1.75,
+  "sc1_n": 20,
+  "sc1_minus_sc3": 0.5357142857142858,
+  "worse_by_more_than_0_5": true
+ },
+ "stop_cast_stacking": {
+  "reason": "early-rate miss and prior skill on remaining sc3 early deaths is 115/115",
+  "prior_skill_rate": 1.0,
+  "open_design_4": false,
+  "open_weight_space": false
+ },
+ "callcheck_open_loop": {
+  "seed_base": 91000000,
+  "matches": 12,
+  "calls": 4118,
+  "sc3_vs_sc1_mismatches": 63,
+  "sc3_vs_sc2_mismatches": 34,
+  "throws": 0,
+  "note": "sc1 trajectories replayed through sc3 and sc2. Speech differs on the greeting. The first behavioral mismatch versus sc2 inserts skill before aim and fire."
+ }
+}

@@ -87,7 +87,9 @@ def se(xs):
 
 def _stat(rows: list[dict]) -> dict:
     place4 = [r for r in rows if r["place"] == 4]
-    early_n = sum(1 for r in rows if r.get("early_naked"))
+    early_rows = [r for r in rows if r.get("early_naked")]
+    early_n = len(early_rows)
+    skill_n = sum(1 for r in early_rows if r.get("skill_before_death"))
     return {
         "n": len(rows),
         "place": mean([r["place"] for r in rows]),
@@ -102,6 +104,8 @@ def _stat(rows: list[dict]) -> dict:
         "fallbacks": sum(r.get("fallbacks") or 0 for r in rows),
         "early_naked_n": early_n,
         "early_naked_rate": (early_n / len(rows)) if rows else None,
+        "early_skill_before_n": skill_n,
+        "early_skill_before_rate": (skill_n / early_n) if early_n else None,
         "place4_n": len(place4),
         "place4_stars": mean([r["stars"] for r in place4]),
     }
@@ -119,6 +123,7 @@ def _compact(side: str, seed: int, rot: int, row: dict) -> dict:
         "errors": row["errors"],
         "fallbacks": row.get("fallbacks"),
         "early_naked": bool(row.get("early_naked")),
+        "skill_before_death": bool(row.get("skill_before_death")),
     }
 
 

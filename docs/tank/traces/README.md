@@ -18,4 +18,6 @@ Daily consolidate previously used `data/tank/` on `dev`. That path is retired fo
 
 `sc2_2026-11-08/` is the offline DESIGN #1 dig (`docs/tank/DIG_sc2.md`). `paired.json` is sc2 versus sc1 on stream `65_000_000`. `gate_v7.json` is sc2 versus frozen v7 on stream `63_000_000`. `verdict.json` is the PASS/FAIL table. The dig failed the early-naked half bar. It is not a tip.
 
+`sc3_2026-11-08/` is the offline DESIGN #2 dig (`docs/tank/DIG_sc3.md`). `paired.json` is sc3 versus sc1 on stream `65_000_000`. `gate_v7.json` is sc3 versus frozen v7 on stream `63_000_000`. `verdict.json` is the PASS/FAIL table. Early naked is 115/800 against sc1 120/800, and 115/115 of those sc3 deaths had already issued a skill command. Cast stacking stops. It is not a tip.
+
 `2026-11-08_08hkt_keep.json` is the 08:18 HKT cycle: KEEP again. The fresh 137-match window after `79f16768` rates 2110 on the refit, the same as refit v7, and the rollback bound on (v7 − fresh) stays below zero. At the frozen scale s = 1000 the same window rates 2090 against v7’s 2130, and that bound stays below zero too. Ordinals 379–515 are the new match rows. The 640 jobs passed to `rate` and the frozen board sit beside that file. `2026-11-08_08hkt_weak_rounds.md` is a candidate note. Those exports were hashed into the match rows and are not stored here.

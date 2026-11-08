@@ -152,6 +152,15 @@ class EarlyNaked:
         self.last: dict | None = None
         self.done = False
         self.flag = False
+        self.skill_before = False
+
+    def note(self, out: dict | None) -> None:
+        """Record a skill command issued before the first death. Later lives do not count."""
+        if self.done or not isinstance(out, dict):
+            return
+        for cmd in out.get("commands") or []:
+            if isinstance(cmd, dict) and cmd.get("type") == "skill":
+                self.skill_before = True
 
     def see(self, obs: dict) -> None:
         me = obs["me"]
@@ -209,6 +218,7 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
             out, err = bridge.act(sids[seat], obs)
             calls[seat] += 1
             errors[seat] += int(err)
+            early[seat].note(out if isinstance(out, dict) else None)
             if not isinstance(out, dict) or not out.get("commands"):
                 fallbacks[seat] += 1
                 out = fallback_act(bool(obs.get("first")))
@@ -228,6 +238,7 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 "bot": bots[s].name,
                 "place": places[s] + 1.0,
                 "early_naked": bool(early[s].flag),
+                "skill_before_death": bool(early[s].skill_before),
                 "score": int(t.score()),
                 "stars": int(t.stars),
                 "kills": int(t.kills),
