@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-08 20:36 HKT — read-only health (no tip)
+
+- **Why:** This cycle watches MAIN v10 and the known-bad TEST tip. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
+- **What changed:** Nothing. `poker/runscript.js` was not edited. Draft PR #125 was not merged.
+- **Data-driven results:** Live MAIN poker is still version **10**, `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` (`GET /me/competitions` `x-request-id` `9ac190df5e93426a9d388526d5d70c6e` at `2026-11-08T12:36:59Z`; version source `x-request-id` `584f5e825a354a508f8ca804b8ad62c6`). Rank **224**, rating **1282.19**, games 3,626. The closing leaderboard (`x-request-id` `de6a52cd7ace46338febb660b03b552f`, 261 entries) has fifth `bot` at 2393.14. The own row (`x-request-id` `8556267466f84feeadd16b6add0c7867`) is rank 224, rating 1282.19, the same cell as `/me`. The gap to fifth is 1110.95. Twenty-seven rated succeeded jobs from `2026-11-08T08:10:01Z` through `2026-11-08T12:30:02Z` all carry that same source hash and version id `89f7b5cd-ba58-4dba-bb46-ac89de26d070`. Mean **+1197.284** mbb/hand (median 473.042, the 14th of 27, min −3012.708, max +9065.125, 9 negative). Decision faults **0**. VPIP **24.3%** (1,536/6,331), PFR **23.8%** (1,509/6,331). Premium first-action folds (QQ+/AK) **0/158**. No schema-v3 export was excluded. The prior tail `12448f74` matches its stored sha256. The trailing 4 hours through `145b0631` is 24 jobs from `a632f80b`, mean **+1264.769** mbb/hand, median 530.375, premium folds **0/148**, VPIP **24.3%** (1,371/5,633), PFR **23.9%** (1,344/5,633), faults 0. `530d5951` is 0.637 seconds before that window. TEST poker is still version **3**, `799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e`, rank 231, rating 1207.68, games 3,354. Newest succeeded TEST job `27482412-82ee-4404-b14a-5e6bd8411f7e` (`2026-11-08T12:00:01Z`) returned fold 229 and check 24, and folded QQ+/AK on 8/9 first actions (AK four times, QQ three times, KK once). The ninth premium was AK checked from the big blind.
+- **Traces:** `traces/2026-11-08_20hkt_readonly.json`.
+
 ### 2026-11-08 16:12 HKT — read-only health (no tip)
 
 - **Why:** This cycle watches MAIN v10 and the known-bad TEST tip. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
