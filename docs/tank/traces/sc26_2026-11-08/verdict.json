@@ -1,0 +1,115 @@
+{
+ "verdict": "FAIL",
+ "candidate": "sc26",
+ "tip": false,
+ "test_tip": false,
+ "main_tip": false,
+ "follow_on_design": "not opened",
+ "runscript_unchanged": true,
+ "poker_unchanged": true,
+ "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "guard_definition": "guard_lined_best counts a call that can shoot whose nearest legal lined rival, ignoring skipGuarded and applying fireRange, skipShielded, shotDir, and the hit floor, is spawn_guarded. guard_lined_refused counts those calls when skipGuarded is on, so the existing targets filter leaves that rival out. guard_lined_blank counts the refused calls whose shootIfLined return is false. guard_lined_redirect counts the refused calls whose return fires at a rival that is not spawn_guarded. guard_lined_fired counts shootIfLined returns whose chosen rival is spawn_guarded, after aim and fire are queued. guard_lined_skipped counts individual spawn-guarded rivals in that legal set when skipGuarded excludes them. guard_lined_mismatch counts a disagreement between the dry read and the return. SC_GUARD_COUNT=0 skips this tally. SC_APPROACH_COUNT=0 loads the file bytes with every JavaScript counter skipped. The counter does not queue a command. It is not a pass bar. sc1 skipGuarded is 0, so refused, blank, and redirect stay 0 and fired equals best. sc26 skipGuarded is 1, so fired stays 0 and refused equals best.",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc26.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "z": 1.645,
+  "workers": 4,
+  "wall_s": 143.250499,
+  "harness_progress_s": 143,
+  "harness_exit_code": 1,
+  "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. The dig bar is upper bound <= 0. The stored upper bound is above 0, so both fail. Early naked is not worse than sc1.",
+  "prefix_seeds": 2,
+  "prefix_workers": 2,
+  "prefix_outcome_rows_matched_with_counters_off": 16,
+  "prefix_sc26_guard_lined_refused": 4,
+  "prefix_sc26_guard_lined_fired": 0,
+  "prefix_sc1_guard_lined_refused": 0,
+  "prefix_sc1_guard_lined_fired": 4
+ },
+ "files": {
+  "sc26_sha256": "38d9bec53f074c8d5066a40a87f24e56478232b5623ce0eb3f1649a59f97e212",
+  "sc26_commit": "c038c7b451e7bcdf87d8b8960f3d97870f208e0c",
+  "sc26_bytes": 17860,
+  "sc1_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "platform_maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+  "platform_maps_git_blob": "e8f515c7189dbba0c410ca759393a0b4ee81d24d"
+ },
+ "maps": {
+  "re_pulled": false,
+  "reason": "platform_maps.json sha256 matches the 33e31710 blob 786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2. Both sides share the match seed. The sc1 column matches the published house column.",
+  "n_maps": 32,
+  "sc1_house_column_match": true,
+  "kinds": {
+   "ctrl": 60,
+   "field": 69,
+   "tier": 71
+  }
+ },
+ "paired": {
+  "mean_delta_place": 0.0225,
+  "se_delta_place": 0.011094330572606505,
+  "ucb_delta_place": 0.0407501737919377,
+  "harness_pass_field": false,
+  "identical_outcome_matches": 682,
+  "differing_outcome_matches": 118,
+  "place_differing_matches": 52,
+  "place_diff_worse_matches": 34,
+  "place_diff_better_matches": 18,
+  "nonzero_seed_means": 40,
+  "place_point_sum": 18.0,
+  "seed_mean_sum": 4.5,
+  "place_sum_sc26": 1184.0,
+  "place_sum_sc1": 1166.0,
+  "early_both": 117,
+  "early_sc26_only": 1,
+  "early_sc1_only": 3,
+  "early_sc26": 118,
+  "early_sc1": 120,
+  "guard_lined_refused_sc26": 243,
+  "guard_lined_fired_sc26": 0,
+  "guard_lined_best_sc26": 243,
+  "guard_lined_blank_sc26": 238,
+  "guard_lined_redirect_sc26": 5,
+  "guard_lined_skipped_sc26": 255,
+  "guard_lined_mismatch_sc26": 0,
+  "guard_lined_refused_sc1": 0,
+  "guard_lined_fired_sc1": 228,
+  "guard_lined_best_sc1": 228,
+  "guard_match_overlap": 142,
+  "min_seed_mean": {
+   "mean": -0.5,
+   "seeds": [
+    0,
+    13,
+    173
+   ]
+  },
+  "max_seed_mean": {
+   "mean": 0.75,
+   "seeds": [
+    33,
+    192
+   ]
+  },
+  "star_median_sc26": 5.0,
+  "star_median_sc1": 5.0,
+  "errors_sc26": 0,
+  "errors_sc1": 0,
+  "fallbacks_sc26": 0,
+  "fallbacks_sc1": 0
+ },
+ "bars": {
+  "place_ub_le_0": false,
+  "faults_0": true,
+  "early_naked_not_worse": true,
+  "kill_place_ub_gt_0": true,
+  "kill_early_worse": false,
+  "kill_star_median_down_2": false,
+  "kill_any_error": false
+ }
+}
