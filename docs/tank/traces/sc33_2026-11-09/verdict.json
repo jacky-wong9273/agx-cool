@@ -1,0 +1,108 @@
+{
+  "verdict": "FAIL",
+  "candidate": "sc33",
+  "tie": false,
+  "null_lever": false,
+  "identical_800": false,
+  "tip": false,
+  "test_tip": "not posted",
+  "main_tip": false,
+  "follow_on_design": "not opened",
+  "runscript_unchanged": true,
+  "poker_unchanged": true,
+  "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+  "chase_definition": "ammo_chase_1 counts decisions where the existing ammo gate's goFor already queued a step and ammo was 1, then the same return ran. The candidate file does not contain the counter. The harness rewrites that one return at load time. sc33 has ammoAt 0, so ammo 1 never enters the gate and the count stays 0. It is not a pass bar.",
+  "fire_definition": "ammo1_fired counts me.fire() while ammo is 1, after shootIfLined has queued aim. It is the last shell leaving the gun. It is not a later damage tally. fireAmmoMin stays 1, so the early count stays 0 on both sides.",
+  "outcome_row_definition": "An outcome row differs when place, stars, kills, deaths, early_naked, or stars_at_first_death differs. Identical 800/800 on those fields is a null lever.",
+  "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc33.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+  "streams": {
+    "paired_seed_base": 65000000,
+    "paired_seeds": 200,
+    "paired_rotations": 4,
+    "paired_matches_per_side": 800,
+    "z": 1.645,
+    "workers": 4,
+    "wall_s": 146,
+    "harness_exit_code": 1,
+    "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. The dig bar is upper bound <= 0. The stored upper bound is above 0, so both fail. Early naked is also worse.",
+    "prefix_seeds": 2,
+    "prefix_workers": 4,
+    "prefix_wall_s": 2,
+    "prefix_ammo_chase_1_sc33": 0,
+    "prefix_ammo_chase_1_sc1": 46,
+    "prefix_ammo1_fired_sc33": 47,
+    "prefix_ammo1_fired_sc1": 43,
+    "prefix_aim_wait_2_sc1": 215,
+    "prefix_aim_wait_cmds_sc1": 430,
+    "prefix_pre_star_kit_sc1": 118
+  },
+  "place": {
+    "sc33": 1.45875,
+    "sc1": 1.4575,
+    "delta": 0.00125,
+    "se": 0.027368776684132772,
+    "upper_bound": 0.04627163764539841,
+    "match_sum": 1.0,
+    "place_sums": [
+      1167.0,
+      1166.0
+    ]
+  },
+  "early_naked": {
+    "sc33": 129,
+    "sc1": 120,
+    "n": 800
+  },
+  "stars_median": {
+    "sc33": 5.0,
+    "sc1": 5.0
+  },
+  "faults": {
+    "errors": [
+      0,
+      0
+    ],
+    "fallbacks": [
+      0,
+      0
+    ]
+  },
+  "ammo_chase_1": {
+    "sc33": 0,
+    "sc1": 3927,
+    "sc33_rows_at_0": 800,
+    "sc1_rows_above_0": 661
+  },
+  "ammo1_fired": {
+    "sc33": 3373,
+    "sc1": 3066,
+    "early": [
+      0,
+      0
+    ]
+  },
+  "kills": {
+    "sc33": 4.015,
+    "sc1": 4.03
+  },
+  "deaths": {
+    "sc33": 1.36125,
+    "sc1": 1.31875
+  },
+  "identical_outcome_rows": 201,
+  "differing_outcome_rows": 599,
+  "seeds_with_a_differing_row": 196,
+  "bars": {
+    "place_upper_bound_le_0": false,
+    "faults_0": true,
+    "early_naked_not_worse": false,
+    "non_null_lever": true,
+    "interesting_mean_place_better": false,
+    "interesting_ammo_chase_1_zero_with_ub_le_0": false,
+    "kill_place_upper_bound_gt_0": true,
+    "kill_early_worse": true,
+    "kill_star_median_down_2": false,
+    "kill_errors": false,
+    "kill_null_lever": false
+  }
+}
