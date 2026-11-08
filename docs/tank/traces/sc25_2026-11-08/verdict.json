@@ -1,0 +1,114 @@
+{
+ "verdict": "FAIL",
+ "candidate": "sc25",
+ "tip": false,
+ "test_tip": false,
+ "main_tip": false,
+ "follow_on_design": "not opened",
+ "runscript_unchanged": true,
+ "poker_unchanged": true,
+ "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "skill_threat_definition": "skill_threat_fired counts a decision that reaches the existing skillOnThreat line with skillOnThreat truthy, threat set, skillCd === 0, and useSkill() will run: !(oneCast && cast), read before castSkill mutates cast. skill_threat_swallowed counts that same gate when oneCast already consumed the cast. The replacement then calls the same castSkill(). skill_threat_refused counts threat set and skillCd === 0 when skillOnThreat is 0, and does not call castSkill(). SC_THREATLOOK_COUNT=0 skips the threat replacement, including this tally. SC_APPROACH_COUNT=0 loads the file bytes with every JavaScript counter skipped. The counter does not queue a command. It is not a pass bar. sc1 skillOnThreat is 1, so a true threat with skillCd 0 is inside the gate and refused stays 0. sc25 skillOnThreat is 0, so that prefix is outside the gate and fired and swallowed stay 0.",
+ "skill_cd_definition": "skill_cd_at_first_death is me.skillCd on the last decision before deaths increases. skill_cd_early is the mean of that value on early-naked matches. It is observation accounting. It does not change a command.",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc25.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "z": 1.645,
+  "workers": 4,
+  "wall_s": 144.701019,
+  "wall_s_exact": 144.701019,
+  "harness_progress_s": 145,
+  "harness_exit_code": 1,
+  "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. The dig bar is upper bound <= 0. The stored upper bound is above 0, so both fail. Early naked is worse than sc1.",
+  "prefix_seeds": 2,
+  "prefix_workers": 1,
+  "prefix_outcome_rows_matched_with_counters_off": 16,
+  "prefix_sc25_skill_threat_fired": 0,
+  "prefix_sc25_skill_threat_refused": 29,
+  "prefix_sc25_skill_threat_swallowed": 0,
+  "prefix_sc1_skill_threat_fired": 15,
+  "prefix_sc1_skill_threat_refused": 0,
+  "prefix_sc1_skill_threat_swallowed": 0
+ },
+ "files": {
+  "sc25_sha256": "28c0a1387ed808e3338a5254e3b8f89c61f9b55eabc36ec040f8e4bdae353a22",
+  "sc25_commit": "174e2983a760d23fdf4fa3fc6517acf6a5bfbefd",
+  "sc25_bytes": 17404,
+  "sc1_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "platform_maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+  "platform_maps_git_blob": "e8f515c7189dbba0c410ca759393a0b4ee81d24d"
+ },
+ "maps": {
+  "re_pulled": false,
+  "reason": "platform_maps.json sha256 matches the 33e31710 blob 786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2. Both sides share the match seed. The sc1 column matches the published house column.",
+  "n_maps": 32,
+  "sc1_house_column_match": true,
+  "kinds": {
+   "ctrl": 60,
+   "field": 69,
+   "tier": 71
+  }
+ },
+ "paired": {
+  "mean_delta_place": 0.05375,
+  "se_delta_place": 0.025490015534710822,
+  "ucb_delta_place": 0.0956810755545993,
+  "harness_pass_field": false,
+  "identical_outcome_matches": 302,
+  "differing_outcome_matches": 498,
+  "place_differing_matches": 201,
+  "place_diff_worse_matches": 111,
+  "place_diff_better_matches": 90,
+  "nonzero_seed_means": 129,
+  "place_point_sum": 43.0,
+  "seed_mean_sum": 10.75,
+  "place_sum_sc25": 1209.0,
+  "place_sum_sc1": 1166.0,
+  "early_both": 110,
+  "early_sc25_only": 16,
+  "early_sc1_only": 10,
+  "early_sc25": 126,
+  "early_sc1": 120,
+  "skill_threat_fired_sc25": 0,
+  "skill_threat_refused_sc25": 1814,
+  "skill_threat_swallowed_sc25": 0,
+  "skill_threat_fired_sc1": 1297,
+  "skill_threat_refused_sc1": 0,
+  "skill_threat_swallowed_sc1": 0,
+  "threat_match_overlap": 648,
+  "min_seed_mean": {
+   "mean": -1.25,
+   "seeds": [
+    61
+   ]
+  },
+  "max_seed_mean": {
+   "mean": 1.0,
+   "seeds": [
+    114,
+    151,
+    165
+   ]
+  },
+  "star_median_sc25": 5.0,
+  "star_median_sc1": 5.0,
+  "errors_sc25": 0,
+  "errors_sc1": 0,
+  "fallbacks_sc25": 0,
+  "fallbacks_sc1": 0
+ },
+ "bars": {
+  "place_ub_le_0": false,
+  "faults_0": true,
+  "early_naked_not_worse": false,
+  "kill_place_ub_gt_0": true,
+  "kill_early_worse": true,
+  "kill_star_median_down_2": false,
+  "kill_any_error": false
+ }
+}
