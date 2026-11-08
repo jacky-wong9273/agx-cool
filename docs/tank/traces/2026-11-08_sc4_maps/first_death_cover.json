@@ -1,0 +1,822 @@
+{
+ "note": "First-death last-alive observation on the 30 re-pulled sc1 exports. Cover-break availability uses sc4's rule (lineStep 3, scan hull / hull+1 / hull+3, passable, not rival or blast, breaks every liner, prefer orthogonal neighbor s/b/m). This is not the Expert 15-raw table and not the paired bar.",
+ "observation_keys": [
+  "board",
+  "bombs",
+  "center",
+  "events",
+  "first",
+  "map",
+  "me",
+  "pickups",
+  "rivals",
+  "shells",
+  "size",
+  "tick"
+ ],
+ "me_keys": [
+  "ammo",
+  "bombActive",
+  "bombCd",
+  "cell",
+  "deaths",
+  "effects",
+  "fireCd",
+  "hp",
+  "hull",
+  "kills",
+  "lives",
+  "moving",
+  "pierce",
+  "reload",
+  "score",
+  "seat",
+  "shieldHp",
+  "skill",
+  "skillCd",
+  "stars",
+  "turret",
+  "x",
+  "y"
+ ],
+ "height_field": false,
+ "bands": {
+  "early_naked": {
+   "n": 10,
+   "tile_dot": 9,
+   "liners_gt0": 9,
+   "eligible_unshielded": 9,
+   "legal_break_given_liners": 3,
+   "beside_solid_given_liners": 1,
+   "shield_up": 0
+  },
+  "mid": {
+   "n": 10,
+   "tile_dot": 10,
+   "liners_gt0": 9,
+   "eligible_unshielded": 9,
+   "legal_break_given_liners": 4,
+   "beside_solid_given_liners": 3,
+   "shield_up": 0
+  },
+  "place1": {
+   "n": 10,
+   "tile_dot": 9,
+   "liners_gt0": 7,
+   "eligible_unshielded": 7,
+   "legal_break_given_liners": 2,
+   "beside_solid_given_liners": 1,
+   "shield_up": 0
+  }
+ },
+ "rows": [
+  {
+   "id": "655ecfd3-7a39-40e9-854b-489503114f51",
+   "band": "early_naked",
+   "place": 3,
+   "tick": 196,
+   "cell": [
+    11,
+    12
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 34,
+   "shield_up": false,
+   "stars": 0,
+   "liners": 2,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "turn",
+    "turn",
+    "go"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "736f1069-31ca-4f55-b1fd-fe11ca08f932",
+   "band": "early_naked",
+   "place": 4,
+   "tick": 140,
+   "cell": [
+    8,
+    10
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 44,
+   "shield_up": false,
+   "stars": 0,
+   "liners": 1,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "turn",
+    "turn",
+    "go"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "c735545c-dd0e-4a9b-be39-dd183ea3be7c",
+   "band": "early_naked",
+   "place": 4,
+   "tick": 131,
+   "cell": [
+    14,
+    7
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 35,
+   "shield_up": false,
+   "stars": 0,
+   "liners": 1,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "fire"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "853568c3-4063-4478-945d-cd386532c951",
+   "band": "early_naked",
+   "place": 3,
+   "tick": 216,
+   "cell": [
+    10,
+    11
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 96,
+   "shield_up": false,
+   "stars": 0,
+   "liners": 1,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "turn",
+    "go"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "90c5f363-54cc-4f5e-865d-cb53ebbebe82",
+   "band": "early_naked",
+   "place": 4,
+   "tick": 171,
+   "cell": [
+    10,
+    10
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 26,
+   "shield_up": false,
+   "stars": 0,
+   "liners": 1,
+   "legal_break": true,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "aim",
+    "fire"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "167fc986-f0ca-4526-81ec-bd58d0c87c37",
+   "band": "early_naked",
+   "place": 1,
+   "tick": 190,
+   "cell": [
+    9,
+    9
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 45,
+   "shield_up": false,
+   "stars": 0,
+   "liners": 1,
+   "legal_break": true,
+   "beside_solid_break": true,
+   "open_dot": true,
+   "commands": [
+    "turn",
+    "turn",
+    "go"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "c98de97d-e621-4081-a120-091b14ace453",
+   "band": "early_naked",
+   "place": 2,
+   "tick": 168,
+   "cell": [
+    9,
+    9
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 13,
+   "shield_up": false,
+   "stars": 0,
+   "liners": 2,
+   "legal_break": true,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "fire"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "eae5d69f-908d-4a89-a982-b23106bafec7",
+   "band": "early_naked",
+   "place": 4,
+   "tick": 206,
+   "cell": [
+    12,
+    12
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 20,
+   "shield_up": false,
+   "stars": 0,
+   "liners": 0,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "turn",
+    "go"
+   ],
+   "eligible_unshielded": false
+  },
+  {
+   "id": "7bede518-4f82-4c94-9853-ca4b7d15dd17",
+   "band": "early_naked",
+   "place": 3,
+   "tick": 185,
+   "cell": [
+    9,
+    12
+   ],
+   "tile": "g",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 5,
+   "shield_up": false,
+   "stars": 0,
+   "liners": 1,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": false,
+   "commands": [
+    "fire"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "e0c0f964-0639-457e-85bf-eeaf018b894a",
+   "band": "early_naked",
+   "place": 3,
+   "tick": 227,
+   "cell": [
+    10,
+    8
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 18,
+   "shield_up": false,
+   "stars": 0,
+   "liners": 1,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "aim",
+    "fire"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "09281939-5972-443b-aba3-d0517136fa0c",
+   "band": "mid",
+   "place": 3,
+   "tick": 811,
+   "cell": [
+    11,
+    9
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 76,
+   "shield_up": false,
+   "stars": 3,
+   "liners": 2,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "go"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "0cc4115b-de8c-4690-993f-34434fdaf88a",
+   "band": "mid",
+   "place": 2,
+   "tick": 165,
+   "cell": [
+    9,
+    11
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 20,
+   "shield_up": false,
+   "stars": 1,
+   "liners": 1,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "go"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "ffd637c0-4c93-4c9a-b78b-285dc02a2106",
+   "band": "mid",
+   "place": 3,
+   "tick": 245,
+   "cell": [
+    10,
+    10
+   ],
+   "tile": ".",
+   "hp": 2,
+   "shieldHp": 0,
+   "skillCd": 85,
+   "shield_up": false,
+   "stars": 3,
+   "liners": 2,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "turn",
+    "turn",
+    "go"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "9fe732e6-91d0-434c-8ed0-d67716125435",
+   "band": "mid",
+   "place": 2,
+   "tick": 216,
+   "cell": [
+    10,
+    9
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 94,
+   "shield_up": false,
+   "stars": 3,
+   "liners": 1,
+   "legal_break": true,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "turn",
+    "go"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "f0e85eae-8219-477d-b7f4-350e0e41ebf1",
+   "band": "mid",
+   "place": 3,
+   "tick": 225,
+   "cell": [
+    10,
+    7
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 87,
+   "shield_up": false,
+   "stars": 1,
+   "liners": 1,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "aim",
+    "fire"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "a429b7ea-e6dd-4de9-ba59-8a0887f3db44",
+   "band": "mid",
+   "place": 2,
+   "tick": 329,
+   "cell": [
+    9,
+    11
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 58,
+   "shield_up": false,
+   "stars": 1,
+   "liners": 1,
+   "legal_break": true,
+   "beside_solid_break": true,
+   "open_dot": true,
+   "commands": [
+    "turn",
+    "go"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "d507a823-9a7d-4dbc-8570-cc7d20029af2",
+   "band": "mid",
+   "place": 2,
+   "tick": 321,
+   "cell": [
+    14,
+    10
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 76,
+   "shield_up": false,
+   "stars": 1,
+   "liners": 1,
+   "legal_break": true,
+   "beside_solid_break": true,
+   "open_dot": true,
+   "commands": [
+    "turn",
+    "go"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "5a7a260a-004a-41ec-a35a-89a028f8991e",
+   "band": "mid",
+   "place": 3,
+   "tick": 279,
+   "cell": [
+    9,
+    11
+   ],
+   "tile": ".",
+   "hp": 2,
+   "shieldHp": 0,
+   "skillCd": 77,
+   "shield_up": false,
+   "stars": 1,
+   "liners": 1,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "turn",
+    "go"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "712c60e5-99ad-440a-bd85-3abf0785b2e3",
+   "band": "mid",
+   "place": 2,
+   "tick": 317,
+   "cell": [
+    11,
+    12
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 1,
+   "shield_up": false,
+   "stars": 1,
+   "liners": 0,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "turn",
+    "go"
+   ],
+   "eligible_unshielded": false
+  },
+  {
+   "id": "a6028dd7-ad7f-41d7-8b40-9f7ddba2dfa3",
+   "band": "mid",
+   "place": 3,
+   "tick": 205,
+   "cell": [
+    11,
+    9
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 102,
+   "shield_up": false,
+   "stars": 1,
+   "liners": 1,
+   "legal_break": true,
+   "beside_solid_break": true,
+   "open_dot": true,
+   "commands": [
+    "aim",
+    "fire"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "734d10bb-aeef-45bf-98cc-ddb5a40b53ce",
+   "band": "place1",
+   "place": 1,
+   "tick": 369,
+   "cell": [
+    9,
+    11
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 2,
+   "shield_up": false,
+   "stars": 2,
+   "liners": 2,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "turn",
+    "go"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "822d8b82-6cfe-473e-bc1d-e38847eace6a",
+   "band": "place1",
+   "place": 1,
+   "tick": 550,
+   "cell": [
+    12,
+    7
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 59,
+   "shield_up": false,
+   "stars": 1,
+   "liners": 1,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "turn",
+    "go"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "ee813283-7928-4dce-9ff9-a093add9fed0",
+   "band": "place1",
+   "place": 1,
+   "tick": 262,
+   "cell": [
+    13,
+    12
+   ],
+   "tile": "g",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 55,
+   "shield_up": false,
+   "stars": 2,
+   "liners": 0,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": false,
+   "commands": [
+    "turn",
+    "turn",
+    "go"
+   ],
+   "eligible_unshielded": false
+  },
+  {
+   "id": "a5bc5fcf-dd57-4010-a70f-206709b2f8e8",
+   "band": "place1",
+   "place": 1,
+   "tick": 218,
+   "cell": [
+    10,
+    11
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 12,
+   "shield_up": false,
+   "stars": 1,
+   "liners": 1,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "aim",
+    "fire"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "f32aca62-37c9-451b-b73a-ea754b186e8d",
+   "band": "place1",
+   "place": 1,
+   "tick": 211,
+   "cell": [
+    10,
+    10
+   ],
+   "tile": ".",
+   "hp": 3,
+   "shieldHp": 0,
+   "skillCd": 19,
+   "shield_up": false,
+   "stars": 3,
+   "liners": 2,
+   "legal_break": true,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "turn",
+    "turn",
+    "go"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "6a67d18f-8206-4c5b-b06f-dc1855ac0d0c",
+   "band": "place1",
+   "place": 1,
+   "tick": 294,
+   "cell": [
+    9,
+    11
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 46,
+   "shield_up": false,
+   "stars": 4,
+   "liners": 2,
+   "legal_break": true,
+   "beside_solid_break": true,
+   "open_dot": true,
+   "commands": [
+    "turn",
+    "go"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "bc1095c7-5643-4a95-883d-6628816b9fb5",
+   "band": "place1",
+   "place": 1,
+   "tick": 430,
+   "cell": [
+    11,
+    12
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 44,
+   "shield_up": false,
+   "stars": 2,
+   "liners": 0,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "aim"
+   ],
+   "eligible_unshielded": false
+  },
+  {
+   "id": "7494eae3-2f3e-445e-8325-e838d3e5d4f6",
+   "band": "place1",
+   "place": 1,
+   "tick": 369,
+   "cell": [
+    11,
+    8
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 95,
+   "shield_up": false,
+   "stars": 3,
+   "liners": 1,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "fire"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "d515678d-bed3-456d-add6-679bc6bc934b",
+   "band": "place1",
+   "place": 1,
+   "tick": 313,
+   "cell": [
+    11,
+    11
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 22,
+   "shield_up": false,
+   "stars": 1,
+   "liners": 1,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "go"
+   ],
+   "eligible_unshielded": true
+  },
+  {
+   "id": "babf8bb2-ae7e-4cb6-950e-e71d2b086a27",
+   "band": "place1",
+   "place": 1,
+   "tick": 446,
+   "cell": [
+    8,
+    15
+   ],
+   "tile": ".",
+   "hp": 1,
+   "shieldHp": 0,
+   "skillCd": 10,
+   "shield_up": false,
+   "stars": 2,
+   "liners": 0,
+   "legal_break": false,
+   "beside_solid_break": false,
+   "open_dot": true,
+   "commands": [
+    "turn",
+    "go"
+   ],
+   "eligible_unshielded": false
+  }
+ ]
+}

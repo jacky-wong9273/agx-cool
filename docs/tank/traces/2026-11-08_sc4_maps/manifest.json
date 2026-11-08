@@ -1,0 +1,1331 @@
+{
+ "kind": "sc1_terrain_map_repull",
+ "window": "2026-11-08 08:18 HKT fresh sc1 ordinals 379-515",
+ "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+ "selection": "Even ordinal spread inside the fresh window. early_naked: early_naked_center true, n=10. mid: place 2 and place 3, not early-naked, 5 each. place1: place 1 and not early-naked, n=10. Own-entry training.jsonl, sha256 must match the stored match row.",
+ "n": 30,
+ "hash_ok": 30,
+ "failures": [],
+ "rows": [
+  {
+   "band": "early_naked",
+   "id": "655ecfd3-7a39-40e9-854b-489503114f51",
+   "ordinal": 389,
+   "place": 3,
+   "created_at": "2026-11-07T13:25:06.728181+00:00",
+   "seat": 3,
+   "early_naked_center": true,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "6e3695a27fc7e3213c4837d8a0db5e003ac484b2b3529fbd383c1db5ef7ca2cc",
+   "sha256": "6e3695a27fc7e3213c4837d8a0db5e003ac484b2b3529fbd383c1db5ef7ca2cc",
+   "bytes": 265075,
+   "hash_ok": true,
+   "training_x_request_id": "f262ee0fa10d48499a0df80a75612d2d",
+   "first_death": {
+    "tick": 196,
+    "cell": [
+     11,
+     12
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 34,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 2
+   },
+   "final": {
+    "stars": 5,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 2,
+    "lives": 1,
+    "score": 15,
+    "ammo": 4,
+    "cell": [
+     14,
+     4
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/655ecfd3-7a39-40e9-854b-489503114f51_training.jsonl"
+  },
+  {
+   "band": "early_naked",
+   "id": "736f1069-31ca-4f55-b1fd-fe11ca08f932",
+   "ordinal": 395,
+   "place": 4,
+   "created_at": "2026-11-07T13:55:07.247553+00:00",
+   "seat": 2,
+   "early_naked_center": true,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "2f5ccbeb1c9847ea107169b421f93aaf4c303480f6e9fb8a4fe3aa20a20027e6",
+   "sha256": "2f5ccbeb1c9847ea107169b421f93aaf4c303480f6e9fb8a4fe3aa20a20027e6",
+   "bytes": 227297,
+   "hash_ok": true,
+   "training_x_request_id": "dafe69674d034b2d820242f71a89d6bb",
+   "first_death": {
+    "tick": 140,
+    "cell": [
+     8,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 44,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 2
+   },
+   "final": {
+    "stars": 2,
+    "kills": 0,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 6,
+    "ammo": 2,
+    "cell": [
+     10,
+     12
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/736f1069-31ca-4f55-b1fd-fe11ca08f932_training.jsonl"
+  },
+  {
+   "band": "early_naked",
+   "id": "c735545c-dd0e-4a9b-be39-dd183ea3be7c",
+   "ordinal": 420,
+   "place": 4,
+   "created_at": "2026-11-07T16:00:26.959276+00:00",
+   "seat": 3,
+   "early_naked_center": true,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "b70474858307ae5468abb0128c6fd67e3e22a7984b7f980712fa010f788681eb",
+   "sha256": "b70474858307ae5468abb0128c6fd67e3e22a7984b7f980712fa010f788681eb",
+   "bytes": 282775,
+   "hash_ok": true,
+   "training_x_request_id": "87ca6e3c0a1f4e5d9f79ae69e14772c8",
+   "first_death": {
+    "tick": 131,
+    "cell": [
+     14,
+     7
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 35,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 4
+   },
+   "final": {
+    "stars": 5,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 15,
+    "ammo": 1,
+    "cell": [
+     10,
+     14
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/c735545c-dd0e-4a9b-be39-dd183ea3be7c_training.jsonl"
+  },
+  {
+   "band": "early_naked",
+   "id": "853568c3-4063-4478-945d-cd386532c951",
+   "ordinal": 438,
+   "place": 3,
+   "created_at": "2026-11-07T17:50:30.878521+00:00",
+   "seat": 0,
+   "early_naked_center": true,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "d51e4c517aedae6543f1317d41771778ac005c7d178490745a83606398f76e0c",
+   "sha256": "d51e4c517aedae6543f1317d41771778ac005c7d178490745a83606398f76e0c",
+   "bytes": 220636,
+   "hash_ok": true,
+   "training_x_request_id": "e0543e0f77424df4a244047b3d91738b",
+   "first_death": {
+    "tick": 216,
+    "cell": [
+     10,
+     11
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 96,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 1
+   },
+   "final": {
+    "stars": 4,
+    "kills": 2,
+    "deaths": 2,
+    "hp": 2,
+    "lives": 1,
+    "score": 16,
+    "ammo": 2,
+    "cell": [
+     10,
+     9
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/853568c3-4063-4478-945d-cd386532c951_training.jsonl"
+  },
+  {
+   "band": "early_naked",
+   "id": "90c5f363-54cc-4f5e-865d-cb53ebbebe82",
+   "ordinal": 460,
+   "place": 4,
+   "created_at": "2026-11-07T19:40:19.280802+00:00",
+   "seat": 2,
+   "early_naked_center": true,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "b69a6afd94df4ef27566015bcbb79c256af949cb9fbd072e4fcbd9055812211e",
+   "sha256": "b69a6afd94df4ef27566015bcbb79c256af949cb9fbd072e4fcbd9055812211e",
+   "bytes": 198607,
+   "hash_ok": true,
+   "training_x_request_id": "30b9f82c42d740cfad6fc7d1dd2a2567",
+   "first_death": {
+    "tick": 171,
+    "cell": [
+     10,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 26,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 0
+   },
+   "final": {
+    "stars": 0,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 5,
+    "ammo": 2,
+    "cell": [
+     10,
+     10
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/90c5f363-54cc-4f5e-865d-cb53ebbebe82_training.jsonl"
+  },
+  {
+   "band": "early_naked",
+   "id": "167fc986-f0ca-4526-81ec-bd58d0c87c37",
+   "ordinal": 468,
+   "place": 1,
+   "created_at": "2026-11-07T20:20:20.868022+00:00",
+   "seat": 0,
+   "early_naked_center": true,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "5acf4762c063b0b6edffe665afc836833f98213c33651273a09cd44fd38c3ee4",
+   "sha256": "5acf4762c063b0b6edffe665afc836833f98213c33651273a09cd44fd38c3ee4",
+   "bytes": 404123,
+   "hash_ok": true,
+   "training_x_request_id": "c4645f41af574ed0a9b959f897bf17f6",
+   "first_death": {
+    "tick": 190,
+    "cell": [
+     9,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 45,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 1
+   },
+   "final": {
+    "stars": 9,
+    "kills": 3,
+    "deaths": 1,
+    "hp": 1,
+    "lives": 2,
+    "score": 31,
+    "ammo": 2,
+    "cell": [
+     18,
+     2
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/167fc986-f0ca-4526-81ec-bd58d0c87c37_training.jsonl"
+  },
+  {
+   "band": "early_naked",
+   "id": "c98de97d-e621-4081-a120-091b14ace453",
+   "ordinal": 480,
+   "place": 2,
+   "created_at": "2026-11-07T21:20:25.279483+00:00",
+   "seat": 3,
+   "early_naked_center": true,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "452268f3b6fdabe3e6610038a8d39267ae378f3db42c8032828086125d4848d0",
+   "sha256": "452268f3b6fdabe3e6610038a8d39267ae378f3db42c8032828086125d4848d0",
+   "bytes": 442359,
+   "hash_ok": true,
+   "training_x_request_id": "40aee8ad4b7f4a65aa48b40f49cf7f36",
+   "first_death": {
+    "tick": 168,
+    "cell": [
+     9,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 13,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 1
+   },
+   "final": {
+    "stars": 9,
+    "kills": 0,
+    "deaths": 1,
+    "hp": 2,
+    "lives": 2,
+    "score": 22,
+    "ammo": 4,
+    "cell": [
+     10,
+     12
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/c98de97d-e621-4081-a120-091b14ace453_training.jsonl"
+  },
+  {
+   "band": "early_naked",
+   "id": "eae5d69f-908d-4a89-a982-b23106bafec7",
+   "ordinal": 494,
+   "place": 4,
+   "created_at": "2026-11-07T22:30:17.032549+00:00",
+   "seat": 1,
+   "early_naked_center": true,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "ef30eb92bd66a5eaae0e01924653f800494e6c054ebd2c0818a29dbe2d6e9aa3",
+   "sha256": "ef30eb92bd66a5eaae0e01924653f800494e6c054ebd2c0818a29dbe2d6e9aa3",
+   "bytes": 299941,
+   "hash_ok": true,
+   "training_x_request_id": "10aefacbdd6f4d1cb4eb7e55ba8c56b3",
+   "first_death": {
+    "tick": 206,
+    "cell": [
+     12,
+     12
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 20,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 2
+   },
+   "final": {
+    "stars": 0,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 5,
+    "ammo": 4,
+    "cell": [
+     9,
+     10
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/eae5d69f-908d-4a89-a982-b23106bafec7_training.jsonl"
+  },
+  {
+   "band": "early_naked",
+   "id": "7bede518-4f82-4c94-9853-ca4b7d15dd17",
+   "ordinal": 509,
+   "place": 3,
+   "created_at": "2026-11-07T23:45:07.592931+00:00",
+   "seat": 3,
+   "early_naked_center": true,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "1fcadbd2c7cc32baf99b2f7e09685a6868d24c59abb27f299d32380d2e7c239f",
+   "sha256": "1fcadbd2c7cc32baf99b2f7e09685a6868d24c59abb27f299d32380d2e7c239f",
+   "bytes": 210786,
+   "hash_ok": true,
+   "training_x_request_id": "10ba6c04abae41d19553b2c5417cf6c0",
+   "first_death": {
+    "tick": 185,
+    "cell": [
+     9,
+     12
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 5,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 2
+   },
+   "final": {
+    "stars": 3,
+    "kills": 2,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 14,
+    "ammo": 1,
+    "cell": [
+     10,
+     12
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/7bede518-4f82-4c94-9853-ca4b7d15dd17_training.jsonl"
+  },
+  {
+   "band": "early_naked",
+   "id": "e0c0f964-0639-457e-85bf-eeaf018b894a",
+   "ordinal": 515,
+   "place": 3,
+   "created_at": "2026-11-08T00:15:08.233203+00:00",
+   "seat": 1,
+   "early_naked_center": true,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "1ab9c0cd2b6d1630983f990f141d0dc228038dca308f0ac253757757c4175837",
+   "sha256": "1ab9c0cd2b6d1630983f990f141d0dc228038dca308f0ac253757757c4175837",
+   "bytes": 354867,
+   "hash_ok": true,
+   "training_x_request_id": "e9c24e6ef0f045ec8d78fe5e55a2342b",
+   "first_death": {
+    "tick": 227,
+    "cell": [
+     10,
+     8
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 18,
+    "stars": 0,
+    "kills": 2,
+    "lives": 3,
+    "chebyshev10": 2
+   },
+   "final": {
+    "stars": 4,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 19,
+    "ammo": 4,
+    "cell": [
+     13,
+     14
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/e0c0f964-0639-457e-85bf-eeaf018b894a_training.jsonl"
+  },
+  {
+   "band": "mid",
+   "id": "09281939-5972-443b-aba3-d0517136fa0c",
+   "ordinal": 379,
+   "place": 3,
+   "created_at": "2026-11-07T12:35:11.670711+00:00",
+   "seat": 2,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "ba906e33e47957b8ec04118b066414d57723156bd431a8d70068f664aab73704",
+   "sha256": "ba906e33e47957b8ec04118b066414d57723156bd431a8d70068f664aab73704",
+   "bytes": 387833,
+   "hash_ok": true,
+   "training_x_request_id": "396bd6277e3b41d2ba1d7ade5e4e8a78",
+   "first_death": {
+    "tick": 811,
+    "cell": [
+     11,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 76,
+    "stars": 3,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 1
+   },
+   "final": {
+    "stars": 4,
+    "kills": 2,
+    "deaths": 2,
+    "hp": 3,
+    "lives": 1,
+    "score": 16,
+    "ammo": 3,
+    "cell": [
+     9,
+     7
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/09281939-5972-443b-aba3-d0517136fa0c_training.jsonl"
+  },
+  {
+   "band": "mid",
+   "id": "0cc4115b-de8c-4690-993f-34434fdaf88a",
+   "ordinal": 382,
+   "place": 2,
+   "created_at": "2026-11-07T12:50:27.498523+00:00",
+   "seat": 3,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "e567afaf0674e573bba2ccfa336a0b703837fef2bab7e98472e1d259f8ebb18b",
+   "sha256": "e567afaf0674e573bba2ccfa336a0b703837fef2bab7e98472e1d259f8ebb18b",
+   "bytes": 387898,
+   "hash_ok": true,
+   "training_x_request_id": "2bd796f8693a4dd8b8f26106fa75653d",
+   "first_death": {
+    "tick": 165,
+    "cell": [
+     9,
+     11
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 20,
+    "stars": 1,
+    "kills": 2,
+    "lives": 3,
+    "chebyshev10": 1
+   },
+   "final": {
+    "stars": 6,
+    "kills": 2,
+    "deaths": 2,
+    "hp": 2,
+    "lives": 1,
+    "score": 20,
+    "ammo": 4,
+    "cell": [
+     11,
+     13
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/0cc4115b-de8c-4690-993f-34434fdaf88a_training.jsonl"
+  },
+  {
+   "band": "mid",
+   "id": "ffd637c0-4c93-4c9a-b78b-285dc02a2106",
+   "ordinal": 397,
+   "place": 3,
+   "created_at": "2026-11-07T14:05:11.113562+00:00",
+   "seat": 2,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "a63486e6d8d30cb69723f586f4dba4c911136c1a8aeea0e4dab8e5558f7f8bc0",
+   "sha256": "a63486e6d8d30cb69723f586f4dba4c911136c1a8aeea0e4dab8e5558f7f8bc0",
+   "bytes": 216222,
+   "hash_ok": true,
+   "training_x_request_id": "45ca9c4d8e83492d801bac3cad3d0b21",
+   "first_death": {
+    "tick": 245,
+    "cell": [
+     10,
+     10
+    ],
+    "hp": 2,
+    "shieldHp": 0,
+    "skillCd": 85,
+    "stars": 3,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 0
+   },
+   "final": {
+    "stars": 5,
+    "kills": 2,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 18,
+    "ammo": 2,
+    "cell": [
+     12,
+     9
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/ffd637c0-4c93-4c9a-b78b-285dc02a2106_training.jsonl"
+  },
+  {
+   "band": "mid",
+   "id": "9fe732e6-91d0-434c-8ed0-d67716125435",
+   "ordinal": 402,
+   "place": 2,
+   "created_at": "2026-11-07T14:30:28.911454+00:00",
+   "seat": 1,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "4df217990fbb1c2f6c0e7926cf28eaf6fb744002530fe2b37f991b41d2c88c0d",
+   "sha256": "4df217990fbb1c2f6c0e7926cf28eaf6fb744002530fe2b37f991b41d2c88c0d",
+   "bytes": 188183,
+   "hash_ok": true,
+   "training_x_request_id": "67952d0b01ac42a8892213bd751a4b33",
+   "first_death": {
+    "tick": 216,
+    "cell": [
+     10,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 94,
+    "stars": 3,
+    "kills": 2,
+    "lives": 3,
+    "chebyshev10": 1
+   },
+   "final": {
+    "stars": 4,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 19,
+    "ammo": 0,
+    "cell": [
+     6,
+     14
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/9fe732e6-91d0-434c-8ed0-d67716125435_training.jsonl"
+  },
+  {
+   "band": "mid",
+   "id": "f0e85eae-8219-477d-b7f4-350e0e41ebf1",
+   "ordinal": 422,
+   "place": 3,
+   "created_at": "2026-11-07T16:10:27.739659+00:00",
+   "seat": 3,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "1be33020b9511fc6fde6994b4ac4b563e0cbcecedb2fc87b84d7f906eb29f62b",
+   "sha256": "1be33020b9511fc6fde6994b4ac4b563e0cbcecedb2fc87b84d7f906eb29f62b",
+   "bytes": 198412,
+   "hash_ok": true,
+   "training_x_request_id": "e529e718de444d5bacc03d289c9a8884",
+   "first_death": {
+    "tick": 225,
+    "cell": [
+     10,
+     7
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 87,
+    "stars": 1,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 3
+   },
+   "final": {
+    "stars": 3,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 17,
+    "ammo": 1,
+    "cell": [
+     11,
+     10
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/f0e85eae-8219-477d-b7f4-350e0e41ebf1_training.jsonl"
+  },
+  {
+   "band": "mid",
+   "id": "a429b7ea-e6dd-4de9-ba59-8a0887f3db44",
+   "ordinal": 442,
+   "place": 2,
+   "created_at": "2026-11-07T18:10:23.879039+00:00",
+   "seat": 1,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "b94c31da7040fca00720a2e8fafe36a78aa45bd80d9e1517608d840611658d39",
+   "sha256": "b94c31da7040fca00720a2e8fafe36a78aa45bd80d9e1517608d840611658d39",
+   "bytes": 356027,
+   "hash_ok": true,
+   "training_x_request_id": "89f46b415d574702905de707f7f4ae9f",
+   "first_death": {
+    "tick": 329,
+    "cell": [
+     9,
+     11
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 58,
+    "stars": 1,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 1
+   },
+   "final": {
+    "stars": 5,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 2,
+    "lives": 1,
+    "score": 21,
+    "ammo": 4,
+    "cell": [
+     5,
+     7
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/a429b7ea-e6dd-4de9-ba59-8a0887f3db44_training.jsonl"
+  },
+  {
+   "band": "mid",
+   "id": "d507a823-9a7d-4dbc-8570-cc7d20029af2",
+   "ordinal": 463,
+   "place": 2,
+   "created_at": "2026-11-07T19:55:08.344363+00:00",
+   "seat": 2,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "f3532612e7eddaf38c83089fc7e78bb353e22443c9648a1d16d04001c6e52b6c",
+   "sha256": "f3532612e7eddaf38c83089fc7e78bb353e22443c9648a1d16d04001c6e52b6c",
+   "bytes": 350871,
+   "hash_ok": true,
+   "training_x_request_id": "4f49233fd9ea401eb3f1bec00c3743cb",
+   "first_death": {
+    "tick": 321,
+    "cell": [
+     14,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 76,
+    "stars": 1,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 4
+   },
+   "final": {
+    "stars": 9,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 29,
+    "ammo": 1,
+    "cell": [
+     11,
+     12
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/d507a823-9a7d-4dbc-8570-cc7d20029af2_training.jsonl"
+  },
+  {
+   "band": "mid",
+   "id": "5a7a260a-004a-41ec-a35a-89a028f8991e",
+   "ordinal": 476,
+   "place": 3,
+   "created_at": "2026-11-07T21:00:33.906629+00:00",
+   "seat": 1,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "2d2abfc03e8e439cc06e6207a8a7c6f77877f1215b529341d653da7bc3ff4d40",
+   "sha256": "2d2abfc03e8e439cc06e6207a8a7c6f77877f1215b529341d653da7bc3ff4d40",
+   "bytes": 260807,
+   "hash_ok": true,
+   "training_x_request_id": "5016c55ab0554806b393b632d57ec5a7",
+   "first_death": {
+    "tick": 279,
+    "cell": [
+     9,
+     11
+    ],
+    "hp": 2,
+    "shieldHp": 0,
+    "skillCd": 77,
+    "stars": 1,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 1
+   },
+   "final": {
+    "stars": 3,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 17,
+    "ammo": 1,
+    "cell": [
+     7,
+     9
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/5a7a260a-004a-41ec-a35a-89a028f8991e_training.jsonl"
+  },
+  {
+   "band": "mid",
+   "id": "712c60e5-99ad-440a-bd85-3abf0785b2e3",
+   "ordinal": 508,
+   "place": 2,
+   "created_at": "2026-11-07T23:40:27.694793+00:00",
+   "seat": 2,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "dd5e8589a9c91f19c6ce01a32bfd9138af5c38fbfeb1fb983690987bbf7919cd",
+   "sha256": "dd5e8589a9c91f19c6ce01a32bfd9138af5c38fbfeb1fb983690987bbf7919cd",
+   "bytes": 385023,
+   "hash_ok": true,
+   "training_x_request_id": "aba229cdb6b24427aa57bb17089429a0",
+   "first_death": {
+    "tick": 317,
+    "cell": [
+     11,
+     12
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 1,
+    "stars": 1,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 2
+   },
+   "final": {
+    "stars": 7,
+    "kills": 2,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 22,
+    "ammo": 4,
+    "cell": [
+     12,
+     11
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/712c60e5-99ad-440a-bd85-3abf0785b2e3_training.jsonl"
+  },
+  {
+   "band": "mid",
+   "id": "a6028dd7-ad7f-41d7-8b40-9f7ddba2dfa3",
+   "ordinal": 514,
+   "place": 3,
+   "created_at": "2026-11-08T00:10:26.588460+00:00",
+   "seat": 0,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "d7ec798bec74290c87f6b87e57af885d1c4aa8d36ce3e82488bd2db94e27e02d",
+   "sha256": "d7ec798bec74290c87f6b87e57af885d1c4aa8d36ce3e82488bd2db94e27e02d",
+   "bytes": 178822,
+   "hash_ok": true,
+   "training_x_request_id": "8c0ae77a91ba4c89870a7bd74020bc96",
+   "first_death": {
+    "tick": 205,
+    "cell": [
+     11,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 102,
+    "stars": 1,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 1
+   },
+   "final": {
+    "stars": 3,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 11,
+    "ammo": 2,
+    "cell": [
+     10,
+     12
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/a6028dd7-ad7f-41d7-8b40-9f7ddba2dfa3_training.jsonl"
+  },
+  {
+   "band": "place1",
+   "id": "734d10bb-aeef-45bf-98cc-ddb5a40b53ce",
+   "ordinal": 399,
+   "place": 1,
+   "created_at": "2026-11-07T14:15:11.124627+00:00",
+   "seat": 3,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "9193072bc3afa2286d427cdf424b55bd9ab6afa9f22ce9de9a89e1944ec32fd7",
+   "sha256": "9193072bc3afa2286d427cdf424b55bd9ab6afa9f22ce9de9a89e1944ec32fd7",
+   "bytes": 390281,
+   "hash_ok": true,
+   "training_x_request_id": "b394135ef08f4c9582ad46e880f40e0b",
+   "first_death": {
+    "tick": 369,
+    "cell": [
+     9,
+     11
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 2,
+    "stars": 2,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 1
+   },
+   "final": {
+    "stars": 8,
+    "kills": 4,
+    "deaths": 2,
+    "hp": 3,
+    "lives": 1,
+    "score": 30,
+    "ammo": 4,
+    "cell": [
+     10,
+     10
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/734d10bb-aeef-45bf-98cc-ddb5a40b53ce_training.jsonl"
+  },
+  {
+   "band": "place1",
+   "id": "822d8b82-6cfe-473e-bc1d-e38847eace6a",
+   "ordinal": 418,
+   "place": 1,
+   "created_at": "2026-11-07T15:50:27.125609+00:00",
+   "seat": 0,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "649bed143a6743dcd5be251071aedb0735f6d67c6b486f8e58d00a1dc6f98509",
+   "sha256": "649bed143a6743dcd5be251071aedb0735f6d67c6b486f8e58d00a1dc6f98509",
+   "bytes": 392222,
+   "hash_ok": true,
+   "training_x_request_id": "14439a8f64c7465982f1b0ad2780dd16",
+   "first_death": {
+    "tick": 550,
+    "cell": [
+     12,
+     7
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 59,
+    "stars": 1,
+    "kills": 2,
+    "lives": 3,
+    "chebyshev10": 3
+   },
+   "final": {
+    "stars": 4,
+    "kills": 4,
+    "deaths": 2,
+    "hp": 2,
+    "lives": 1,
+    "score": 22,
+    "ammo": 2,
+    "cell": [
+     14,
+     9
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/822d8b82-6cfe-473e-bc1d-e38847eace6a_training.jsonl"
+  },
+  {
+   "band": "place1",
+   "id": "ee813283-7928-4dce-9ff9-a093add9fed0",
+   "ordinal": 426,
+   "place": 1,
+   "created_at": "2026-11-07T16:30:59.503237+00:00",
+   "seat": 3,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "a2d4a93f8f76e57e2aa1c4ed5d1e33ed2262bc0388e0985b4b198bd6658c7322",
+   "sha256": "a2d4a93f8f76e57e2aa1c4ed5d1e33ed2262bc0388e0985b4b198bd6658c7322",
+   "bytes": 316338,
+   "hash_ok": true,
+   "training_x_request_id": "772e35ad39f44059bf211e9e4f46a3ba",
+   "first_death": {
+    "tick": 262,
+    "cell": [
+     13,
+     12
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 55,
+    "stars": 2,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 3
+   },
+   "final": {
+    "stars": 3,
+    "kills": 4,
+    "deaths": 1,
+    "hp": 2,
+    "lives": 2,
+    "score": 22,
+    "ammo": 2,
+    "cell": [
+     10,
+     10
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/ee813283-7928-4dce-9ff9-a093add9fed0_training.jsonl"
+  },
+  {
+   "band": "place1",
+   "id": "a5bc5fcf-dd57-4010-a70f-206709b2f8e8",
+   "ordinal": 434,
+   "place": 1,
+   "created_at": "2026-11-07T17:30:13.861745+00:00",
+   "seat": 3,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "c618ca2fc7671441c142a403f5d8b6e362d9f8155a6381a6ddcb6e7be9ec55c6",
+   "sha256": "c618ca2fc7671441c142a403f5d8b6e362d9f8155a6381a6ddcb6e7be9ec55c6",
+   "bytes": 372331,
+   "hash_ok": true,
+   "training_x_request_id": "d682bac95e054ad28d2ab2f29e15ff30",
+   "first_death": {
+    "tick": 218,
+    "cell": [
+     10,
+     11
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 12,
+    "stars": 1,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 1
+   },
+   "final": {
+    "stars": 10,
+    "kills": 4,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 34,
+    "ammo": 3,
+    "cell": [
+     11,
+     9
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/a5bc5fcf-dd57-4010-a70f-206709b2f8e8_training.jsonl"
+  },
+  {
+   "band": "place1",
+   "id": "f32aca62-37c9-451b-b73a-ea754b186e8d",
+   "ordinal": 449,
+   "place": 1,
+   "created_at": "2026-11-07T18:45:09.885592+00:00",
+   "seat": 0,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "7a17db539e3241e369c36f57c48b5f7a1a3a629fca1b95b58bce0ee2fa452314",
+   "sha256": "7a17db539e3241e369c36f57c48b5f7a1a3a629fca1b95b58bce0ee2fa452314",
+   "bytes": 297769,
+   "hash_ok": true,
+   "training_x_request_id": "13bf516fb550403689080380f5a504ec",
+   "first_death": {
+    "tick": 211,
+    "cell": [
+     10,
+     10
+    ],
+    "hp": 3,
+    "shieldHp": 0,
+    "skillCd": 19,
+    "stars": 3,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 0
+   },
+   "final": {
+    "stars": 7,
+    "kills": 5,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 31,
+    "ammo": 2,
+    "cell": [
+     11,
+     11
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/f32aca62-37c9-451b-b73a-ea754b186e8d_training.jsonl"
+  },
+  {
+   "band": "place1",
+   "id": "6a67d18f-8206-4c5b-b06f-dc1855ac0d0c",
+   "ordinal": 455,
+   "place": 1,
+   "created_at": "2026-11-07T19:15:10.243894+00:00",
+   "seat": 1,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "4f0b5390121bc0a353f5c8ef0503da8ed0d0dab31edb60fdd55e9b7b17e9e67d",
+   "sha256": "4f0b5390121bc0a353f5c8ef0503da8ed0d0dab31edb60fdd55e9b7b17e9e67d",
+   "bytes": 302740,
+   "hash_ok": true,
+   "training_x_request_id": "7295e6860ff0423cb23ed76580568787",
+   "first_death": {
+    "tick": 294,
+    "cell": [
+     9,
+     11
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 46,
+    "stars": 4,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 1
+   },
+   "final": {
+    "stars": 8,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 21,
+    "ammo": 4,
+    "cell": [
+     11,
+     10
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/6a67d18f-8206-4c5b-b06f-dc1855ac0d0c_training.jsonl"
+  },
+  {
+   "band": "place1",
+   "id": "bc1095c7-5643-4a95-883d-6628816b9fb5",
+   "ordinal": 473,
+   "place": 1,
+   "created_at": "2026-11-07T20:45:07.884809+00:00",
+   "seat": 0,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "f3916891fd0513df9bf3c34abbcfbfa24970df8609687b9cf8b54668107c45d0",
+   "sha256": "f3916891fd0513df9bf3c34abbcfbfa24970df8609687b9cf8b54668107c45d0",
+   "bytes": 361197,
+   "hash_ok": true,
+   "training_x_request_id": "460651f605234d30a7f48d06a56ddc11",
+   "first_death": {
+    "tick": 430,
+    "cell": [
+     11,
+     12
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 44,
+    "stars": 2,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 2
+   },
+   "final": {
+    "stars": 8,
+    "kills": 4,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 30,
+    "ammo": 4,
+    "cell": [
+     13,
+     8
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/bc1095c7-5643-4a95-883d-6628816b9fb5_training.jsonl"
+  },
+  {
+   "band": "place1",
+   "id": "7494eae3-2f3e-445e-8325-e838d3e5d4f6",
+   "ordinal": 484,
+   "place": 1,
+   "created_at": "2026-11-07T21:40:31.080536+00:00",
+   "seat": 3,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "0966bd704780556ea789d21ffbf6a7c252509621348e62b542f4450fea2699aa",
+   "sha256": "0966bd704780556ea789d21ffbf6a7c252509621348e62b542f4450fea2699aa",
+   "bytes": 391834,
+   "hash_ok": true,
+   "training_x_request_id": "4a6c2d3913ce435ba554743919033801",
+   "first_death": {
+    "tick": 369,
+    "cell": [
+     11,
+     8
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 95,
+    "stars": 3,
+    "kills": 2,
+    "lives": 3,
+    "chebyshev10": 2
+   },
+   "final": {
+    "stars": 11,
+    "kills": 5,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 39,
+    "ammo": 4,
+    "cell": [
+     12,
+     14
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/7494eae3-2f3e-445e-8325-e838d3e5d4f6_training.jsonl"
+  },
+  {
+   "band": "place1",
+   "id": "d515678d-bed3-456d-add6-679bc6bc934b",
+   "ordinal": 497,
+   "place": 1,
+   "created_at": "2026-11-07T22:45:08.214545+00:00",
+   "seat": 1,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "798ad19e087291be33051e1d2891500d54e257885fee80d00bf57d9e316541c0",
+   "sha256": "798ad19e087291be33051e1d2891500d54e257885fee80d00bf57d9e316541c0",
+   "bytes": 387293,
+   "hash_ok": true,
+   "training_x_request_id": "657577d149c348ae9c4bbf7056b33302",
+   "first_death": {
+    "tick": 313,
+    "cell": [
+     11,
+     11
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 22,
+    "stars": 1,
+    "kills": 2,
+    "lives": 3,
+    "chebyshev10": 1
+   },
+   "final": {
+    "stars": 5,
+    "kills": 4,
+    "deaths": 2,
+    "hp": 3,
+    "lives": 1,
+    "score": 24,
+    "ammo": 4,
+    "cell": [
+     9,
+     10
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/d515678d-bed3-456d-add6-679bc6bc934b_training.jsonl"
+  },
+  {
+   "band": "place1",
+   "id": "babf8bb2-ae7e-4cb6-950e-e71d2b086a27",
+   "ordinal": 506,
+   "place": 1,
+   "created_at": "2026-11-07T23:30:26.104649+00:00",
+   "seat": 3,
+   "early_naked_center": false,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "expected_sha256": "b6c91e2d6fd494afdffe64dcaaf53988c349a7c2ab0ec01f1f404a6de2cf5f19",
+   "sha256": "b6c91e2d6fd494afdffe64dcaaf53988c349a7c2ab0ec01f1f404a6de2cf5f19",
+   "bytes": 390397,
+   "hash_ok": true,
+   "training_x_request_id": "d2ccca9b4bae4e749ba8193caf65307c",
+   "first_death": {
+    "tick": 446,
+    "cell": [
+     8,
+     15
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 10,
+    "stars": 2,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 5
+   },
+   "final": {
+    "stars": 9,
+    "kills": 2,
+    "deaths": 1,
+    "hp": 3,
+    "lives": 2,
+    "score": 28,
+    "ammo": 4,
+    "cell": [
+     13,
+     10
+    ]
+   },
+   "path": "docs/tank/traces/2026-11-08_sc4_maps/raw/babf8bb2-ae7e-4cb6-950e-e71d2b086a27_training.jsonl"
+  }
+ ]
+}

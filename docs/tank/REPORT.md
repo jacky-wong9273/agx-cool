@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-08 — sc4 terrain DESIGN #1 offline FAIL, no tip
+
+- **Why:** Expert's terrain read is weakly correlated open-cell hygiene, not the early-naked root, and height is not in the observation. The locked candidate steps off a rival line inside Chebyshev 3 before firing while the shield is down, preferring a cell beside solid terrain. The question is whether that beats sc1 on place without making early-naked worse.
+- **What changed:** Nothing in `tank/runscript.js` (still `ea180f6d…`). The measured file is the existing `tank/scripted/candidates/sc4.js`, sha256 `c6d6f24bdadf9d679eb2a1d53640eacc00899b47f1e2a4bbf64a7ac15cef36aa`, speech `sc4`, `lineStep` 3. It is not stacked on sc2 or sc3. Nothing was posted. Poker was not edited. `lineStep` 4 was not run.
+- **Data-driven results:** **FAIL.** Paired versus sc1, stream `65_000_000`, 200 seeds × 4: place delta **+0.7375**, SE 0.039538, upper bound **+0.802541**. Early naked 170/800 vs sc1 120/800. Star medians 4 vs 5 (down by 1, short of the −2 kill). Errors 0 and fallbacks 0 on both sides. Place-4 mean stars 1.8878 (n=98) vs 1.75 (n=20), inside 0.5. The place kill and the early-naked kill both fire. The sc1 column matches the earlier sc2 dig on this stream. Thirty hash-verified fresh-window exports (10 early, 10 mid, 10 place 1) are the map re-pull; a legal sc4 break step at the first death is 3/10, 4/10, and 2/10. That sample does not replace the Expert read. The trace call stays **SUPPORTS-WEAK**. This shape does not clear the bar.
+- **Traces:** `docs/tank/DIG_sc4.md`, `traces/sc4_2026-11-08/`, `traces/2026-11-08_sc4_maps/`.
+
 ### 2026-11-08 00:50 HKT — sc2 offline dig FAIL (DESIGN #1), no tip
 
 - **Why:** The v9 plan asked whether leaving Chebyshev 4 while naked at 1 hp, shield on cooldown, and stars 0 cuts the early-naked death. Live traces had shown the hull already inside that ring when hp first hits 1 (94/95), with place 1 at 11/106 over the full sc1 run.
@@ -73,6 +80,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-11-08 | none — sc4 dig FAIL, live tip still sc1 `ea180f6d482e` | sim stream `65_000_000` (paired, 200×4); map re-pull 30 jobs, ordinals 379–515 | `traces/sc4_2026-11-08/`, `traces/2026-11-08_sc4_maps/`, `docs/tank/DIG_sc4.md` | Terrain DESIGN #1. Place delta +0.7375, upper bound +0.803. Early 170/800 vs sc1 120/800. Errors 0. No post. |
 | 2026-11-08 | none — sc2 dig FAIL, live tip still sc1 `ea180f6d482e` | sim streams `65_000_000` (paired, 200×4) and `63_000_000` (v7 gate, 200×4) | `traces/sc2_2026-11-08/`, `docs/tank/DIG_sc2.md` | DESIGN #1 offline bar. Early 110/800 vs sc1 120/800. v7 upper bound −1.110. No post. |
 | 2026-11-07 22:21 HKT | none — v9 plan, live tip still sc1 `ea180f6d482e` | sc1 `a43808fe`…`734d10bb` (399 hashed); early naked 95, including 20:31 window 9/48 and 4/21 after it | `traces/2026-11-07_22hkt_v9_why.md`, `traces/2026-11-07_22hkt_v9/` | Root-cause for DESIGN #1. No post. Plan `docs/tank/plans/PLAN_v9.md`. |
 | 2026-11-07 20:31 HKT | sc1 `ea180f6d482e` kept | fresh `5f7047cd`…`46ec9a8b` (n=48 in the rate); after the cutoff `3c15e91b`, `79f16768` | `traces/2026-11-07_20hkt_keep.json` and the matches, rate-jobs, board, and weak-round files beside it | Fresh-window check. `live.py rate` 2280 vs v7 2130. (v7 − fresh) lower bound −530. KEEP. No new tip. |
