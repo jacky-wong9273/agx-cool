@@ -1,0 +1,270 @@
+{
+ "verdict": "FAIL",
+ "candidate": "sc17",
+ "tip": false,
+ "test_tip": false,
+ "main_tip": false,
+ "follow_on_design": "not opened",
+ "runscript_unchanged": true,
+ "poker_unchanged": true,
+ "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "cover_definition": "cover_seek_attempts counts entries to the existing branch else if (P.coverWait && t && lined(cell)) that call goFor. cover_seek_steps counts those goFor returns that queued a step. The increment sits on that same branch. lined_in_hold_decisions counts onIdle entries whose Euclidean distance to floor(center) is <= holdR and lined() is true. lined_in_hold_go_ticks counts go commands queued on those entries. Each go is one queued movement tick. The lined-in-hold check is the entry cell. The counters do not queue a command and are not pass bars.",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc17.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "z": 1.645,
+  "workers": 4,
+  "wall_s": 134.511,
+  "harness_exit_code": 1,
+  "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. The dig bar is upper bound <= 0. The stored upper bound is above 0, so both fail. Early naked is also worse.",
+  "prefix_seeds": 2,
+  "prefix_outcome_rows_matched_with_counters_off": 16,
+  "prefix_cover": {
+   "sc17": {
+    "attempts": 0,
+    "steps": 0,
+    "lined_in_hold_decisions": 641,
+    "lined_in_hold_move_decisions": 188,
+    "lined_in_hold_go_ticks": 188
+   },
+   "sc1": {
+    "attempts": 95,
+    "steps": 91,
+    "lined_in_hold_decisions": 604,
+    "lined_in_hold_move_decisions": 233,
+    "lined_in_hold_go_ticks": 233
+   }
+  }
+ },
+ "files": {
+  "sc17_sha256": "8ee689b4efc384ec9082bcc035fd721091a997b2ffe809539eb91c7304306ffd",
+  "sc17_commit": "5d9c7e5382a48b5973263e24dc113029b69fd0b0",
+  "sc17_bytes": 17691,
+  "sc1_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "platform_maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+  "platform_maps_git_blob": "e8f515c7189dbba0c410ca759393a0b4ee81d24d"
+ },
+ "maps": {
+  "re_pulled": false,
+  "reason": "platform_maps.json blob matches 33e31710. Both sides share the match seed. The sc1 column matches the published house column.",
+  "n_maps": 32,
+  "sc1_house_column_match": true,
+  "kinds": {
+   "ctrl": 60,
+   "field": 69,
+   "tier": 71
+  }
+ },
+ "paired": {
+  "mean_delta_place": 0.03625,
+  "se_delta_place": 0.0342909834391802,
+  "ucb_delta_place": 0.09265866775745144,
+  "harness_pass_field": false,
+  "identical_outcome_matches": 3,
+  "differing_outcome_matches": 797,
+  "place_differing_matches": 373,
+  "nonzero_seed_means": 158,
+  "place_point_sum": 29.0,
+  "seed_mean_sum": 7.25,
+  "early_both": 54,
+  "early_sc17_only": 115,
+  "early_sc1_only": 66,
+  "matches_with_sc1_cover_attempt_and_sc17_zero": 800,
+  "matches_with_neither_cover_attempt": 0,
+  "matches_with_sc17_cover_attempt": 0,
+  "min_seed_mean": {
+   "seed": 199,
+   "mean": -1.5
+  },
+  "max_seed_mean": {
+   "seed": 28,
+   "mean": 1.5
+  },
+  "by_kind": {
+   "ctrl": {
+    "n": 60,
+    "mean_delta": -0.03333333333333333,
+    "se_delta": 0.058363591829359726
+   },
+   "field": {
+    "n": 69,
+    "mean_delta": 0.025362318840579712,
+    "se_delta": 0.0595577548254862
+   },
+   "tier": {
+    "n": 71,
+    "mean_delta": 0.1056338028169014,
+    "se_delta": 0.0592674028961195
+   }
+  },
+  "sc17": {
+   "n": 800,
+   "place": 1.49375,
+   "se_place": 0.025693410849405445,
+   "stars": 5.4425,
+   "stars_median": 5.0,
+   "kills": 4.1025,
+   "deaths": 1.5175,
+   "lives": 1.4825,
+   "score": 26.1575,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 169,
+   "early_naked_rate": 0.21125,
+   "place4_n": 15,
+   "place4_stars": 1.1333333333333333,
+   "stars_at_first_death_n": 672,
+   "stars_at_first_death": 1.3630952380952381,
+   "stars_at_first_death_by_place": {
+    "1": {
+     "n": 501,
+     "n_died": 399,
+     "stars_at_first_death": 1.6240601503759398
+    },
+    "2": {
+     "n": 218,
+     "n_died": 195,
+     "stars_at_first_death": 1.0461538461538462
+    },
+    "3": {
+     "n": 66,
+     "n_died": 63,
+     "stars_at_first_death": 0.9682539682539683
+    },
+    "4": {
+     "n": 15,
+     "n_died": 15,
+     "stars_at_first_death": 0.2
+    }
+   },
+   "approach_fires": 0,
+   "approach_decisions": 266569,
+   "approach_share": 0.0,
+   "bank_close": 96517,
+   "bank_star2": 144814,
+   "bank_decisions": 266569,
+   "bank_close_given_star2": 0.6664894278177524,
+   "bank_close3": 70090,
+   "bank_star3": 99813,
+   "bank_close_given_star3": 0.7022131385691243,
+   "post_death_idle": 144880,
+   "long_star_takes": 0,
+   "long_star_share": 0.0,
+   "early_window_returns": 110,
+   "early_window_suppressed": 0,
+   "early_window_mismatch": 0,
+   "banked_floor_loosen": 0,
+   "banked_shoot_returns": 16588,
+   "low_retreat_entries": 0,
+   "low_retreat_kit": 0,
+   "low_retreat_aim": 0,
+   "low_retreat_flee": 0,
+   "low_retreat_fall": 0,
+   "shield_lined_skipped": 0,
+   "shield_lined_fired": 12120,
+   "shield_lined_best": 12120,
+   "cover_seek_attempts": 0,
+   "cover_seek_steps": 0,
+   "lined_in_hold_decisions": 60452,
+   "lined_in_hold_move_decisions": 14625,
+   "lined_in_hold_go_ticks": 14627,
+   "ammo_at_first_death_n": 672,
+   "ammo_at_first_death": 1.8988095238095237,
+   "ammo_at_death_n": 1214,
+   "ammo_at_death": 1.9546952224052718
+  },
+  "sc1": {
+   "n": 800,
+   "place": 1.4575,
+   "se_place": 0.025711252850725546,
+   "stars": 5.7475,
+   "stars_median": 5.0,
+   "kills": 4.03,
+   "deaths": 1.31875,
+   "lives": 1.68125,
+   "score": 26.9475,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 120,
+   "early_naked_rate": 0.15,
+   "place4_n": 20,
+   "place4_stars": 1.75,
+   "stars_at_first_death_n": 636,
+   "stars_at_first_death": 1.6823899371069182,
+   "stars_at_first_death_by_place": {
+    "1": {
+     "n": 526,
+     "n_died": 388,
+     "stars_at_first_death": 2.020618556701031
+    },
+    "2": {
+     "n": 202,
+     "n_died": 182,
+     "stars_at_first_death": 1.2472527472527473
+    },
+    "3": {
+     "n": 52,
+     "n_died": 46,
+     "stars_at_first_death": 1.0217391304347827
+    },
+    "4": {
+     "n": 20,
+     "n_died": 20,
+     "stars_at_first_death": 0.6
+    }
+   },
+   "approach_fires": 0,
+   "approach_decisions": 276426,
+   "approach_share": 0.0,
+   "bank_close": 103857,
+   "bank_star2": 153957,
+   "bank_decisions": 276426,
+   "bank_close_given_star2": 0.6745844618952045,
+   "bank_close3": 76958,
+   "bank_star3": 108095,
+   "bank_close_given_star3": 0.7119478236736204,
+   "post_death_idle": 132701,
+   "long_star_takes": 0,
+   "long_star_share": 0.0,
+   "early_window_returns": 88,
+   "early_window_suppressed": 0,
+   "early_window_mismatch": 0,
+   "banked_floor_loosen": 0,
+   "banked_shoot_returns": 16850,
+   "low_retreat_entries": 0,
+   "low_retreat_kit": 0,
+   "low_retreat_aim": 0,
+   "low_retreat_flee": 0,
+   "low_retreat_fall": 0,
+   "shield_lined_skipped": 0,
+   "shield_lined_fired": 11246,
+   "shield_lined_best": 11246,
+   "cover_seek_attempts": 8688,
+   "cover_seek_steps": 8671,
+   "lined_in_hold_decisions": 57222,
+   "lined_in_hold_move_decisions": 22198,
+   "lined_in_hold_go_ticks": 22201,
+   "ammo_at_first_death_n": 636,
+   "ammo_at_first_death": 2.0770440251572326,
+   "ammo_at_death_n": 1055,
+   "ammo_at_death": 2.0995260663507107
+  }
+ },
+ "bars": {
+  "place_ucb_le_0": false,
+  "faults_0": true,
+  "early_not_worse": false,
+  "interesting_mean_place_better": false,
+  "interesting_kills_not_down_with_place_ucb_le_0": false,
+  "interesting_cover_seek_attempts_down": true,
+  "kill_place_ucb_gt_0": true,
+  "kill_early_worse": true,
+  "kill_star_median_down_2": false,
+  "kill_any_error": false
+ }
+}
