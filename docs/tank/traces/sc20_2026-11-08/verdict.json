@@ -1,0 +1,205 @@
+{
+ "verdict": "FAIL",
+ "candidate": "sc20",
+ "tip": false,
+ "test_tip": false,
+ "main_tip": false,
+ "follow_on_design": "not opened",
+ "runscript_unchanged": true,
+ "poker_unchanged": true,
+ "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "line_cast_definition": "skill_line_mid_gates counts calls where the existing skillLineR gate is already true and the nearest rival with shotDir from the rival cell to our cell >= 0 has Chebyshev distance in (2, 4]. skill_line_mid_casts counts that same call when useSkill will run, !(oneCast && cast), read before castSkill. The bridge inserts the tally and then calls the same castSkill(). SC_LINECAST_COUNT=0 skips the insertion. It does not queue a command. It is not a pass bar. sc1 has skillLineR 2, so a true gate has a liner at Chebyshev <= 2 and both counts stay 0.",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc20.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "z": 1.645,
+  "workers": 4,
+  "wall_s": 136.627,
+  "wall_s_exact": 136.627324462,
+  "harness_exit_code": 1,
+  "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. The dig bar is upper bound <= 0. The stored upper bound is above 0, so both fail. Early naked is also worse.",
+  "prefix_seeds": 2,
+  "prefix_workers": 1,
+  "prefix_outcome_rows_matched_with_counters_off": 16,
+  "prefix_sc20_skill_line_mid_casts": 9,
+  "prefix_sc1_skill_line_mid_casts": 0,
+  "prefix_sc1_cover": {
+   "attempts": 95,
+   "steps": 91,
+   "lined_in_hold_decisions": 604,
+   "lined_in_hold_move_decisions": 233,
+   "lined_in_hold_go_ticks": 233
+  }
+ },
+ "files": {
+  "sc20_sha256": "47d3b0d4d2e0e609367f3e0b5d4b60157a6ebb34ad2eb4a6256857b9b84c5d4f",
+  "sc20_commit": "42bdc2c299f73253dd69ac7ae263cdd2bfe16032",
+  "sc20_bytes": 17796,
+  "sc1_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "platform_maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+  "platform_maps_git_blob": "e8f515c7189dbba0c410ca759393a0b4ee81d24d"
+ },
+ "maps": {
+  "re_pulled": false,
+  "reason": "platform_maps.json blob matches 33e31710. Both sides share the match seed. The sc1 column matches the published house column.",
+  "n_maps": 32,
+  "sc1_house_column_match": true,
+  "kinds": {
+   "ctrl": 60,
+   "field": 69,
+   "tier": 71
+  }
+ },
+ "paired": {
+  "mean_delta_place": 0.04125,
+  "se_delta_place": 0.02261052557624813,
+  "ucb_delta_place": 0.07844431457292816,
+  "harness_pass_field": false,
+  "identical_outcome_matches": 446,
+  "differing_outcome_matches": 354,
+  "place_differing_matches": 167,
+  "nonzero_seed_means": 108,
+  "place_point_sum": 33.0,
+  "seed_mean_sum": 8.25,
+  "place_sum_sc20": 1199.0,
+  "place_sum_sc1": 1166.0,
+  "early_both": 111,
+  "early_sc20_only": 14,
+  "early_sc1_only": 9,
+  "min_seed_mean": {
+   "mean": -0.75,
+   "seeds": [
+    31,
+    58,
+    82,
+    95,
+    105,
+    109
+   ]
+  },
+  "max_seed_mean": {
+   "mean": 1.25,
+   "seeds": [
+    3
+   ]
+  },
+  "by_kind": {
+   "ctrl": {
+    "n": 60,
+    "mean_delta": 0.07916666666666666,
+    "se_delta": 0.04051734068793071
+   },
+   "field": {
+    "n": 69,
+    "mean_delta": 0.014492753623188406,
+    "se_delta": 0.033002968318207676
+   },
+   "tier": {
+    "n": 71,
+    "mean_delta": 0.035211267605633804,
+    "se_delta": 0.04322737561095336
+   }
+  },
+  "sc20": {
+   "place": 1.49875,
+   "se_place": 0.02688450329691628,
+   "stars": 5.60875,
+   "stars_median": 5.0,
+   "kills": 3.95125,
+   "deaths": 1.35625,
+   "lives": 1.64375,
+   "score": 26.35875,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 125,
+   "early_naked_rate": 0.15625,
+   "place4_n": 22,
+   "place4_stars": 1.6363636363636365,
+   "stars_at_first_death_n": 639,
+   "stars_at_first_death": 1.6056338028169015,
+   "skill_line_mid_gates": 1070,
+   "skill_line_mid_casts": 999,
+   "skill_hp2_gates": 0,
+   "skill_hp2_casts": 0,
+   "approach_fires": 0,
+   "cover_seek_attempts": 8741,
+   "cover_seek_steps": 8726,
+   "lined_in_hold_decisions": 57045,
+   "center_le5_ticks": 552807,
+   "center_alive_ticks": 662532,
+   "center_le5_share": 0.8343853579902556
+  },
+  "sc1": {
+   "place": 1.4575,
+   "se_place": 0.025711252850725546,
+   "stars": 5.7475,
+   "stars_median": 5.0,
+   "kills": 4.03,
+   "deaths": 1.31875,
+   "lives": 1.68125,
+   "score": 26.9475,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 120,
+   "early_naked_rate": 0.15,
+   "place4_n": 20,
+   "place4_stars": 1.75,
+   "stars_at_first_death_n": 636,
+   "stars_at_first_death": 1.6823899371069182,
+   "skill_line_mid_gates": 0,
+   "skill_line_mid_casts": 0,
+   "skill_hp2_gates": 0,
+   "skill_hp2_casts": 0,
+   "approach_fires": 0,
+   "cover_seek_attempts": 8688,
+   "cover_seek_steps": 8671,
+   "lined_in_hold_decisions": 57222,
+   "center_le5_ticks": 557469,
+   "center_alive_ticks": 663500,
+   "center_le5_share": 0.8401944235116805
+  },
+  "star2_both": {
+   "n": 727,
+   "sc20_place": 1.4291609353507566,
+   "sc1_place": 1.4085281980742779,
+   "delta": 0.02063273727647874,
+   "only_sc20": 12,
+   "only_sc1": 19,
+   "neither": 42,
+   "sc20_own_n": 739,
+   "sc20_own_place": 1.4289580514208389,
+   "sc1_own_n": 746,
+   "sc1_own_place": 1.4075067024128687
+  },
+  "stored_differences": {
+   "stars": -0.13874999999999993,
+   "kills": -0.07875000000000032,
+   "deaths": 0.03749999999999987,
+   "lives": -0.03749999999999987,
+   "score": -0.588750000000001,
+   "stars_at_first_death": -0.07675613429001671,
+   "place4_stars": -0.11363636363636354,
+   "center_le5_share": -0.005809065521424905
+  },
+  "matches_with_mid_cast_sc20": 581,
+  "matches_with_mid_gate_sc20": 602,
+  "mid_gates_not_cast_sc20": 71
+ },
+ "bars": {
+  "place_ub_le_0": false,
+  "faults_0": true,
+  "early_not_worse": false,
+  "interesting_mean_place_better": false,
+  "interesting_early_down": false,
+  "interesting_deaths_down_with_place_ub_le_0": false,
+  "kill_place_ub_gt_0": true,
+  "kill_early_worse": true,
+  "kill_star_median_down_by_2": false,
+  "kill_any_error": false
+ }
+}
