@@ -1,0 +1,162 @@
+// Node host for the scripted pool: one JSON request per stdin line, one JSON reply per stdout line.
+// Same protocol as tank/v8/frozen/bridge.js (load / reset / act / close), plus:
+//   load {slot, file, params?}  params, when given, is visible to the module as globalThis.__SC_PARAMS
+//   reset {slot, seed?}         seed, when given, makes the module's Math.random a seeded mulberry32
+//   act replies carry err: true when act() threw; the caller substitutes the fallback wait.
+// Each reset runs the cached script in a fresh context, so module-level state never crosses matches.
+// rusher, sniper and ambusher call Math.random; a seed per (match, seat) makes their matches
+// reproducible and gives paired tables common random numbers. Deterministic modules are unaffected.
+const fs = require("fs");
+const vm = require("vm");
+const readline = require("readline");
+
+const scripts = {};
+const slots = {};
+
+// Soft measures only. SC_APPROACH_COUNT=0 loads the file bytes unchanged.
+// The approach counter runs after goFor has already queued the step, on the same true branch, then returns.
+// The bank counter records the seat's cell at onIdle entry. It does not queue a command.
+// Stars >= 2 and stars >= 3 are separate tallies. The close counts are Euclidean dist <= 4
+// from floor(center). SC_BANK_COUNT=0 keeps the approach counter and skips the bank counter.
+// The star-reach counter is also a soft measure. SC_STAR_COUNT=0 keeps the other counters and skips it.
+// postDeathIdle increments once at onIdle entry when deaths >= 1.
+// longStarTakes increments on the same true branch that steps the star, when deaths >= 1 and
+// the route length is in (27, 36]. The increment sits before the same step and the same return.
+// None of these counters queue a command or change one. Decision ticks are onIdle entries.
+const APPROACH_RETURN =
+  "  if (t && t.d <= P.approachR && me.hp >= P.approachHpMin && goFor(me, game, avoid, (x, y) => shotDir(game, [x, y], t.c) >= 0 && dist([x, y], game.center.map(Math.floor)) <= P.approachCenterR, 300)) return;";
+const APPROACH_COUNTED =
+  "  if (t && t.d <= P.approachR && me.hp >= P.approachHpMin && goFor(me, game, avoid, (x, y) => shotDir(game, [x, y], t.c) >= 0 && dist([x, y], game.center.map(Math.floor)) <= P.approachCenterR, 300)) { globalThis.__approachFires = (globalThis.__approachFires || 0) + 1; return; }";
+const IDLE_HEAD = "function onIdle(me, rivals, game) {\n";
+const BANK_PROBE =
+  "  globalThis.__bankDecisions = (globalThis.__bankDecisions || 0) + 1;\n" +
+  "  if (me.stars >= 2) {\n" +
+  "    globalThis.__bankStar2 = (globalThis.__bankStar2 || 0) + 1;\n" +
+  "    if (dist(me.cell, [Math.floor(game.center[0]), Math.floor(game.center[1])]) <= 4) globalThis.__bankClose = (globalThis.__bankClose || 0) + 1;\n" +
+  "  }\n" +
+  "  if (me.stars >= 3) {\n" +
+  "    globalThis.__bankStar3 = (globalThis.__bankStar3 || 0) + 1;\n" +
+  "    if (dist(me.cell, [Math.floor(game.center[0]), Math.floor(game.center[1])]) <= 4) globalThis.__bankClose3 = (globalThis.__bankClose3 || 0) + 1;\n" +
+  "  }\n";
+const POST_DEATH_PROBE =
+  "  if (me.deaths >= 1) globalThis.__postDeathIdle = (globalThis.__postDeathIdle || 0) + 1;\n";
+const STAR_TAKE = "    if (ok) { step(me, r); return; }";
+const STAR_COUNTED =
+  "    if (ok) { if (me.deaths >= 1 && r.dist > 27 && r.dist <= 36) globalThis.__longStarTakes = (globalThis.__longStarTakes || 0) + 1; step(me, r); return; }";
+
+function instrument(code, file) {
+  if (process.env.SC_APPROACH_COUNT === "0") return code;
+  const n = code.split(APPROACH_RETURN).length - 1;
+  if (n === 0) return code;
+  const nIdle = code.split(IDLE_HEAD).length - 1;
+  if (n !== 1 || nIdle !== 1) {
+    throw new Error("approach counter anchor mismatch in " + file + " approach=" + n + " idle=" + nIdle);
+  }
+  const bank = process.env.SC_BANK_COUNT === "0" ? "" : BANK_PROBE;
+  const star = process.env.SC_STAR_COUNT === "0" ? "" : POST_DEATH_PROBE;
+  let out = code.replace(
+    IDLE_HEAD,
+    IDLE_HEAD + "  globalThis.__approachDecisions = (globalThis.__approachDecisions || 0) + 1;\n" + bank + star,
+  ).replace(APPROACH_RETURN, APPROACH_COUNTED);
+  if (process.env.SC_STAR_COUNT === "0") return out;
+  const nStar = out.split(STAR_TAKE).length - 1;
+  if (nStar !== 1) {
+    throw new Error("star-reach counter anchor mismatch in " + file + " star=" + nStar);
+  }
+  return out.replace(STAR_TAKE, STAR_COUNTED);
+}
+
+function compiled(file) {
+  if (!scripts[file]) {
+    const code = instrument(fs.readFileSync(file, "utf8"), file);
+    const wrapped = code + "\n;this.__act = (typeof act === 'function') ? act : null;\n";
+    scripts[file] = new vm.Script(wrapped, { filename: file });
+  }
+  return scripts[file];
+}
+
+function seededMath(seed) {
+  let a = seed >>> 0;
+  const m = Object.create(Math);
+  m.random = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return m;
+}
+
+function load(slot, file, params, seed) {
+  const sandbox = {
+    console: { log() {}, error() {}, warn() {}, info() {} },
+    Math: seed === undefined || seed === null ? Math : seededMath(seed),
+    Object, Array, Set, Map, Error, Number, String, JSON, parseInt,
+    isFinite, isNaN, Date, RegExp,
+  };
+  sandbox.globalThis = sandbox;
+  if (params) sandbox.__SC_PARAMS = params;
+  sandbox.__approachFires = 0;
+  sandbox.__approachDecisions = 0;
+  sandbox.__bankDecisions = 0;
+  sandbox.__bankStar2 = 0;
+  sandbox.__bankClose = 0;
+  sandbox.__bankStar3 = 0;
+  sandbox.__bankClose3 = 0;
+  sandbox.__postDeathIdle = 0;
+  sandbox.__longStarTakes = 0;
+  vm.createContext(sandbox);
+  compiled(file).runInContext(sandbox);
+  if (typeof sandbox.__act !== "function") throw new Error("no act() in " + file);
+  slots[slot] = { act: sandbox.__act, file, params, sandbox };
+}
+
+function reply(obj) {
+  process.stdout.write(JSON.stringify(obj) + "\n");
+}
+
+const rl = readline.createInterface({ input: process.stdin });
+rl.on("line", (line) => {
+  if (!line.trim()) return;
+  let msg;
+  try {
+    msg = JSON.parse(line);
+  } catch (e) {
+    reply({ ok: false, error: "bad json" });
+    return;
+  }
+  try {
+    if (msg.op === "load") {
+      load(String(msg.slot), msg.file, msg.params || null);
+      reply({ ok: true });
+    } else if (msg.op === "reset") {
+      const s = slots[String(msg.slot)];
+      load(String(msg.slot), s.file, s.params, msg.seed);
+      reply({ ok: true });
+    } else if (msg.op === "act") {
+      const s = slots[String(msg.slot)];
+      const out = s.act(msg.obs);
+      reply({
+        ok: true,
+        out,
+        approachFires: s.sandbox.__approachFires || 0,
+        approachDecisions: s.sandbox.__approachDecisions || 0,
+        bankDecisions: s.sandbox.__bankDecisions || 0,
+        bankStar2: s.sandbox.__bankStar2 || 0,
+        bankClose: s.sandbox.__bankClose || 0,
+        bankStar3: s.sandbox.__bankStar3 || 0,
+        bankClose3: s.sandbox.__bankClose3 || 0,
+        postDeathIdle: s.sandbox.__postDeathIdle || 0,
+        longStarTakes: s.sandbox.__longStarTakes || 0,
+      });
+    } else if (msg.op === "close") {
+      reply({ ok: true });
+      process.exit(0);
+    } else {
+      reply({ ok: false, error: "unknown op" });
+    }
+  } catch (e) {
+    reply({ ok: false, err: true, error: String((e && e.stack) || e).slice(0, 400) });
+  }
+});
