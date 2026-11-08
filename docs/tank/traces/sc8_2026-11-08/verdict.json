@@ -1,0 +1,189 @@
+{
+ "verdict": "FAIL",
+ "candidate": "sc8",
+ "tip": false,
+ "test_tip": false,
+ "main_tip": false,
+ "follow_on_design": "not opened",
+ "runscript_unchanged": true,
+ "poker_unchanged": true,
+ "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+ "approach_share_definition": "onIdle calls whose approach goFor returned true, divided by onIdle calls. The bridge counts that return after goFor has queued the step. Not a pass bar. Pooled share is the sum of fires over the sum of decisions. Mean share is the unweighted mean of the per-match ratios.",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc8.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+ "streams": {
+  "paired_seed_base": 65000000,
+  "paired_seeds": 200,
+  "paired_rotations": 4,
+  "paired_matches_per_side": 800,
+  "z": 1.645,
+  "workers": 4,
+  "wall_s": 143,
+  "harness_exit_code": 1,
+  "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. The dig bar is upper bound <= 0. Both fail on this run."
+ },
+ "files": {
+  "sc8_sha256": "f7f0fe6540adf700e12869ec337008b04f6a7b6f5d31768f0c44fc7030734572",
+  "sc8_commit": "9af71cc745d9eeeba33672d13150877029058160",
+  "sc8_bytes": 17296,
+  "sc1_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "platform_maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+  "platform_maps_git_blob": "e8f515c7189dbba0c410ca759393a0b4ee81d24d"
+ },
+ "maps": {
+  "re_pulled": false,
+  "reason": "platform_maps.json blob matches 33e31710 and the sc6 and sc7 digs. Both sides share the match seed. The sc1 column matches the published house column.",
+  "n_maps": 32,
+  "sc1_house_column_match": {
+   "place": true,
+   "se_place": true,
+   "early_naked_n": true,
+   "stars": true,
+   "stars_median": true,
+   "deaths": true,
+   "kills": true,
+   "lives": true,
+   "score": true,
+   "place4_n": true,
+   "place4_stars": true,
+   "errors": true,
+   "stars_at_first_death": true,
+   "stars_at_first_death_n": true,
+   "kinds": {
+    "ctrl": 60,
+    "field": 69,
+    "tier": 71
+   }
+  }
+ },
+ "paired": {
+  "mean_delta_place": 0.21625,
+  "se_delta_place": 0.039296478897845856,
+  "ucb_delta_place": 0.2808927077869564,
+  "harness_pass_field": false,
+  "sc8": {
+   "n": 800,
+   "place": 1.67375,
+   "se_place": 0.031090141814127,
+   "stars": 5.01,
+   "stars_median": 4.0,
+   "kills": 3.99875,
+   "deaths": 1.77125,
+   "lives": 1.22875,
+   "score": 24.47375,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 192,
+   "early_naked_rate": 0.24,
+   "place4_n": 43,
+   "place4_stars": 1.6511627906976745,
+   "stars_at_first_death_n": 715,
+   "stars_at_first_death": 1.3104895104895105,
+   "approach_fires": 22353,
+   "approach_decisions": 240874,
+   "approach_share": 0.09279955495404237
+  },
+  "sc1": {
+   "n": 800,
+   "place": 1.4575,
+   "se_place": 0.025711252850725546,
+   "stars": 5.7475,
+   "stars_median": 5.0,
+   "kills": 4.03,
+   "deaths": 1.31875,
+   "lives": 1.68125,
+   "score": 26.9475,
+   "errors": 0,
+   "fallbacks": 0,
+   "early_naked_n": 120,
+   "early_naked_rate": 0.15,
+   "place4_n": 20,
+   "place4_stars": 1.75,
+   "stars_at_first_death_n": 636,
+   "stars_at_first_death": 1.6823899371069182,
+   "approach_fires": 0,
+   "approach_decisions": 276426,
+   "approach_share": 0.0
+  },
+  "by_kind": {
+   "ctrl": {
+    "n": 60,
+    "mean_delta": 0.22916666666666666,
+    "se_delta": 0.08859617381730384
+   },
+   "field": {
+    "n": 69,
+    "mean_delta": 0.14855072463768115,
+    "se_delta": 0.05638070694875039
+   },
+   "tier": {
+    "n": 71,
+    "mean_delta": 0.2711267605633803,
+    "se_delta": 0.06054466043570344
+   }
+  }
+ },
+ "soft": {
+  "approach_share": {
+   "sc8_fires": 22353,
+   "sc8_decisions": 240874,
+   "sc8_pooled": 0.09279955495404237,
+   "sc8_mean_per_match": 0.09657957646632954,
+   "sc1_fires": 0,
+   "sc1_decisions": 276426,
+   "sc1_pooled": 0.0,
+   "pass_bar": false
+  }
+ },
+ "bars": {
+  "place_ub_le_0": {
+   "value": 0.2808927077869564,
+   "pass": false
+  },
+  "faults_0": {
+   "sc8_errors": 0,
+   "sc8_fallbacks": 0,
+   "sc1_errors": 0,
+   "sc1_fallbacks": 0,
+   "pass": true
+  },
+  "early_naked_not_worse": {
+   "sc8": 192,
+   "sc1": 120,
+   "pass": false
+  }
+ },
+ "interesting": {
+  "place_mean_better": false,
+  "sc8_place": 1.67375,
+  "sc1_place": 1.4575,
+  "kills_plus_0_15": false,
+  "kills_sc8": 3.99875,
+  "kills_sc1": 4.03,
+  "kills_sc8_minus_sc1": -0.031250000000000444,
+  "ctrl_kind_place_delta_le_0": false,
+  "ctrl_kind_place_delta": 0.22916666666666666,
+  "ctrl_n": 60
+ },
+ "kills": {
+  "place_ub_gt_0": {
+   "value": 0.2808927077869564,
+   "fired": true
+  },
+  "early_naked_worse": {
+   "sc8": 192,
+   "sc1": 120,
+   "fired": true
+  },
+  "star_median_down_by_2": {
+   "sc8": 4.0,
+   "sc1": 5.0,
+   "drop": 1.0,
+   "fired": false
+  },
+  "any_error": {
+   "fired": false
+  }
+ }
+}
