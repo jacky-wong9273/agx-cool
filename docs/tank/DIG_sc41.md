@@ -1,8 +1,8 @@
 # Tank sc41 — star-preserving cooldown line-exit
 
-The measurement on stream `76_000_000` is not in this commit. The bytes, the comparison, and the stopping rule are locked by `docs/tank/traces/sc41_2026-11-09/prereg.json` before any match on that stream.
+The measurement on stream `76_000_000` is in this commit. The bytes and the stopping rule were locked by `docs/tank/traces/sc41_2026-11-09/prereg.json` (sha256 `45cdacd59b94b20f5ffc3d17dbf7ab09210df8d8495c037ef3a161eab92912ea`) in commit `f836d0b7049846a4e680ccd9783e73ca56fb529f` before any match on that stream.
 
-`closes_family` is false. This dig does not tip MAIN or TEST.
+`closes_family` is false. This dig does not tip MAIN or TEST. The verdict is **INCONCLUSIVE**.
 
 ## Why
 
@@ -50,4 +50,22 @@ Parent at the cut: `1372fd7769ab82208c809114e2287207a9ac6249`.
 
 ## Result
 
-Not in this commit.
+The lock commit is `f836d0b7049846a4e680ccd9783e73ca56fb529f`. The preregistration sha256 is `45cdacd59b94b20f5ffc3d17dbf7ab09210df8d8495c037ef3a161eab92912ea`. That commit also contains the scorer and the counter wiring, and it was pushed before any `76_000_000` output existed. The run started at `2026-11-09T12:05:14Z` and the verdict was written at `2026-11-09T14:27:01Z`. The evaluate progress clock is 4155 seconds. The harness exit code is 1 because its pass bit is only an upper bound below 0.
+
+The comparison used seeds `76000000` through `76005399`, four rotations, four workers, and the default holdout mixture. It has 43,200 compact rows. The scorer recomputed the place mean, SE, and upper bound from the JSONL shards with `evaluate.se` and matched the harness fields. A separate script that does not import the scorer reproduced the mean exactly and the SE and upper bound to a relative difference below 1e-15, inside the locked 1e-12 bar. The candidate's place mean is 1.476712962962963. sc1's is 1.4743287037037036.
+
+| Comparison | Place means | Delta | SE | Lower bound | Upper bound | Label |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| sc41 − sc1 | 1.476712962962963 − 1.4743287037037036 | +0.002384259259259259 | 0.0048510239355875695 | −0.005595675114782293 | +0.010364193633300812 | I |
+
+The primary label is **I**. The interval includes a small improvement and a larger harm. That is inconclusive. It is not a pass, and it is not proof that the gated exit is safe. `closes_family` is false. Release status is **INCONCLUSIVE**. Nothing is tipped. MAIN stays sc1 version 8. TEST stays sc35 version 4.
+
+Errors are 0 and fallbacks are 0 on both sides. Command hashes differ from sc1 on 14,775 of 21,600 paired rows, and outcome rows differ on 13,618. The exit fired 76,604 times, on 20,279 of the 21,600 candidate rows. The star-hold counter fired 48,394 times, on 18,134 rows. That counter is a takeable star together with a non-empty radius-2 line. It does not prove `exitAimed` would have found a safe step. The reference counters stayed at 0. The lever is not null. A non-null lever does not make an inconclusive place result a pass. The harness report still says `reserved_confirmatory` because that was the registry status when the run started. This commit marks the stream consumed.
+
+The early-naked flag is down. The rate difference is +0.0018981481481481482 (512 rows only on sc41, 471 only on sc1, McNemar p 0.2020015992106665) and the upper bound is +0.004300275123243173, under the locked margin of 0.01.
+
+Stars, kills, and deaths are descriptive and were not place gates. Versus sc1, the seed-clustered star delta is −0.013518518518518518 (SE 0.018223630339247114, upper bound +0.016459353389542984, lower bound −0.043496390426580024). The locked stars-down bar is an upper bound below 0. It did not fire. This is not the sc40 clear drop, whose upper bound was −0.06334285139931309. The point estimate is still slightly negative, and the interval includes a loss about as large as 0.043 stars. Kills are −0.00986111111111111 (SE 0.008057711503945554, upper bound +0.0033938243128793268). Deaths are +0.012592592592592593 (SE 0.00540514433828643, lower bound +0.003701130156111416). Deaths are higher, and that bound is above 0. That count was not a pass bar. It is part of why this file is not treated as safe.
+
+sc35 was not run. sc40 was not played on this stream. The cooldown line-exit family is not closed. These bytes are not promoted, and stream `76_000_000` is consumed.
+
+`tank/runscript.js` stays sc1 `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`. TEST sc35 version 4 stays `1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5`. Nothing was posted. No follow-on design is opened here.
