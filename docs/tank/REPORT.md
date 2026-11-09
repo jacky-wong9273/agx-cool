@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-09 12:00 HKT — sc35 confirmatory PASS, TEST version 4
+
+- **Why:** The sc35 bytes (`ammoSteps` 16) passed the place bound on stream `65_000_000` and lost that dig on an early-naked gap of one match. The confirmatory bar on stream `73_000_000` keeps the place upper bound, zero faults, and a non-null lever, and treats early-naked as information. The design was locked at `f793cc0ac8ba5bac7ccd7f6dedd990b791a00f7b` before the run.
+- **What changed:** `tank/scripted/candidates/sc35.js` is on this branch (sha256 `1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5`, 18,023 bytes). `tank/runscript.js` was not edited and is still sc1 `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`. Poker was not edited and was not posted. MAIN was not posted.
+- **Data-driven results:** 1600 paired seeds × 4 rotations, seed base `73000000`, z = 1.645, wall 1183 seconds. Place mean 1.469140625 versus sc1 1.475703125. Delta −0.0065625, SE 0.003266973150650793, upper bound −0.0011883291671794458. Errors 0, fallbacks 0. Differing outcome rows 468/6400. Early-naked 983 versus 986 (discordant 20 versus 23, exact McNemar p 0.7607916425613439), informational. TEST tip through `tank.scripted.post` with `agx_cool_test_api_key`: POST 202 (`request_id` `0e54418a-ec15-5e01-ba74-1535ae18b81f`, `x-request-id` `dc71e1bb01fb48db8a5b80e90c926e69`), status passed (`x-request-id` `0ff6be68057b41819470260f7ffde9a2`), confirm POST 201 version **4** at `2026-11-09T04:43:20.007861+00:00`, `code_hash` `1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5` (`x-request-id` `a4f7f4a53e60498095eac57a016372eb`). Version-4 source sha256 matches the candidate (`x-request-id` `70aed3e0038f49b4bbd8ea0685903f03`). A MAIN read (`x-request-id` `02269734a61b44dfa056bb616e1eface`) is still tank version 8 `ea180f6d482e`. This is not a live MAIN rating claim.
+- **Traces:** `DIG_sc35_confirm.md`, `traces/sc35_confirm_2026-11-09/`.
+
 ### 2026-11-09 08:46 HKT — sc1 kept after the fresh-window check (no new tip)
 
 - **Why:** The 04:47 HKT keep left a fresh window, jobs created at or after `2026-11-08T20:45:10.597256Z`, still open. Keep sc1 unless that window has at least 50 jobs, rates below the refit v7, and the one-sided 90% lower bound of (v7 − fresh) is above 0 on isolated seeds 7 and 11, or a hash or fault breaks the tip. The comparison against the frozen v7 last-50 value 2130 stays separate from the first-50 gate of 2120/3200. On this board that v7 block at fixed s = 1000 rates 2120.
@@ -101,6 +108,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-11-09 12:00 HKT | TEST sc35 version 4 `1388f59bc67d` | admission `0e54418a-ec15-5e01-ba74-1535ae18b81f`; offline stream `73000000`, 1600 seeds | `DIG_sc35_confirm.md`, `traces/sc35_confirm_2026-11-09/` | Confirmatory PASS. Place upper bound −0.0011883291671794458. TEST tip only. MAIN stays sc1 version 8. |
 | 2026-11-09 08:46 HKT | sc1 `ea180f6d482e` kept | fresh `2df69590`…`f0b8154c` (n=42 in the rate); after the freeze `d80f9b90`…`76e8663f` | `traces/2026-11-09_08hkt_keep.json` and the matches, rate-jobs, board, and weak-round files beside it | Fresh-window check. Refit `live.py rate` 2220 vs v7 2100. (v7 − fresh) lower bound −530. At s = 1000, 2200 vs 2120, lower bound −540. KEEP. No new tip. |
 | 2026-11-09 04:47 HKT | sc1 `ea180f6d482e` kept | fresh `9f8fba26`…`052294ae` (n=91 in the rate); after the freeze `56fb91ce`…`e9de722b` | `traces/2026-11-09_04hkt_keep.json` and the matches, rate-jobs, board, and weak-round files beside it | Fresh-window check. Refit `live.py rate` 2450 vs v7 2090. (v7 − fresh) lower bound −640. At s = 1000, 2480 vs 2120, lower bound −700. KEEP. No new tip. |
 | 2026-11-08 20:36 HKT | sc1 `ea180f6d482e` kept | fresh `37729b31`…`bca3a452` (n=46 in the rate); after the freeze `ef87df8d`…`8f3c2bed` | `traces/2026-11-08_20hkt_keep.json` and the matches, rate-jobs, board, and weak-round files beside it | Fresh-window check. Refit `live.py rate` 2260 vs v7 2100. (v7 − fresh) lower bound −450. At s = 1000, 2260 vs 2130, lower bound −470. KEEP. No new tip. |

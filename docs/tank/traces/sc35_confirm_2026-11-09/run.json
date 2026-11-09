@@ -1,0 +1,37 @@
+{
+ "parent_main_sha": "130e73f0921102c950808c21f306ad68ac049506",
+ "lock_commit": "f793cc0ac8ba5bac7ccd7f6dedd990b791a00f7b",
+ "lock_commit_time": "2026-11-09T04:19:32+00:00",
+ "prereg": "docs/tank/traces/sc35_confirm_2026-11-09/prereg.json",
+ "prereg_sha256": "bd2902b3bb3d5ace902adebc9a6c19652d77e0115d3d5a95ff2a318a95add695",
+ "harness_commit": "2360316e5cd2bb5b5b6d835de097146d570aaa2b",
+ "candidate": {
+  "path": "tank/scripted/candidates/sc35.js",
+  "sha256": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+  "bytes": 18023
+ },
+ "reference": {
+  "path": "tank/scripted/candidates/sc1.js",
+  "sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "bytes": 17027,
+  "same_as_main_runscript": true
+ },
+ "maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc35.js --ref tank/scripted/candidates/sc1.js --seeds 1600 --seed-base 73000000 --workers 4",
+ "seed_base": 73000000,
+ "seeds": 1600,
+ "rotations": 4,
+ "workers": 4,
+ "z": 1.645,
+ "start": "2026-11-09T04:20:07Z",
+ "end": "2026-11-09T04:39:50Z",
+ "wall_s": 1183,
+ "harness_progress_s": 1182,
+ "harness_exit_code": 0,
+ "boot_check": {
+  "seed_base": 1,
+  "seeds": 1,
+  "workers": 1,
+  "purpose": "Confirm the node bridge starts. Discarded. Not a result and not stream 73_000_000."
+ }
+}

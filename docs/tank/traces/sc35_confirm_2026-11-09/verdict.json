@@ -1,0 +1,225 @@
+{
+ "verdict": "PASS",
+ "reason": "preregistered_bar",
+ "candidate": "sc35",
+ "ref": "sc1",
+ "tip_authorized_by_bar": true,
+ "test_tip": "posted",
+ "main_tip": false,
+ "runscript_unchanged": true,
+ "early_naked_role": "informational_only",
+ "definition": "early naked is the harness early_naked flag. Outcome row is place, stars, kills, deaths, early_naked, stars_at_first_death.",
+ "place": {
+  "sc35": 1.469140625,
+  "sc1": 1.475703125,
+  "delta": -0.0065625,
+  "se": 0.003266973150650793,
+  "z": 1.645,
+  "upper_bound": -0.0011883291671794458,
+  "match_sum": -42.0,
+  "place_sums": [
+   9402.5,
+   9444.5
+  ],
+  "seed_mean_min": -1.5,
+  "seed_mean_max": 0.75,
+  "seeds_with_nonzero_place_mean": 158,
+  "match_delta_hist": {
+   "-3.0": 9,
+   "-2.0": 23,
+   "-1.0": 84,
+   "0.0": 6194,
+   "1.0": 70,
+   "2.0": 15,
+   "3.0": 5
+  },
+  "harness_mean_delta": -0.0065625,
+  "harness_se_delta": 0.003266973150650793,
+  "harness_ucb_delta": -0.0011883291671794458,
+  "harness_pass_field": true,
+  "recompute_matches_harness": true
+ },
+ "faults": {
+  "sc35_errors": 0,
+  "sc1_errors": 0,
+  "sc35_fallbacks": 0,
+  "sc1_fallbacks": 0
+ },
+ "lever": {
+  "outcome_fields": [
+   "place",
+   "stars",
+   "kills",
+   "deaths",
+   "early_naked",
+   "stars_at_first_death"
+  ],
+  "identical_outcome_rows": 5932,
+  "differing_outcome_rows": 468,
+  "rows_per_side": 6400,
+  "seeds_with_a_differing_row": 300,
+  "null_lever": false
+ },
+ "early_naked": {
+  "sc35": 983,
+  "sc1": 986,
+  "n": 6400,
+  "both": 963,
+  "only_sc35": 20,
+  "only_sc1": 23,
+  "neither": 5394,
+  "mcnemar_exact_two_sided": {
+   "n_discordant": 43,
+   "tail_low": 0.38039582128067195,
+   "tail_high": 0.728807994071758,
+   "p": 0.7607916425613439
+  },
+  "mcnemar_continuity_corrected": {
+   "stat": 0.09302325581395349,
+   "p": 0.7603683300552028
+  },
+  "used_as_kill": false
+ },
+ "stars": {
+  "sc35_mean": 5.59640625,
+  "sc1_mean": 5.57,
+  "sc35_median": 5.0,
+  "sc1_median": 5.0,
+  "sc35_sum": 35817,
+  "sc1_sum": 35648
+ },
+ "kills": {
+  "sc35_mean": 4.018125,
+  "sc1_mean": 4.00875,
+  "sc35_sum": 25716,
+  "sc1_sum": 25656
+ },
+ "deaths": {
+  "sc35_mean": 1.335,
+  "sc1_mean": 1.3353125,
+  "sc35_sum": 8544,
+  "sc1_sum": 8546
+ },
+ "ammo_accounting_not_a_bar": {
+  "sc35_long_take": 0,
+  "sc1_long_take": 1357,
+  "sc35_long_refuse": 2384,
+  "sc1_long_refuse": 0,
+  "sc35_chase_at_1": 32391,
+  "sc1_chase_at_1": 33856
+ },
+ "bars": {
+  "place_upper_bound_le_0": true,
+  "faults_0": true,
+  "non_null_lever": true,
+  "harness_ok": true
+ },
+ "problems": [],
+ "by_kind": {
+  "ctrl": {
+   "n": 462,
+   "mean_delta": -0.01406926406926407,
+   "se_delta": 0.007785155230798552
+  },
+  "field": {
+   "n": 571,
+   "mean_delta": -0.003064798598949212,
+   "se_delta": 0.005762352721768455
+  },
+  "tier": {
+   "n": 567,
+   "mean_delta": -0.003968253968253968,
+   "se_delta": 0.0033276127500024982
+  }
+ },
+ "by_opponent": {
+  "ambusher": {
+   "n": 78,
+   "mean_delta": -0.016025641025641024,
+   "se_delta": 0.009503736306450334
+  },
+  "controller": {
+   "n": 510,
+   "mean_delta": -0.011274509803921568,
+   "se_delta": 0.00697319262189071
+  },
+  "ctrl_route": {
+   "n": 272,
+   "mean_delta": -0.009191176470588236,
+   "se_delta": 0.009373862754858436
+  },
+  "ctrl_tight": {
+   "n": 275,
+   "mean_delta": -0.004545454545454545,
+   "se_delta": 0.00959139889370321
+  },
+  "ctrl_turtle": {
+   "n": 282,
+   "mean_delta": -0.013297872340425532,
+   "se_delta": 0.009976900315207683
+  },
+  "ctrl_wide": {
+   "n": 264,
+   "mean_delta": -0.001893939393939394,
+   "se_delta": 0.009099516559229531
+  },
+  "edge": {
+   "n": 61,
+   "mean_delta": -0.004098360655737705,
+   "se_delta": 0.012385821810538948
+  },
+  "hunter": {
+   "n": 96,
+   "mean_delta": -0.013020833333333334,
+   "se_delta": 0.011332417202071801
+  },
+  "rusher": {
+   "n": 128,
+   "mean_delta": -0.001953125,
+   "se_delta": 0.007592165487736951
+  },
+  "sniper": {
+   "n": 105,
+   "mean_delta": 0.016666666666666666,
+   "se_delta": 0.008469582146353015
+  },
+  "v5": {
+   "n": 763,
+   "mean_delta": -0.005897771952817824,
+   "se_delta": 0.003205333527484873
+  },
+  "v6": {
+   "n": 783,
+   "mean_delta": -0.0031928480204342275,
+   "se_delta": 0.004164060366027744
+  },
+  "v7": {
+   "n": 772,
+   "mean_delta": -0.0016191709844559584,
+   "se_delta": 0.00302191993405128
+  }
+ },
+ "cycle": "2026-11-09 12:00 HKT",
+ "parent_main_sha": "130e73f0921102c950808c21f306ad68ac049506",
+ "lock_commit": "f793cc0ac8ba5bac7ccd7f6dedd990b791a00f7b",
+ "lock_commit_time": "2026-11-09T04:19:32+00:00",
+ "prereg_sha256": "bd2902b3bb3d5ace902adebc9a6c19652d77e0115d3d5a95ff2a318a95add695",
+ "harness_tree": "2360316e5cd2bb5b5b6d835de097146d570aaa2b",
+ "harness_branch": "cursor/tank-sc35-20261109-29eb",
+ "maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+ "maps_matches_commit": "33e3171002a154a945d362228be1a3d98d2f07d5",
+ "candidate_sha256": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+ "candidate_bytes": 18023,
+ "ref_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+ "ref_bytes": 17027,
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc35.js --ref tank/scripted/candidates/sc1.js --seeds 1600 --seed-base 73000000 --workers 4",
+ "out_file": "docs/tank/traces/sc35_confirm_2026-11-09/paired.json",
+ "wall": {
+  "start": "2026-11-09T04:20:07Z",
+  "end": "2026-11-09T04:39:50Z",
+  "wall_s": 1183,
+  "harness_progress_s": 1182,
+  "harness_exit_code": 0,
+  "workers": 4
+ }
+}
