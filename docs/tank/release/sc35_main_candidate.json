@@ -1,0 +1,92 @@
+{
+  "kind": "tank MAIN release candidate and TEST-to-MAIN gate, locked before any TEST version 4 window is scored",
+  "locked_at_utc": "2026-11-09T05:25:00Z",
+  "lock_rule": "The gate below is fixed by the first pushed commit that contains this file, before the 16 HKT (08:00Z) cycle scores any TEST version 4 window. Later commits may add evidence but must not change the test_to_main_gate or rollback_after_main_release blocks.",
+  "locked_by": "Claude Opus 5.5 xhigh cloud agent bc-e7ae06ef, branch cursor/tank-eval-labels-sc39-986d",
+  "parent_main": "ab08d077aed2adb23f84a861ad0aafbb99c41b4a",
+  "authority": "Jacky 2026-11-09 13:16 HKT: refine evaluation and give a version to deploy on MAIN. PA arranges independent exact-tip review and the actual MAIN deployment. This file posts nothing and authorizes no post.",
+  "candidate": {
+    "name": "sc35",
+    "path": "tank/scripted/candidates/sc35.js",
+    "sha256": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+    "bytes": 18023,
+    "behaviour_delta_vs_sc1": "P.speech sc1 -> sc35 and P.ammoSteps 999 -> 16. Every other byte outside header comments is sc1.",
+    "header_comment_note": "Line 1 says 'Offline dig candidate; not a MAIN tip.' That comment is historical. The bytes are kept identical to TEST version 4 so the MAIN source equals the TEST-evaluated source; editing the comment would change the hash and void the TEST window. The comment is not a platform version claim."
+  },
+  "known_good_rollback_bytes": {
+    "name": "sc1",
+    "platform": "MAIN tank version 8, created 2026-11-06T05:01:05.564344Z (docs/tank/traces/2026-11-06_sc1_ea180f6d482e_tip.json)",
+    "sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+    "bytes": 17027,
+    "paths": ["tank/runscript.js at ab08d077aed2adb23f84a861ad0aafbb99c41b4a", "tank/scripted/candidates/sc1.js on this branch"],
+    "restore_command": "git show ab08d077aed2adb23f84a861ad0aafbb99c41b4a:tank/runscript.js > tank/runscript.js && sha256sum tank/runscript.js"
+  },
+  "test_receipt": {
+    "account": "TEST",
+    "version": 4,
+    "code_hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+    "created_at": "2026-11-09T04:43:20.007861+00:00",
+    "evidence": "docs/tank/traces/sc35_confirm_2026-11-09/tip.json"
+  },
+  "offline_evidence": {
+    "exploration": {
+      "stream": 65000000,
+      "seeds": 200,
+      "delta": -0.01875,
+      "ub": -0.002799028534422557,
+      "status": "nominal pass on a stream reused by 37 candidates; not certifiable alone",
+      "evidence": "PR #169 head 2360316e5cd2bb5b5b6d835de097146d570aaa2b, docs/tank/traces/sc35_2026-11-09/"
+    },
+    "confirmatory": {
+      "stream": 73000000,
+      "seeds": 1600,
+      "rotations": 4,
+      "prereg_lock_commit": "f793cc0ac8ba5bac7ccd7f6dedd990b791a00f7b",
+      "place_mean_cand": 1.469140625,
+      "place_mean_ref": 1.475703125,
+      "delta": -0.0065625,
+      "se_seed_clustered": 0.003266973150650793,
+      "ub_z1645": -0.0011883291671794458,
+      "faults": 0,
+      "differing_rows": 468,
+      "label": "supported helpful offline (prespecified single confirmatory test, UB < 0)",
+      "effect_size_note": "About 0.007 place per match, 42 place points over 6400 matches. 158 of 1600 seed-means are nonzero. A small effect.",
+      "slices_not_gates": "ctrl -0.0141 (462 seeds), field -0.0031 (571), tier -0.0040 (567); sniper slice +0.0167 (SE 0.0085, 105 seeds), one of many slices and not multiplicity-corrected",
+      "evidence": "docs/tank/traces/sc35_confirm_2026-11-09/"
+    },
+    "runtime_budget": "quickjs 1.19.4, stream 91000000, 24 matches, 8526 calls: throws 0, worst seat 0.504 s, 600-call projection 0.417 s, ok under the 3 s bar (tip.json budget)"
+  },
+  "what_offline_cannot_show": [
+    "Live benefit. Offline opponents are weaker than the live field: offline sc1 mean place 1.476 and 65.1% wins (6400 reference rows, 73M stream); live sc1 mean place 2.477 and 25.1% wins (856 unique MAIN jobs in docs/tank/traces/*sc1_matches.jsonl).",
+    "Live maps are generated per match; the offline engine replays 32 frozen maps.",
+    "An effect of 0.007 offline place is far below what a live window can resolve. At n=48 the 12hkt keep's two-sided 90% interval for the fresh sc1 block is 2060..2650 around 2360 rating points."
+  ],
+  "test_to_main_gate": {
+    "purpose": "Detect a gross live regression or a fault before MAIN. It cannot demonstrate live benefit.",
+    "window": "Succeeded rated TEST jobs whose export source sha256 is the candidate sha256 (TEST version 4), created at or after 2026-11-09T04:43:20.007861Z, scored at a scheduled PA cycle with the frozen-board procedure of the 12hkt keep (tank.scripted.live.rate arithmetic from commit 33e3171002a154a945d362228be1a3d98d2f07d5, 300 bootstraps, isolated two-block bootstrap, isolated seeds 7 and 11).",
+    "contemporaneous_reference": "MAIN sc1 version 8 jobs (export sha256 ea180f6d...) created between the first and last TEST version 4 job in the window, rated on the same frozen board and scale fit.",
+    "gates": {
+      "G0_provenance_and_faults": "Every TEST job in the window has export source sha256 1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5, decision faults 0, outcome faults 0, export_complete. Any failure: BLOCK.",
+      "G1_sample": "n >= 50 TEST version 4 jobs. Fewer: NOT YET, carry to the next cycle. No promotion on a short window.",
+      "G2_noninferiority_vs_contemporaneous_sc1": "One-sided 90% bootstrap lower bound of (sc1 MAIN block - sc35 TEST block) rating is <= 0 on isolated seed 7 AND isolated seed 11. If it is > 0 on both seeds: BLOCK (sc35 measurably worse live). Rating points, higher is better.",
+      "G3_v7_rule_on_the_test_block": "The existing Rule B must not fire on the TEST block: NOT (TEST point rating below refit v7 AND one-sided 90% lower bound of (v7 - TEST) > 0 on isolated seeds 7 and 11). If it fires: BLOCK."
+    },
+    "informational_only": "Mean place, strict early-naked count and rate against the MAIN window, skillCd at early naked, place-4 share, stars. Reported, never used to promote. A new fault type counts under G0.",
+    "result_meaning": "G0-G3 pass means MAIN-eligible: no gross regression detected. PA still decides, after independent exact-tip review.",
+    "not_allowed": "Changing these gates after any TEST version 4 window has been scored. Promoting on fewer than 50 jobs. Treating a G2/G3 pass as a live improvement."
+  },
+  "release_steps_pa_only": [
+    "1. Independent exact-tip review of this PR head and of the candidate bytes (sha256 above).",
+    "2. TEST gate G0-G3 pass at a scheduled cycle, recorded in that cycle's keep JSON.",
+    "3. On main: cp tank/scripted/candidates/sc35.js tank/runscript.js; verify sha256 1388f59bc67d... and 18023 bytes; commit. That commit does not claim a version.",
+    "4. AGX_COOL_API_KEY=<MAIN key> ./scripts/submit.sh tank (202 admission_checking), poll the status_url to passed, send the confirming POST. The new version number is whatever the platform returns; do not assume 9.",
+    "5. GET /me/competitions/<tank id>/versions/<returned n>: source sha256 must equal the candidate sha256. Store the receipt as docs/tank/traces/<date>_sc35_main_tip.json. Only then update the MAIN line in docs/tank/MODEL.md."
+  ],
+  "rollback_after_main_release": {
+    "immediate_any_single_job": "MAIN export source sha256 not equal to the candidate sha256, a decision fault, an outcome fault, or a fallback or timeout.",
+    "rule_b_unchanged": "Fresh MAIN window n >= 50, fresh point rating below refit v7, and one-sided 90% lower bound of (v7 - fresh) > 0 on isolated seeds 7 and 11.",
+    "rule_s_sc1_noninferiority": "Fresh sc35 MAIN window n >= 100, and one-sided 90% lower bound of (sc1 reference block - fresh) > 0 on isolated seeds 7 and 11, where the sc1 reference block is the last 200 hash-verified sc1 version 8 MAIN jobs before the sc35 MAIN version's created_at, rated on the same frozen board and scale.",
+    "schedule": "Immediate triggers on every hash-verification pass; Rule B and Rule S at each scheduled 4-hourly cycle.",
+    "procedure": "Restore the known-good sc1 bytes (restore_command above), verify sha256 ea180f6d..., submit through scripts/submit.sh tank with the MAIN key, and record the version number the platform returns."
+  }
+}
