@@ -1,0 +1,106 @@
+{
+  "locked_before_run": true,
+  "cycle": "2026-11-09 12:00 HKT",
+  "role": "PA-authorized tank sc35 confirmatory offline measurement",
+  "authority": "Jacky's standing 4h autonomy plus Claude Opus 5.5 xhigh audit bc-e7ae06ef. No Jacky GO. Weight-space editing is forbidden.",
+  "parent_main_sha": "130e73f0921102c950808c21f306ad68ac049506",
+  "origin_main_at_lock": "130e73f0921102c950808c21f306ad68ac049506",
+  "branch": "cursor/tank-sc35-confirm-20261109-d268",
+  "prior_dig": {
+    "pr": 169,
+    "branch": "cursor/tank-sc35-20261109-29eb",
+    "head": "2360316e5cd2bb5b5b6d835de097146d570aaa2b",
+    "candidate_commit": "093eac1b05b2427b862a8a3e74223dc9d2c81027",
+    "stream": 65000000,
+    "seeds": 200,
+    "rotations": 4,
+    "place_mean_sc35": 1.43875,
+    "place_mean_sc1": 1.4575,
+    "place_delta": -0.01875,
+    "place_se": 0.009696639188800878,
+    "place_ub": -0.002799028534422557,
+    "early_naked_sc35": 121,
+    "early_naked_sc1": 120,
+    "discordant_only_sc35": 3,
+    "discordant_only_sc1": 2,
+    "prior_verdict": "FAIL because early-naked was 121 versus 120. Claude audit: that kill is statistically invalid (McNemar p=1.0 on 3 versus 2 differing matches). The place pass is not certified on the reused 65_000_000 stream."
+  },
+  "candidate": {
+    "path": "tank/scripted/candidates/sc35.js",
+    "sha256": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+    "bytes": 18023,
+    "source": "exact blob from origin/cursor/tank-sc35-20261109-29eb",
+    "behaviour_delta_vs_sc1": "P.speech sc1 to sc35, and P.ammoSteps 999 to 16. Header comments differ. Every other P value is the sc1 value. Bytes that are not comments or those two fields are unchanged. approachR stays 0, stride stays 1, lineStep stays 1, and the cast path is unchanged. ammoAt stays 1. No sc2-sc34 or sc36-sc38 lever is reopened. ammoSteps is not retuned on this stream."
+  },
+  "reference": {
+    "path_in_harness": "tank/scripted/candidates/sc1.js",
+    "sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+    "bytes": 17027,
+    "live_main_runscript": "tank/runscript.js on parent main has the same sha256. This measurement does not edit it."
+  },
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "maps": {
+    "path": "tank/scripted/engine/platform_maps.json",
+    "sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+    "matches_commit": "33e3171002a154a945d362228be1a3d98d2f07d5",
+    "note": "Same blob as the sc35 branch harness. Not swapped."
+  },
+  "harness": {
+    "tree": "detached worktree of origin/cursor/tank-sc35-20261109-29eb at 2360316e5cd2bb5b5b6d835de097146d570aaa2b",
+    "module": "tank.scripted.evaluate",
+    "mode": "paired",
+    "z_constant_name": "V812A_PICK_Z",
+    "z": 1.645,
+    "workers": 4,
+    "workers_reason": "CLI default is 4 and nproc is 4. Same worker count as the prior sc35 dig. Worker count is not a lever."
+  },
+  "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc35.js --ref tank/scripted/candidates/sc1.js --seeds 1600 --seed-base 73000000 --workers 4",
+  "command_note": "The preregistered command omits --workers because the harness default is 4. This run passes --workers 4 so the count is explicit. --out is a file path only and does not change matches, seeds, or the candidate.",
+  "stream": {
+    "seed_base": 73000000,
+    "seeds": 1600,
+    "rotations": 4,
+    "matches_per_side": 6400,
+    "paired_rows": 12800,
+    "unit_of_se": "one seed: the mean of its four rotation place deltas (cand minus ref)",
+    "se_formula": "sample standard deviation of the 1600 seed-means, divisor n-1, then divided by sqrt(n). This is tank.scripted.evaluate.se.",
+    "upper_bound": "mean_delta + 1.645 * se_delta",
+    "forbidden_streams": [65000000],
+    "reserved_for_a_later_design_and_not_used_here": [74000000, 75000000],
+    "no_adaptive_selection": "One ammoSteps value, 16, already in the locked bytes. No other value is measured on 73_000_000."
+  },
+  "pass_bar": {
+    "place_upper_bound_le_0": true,
+    "faults_errors_fallbacks_zero_both_sides": true,
+    "lever_non_null": "Fail if all 6400 paired outcome rows are identical. An outcome row is place, stars, kills, deaths, early_naked, and stars_at_first_death. Same fields as the sc35 dig verdict.",
+    "early_naked": "Informational only. Record the count on each side, the McNemar discordant pairs, and stars, kills, and deaths. Do not fail because early-naked is higher than sc1, and do not require it to be lower.",
+    "mcnemar": {
+      "role": "informational",
+      "b": "rows early-naked on sc35 only",
+      "c": "rows early-naked on sc1 only",
+      "exact_two_sided": "Two-sided binomial test of b successes in b+c trials at p=0.5. p = min(1, 2 * min(P(X<=b), P(X>=b))) with X ~ Binomial(b+c, 0.5), using the inclusive tail that contains the observed count.",
+      "continuity_corrected_chi_square": "(|b-c|-1)^2 / (b+c) when b+c>0, else null. Survival p for chi-square df=1 via erfc(sqrt(stat/2))."
+    },
+    "fail_if": [
+      "place upper bound > 0",
+      "errors or fallbacks > 0 on either side",
+      "null lever (6400/6400 identical outcome rows)",
+      "harness or implementation broken"
+    ],
+    "harness_pass_field": "evaluate.paired sets pass only when ucb < 0. The preregistered bar is ucb <= 0, plus faults 0, plus a non-null lever. Score that bar. A harness exit of 1 with a complete report is a measurement result. A crash, a short row count, a seed_base other than 73000000, or a recomputed upper bound that disagrees with the harness is a broken run."
+  },
+  "independent_recompute": "After the run, recompute mean, SE, and upper bound from paired.json rows. Require agreement with the harness fields to more than 1e-12 relative tolerance, or exact equality when both are 0.",
+  "on_pass": "Write this evidence pack, open this PR, and tip the exact verified sc35 bytes to the tank TEST entry with agx_cool_test_api_key. Verify the returned version and source hash before calling it tipped. Do not tip MAIN. Do not edit tank/runscript.js.",
+  "on_fail": "Write this evidence pack and open the PR. Do not tip TEST or MAIN. Next bounded path is an aimed-line guard against a rival turret: a counter-only offline check on fresh streams 74_000_000 and 75_000_000 with a turret-blind ablation before any behaviour change. Do not implement that guard in this dig.",
+  "not_in_this_dig": [
+    "live KEEP evidence",
+    "docs-rate PRs",
+    "RDigital or any other repository",
+    "poker behaviour",
+    "MAIN runscript edits",
+    "merges of unrelated PRs",
+    "messages to people or groups",
+    "weight-space edits",
+    "ammoSteps values other than 16"
+  ]
+}
