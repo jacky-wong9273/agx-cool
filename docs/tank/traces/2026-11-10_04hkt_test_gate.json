@@ -1,0 +1,987 @@
+{
+ "kind": "tank_test_v5_main_gate_score",
+ "cycle": "2026-11-10 ~04:00 HKT",
+ "gate_file": "docs/tank/release/sc43_main_candidate.json",
+ "gate_sha256": "872330e1ec047013556213b7bbe2991db4ea02a916ccbe8f9836455bdf6d5c32",
+ "gate_lock_commit": "f715fc04053ed844cf1fddcfe79a8b62b80223a0",
+ "gate_edited": false,
+ "sc35_gate_rescored": false,
+ "overall": "NOT YET",
+ "main_eligible": false,
+ "live_improvement": false,
+ "tip": false,
+ "stop_for": "Carry TEST version 5. n is short of 50, so the locked gate is NOT YET. This cycle does not tip MAIN. A later pass would still stop for PA independent exact-tip review.",
+ "window": {
+  "rule": "succeeded rated TEST tank jobs created at or after 2026-11-09T20:08:16.177686Z through the newest completed job on the freeze page",
+  "n": 4,
+  "first": "c6d9732c-9cb0-496c-80cc-292fe9949c6b",
+  "last": "ec5739f0-0d64-4f98-9ae5-32822fa1c314",
+  "first_at": "2026-11-09T20:10:22.890082+00:00",
+  "last_at": "2026-11-09T20:25:07.971424+00:00",
+  "pages": [
+   {
+    "http": 200,
+    "x_request_id": "203ef8785aa447ee885c87eb7b139e61",
+    "fetched_at": "2026-11-09T20:27:35.966105+00:00",
+    "bytes": 83387,
+    "url": "/jobs?game_id=tank&competition_id=4e549814-238e-529f-a048-6dc71fadd109&mine=true&limit=100&offset=0",
+    "offset": 0,
+    "n": 100,
+    "total": 7375,
+    "keys": [
+     "items",
+     "total"
+    ],
+    "newest": "2026-11-09T20:25:07.971424+00:00",
+    "oldest": "2026-11-09T12:10:01.500622+00:00",
+    "statuses": {
+     "succeeded": 100
+    }
+   },
+   {
+    "http": 200,
+    "x_request_id": "1ae230e81437471592606fe0d3c16195",
+    "fetched_at": "2026-11-09T20:27:39.893530+00:00",
+    "bytes": 82783,
+    "url": "/jobs?game_id=tank&competition_id=4e549814-238e-529f-a048-6dc71fadd109&mine=true&limit=100&offset=100",
+    "offset": 100,
+    "n": 100,
+    "total": 7375,
+    "keys": [
+     "items",
+     "total"
+    ],
+    "newest": "2026-11-09T12:05:01.308134+00:00",
+    "oldest": "2026-11-09T03:50:01.978550+00:00",
+    "statuses": {
+     "succeeded": 100
+    }
+   }
+  ]
+ },
+ "G0": {
+  "verdict": "PASS",
+  "required_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+  "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+  "version_counts": {
+   "0903f104-5a18-420a-a132-ca7a7470e9ac": 4
+  },
+  "speech": [
+   "sc43"
+  ],
+  "bad": {
+   "hash": [],
+   "version": [],
+   "fault": [],
+   "speech": [],
+   "incomplete": [],
+   "schema": []
+  },
+  "decision_faults": 0,
+  "outcome_faults": 0,
+  "export_complete": true,
+  "shared_match": {
+   "id": "a90892eb-d17f-4cd2-9902-e50ff35a076a",
+   "note": "Both accounts played this match. G0 uses the TEST export (seat 1, speech sc43, hash 7696c1ab\u2026). The MAIN export of the same job id is seat 2, speech sc1, hash ea180f6d\u2026, and is the MAIN match row. The first download stored the MAIN export; the TEST export was fetched separately and was not written over that MAIN file.",
+   "test_x_request_id": "0cef63cd75414e148d1fbb4b80f6314d",
+   "test_file_sha256": "dc1f30e65fb6abfdd1ec970b69371519b8cd981c48395eb3feddb3aa9477cba3",
+   "test_bytes": 429282,
+   "main_x_request_id": "caf150ce679e4173a94735b3f3d104c8",
+   "main_file_sha256": "a60ead3c000069b5c7d17f1a6ced8e3146c570d18f7630879adea27a03b3c0f9",
+   "main_bytes": 383417
+  }
+ },
+ "G1": {
+  "verdict": "NOT YET",
+  "n": 4,
+  "need": 50,
+  "carry": true,
+  "promotion": false
+ },
+ "G2": {
+  "verdict": "PASS",
+  "rule": "one-sided 90% lower bound of (sc1 MAIN contemporaneous block - sc43 TEST block) rating <= 0 on isolated seeds 7 and 11. BLOCK only if that bound is > 0 on both seeds.",
+  "order": "newest-first matches in both blocks; sc1 drawn before sc43",
+  "scale_s": 900.0,
+  "scale_jobs_main_only": 1170,
+  "contemporaneous_main": {
+   "rule": "MAIN sc1 jobs created between the first and last TEST v5 job in the scored window, inclusive",
+   "n": 3,
+   "ids": [
+    {
+     "id": "88874288-b0a1-418b-b6a3-e5166df80f2c",
+     "created_at": "2026-11-09T20:10:22.890082+00:00"
+    },
+    {
+     "id": "a90892eb-d17f-4cd2-9902-e50ff35a076a",
+     "created_at": "2026-11-09T20:15:07.886060+00:00"
+    },
+    {
+     "id": "a9c34813-040e-4a9a-a4a8-41e2f59f8bd4",
+     "created_at": "2026-11-09T20:20:25.088722+00:00"
+    }
+   ],
+   "excluded_after_last_test": "2903b6d8-cd89-4611-b20f-3e798514e312 at 2026-11-09T20:25:12.661425Z is after the last TEST job and is outside this block. It is inside the fresh MAIN rate.",
+   "shared_counted_once": [
+    "a90892eb-d17f-4cd2-9902-e50ff35a076a"
+   ]
+  },
+  "seed7": {
+   "sc1": {
+    "n": 3,
+    "mean_place": 1.6666666666666667,
+    "rating": 3350.0,
+    "ci90": [
+     2390.0,
+     4500.0
+    ]
+   },
+   "sc43": {
+    "n": 4,
+    "mean_place": 2.5,
+    "rating": 2250.0,
+    "ci90": [
+     1270.0,
+     3670.0
+    ]
+   },
+   "lb90_sc1_minus_sc43": -710.0,
+   "lb90_sc43_minus_sc1": -2540.0,
+   "diff_point_sc43_minus_sc1": -1100.0
+  },
+  "seed11": {
+   "sc1": {
+    "n": 3,
+    "mean_place": 1.6666666666666667,
+    "rating": 3350.0,
+    "ci90": [
+     2390.0,
+     4500.0
+    ]
+   },
+   "sc43": {
+    "n": 4,
+    "mean_place": 2.5,
+    "rating": 2250.0,
+    "ci90": [
+     840.0,
+     3230.0
+    ]
+   },
+   "lb90_sc1_minus_sc43": -320.0,
+   "lb90_sc43_minus_sc1": -2550.0,
+   "diff_point_sc43_minus_sc1": -1100.0
+  },
+  "both_lbs_le_0": true,
+  "block_predicate_both_gt_0": false,
+  "note": "n is 3 and 4. The sc43 point 2250 sits below the sc1 point 3350, and both intervals are thousands of points wide. The locked BLOCK needs the (sc1 - sc43) lower bound above 0 on both seeds. Those bounds are -710 and -320. G2 does not block, and it does not promote."
+ },
+ "G3": {
+  "verdict": "PASS",
+  "rule": "Rule B must not fire on the TEST block versus refit v7. The lock's parenthetical is: TEST point rating below refit v7 AND one-sided 90% lower bound of (v7 - TEST) > 0 on isolated seeds 7 and 11. The standing Rule B also requires n >= 50.",
+  "order": "v7 career order created_at ascending drawn first; sc43 newest-first drawn second",
+  "n": 4,
+  "n_at_least_50": false,
+  "point_below_refit_v7": false,
+  "seed7": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2100.0,
+    "ci90": [
+     1730.0,
+     2440.0
+    ]
+   },
+   "sc43": {
+    "n": 4,
+    "mean_place": 2.5,
+    "rating": 2250.0,
+    "ci90": [
+     1280.0,
+     3670.0
+    ]
+   },
+   "lb90_v7_minus_sc43": -1160.0,
+   "lb90_sc43_minus_v7": -730.0,
+   "diff_point": 150.0
+  },
+  "seed11": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2100.0,
+    "ci90": [
+     1810.0,
+     2480.0
+    ]
+   },
+   "sc43": {
+    "n": 4,
+    "mean_place": 2.5,
+    "rating": 2250.0,
+    "ci90": [
+     840.0,
+     3670.0
+    ]
+   },
+   "lb90_v7_minus_sc43": -1200.0,
+   "lb90_sc43_minus_v7": -1050.0,
+   "diff_point": 150.0
+  },
+  "v7_minus_test_lb_above_0_both": false,
+  "fired": false
+ },
+ "informational_not_a_promotion_statistic": {
+  "test": {
+   "n": 4,
+   "mean_place": 2.5,
+   "place_sum": 10,
+   "place_hist": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1
+   },
+   "mean_stars": 7.25,
+   "star_sum": 29,
+   "strict_early_naked": 0,
+   "opponents": {
+    "mean": 2253.6375000000003,
+    "n_opponents": 12,
+    "n_jobs": 4,
+    "missing": []
+   }
+  },
+  "contemporaneous_main": {
+   "n": 3,
+   "mean_place": 1.6666666666666667,
+   "place_sum": 5,
+   "place_hist": {
+    "1": 2,
+    "3": 1
+   },
+   "mean_stars": 5.666666666666667,
+   "strict_early_naked": 1,
+   "early": [
+    {
+     "id": "a9c34813-040e-4a9a-a4a8-41e2f59f8bd4",
+     "place": 3,
+     "tick": 158,
+     "skillCd": 1,
+     "nearest_rival": 1,
+     "death_commands": "turn go",
+     "cell": [
+      7,
+      10
+     ],
+     "chebyshev10": 3,
+     "hp": 1,
+     "shieldHp": 0,
+     "stars": 0,
+     "effects": {},
+     "created_at": "2026-11-09T20:20:25.088722+00:00"
+    }
+   ],
+   "opponents": {
+    "mean": 2218.9777777777776,
+    "n_opponents": 9,
+    "n_jobs": 3,
+    "missing": []
+   }
+  },
+  "platform_test_rating_at_close": 2232.29,
+  "note": "The Bradley-Terry points 2250 and 3350 are not platform ratings. Mean place, stars, and early-naked are not promotion statistics. sc43 changes repairSteps 16 to 8. It does not change the cast. Four matches cannot read that kit-budget change."
+ },
+ "jobs": [
+  {
+   "id": "c6d9732c-9cb0-496c-80cc-292fe9949c6b",
+   "created_at": "2026-11-09T20:10:22.890082+00:00",
+   "created_at_hkt": "2026-11-10T04:10:22.890082+08:00",
+   "finished_at": "2026-11-09T20:12:14.852469+00:00",
+   "seat": 2,
+   "place": 3,
+   "opponents": [
+    {
+     "display_name": "cyber_dino",
+     "seat": 0,
+     "place": 1,
+     "board_rating": 2307.57,
+     "board_rank": 137
+    },
+    {
+     "display_name": "\u6211\u6765\u540c\u4f60\u73a9",
+     "seat": 1,
+     "place": 4,
+     "board_rating": 2220.2,
+     "board_rank": 150
+    },
+    {
+     "display_name": "justben",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 2192.45,
+     "board_rank": 157
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "shared_with_main": false,
+   "export_note": "TEST-account export. This job id is not on the MAIN freeze page.",
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "speech": [
+    "sc43"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "fdde9303ad9c44a037a4259f3a7d781c595d211a36aaa9a07fcee0af3e53bd0f",
+   "training_file_sha256": "ef5fcad21ed2cdeb42389d16bfa70f87c1073fdf5d5f409ece2f5444dd555904",
+   "training_file_bytes": 292050,
+   "training_x_request_id": "b38961121f694254bfe91100479dde18",
+   "training_fetched_at": "2026-11-09T20:32:53.815667+00:00",
+   "schema": "agent-tournament.training-export.v2",
+   "final": {
+    "stars": 5,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 15,
+    "ammo": 3,
+    "cell": [
+     10,
+     7
+    ]
+   },
+   "first_death": {
+    "tick": 172,
+    "died_event_tick": 204,
+    "cell": [
+     12,
+     10
+    ],
+    "hp": 2,
+    "shieldHp": 0,
+    "skillCd": 10,
+    "stars": 1,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 2,
+    "nearest_rival": 2,
+    "death_commands": "go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths_n": 2,
+   "deaths_hp1": 1
+  },
+  {
+   "id": "a90892eb-d17f-4cd2-9902-e50ff35a076a",
+   "created_at": "2026-11-09T20:15:07.886060+00:00",
+   "created_at_hkt": "2026-11-10T04:15:07.886060+08:00",
+   "finished_at": "2026-11-09T20:15:53.904843+00:00",
+   "seat": 1,
+   "place": 2,
+   "opponents": [
+    {
+     "display_name": "\u54e5\u5e03\u6797\uff0c\u4e00\u8d77\uff0c\u5f37\u5927",
+     "seat": 0,
+     "place": 4,
+     "board_rating": 2249.91,
+     "board_rank": 145
+    },
+    {
+     "display_name": "jacky-wong9273",
+     "seat": 2,
+     "place": 1,
+     "board_rating": 2286.95,
+     "board_rank": 140
+    },
+    {
+     "display_name": "chris92",
+     "seat": 3,
+     "place": 3,
+     "board_rating": 2225.76,
+     "board_rank": 149
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "shared_with_main": true,
+   "export_note": "TEST-account export. The MAIN-account export of this shared match is a different file (seat 2, speech sc1, hash ea180f6d\u2026) and is the file in the MAIN match row. G0 uses this TEST export.",
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "speech": [
+    "sc43"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "6ae1e26df15f527884e0d94047f8812bec2cfb18a3994a41d929911a2fdd742b",
+   "training_file_sha256": "dc1f30e65fb6abfdd1ec970b69371519b8cd981c48395eb3feddb3aa9477cba3",
+   "training_file_bytes": 429282,
+   "training_x_request_id": "0cef63cd75414e148d1fbb4b80f6314d",
+   "training_fetched_at": "Mon, 09 Nov 2026 20:49:18 GMT",
+   "schema": "agent-tournament.training-export.v2",
+   "final": {
+    "stars": 9,
+    "kills": 2,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 26,
+    "ammo": 4,
+    "cell": [
+     14,
+     10
+    ]
+   },
+   "first_death": {
+    "tick": 406,
+    "died_event_tick": 438,
+    "cell": [
+     9,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 73,
+    "stars": 4,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 3,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths_n": 2,
+   "deaths_hp1": 2
+  },
+  {
+   "id": "77fdfe28-5089-4db6-a2d0-3bb3e8b97901",
+   "created_at": "2026-11-09T20:20:25.088722+00:00",
+   "created_at_hkt": "2026-11-10T04:20:25.088722+08:00",
+   "finished_at": "2026-11-09T20:22:30.985816+00:00",
+   "seat": 1,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "tank_xinghe",
+     "seat": 0,
+     "place": 3,
+     "board_rating": 2323.25,
+     "board_rank": 136
+    },
+    {
+     "display_name": "\u54e5\u5e03\u6797\uff0c\u4e00\u8d77\uff0c\u5f37\u5927",
+     "seat": 2,
+     "place": 1,
+     "board_rating": 2249.91,
+     "board_rank": 145
+    },
+    {
+     "display_name": "kenny",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 2330.67,
+     "board_rank": 134
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "shared_with_main": false,
+   "export_note": "TEST-account export. This job id is not on the MAIN freeze page.",
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "speech": [
+    "sc43"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "366d9d6800fdadebb1172f46e3ad65382c464f88f46d17eebc4dbe404c0c23ea",
+   "training_file_sha256": "ac4076173922275b57e90465c52ecb3de58c90c1c98b97d8054af96076afd964",
+   "training_file_bytes": 246595,
+   "training_x_request_id": "a2cfb5f7428d4f3d9fcd61e0d7170bad",
+   "training_fetched_at": "2026-11-09T20:32:54.481655+00:00",
+   "schema": "agent-tournament.training-export.v2",
+   "final": {
+    "stars": 5,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 15,
+    "ammo": 1,
+    "cell": [
+     7,
+     7
+    ]
+   },
+   "first_death": {
+    "tick": 363,
+    "died_event_tick": 395,
+    "cell": [
+     11,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 69,
+    "stars": 2,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 2,
+    "death_commands": "fire",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths_n": 2,
+   "deaths_hp1": 2
+  },
+  {
+   "id": "ec5739f0-0d64-4f98-9ae5-32822fa1c314",
+   "created_at": "2026-11-09T20:25:07.971424+00:00",
+   "created_at_hkt": "2026-11-10T04:25:07.971424+08:00",
+   "finished_at": "2026-11-09T20:25:55.641520+00:00",
+   "seat": 0,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "Q",
+     "seat": 1,
+     "place": 3,
+     "board_rating": 2212.11,
+     "board_rank": 152
+    },
+    {
+     "display_name": "test4",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2194.96,
+     "board_rank": 156
+    },
+    {
+     "display_name": "\u54e5\u5e03\u6797\uff0c\u4e00\u8d77\uff0c\u5f37\u5927",
+     "seat": 3,
+     "place": 4,
+     "board_rating": 2249.91,
+     "board_rank": 145
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "shared_with_main": false,
+   "export_note": "TEST-account export. This job id is not on the MAIN freeze page.",
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "speech": [
+    "sc43"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "9719c4610617bc3c5800992e76403ba2e1a01f655615a5687ab8ccb17ef04165",
+   "training_file_sha256": "15f08ad599f22318672900861cc40744ec54204586b4a987039ea1986cfced5e",
+   "training_file_bytes": 404754,
+   "training_x_request_id": "de6a63d9b861498bad7b93373e4057c5",
+   "training_fetched_at": "2026-11-09T20:32:55.834934+00:00",
+   "schema": "agent-tournament.training-export.v2",
+   "final": {
+    "stars": 10,
+    "kills": 4,
+    "deaths": 1,
+    "hp": 2,
+    "lives": 2,
+    "score": 36,
+    "ammo": 4,
+    "cell": [
+     14,
+     15
+    ]
+   },
+   "first_death": {
+    "tick": 814,
+    "died_event_tick": 848,
+    "cell": [
+     10,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 35,
+    "stars": 5,
+    "kills": 4,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 2,
+    "death_commands": "turn turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths_n": 1,
+   "deaths_hp1": 1
+  }
+ ],
+ "pre_tip_job_not_in_window": {
+  "id": "6b6dc95d-4128-486f-a323-caf1b048c13f",
+  "created_at": "2026-11-09T20:05:07.742467Z",
+  "source_hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+  "version_id": "78f8b89f-83ee-45ec-abc6-1e8338b05b0b",
+  "speech": [
+   "sc35"
+  ],
+  "schema": "agent-tournament.training-export.v2",
+  "export_complete": true,
+  "fault_rows": 0,
+  "our_outcome_faults": 0,
+  "note": "The job immediately before the tip. Speech sc35, hash 1388f59b\u2026, version id 78f8b89f-83ee-45ec-abc6-1e8338b05b0b. Not in the version 5 window."
+ },
+ "after_freeze_not_in_score": {
+  "note": "Hashed after the freeze. Same sc43 hash, faults 0, export complete. Not added to n, and not used to move G1. The queued job 154acc44 was not hashed.",
+  "jobs": [
+   {
+    "id": "f4739e21-24a9-44e2-869a-acb3c0b4a8c1",
+    "created_at": "2026-11-09T20:30:31.401039+00:00",
+    "created_at_hkt": "2026-11-10T04:30:31.401039+08:00",
+    "finished_at": "2026-11-09T20:32:15.542597+00:00",
+    "seat": 3,
+    "place": 4,
+    "opponents": [
+     {
+      "display_name": "VENI VIDI VICI",
+      "seat": 0,
+      "place": 3,
+      "board_rating": 2400.63,
+      "board_rank": 126
+     },
+     {
+      "display_name": "Kabigon",
+      "seat": 1,
+      "place": 1,
+      "board_rating": 2387.29,
+      "board_rank": 128
+     },
+     {
+      "display_name": "kenny",
+      "seat": 2,
+      "place": 2,
+      "board_rating": 2330.67,
+      "board_rank": 134
+     }
+    ],
+    "missing_opponent_ratings": [],
+    "shared_with_main": false,
+    "export_note": "TEST-account export. Outside the scored window.",
+    "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+    "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+    "speech": [
+     "sc43"
+    ],
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "export_complete": true,
+    "export_sha256": "dfc98f657074c53c57ffa2a1e5d47ed69bebee32deee2b16a2be10a4f7ddcced",
+    "training_file_sha256": "a9e4903490d939b601c54f795d8ea25d08228e87300c105746acc6a3bbc37f30",
+    "training_file_bytes": 229600,
+    "training_x_request_id": "8a11019d156e4d8386094485a8cef0e6",
+    "training_fetched_at": "2026-11-09T20:36:26.929926+00:00",
+    "schema": "agent-tournament.training-export.v2",
+    "final": {
+     "stars": 1,
+     "kills": 1,
+     "deaths": 2,
+     "hp": 1,
+     "lives": 1,
+     "score": 7,
+     "ammo": 2,
+     "cell": [
+      15,
+      10
+     ]
+    },
+    "first_death": {
+     "tick": 149,
+     "died_event_tick": 181,
+     "cell": [
+      6,
+      8
+     ],
+     "hp": 1,
+     "shieldHp": 0,
+     "skillCd": 39,
+     "stars": 0,
+     "kills": 0,
+     "lives": 3,
+     "chebyshev10": 4,
+     "nearest_rival": null,
+     "death_commands": "aim",
+     "effects": {}
+    },
+    "early_naked_center": true,
+    "starred_center_cooldown": false,
+    "deaths_n": 2,
+    "deaths_hp1": 2
+   },
+   {
+    "id": "d625e3b1-af1b-4b3a-9c00-0363bfbd2331",
+    "created_at": "2026-11-09T20:35:08.277255+00:00",
+    "created_at_hkt": "2026-11-10T04:35:08.277255+08:00",
+    "finished_at": "2026-11-09T20:36:16.139416+00:00",
+    "seat": 3,
+    "place": 3,
+    "opponents": [
+     {
+      "display_name": "Q",
+      "seat": 0,
+      "place": 1,
+      "board_rating": 2212.11,
+      "board_rank": 152
+     },
+     {
+      "display_name": "midnightowl",
+      "seat": 1,
+      "place": 4,
+      "board_rating": 2171.72,
+      "board_rank": 162
+     },
+     {
+      "display_name": "jacky-wong9273",
+      "seat": 2,
+      "place": 2,
+      "board_rating": 2286.95,
+      "board_rank": 140
+     }
+    ],
+    "missing_opponent_ratings": [],
+    "shared_with_main": true,
+    "export_note": "TEST-account export of a shared match, fetched separately from the MAIN export. Outside the scored window.",
+    "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+    "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+    "speech": [
+     "sc43"
+    ],
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "export_complete": true,
+    "export_sha256": "81b93e5570d9003435ee4dbd9b75b4d93c5d8c1512a188d745b13b75a3303ef8",
+    "training_file_sha256": "e67617192897695f5d987f551c83c4f805daeecce6cb3d37d5eb447ecd79f861",
+    "training_file_bytes": 432916,
+    "training_x_request_id": "a1e9251d290d4966a756dc86698bbebc",
+    "training_fetched_at": "Mon, 09 Nov 2026 20:51:55 GMT",
+    "schema": "agent-tournament.training-export.v2",
+    "final": {
+     "stars": 4,
+     "kills": 3,
+     "deaths": 2,
+     "hp": 3,
+     "lives": 1,
+     "score": 19,
+     "ammo": 4,
+     "cell": [
+      16,
+      17
+     ]
+    },
+    "first_death": {
+     "tick": 825,
+     "died_event_tick": 857,
+     "cell": [
+      13,
+      13
+     ],
+     "hp": 1,
+     "shieldHp": 0,
+     "skillCd": 37,
+     "stars": 3,
+     "kills": 2,
+     "lives": 3,
+     "chebyshev10": 3,
+     "nearest_rival": 3,
+     "death_commands": "turn turn go",
+     "effects": {}
+    },
+    "early_naked_center": false,
+    "starred_center_cooldown": false,
+    "deaths_n": 2,
+    "deaths_hp1": 2
+   },
+   {
+    "id": "c5866ca1-aeed-4978-9773-1b249d0d73e8",
+    "created_at": "2026-11-09T20:40:23.390650+00:00",
+    "created_at_hkt": "2026-11-10T04:40:23.390650+08:00",
+    "finished_at": "2026-11-09T20:41:20.202156+00:00",
+    "seat": 2,
+    "place": 2,
+    "opponents": [
+     {
+      "display_name": "\u91cd\u751f\u4e4bKENNY",
+      "seat": 0,
+      "place": 4,
+      "board_rating": 2210.24,
+      "board_rank": 153
+     },
+     {
+      "display_name": "tank_xinghe",
+      "seat": 1,
+      "place": 3,
+      "board_rating": 2323.25,
+      "board_rank": 136
+     },
+     {
+      "display_name": "\u5976\u9f99\u7684\u9f99\u5976",
+      "seat": 3,
+      "place": 1,
+      "board_rating": 2185.84,
+      "board_rank": 159
+     }
+    ],
+    "missing_opponent_ratings": [],
+    "shared_with_main": false,
+    "export_note": "TEST-account export. Outside the scored window.",
+    "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+    "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+    "speech": [
+     "sc43"
+    ],
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "export_complete": true,
+    "export_sha256": "533b9621c804cb8a5f9ce73a0fd11049b9eb57a554d5a0ac2023e80e529b908f",
+    "training_file_sha256": "05cbf9c3cf4476f218bb58d4dfedc83dfbe5bd4565fa06f95482d3bd1784ba33",
+    "training_file_bytes": 246878,
+    "training_x_request_id": "247cf7cf2a07460ab6d9a8436e9ec59a",
+    "training_fetched_at": "Mon, 09 Nov 2026 20:51:57 GMT",
+    "schema": "agent-tournament.training-export.v2",
+    "final": {
+     "stars": 5,
+     "kills": 3,
+     "deaths": 2,
+     "hp": 1,
+     "lives": 1,
+     "score": 21,
+     "ammo": 0,
+     "cell": [
+      10,
+      11
+     ]
+    },
+    "first_death": {
+     "tick": 330,
+     "died_event_tick": 361,
+     "cell": [
+      11,
+      11
+     ],
+     "hp": 1,
+     "shieldHp": 0,
+     "skillCd": 10,
+     "stars": 2,
+     "kills": 2,
+     "lives": 3,
+     "chebyshev10": 1,
+     "nearest_rival": 1,
+     "death_commands": "fire",
+     "effects": {}
+    },
+    "early_naked_center": false,
+    "starred_center_cooldown": true,
+    "deaths_n": 2,
+    "deaths_hp1": 2
+   },
+   {
+    "id": "e7484596-489d-4ea6-ae2b-763f4bdbd6bc",
+    "created_at": "2026-11-09T20:45:07.296731+00:00",
+    "created_at_hkt": "2026-11-10T04:45:07.296731+08:00",
+    "finished_at": "2026-11-09T20:45:48.579062+00:00",
+    "seat": 2,
+    "place": 1,
+    "opponents": [
+     {
+      "display_name": "\u891a\u5b34",
+      "seat": 0,
+      "place": 2,
+      "board_rating": 2180.48,
+      "board_rank": 160
+     },
+     {
+      "display_name": "\u5976\u9f99\u7684\u9f99\u5976",
+      "seat": 1,
+      "place": 3,
+      "board_rating": 2185.84,
+      "board_rank": 159
+     },
+     {
+      "display_name": "XingkaiLiao",
+      "seat": 3,
+      "place": 4,
+      "board_rating": 2156.85,
+      "board_rank": 166
+     }
+    ],
+    "missing_opponent_ratings": [],
+    "shared_with_main": false,
+    "export_note": "TEST-account export. Outside the scored window.",
+    "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+    "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+    "speech": [
+     "sc43"
+    ],
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "export_complete": true,
+    "export_sha256": "f267e35928332495ed7b0682bfbe14e056ddd4e0de5ab7183482240f4ec3c97a",
+    "training_file_sha256": "0903315321cd9a3b7e8bd8b44f402fa57c17eb574f6efe16d0c0491e9d70294b",
+    "training_file_bytes": 269736,
+    "training_x_request_id": "cebf4e1639ee416ba7ef1c8ac17904de",
+    "training_fetched_at": "Mon, 09 Nov 2026 20:51:59 GMT",
+    "schema": "agent-tournament.training-export.v2",
+    "final": {
+     "stars": 7,
+     "kills": 5,
+     "deaths": 2,
+     "hp": 1,
+     "lives": 1,
+     "score": 31,
+     "ammo": 3,
+     "cell": [
+      12,
+      11
+     ]
+    },
+    "first_death": {
+     "tick": 293,
+     "died_event_tick": 325,
+     "cell": [
+      11,
+      10
+     ],
+     "hp": 1,
+     "shieldHp": 0,
+     "skillCd": 65,
+     "stars": 3,
+     "kills": 1,
+     "lives": 3,
+     "chebyshev10": 1,
+     "nearest_rival": 2,
+     "death_commands": "turn go",
+     "effects": {}
+    },
+    "early_naked_center": false,
+    "starred_center_cooldown": true,
+    "deaths_n": 2,
+    "deaths_hp1": 2
+   }
+  ],
+  "queued": {
+   "id": "154acc44-d7c5-4739-a9c3-3a4b53e88518",
+   "created_at": "2026-11-09T20:50:12.446294+00:00",
+   "status": "queued"
+  }
+ },
+ "prior_score": "None. This is the first score of the locked sc43 gate. The sc35 gate's last score remains the 00hkt PASS (n=140) and was not recomputed."
+}

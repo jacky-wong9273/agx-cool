@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-10 04:50 HKT — read-only snapshot (no tip)
+
+- **Why:** This cycle watches MAIN v10. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
+- **What changed:** Nothing. `poker/runscript.js` was not edited. PR #125 and PR #177 were not merged.
+- **Data-driven results:** Live MAIN poker is still version **10**, `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` (version source `x-request-id` `8184d154362347c085e9785318fd06c8` at `2026-11-09T20:25:35.264386Z`). Closing `/me` (`x-request-id` `59a2c46ceb5e4919a3ed910b44993582`): rank **222**, rating **1327.31**, games 3,819. The closing leaderboard (first page `x-request-id` `edc3760927bb4186be4554c2204fd80d`, 263 entries) has fifth `faker` at 2476.93. The own row on that read is the same cell, rank 222, rating 1327.31. The gap to fifth is 1149.62. This cycle did not recompute the mbb, VPIP, or premium-fold window. The completed round named by the opening `/me` read, `51caafa7-8da3-477b-850b-5bd4aca2d0b4`, carries the same source hash and version id `89f7b5cd-ba58-4dba-bb46-ac89de26d070`. Place 6, net chips −22928 on 240 hands, decision faults **0** on 256 steps, export complete (`x-request-id` `1906f393f961405686a0d38f8726aeef`). The jobs-page newest row `49b4c726-6ace-468e-8a48-ae2bb5969aa8` was still queued and was not hashed. TEST poker is still version **3**, `799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e`, rank 238, rating 1125.02, games 3,551. No TEST poker training export was downloaded. v11 is not live on MAIN.
+- **Traces:** `traces/2026-11-10_04hkt_readonly.json`.
+
 ### 2026-11-10 00:48 HKT — read-only snapshot (no tip)
 
 - **Why:** This cycle watches MAIN v10 and the known-bad TEST tip. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
