@@ -189,6 +189,10 @@ class Bridge:
             "ammo_long_take": int(res.get("ammoLongTake") or 0),
             "ammo_long_refuse": int(res.get("ammoLongRefuse") or 0),
             "post_star_kit_hp2": int(res.get("postStarKitHp2") or 0),
+            "kit_long_take": int(res.get("kitLongTake") or 0),
+            "kit_long_refuse": int(res.get("kitLongRefuse") or 0),
+            "kit_short_take": int(res.get("kitShortTake") or 0),
+            "kit_band_mismatch": int(res.get("kitBandMismatch") or 0),
             "sc41_exit": int(res.get("sc41Exit") or 0),
             "sc41_star_hold": int(res.get("sc41StarHold") or 0),
             "sc42_exit": int(res.get("sc42Exit") or 0),
@@ -585,6 +589,13 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
     # while hp is 2. The increment sits after takeKit has queued the step.
     # Not a command. repairHp 1 never enters this count.
     post_star_kit_hp2 = [0] * 4
+    # Soft measure. takeKit path bands. The bridge reads the route goFor already
+    # computed and returns that same boolean. A long band is dist in (8, 16].
+    # A short take is a true return with dist in [1, 8]. Not a command.
+    kit_long_take = [0] * 4
+    kit_long_refuse = [0] * 4
+    kit_short_take = [0] * 4
+    kit_band_mismatch = [0] * 4
     sc41_exit = [0] * 4
     sc41_star_hold = [0] * 4
     # Soft measure. sc42 cooldown line-exit counts. Exit increments only after
@@ -700,6 +711,10 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 ammo_long_take[seat] = int(meta["ammo_long_take"])
                 ammo_long_refuse[seat] = int(meta["ammo_long_refuse"])
                 post_star_kit_hp2[seat] = int(meta["post_star_kit_hp2"])
+                kit_long_take[seat] = int(meta["kit_long_take"])
+                kit_long_refuse[seat] = int(meta["kit_long_refuse"])
+                kit_short_take[seat] = int(meta["kit_short_take"])
+                kit_band_mismatch[seat] = int(meta["kit_band_mismatch"])
                 sc41_exit[seat] = int(meta["sc41_exit"])
                 sc41_star_hold[seat] = int(meta["sc41_star_hold"])
                 sc42_exit[seat] = int(meta["sc42_exit"])
@@ -852,6 +867,10 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 "ammo_long_take": ammo_long_take[s],
                 "ammo_long_refuse": ammo_long_refuse[s],
                 "post_star_kit_hp2": post_star_kit_hp2[s],
+                "kit_long_take": kit_long_take[s],
+                "kit_long_refuse": kit_long_refuse[s],
+                "kit_short_take": kit_short_take[s],
+                "kit_band_mismatch": kit_band_mismatch[s],
                 "sc41_exit": sc41_exit[s],
                 "sc41_star_hold": sc41_star_hold[s],
                 "sc42_exit": sc42_exit[s],

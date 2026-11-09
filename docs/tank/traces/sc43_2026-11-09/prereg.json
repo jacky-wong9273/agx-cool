@@ -1,0 +1,132 @@
+{
+  "locked_before_run": true,
+  "cycle": "2026-11-09",
+  "role": "sc43 confirmatory measurement on stream 78000000",
+  "authority": "Expert DESIGN plus the locked AD soft-shape. This job does not post MAIN or TEST, does not merge, and does not submit to the platform.",
+  "parent": "501f2350fcc63978f64118bc47ef9728b8259772",
+  "parent_note": "origin/main at the cut, the squash of PR 182. The instruction named this SHA as the possible tip after PR 182, and origin/main was that commit.",
+  "branch": "cursor/tank-sc43-repair-steps-5ffc",
+  "closes_family": false,
+  "candidate_sha256": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+  "reference_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "seed_base": 78000000,
+  "seeds": 5400,
+  "candidate": {
+    "path": "tank/scripted/candidates/sc43.js",
+    "sha256": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+    "bytes": 17524,
+    "base": "tank/scripted/candidates/sc1.js, identical to tank/runscript.js",
+    "behaviour": "sc1 bytes. speech sc43. repairSteps 8. Every other P value is the sc1 value: repairFirstHp 1, repairHp 2, ammoAt 1, ammoSteps 999, lineStep 1, and the fire, skill, star, dodge, and wait keys are untouched. takeKit still calls goFor(me, game, avoid, atCell(kit.c), undefined, P.repairSteps). That maxDist is the only lever. No aim helper, no exitAimed, no banked suppress, and no counter assignment in the candidate file.",
+    "not_in_the_file": "aimedOn, exitAimed, banked suppress, sc35 ammoSteps 16, and any code after @@P_END that differs from sc1."
+  },
+  "comparisons": [
+    {
+      "name": "sc1",
+      "role": "primary",
+      "path": "tank/scripted/candidates/sc1.js",
+      "reference_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+      "bytes": 17027
+    }
+  ],
+  "not_compared": {
+    "sc35": "TEST version 4 sha256 1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5, ammoSteps 16. Not run. Not bundled. An sc35 comparison would be ammo-confounded and is not a pass bar and not a family close.",
+    "sc40": "NO-GO_HARM on consumed stream 75000000. Not played here.",
+    "sc41": "INCONCLUSIVE on consumed stream 76000000. Not played here.",
+    "sc42": "INCONCLUSIVE on stream 77000000, open PR 183. Not played here. That stream is not reopened."
+  },
+  "metric": {
+    "name": "place",
+    "sign": "cand minus ref",
+    "better": "negative",
+    "scale": "1 best, 4 worst",
+    "cluster": "one seed is the mean of its four rotation deltas. Rotations are not four samples.",
+    "se": "sample standard deviation of the seed means, divisor n-1, divided by sqrt(n). tank.scripted.evaluate.se and tank.scripted.sc43_score.cluster.",
+    "z": 1.645,
+    "z_source": "tank.scripted.engine.constants.V812A_PICK_Z and tank.scripted.labels.Z",
+    "upper_bound": "mean + 1.645 * se",
+    "lower_bound": "mean - 1.645 * se"
+  },
+  "sample_size": {
+    "seeds": 5400,
+    "planning_sd": 0.44138757910420257,
+    "planning_sd_source": "Recomputed on this parent from docs/tank/traces/sc39_aimline_2026-11-09/screen_D.json, n=400 seed means of (sc39d place - sc35 place), stream 74000000. Sample SD uses divisor n-1. The stored SE 0.022069378955210127 matches sd/sqrt(400). Exploratory variance only. It is not a prior and it is not updated from stream 78000000.",
+    "smallest_effect": 0.015,
+    "smallest_effect_reason": "The same 0.015 place effect sc40 and sc41 locked: half of the exploratory sc39d point estimate 0.03125, rounded to a thousandth of a place. Not retuned after the run.",
+    "alpha": 0.05,
+    "power": 0.8,
+    "z_alpha": 1.645,
+    "z_beta": 0.8416,
+    "n_formula": "(z_alpha + z_beta)^2 * sd^2 / effect^2",
+    "n_required": 5353.89137966444,
+    "n_locked": 5400,
+    "no_resize": "5400 is fixed. A larger or smaller observed SE does not add or drop seeds."
+  },
+  "multiplicity": {
+    "primary_tests": 1,
+    "n_tests_passed_to_labels_decide": 1,
+    "holm": "not applied. There is no second place test.",
+    "sc35": "not run",
+    "sc40": "not run",
+    "sc41": "not run",
+    "sc42": "not run"
+  },
+  "rules": {
+    "primary_label": "tank.scripted.labels.decide(mean, se, confirmatory=True, n_tests=1, cmd_identical=(cmd_hash differs on 0 rows)) on sc43 versus sc1.",
+    "S+": "upper bound < 0 and commands are not identical. This is the only place pass. UB = 0 is not a pass. UB <= 0 is the preferred clear win only when the bound is strictly below 0.",
+    "H": "lower bound > 0. Demonstrated harm versus sc1. nominal versus fw follows labels.decide with n_tests=1. H is NO-GO_HARM. No tip. closes_family stays false.",
+    "I": "neither bound excludes 0, or the place difference is exactly 0. Inconclusive. Not a pass, not proof of safety, and not a tip.",
+    "II": "cmd_hash agrees on every paired row versus sc1. Null identical. No place result can pass. No tip.",
+    "early_naked": "tank.scripted.labels.early_noninferiority on the seed means of (cand flag - ref flag), margin 0.01. A flag (upper bound >= 0.01) does not change the place label. It blocks PASS.",
+    "stars": "Descriptive, not a place label and not a pass gate. Delta is cand stars minus sc1 stars, same seed cluster and z. A star upper bound below 0 does not block PASS and does not change the place label. Kills and deaths are descriptive the same way.",
+    "soft_counts": "The bridge wraps the existing takeKit. It calls goFor once with P.repairSteps and reads __goDist from that same route. It returns goFor's boolean and queues nothing of its own. A path with dist in (8, 16] is the long band: a true return is kit_long_take and a false return is kit_long_refuse. A true return with dist in [1, 8] is kit_short_take. A path longer than 16 is outside the band. kit_band_mismatch increments when a positive dist disagrees with (dist <= repairSteps) versus the boolean goFor returned.",
+    "lever": "Non-null when cand kit_long_refuse > 0 or cmd_hash differs on at least one paired row. Identical command hashes are null. Short takes are reported and are not a pass gate. A place pass still needs the primary label S+.",
+    "integrity": "A place pass is blocked when cand kit_long_take > 0, ref kit_long_refuse > 0, or either side's kit_band_mismatch > 0. Those counts would mean the locked repairSteps cap is not what the rows measured.",
+    "faults": "errors and fallbacks must be 0 on both sides. A positive count is NO-GO.",
+    "runtime": "docs/tank/traces/sc43_2026-11-09/budget.json sha256 b5cd629781ce0efe9644d4988160af4e9b45a12d62a52e11ffea068812099931, source_bytes 17524, checks.ok true, seed base 91000000, 24 matches, 8126 calls, 0 throws, max act 2.042626999999797 ms. A budget that is not ok is NO-GO.",
+    "agreement": "Recomputed mean, SE, and upper bound must match the harness fields within relative tolerance 1e-12, or exactly when both are 0. Disagreement is a broken run, not a result.",
+    "rows": "Exactly 5400 seeds, indexes 0..5399, four rotations, two sides, 43200 compact rows."
+  },
+  "stopping": "Run the locked sc1 comparison once, to 5400 seeds. Do not stop, extend, or add sc35, sc40, sc41, or sc42 from a partial. A file with fewer than 43200 rows is not a result; delete it and rerun that same command. The first complete file is the result.",
+  "archive": "The harness --out JSON is hashed. Its rows are stored as JSONL shards rows-0000-0899 through rows-4500-5399 under paired/sc1. The split is a fixed seed partition so a shard stays under the 100MB git limit. It is not a stopping rule.",
+  "commands": [
+    "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc43.js --ref tank/scripted/candidates/sc1.js --seeds 5400 --min-seeds 5400 --seed-base 78000000 --workers 4 --prereg docs/tank/traces/sc43_2026-11-09/prereg.json --out /tmp/sc43-78m/paired_sc1.full.json"
+  ],
+  "harness": {
+    "module": "tank.scripted.evaluate paired",
+    "workers": 4,
+    "workers_reason": "nproc is 4 and the sc40 and sc41 confirmatories used 4. Worker count is not a lever.",
+    "holdout": "default true. Do not pass --no-holdout or --force-holdout.",
+    "maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+    "min_seeds": 5400
+  },
+  "go": "PASS only when the primary label is S+, faults are 0, the budget is ok, the early-naked flag is down, the integrity counts are 0, and the lever is non-null (cand kit_long_refuse > 0 or at least one command-hash difference). PASS means PA may TEST-tip these bytes. It does not authorize a MAIN tip, a TEST tip from this agent, or a post.",
+  "no_go": "NO-GO for faults, a failed budget, a broken run, identical commands, or an integrity failure on an otherwise passing place label. NO-GO_HARM when the place lower bound versus sc1 is above 0. INCONCLUSIVE when the primary label is I. BLOCKED when the place label is S+ and the early-naked flag is up. closes_family is false on every status. No tip from I, H, or a null identical result.",
+  "tip": {
+    "main": false,
+    "test": false,
+    "note": "This agent does not tip. MAIN stays sc1 version 8 ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf. TEST stays sc35 version 4 1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5. An offline PASS is left for PA to TEST-tip. MAIN stays held."
+  },
+  "rollback": "Do not edit tank/runscript.js or poker/runscript.js. Do not post MAIN or TEST. Do not merge. 75000000 and 76000000 stay confirmatory_consumed. 77000000 is not reopened.",
+  "not_evidence": [
+    "the sc39 screen point estimates",
+    "the sc40 75M result",
+    "the sc41 76M result",
+    "the sc42 77M result",
+    "any match on stream 65000000 or 74000000",
+    "live MAIN ratings"
+  ],
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "not_in_this_dig": [
+    "MAIN or TEST posts",
+    "merges",
+    "tank/runscript.js edits",
+    "poker/runscript.js edits",
+    "weight-space edits",
+    "stream 75000000",
+    "stream 76000000",
+    "stream 77000000",
+    "an sc35 comparison",
+    "an aim or line-exit helper",
+    "a follow-on design"
+  ]
+}

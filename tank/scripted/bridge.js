@@ -173,6 +173,15 @@ const slots = {};
 // The gate stays hp <= repairHp && takeKit. The counter does not call takeKit again and does not queue a command.
 // sc1 has repairHp 2, so a kit taken at hp 2 after the star block increments the counter.
 // sc34 has repairHp 1, so hp 2 never enters that gate and the counter stays 0.
+// The kit-band counter is also a soft measure. SC_KIT_COUNT=0 keeps the other counters and skips it.
+// It wraps the existing takeKit. It calls goFor once with P.repairSteps and reads __goDist from that route.
+// The boolean it returns is goFor's boolean. It does not queue a command.
+// A path with dist in (8, 16] is the long band: a true return is kitLongTake and a false return is kitLongRefuse.
+// A true return with dist in [1, 8] is kitShortTake. A path longer than 16 is outside the band.
+// kitBandMismatch increments when a positive dist disagrees with (dist <= repairSteps) versus that boolean.
+// sc1 has repairSteps 16, so a long-band path is inside the cap: refuse stays 0 and take counts the return.
+// sc43 has repairSteps 8, so a long-band path is outside the cap: take stays 0 and refuse counts the return.
+// When the stride counter is off, the same route line in goFor records __goDist before the existing return.
 // None of these counters queue a command or change one. Decision ticks are onIdle entries.
 const APPROACH_RETURN =
   "  if (t && t.d <= P.approachR && me.hp >= P.approachHpMin && goFor(me, game, avoid, (x, y) => shotDir(game, [x, y], t.c) >= 0 && dist([x, y], game.center.map(Math.floor)) <= P.approachCenterR, 300)) return;";
@@ -216,6 +225,28 @@ const POSTSTAR_KIT =
   "  if (me.hp <= P.repairHp && takeKit(me, game, avoid)) return;";
 const POSTSTAR_KIT_COUNTED =
   "  if (me.hp <= P.repairHp && takeKit(me, game, avoid)) { if (me.hp === 2) globalThis.__postStarKitHp2 = (globalThis.__postStarKitHp2 || 0) + 1; return; }";
+const TAKE_KIT =
+  "function takeKit(me, game, avoid) {\n" +
+  "  const kit = nearest(me, pickup(game, 'repair').map(p => ({cell: cellOf(p)})));\n" +
+  "  return !!kit && goFor(me, game, avoid, atCell(kit.c), undefined, P.repairSteps);\n" +
+  "}\n";
+const TAKE_KIT_COUNTED =
+  "function takeKit(me, game, avoid) {\n" +
+  "  const kit = nearest(me, pickup(game, 'repair').map(p => ({cell: cellOf(p)})));\n" +
+  "  if (!kit) return false;\n" +
+  "  const __ok = goFor(me, game, avoid, atCell(kit.c), undefined, P.repairSteps);\n" +
+  "  const __d = globalThis.__goDist;\n" +
+  "  if (typeof __d === \"number\" && __d > 0) {\n" +
+  "    if (__ok !== (__d <= P.repairSteps)) globalThis.__kitBandMismatch = (globalThis.__kitBandMismatch || 0) + 1;\n" +
+  "    if (__d > 8 && __d <= 16) {\n" +
+  "      if (__ok) globalThis.__kitLongTake = (globalThis.__kitLongTake || 0) + 1;\n" +
+  "      else globalThis.__kitLongRefuse = (globalThis.__kitLongRefuse || 0) + 1;\n" +
+  "    } else if (__ok && __d <= 8) globalThis.__kitShortTake = (globalThis.__kitShortTake || 0) + 1;\n" +
+  "  }\n" +
+  "  return __ok;\n" +
+  "}\n";
+const GOFOR_ROUTE = "  const r = route(me, game, me.cell, isGoal, avoid, limit);\n";
+const GOFOR_ROUTE_DIST = GOFOR_ROUTE + "  globalThis.__goDist = r ? r.dist : -1;\n";
 const STAR_TAKE = "    if (ok) { step(me, r); return; }";
 const STAR_COUNTED =
   "    if (ok) { if (me.deaths >= 1 && r.dist > 27 && r.dist <= 36) globalThis.__longStarTakes = (globalThis.__longStarTakes || 0) + 1; step(me, r); return; }";
@@ -717,6 +748,20 @@ function instrument(code, file) {
     }
     out = out.replace(STEP_BLOCK, STEP_COUNTED);
   }
+  if (process.env.SC_KIT_COUNT !== "0") {
+    if (process.env.SC_STRIDE_COUNT === "0") {
+      const nRoute = out.split(GOFOR_ROUTE).length - 1;
+      if (nRoute !== 1) {
+        throw new Error("kit counter anchor mismatch in " + file + " route=" + nRoute);
+      }
+      out = out.replace(GOFOR_ROUTE, GOFOR_ROUTE_DIST);
+    }
+    const nKit = out.split(TAKE_KIT).length - 1;
+    if (nKit !== 1) {
+      throw new Error("kit counter anchor mismatch in " + file + " kit=" + nKit);
+    }
+    out = out.replace(TAKE_KIT, TAKE_KIT_COUNTED);
+  }
   const earlyOn = process.env.SC_EARLY_COUNT !== "0";
   const shieldOn = process.env.SC_SHIELD_COUNT !== "0";
   if (earlyOn || shieldOn) {
@@ -955,6 +1000,10 @@ function load(slot, file, params, seed) {
   sandbox.__ammoLongRefuse = 0;
   sandbox.__goDist = -1;
   sandbox.__postStarKitHp2 = 0;
+  sandbox.__kitLongTake = 0;
+  sandbox.__kitLongRefuse = 0;
+  sandbox.__kitShortTake = 0;
+  sandbox.__kitBandMismatch = 0;
   sandbox.__sc41Exit = 0;
   sandbox.__sc41StarHold = 0;
   sandbox.__sc42Exit = 0;
@@ -1080,6 +1129,10 @@ rl.on("line", (line) => {
         ammoLongTake: s.sandbox.__ammoLongTake || 0,
         ammoLongRefuse: s.sandbox.__ammoLongRefuse || 0,
         postStarKitHp2: s.sandbox.__postStarKitHp2 || 0,
+        kitLongTake: s.sandbox.__kitLongTake || 0,
+        kitLongRefuse: s.sandbox.__kitLongRefuse || 0,
+        kitShortTake: s.sandbox.__kitShortTake || 0,
+        kitBandMismatch: s.sandbox.__kitBandMismatch || 0,
         sc41Exit: s.sandbox.__sc41Exit || 0,
         sc41StarHold: s.sandbox.__sc41StarHold || 0,
         sc42Exit: s.sandbox.__sc42Exit || 0,

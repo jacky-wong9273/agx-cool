@@ -1,0 +1,31 @@
+{
+ "mode": "budget",
+ "module": "tank/scripted/candidates/sc43.js",
+ "params": null,
+ "recorded_as": "cand",
+ "matches": 24,
+ "calls": 8126,
+ "seed_base": 91000000,
+ "engine": "quickjs (pip quickjs 1.19.4), includes JSON.parse of each observation",
+ "scale": 4.800000000000001,
+ "seat_matches": 24,
+ "throws": 0,
+ "source_bytes": 17524,
+ "mean_act_ms": 0.15795300775288923,
+ "max_act_ms": 2.042626999999797,
+ "max_init_ms": 1.1284260000001822,
+ "seat_s_mean": 0.2611870275999956,
+ "seat_s_max": 0.509948759999969,
+ "seat_s_at_600_calls": 0.46032110712832197,
+ "checks": {
+  "source": true,
+  "init": true,
+  "act": true,
+  "seat": true,
+  "seat_at_600_calls": true,
+  "bar_3s": true,
+  "no_throws": true
+ },
+ "ok": true,
+ "platform_ok": true
+}
