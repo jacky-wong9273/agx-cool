@@ -186,3 +186,56 @@ Cumulative record of autonomous learning / version-control cycles. One entry per
 - **Top five:** Closing tank leaderboard top five at `2026-11-09T04:46:14.460309Z` (`x-request-id` `053763e6ef97440c810a79b3336fce1e`, 288 entries): 5th `我唔係好似同你好熟` at 3599.47. The own row on the page fetched at `2026-11-09T04:46:20.757239Z` (`x-request-id` `c057f669d14142a6868aa134deea40d9`) is rank 135, rating 2342.36. The `/me` cell three minutes earlier is rank 135, rating 2334.31. Those are different cells. Subtracting the `/me` rating from fifth gives **1265.16**. Subtracting the later own-row rating from fifth gives **1257.11**. Closing poker leaderboard top five, first page `2026-11-09T04:43:09.868947Z` (`x-request-id` `4e0c9630bf5447fc91ec44b872a1740f`, 261 entries): 5th `侯賽因想偷我雞？` at 2419.4. The own poker row is rank 228, rating 1222.05, the same cell as `/me`. Subtracting that rating from fifth gives **1197.35**. Neither account is in the top five. The frozen tank rate board’s own row was rank 135, rating 2333.85, which matches the opening `/me` read. Fifth on that frozen board was `我唔係好似同你好熟` at 3584.05 (gap 1250.20 from the opening rating). The later closing boards were not fed back into the fit. Both leaderboard responses name `rating_system` `openskill` and `settlement` `per_match`.
 - **Evidence:** `docs/tank/traces/2026-11-09_12hkt_keep.json`, `docs/tank/traces/2026-11-09_12hkt_sc1_matches.jsonl`, `docs/tank/traces/2026-11-09_12hkt_rate_jobs.json`, `docs/tank/traces/2026-11-09_12hkt_board.json`, `docs/tank/traces/2026-11-09_12hkt_weak_rounds.md`, `docs/poker/traces/2026-11-09_12hkt_readonly.json`.
 - **Risk carried forward:** The fresh window has 48 jobs, short of 50. Its point rating is above refit v7, and the (v7 − fresh) bound is below zero on both isolated seeds, at s = 850 and at s = 1000, and the 2130 hold’s (2130 − fresh) bound is −440 on both seeds. The full 851-match window’s lower bound of (sc1 − v7) is +10 on four-block seed 7 and +30 on seed 11. That bound is not the decision statistic and is not a new victory. The early 1 hp center death, with the shield down, remains the same unfixed candidate (9/48 strict, 5 of them place 4; all 9 with `skillCd` from 18 to 96; 23 more in the same window already hold a star). Place 4 still finishes short of stars (mean 2.091 on n=11) and dies earlier than wins. From the prior final read to this opening read, rank moved 133 to 135 and rating fell 14.31. The closing `/me` is rank 135, rating 2334.31. A leaderboard own row about three minutes later reads 2342.36 and was not fed into the rate. Poker v11 is not live on MAIN. MAIN v10’s 21-job slice is positive on the mean and on the median. The three jobs after that slice move the 24-job mean to +729.387 and the median to 438.229. Duplicate display names on the tank board (`baseline`, `test1`, `test2`, `Kenny && DSH`) still make some v7 matches ambiguous; the exclusion cut drops no fresh match and does not reverse the comparison. The next fresh window starts at jobs created at or after `2026-11-09T04:15:06.858145Z` (the five hashed-after-freeze jobs are the start of that window). sc2 through sc38 stay open as evidence. PR #174’s confirmatory result is offline and a TEST receipt. It is not in this live rate, and it is not a MAIN tip. The aimed-line follow-on was not started. Streams `74_000_000` and `75_000_000` were not used by this cycle. No new non-weight design was opened on this evidence.
+
+## 2026-11-09 ~14:45 HKT — tank evaluation relabel, sc35 MAIN gate locked, sc39 aimed-line NO-GO
+
+- **Observed:** Jacky's request at 13:16 HKT, run once on Claude Opus 5.5 xhigh. The recurring routine model is unchanged. Branch `cursor/tank-eval-labels-sc39-986d` from verified main `ab08d077aed2adb23f84a861ad0aafbb99c41b4a`. Main had not moved at the fetch just before these docs were written.
+  - The sc35 gate lock `a27a28a` was pushed about 05:25Z.
+  - The Stage 2a preregistration `5424c85` was pushed 05:36:12Z. The Stage 2a run was 05:36:21Z–05:47:08Z.
+  - The arms `1267423` were pushed 05:52:50Z. The screen ended 06:17:57Z.
+- **Decision:**
+  - No tip. No `./scripts/submit.sh`. No TEST or MAIN post. TEST version 4 and its pending live window were not touched.
+  - Poker was not edited and not posted. The only poker read was the hash of `poker/runscript.js`, which is still `9fb1d1cd…`. No weight-space work. No merge.
+  - sc35 stays the only MAIN candidate, **blocked** on the locked live gate and on PA's independent exact-tip review.
+  - The sc39 aimed-line shape is **NO-GO**.
+- **Bar:**
+  - **sc35 TEST→MAIN** (`docs/tank/release/sc35_main_candidate.json`, unchanged since the lock):
+    - G0: every TEST job hashes to `1388f59b…` with zero faults.
+    - G1: n ≥ 50 TEST version 4 jobs.
+    - G2: LB90 of (sc1 MAIN − sc35 TEST) ≤ 0 on isolated seeds 7 and 11.
+    - G3: Rule B does not fire on the TEST block.
+  - **sc39** (`stage2a_prereg.json`):
+    - Stage 2a gates S1–S5.
+    - Each arm passes implementation (0 errors and fallbacks, localization) and mechanism (p_aimed below sc35).
+    - Select the lowest Δ among A–C.
+    - The turret-blind control D must be worse than the selected arm.
+    - The selected Δ must be < 0 before any 75M confirm.
+- **Offline:**
+  - **Relabel of the 37 decisions on 65M:**
+    - sc27 is II: its PASS-as-tie is test-invalid.
+    - sc35 on 65M is I (nominal better). Its early-naked kill is test-invalid.
+    - H at the Bonferroni z: sc4, sc8 and sc21. H nominally: sc6, sc20, sc25 and sc26. The other 28 are I.
+    - The 73M sc35 confirm is S+.
+  - **Stage 2a** passes: aimed share 0.060, hr_aimed 4.76 (LB90 4.65), hr_turret 1.40 (LB90 1.37), pre-shot share 0.539, both strata ≥ 4.49.
+  - **Screen vs sc35, 74M × 400:**
+
+    | Arm | Δ | SE |
+    | --- | --- | --- |
+    | A | −0.0175 | 0.0218 |
+    | B | −0.0194 | 0.0239 |
+    | C | +0.1469 | 0.0248 |
+    | D | −0.0313 | 0.0221 |
+    | E | +0.0500 | 0.0235 |
+
+    Errors and fallbacks were 0 on every arm. B was selected, and D was not worse, so the result is NO-GO.
+  - **Implementation audit:** the row-level localization was vacuous, with 0 quiet rows. The decision-level audit put the first divergence on a trigger decision in 30–32 of 32 matches per arm, with 0 violations. The screen rows replay identically on the final harness (60 of 60).
+  - **sc35 by-product on 74M:** +0.009375 (UB +0.0203). Pooled with 73M: −0.0034530, 90% interval −0.0083 to +0.0014.
+  - **Tests:** `python3 -m unittest discover -s tank/scripted/tests -t .` ran 76 tests, OK, 1 skipped (`TANK_V812_TREE` not set).
+- **Evidence:** `docs/tank/EVALUATION.md`, `docs/tank/eval/history_sc2_sc38.json`, `docs/tank/RELEASE_sc35.md`, `docs/tank/release/sc35_main_candidate.json`, `docs/tank/DIG_sc39_aimline.md`, `docs/tank/traces/sc39_aimline_2026-11-09/`, `docs/tank/SEED_REGISTRY.json`.
+- **Risk carried forward:**
+  - sc35's offline gain is small, and it is not robust across 73M and 74M (z 2.15, after the fact).
+  - The live gate can detect only a gross regression. Passing it would mean "no regression detected", not "better".
+  - The 16 HKT cycle is expected to begin scoring TEST version 4. G1 needs at least 50 jobs.
+  - 74M was spent as the exploration stream for Stage 2a and the screen. That was deliberate, under a pushed preregistration.
+  - 75M and 76M are unused. A turret-blind line exit (the D bytes) is an untested hypothesis. It would need its own preregistration and a PA-assigned fresh stream.
+  - Weak-round live losses while naked on cooldown remain unfixed.

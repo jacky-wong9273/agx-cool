@@ -16,6 +16,20 @@ Shipping runscript: `tank/runscript.js` · branch policy: develop on `dev`, ship
 
 On 2026-11-09 the confirmatory offline measurement of sc35 passed the preregistered bar on stream `73_000_000` (1600 seeds, place upper bound −0.0011883291671794458, faults 0, 468/6400 outcome rows differ). The same bytes, sha256 `1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5`, were posted to the TEST tank entry as version **4** (`created_at` `2026-11-09T04:43:20.007861+00:00`, `request_id` `0e54418a-ec15-5e01-ba74-1535ae18b81f`, entry `active`, `effective` `next_round`). Version-4 source matches that file. MAIN tank stayed version 8 `ea180f6d482e`. `tank/runscript.js` was not edited. Detail: `docs/tank/DIG_sc35_confirm.md`.
 
+### MAIN candidate (not shipped)
+
+- **Candidate:** sc35, the exact TEST version 4 bytes. `tank/scripted/candidates/sc35.js`, sha256 `1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5`, 18,023 bytes. Behaviour delta from the shipping sc1: `P.ammoSteps` 999 → 16 and speech `sc35`.
+- **Offline:** S+ on the preregistered 73M confirm (Δ place −0.0065625, UB −0.0011883). The 74M by-product that arrived after the lock is +0.009375 (UB +0.0203). The pooled estimate is −0.0034530 (90% interval −0.0083 to +0.0014). It is offered as a low-risk minimal change, not a demonstrated improvement.
+- **Status: blocked.** Two things are outstanding: the live TEST version 4 gate locked in `docs/tank/release/sc35_main_candidate.json`, and an independent exact-tip review. The gate has four parts:
+  - G0: every job hashes to `1388f59b…` with zero faults.
+  - G1: at least 50 TEST version 4 jobs.
+  - G2: LB90 of (sc1 MAIN − sc35 TEST) ≤ 0 on seeds 7 and 11.
+  - G3: Rule B does not fire.
+- **Who releases:** PA posts the candidate. The MAIN version number is whatever the platform confirm returns.
+- **Rollback:** sc1 `ea180f6d…`, restored with `git show ab08d077aed2adb23f84a861ad0aafbb99c41b4a:tank/runscript.js`. Triggers and procedure are in `docs/tank/RELEASE_sc35.md`.
+- **Not a candidate:** the sc39 aimed-line arms. That dig was NO-GO at its preregistered turret control on 74M, and 75M was not used (`docs/tank/DIG_sc39_aimline.md`).
+- **Labels:** evaluation labels and the sc2–sc38 relabel are in `docs/tank/EVALUATION.md`.
+
 ### Previous current model (H1.0.x, no longer shipping)
 
 - **Status:** **H1.0.x** on `main` `e6d14be76be006b52af9743a1d83b6a72ea920a6`, shipped as agx.cool tank **version 3** (`code_hash` `4feadae11754c6f3c12ac4cf45c142d3cb55b1d09b427cdfcd6975853178c814`, `request_id` `4c6a8c2d-cb7b-5ca6-9742-3e5b8109a03d`, entry `active`, `effective` `next_round`, created `2026-10-14T09:18:38Z`). This is the first ranked H1. Version 2 stays the H1.0+shield feedback ship (`code_hash` `f8bbf892a70497348fd9b50378c350ab9c131c22acb40eff491a7a99f7a41865`, `main` `027db0b`). Source of the gates: `dev` `c8cb4ef`. H1.1 (shield-dump fire) stays parked.

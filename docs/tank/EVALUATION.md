@@ -80,6 +80,11 @@ These checks run before any place statistic.
 - **Localization.** Every row where the lever's trigger condition never held must keep the reference's `cmd_hash`.
   - The trigger condition is counted by the observer, as a superset of when the lever can act.
   - A violation means II.
+  - The row check is vacuous when every row has a trigger decision. That happened for all five sc39 arms: 0 quiet rows out of 1600.
+- **Decision-level localization.** Run `python3 -m tank.scripted.aimline diverge`.
+  - It plays each table twice with the candidate seat recorded. Before the first decision whose commands differ, the two matches are the same world, so that decision must satisfy the lever's trigger.
+  - Use it whenever the row check is vacuous.
+  - Recorded commands are serialized at decision time, because the engine consumes the queue in place. `tests/test_sc39.py` checks that they hash to the row's `cmd_hash`.
 - **Byte diff.** The candidate equals the reference bytes plus the stated change. Shadowed `P` keys (sc37, sc38) are either removed or displayed with the effective value.
 - **Decomposition before follow-ups.** Bucket rows by where the lever fires before designing a gated half. sc37 tested the half of sc35 that did nothing.
 
@@ -112,11 +117,13 @@ These are never waived and never traded for place:
   - At Bonferroni z = 3.0, sc35's 65M UB was +0.0103.
 - **Confirmatory:** one preregistered decision per fresh stream, run once.
   - 73M is consumed by sc35.
-  - 75M is reserved for one aimed-line arm.
+  - 75M was reserved for one aimed-line arm. The 2026-11-09 screen was NO-GO, so 75M is unused. Any other use needs its own pushed preregistration.
 
 **Multiplicity.** When more than one candidate competes for one decision, use Holm across their one-sided p-values, or Bonferroni z. Report it in the verdict.
 
 **Selection bias.** A screen winner's exploration Δ is biased toward luck. Only its confirmatory Δ is reported as the effect.
+
+**Controls stay controls.** A screen arm preregistered as a control is not selectable, even when it wins. sc39's turret-blind control D had the best screen Δ, and that stopped the shape instead of promoting D. A follow-up on D would be a new hypothesis, needing a new preregistration and a fresh stream.
 
 ## 8. Held-out confirmation procedure
 

@@ -24,7 +24,7 @@ The 65M exploration result (Δ −0.01875) was about three times larger. Shrinki
 
 The confirmed effect is small: about 0.007 place per match offline. It is not a claim about live rating.
 
-Any new structural shape measured on this branch, such as aimed-line, does not displace sc35. TEST already holds sc35 version 4 with a pending live window, and a new shape would need its own confirmatory stream and its own TEST slot.
+Any new structural shape measured on this branch, such as aimed-line, does not displace sc35. TEST already holds sc35 version 4 with a pending live window, and a new shape would need its own confirmatory stream and its own TEST slot. The aimed-line dig on this branch ended NO-GO at its preregistered screen, so no such shape is pending (`docs/tank/DIG_sc39_aimline.md`).
 
 Offline is easier than live:
 - Offline, sc1 averages place 1.476 and wins 65.1% (6,400 reference rows on 73M).
