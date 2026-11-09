@@ -30,6 +30,28 @@ Offline is easier than live:
 - Offline, sc1 averages place 1.476 and wins 65.1% (6,400 reference rows on 73M).
 - Live, sc1 averages place 2.477 and wins 25.1% (856 unique MAIN jobs in `docs/tank/traces/*sc1_matches.jsonl`).
 
+### Evidence that arrived after the lock
+
+The aimed-line Stage 2a counters were run as sc35 vs sc1 on the exploration stream `74_000_000` (400 seeds). That run was not a preregistered sc35 test, but it is still evidence about sc35.
+
+| Stream | Seeds | Δ (sc35 − sc1) | SE | 90% interval | Label |
+|---|---|---|---|---|---|
+| 73M, preregistered confirmatory | 1,600 | −0.0065625 | 0.0032670 | [−0.0119, −0.0012] | S+ |
+| 74M, exploration by-product | 400 | +0.009375 | 0.0066356 | [−0.0015, +0.0203] | I |
+| Pooled, inverse-variance (estimate only) | 2,000 | −0.0034530 | 0.0029310 | [−0.0083, +0.0014] | — |
+
+**Per stream:**
+- The streams disagree more than chance usually allows: z = 2.15, two-sided p = 0.03. This comparison was made after the fact.
+- 74M by kind: ctrl +0.031, field +0.023, tier −0.020.
+- 74M early-naked: 245 vs 247.
+
+**Reading:**
+- The decision rule was the 73M test, and it passed.
+- As an effect-size estimate, sc35's offline gain is small and not robust across streams.
+- Offline harm above +0.0014 place is excluded.
+
+**What that means for MAIN:** sc35 is offered as a **low-risk minimal change**, not as a demonstrated improvement. Its benefit, if any, is far below what live play can resolve.
+
 ## The TEST → MAIN gate
 
 The gate is locked here and must not be edited after a TEST version 4 window is scored.

@@ -56,6 +56,24 @@
     },
     "runtime_budget": "quickjs 1.19.4, stream 91000000, 24 matches, 8526 calls: throws 0, worst seat 0.504 s, 600-call projection 0.417 s, ok under the 3 s bar (tip.json budget)"
   },
+  "evidence_after_lock": {
+    "note": "Added after the gate was locked; the gate and rollback blocks are unchanged.",
+    "stream_74m_byproduct": {
+      "source": "docs/tank/traces/sc39_aimline_2026-11-09/stage2a_paired.json (sc35 vs sc1, 400 seeds, exploration stream; run for the aimed-line counters, not as a preregistered sc35 test)",
+      "delta": 0.009375,
+      "se": 0.00663558406451105,
+      "lb": -0.001540535786120678,
+      "ub": 0.020290535786120677,
+      "label": "I (inconclusive), opposite sign to 73M",
+      "by_kind": "ctrl +0.0310 (121 seeds), field +0.0229 (131), tier -0.0203 (148)",
+      "early_naked": "245 vs 247, discordant 3 vs 5",
+      "faults": 0
+    },
+    "pooled_73m_74m_inverse_variance": {"delta": -0.0034529930288889395, "se": 0.0029309932887442466,
+      "lb": -0.008274476988873226, "ub": 0.0013684909310953458},
+    "between_stream_difference": {"z": 2.154816542715452, "p_two_sided": 0.031176193200808777, "note": "post hoc; one of several comparisons a reader could make"},
+    "reading": "The preregistered 73M result stays S+ under the protocol; post-hoc pooling is not the decision rule. As an estimate of effect size, the pooled offline gain is small (about 0.003 place) and its one-sided 95% upper bound is above zero, so improvement is not robust across streams. Offline harm larger than +0.0014 place is excluded. sc35 is a low-risk minimal change whose benefit, if any, is too small to see live; that is the honest basis for promoting it."
+  },
   "what_offline_cannot_show": [
     "Live benefit. Offline opponents are weaker than the live field: offline sc1 mean place 1.476 and 65.1% wins (6400 reference rows, 73M stream); live sc1 mean place 2.477 and 25.1% wins (856 unique MAIN jobs in docs/tank/traces/*sc1_matches.jsonl).",
     "Live maps are generated per match; the offline engine replays 32 frozen maps.",
