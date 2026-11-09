@@ -2,7 +2,7 @@
 
 The measurement on stream `78_000_000` is in this commit. The bytes and the stopping rule were locked by `docs/tank/traces/sc43_2026-11-09/prereg.json` (sha256 `8180d2f023a0dcf3aa456f4c0a4f28460ec5b61eade4e98795ca5d15cddadafa`) in commit `b164e47e34e6fa5ca61acc714088a885c4ef2a94` before any match on that stream. The candidate, the scorer, and the kit-band counters were pushed in `866e4d2d4f24bcd7a87978d04cb3a93f6e8b33ac` before any `78_000_000` output existed.
 
-`closes_family` is false. This dig does not tip MAIN or TEST. The verdict is **PASS**. PA will TEST-tip. MAIN stays sc1 version 8.
+`closes_family` is false. This dig does not tip MAIN or TEST. The verdict is **PASS**. The later TEST tip is `docs/tank/traces/sc43_2026-11-09/tip.json`: TEST tank version 5, `code_hash` `7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a`, created `2026-11-09T20:08:16.177686+00:00`. MAIN stays sc1 version 8. This file claims no live MAIN improvement.
 
 ## Why
 
@@ -38,7 +38,7 @@ The comparison used seeds `78000000` through `78005399`, four rotations, four wo
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | sc43 − sc1 | 1.4445601851851853 − 1.480023148148148 | −0.03546296296296296 | 0.004995281854613259 | −0.043680201613801775 | −0.02724572431212415 | S+ |
 
-The primary label is **S+**. Release status is **PASS**. `closes_family` is false. PA will TEST-tip. This dig does not tip. MAIN stays sc1 version 8 `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`. TEST stays sc35 version 4 `1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5` until that tip.
+The primary label is **S+**. Release status is **PASS**. `closes_family` is false. This dig does not tip. The later TEST tip posted these bytes as version 5. MAIN stays sc1 version 8 `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`. Receipt: `docs/tank/traces/sc43_2026-11-09/tip.json`.
 
 Errors are 0 and fallbacks are 0 on both sides. Command hashes differ from sc1 on 16,087 of 21,600 paired rows, and outcome rows differ on 15,436. The lever is not null.
 
