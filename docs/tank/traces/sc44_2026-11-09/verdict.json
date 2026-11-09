@@ -1,0 +1,141 @@
+{
+ "status": "NO-GO_HARM",
+ "release_ready": false,
+ "place_label": "H",
+ "reasons": [
+  "primary place label H"
+ ],
+ "closes_family": false,
+ "tip_main": false,
+ "tip_test": false,
+ "pa_may_test_tip": false,
+ "main_held": true,
+ "early_flag_is_not_a_place_kill": true,
+ "inconclusive_is_not_safety": false,
+ "stopped_as_null": false,
+ "stars_down": true,
+ "stars_are_descriptive": true,
+ "deaths_are_descriptive": true,
+ "stars_down_rule": "descriptive only; a star upper bound below 0 does not block PASS",
+ "lever_non_null": true,
+ "route_splits": 521331,
+ "route_dir_splits": 521282,
+ "faults": {
+  "cand_errors": 0,
+  "cand_fallbacks": 0,
+  "ref_errors": 0,
+  "ref_fallbacks": 0
+ },
+ "early_margin": 0.01,
+ "primary": {
+  "place": {
+   "n": 5400,
+   "mean": 0.08699074074074074,
+   "sd": 0.5220822660146089,
+   "se": 0.007104639752732129,
+   "ub": 0.0986778731339851,
+   "lb": 0.07530360834749639,
+   "z": 1.645
+  },
+  "label": {
+   "mean": 0.08699074074074074,
+   "se": 0.007104639752732129,
+   "ub": 0.0986778731339851,
+   "lb": 0.07530360834749639,
+   "z": 1.645,
+   "confirmatory": true,
+   "n_tests": 1,
+   "place": "worse",
+   "bonferroni_z": 1.6448536269514715,
+   "label": "H",
+   "strength": "fw",
+   "promotable": false,
+   "why": "LB > 0 at the Bonferroni z",
+   "closes_family": false,
+   "retire_setting": true
+  },
+  "early": {
+   "seed": {
+    "n": 5400,
+    "mean": 0.019166666666666665,
+    "sd": 0.23186842252440562,
+    "se": 0.0031553295702713754,
+    "ub": 0.024357183809763077,
+    "lb": 0.013976149523570253,
+    "z": 1.645
+   },
+   "paired_rows": 21600,
+   "only_cand": 2558,
+   "only_ref": 2144,
+   "diff": 0.019166666666666665,
+   "se": 0.0031553295702713754,
+   "ub": 0.024357183809763077,
+   "margin": 0.01,
+   "flag": true,
+   "mcnemar_p": 1.6732171856720215e-09,
+   "discordant": [
+    2558,
+    2144
+   ]
+  },
+  "faults": {
+   "cand_errors": 0,
+   "cand_fallbacks": 0,
+   "ref_errors": 0,
+   "ref_fallbacks": 0
+  },
+  "stars": {
+   "n": 5400,
+   "mean": -0.4327314814814815,
+   "sd": 1.9747433880219534,
+   "se": 0.026872853742159312,
+   "ub": -0.3885256370756294,
+   "lb": -0.47693732588733356,
+   "z": 1.645
+  },
+  "kills": {
+   "n": 5400,
+   "mean": -0.06731481481481481,
+   "sd": 0.9882769101437724,
+   "se": 0.013448745302370127,
+   "ub": -0.04519162879241595,
+   "lb": -0.08943800083721368,
+   "z": 1.645
+  },
+  "deaths": {
+   "n": 5400,
+   "mean": 0.06731481481481481,
+   "sd": 0.5919610351732023,
+   "se": 0.008055569354355951,
+   "ub": 0.08056622640273035,
+   "lb": 0.05406340322689927,
+   "z": 1.645
+  },
+  "stars_down": true,
+  "cand_place": 1.5636805555555555,
+  "ref_place": 1.4766898148148149,
+  "mechanism": {
+   "cand_calls": 3352448,
+   "ref_calls": 3369246,
+   "cand_bfs": 3352448,
+   "ref_bfs": 0,
+   "cand_dijkstra": 0,
+   "ref_dijkstra": 3369246,
+   "cand_split": 521331,
+   "ref_split": 627659,
+   "cand_dir_split": 521282,
+   "ref_dir_split": 627596,
+   "cand_split_rows": 21597,
+   "ref_split_rows": 21597,
+   "cand_dir_split_rows": 21597,
+   "ref_dir_split_rows": 21597
+  },
+  "cmd_rows_differ": 21597,
+  "outcome_rows_differ": 21509,
+  "paired_rows": 21600,
+  "harness_agreement": true,
+  "seed_base": 79000000,
+  "recomputed_from_shards": true
+ },
+ "budget_ok": true
+}
