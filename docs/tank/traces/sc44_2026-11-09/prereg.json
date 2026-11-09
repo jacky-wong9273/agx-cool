@@ -1,0 +1,142 @@
+{
+  "locked_before_run": true,
+  "cycle": "2026-11-09",
+  "role": "sc44 confirmatory measurement on stream 79000000",
+  "authority": "Expert DESIGN plus the locked AD soft-shape. This job does not post MAIN or TEST, does not merge, and does not submit to the platform.",
+  "parent": "c8703be1463786c5cc7a072364429f5d54aa1cc1",
+  "parent_note": "origin/main at the cut. That commit is the squash of PR 185, the TEST tip receipt for sc43 version 5. MAIN sc1 version 8 is unchanged.",
+  "branch": "cursor/tank-sc44-turnaware-1204",
+  "closes_family": false,
+  "candidate_sha256": "8f8c96599af00b3aa072991140da62d5df23eb1cbd67f58d5bd570f1189458a2",
+  "reference_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "seed_base": 79000000,
+  "seeds": 5400,
+  "candidate": {
+    "path": "tank/scripted/candidates/sc44.js",
+    "sha256": "8f8c96599af00b3aa072991140da62d5df23eb1cbd67f58d5bd570f1189458a2",
+    "bytes": 17461,
+    "base": "tank/scripted/candidates/sc1.js, identical to tank/runscript.js",
+    "behaviour": "sc1 bytes. speech sc44. turnAware 0. Every other P value is the sc1 value: repairSteps 16, ammoSteps 999, repairFirstHp 1, repairHp 2, ammoAt 1, lineStep 1, and the fire, skill, star, dodge, and wait keys are untouched. route returns bfs when turnAware is 0 and dijkstra when it is 1. That switch is the only lever. No aim helper, no exitAimed, no banked suppress, and no counter assignment in the candidate file. repairSteps is not 8. ammoSteps is not 16.",
+    "not_in_the_file": "aimedOn, exitAimed, banked suppress, sc43 repairSteps 8, sc35 ammoSteps 16, and any code after @@P_END that differs from sc1."
+  },
+  "comparisons": [
+    {
+      "name": "sc1",
+      "role": "primary",
+      "path": "tank/scripted/candidates/sc1.js",
+      "reference_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+      "bytes": 17027
+    }
+  ],
+  "not_compared": {
+    "sc43": "TEST version 5 sha256 7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a, repairSteps 8. Not run. Not stacked. An sc43 comparison would confound the route planner with the kit cap and is not a pass bar and not a family close.",
+    "sc35": "Former TEST version 4 sha256 1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5, ammoSteps 16. Not run. Not bundled.",
+    "sc40": "NO-GO_HARM on consumed stream 75000000. Not played here.",
+    "sc41": "INCONCLUSIVE on consumed stream 76000000. Not played here.",
+    "sc42": "INCONCLUSIVE on consumed stream 77000000. Not played here."
+  },
+  "metric": {
+    "name": "place",
+    "sign": "cand minus ref",
+    "better": "negative",
+    "scale": "1 best, 4 worst",
+    "cluster": "one seed is the mean of its four rotation deltas. Rotations are not four samples.",
+    "se": "sample standard deviation of the seed means, divisor n-1, divided by sqrt(n). tank.scripted.evaluate.se and tank.scripted.sc44_score.cluster.",
+    "z": 1.645,
+    "z_source": "tank.scripted.engine.constants.V812A_PICK_Z and tank.scripted.labels.Z",
+    "upper_bound": "mean + 1.645 * se",
+    "lower_bound": "mean - 1.645 * se"
+  },
+  "sample_size": {
+    "seeds": 5400,
+    "planning_sd": 0.44138757910420257,
+    "planning_sd_source": "Recomputed on the sc43 parent from docs/tank/traces/sc39_aimline_2026-11-09/screen_D.json, n=400 seed means of (sc39d place - sc35 place), stream 74000000. Sample SD uses divisor n-1. The stored SE 0.022069378955210127 matches sd/sqrt(400). Exploratory variance only. It is not a prior and it is not updated from stream 79000000. Same power family as sc40 through sc43.",
+    "smallest_effect": 0.015,
+    "smallest_effect_reason": "The same 0.015 place effect sc40 through sc43 locked: half of the exploratory sc39d point estimate 0.03125, rounded to a thousandth of a place. Not retuned after the run.",
+    "alpha": 0.05,
+    "power": 0.8,
+    "z_alpha": 1.645,
+    "z_beta": 0.8416,
+    "n_formula": "(z_alpha + z_beta)^2 * sd^2 / effect^2",
+    "n_required": 5353.89137966444,
+    "n_locked": 5400,
+    "no_resize": "5400 is fixed. A larger or smaller observed SE does not add or drop seeds."
+  },
+  "multiplicity": {
+    "primary_tests": 1,
+    "n_tests_passed_to_labels_decide": 1,
+    "holm": "not applied. There is no second place test.",
+    "sc35": "not run",
+    "sc40": "not run",
+    "sc41": "not run",
+    "sc42": "not run",
+    "sc43": "not run"
+  },
+  "rules": {
+    "primary_label": "tank.scripted.labels.decide(mean, se, confirmatory=True, n_tests=1, cmd_identical=(cmd_hash differs on 0 rows)) on sc44 versus sc1.",
+    "S+": "upper bound < 0 and commands are not identical. This is the only place pass. UB = 0 is not a pass. The preferred clear win is an upper bound strictly below 0.",
+    "H": "lower bound > 0. Demonstrated harm versus sc1. nominal versus fw follows labels.decide with n_tests=1. H is NO-GO_HARM. No tip. closes_family stays false.",
+    "I": "neither bound excludes 0, or the place difference is exactly 0. Inconclusive. Not a pass, not proof of safety, and not a tip.",
+    "II": "cmd_hash agrees on every paired row versus sc1. Null identical. STOPPED-as-null. No place result can pass. No tip.",
+    "early_naked": "tank.scripted.labels.early_noninferiority on the seed means of (cand flag - ref flag), margin 0.01. A flag (upper bound >= 0.01) does not change the place label. It blocks PASS.",
+    "stars": "Descriptive, not a place label and not a pass gate. Delta is cand stars minus sc1 stars, same seed cluster and z. A star upper bound below 0 does not block PASS and does not change the place label. Kills and deaths are descriptive the same way.",
+    "soft_counts": "The bridge wraps the existing route. It calls the planner P.turnAware selects, then the other planner, and returns the selected route. The second call does not queue a command. route_bfs counts selections of bfs. route_dijkstra counts selections of dijkstra. route_split counts calls whose selected route and the other planner disagree on existence, first direction, or step distance. route_dir_split counts the first-direction disagreements, with a missing route as direction -1. These counts are soft. They are not a place label.",
+    "lever": "Non-null when cmd_hash differs on at least one paired row. Identical command hashes are null. A route_split above 0 does not by itself make the lever non-null. A place pass still needs the primary label S+.",
+    "integrity": "A place pass is blocked when cand route_dijkstra > 0, cand route_bfs == 0, ref route_bfs > 0, or ref route_dijkstra == 0. Those counts would mean the locked turnAware switch is not what the rows measured.",
+    "faults": "errors and fallbacks must be 0 on both sides. A positive count is NO-GO.",
+    "runtime": "docs/tank/traces/sc44_2026-11-09/budget.json sha256 c030ffdd77e0c68f2b514c1f797bca45918e4bca26924d400ec55d40183d5901, source_bytes 17461, checks.ok true, seed base 91000000, 24 matches, 7924 calls, 0 throws, max act 2.3278040000001 ms. A budget that is not ok is NO-GO.",
+    "agreement": "Recomputed mean, SE, and upper bound must match the harness fields within relative tolerance 1e-12, or exactly when both are 0. Disagreement is a broken run, not a result.",
+    "rows": "Exactly 5400 seeds, indexes 0..5399, four rotations, two sides, 43200 compact rows."
+  },
+  "stopping": "Run the locked sc1 comparison once, to 5400 seeds. Do not stop, extend, or add sc35, sc40, sc41, sc42, or sc43 from a partial. A file with fewer than 43200 rows is not a result; delete it and rerun that same command. The first complete file is the result. Identical commands are STOPPED-as-null and are not rerun.",
+  "archive": "The harness --out JSON is hashed. Its rows are stored as JSONL shards rows-0000-0899 through rows-4500-5399 under paired/sc1. The split is a fixed seed partition so a shard stays under the 100MB git limit. It is not a stopping rule.",
+  "commands": [
+    "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc44.js --ref tank/scripted/candidates/sc1.js --seeds 5400 --min-seeds 5400 --seed-base 79000000 --workers 4 --prereg docs/tank/traces/sc44_2026-11-09/prereg.json --out /tmp/sc44-79m/paired_sc1.full.json"
+  ],
+  "harness": {
+    "module": "tank.scripted.evaluate paired",
+    "workers": 4,
+    "workers_reason": "nproc is 4 and the sc40 through sc43 confirmatories used 4. Worker count is not a lever.",
+    "holdout": "default true. Do not pass --no-holdout or --force-holdout.",
+    "maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+    "min_seeds": 5400
+  },
+  "go": "PASS only when the primary label is S+, faults are 0, the budget is ok, the early-naked flag is down, the integrity counts hold, and the lever is non-null (at least one command-hash difference). PASS means PA may TEST-tip these bytes. It does not authorize a MAIN tip, a TEST tip from this agent, or a post.",
+  "no_go": "NO-GO for faults, a failed budget, a broken run, or an integrity failure on an otherwise passing place label. STOPPED when commands are identical: STOPPED-as-null. NO-GO_HARM when the place lower bound versus sc1 is above 0. INCONCLUSIVE when the primary label is I. BLOCKED when the place label is S+ and the early-naked flag is up. closes_family is false on every status. No tip from I, H, or a null identical result.",
+  "tip": {
+    "main": false,
+    "test": false,
+    "note": "This agent does not tip. MAIN stays sc1 version 8 ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf. TEST stays sc43 version 5 7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a. An offline PASS is left for PA to TEST-tip. MAIN stays held."
+  },
+  "rollback": "Do not edit tank/runscript.js or poker/runscript.js. Do not post MAIN or TEST. Do not merge. 75000000, 76000000, 77000000 and 78000000 stay confirmatory_consumed. 65000000, 73000000 and 74000000 are not reopened.",
+  "not_evidence": [
+    "the sc39 screen point estimates",
+    "the sc40 75M result",
+    "the sc41 76M result",
+    "the sc42 77M result",
+    "the sc43 78M result",
+    "any match on stream 65000000 or 74000000",
+    "live MAIN ratings",
+    "the TEST version 5 live window"
+  ],
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "not_in_this_dig": [
+    "MAIN or TEST posts",
+    "merges",
+    "tank/runscript.js edits",
+    "poker/runscript.js edits",
+    "weight-space edits",
+    "stream 65000000",
+    "stream 73000000",
+    "stream 74000000",
+    "stream 75000000",
+    "stream 76000000",
+    "stream 77000000",
+    "stream 78000000",
+    "an sc43 comparison",
+    "an sc35 comparison",
+    "stacking repairSteps 8 or ammoSteps 16",
+    "an aim or line-exit helper",
+    "a follow-on design"
+  ]
+}
