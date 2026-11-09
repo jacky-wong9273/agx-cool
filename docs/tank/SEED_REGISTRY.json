@@ -8,7 +8,7 @@
     "reserved_confirmatory": "single preregistered confirmatory use; needs --prereg naming this base and the exact candidate and reference sha256",
     "confirmatory_consumed": "already used once as confirmatory; replay only with --allow-consumed, and the output is not new evidence"
   },
-  "verified": "2026-11-09, before the sc41 preregistration: origin/main at 1372fd7769ab82208c809114e2287207a9ac6249 did not pass 76_000_000 as a seed base. Stream 75_000_000 was already consumed by sc40 (verdict docs/tank/traces/sc40_2026-11-09/verdict.json, lock 5720179324231e23f2d2ca672ba80e5a42a52dac). The sc41 preregistration assigned 76_000_000, and the one locked run then consumed it.",
+  "verified": "2026-11-09, before the sc43 preregistration: origin/main at 501f2350fcc63978f64118bc47ef9728b8259772 did not list 78_000_000. Streams 75_000_000 and 76_000_000 are confirmatory_consumed on this parent (sc40, sc41). Stream 77_000_000 is the sc42 line-exit measurement on open PR 183 (place label I) and is not reopened and not rewritten by this row. The sc43 preregistration assigns 78_000_000.",
   "bases": [
     {"base": 20000000, "status": "used", "use": "referenced twice in the sc38 tree (Claude audit audit_seed_bases.txt); purpose not re-derived"},
     {"base": 61000000, "status": "used", "use": "evaluate gate default (tank.v8.gate_v7 stream), freeze_check"},
@@ -25,6 +25,7 @@
     {"base": 75000000, "status": "confirmatory_consumed", "use": "sc40 vs sc1, 5400 seeds, prereg lock 5720179324231e23f2d2ca672ba80e5a42a52dac, verdict docs/tank/traces/sc40_2026-11-09/verdict.json. Primary label I. sc35 comparison H. Not new evidence on replay."},
     {"base": 76000000, "status": "confirmatory_consumed", "use": "sc41 vs sc1, 5400 seeds, prereg lock f836d0b7049846a4e680ccd9783e73ca56fb529f, prereg sha256 45cdacd59b94b20f5ffc3d17dbf7ab09210df8d8495c037ef3a161eab92912ea, verdict docs/tank/traces/sc41_2026-11-09/verdict.json. Primary label I. Stars upper bound +0.016459353389542984. Not new evidence on replay."},
     {"base": 77000000, "status": "confirmatory_consumed", "use": "sc42 vs sc1, 5400 seeds, prereg lock 38d1f422c209ba6c6298328fef38050f46df030a, prereg sha256 ebe00c05f8b3d85b06ad661c282159478c5d34c45707493614285355b4b8a145, verdict docs/tank/traces/sc42_2026-11-09/verdict.json. Primary label I. Not new evidence on replay. Streams 65000000, 73000000, 74000000, 75000000 and 76000000 were not reopened."},
+    {"base": 78000000, "status": "reserved_confirmatory", "use": "sc43 vs sc1, 5400 seeds, prereg docs/tank/traces/sc43_2026-11-09/prereg.json. Single confirmatory use. Streams 65000000, 73000000, 74000000, 75000000, 76000000 and 77000000 are not reopened by this row."},
     {"base": 91000000, "status": "used", "use": "checks budget RECORD_SEED_BASE (runtime only, not a place measurement)"},
     {"base": 92000000, "status": "used", "use": "tests/test_scripted.py recorded controller calls"}
   ]
