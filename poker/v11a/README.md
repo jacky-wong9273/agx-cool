@@ -18,7 +18,7 @@ Requires python3 + numpy, and node ≥ 18 (for the exact-bytes bots and the JS e
 | `evidence.py`, `replay.py` | Committed evidence archive reader, corrected counts, exact-bytes replay |
 | `readout.py` | Regenerates every offline readout into `docs/poker/traces/2026-11-06_planA_impl/` with a manifest |
 | `run_tests.py` | All correctness gates; exits 1 on failure |
-| `w2_ablate.py`, `w2.sbatch` | W2 ablation. **Needs Jacky's yes**; `run` refuses without `--approved-w2` |
+| `w2_ablate.py`, `w2.sbatch` | W2 ablation. **Needs Jacky's yes**; `run` refuses without `--approved-w2`. Windows spawn runs in-process; see [W2_WINDOWS.md](../../docs/poker/W2_WINDOWS.md) |
 | `train_w3.py`, `w3.sbatch` | W3 supervised fit to v10. **Needs Jacky's separate yes**; `fit` refuses without `--approved-w3` |
 
 ```bash
