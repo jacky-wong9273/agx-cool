@@ -189,6 +189,8 @@ class Bridge:
             "ammo_long_take": int(res.get("ammoLongTake") or 0),
             "ammo_long_refuse": int(res.get("ammoLongRefuse") or 0),
             "post_star_kit_hp2": int(res.get("postStarKitHp2") or 0),
+            "sc41_exit": int(res.get("sc41Exit") or 0),
+            "sc41_star_hold": int(res.get("sc41StarHold") or 0),
         }
         return res.get("out"), False, meta
 
@@ -580,6 +582,8 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
     # while hp is 2. The increment sits after takeKit has queued the step.
     # Not a command. repairHp 1 never enters this count.
     post_star_kit_hp2 = [0] * 4
+    sc41_exit = [0] * 4
+    sc41_star_hold = [0] * 4
     # Soft measure. Start-of-tick hull cell, before finish() moves anyone.
     # Chebyshev distance to floor(center) = size // 2. Not a command.
     center_le5_ticks = [0] * 4
@@ -685,6 +689,8 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 ammo_long_take[seat] = int(meta["ammo_long_take"])
                 ammo_long_refuse[seat] = int(meta["ammo_long_refuse"])
                 post_star_kit_hp2[seat] = int(meta["post_star_kit_hp2"])
+                sc41_exit[seat] = int(meta["sc41_exit"])
+                sc41_star_hold[seat] = int(meta["sc41_star_hold"])
             wn = aim_wait_length(out)
             if wn == 1:
                 aim_wait_1[seat] += 1
@@ -832,6 +838,8 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 "ammo_long_take": ammo_long_take[s],
                 "ammo_long_refuse": ammo_long_refuse[s],
                 "post_star_kit_hp2": post_star_kit_hp2[s],
+                "sc41_exit": sc41_exit[s],
+                "sc41_star_hold": sc41_star_hold[s],
                 "aim_wait_1": aim_wait_1[s],
                 "aim_wait_2": aim_wait_2[s],
                 "aim_wait_other": aim_wait_other[s],

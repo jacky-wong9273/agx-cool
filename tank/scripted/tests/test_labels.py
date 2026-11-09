@@ -194,7 +194,7 @@ class Streams(unittest.TestCase):
         self.assertEqual(st[75_000_000], "confirmatory_consumed")
         self.assertEqual(st[73_000_000], "confirmatory_consumed")
         self.assertEqual(st[65_000_000], "exploration")
-        self.assertEqual(st[76_000_000], "reserved")
+        self.assertEqual(st[76_000_000], "confirmatory_consumed")
 
 
 if __name__ == "__main__":

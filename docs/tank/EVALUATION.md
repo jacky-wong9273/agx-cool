@@ -117,7 +117,8 @@ These are never waived and never traded for place:
   - At Bonferroni z = 3.0, sc35's 65M UB was +0.0103.
 - **Confirmatory:** one preregistered decision per fresh stream, run once.
   - 73M is consumed by sc35.
-  - 75M is consumed by sc40 (`docs/tank/traces/sc40_2026-11-09/`). Primary label against sc1 is I. The sc35 comparison is H and blocks release. Replay needs `--allow-consumed` and is not new evidence.
+  - 75M is consumed by sc40 (`docs/tank/traces/sc40_2026-11-09/`). Primary label against sc1 is I. The sc35 comparison is H and blocks release. Replay needs `--allow-consumed` and is not new evidence. This dig does not re-score 75M.
+  - 76M is consumed by sc41 (`docs/tank/traces/sc41_2026-11-09/`). One test against sc1, 5400 seeds. The place label is I (upper bound +0.010364193633300812). Replay needs `--allow-consumed` and is not new evidence. It is not a second look at sc40 and it is not an sc35 comparison.
 
 **Multiplicity.** When more than one candidate competes for one decision, use Holm across their one-sided p-values, or Bonferroni z. Report it in the verdict.
 

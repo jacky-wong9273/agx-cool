@@ -513,6 +513,8 @@ def _compact(side: str, seed: int, rot: int, row: dict) -> dict:
         "ammo_long_take": int(row.get("ammo_long_take") or 0),
         "ammo_long_refuse": int(row.get("ammo_long_refuse") or 0),
         "post_star_kit_hp2": int(row.get("post_star_kit_hp2") or 0),
+        "sc41_exit": int(row.get("sc41_exit") or 0),
+        "sc41_star_hold": int(row.get("sc41_star_hold") or 0),
         "first_star_tick": row.get("first_star_tick"),
         "first_cheb6_tick": row.get("first_cheb6_tick"),
         "center_le5_ticks": int(row.get("center_le5_ticks") or 0),
