@@ -1,0 +1,747 @@
+{
+ "kind": "tank_test_v4_gate_score",
+ "cycle": "2026-11-09 ~20:00 HKT",
+ "gate_file": "docs/tank/release/sc35_main_candidate.json",
+ "gate_file_edited": false,
+ "overall": "PASS",
+ "main_eligible": true,
+ "tip_change": false,
+ "not_a_live_improvement": true,
+ "promotion_performed": false,
+ "reading": "G0, G1, G2, and G3 pass on the locked text. result_meaning in the gate file says that is MAIN-eligible: no gross regression detected. PA still decides, after independent exact-tip review. The same file says a G2/G3 pass is not a live improvement. This cycle records the eligibility and does not tip.",
+ "window": {
+  "rule": "Succeeded rated TEST tank jobs created at or after 2026-11-09T04:43:20.007861Z through the newest succeeded job on the freeze page.",
+  "freeze_page": {
+   "x_request_id": "f557700f1c204e10b821b12b819fbd21",
+   "fetched_at": "2026-11-09T12:26:12.447481+00:00",
+   "total": 7279,
+   "n": 100
+  },
+  "n": 93,
+  "first_id": "ec361089-7df2-4f51-9fc7-8a3a5f488f92",
+  "last_id": "ea8e50c2-246f-4571-bb44-553d7a8a4203",
+  "first_at": "2026-11-09T04:45:01.269885+00:00",
+  "last_at": "2026-11-09T12:25:03.586394+00:00",
+  "pre_tip_excluded": {
+   "id": "9562008d-e0f7-40ab-9711-13ecc8e8dc51",
+   "created_at": "2026-11-09T04:40:01.393518+00:00",
+   "hash": "e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1",
+   "speech": [],
+   "faults": 0,
+   "version_id": "05b4e81f-b01c-45d2-85b8-d6436f9f798b"
+  }
+ },
+ "gates": {
+  "G0_provenance_and_faults": {
+   "verdict": "PASS",
+   "n": 93,
+   "code_hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+   "version_id": "78f8b89f-83ee-45ec-abc6-1e8338b05b0b",
+   "speech": [
+    [
+     "sc35"
+    ]
+   ],
+   "decision_faults": 0,
+   "outcome_faults": 0,
+   "export_complete_failures": [],
+   "hash_failures": [],
+   "bad": {
+    "hash": [],
+    "version": [],
+    "fault": [],
+    "speech": [],
+    "incomplete": [],
+    "schema": []
+   }
+  },
+  "G1_sample": {
+   "verdict": "PASS",
+   "n": 93,
+   "required": 50,
+   "carry": false,
+   "promotion": false,
+   "note": "The 16:45 HKT score was NOT YET at n=43. This cycle rescores every version-4 job from the tip through the freeze. The earlier 43 are inside these 93."
+  },
+  "G2_noninferiority_vs_contemporaneous_sc1": {
+   "verdict": "PASS",
+   "block": false,
+   "seed7_lb90_sc1_minus_sc35": -1480.0,
+   "seed11_lb90_sc1_minus_sc35": -1460.0,
+   "both_le_0": true,
+   "both_gt_0": false,
+   "sc1_n": 92,
+   "sc1_rating": 2280.0,
+   "sc35_n": 93,
+   "sc35_rating": 3430.0,
+   "scale_s": 875.0,
+   "order": "Newest-first matches in both blocks. sc1 is drawn before sc35 on the shared RNG. That is the order which reproduced the published 16:45 bounds on the stored 43-job window before this refit.",
+   "detail": {
+    "scale_s": 875.0,
+    "scale_fit": "MAIN career only, 1074 jobs, 6443 pairs. TEST jobs were not included in fit_scale.",
+    "contemporaneous_main_n": 92,
+    "contemporaneous_main_window": [
+     "2026-11-09T04:45:01.269885+00:00",
+     "2026-11-09T12:25:03.586395+00:00"
+    ],
+    "contemporaneous_main_ids": [
+     "1fb74098-84e7-496c-85c1-e3f4736851fa",
+     "3e455a26-d657-406a-9e76-0b573eba1bba"
+    ],
+    "note": "07495aaa at 2026-11-09T12:25:07Z is after the last TEST job at 2026-11-09T12:25:03Z and is outside this block.",
+    "seed7": {
+     "sc1": {
+      "window": [
+       "2026-11-09T04:45:01.269885+00:00",
+       "2026-11-09T12:25:03.586395+00:00"
+      ],
+      "n": 92,
+      "mean_place": 2.532608695652174,
+      "rating": 2280.0,
+      "ci90": [
+       2030.0,
+       2510.0
+      ],
+      "vs_sc35": {
+       "diff": -1150.0,
+       "lower90_one_sided": -1480.0,
+       "other_minus_this_lower90": 870.0
+      }
+     },
+     "sc35": {
+      "window": [
+       "2026-11-09T04:45:01.269885+00:00",
+       "2026-11-09T12:25:03.586395+00:00"
+      ],
+      "n": 93,
+      "mean_place": 1.3010752688172043,
+      "rating": 3430.0,
+      "ci90": [
+       3140.0,
+       3810.0
+      ],
+      "vs_sc1": {
+       "diff": 1150.0,
+       "lower90_one_sided": 870.0,
+       "other_minus_this_lower90": -1480.0
+      }
+     },
+     "lb90_sc1_minus_sc35": -1480.0,
+     "lb90_sc35_minus_sc1": 870.0
+    },
+    "seed11": {
+     "sc1": {
+      "window": [
+       "2026-11-09T04:45:01.269885+00:00",
+       "2026-11-09T12:25:03.586395+00:00"
+      ],
+      "n": 92,
+      "mean_place": 2.532608695652174,
+      "rating": 2280.0,
+      "ci90": [
+       2040.0,
+       2520.0
+      ],
+      "vs_sc35": {
+       "diff": -1150.0,
+       "lower90_one_sided": -1460.0,
+       "other_minus_this_lower90": 900.0
+      }
+     },
+     "sc35": {
+      "window": [
+       "2026-11-09T04:45:01.269885+00:00",
+       "2026-11-09T12:25:03.586395+00:00"
+      ],
+      "n": 93,
+      "mean_place": 1.3010752688172043,
+      "rating": 3430.0,
+      "ci90": [
+       3150.0,
+       3770.0
+      ],
+      "vs_sc1": {
+       "diff": 1150.0,
+       "lower90_one_sided": 900.0,
+       "other_minus_this_lower90": -1460.0
+      }
+     },
+     "lb90_sc1_minus_sc35": -1460.0,
+     "lb90_sc35_minus_sc1": 900.0
+    },
+    "predicate": "PASS. Both lower bounds are <= 0. The block predicate (both > 0) is false."
+   }
+  },
+  "G3_v7_rule_on_the_test_block": {
+   "verdict": "PASS",
+   "rule_b_fired": false,
+   "test_point": 3430.0,
+   "refit_v7": 2090.0,
+   "seed7_lb90_v7_minus_test": -1700.0,
+   "seed11_lb90_v7_minus_test": -1700.0,
+   "order": "v7 matches are the career order, created_at ascending, drawn first. sc35 matches are newest-first, drawn second. That is the order which reproduced the published 16:45 G3 bounds before this refit.",
+   "detail": {
+    "seed7": {
+     "v7": {
+      "window": [
+       "2026-11-06T00:55:03.223805+00:00",
+       "2026-11-06T05:05:03.030117+00:00"
+      ],
+      "n": 50,
+      "mean_place": 2.38,
+      "rating": 2090.0,
+      "ci90": [
+       1780.0,
+       2420.0
+      ]
+     },
+     "sc35": {
+      "window": [
+       "2026-11-09T04:45:01.269885+00:00",
+       "2026-11-09T12:25:03.586395+00:00"
+      ],
+      "n": 93,
+      "mean_place": 1.3010752688172043,
+      "rating": 3430.0,
+      "ci90": [
+       3150.0,
+       3790.0
+      ],
+      "vs_v7": {
+       "diff": 1340.0,
+       "lower90_one_sided": 1020.0,
+       "other_minus_this_lower90": -1700.0
+      }
+     },
+     "lb90_v7_minus_sc35": -1700.0
+    },
+    "seed11": {
+     "v7": {
+      "window": [
+       "2026-11-06T00:55:03.223805+00:00",
+       "2026-11-06T05:05:03.030117+00:00"
+      ],
+      "n": 50,
+      "mean_place": 2.38,
+      "rating": 2090.0,
+      "ci90": [
+       1710.0,
+       2410.0
+      ]
+     },
+     "sc35": {
+      "window": [
+       "2026-11-09T04:45:01.269885+00:00",
+       "2026-11-09T12:25:03.586395+00:00"
+      ],
+      "n": 93,
+      "mean_place": 1.3010752688172043,
+      "rating": 3430.0,
+      "ci90": [
+       3140.0,
+       3780.0
+      ],
+      "vs_v7": {
+       "diff": 1340.0,
+       "lower90_one_sided": 1000.0,
+       "other_minus_this_lower90": -1700.0
+      }
+     },
+     "lb90_v7_minus_sc35": -1700.0
+    },
+    "predicate": "PASS. The TEST point rating 3430 is not below refit v7 2090, and the one-sided 90% lower bound of (v7 - TEST) is -1700 on seed 7 and -1700 on seed 11. Rule B does not fire."
+   }
+  }
+ },
+ "field_gap": {
+  "test_mean_opponent_rating": {
+   "mean": 1467.0055197132615,
+   "n_opponents": 279,
+   "n_jobs": 93,
+   "missing": []
+  },
+  "main_contemporaneous_mean_opponent_rating": {
+   "mean": 2320.856050724638,
+   "n_opponents": 276,
+   "n_jobs": 92,
+   "missing": []
+  },
+  "main_fresh_mean_opponent_rating": {
+   "mean": 2336.7659333333336,
+   "n_opponents": 150,
+   "n_jobs": 50,
+   "missing": []
+  },
+  "rating_grid_cap": 4500,
+  "sc35_ci_upper_is_the_grid_cap": false,
+  "sc35_ci_upper_seed7": 3810.0,
+  "sc35_ci_upper_seed11": 3770.0,
+  "platform_test_opening": {
+   "rank": 232,
+   "rating": 1807.2,
+   "games": 7225,
+   "fetched_at": "2026-11-09T12:22:04.887120+00:00",
+   "x_request_id": "8c166d45c9f94a19ab8d58db6692b44b"
+  },
+  "platform_test_final": {
+   "rank": 225,
+   "rating": 1866.07,
+   "games": 7235,
+   "fetched_at": "2026-11-09T13:15:26.430328+00:00",
+   "x_request_id": "637683105fa14b6bb9080a4630612561"
+  },
+  "reading": "The Bradley-Terry point 3430 is the fit of mean place 1.301 (121/93) against opponents whose frozen-board mean rating is 1467.01 (279 opponents). Contemporaneous MAIN sc1 opponents average 2320.86 (276 opponents). The sc35 90% interval's upper end is 3810 on seed 7 and 3770 on seed 11, under the rating-grid cap of 4500. The platform OpenSkill cell is rank 225, rating 1866.07 at the close. Those are different numbers. The locked gate says a G2 or G3 pass is not a live improvement. This file records the literal bounds and the field gap."
+ },
+ "informational_only": {
+  "mean_place": 1.3010752688172043,
+  "place_hist": {
+   "1": 70,
+   "2": 18,
+   "3": 5
+  },
+  "mean_stars": 11.150537634408602,
+  "strict_early_naked": [
+   {
+    "id": "758cf5a4-86ad-43e3-b8bf-6c1fa3fa236a",
+    "place": 1,
+    "tick": 192,
+    "skillCd": 16,
+    "nearest_rival": 1,
+    "death_commands": "aim fire",
+    "cell": [
+     10,
+     10
+    ],
+    "chebyshev10": 0,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T07:35:01.604861+00:00"
+   },
+   {
+    "id": "97c860cf-4847-41f2-8075-c7fb3f69733c",
+    "place": 1,
+    "tick": 142,
+    "skillCd": 48,
+    "nearest_rival": 3,
+    "death_commands": "aim",
+    "cell": [
+     8,
+     9
+    ],
+    "chebyshev10": 2,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T08:00:01.553520+00:00"
+   },
+   {
+    "id": "46eb400f-2d30-40ca-8eab-c1f1804a8c91",
+    "place": 1,
+    "tick": 169,
+    "skillCd": 16,
+    "nearest_rival": 2,
+    "death_commands": "turn go",
+    "cell": [
+     10,
+     8
+    ],
+    "chebyshev10": 2,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T08:40:01.548783+00:00"
+   },
+   {
+    "id": "60a57100-36cc-4b54-ae96-1e043312c913",
+    "place": 2,
+    "tick": 129,
+    "skillCd": 38,
+    "nearest_rival": 1,
+    "death_commands": "go",
+    "cell": [
+     11,
+     12
+    ],
+    "chebyshev10": 2,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T09:05:01.538678+00:00"
+   },
+   {
+    "id": "182424e7-dede-432d-b706-ecbf3b2f5115",
+    "place": 1,
+    "tick": 149,
+    "skillCd": 35,
+    "nearest_rival": 1,
+    "death_commands": "turn go",
+    "cell": [
+     10,
+     10
+    ],
+    "chebyshev10": 0,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T09:30:01.524282+00:00"
+   },
+   {
+    "id": "268287ad-8719-43bb-b544-068e77674ba6",
+    "place": 2,
+    "tick": 121,
+    "skillCd": 34,
+    "nearest_rival": 1,
+    "death_commands": "turn go",
+    "cell": [
+     14,
+     9
+    ],
+    "chebyshev10": 4,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T09:40:01.677602+00:00"
+   },
+   {
+    "id": "e201621a-2d18-4488-bad6-e1aec8cf4bc3",
+    "place": 1,
+    "tick": 107,
+    "skillCd": 85,
+    "nearest_rival": null,
+    "death_commands": "go",
+    "cell": [
+     10,
+     8
+    ],
+    "chebyshev10": 2,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T09:55:01.633406+00:00"
+   },
+   {
+    "id": "0fa11e75-1629-4b8b-a5e9-77891cea0af8",
+    "place": 2,
+    "tick": 168,
+    "skillCd": 62,
+    "nearest_rival": 1,
+    "death_commands": "turn turn go",
+    "cell": [
+     12,
+     7
+    ],
+    "chebyshev10": 3,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T10:05:01.575653+00:00"
+   },
+   {
+    "id": "7abd2a78-eca0-4160-af8a-c3e8457cc96c",
+    "place": 1,
+    "tick": 125,
+    "skillCd": 51,
+    "nearest_rival": 2,
+    "death_commands": "go",
+    "cell": [
+     11,
+     9
+    ],
+    "chebyshev10": 1,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T10:30:01.709856+00:00"
+   },
+   {
+    "id": "559835e1-3d45-4604-b69a-679f7d60bee9",
+    "place": 3,
+    "tick": 225,
+    "skillCd": 82,
+    "nearest_rival": 1,
+    "death_commands": "aim fire",
+    "cell": [
+     10,
+     9
+    ],
+    "chebyshev10": 1,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T10:45:01.524514+00:00"
+   },
+   {
+    "id": "2ef5dd0e-6c89-416d-b1ec-bb2cf81c8ae0",
+    "place": 2,
+    "tick": 110,
+    "skillCd": 73,
+    "nearest_rival": 1,
+    "death_commands": "turn go",
+    "cell": [
+     8,
+     8
+    ],
+    "chebyshev10": 2,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T11:05:01.637605+00:00"
+   },
+   {
+    "id": "f6e13641-f5b8-4dcd-aa9d-a3661ed608ed",
+    "place": 3,
+    "tick": 297,
+    "skillCd": 7,
+    "nearest_rival": 2,
+    "death_commands": "turn go",
+    "cell": [
+     14,
+     8
+    ],
+    "chebyshev10": 4,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T11:15:01.469419+00:00"
+   },
+   {
+    "id": "cf17e582-1780-4b77-b59f-da334d6a2d90",
+    "place": 1,
+    "tick": 135,
+    "skillCd": 36,
+    "nearest_rival": 2,
+    "death_commands": "fire",
+    "cell": [
+     10,
+     11
+    ],
+    "chebyshev10": 1,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T11:25:01.511837+00:00"
+   },
+   {
+    "id": "f976c6b7-ce13-44cd-9cd8-bdc5e34a7014",
+    "place": 2,
+    "tick": 169,
+    "skillCd": 73,
+    "nearest_rival": 1,
+    "death_commands": "turn turn go",
+    "cell": [
+     12,
+     9
+    ],
+    "chebyshev10": 2,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T11:30:01.701297+00:00"
+   },
+   {
+    "id": "a337d672-e6be-4d59-ac7e-4b7f0beefef1",
+    "place": 1,
+    "tick": 205,
+    "skillCd": 20,
+    "nearest_rival": 1,
+    "death_commands": "turn go",
+    "cell": [
+     11,
+     7
+    ],
+    "chebyshev10": 3,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T11:40:01.701570+00:00"
+   },
+   {
+    "id": "7f3b8aee-feeb-4338-a788-421da383ff68",
+    "place": 1,
+    "tick": 228,
+    "skillCd": 88,
+    "nearest_rival": 2,
+    "death_commands": "turn go",
+    "cell": [
+     7,
+     9
+    ],
+    "chebyshev10": 3,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T12:15:03.164940+00:00"
+   }
+  ],
+  "strict_early_naked_n": 16,
+  "starred_center_n": 30,
+  "contemporaneous_main_early_naked": 20,
+  "contemporaneous_main_n": 92,
+  "contemporaneous_main_missing_hash": [],
+  "contemporaneous_main_mean_place": 2.532608695652174,
+  "not_used_to_promote": true
+ },
+ "after_freeze_not_in_score": [
+  {
+   "id": "9b17962a-54da-4c4f-8e49-104c2bee5f62",
+   "created_at": "2026-11-09T12:30:03.377432+00:00",
+   "place": 3,
+   "hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+   "speech": [
+    "sc35"
+   ],
+   "faults": 0,
+   "outcome": 0,
+   "complete": true,
+   "early": false,
+   "sha": "6204991c31031bf1657025f8c7ea81db7f7942ecf119aa8f70d8d22ee645b9bd",
+   "bytes": 381264,
+   "version_id": "78f8b89f-83ee-45ec-abc6-1e8338b05b0b"
+  },
+  {
+   "id": "18c4e8e3-03a1-4a2a-8fc2-493bcceb80f9",
+   "created_at": "2026-11-09T12:35:01.547625+00:00",
+   "place": 3,
+   "hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+   "speech": [
+    "sc35"
+   ],
+   "faults": 0,
+   "outcome": 0,
+   "complete": true,
+   "early": false,
+   "sha": "dcdba283713d664d44630bdd71fb44de2df879831ebda977b5efe07f54094bc5",
+   "bytes": 244609,
+   "version_id": "78f8b89f-83ee-45ec-abc6-1e8338b05b0b"
+  },
+  {
+   "id": "55b8714e-eb43-496f-8adb-cd97397455f7",
+   "created_at": "2026-11-09T12:40:03.104086+00:00",
+   "place": 1,
+   "hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+   "speech": [
+    "sc35"
+   ],
+   "faults": 0,
+   "outcome": 0,
+   "complete": true,
+   "early": true,
+   "sha": "6e0f15c49a4d0c1e1641514343e035ad82c4538229d4f567a43b8e0b80b49c17",
+   "bytes": 358470,
+   "version_id": "78f8b89f-83ee-45ec-abc6-1e8338b05b0b"
+  },
+  {
+   "id": "06e6f5d3-4543-4739-ade8-952530ad3e2c",
+   "created_at": "2026-11-09T12:45:03.702446+00:00",
+   "place": 1,
+   "hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+   "speech": [
+    "sc35"
+   ],
+   "faults": 0,
+   "outcome": 0,
+   "complete": true,
+   "early": false,
+   "sha": "10a2ca17f994b986219e8a9a060b73ecc963e4a5bf23300d509272dbdb9447c6",
+   "bytes": 182376,
+   "version_id": "78f8b89f-83ee-45ec-abc6-1e8338b05b0b"
+  },
+  {
+   "id": "9527ca23-f3d6-4375-b554-c2aa004b967e",
+   "created_at": "2026-11-09T12:50:03.204919+00:00",
+   "place": 2,
+   "hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+   "speech": [
+    "sc35"
+   ],
+   "faults": 0,
+   "outcome": 0,
+   "complete": true,
+   "early": true,
+   "sha": "46d513b6844e36daa529560fdc05f3c86d6ed302cc9a02eedc498a07f063a1af",
+   "bytes": 219870,
+   "version_id": "78f8b89f-83ee-45ec-abc6-1e8338b05b0b"
+  },
+  {
+   "id": "21f8cd0f-b474-44b3-a7b6-a375fa3a5f6c",
+   "created_at": "2026-11-09T12:55:01.524351+00:00",
+   "place": 1,
+   "hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+   "speech": [
+    "sc35"
+   ],
+   "faults": 0,
+   "outcome": 0,
+   "complete": true,
+   "early": true,
+   "sha": "d39dc2a8a6bda956f2fca6d4ba0d6a19bc744656723db74863dd1c0864416023",
+   "bytes": 428429,
+   "version_id": "78f8b89f-83ee-45ec-abc6-1e8338b05b0b"
+  },
+  {
+   "id": "8af0173e-af79-4b0c-bcc9-e3ffff6641d6",
+   "created_at": "2026-11-09T13:00:01.641122+00:00",
+   "place": 3,
+   "hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+   "speech": [
+    "sc35"
+   ],
+   "faults": 0,
+   "outcome": 0,
+   "complete": true,
+   "early": true,
+   "sha": "f308b47c22ea3d7c88ec563ee482b58b4df3a8414b450bd6424c2ef96a97feb1",
+   "bytes": 338676,
+   "version_id": "78f8b89f-83ee-45ec-abc6-1e8338b05b0b"
+  },
+  {
+   "id": "9bc314be-2e84-4dc7-b881-5d4d7f4c1654",
+   "created_at": "2026-11-09T13:05:01.661724+00:00",
+   "place": 2,
+   "hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+   "speech": [
+    "sc35"
+   ],
+   "faults": 0,
+   "outcome": 0,
+   "complete": true,
+   "early": false,
+   "sha": "5135f0c0398b490e56870366d59e928ba2b03fc5f1f5a55935559b351cac4d8f",
+   "bytes": 281377,
+   "version_id": "78f8b89f-83ee-45ec-abc6-1e8338b05b0b"
+  },
+  {
+   "id": "fc30172e-5b1b-4c4c-a1d0-22b9febc8550",
+   "created_at": "2026-11-09T13:10:18.594880+00:00",
+   "place": 1,
+   "hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+   "speech": [
+    "sc35"
+   ],
+   "faults": 0,
+   "outcome": 0,
+   "complete": true,
+   "early": false,
+   "sha": "11fac7b5a91bbda983730da4d738efee610cb18f0472f7daeb48b0993c83f4e3",
+   "bytes": 448694,
+   "version_id": "78f8b89f-83ee-45ec-abc6-1e8338b05b0b"
+  }
+ ]
+}
