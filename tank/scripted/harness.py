@@ -22,6 +22,8 @@ both paths and requires identical outcomes).
 
 from __future__ import annotations
 
+import bisect
+import hashlib
 import json
 import multiprocessing as mp
 import os
@@ -296,6 +298,145 @@ class EarlyNaked:
                 self._mark()
 
 
+DIRS8 = ((0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1))
+AIM_R = 5
+AIM_LOSS_TICKS = 6
+AIM_PRESHOT_TICKS = 12
+
+
+def _solid(rows, x: int, y: int) -> bool:
+    if y < 0 or y >= len(rows) or x < 0 or x >= len(rows[y]):
+        return True
+    return rows[y][x] in "sbm"
+
+
+def shot_dir(rows, a, b) -> int:
+    """sc1 ``shotDir``: direction 0..7 of a clear straight shot from cell a to cell b, or -1."""
+    dx, dy = int(b[0]) - int(a[0]), int(b[1]) - int(a[1])
+    if (not dx and not dy) or (dx and dy and abs(dx) != abs(dy)):
+        return -1
+    sx, sy = (dx > 0) - (dx < 0), (dy > 0) - (dy < 0)
+    n = max(abs(dx), abs(dy))
+    for i in range(1, n + 1):
+        x, y = int(a[0]) + sx * i, int(a[1]) + sy * i
+        if i < n and _solid(rows, x, y):
+            return -1
+        if sx and sy and _solid(rows, x - sx, y) and _solid(rows, x, y - sy):
+            return -1
+    return DIRS8.index((sx, sy))
+
+
+def shell_incoming(obs: dict, look: int = 14, radius: float = 0.449) -> bool:
+    """sc1 ``incoming`` at its default threatLook and threatR."""
+    me = obs["me"]
+    cx, cy = me["cell"][0] + 0.5, me["cell"][1] + 0.5
+    for s in obs.get("shells") or []:
+        if s[3] == me["seat"]:
+            continue
+        dx, dy = DIRS8[int(s[2])]
+        for k in range(look + 1):
+            if abs(s[0] + dx * k * 0.5 - cx) < radius and abs(s[1] + dy * k * 0.5 - cy) < radius:
+                return True
+    return False
+
+
+class AimedLine:
+    """Counter-only readout for the aimed-line shape. It never reads or writes commands.
+
+    A naked-cooldown decision has no shield effect, shieldHp 0, skillCd > 0 and no
+    spawn guard. It is aimed when a visible rival within Chebyshev ``AIM_R`` has a
+    clear ``shot_dir`` onto our cell and its turret already equals that direction;
+    lined-only when such a rival has the line but another turret. A decision at tick
+    t is followed by an hp loss when hp drops or deaths rise at a tick in
+    [t, t + AIM_LOSS_TICKS). An hp loss at tick L has a pre-shot window when an aimed
+    decision with no incoming shell sits at a tick in (L - AIM_PRESHOT_TICKS, L].
+    """
+
+    def __init__(self) -> None:
+        self.decisions = 0
+        self.aimed_any = 0
+        self.lined_any = 0
+        self.exposed_near = 0
+        self.events: list[tuple[int, int, bool]] = []
+        self.loss_ticks: list[int] = []
+        self._hp: int | None = None
+        self._deaths: int | None = None
+
+    @staticmethod
+    def _onto(rows, rivals, cell) -> tuple[bool, bool]:
+        aimed = lined = False
+        for r in rivals:
+            rc = r["cell"]
+            if max(abs(rc[0] - cell[0]), abs(rc[1] - cell[1])) > AIM_R:
+                continue
+            d = shot_dir(rows, rc, cell)
+            if d < 0:
+                continue
+            lined = True
+            if r.get("turret") == d:
+                aimed = True
+        return aimed, lined
+
+    def see(self, obs: dict) -> None:
+        self.decisions += 1
+        me = obs["me"]
+        ef = me.get("effects") or {}
+        rows = obs.get("_map") or obs.get("map") or []
+        rivals = obs.get("rivals") or []
+        cell = me["cell"]
+        aimed, lined = self._onto(rows, rivals, cell)
+        self.aimed_any += aimed
+        self.lined_any += lined
+        if "shield" in ef or "spawn_guard" in ef or me.get("shieldHp") or not me.get("skillCd"):
+            return
+        if aimed or any(
+            self._onto(rows, rivals, (cell[0] + dx, cell[1] + dy))[0] for dx, dy in ((0, -1), (1, 0), (0, 1), (-1, 0))
+        ):
+            self.exposed_near += 1
+        kind = 2 if aimed else 1 if lined else 0
+        self.events.append((int(obs["tick"]), kind, bool(aimed and not shell_incoming(obs))))
+
+    def after_tick(self, tank, tick: int) -> None:
+        hp, deaths = int(tank.hp), int(tank.deaths)
+        if self._hp is not None and (deaths > self._deaths or (deaths == self._deaths and hp < self._hp)):
+            self.loss_ticks.append(int(tick))
+        self._hp, self._deaths = hp, deaths
+
+    def summary(self) -> dict:
+        losses = self.loss_ticks
+        n = [0, 0, 0]
+        hit = [0, 0, 0]
+        for t, kind, _ in self.events:
+            n[kind] += 1
+            i = bisect.bisect_left(losses, t)
+            if i < len(losses) and losses[i] < t + AIM_LOSS_TICKS:
+                hit[kind] += 1
+        pre = [t for t, kind, p in self.events if p]
+        aimed_ticks = [t for t, kind, _ in self.events if kind == 2]
+
+        def window(ticks, loss):
+            i = bisect.bisect_right(ticks, loss)
+            return i > 0 and ticks[i - 1] > loss - AIM_PRESHOT_TICKS
+
+        return {
+            "aim_decisions": self.decisions,
+            "aim_aimed_any": self.aimed_any,
+            "aim_lined_any": self.lined_any,
+            "aim_exposed_near": self.exposed_near,
+            "aim_naked_cd": sum(n),
+            "aim_naked_clear": n[0],
+            "aim_lined_only": n[1],
+            "aim_aimed": n[2],
+            "aim_loss_clear": hit[0],
+            "aim_loss_lined_only": hit[1],
+            "aim_loss_aimed": hit[2],
+            "hp_losses": len(losses),
+            "hp_losses_preshot": sum(1 for loss in losses if window(pre, loss)),
+            "hp_losses_aimed_window": sum(1 for loss in losses if window(aimed_ticks, loss)),
+            "first_hp_loss_tick": losses[0] if losses else None,
+        }
+
+
 def aim_wait_length(out) -> int:
     """How many ``wait`` commands this decision already queued.
 
@@ -446,11 +587,14 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
     first_star_tick = [None] * 4
     first_cheb6_tick = [None] * 4
     early = [EarlyNaked() for _ in range(4)]
+    aimline = [AimedLine() for _ in range(4)]
+    cmd_hash = [hashlib.sha256() for _ in range(4)]
     recorded: dict[int, list] = {s: [] for s in record}
     while m.tick < m.max_ticks:
         for seat in m.begin():
             obs = m.observation(seat)
             early[seat].see(obs)
+            aimline[seat].see(obs)
             if seat in recorded:
                 recorded[seat].append({k: v for k, v in obs.items() if not k.startswith("_")})
             out, err, meta = bridge.act(sids[seat], obs)
@@ -554,6 +698,9 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
             if obs.get("first") and out.get("loadout") in LOADOUTS:
                 m.tanks[seat].skill = out["loadout"]
             m.tanks[seat].queue = sanitize_commands(out.get("commands"), obs)
+            cmd_hash[seat].update(
+                json.dumps([m.tick, m.tanks[seat].skill, m.tanks[seat].queue], separators=(",", ":")).encode()
+            )
         cx = m.size // 2
         for s, t in enumerate(m.tanks):
             if not t.alive:
@@ -566,6 +713,7 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 first_cheb6_tick[s] = int(m.tick)
         _, done = m.finish({})
         for s, t in enumerate(m.tanks):
+            aimline[s].after_tick(t, m.tick)
             if first_star_tick[s] is None and int(t.stars) >= 1:
                 first_star_tick[s] = int(m.tick)
         if done:
@@ -690,6 +838,8 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 "center_alive_ticks": center_alive_ticks[s],
                 "first_star_tick": first_star_tick[s],
                 "first_cheb6_tick": first_cheb6_tick[s],
+                "cmd_hash": cmd_hash[s].hexdigest()[:16],
+                **aimline[s].summary(),
             }
         )
     out = {"src": src, "match_seed": seed, "ticks": m.tick, "seats": seats}

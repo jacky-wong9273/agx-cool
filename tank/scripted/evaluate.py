@@ -30,6 +30,7 @@ or ``params:<file>`` (a JSON object of sc params, or a tuning summary with a
 from __future__ import annotations
 
 import argparse
+import hashlib
 import itertools
 import json
 import math
@@ -48,6 +49,46 @@ VALIDATION_SEED_BASE = 64_000_000  # picks among tuned candidates; the final gat
 PAIRED_SEED_BASE = 65_000_000
 LEAVE_OUT_SEED_BASE = 66_000_000
 RR_SEED_BASE = 71_000_000
+AIM_FIELDS = (
+    "aim_decisions", "aim_aimed_any", "aim_lined_any", "aim_exposed_near",
+    "aim_naked_cd", "aim_naked_clear", "aim_lined_only", "aim_aimed",
+    "aim_loss_clear", "aim_loss_lined_only", "aim_loss_aimed",
+    "hp_losses", "hp_losses_preshot", "hp_losses_aimed_window", "first_hp_loss_tick",
+)
+
+
+SEED_REGISTRY = Path(__file__).resolve().parents[2] / "docs" / "tank" / "SEED_REGISTRY.json"
+
+
+def _sha256(path: str) -> str | None:
+    p = Path(path)
+    return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+
+
+def check_stream(base: int, cand: str | None, ref: str | None, prereg: str | None, allow_consumed: bool,
+                 registry: Path = SEED_REGISTRY) -> str:
+    """Refuse reserved or consumed streams without the matching flag. Returns the registered status."""
+    entries = {e["base"]: e for e in json.loads(registry.read_text())["bases"]} if registry.is_file() else {}
+    entry = entries.get(int(base))
+    if entry is None:
+        print(f"warning: seed base {base} is not in {registry.name}; register it before relying on the result",
+              file=sys.stderr)
+        return "unregistered"
+    status = entry["status"]
+    if status == "confirmatory_consumed" and not allow_consumed:
+        raise SystemExit(f"seed base {base} is confirmatory_consumed ({entry['use']}); replay needs --allow-consumed")
+    if status in ("reserved", "reserved_confirmatory"):
+        if not prereg:
+            raise SystemExit(f"seed base {base} is {status}; pass --prereg naming this base")
+        doc = json.loads(Path(prereg).read_text())
+        if int(doc.get("seed_base", -1)) != int(base):
+            raise SystemExit(f"--prereg {prereg} does not name seed base {base}")
+        if status == "reserved_confirmatory":
+            for label, spec, key in (("candidate", cand, "candidate_sha256"), ("reference", ref, "reference_sha256")):
+                got = _sha256(spec) if spec else None
+                if not got or got != doc.get(key):
+                    raise SystemExit(f"--prereg {key} does not match the {label} bytes ({got})")
+    return status
 
 
 def resolve(spec: str, name: str | None = None) -> Bot:
@@ -453,6 +494,8 @@ def _compact(side: str, seed: int, rot: int, row: dict) -> dict:
         "ammo_at_first_death": row.get("ammo_at_first_death"),
         "ammo_at_death_sum": int(row.get("ammo_at_death_sum") or 0),
         "ammo_at_death_n": int(row.get("ammo_at_death_n") or 0),
+        "cmd_hash": row.get("cmd_hash"),
+        **{k: row.get(k) for k in AIM_FIELDS},
     }
 
 
@@ -538,6 +581,8 @@ def paired(pool: Pool, cand: Bot, ref: Bot, seeds: int, seed_base: int = PAIRED_
     for s, (kind, opps) in enumerate(tables):
         ds = []
         for r in range(4):
+            if res[("A", s, r)]["match_seed"] != res[("B", s, r)]["match_seed"]:
+                raise RuntimeError("A and B drew different match seeds")
             ca, cb = res[("A", s, r)]["seats"][r], res[("B", s, r)]["seats"][r]
             ds.append(ca["place"] - cb["place"])
             rows_a.append(ca)
@@ -603,7 +648,12 @@ def main(argv=None) -> int:
     p.add_argument("--force-holdout", action="store_true", help="paired: seat one leave-out bot at every table")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--out", default=None)
+    p.add_argument("--prereg", default=None, help="preregistration JSON required by reserved streams")
+    p.add_argument("--allow-consumed", action="store_true", help="replay a consumed confirmatory stream")
     args = p.parse_args(argv)
+    default_base = {"gate": GATE_SEED_BASE, "paired": PAIRED_SEED_BASE, "rr": RR_SEED_BASE}[args.mode]
+    stream = check_stream(args.seed_base or default_base, args.cand, args.ref if args.mode == "paired" else None,
+                          args.prereg, args.allow_consumed)
     with Pool(args.workers) as pool:
         if args.mode == "gate":
             cand = resolve(args.cand, args.cand_name)
@@ -625,6 +675,7 @@ def main(argv=None) -> int:
                 bots[name] = resolve(s or name, name)
             rep = round_robin(pool, bots, args.seeds, args.seed_base or RR_SEED_BASE)
             ok = True
+    rep["stream_status"] = stream
     print(json.dumps({k: v for k, v in rep.items() if k != "rows"}, indent=1))
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
