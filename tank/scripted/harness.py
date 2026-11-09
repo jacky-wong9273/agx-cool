@@ -191,6 +191,9 @@ class Bridge:
             "post_star_kit_hp2": int(res.get("postStarKitHp2") or 0),
             "sc41_exit": int(res.get("sc41Exit") or 0),
             "sc41_star_hold": int(res.get("sc41StarHold") or 0),
+            "sc42_exit": int(res.get("sc42Exit") or 0),
+            "sc42_banked_suppress": int(res.get("sc42BankedSuppress") or 0),
+            "sc42_star_hold": int(res.get("sc42StarHold") or 0),
         }
         return res.get("out"), False, meta
 
@@ -584,6 +587,14 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
     post_star_kit_hp2 = [0] * 4
     sc41_exit = [0] * 4
     sc41_star_hold = [0] * 4
+    # Soft measure. sc42 cooldown line-exit counts. Exit increments only after
+    # exitAimed has queued a step on an unbanked, not-takeable-star decision.
+    # Banked suppress increments when stars are already held, the star is not
+    # takeable, and a radius-2 line is non-empty; exitAimed is not called.
+    # Star hold is the takeable-star skip. None of the three queues a command.
+    sc42_exit = [0] * 4
+    sc42_banked_suppress = [0] * 4
+    sc42_star_hold = [0] * 4
     # Soft measure. Start-of-tick hull cell, before finish() moves anyone.
     # Chebyshev distance to floor(center) = size // 2. Not a command.
     center_le5_ticks = [0] * 4
@@ -691,6 +702,9 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 post_star_kit_hp2[seat] = int(meta["post_star_kit_hp2"])
                 sc41_exit[seat] = int(meta["sc41_exit"])
                 sc41_star_hold[seat] = int(meta["sc41_star_hold"])
+                sc42_exit[seat] = int(meta["sc42_exit"])
+                sc42_banked_suppress[seat] = int(meta["sc42_banked_suppress"])
+                sc42_star_hold[seat] = int(meta["sc42_star_hold"])
             wn = aim_wait_length(out)
             if wn == 1:
                 aim_wait_1[seat] += 1
@@ -840,6 +854,9 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 "post_star_kit_hp2": post_star_kit_hp2[s],
                 "sc41_exit": sc41_exit[s],
                 "sc41_star_hold": sc41_star_hold[s],
+                "sc42_exit": sc42_exit[s],
+                "sc42_banked_suppress": sc42_banked_suppress[s],
+                "sc42_star_hold": sc42_star_hold[s],
                 "aim_wait_1": aim_wait_1[s],
                 "aim_wait_2": aim_wait_2[s],
                 "aim_wait_other": aim_wait_other[s],

@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-10 01:20 HKT — sc42 confirmatory result, no tip
+
+- **Why:** sc41 skipped the radius-2 cooldown exit when a star was already being taken, and the 76M place label versus sc1 was I. sc42 adds one predicate: do not call `exitAimed` when `(me.stars|0)` is not 0. The base stays sc1 with `ammoSteps` 999. sc35 is not bundled.
+- **What changed:** `tank/scripted/candidates/sc42.js` (sha256 `b724f29626d03748030faefc590f81851f60cce7e0f60968d6e5d73631b5ddb7`, 20,804 bytes). `tank/runscript.js` was not edited. Poker was not edited. Nothing was posted. MAIN and TEST were not tipped.
+- **Data-driven results:** Stream `77000000`, 5400 seeds, lock `38d1f422c209ba6c6298328fef38050f46df030a`, preregistration sha256 `ebe00c05f8b3d85b06ad661c282159478c5d34c45707493614285355b4b8a145`. Place means 1.4747222222222223 versus sc1 1.4752314814814815. Delta −0.0005092592592592592, SE 0.0029873664663720126, upper bound +0.0044049585779227015, lower bound −0.005423477096441221. Label **I**. Release **INCONCLUSIVE**. Errors 0, fallbacks 0. Command hashes differ on 3591 of 21600 rows. Exits 14137. Banked suppressions 98396. Early-naked flag is down (upper bound +0.002284421084420152, margin 0.01). `closes_family` is false. This is not a live rating and not a TEST tip.
+- **Traces:** `DIG_sc42.md`, `traces/sc42_2026-11-09/`.
+
 ### 2026-11-10 00:48 HKT — sc1 KEEP, TESTv4 gate PASS (no tip)
 
 - **Why:** The fresh MAIN window after `2026-11-09T12:25:07.696761Z` is the next rate. Rule B is the standing rollback. TESTv4 is rescored on the locked gate. sc42 is in flight and is the bounded mutation lane.
@@ -194,6 +201,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-11-10 | no tip; sc1 `ea180f6d482e` stays MAIN | offline stream `77000000`, 5400 seeds, lock `38d1f422` | `DIG_sc42.md`, `traces/sc42_2026-11-09/` | sc42 place label I versus sc1 (delta −0.0005092592592592592, upper bound +0.0044049585779227015). Lever not null. INCONCLUSIVE. No post. |
 | 2026-11-09 | no tip; sc1 `ea180f6d482e` stays MAIN | offline stream `76000000`, 5400 seeds, lock `f836d0b7` | `DIG_sc41.md`, `traces/sc41_2026-11-09/` | sc41 place label I versus sc1 (delta +0.002384259259259259, upper bound +0.010364193633300812). Lever not null. INCONCLUSIVE. No post. |
 | 2026-11-09 21:15 HKT | sc1 `ea180f6d482e` kept; TESTv4 PASS, not tipped | fresh `2d548224`…`07495aaa` (n=50 in the rate); after the freeze `c136625b`…`a0d7fa99`; TEST `ec361089`…`ea8e50c2` (n=93) | `traces/2026-11-09_20hkt_keep.json`, `traces/2026-11-09_20hkt_test_gate.json`, and the matches, rate-jobs, board, and weak-round files beside them | Fresh-window check. Refit `live.py rate` 2340 vs v7 2090. (v7 − fresh) lower bound −560. At s = 1000, 2340 vs 2110, lower bound −590. KEEP. TEST gate G0 PASS, G1 PASS, G2 PASS, G3 PASS. MAIN-eligible. No new MAIN tip. |
 | 2026-11-09 19:39 HKT | no tip; sc1 `ea180f6d482e` stays MAIN | offline stream `75000000`, 5400 seeds, lock `57201793` | `DIG_sc40.md`, `traces/sc40_2026-11-09/` | sc40 place label I versus sc1, H versus sc35. Release NO-GO_HARM. No post. |
