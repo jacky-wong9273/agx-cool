@@ -46,6 +46,23 @@ Stream `75_000_000`, 5400 seeds, four rotations, seed-clustered SE, z = 1.645. T
 
 `76_000_000` is untouched. Stream `65_000_000` and stream `74_000_000` are not confirmation. A 16-seed wall-clock check on `65_000_000` was used only to see that the harness finishes; its place result was not kept.
 
-## What this commit does not do
+## Result
 
-It does not edit `tank/runscript.js`. It does not post MAIN or TEST. It does not treat an offline result as a live rating. The result commit, after the locked run, is the one that can say whether the primary bound cleared.
+The lock commit is `5720179324231e23f2d2ca672ba80e5a42a52dac`. The preregistration sha256 is `5ee0a30ba1e9b263c8d9f3827866e93a33351b5c84308316d4feef633adea092`. Commit `0806594eb38732b143b9c630a6b2a4de1eec9577` made the scorer call `evaluate.se` and was pushed before any `75_000_000` output file existed. The run started at `2026-11-09T08:23:58Z` and the verdict was written at `2026-11-09T11:39:41Z`.
+
+Both comparisons used seeds `75000000` through `75005399`, four rotations, four workers, and the default holdout mixture. Each comparison has 43,200 compact rows. An independent recomputation from the JSONL shards matches the harness mean, SE, and upper bound exactly. The candidate's place mean is 1.495763888888889 in both runs.
+
+| Comparison | Place means | Delta | SE | Lower bound | Upper bound | Label |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| sc40 − sc1 | 1.495763888888889 − 1.4894212962962963 | +0.006342592592592592 | 0.0054535570914784485 | −0.002628508822889456 | +0.015313694008074641 | I |
+| sc40 − sc35 | 1.495763888888889 − 1.4858101851851853 | +0.009953703703703704 | 0.005471788749439874 | +0.0009526112108751116 | +0.018954796196532297 | H |
+
+The primary label is **I**. The interval includes a small improvement and a larger harm. That is inconclusive. It is not a pass, and it is not proof that the exit is safe. The sc35 label is **H**: the lower bound is above 0, including at the one-test Bonferroni z of 1.6448536269514715, so that comparison's `retire_setting` flag is true. `closes_family` is false on both labels. Release status is **NO-GO_HARM**.
+
+Errors are 0 and fallbacks are 0 on both sides of both comparisons. Command hashes differ from sc1 on 18,341 of 21,600 paired rows, and outcome rows differ on 17,352. The lever ran. The early-naked flag is down against both references. Versus sc1 the rate difference is +0.004768518518518518 (907 rows only on sc40, 804 only on sc1, McNemar p 0.013643720358688953) and the upper bound is +0.00786705067175206, under the locked margin of 0.01. The point estimate is higher. The flag not firing is not proof that early deaths got safer.
+
+Stars, kills, and deaths are descriptive and were not gates. Versus sc1, the seed-clustered star delta is −0.09777777777777778 (SE 0.020933085944355435, upper bound −0.06334285139931309). Deaths are −0.02388888888888889 (SE 0.00613140944820258, upper bound −0.013802720346595646). Kills are −0.01462962962962963 (SE 0.009389948773919323, upper bound +0.0008168361034676577). The exit lines up with fewer deaths and fewer stars, and the place interval does not clear zero.
+
+The sc35 comparison changes two things at once: sc40 has the exit and `ammoSteps` 999, while sc35 has no exit and `ammoSteps` 16. The harm label blocks shipping this file. It does not isolate the exit from the ammo cap. The sc1 comparison is the isolated lever, and that lever is inconclusive. The cooldown line-exit family is not closed. These bytes are not promoted, and stream `75_000_000` is consumed.
+
+`tank/runscript.js` stays sc1 `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`. TEST sc35 version 4 stays `1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5`. Nothing was posted. Stream `76_000_000` was not used. A later question, which this dig does not run, would be an exit that does not abandon a star already being taken, on a new preregistration and a fresh stream.

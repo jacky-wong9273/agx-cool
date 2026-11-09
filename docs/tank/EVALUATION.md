@@ -117,7 +117,7 @@ These are never waived and never traded for place:
   - At Bonferroni z = 3.0, sc35's 65M UB was +0.0103.
 - **Confirmatory:** one preregistered decision per fresh stream, run once.
   - 73M is consumed by sc35.
-  - 75M was reserved for one aimed-line arm. The 2026-11-09 screen was NO-GO, so that arm was not run. The PA assignment on 2026-11-09 gives this stream to the sc40 preregistration (`docs/tank/traces/sc40_2026-11-09/prereg.json`): one confirmatory comparison against sc1. sc35 is locked beside it and cannot grant the pass.
+  - 75M is consumed by sc40 (`docs/tank/traces/sc40_2026-11-09/`). Primary label against sc1 is I. The sc35 comparison is H and blocks release. Replay needs `--allow-consumed` and is not new evidence.
 
 **Multiplicity.** When more than one candidate competes for one decision, use Holm across their one-sided p-values, or Bonferroni z. Report it in the verdict.
 

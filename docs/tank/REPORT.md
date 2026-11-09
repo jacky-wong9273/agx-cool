@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-09 19:39 HKT — sc40 confirmatory result, no tip
+
+- **Why:** Live naked-cooldown deaths sit on close clear lines. Radius 2 is the band where that rate is elevated. The exit stays after the shot and behind the cooldown gate. sc1 is the primary reference because sc35's pooled offline interval crosses 0.
+- **What changed:** `tank/scripted/candidates/sc40.js` (sha256 `5f302cc7af14226cac0735d9ad64aba34442862d84739f3b4819fdd4586a1daa`, 19,729 bytes). `tank/runscript.js` was not edited. Nothing was posted. Poker was not edited.
+- **Data-driven results:** Stream `75000000`, 5400 seeds, lock `5720179324231e23f2d2ca672ba80e5a42a52dac`. Place means 1.495763888888889 versus sc1 1.4894212962962963. Delta +0.006342592592592592, SE 0.0054535570914784485, upper bound +0.015313694008074641, lower bound −0.002628508822889456. Label **I**. Versus sc35 1.4858101851851853, delta +0.009953703703703704, lower bound +0.0009526112108751116, label **H**. Release **NO-GO_HARM**. Errors 0, fallbacks 0. Command hashes differ on 18341 of 21600 sc1 rows. Early-naked flag is down (upper bound +0.00786705067175206, margin 0.01). This is not a live rating.
+- **Traces:** `DIG_sc40.md`, `traces/sc40_2026-11-09/`.
+
 ### 2026-11-09 16:45 HKT — sc1 kept, TESTv4 gate NOT YET (no tip)
 
 - **Why:** The 12:43 HKT keep left a fresh window, jobs created at or after `2026-11-09T04:15:06.858145Z`, still open. Keep sc1 unless that window has at least 50 jobs, rates below the refit v7, and the one-sided 90% lower bound of (v7 − fresh) is above 0 on isolated seeds 7 and 11, or a hash or fault breaks the tip. The same cycle scores the locked TEST version 4 gate in `docs/tank/release/sc35_main_candidate.json` without editing that file. sc40 stays the in-flight dig and is not scored.
@@ -166,6 +173,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-11-09 19:39 HKT | no tip; sc1 `ea180f6d482e` stays MAIN | offline stream `75000000`, 5400 seeds, lock `57201793` | `DIG_sc40.md`, `traces/sc40_2026-11-09/` | sc40 place label I versus sc1, H versus sc35. Release NO-GO_HARM. No post. |
 | 2026-11-09 16:45 HKT | sc1 `ea180f6d482e` kept; TESTv4 NOT YET | fresh `13ea83e8`…`a48f4f70` (n=48 in the rate); after the freeze `2d548224`…`fee9c3ae`; TEST `ec361089`…`c87f092a` (n=43) | `traces/2026-11-09_16hkt_keep.json`, `traces/2026-11-09_16hkt_test_gate.json`, and the matches, rate-jobs, board, and weak-round files beside them | Fresh-window check. Refit `live.py rate` 2270 vs v7 2090. (v7 − fresh) lower bound −540. At s = 1000, 2260 vs 2110, lower bound −580. KEEP. TEST gate G0 PASS, G1 NOT YET, G2 PASS, G3 PASS. No new MAIN tip. |
 | 2026-11-09 12:43 HKT | sc1 `ea180f6d482e` kept | fresh `d80f9b90`…`112940be` (n=48 in the rate); after the freeze `13ea83e8`…`e928204b` | `traces/2026-11-09_12hkt_keep.json` and the matches, rate-jobs, board, and weak-round files beside it | Fresh-window check. Refit `live.py rate` 2360 vs v7 2090. (v7 − fresh) lower bound −590. At s = 1000, 2360 vs 2110, lower bound −630. KEEP. No new MAIN tip. |
 | 2026-11-09 12:00 HKT | TEST sc35 version 4 `1388f59bc67d` | admission `0e54418a-ec15-5e01-ba74-1535ae18b81f`; offline stream `73000000`, 1600 seeds | `DIG_sc35_confirm.md`, `traces/sc35_confirm_2026-11-09/` | Confirmatory PASS. Place upper bound −0.0011883291671794458. TEST tip only. MAIN stays sc1 version 8. |

@@ -118,18 +118,12 @@ class Sc40Bytes(unittest.TestCase):
         self.assertEqual(refs["sc35"], hashlib.sha256(sc35.read_bytes()).hexdigest())
         self.assertEqual(doc["comparisons"][0]["role"], "primary")
         self.assertEqual(doc["comparisons"][1]["role"], "harm_report")
-        self.assertEqual(
-            check_stream(75_000_000, str(SC40), str(SC1), str(prereg), False, seeds=5400),
-            "reserved_confirmatory",
-        )
-        self.assertEqual(
-            check_stream(75_000_000, str(SC40), str(sc35), str(prereg), False, seeds=5400),
-            "reserved_confirmatory",
-        )
         with self.assertRaises(SystemExit):
-            check_stream(75_000_000, str(SC40), str(SC1), str(prereg), False, seeds=400)
-        with self.assertRaises(SystemExit):
-            check_stream(75_000_000, str(SC1), str(sc35), str(prereg), False, seeds=5400)
+            check_stream(75_000_000, str(SC40), str(SC1), str(prereg), False, seeds=5400)
+        self.assertEqual(
+            check_stream(75_000_000, str(SC40), str(SC1), str(prereg), True, seeds=5400),
+            "confirmatory_consumed",
+        )
 
 
 if __name__ == "__main__":
