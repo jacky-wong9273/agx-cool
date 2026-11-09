@@ -121,6 +121,7 @@ These are never waived and never traded for place:
   - 76M is consumed by sc41 (`docs/tank/traces/sc41_2026-11-09/`). One test against sc1, 5400 seeds. The place label is I (upper bound +0.010364193633300812). Replay needs `--allow-consumed` and is not new evidence. It is not a second look at sc40 and it is not an sc35 comparison.
   - 77M is consumed by sc42 (`docs/tank/traces/sc42_2026-11-09/`). Primary label against sc1 is I. Replay needs `--allow-consumed` and is not new evidence.
   - 78M is consumed by sc43 (`docs/tank/traces/sc43_2026-11-09/`). One test against sc1, 5400 seeds. The place label is S+ (upper bound −0.02724572431212415). Replay needs `--allow-consumed` and is not new evidence. It does not reopen 65M, 73M, 74M, 75M, 76M, or 77M.
+  - 79M is consumed by sc44 (`docs/tank/traces/sc44_2026-11-09/`). One test against sc1, 5400 seeds. The place label is H (lower bound +0.07530360834749639). Replay needs `--allow-consumed` and is not new evidence. It does not reopen 65M, 73M, 74M, 75M, 76M, 77M, or 78M.
 
 **Multiplicity.** When more than one candidate competes for one decision, use Holm across their one-sided p-values, or Bonferroni z. Report it in the verdict.
 
