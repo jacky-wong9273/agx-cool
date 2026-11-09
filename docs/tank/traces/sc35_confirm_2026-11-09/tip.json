@@ -1,0 +1,96 @@
+{
+ "account": "TEST",
+ "key": "agx_cool_test_api_key",
+ "main_key_used": false,
+ "tool": "python3 -m tank.scripted.post sc35 --post",
+ "tool_commit": "2360316e5cd2bb5b5b6d835de097146d570aaa2b",
+ "tip_go_env": "1388f59bc67d",
+ "tip_go_meaning": "First 12 hex of the verified candidate sha256. File-identity lock inside tank.scripted.post. Authorization is the PA standing instruction for this confirmatory PASS, recorded before the run in prereg.json.",
+ "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+ "notes": "TEST sc35 1388f59bc67d (tank/scripted)",
+ "file_sha256": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+ "file_bytes": 18023,
+ "precheck": {
+  "http": 200,
+  "x_request_id": "dcdd70841f324bdab398483d7a694243",
+  "tank_version": 3,
+  "tank_code_hash": "e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1",
+  "poker_version": 3,
+  "poker_code_hash_short": "799ebfe66d31"
+ },
+ "post": {
+  "http": 202,
+  "code": "admission_checking",
+  "x_request_id": "dc71e1bb01fb48db8a5b80e90c926e69",
+  "request_id": "0e54418a-ec15-5e01-ba74-1535ae18b81f",
+  "source_sha256": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+  "status_url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submission-check?source_sha256=1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5"
+ },
+ "status_poll": [
+  {
+   "http": 200,
+   "status": "checking",
+   "x_request_id": "e4019f5db13640fc8176cc4a74a9fd11"
+  },
+  {
+   "http": 200,
+   "status": "passed",
+   "x_request_id": "0ff6be68057b41819470260f7ffde9a2"
+  }
+ ],
+ "confirm": {
+  "http": 201,
+  "x_request_id": "a4f7f4a53e60498095eac57a016372eb",
+  "version": 4,
+  "code_hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+  "code_hash_short": "1388f59bc67d",
+  "created_at": "2026-11-09T04:43:20.007861+00:00",
+  "entry": {
+   "state": "active",
+   "effective": "next_round",
+   "auto_match": true
+  },
+  "request_id": "0e54418a-ec15-5e01-ba74-1535ae18b81f"
+ },
+ "version_source_check": {
+  "http": 200,
+  "url": "/api/v1/me/competitions/4e549814-238e-529f-a048-6dc71fadd109/versions/4",
+  "x_request_id": "70aed3e0038f49b4bbd8ea0685903f03",
+  "source_sha256": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+  "source_bytes": 18023,
+  "equals_candidate_file": true,
+  "notes": "TEST sc35 1388f59bc67d (tank/scripted)"
+ },
+ "me_competitions_after": {
+  "http": 200,
+  "x_request_id": "a1ebd0972bc342f5b9e60ac17d839c1b",
+  "tank_version": 4,
+  "tank_code_hash_short": "1388f59bc67d",
+  "tank_created_at": "2026-11-09T04:43:20.007861+00:00",
+  "poker_version": 3,
+  "poker_code_hash_short": "799ebfe66d31"
+ },
+ "main_unchanged_read": {
+  "http": 200,
+  "x_request_id": "02269734a61b44dfa056bb616e1eface",
+  "tank_version": 8,
+  "tank_code_hash_short": "ea180f6d482e",
+  "tank_created_at": "2026-11-06T05:01:05.564344+00:00",
+  "poker_version": 10,
+  "poker_code_hash_short": "9fb1d1cdee0b",
+  "posted": false
+ },
+ "local_runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+ "local_poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+ "budget": {
+  "tool": "python3 -m tank.scripted.checks budget --module tank/scripted/candidates/sc35.js --matches 24 --seed-base 91000000",
+  "ok": true,
+  "platform_ok": true,
+  "throws": 0,
+  "calls": 8526,
+  "seat_s_max": 0.5041602288000048,
+  "seat_s_at_600_calls": 0.4174910514342012,
+  "mean_act_ms": 0.1432120289702085,
+  "max_act_ms": 2.631469999999858
+ }
+}
