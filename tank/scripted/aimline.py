@@ -2,6 +2,8 @@
 
     python3 -m tank.scripted.aimline stage2a --paired stage2a_paired.json --out stage2a_verdict.json
     python3 -m tank.scripted.aimline localize --paired screen_A.json --trigger A
+    python3 -m tank.scripted.aimline diverge --arm-file tank/scripted/candidates/sc39a.js --trigger A \
+        --ref-file tank/scripted/candidates/sc35.js --seeds 8 --seed-base 74000000 --out diverge_A.json
 
 Rows come from ``harness.AimedLine`` via ``evaluate._compact``. Clustering is by
 seed: the four rotations of a seed share one table and one opponent draw.
@@ -149,6 +151,64 @@ def localize(rows: list[dict], arm: str) -> dict:
             "triggered_rows_changed": moved, "ok": violations == 0}
 
 
+def trigger_holds(arm: str, obs: dict, rows) -> bool:
+    """The state an arm needs before its first command can differ from sc35's (sc39.js ``exposed`` and aimedOn)."""
+    from tank.scripted.harness import AimedLine
+
+    me = obs["me"]
+    ef = me.get("effects") or {}
+    if "shield" in ef or "spawn_guard" in ef or me.get("shieldHp"):
+        return False
+    if arm != "E" and not me.get("skillCd"):
+        return False
+    rivals = obs.get("rivals") or []
+    cell = me["cell"]
+    aimed, lined = AimedLine._onto(rows, rivals, cell)
+    if arm == "D":
+        return lined
+    if arm == "B" and not aimed:
+        return any(AimedLine._onto(rows, rivals, (cell[0] + dx, cell[1] + dy))[0]
+                   for dx, dy in ((0, -1), (1, 0), (0, 1), (-1, 0)))
+    return aimed
+
+
+def diverge(arm_file: str, arm: str, ref_file: str, seeds: int, seed_base: int) -> dict:
+    """Decision-level localization. Before the first decision whose commands differ, both matches are the same
+    world, so that decision's observation must satisfy ``trigger_holds``. Covers rows the row-level check cannot,
+    since every row of this shape has trigger decisions."""
+    from tank.scripted.harness import Bot, Bridge, play
+    from tank.scripted.pool import ROSTER, draw_table, rotate
+
+    cand = Bot("sc39" + arm.lower(), str(Path(arm_file).resolve()))
+    refbot = Bot("ref", str(Path(ref_file).resolve()))
+    out = {"arm": arm, "arm_file": arm_file, "ref_file": ref_file, "seed_base": seed_base, "seeds": seeds,
+           "matches": 0, "diverged": 0, "trigger_at_divergence": 0, "obs_differ_before": 0, "violations": []}
+    bridge = Bridge()
+    try:
+        for s in range(seeds):
+            _kind, opps = draw_table(random.Random(seed_base + s), holdout=True)
+            bots = [ROSTER[o] for o in opps]
+            for r in range(4):
+                a = play(bridge, rotate([cand] + bots, r), seed_base + s, record=(r,))
+                b = play(bridge, rotate([refbot] + bots, r), seed_base + s, record=(r,))
+                out["matches"] += 1
+                ca, cb, oa, ob = a["cmds"][r], b["cmds"][r], a["obs"][r], b["obs"][r]
+                i = next((k for k in range(min(len(ca), len(cb))) if ca[k] != cb[k]), None)
+                if i is None:
+                    continue
+                out["diverged"] += 1
+                out["obs_differ_before"] += any(oa[k] != ob[k] for k in range(i + 1))
+                rows = next(o["map"] for o in reversed(oa[: i + 1]) if o.get("map"))
+                if trigger_holds(arm, oa[i], rows):
+                    out["trigger_at_divergence"] += 1
+                else:
+                    out["violations"].append({"seed": s, "rot": r, "decision": i, "tick": oa[i]["tick"]})
+    finally:
+        bridge.close()
+    out["ok"] = out["diverged"] > 0 and not out["violations"] and out["obs_differ_before"] == 0
+    return out
+
+
 def screen(arm_file: str, arm: str, ref_file: str, ref_rows_path: str, ref_side: str, seeds: int, seed_base: int,
            workers: int, check_seeds: int = 2) -> dict:
     """Arm vs stored reference rows on the same tables. Re-plays the reference on ``check_seeds`` seeds first."""
@@ -218,9 +278,81 @@ def screen(arm_file: str, arm: str, ref_file: str, ref_rows_path: str, ref_side:
     return out
 
 
+def seed_deltas(rows: list[dict]) -> dict:
+    """Per-seed mean of (cand place - ref place) over the rotations of each seed."""
+    acc = defaultdict(list)
+    for c, b in zip(rows[::2], rows[1::2]):
+        if (c["side"], b["side"]) != ("cand", "ref") or (c["seed"], c["rot"]) != (b["seed"], b["rot"]):
+            raise ValueError("rows are not cand/ref pairs")
+        acc[c["seed"]].append(c["place"] - b["place"])
+    return {s: sum(v) / len(v) for s, v in acc.items()}
+
+
+def contrast(rows_x: list[dict], rows_y: list[dict]) -> dict:
+    """Arm x minus arm y on the same tables and the same reference rows, seed-clustered."""
+    from tank.scripted.evaluate import mean, se
+
+    dx, dy = seed_deltas(rows_x), seed_deltas(rows_y)
+    if dx.keys() != dy.keys():
+        raise ValueError("arms cover different seeds")
+    d = [dx[s] - dy[s] for s in sorted(dx)]
+    m, e = mean(d), se(d)
+    return {"mean": m, "se": e, "z": m / e if e else None, "seeds": len(d)}
+
+
+def select(screens: dict, diverges: dict | None = None, n_tests: int = 5) -> dict:
+    """The stage2a_prereg.json screen rules, applied mechanically to screen summaries.
+
+    Implementation: 0 errors, 0 fallbacks, row-level localization ok (and, when given, the decision-level
+    ``diverge`` audit ok; that audit was added after the lock and can only demote an arm). Mechanism: arm
+    p_aimed below the sc35 p_aimed. Selection: lowest place delta among A, B, C passing both. Turret
+    control: D's delta must be worse than the selected arm's. Advance only if the selected delta < 0.
+    """
+    from tank.scripted.labels import decide
+
+    arms = {}
+    for a, s in sorted(screens.items()):
+        loc = s["localization"]
+        impl = s["errors"] == 0 and s["fallbacks"] == 0 and loc["ok"]
+        dv = (diverges or {}).get(a)
+        if dv is not None:
+            impl = impl and dv["ok"]
+        arms[a] = {
+            "mean_delta": s["mean_delta"], "se_delta": s["se_delta"],
+            "implementation_ok": impl,
+            "row_localization": {"quiet_rows": loc["quiet_rows"], "quiet_violations": loc["quiet_violations"],
+                                 "vacuous": loc["quiet_rows"] == 0},
+            "decision_localization": None if dv is None else {k: dv[k] for k in (
+                "matches", "diverged", "trigger_at_divergence", "obs_differ_before", "ok")},
+            "mechanism_improves": bool(s["mechanism"]["improves"]),
+            "label": decide(s["mean_delta"], s["se_delta"], confirmatory=False, n_tests=n_tests)
+            if impl else {"label": "II", "why": "implementation check failed"},
+        }
+    eligible = [a for a in "ABC" if a in arms and arms[a]["implementation_ok"] and arms[a]["mechanism_improves"]]
+    out = {"arms": arms, "eligible": eligible, "selected": None, "turret_control": None, "decision": "NO-GO"}
+    if not eligible:
+        out["reason"] = "no arm among A, B, C passes the implementation and mechanism gates"
+        return out
+    sel = min(eligible, key=lambda a: arms[a]["mean_delta"])
+    out["selected"] = sel
+    d = arms.get("D")
+    out["turret_control"] = {"d_delta": None if d is None else d["mean_delta"],
+                             "selected_delta": arms[sel]["mean_delta"],
+                             "ok": d is not None and d["implementation_ok"] and d["mean_delta"] > arms[sel]["mean_delta"]}
+    if not out["turret_control"]["ok"]:
+        out["reason"] = "turret information not supported: the turret-blind control D is not worse than the selected arm"
+    elif not arms[sel]["mean_delta"] < 0:
+        out["reason"] = "selected arm's screen delta is not below 0"
+    else:
+        out["decision"] = "ADVANCE"
+        out["reason"] = f"arm {sel} goes to a separately preregistered confirmatory test"
+    return out
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("mode", choices=("stage2a", "localize", "screen"))
+    p.add_argument("mode", choices=("stage2a", "localize", "screen", "diverge", "select"))
+    p.add_argument("--dir", help="select: directory holding screen_{A..E}.json and diverge_{A..E}.json")
     p.add_argument("--paired")
     p.add_argument("--trigger", choices=sorted(TRIGGERS))
     p.add_argument("--arm-file")
@@ -237,6 +369,30 @@ def main(argv=None) -> int:
         check_stream(a.seed_base, a.arm_file, a.ref_file, None, False)
         out = screen(a.arm_file, a.trigger, a.ref_file, a.paired, a.ref_side, a.seeds, a.seed_base, a.workers)
         print(json.dumps({k: v for k, v in out.items() if k != "rows"}, indent=1))
+        if a.out:
+            Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
+        return 0
+    if a.mode == "select":
+        d = Path(a.dir)
+        full = {x: json.loads((d / f"screen_{x}.json").read_text()) for x in "ABCDE" if (d / f"screen_{x}.json").exists()}
+        dv = {x: json.loads((d / f"diverge_{x}.json").read_text()) for x in full if (d / f"diverge_{x}.json").exists()}
+        out = select(full, dv)
+        out["contrasts_report_only"] = {f"{x}-{y}": contrast(full[x]["rows"], full[y]["rows"])
+                                        for x, y in (("B", "A"), ("C", "A"), ("D", "A"), ("D", "B"), ("E", "A"))
+                                        if x in full and y in full}
+        out["guardrails_report_only"] = {x: {k: v["arm"] - v["ref"] for k, v in s["guardrails"].items()}
+                                         for x, s in full.items()}
+        out["mechanism_report_only"] = {x: s["mechanism"] for x, s in full.items()}
+        print(json.dumps(out, indent=1))
+        if a.out:
+            Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
+        return 0
+    if a.mode == "diverge":
+        from tank.scripted.evaluate import check_stream
+
+        check_stream(a.seed_base, a.arm_file, a.ref_file, None, False)
+        out = diverge(a.arm_file, a.trigger, a.ref_file, a.seeds, a.seed_base)
+        print(json.dumps(out, indent=1))
         if a.out:
             Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
         return 0

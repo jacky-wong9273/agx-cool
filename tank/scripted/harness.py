@@ -590,6 +590,7 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
     aimline = [AimedLine() for _ in range(4)]
     cmd_hash = [hashlib.sha256() for _ in range(4)]
     recorded: dict[int, list] = {s: [] for s in record}
+    recorded_cmds: dict[int, list] = {s: [] for s in record}
     while m.tick < m.max_ticks:
         for seat in m.begin():
             obs = m.observation(seat)
@@ -698,9 +699,11 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
             if obs.get("first") and out.get("loadout") in LOADOUTS:
                 m.tanks[seat].skill = out["loadout"]
             m.tanks[seat].queue = sanitize_commands(out.get("commands"), obs)
-            cmd_hash[seat].update(
-                json.dumps([m.tick, m.tanks[seat].skill, m.tanks[seat].queue], separators=(",", ":")).encode()
-            )
+            step = json.dumps([m.tick, m.tanks[seat].skill, m.tanks[seat].queue], separators=(",", ":"))
+            if seat in recorded:
+                # The engine consumes the queue in place, so keep the serialized copy.
+                recorded_cmds[seat].append(step)
+            cmd_hash[seat].update(step.encode())
         cx = m.size // 2
         for s, t in enumerate(m.tanks):
             if not t.alive:
@@ -845,6 +848,7 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
     out = {"src": src, "match_seed": seed, "ticks": m.tick, "seats": seats}
     if record:
         out["obs"] = recorded
+        out["cmds"] = recorded_cmds
     return out
 
 

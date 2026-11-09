@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from tank.scripted.aimline import localize, ratios, stage2a, totals
+from tank.scripted.aimline import contrast, localize, ratios, select, stage2a, totals
 
 
 def row(seed, rot, side="cand", place=2.0, dec=100, aimed=0, lined=0, clear=0, la=0, ll=0, lc=0, losses=0, pre=0,
@@ -94,6 +94,64 @@ class Localize(unittest.TestCase):
         rows = [row(0, 0, lined=3, cmd="x"), row(0, 0, side="ref", cmd="q")]
         self.assertFalse(localize(rows, "A")["ok"])
         self.assertTrue(localize(rows, "D")["ok"])
+
+
+def summary(delta, se=0.02, improves=True, errors=0, loc_ok=True, quiet=0):
+    return {"mean_delta": delta, "se_delta": se, "errors": errors, "fallbacks": 0,
+            "localization": {"ok": loc_ok, "quiet_rows": quiet, "quiet_violations": 0 if loc_ok else 1},
+            "mechanism": {"improves": improves}}
+
+
+class Select(unittest.TestCase):
+    def screens(self, **over):
+        s = {"A": summary(-0.0175), "B": summary(-0.019375), "C": summary(0.146875, improves=False),
+             "D": summary(-0.03125), "E": summary(0.05)}
+        s.update(over)
+        return s
+
+    def test_turret_blind_control_better_stops_the_shape(self):
+        out = select(self.screens())
+        self.assertEqual(out["eligible"], ["A", "B"])
+        self.assertEqual(out["selected"], "B")
+        self.assertFalse(out["turret_control"]["ok"])
+        self.assertEqual(out["decision"], "NO-GO")
+        self.assertIn("turret", out["reason"])
+
+    def test_d_is_never_selected_even_when_best(self):
+        out = select(self.screens(D=summary(-0.2)))
+        self.assertNotEqual(out["selected"], "D")
+        self.assertEqual(out["decision"], "NO-GO")
+
+    def test_advance_needs_d_worse_and_selected_below_zero(self):
+        self.assertEqual(select(self.screens(D=summary(0.01)))["decision"], "ADVANCE")
+        out = select(self.screens(A=summary(0.004), B=summary(0.002), D=summary(0.01)))
+        self.assertEqual(out["decision"], "NO-GO")
+        self.assertIn("not below 0", out["reason"])
+
+    def test_failed_implementation_check_labels_ii_and_blocks_selection(self):
+        out = select(self.screens(B=summary(-0.05, loc_ok=False), D=summary(0.01)))
+        self.assertEqual(out["arms"]["B"]["label"]["label"], "II")
+        self.assertEqual(out["selected"], "A")
+        dv = {"A": {"ok": False, "matches": 4, "diverged": 4, "trigger_at_divergence": 3, "obs_differ_before": 0}}
+        out = select(self.screens(D=summary(0.01)), dv)
+        self.assertFalse(out["arms"]["A"]["implementation_ok"])
+        self.assertEqual(out["selected"], "B")
+
+    def test_vacuous_row_localization_is_flagged(self):
+        out = select(self.screens())
+        self.assertTrue(out["arms"]["A"]["row_localization"]["vacuous"])
+
+    def test_screen_labels_never_promote(self):
+        out = select(self.screens(D=summary(-0.2, se=0.01)))
+        self.assertTrue(all(not a["label"].get("promotable") for a in out["arms"].values()))
+        self.assertEqual(out["arms"]["C"]["label"]["label"], "H")
+
+    def test_contrast_is_paired_by_seed(self):
+        x = [row(0, 0, place=1.0), row(0, 0, side="ref", place=2.0), row(1, 0, place=2.0), row(1, 0, side="ref", place=2.0)]
+        y = [row(0, 0, place=2.0), row(0, 0, side="ref", place=2.0), row(1, 0, place=2.0), row(1, 0, side="ref", place=2.0)]
+        c = contrast(x, y)
+        self.assertAlmostEqual(c["mean"], -0.5)
+        self.assertEqual(c["seeds"], 2)
 
 
 if __name__ == "__main__":

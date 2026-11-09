@@ -6,13 +6,16 @@ Needs node; about 40 s.
 from __future__ import annotations
 
 import hashlib
+import json
+import random
 import re
 import unittest
 from pathlib import Path
 
-from tank.scripted.aimline import localize
+from tank.scripted.aimline import diverge, localize
 from tank.scripted.evaluate import paired
-from tank.scripted.harness import Bot, Pool
+from tank.scripted.harness import Bot, Bridge, Pool, play
+from tank.scripted.pool import ROSTER, draw_table
 
 HERE = Path(__file__).resolve().parents[1]
 C = HERE / "candidates"
@@ -76,6 +79,27 @@ class Engine(unittest.TestCase):
         loc = localize(on["rows"], "A")
         self.assertTrue(loc["ok"], loc)
         self.assertEqual(sum(r["errors"] for r in on["rows"]), 0)
+
+    def test_first_divergence_sits_on_a_trigger_decision(self):
+        out = diverge(str(C / "sc39a.js"), "A", str(C / "sc35.js"), 1, 74_000_000)
+        self.assertTrue(out["ok"], out)
+        self.assertEqual(out["obs_differ_before"], 0)
+        self.assertEqual(out["trigger_at_divergence"], out["diverged"])
+        self.assertGreater(out["diverged"], 0)
+
+    def test_recorded_commands_are_snapshots(self):
+        _kind, opps = draw_table(random.Random(74_000_000), holdout=True)
+        bots = [ROSTER[o] for o in opps]
+        b = Bridge()
+        try:
+            res = play(b, [Bot("ref:sc35", str(C / "sc35.js"))] + bots, 74_000_000, record=(0,))
+        finally:
+            b.close()
+        cmds = res["cmds"][0]
+        self.assertEqual(len(cmds), len(res["obs"][0]))
+        self.assertTrue(all(json.loads(c)[2] for c in cmds[1:]))
+        h = hashlib.sha256("".join(cmds).encode()).hexdigest()[:16]
+        self.assertEqual(h, res["seats"][0]["cmd_hash"])
 
 
 if __name__ == "__main__":
