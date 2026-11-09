@@ -957,6 +957,9 @@ function load(slot, file, params, seed) {
   sandbox.__postStarKitHp2 = 0;
   sandbox.__sc41Exit = 0;
   sandbox.__sc41StarHold = 0;
+  sandbox.__sc42Exit = 0;
+  sandbox.__sc42BankedSuppress = 0;
+  sandbox.__sc42StarHold = 0;
   sandbox.__guardFireExpect = 0;
   sandbox.__guardBlankExpect = 0;
   sandbox.__guardRedirectExpect = 0;
@@ -1079,6 +1082,9 @@ rl.on("line", (line) => {
         postStarKitHp2: s.sandbox.__postStarKitHp2 || 0,
         sc41Exit: s.sandbox.__sc41Exit || 0,
         sc41StarHold: s.sandbox.__sc41StarHold || 0,
+        sc42Exit: s.sandbox.__sc42Exit || 0,
+        sc42BankedSuppress: s.sandbox.__sc42BankedSuppress || 0,
+        sc42StarHold: s.sandbox.__sc42StarHold || 0,
       });
     } else if (msg.op === "close") {
       reply({ ok: true });

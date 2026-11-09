@@ -193,8 +193,10 @@ class Streams(unittest.TestCase):
         st = {e["base"]: e["status"] for e in reg["bases"]}
         self.assertEqual(st[75_000_000], "confirmatory_consumed")
         self.assertEqual(st[73_000_000], "confirmatory_consumed")
+        self.assertEqual(st[74_000_000], "exploration")
         self.assertEqual(st[65_000_000], "exploration")
         self.assertEqual(st[76_000_000], "confirmatory_consumed")
+        self.assertEqual(st[77_000_000], "reserved_confirmatory")
 
 
 if __name__ == "__main__":
