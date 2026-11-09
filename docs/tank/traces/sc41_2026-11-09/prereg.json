@@ -1,0 +1,132 @@
+{
+  "locked_before_run": true,
+  "cycle": "2026-11-09",
+  "role": "sc41 confirmatory measurement on stream 76000000",
+  "authority": "Expert DESIGN plus the locked AD soft-shape. This job does not post MAIN or TEST, does not merge, and does not submit to the platform.",
+  "parent": "1372fd7769ab82208c809114e2287207a9ac6249",
+  "parent_note": "origin/main at the cut. The instruction named 1372fd7769ab82208c809114e2287207a9ac6249, and origin/main was that commit.",
+  "branch": "cursor/tank-sc41-star-exit-cd1c",
+  "closes_family": false,
+  "candidate_sha256": "b626080f212e70ad133c2079121077a5180635a2db7c9b9ed9825daccbc7ad8a",
+  "reference_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "seed_base": 76000000,
+  "seeds": 5400,
+  "candidate": {
+    "path": "tank/scripted/candidates/sc41.js",
+    "sha256": "b626080f212e70ad133c2079121077a5180635a2db7c9b9ed9825daccbc7ad8a",
+    "bytes": 20469,
+    "base": "tank/scripted/candidates/sc1.js, identical to tank/runscript.js",
+    "helpers": {
+      "source_commit": "4c6497fd2bb560c9b9e8e308399098727b7c95be",
+      "source_file": "tank/scripted/candidates/sc39d.js",
+      "copied_via": "the same function text sc40 copied, verified equal to sc39d.js on this parent",
+      "aimedOn_sha256": "d92f2e22295475da27a687d5dc6fb1b77e56d681884517d44a90dedab3edec48",
+      "aimedOn_bytes": 227,
+      "exitAimed_sha256": "ad8906d2b35d16e41780055e5380433fb4aa750f3560359dc1fad5583388c763",
+      "exitAimed_bytes": 801
+    },
+    "behaviour": "sc1 plus aimedOn and exitAimed. speech sc41. aimGuard 1, aimR 2, aimAvoid 0, aimRace 0, aimBlind 1, aimCdGate 1. ammoSteps stays 999. starSteps stays 27. starRace stays 0. lineStep, repair*, and fire* stay at the sc1 values. The exit runs only while naked, shieldHp 0, skillCd > 0, and not spawn-guarded, and only after shootIfLined. It is skipped when pickup('star')[0] has a route whose dist is <= starSteps. Two count-only assignments, __sc41Exit and __sc41StarHold, do not queue a command.",
+    "gate": "if (exposed) { const starPu = pickup(game, 'star')[0]; let takingStar = false; if (starPu) { const scell = cellOf(starPu); const sr = route(me, game, me.cell, atCell(scell), avoid); takingStar = !!sr && sr.dist <= P.starSteps; } if (!takingStar) { const A = aimedOn(game, rivals, me.cell[0], me.cell[1]); if (A.length && exitAimed(...)) { __sc41Exit++; return; } } else if (aimedOn(...).length) __sc41StarHold++; aimAvoid loop unchanged from sc40 and inert at aimAvoid 0 }"
+  },
+  "comparisons": [
+    {
+      "name": "sc1",
+      "role": "primary",
+      "path": "tank/scripted/candidates/sc1.js",
+      "reference_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+      "bytes": 17027
+    }
+  ],
+  "not_compared": {
+    "sc35": "TEST version 4 sha256 1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5, ammoSteps 16. Not run. An sc35 comparison would be ammo-confounded and is not a pass bar and not a family close.",
+    "sc40": "Bytes exist on PR 179 head 4268adb6f0eb814936561a7b75795ee3dd24db2f, sha256 5f302cc7af14226cac0735d9ad64aba34442862d84739f3b4819fdd4586a1daa. Not played on this stream. A match against sc40 would be a second confirmatory and is not locked here."
+  },
+  "metric": {
+    "name": "place",
+    "sign": "cand minus ref",
+    "better": "negative",
+    "scale": "1 best, 4 worst",
+    "cluster": "one seed is the mean of its four rotation deltas. Rotations are not four samples.",
+    "se": "sample standard deviation of the seed means, divisor n-1, divided by sqrt(n). tank.scripted.evaluate.se and tank.scripted.sc41_score.cluster.",
+    "z": 1.645,
+    "z_source": "tank.scripted.engine.constants.V812A_PICK_Z and tank.scripted.labels.Z",
+    "upper_bound": "mean + 1.645 * se",
+    "lower_bound": "mean - 1.645 * se"
+  },
+  "sample_size": {
+    "seeds": 5400,
+    "planning_sd": 0.44138757910420257,
+    "planning_sd_source": "Recomputed on this parent from docs/tank/traces/sc39_aimline_2026-11-09/screen_D.json, n=400 seed means of (sc39d place - sc35 place), stream 74000000. Sample SD uses divisor n-1. The stored SE 0.022069378955210127 matches sd/sqrt(400). sc40 locked 0.44138757910420254 from the same SE; the last digits are the same recomputation. Exploratory variance only. It is not a prior and it is not updated from stream 76000000.",
+    "smallest_effect": 0.015,
+    "smallest_effect_reason": "The same 0.015 place effect sc40 locked: half of the exploratory sc39d point estimate 0.03125, rounded to a thousandth of a place. Not retuned after the run.",
+    "alpha": 0.05,
+    "power": 0.8,
+    "z_alpha": 1.645,
+    "z_beta": 0.8416,
+    "n_formula": "(z_alpha + z_beta)^2 * sd^2 / effect^2",
+    "n_required": 5353.89137966444,
+    "n_locked": 5400,
+    "no_resize": "5400 is fixed. A larger or smaller observed SE does not add or drop seeds."
+  },
+  "multiplicity": {
+    "primary_tests": 1,
+    "n_tests_passed_to_labels_decide": 1,
+    "holm": "not applied. There is no second place test.",
+    "sc35": "not run",
+    "sc40": "not run",
+    "sc39_arms": "A-E are not retested on this stream."
+  },
+  "rules": {
+    "primary_label": "tank.scripted.labels.decide(mean, se, confirmatory=True, n_tests=1, cmd_identical=(cmd_hash differs on 0 rows)) on sc41 versus sc1.",
+    "S+": "upper bound < 0 and commands are not identical. This is the only place pass. UB = 0 is not a pass.",
+    "H": "lower bound > 0. Demonstrated harm versus sc1. nominal versus fw follows labels.decide with n_tests=1. H is NO-GO_HARM. closes_family stays false.",
+    "I": "neither bound excludes 0, or the place difference is exactly 0. Inconclusive. Not a pass and not proof of safety.",
+    "II": "cmd_hash agrees on every paired row versus sc1. No place result can pass.",
+    "early_naked": "tank.scripted.labels.early_noninferiority on the seed means of (cand flag - ref flag), margin 0.01. A flag (upper bound >= 0.01) does not change the place label. It blocks PASS.",
+    "stars": "Descriptive, not a place label. Delta is cand stars minus sc1 stars, same seed cluster and z. stars_down is upper bound < 0. That blocks PASS even when the place label is S+. sc40's star upper bound -0.06334285139931309 is the recorded example of a clear loss, not a magnitude that a smaller clear loss can pass under. An upper bound >= 0 is not stars_down.",
+    "lever": "PASS needs sc41_exit > 0, sc41_star_hold > 0, at least one row whose cmd_hash differs, and at least one row whose outcome differs. sc41_exit counts an exitAimed return on the not-taking-star branch. sc41_star_hold counts a skipped exit while aimedOn at radius 2 is non-empty and the star route is within starSteps. The hold count does not require that exitAimed would have found a safe step. The reference must stay at 0 on both counters.",
+    "faults": "errors and fallbacks must be 0 on both sides. A positive count is NO-GO.",
+    "runtime": "docs/tank/traces/sc41_2026-11-09/budget.json sha256 ac825bbfc3f192730dbdc6dce8b2ac8d4e111a9f215fda2e26968c3e9372797d, source_bytes 20469, checks.ok true, seed base 91000000, 24 matches. A budget that is not ok is NO-GO.",
+    "agreement": "Recomputed mean, SE, and upper bound must match the harness fields within relative tolerance 1e-12, or exactly when both are 0. Disagreement is a broken run, not a result.",
+    "rows": "Exactly 5400 seeds, indexes 0..5399, four rotations, two sides, 43200 compact rows."
+  },
+  "stopping": "Run the locked sc1 comparison once, to 5400 seeds. Do not stop, extend, or add sc35 or sc40 from a partial. A file with fewer than 43200 rows is not a result; delete it and rerun that same command. The first complete file is the result.",
+  "archive": "The harness --out JSON is hashed. Its rows are stored as JSONL shards rows-0000-0899 through rows-4500-5399 under paired/sc1. The split is a fixed seed partition so a shard stays under the 100MB git limit. It is not a stopping rule.",
+  "commands": [
+    "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc41.js --ref tank/scripted/candidates/sc1.js --seeds 5400 --min-seeds 5400 --seed-base 76000000 --workers 4 --prereg docs/tank/traces/sc41_2026-11-09/prereg.json --out /tmp/sc41-76m/paired_sc1.full.json"
+  ],
+  "harness": {
+    "module": "tank.scripted.evaluate paired",
+    "workers": 4,
+    "workers_reason": "nproc is 4 and the sc40 confirmatory used 4. Worker count is not a lever.",
+    "holdout": "default true. Do not pass --no-holdout or --force-holdout.",
+    "maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+    "min_seeds": 5400
+  },
+  "go": "PASS only when the primary label is S+, faults are 0, the budget is ok, the command hash differs on at least one row, the outcome differs on at least one row, the early-naked flag is down, the star upper bound is >= 0, sc41_exit > 0, and sc41_star_hold > 0. PASS means PA may TEST-tip these bytes. It does not authorize a MAIN tip, a TEST tip from this agent, or a post.",
+  "no_go": "NO-GO for faults, a failed budget, a broken run, or identical commands. NO-GO_HARM when the place lower bound versus sc1 is above 0. INCONCLUSIVE when the primary label is I. NO-GO_STARS when the place label is S+ and the star upper bound is below 0. BLOCKED when the place label is S+ and an early-naked flag is up or the lever counts are zero. closes_family is false on every status.",
+  "tip": {
+    "main": false,
+    "test": false,
+    "note": "This agent does not tip. MAIN stays sc1 version 8 ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf. TEST stays sc35 version 4 1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5."
+  },
+  "rollback": "Do not edit tank/runscript.js or poker/runscript.js. Do not post MAIN or TEST. Do not merge. 75000000 stays confirmatory_consumed.",
+  "not_evidence": [
+    "the sc39 screen point estimates",
+    "the sc40 75M place result, which is a different candidate on a consumed stream",
+    "any match on stream 65000000 or 74000000",
+    "live MAIN ratings"
+  ],
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "not_in_this_dig": [
+    "MAIN or TEST posts",
+    "merges",
+    "tank/runscript.js edits",
+    "poker/runscript.js edits",
+    "weight-space edits",
+    "stream 75000000",
+    "an sc35 comparison",
+    "an sc40 comparison",
+    "a follow-on design"
+  ]
+}
