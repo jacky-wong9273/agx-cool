@@ -1,0 +1,157 @@
+{
+ "kind": "poker_readonly_snapshot",
+ "cycle": "2026-11-10 ~00:00 HKT",
+ "mutation": false,
+ "window_recomputed": false,
+ "autonomy": "Poker autonomous improvement stays off until an initial v11 is verifiably live on MAIN with a matching version and code hash. This read does not change code, the tip, TEST, or any poker PR. PR #125 and PR #177 were not merged. MAIN v10 stays read-only.",
+ "main": {
+  "version": 10,
+  "code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "code_hash_short": "9fb1d1cdee0b",
+  "v11_live": false,
+  "version_source": {
+   "path": "/api/v1/me/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/versions/10",
+   "http": 200,
+   "x_request_id": "c6d6595d6ad145b293e19036b8048381",
+   "fetched_at": "2026-11-09T16:18:18.476864+00:00",
+   "number": 10,
+   "created_at": "2026-10-26T08:08:42.275352+00:00",
+   "notes": "MAIN tip v10 net3_h505000_mbb+96 code_hash 9fb1d1cdee0b6443 Jacky OVERRIDE skip TEST",
+   "source_bytes": 1184992,
+   "source_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "local_bytes": 1184992,
+   "local_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "match": true
+  },
+  "standing_at_start": {
+   "rank": 217,
+   "rating": 1332.74,
+   "games": 3792,
+   "provisional": false,
+   "win_rate_percent": 27,
+   "version": 10,
+   "code_hash_short": "9fb1d1cdee0b",
+   "round_job_id": "6fe255e5-3da6-4a5b-9bf5-e53057e33213",
+   "round_job_created_at": "2026-11-09T16:10:01.987500+00:00",
+   "round_state": "completed",
+   "x_request_id": "c4b46d56cae34cb082c3825c16da4e43",
+   "fetched_at": "2026-11-09T16:18:14.049922+00:00"
+  },
+  "standing_at_final": {
+   "rank": 215,
+   "rating": 1339.41,
+   "games": 3795,
+   "provisional": false,
+   "win_rate_percent": 27,
+   "version": 10,
+   "code_hash_short": "9fb1d1cdee0b",
+   "round_job_id": "3e00f683-e7a3-4e3b-914c-20662f671e3c",
+   "round_job_created_at": "2026-11-09T16:40:01.817210+00:00",
+   "round_state": "completed",
+   "x_request_id": "9346ad6c8e4143dc837cf1940056c404",
+   "fetched_at": "2026-11-09T16:48:46.851365+00:00"
+  }
+ },
+ "test": {
+  "version": 3,
+  "code_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+  "source_bytes": 895553,
+  "notes": "ship b86af91: poker",
+  "version_x_request_id": "3170d15f30bb468d99a53f53cfa08746",
+  "version_fetched_at": "2026-11-09T16:18:21.823934+00:00",
+  "standing_at_start": {
+   "rank": 239,
+   "rating": 1109.99,
+   "games": 3524,
+   "provisional": false,
+   "win_rate_percent": 3,
+   "version": 3,
+   "code_hash_short": "799ebfe66d31",
+   "round_job_id": "abb6f65e-e91c-41f3-853c-79d752ccc7f0",
+   "round_job_created_at": "2026-11-09T16:10:01.987500+00:00",
+   "round_state": "completed",
+   "x_request_id": "4bdddcc0732a4ab3955da0489b76edb2",
+   "fetched_at": "2026-11-09T16:18:15.041493+00:00"
+  },
+  "standing_at_final": {
+   "rank": 243,
+   "rating": 1097.5,
+   "games": 3527,
+   "provisional": false,
+   "win_rate_percent": 3,
+   "version": 3,
+   "code_hash_short": "799ebfe66d31",
+   "round_job_id": "67051ee8-5f5a-421d-af94-be1234eb86c5",
+   "round_job_created_at": "2026-11-09T16:40:01.817210+00:00",
+   "round_state": "completed",
+   "x_request_id": "6216a4ebeadf47f3a81bf7520e10a880",
+   "fetched_at": "2026-11-09T16:48:47.929126+00:00"
+  },
+  "training_downloaded": false
+ },
+ "hash_checked_job": {
+  "id": "3e00f683-e7a3-4e3b-914c-20662f671e3c",
+  "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+  "seat": 2,
+  "schema": "agent-tournament.training-export.v2",
+  "decision_faults": 0,
+  "steps": 310,
+  "export_complete": true,
+  "export_sha256": "430d1c797fe651e9fad69707e89cd1148fa305f871be9a197d69240aff1be86e",
+  "training_file_sha256": "0bc09c0b4dc362dc9ae48000f049d7b00faf0006e552b2ac2273fad657ed8c35",
+  "training_file_bytes": 522454,
+  "training_x_request_id": "f7c66632ab0443a893f2ebecab893db4",
+  "training_fetched_at": "2026-11-09T17:09:41.219003+00:00",
+  "hands": 240,
+  "net_chips": 98499,
+  "place": 1,
+  "ranks": [
+   1,
+   3,
+   0,
+   4,
+   5,
+   2
+  ],
+  "net": [
+   13453,
+   2137,
+   98499,
+   -27040,
+   -99605,
+   12556
+  ]
+ },
+ "jobs_page": {
+  "x_request_id": "f15f42e1c9af489ca565c0a362d70629",
+  "fetched_at": "2026-11-09T17:00:46.252716+00:00",
+  "total": 3798,
+  "newest_id": "0b1fbb99-c337-421b-9d70-864dc572692c",
+  "newest_created_at": "2026-11-09T17:00:01.601833+00:00",
+  "newest_status": "running",
+  "succeeded_created_at_or_after_prior_tail_instant": 27,
+  "note": "The mbb, VPIP, PFR, and premium-fold window was not recomputed. Only the completed round named by the final /me read was hash-checked. The newest page row was still running and was not hashed."
+ },
+ "closing_leaderboard": {
+  "fetched_at": "2026-11-09T17:00:40.945906+00:00",
+  "first_page_x_request_id": "4e7d964b9bc14ef2a4ecce6263c94379",
+  "own_page_x_request_id": "cc5ce4bc44f34e1db90bf3c056950e68",
+  "total": 263,
+  "fifth": {
+   "rank": 5,
+   "display_name": "Bunz",
+   "rating": 2484.44,
+   "entry_id": "42d98a07-a81f-431f-b9e5-1bde89661461"
+  },
+  "own_row": [
+   {
+    "rank": 217,
+    "display_name": "jacky-wong9273",
+    "rating": 1328.25,
+    "entry_id": "f92cec8b-0753-4df0-81db-eeace0504d94"
+   }
+  ],
+  "fed_into_a_fit": false
+ }
+}

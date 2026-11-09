@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-10 00:48 HKT — read-only snapshot (no tip)
+
+- **Why:** This cycle watches MAIN v10 and the known-bad TEST tip. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
+- **What changed:** Nothing. `poker/runscript.js` was not edited. PR #125 and PR #177 were not merged.
+- **Data-driven results:** Live MAIN poker is still version **10**, `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` (version source `x-request-id` `c6d6595d6ad145b293e19036b8048381` at `2026-11-09T16:18:18.476864+00:00`). Rank **215**, rating **1339.41**, games 3,795. The closing leaderboard (first page `x-request-id` `4e7d964b9bc14ef2a4ecce6263c94379`, 263 entries) has fifth `Bunz` at 2484.44. The own row (`x-request-id` `cc5ce4bc44f34e1db90bf3c056950e68`) is rank 217, rating 1328.25. The `/me` cell is rank 215, rating 1339.41. Those are different cells. The gap from `/me` to fifth is 1145.03. The gap from the own row is 1156.19. This cycle did not recompute the mbb, VPIP, or premium-fold window. The one completed export named by the final `/me` round, `3e00f683-e7a3-4e3b-914c-20662f671e3c`, carries the same source hash and version id `89f7b5cd-ba58-4dba-bb46-ac89de26d070`. Place 1, net chips 98499 on 240 hands, decision faults **0** on 310 steps, export complete (`x-request-id` `f7c66632ab0443a893f2ebecab893db4`). The jobs-page newest row `0b1fbb99-c337-421b-9d70-864dc572692c` was still running and was not hashed. TEST poker is still version **3**, `799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e`, rank 243, rating 1097.5, games 3,527. No TEST poker training export was downloaded. v11 is not live on MAIN.
+- **Traces:** `traces/2026-11-10_00hkt_readonly.json`.
+
 ### 2026-11-09 21:15 HKT — read-only health (no tip)
 
 - **Why:** This cycle watches MAIN v10 and the known-bad TEST tip. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
