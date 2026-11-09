@@ -1,5 +1,5 @@
 {
- "note": "Rendered by tank/scripted/build.py. Nothing here has been posted. Posting needs Jacky's tip-go.",
+ "note": "Rendered by tank/scripted/build.py. Posting needs a tip-go. sc43 was posted to the TEST tank entry; see docs/tank/traces/sc43_2026-11-09/tip.json. This file does not post to MAIN.",
  "candidates": {
   "controller_transfer": {
    "file": "tank/scripted/candidates/controller_transfer.js",
@@ -127,6 +127,34 @@
     "coverWait": 1
    },
    "tuned_from": "docs/tank/traces/sc1_params.json"
+  },
+  "sc43": {
+   "file": "tank/scripted/candidates/sc43.js",
+   "sha256": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "bytes": 17524,
+   "source": "sc43",
+   "budget": {
+    "calls": 8126,
+    "throws": 0,
+    "mean_act_ms": 0.15795300775288923,
+    "max_act_ms": 2.042626999999797,
+    "seat_s_max": 0.509948759999969,
+    "seat_s_at_600_calls": 0.46032110712832197,
+    "ok": true,
+    "platform_ok": true
+   },
+   "checks": {
+    "source": true,
+    "init": true,
+    "act": true,
+    "seat": true,
+    "seat_at_600_calls": true,
+    "bar_3s": true,
+    "no_throws": true
+   },
+   "budget_bar": "tip bar (3 s seat at 600 calls)",
+   "budget_from": "docs/tank/traces/sc43_2026-11-09/budget.json",
+   "ok": true
   }
  }
 }
