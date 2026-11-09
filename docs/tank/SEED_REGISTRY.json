@@ -24,6 +24,7 @@
     {"base": 74000000, "status": "exploration", "use": "sc39 aimed-line Stage 2a counters (sc35 vs sc1) and the five-arm screen (each arm vs sc35), seeds 0-399; decision-level divergence audits on seeds 0-7. docs/tank/traces/sc39_aimline_2026-11-09/"},
     {"base": 75000000, "status": "confirmatory_consumed", "use": "sc40 vs sc1, 5400 seeds, prereg lock 5720179324231e23f2d2ca672ba80e5a42a52dac, verdict docs/tank/traces/sc40_2026-11-09/verdict.json. Primary label I. sc35 comparison H. Not new evidence on replay."},
     {"base": 76000000, "status": "confirmatory_consumed", "use": "sc41 vs sc1, 5400 seeds, prereg lock f836d0b7049846a4e680ccd9783e73ca56fb529f, prereg sha256 45cdacd59b94b20f5ffc3d17dbf7ab09210df8d8495c037ef3a161eab92912ea, verdict docs/tank/traces/sc41_2026-11-09/verdict.json. Primary label I. Stars upper bound +0.016459353389542984. Not new evidence on replay."},
+    {"base": 77000000, "status": "reserved_confirmatory", "use": "sc42 vs sc1, 5400 seeds, prereg docs/tank/traces/sc42_2026-11-09/prereg.json. Single confirmatory use. Streams 65000000, 73000000, 74000000, 75000000 and 76000000 are not reopened by this row."},
     {"base": 91000000, "status": "used", "use": "checks budget RECORD_SEED_BASE (runtime only, not a place measurement)"},
     {"base": 92000000, "status": "used", "use": "tests/test_scripted.py recorded controller calls"}
   ]
