@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-10 04:50 HKT — sc1 KEEP, TESTv5 gate NOT YET (no tip)
+
+- **Why:** The 00:48 HKT keep left a fresh window, jobs created at or after `2026-11-09T16:20:29.073486Z`, still open. Keep sc1 unless that window has at least 50 jobs, rates below the refit v7, and the one-sided 90% lower bound of (v7 − fresh) is above 0 on isolated seeds 7 and 11, or a hash or fault breaks the tip. The same cycle locks and then scores the sc43 TEST version 5 gate. sc44 is in flight and is not scored.
+- **What changed:** Docs only, plus the new locked gate file `docs/tank/release/sc43_main_candidate.json`. That file was committed and pushed before any TEST version 5 window was scored, and its gate blocks were not edited afterward. `tank/runscript.js` and `poker/runscript.js` were not edited. The sc35 gate, the rollback blob, and `SEED_REGISTRY.json` were not edited. MAIN and TEST were not tipped. The sc44 agent was not contacted.
+- **Data-driven results:** Fresh n=49, short of 50. Isolated point rating **2140** against refit v7 **2100** (s = 900). The one-sided 90% lower bound of (v7 − fresh) is **−390** on seed 7 and **−400** on seed 11. Rule B does not fire. **KEEP.** At s = 1000 the same window is 2130 against this board’s v7 of 2120, and that bound is −400 and −410. The four-block lower bound of (full sc1 − v7) is −70 on seed 7 and −40 on seed 11. That is sensitivity. It is not a new victory, and the recorded first-50 gate stays v7 2120 versus sc1 3200. This board’s first 50 rates 3190. Replaying the prior 1,121 jobs on the prior board reproduces the 00:48 numbers (v7 2090, fresh 2240, bounds −480 and −500). TESTv5: G0 PASS, G1 NOT YET (n=4), G2 PASS (sc1 − sc43 lower bound −710 and −320), G3 PASS (v7 − TEST lower bound −1160 and −1200). Overall **NOT YET**. Carry. Not MAIN-eligible on this window. This cycle does not tip. Strict early-naked center deaths are 6/49, `skillCd` 1–105, never 0. Place 4 mean stars 2.933 (n=15). Detail: `docs/tank/traces/2026-11-10_04hkt_keep.json`.
+- **Traces:** `traces/2026-11-10_04hkt_keep.json`, `traces/2026-11-10_04hkt_sc1_matches.jsonl`, `traces/2026-11-10_04hkt_rate_jobs.json`, `traces/2026-11-10_04hkt_board.json`, `traces/2026-11-10_04hkt_weak_rounds.md`, `traces/2026-11-10_04hkt_test_gate.json`, `release/sc43_main_candidate.json`.
+
 ### 2026-11-10 04:08 HKT — sc43 TEST tip, version 5
 
 - **Why:** Independent review APPROVE-FOR-MERGE on PR #184. The locked 78M place label is S+ (upper bound −0.02724572431212415) and the lever is non-null. House rule: PA owns the TEST tip on a real PASS. MAIN sc1 version 8 stays live.
