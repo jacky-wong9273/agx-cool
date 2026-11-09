@@ -1,0 +1,136 @@
+{
+  "verdict": "FAIL",
+  "candidate": "sc36",
+  "tie": false,
+  "null_lever": false,
+  "identical_800": false,
+  "tip": false,
+  "test_tip": "not posted",
+  "main_tip": false,
+  "follow_on_design": "not opened",
+  "runscript_unchanged": true,
+  "poker_unchanged": true,
+  "candidate_sha256": "a25804b51e1a3822941df10e2c8b26a2b5768109595886a5c771ff7f567947c5",
+  "candidate_bytes": 18306,
+  "candidate_commit": "e2fe1217a719481e7739a2389057a0050e59475f",
+  "base_main": "9a14520911c29c510b535f9f65701d922523d68c",
+  "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+  "line_step_definition": "line_step_2 counts a drive() return from the existing naked sidestep whose closest lined rival is at Chebyshev distance 2. line_step_2_any counts that return when any lined rival is at distance 2. line_step_take counts every drive() return from the gate. The distance is cheb of the liners the existing filter already built, read after drive queued the step. The candidate file does not contain the counter. sc1 has lineStep 1, so line_step_2 stays 0. Neither count is a pass bar.",
+  "outcome_row_definition": "An outcome row differs when place, stars, kills, deaths, early_naked, or stars_at_first_death differs. Identical 800/800 on those fields is a null lever.",
+  "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc36.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+  "streams": {
+    "paired_seed_base": 65000000,
+    "paired_seeds": 200,
+    "paired_rotations": 4,
+    "paired_matches_per_side": 800,
+    "z": 1.645,
+    "workers": 4,
+    "wall_s": 155,
+    "harness_progress_s": 155,
+    "harness_exit_code": 1,
+    "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. That field is false. The dig bar fails on the same place bound.",
+    "prefix_seeds": 2,
+    "prefix_workers": 4,
+    "prefix_progress_s": 2,
+    "prefix_line_step_2_sc36": 12,
+    "prefix_line_step_2_sc1": 0,
+    "prefix_line_step_take_sc36": 17,
+    "prefix_line_step_take_sc1": 5,
+    "prefix_ammo_chase_1_sc1": 46,
+    "prefix_ammo1_fired_sc1": 43,
+    "prefix_aim_wait_2_sc1": 215,
+    "prefix_aim_wait_cmds_sc1": 430,
+    "prefix_pre_star_kit_sc1": 118,
+    "prefix_post_star_kit_hp2_sc1": 178
+  },
+  "place": {
+    "sc36": 1.4675,
+    "sc1": 1.4575,
+    "delta": 0.01,
+    "se": 0.019156194794242798,
+    "upper_bound": 0.04151194043652941,
+    "match_sum": 8.0,
+    "place_sums": [
+      1174.0,
+      1166.0
+    ]
+  },
+  "early_naked": {
+    "sc36": 116,
+    "sc1": 120,
+    "n": 800,
+    "both": 106,
+    "only_sc36": 10,
+    "only_sc1": 14,
+    "rate_sc36": 0.145,
+    "rate_sc1": 0.15
+  },
+  "stars_median": {
+    "sc36": 5.0,
+    "sc1": 5.0
+  },
+  "faults": {
+    "errors": [
+      0,
+      0
+    ],
+    "fallbacks": [
+      0,
+      0
+    ]
+  },
+  "line_step_2": {
+    "sc36": 2200,
+    "sc1": 0,
+    "sc36_rows_above_0": 724,
+    "sc36_rows_at_0": 76,
+    "sc36_max": 12,
+    "sc1_rows_at_0": 800
+  },
+  "line_step_2_any": {
+    "sc36": 2243,
+    "sc1": 0,
+    "sc36_rows_above_0": 727,
+    "sc36_rows_at_0": 73,
+    "sc36_max": 12
+  },
+  "line_step_take": {
+    "sc36": 3289,
+    "sc1": 1118,
+    "sc36_rows_above_0": 779,
+    "sc36_rows_at_0": 21,
+    "sc36_max": 20,
+    "sc1_rows_above_0": 588,
+    "sc1_rows_at_0": 212,
+    "sc1_max": 9
+  },
+  "kills": {
+    "sc36": 4.0125,
+    "sc1": 4.03
+  },
+  "deaths": {
+    "sc36": 1.33,
+    "sc1": 1.31875
+  },
+  "identical_outcome_rows": 458,
+  "differing_outcome_rows": 342,
+  "seeds_with_a_differing_row": 174,
+  "seeds_with_nonzero_place_mean": 91,
+  "bars": {
+    "place_upper_bound_le_0": false,
+    "faults_0": true,
+    "early_naked_not_worse": true,
+    "early_naked_le_120": true,
+    "non_null_lever": true,
+    "interesting_early_le_120_and_better_mean_place": false,
+    "interesting_cheb2_sidesteps_with_both_bars_green": false,
+    "kill_place_upper_bound_gt_0": true,
+    "kill_early_worse": false,
+    "kill_star_median_down_2": false,
+    "kill_errors": false,
+    "kill_null_lever": false
+  },
+  "maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+  "maps_repulled": false,
+  "sc1_house_column_match": true
+}
