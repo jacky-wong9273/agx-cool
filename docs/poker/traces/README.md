@@ -18,4 +18,6 @@ The JSON files here are the MAIN v10 soft-watch evidence for the live tip. They 
   - `test_results.json`.
   - Everything is offline evaluation of fixed, untrained policies.
 
+**W2 on Windows (2026-11-09; not a tip, no match results).** `2026-11-09_w2_windows_spawn_why_what.json` records the spawn `bootstrap.HERE` / `BrokenProcessPool` failure and the in-process pool. Command: [../W2_WINDOWS.md](../W2_WINDOWS.md).
+
 Daily consolidate previously used `data/poker/` on `dev`. That path is retired for new runs.

@@ -1,0 +1,65 @@
+{
+  "kind": "w2_windows_unblock",
+  "not_a_tip": "No W2 keep list, no weight registration, no post, submit, tip, or runscript change. The deals=1 smoke below is a crash check only.",
+  "date": "2026-11-09",
+  "branch": "cursor/w2-windows-serial-pool-8150",
+  "base": "cursor/impl-poker-v11-plan-a-20261106-a79e@476527ea5b4add15bf9fdf23f3dd85e0fd2c9558",
+  "code": "poker/v11a/w2_ablate.py",
+  "note": "docs/poker/W2_WINDOWS.md",
+  "main_live": {
+    "version": 10,
+    "runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "touched": false
+  },
+  "why": {
+    "symptom": "python poker\\v11a\\w2_ablate.py run --approved-w2 --deals 3000 --dev-seed 7700 --fresh-seed 15000 --workers 1 dies on Windows with AttributeError: module 'bootstrap' has no attribute 'HERE', then BrokenProcessPool.",
+    "mechanism": "Windows uses the spawn start method. ProcessPoolExecutor starts a child even when max_workers is 1. The child copies the parent's sys.path and re-executes the script through runpy. It does not put the script directory back at sys.path[0]. poker/v11a/bootstrap.py used to insert poker/v10 at front and skip poker/v11a when that directory was already on sys.path, so path[0] became poker/v10. The child then imported poker/v10/bootstrap.py, which is a different module and has no HERE. residual.py line 28 evaluates WEIGHTS_DIR = os.path.join(bootstrap.HERE, 'weights') while the main module is still importing, the child is killed, and the parent raises BrokenProcessPool.",
+    "reproduced": {
+      "host": "Linux Python 3.12.3, start method forced to spawn (the Windows default). This environment is not Windows.",
+      "shape": "A script living in poker/v11a, top-level import residual, ProcessPoolExecutor(max_workers=1).",
+      "parent_before_fix": {
+        "bootstrap": "poker/v11a/bootstrap.py",
+        "path0": "poker/v10"
+      },
+      "child_before_fix": {
+        "bootstrap": "poker/v10/bootstrap.py",
+        "has_HERE": false,
+        "error": "AttributeError: module 'bootstrap' has no attribute 'HERE'",
+        "at": "poker/v11a/residual.py WEIGHTS_DIR = os.path.join(bootstrap.HERE, 'weights')",
+        "parent": "concurrent.futures.process.BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending."
+      },
+      "fork": "Linux fork does not re-import. The parent already holds poker/v11a/bootstrap.py, so the same command works under fork."
+    }
+  },
+  "what": {
+    "pool": "w2_ablate._Serial implements map and the context manager. _pool uses it when sys.platform == 'win32' or the multiprocessing start method is spawn. fork and forkserver still construct ProcessPoolExecutor(max_workers=N). --workers on spawn/win32 is recorded as workers_requested and workers_used is 1.",
+    "path": "poker/v11a/bootstrap.py moves HERE to sys.path[0] and poker/v10 to sys.path[1], including when the script directory was already listed. A spawned import then binds poker/v11a/bootstrap.py.",
+    "unchanged": [
+      "motif keep rule",
+      "development seed 7700 and the fresh-seed overlap span",
+      "G2 bar",
+      "w2.sbatch --workers 4 on the Linux fork path",
+      "poker/runscript.js",
+      "tank/",
+      "docs/poker/MODEL.md and docs/poker/REPORT.md (they do not describe the W2 process pool)"
+    ]
+  },
+  "verification": {
+    "after_fix_same_spawn_script": "Parent path0 is poker/v11a. The spawned worker returns poker/v11a/bootstrap.py and poker/v11a/weights. No BrokenProcessPool.",
+    "spawn_pool_selection": "_pool(4) under spawn returns _Serial, workers_used 1, and does not construct ProcessPoolExecutor. A direct ProcessPoolExecutor spawn of _panel_rows on h1v7x5, 1 deal, matches the serial rows (6 hands).",
+    "fork_pool": "_pool(2) under fork returns ProcessPoolExecutor, workers_used 2. h1v7x5, 1 deal, rows match _Serial.",
+    "forkserver_pool": "_pool(2) under forkserver returns ProcessPoolExecutor and completes the same h1v7x5 job.",
+    "win32_flag": "After import, sys.platform set to win32 with the Linux start method still fork: _pool(3) returns _Serial, workers_used 1, and does not construct ProcessPoolExecutor. Real Windows was not booted here.",
+    "node_panel": "Serial _panel_rows of bot v10 on v10x5, 1 deal, seed base 15000, 6 rows, sha256 prefix 9fb1d1cdee0b.",
+    "deals_1_command": "Forced spawn, from repo root: w2_ablate.py run --approved-w2 --deals 1 --dev-seed 7700 --fresh-seed 15000 --workers 4. Stderr: W2 pool: serial start_method=spawn workers_used=1 requested=4. Finished in 5.5s and wrote w2_log.json and w2_kept.json. The keep list from 1 deal is not a W2 result and is not stored.",
+    "check": "python poker/v11a/w2_ablate.py check from the repo root and from poker/v11a: matches_played 0, full set equals w1_draft.json.",
+    "run_tests": "python3 poker/v11a/run_tests.py (not --full, not --write) exit 0. PASS test_rules, test_export, test_evidence, train_w3_check, w2_ablate_check, boundaries."
+  },
+  "windows_command": {
+    "cwd": "repo root",
+    "cmd": "python poker\\v11a\\w2_ablate.py run --approved-w2 --deals 3000 --dev-seed 7700 --fresh-seed 15000 --workers 1 --out %USERPROFILE%\\v11a_out\\w2_manual",
+    "powershell_out": "$env:USERPROFILE\\v11a_out\\w2_manual",
+    "workers": "Pass 1. On Windows the run is serial. On Linux fork, --workers N still uses the process pool.",
+    "fresh_seed_15000": "Development seeds occupy 7700..14699 (7 panels x 1000). 15000 is outside that span."
+  }
+}
