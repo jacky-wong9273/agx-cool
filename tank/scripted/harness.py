@@ -164,6 +164,12 @@ class Bridge:
             "dodge_shield_refused": int(res.get("dodgeShieldRefused") or 0),
             "dodge_shield_mismatch": int(res.get("dodgeShieldMismatch") or 0),
             "dodge_returns": int(res.get("dodgeReturns") or 0),
+            "incoming_calls": int(res.get("incomingCalls") or 0),
+            "dodge_would": int(res.get("dodgeWould") or 0),
+            "dodge_refused": int(res.get("dodgeRefused") or 0),
+            "dodge_naked_would": int(res.get("dodgeNakedWould") or 0),
+            "dodge_naked_refused": int(res.get("dodgeNakedRefused") or 0),
+            "dodge_mismatch": int(res.get("dodgeMismatch") or 0),
             "skill_threat_fired": int(res.get("skillThreatFired") or 0),
             "skill_threat_refused": int(res.get("skillThreatRefused") or 0),
             "skill_threat_swallowed": int(res.get("skillThreatSwallowed") or 0),
@@ -553,6 +559,17 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
     dodge_shield_refused = [0] * 4
     dodge_shield_mismatch = [0] * 4
     dodge_returns = [0] * 4
+    # Soft measure. incoming() at the existing threat line. The command step of
+    # that call is folded into incoming_cmd_hash. A would-dodge is the dry read
+    # of dodge() with no drive. A refusal is that read when the dodge gate does
+    # not call dodge(). Naked counts are the same reads while the shield is down.
+    # None of the counts queue a command.
+    incoming_calls = [0] * 4
+    dodge_would = [0] * 4
+    dodge_refused = [0] * 4
+    dodge_naked_would = [0] * 4
+    dodge_naked_refused = [0] * 4
+    dodge_mismatch = [0] * 4
     skill_threat_fired = [0] * 4
     skill_threat_refused = [0] * 4
     skill_threat_swallowed = [0] * 4
@@ -629,6 +646,7 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
     early = [EarlyNaked() for _ in range(4)]
     aimline = [AimedLine() for _ in range(4)]
     cmd_hash = [hashlib.sha256() for _ in range(4)]
+    incoming_cmd_hash = [hashlib.sha256() for _ in range(4)]
     recorded: dict[int, list] = {s: [] for s in record}
     recorded_cmds: dict[int, list] = {s: [] for s in record}
     while m.tick < m.max_ticks:
@@ -641,6 +659,7 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
             out, err, meta = bridge.act(sids[seat], obs)
             calls[seat] += 1
             errors[seat] += int(err)
+            saw_incoming = False
             if meta:
                 approach_fires[seat] = int(meta["approach_fires"])
                 approach_decisions[seat] = int(meta["approach_decisions"])
@@ -700,6 +719,14 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 dodge_shield_refused[seat] = int(meta["dodge_shield_refused"])
                 dodge_shield_mismatch[seat] = int(meta["dodge_shield_mismatch"])
                 dodge_returns[seat] = int(meta["dodge_returns"])
+                prev_incoming = incoming_calls[seat]
+                incoming_calls[seat] = int(meta["incoming_calls"])
+                saw_incoming = incoming_calls[seat] > prev_incoming
+                dodge_would[seat] = int(meta["dodge_would"])
+                dodge_refused[seat] = int(meta["dodge_refused"])
+                dodge_naked_would[seat] = int(meta["dodge_naked_would"])
+                dodge_naked_refused[seat] = int(meta["dodge_naked_refused"])
+                dodge_mismatch[seat] = int(meta["dodge_mismatch"])
                 skill_threat_fired[seat] = int(meta["skill_threat_fired"])
                 skill_threat_refused[seat] = int(meta["skill_threat_refused"])
                 skill_threat_swallowed[seat] = int(meta["skill_threat_swallowed"])
@@ -758,6 +785,8 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 # The engine consumes the queue in place, so keep the serialized copy.
                 recorded_cmds[seat].append(step)
             cmd_hash[seat].update(step.encode())
+            if saw_incoming:
+                incoming_cmd_hash[seat].update(step.encode())
         cx = m.size // 2
         for s, t in enumerate(m.tanks):
             if not t.alive:
@@ -862,6 +891,13 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 "dodge_shield_refused": dodge_shield_refused[s],
                 "dodge_shield_mismatch": dodge_shield_mismatch[s],
                 "dodge_returns": dodge_returns[s],
+                "incoming_calls": incoming_calls[s],
+                "dodge_would": dodge_would[s],
+                "dodge_refused": dodge_refused[s],
+                "dodge_naked_would": dodge_naked_would[s],
+                "dodge_naked_refused": dodge_naked_refused[s],
+                "dodge_mismatch": dodge_mismatch[s],
+                "incoming_cmd_hash": incoming_cmd_hash[s].hexdigest()[:16],
                 "skill_threat_fired": skill_threat_fired[s],
                 "skill_threat_refused": skill_threat_refused[s],
                 "skill_threat_swallowed": skill_threat_swallowed[s],
