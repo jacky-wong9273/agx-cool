@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-09 — sc43 repairSteps 8, confirmatory PASS (no tip)
+
+- **Why:** The line-exit family stayed open after sc40–sc42. sc43 leaves that family. The only change from sc1 is the local kit path budget, `repairSteps` 16 to 8. The question was locked before any match on stream `78_000_000`.
+- **What changed:** `tank/scripted/candidates/sc43.js` (sha256 `7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a`, 17,524 bytes) is the sc1 bytes with speech `sc43` and `repairSteps` 8. `ammoSteps` stays 999. `tank/runscript.js` was not edited and is still sc1 `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`. `poker/runscript.js` was not edited. MAIN was not tipped. TEST was not tipped. Nothing was posted. Nothing was merged. `closes_family` is false.
+- **Data-driven results:** 5400 paired seeds × 4 rotations, seed base `78000000`, z = 1.645, four workers, progress clock 4327 seconds, from `2026-11-09T17:49:59Z` to `2026-11-09T19:26:25Z`. Place mean 1.4445601851851853 versus sc1 1.480023148148148. Delta −0.03546296296296296, SE 0.004995281854613259, lower bound −0.043680201613801775, upper bound −0.02724572431212415. Label **S+**. Errors 0, fallbacks 0. Command hashes differ on 16087/21600 rows. Outcome rows differ on 15436/21600. Long-kit refusals 1113139 (16476 rows). sc43 long-kit takes 0. sc1 long-kit takes 224458 (16476 rows). Short-kit takes 209518 versus 410832. Kit-band mismatches 0. Early-naked flag down (upper bound +0.00972386399919946, 340 versus 168, McNemar p 1.8543483255107772e-14, margin 0.01). Stars delta +0.6324074074074074, lower bound +0.5931887553810009. Deaths delta +0.24263888888888888, lower bound +0.23183418282655094. Deaths are descriptive under the lock. The harness recomputation matches. Preregistration commit `b164e47e34e6fa5ca61acc714088a885c4ef2a94`. Alignment commit `866e4d2d4f24bcd7a87978d04cb3a93f6e8b33ac`. Preregistration sha256 `8180d2f023a0dcf3aa456f4c0a4f28460ec5b61eade4e98795ca5d15cddadafa`. Full-file sha256 `13b7be049da61a69f7ebadc474772b05ff8ec2a65601e94cedcfac6327439c7b` (145,205,156 bytes). The committed rows are the JSONL shards. Status **PASS**. PA will TEST-tip. This entry does not tip. MAIN stays sc1 version 8.
+- **Traces:** `DIG_sc43.md`, `traces/sc43_2026-11-09/`.
+
 ### 2026-11-10 01:20 HKT — sc42 confirmatory result, no tip
 
 - **Why:** sc41 skipped the radius-2 cooldown exit when a star was already being taken, and the 76M place label versus sc1 was I. sc42 adds one predicate: do not call `exitAimed` when `(me.stars|0)` is not 0. The base stays sc1 with `ammoSteps` 999. sc35 is not bundled.
@@ -201,6 +208,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-11-09 | no tip; sc1 `ea180f6d482e` stays MAIN | offline stream `78000000`, 5400 seeds, lock `b164e47e` | `DIG_sc43.md`, `traces/sc43_2026-11-09/` | sc43 place label S+ versus sc1 (delta −0.03546296296296296, upper bound −0.02724572431212415). Lever not null. PASS. No post. |
 | 2026-11-10 | no tip; sc1 `ea180f6d482e` stays MAIN | offline stream `77000000`, 5400 seeds, lock `38d1f422` | `DIG_sc42.md`, `traces/sc42_2026-11-09/` | sc42 place label I versus sc1 (delta −0.0005092592592592592, upper bound +0.0044049585779227015). Lever not null. INCONCLUSIVE. No post. |
 | 2026-11-09 | no tip; sc1 `ea180f6d482e` stays MAIN | offline stream `76000000`, 5400 seeds, lock `f836d0b7` | `DIG_sc41.md`, `traces/sc41_2026-11-09/` | sc41 place label I versus sc1 (delta +0.002384259259259259, upper bound +0.010364193633300812). Lever not null. INCONCLUSIVE. No post. |
 | 2026-11-09 21:15 HKT | sc1 `ea180f6d482e` kept; TESTv4 PASS, not tipped | fresh `2d548224`…`07495aaa` (n=50 in the rate); after the freeze `c136625b`…`a0d7fa99`; TEST `ec361089`…`ea8e50c2` (n=93) | `traces/2026-11-09_20hkt_keep.json`, `traces/2026-11-09_20hkt_test_gate.json`, and the matches, rate-jobs, board, and weak-round files beside them | Fresh-window check. Refit `live.py rate` 2340 vs v7 2090. (v7 − fresh) lower bound −560. At s = 1000, 2340 vs 2110, lower bound −590. KEEP. TEST gate G0 PASS, G1 PASS, G2 PASS, G3 PASS. MAIN-eligible. No new MAIN tip. |
