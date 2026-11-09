@@ -1,0 +1,139 @@
+{
+  "verdict": "FAIL",
+  "candidate": "sc37",
+  "tie": true,
+  "null_lever": false,
+  "identical_800": false,
+  "tip": false,
+  "test_tip": "not posted",
+  "main_tip": false,
+  "follow_on_design": "not opened",
+  "runscript_unchanged": true,
+  "poker_unchanged": true,
+  "candidate_sha256": "aba36fc4f438cfbe04cf87ba8da69f848bec4d58ab250980d05d5a2563e1e638",
+  "candidate_bytes": 17847,
+  "candidate_commit": "8698ed8c292e50d5ff02d9008f9ac1b0e9c39998",
+  "base_main": "9a14520911c29c510b535f9f65701d922523d68c",
+  "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+  "ammo_gate_definition": "ammoMax is 999 when game.tick < 400 and 16 otherwise. The existing ammo goFor receives ammoMax. ammo_long_take_early counts a taken route longer than 16 steps at tick < 400. ammo_long_refuse_late counts a false return on a route longer than 16 steps at tick >= 400. The dist is the route goFor already computed. The candidate file does not contain the counter. Neither count is a pass bar.",
+  "outcome_row_definition": "An outcome row differs when place, stars, kills, deaths, early_naked, or stars_at_first_death differs. Identical 800/800 on those fields is a null lever.",
+  "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc37.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+  "streams": {
+    "paired_seed_base": 65000000,
+    "paired_seeds": 200,
+    "paired_rotations": 4,
+    "paired_matches_per_side": 800,
+    "z": 1.645,
+    "workers": 4,
+    "wall_s": 149.504,
+    "harness_progress_s": 149,
+    "harness_exit_code": 1,
+    "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. That field is false. The dig bar fails on the same place bound, which is above 0.",
+    "prefix_seeds": 2,
+    "prefix_workers": 4,
+    "prefix_progress_s": 2,
+    "prefix_ammo_chase_1_sc1": 46,
+    "prefix_ammo1_fired_sc1": 43,
+    "prefix_aim_wait_2_sc1": 215,
+    "prefix_aim_wait_cmds_sc1": 430,
+    "prefix_pre_star_kit_sc1": 118,
+    "prefix_post_star_kit_hp2_sc1": 178,
+    "prefix_ammo_long_take_both": 0,
+    "prefix_ammo_long_refuse_both": 0
+  },
+  "place": {
+    "sc37": 1.4575,
+    "sc1": 1.4575,
+    "delta": 0.0,
+    "se": 0.006863712753591826,
+    "upper_bound": 0.011290807479658554,
+    "match_sum": 0.0,
+    "place_sums": [
+      1166.0,
+      1166.0
+    ]
+  },
+  "early_naked": {
+    "sc37": 120,
+    "sc1": 120,
+    "n": 800,
+    "both": 120,
+    "only_sc37": 0,
+    "only_sc1": 0,
+    "rate_sc37": 0.15,
+    "rate_sc1": 0.15
+  },
+  "stars_median": {
+    "sc37": 5.0,
+    "sc1": 5.0
+  },
+  "faults": {
+    "errors": [
+      0,
+      0
+    ],
+    "fallbacks": [
+      0,
+      0
+    ]
+  },
+  "ammo_long_take_early": {
+    "sc37": 140,
+    "sc1": 140,
+    "rows_above_0": 60,
+    "rows_at_0": 740,
+    "max": 9,
+    "rows_with_equal_counts": 800
+  },
+  "ammo_long_take_late": {
+    "sc37": 0,
+    "sc1": 99,
+    "sc1_rows_above_0": 45,
+    "sc1_rows_at_0": 755,
+    "sc1_max": 6,
+    "sc37_rows_at_0": 800
+  },
+  "ammo_long_refuse_late": {
+    "sc37": 191,
+    "sc1": 0,
+    "sc37_rows_above_0": 45,
+    "sc37_rows_at_0": 755,
+    "sc37_max": 21,
+    "same_rows_as_sc1_late_takes": 45,
+    "equal_counts": 18,
+    "refuse_higher": 22,
+    "refuse_lower": 5
+  },
+  "ammo_long_refuse_early": {
+    "sc37": 0,
+    "sc1": 0
+  },
+  "kills": {
+    "sc37": 4.03,
+    "sc1": 4.03
+  },
+  "deaths": {
+    "sc37": 1.315,
+    "sc1": 1.31875
+  },
+  "identical_outcome_rows": 769,
+  "differing_outcome_rows": 31,
+  "seeds_with_a_differing_row": 24,
+  "seeds_with_nonzero_place_mean": 10,
+  "bars": {
+    "place_upper_bound_le_0": false,
+    "faults_0": true,
+    "early_naked_not_worse": true,
+    "early_naked_le_120": true,
+    "non_null_lever": true,
+    "interesting_mean_place_le_sc1_early_le_120_and_both_soft_counts": true,
+    "kill_place_upper_bound_gt_0": true,
+    "kill_early_worse": false,
+    "kill_star_median_down_2": false,
+    "kill_errors": false,
+    "kill_null_lever": false
+  },
+  "maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+  "maps_repulled": false,
+  "sc1_house_column_match": true
+}
