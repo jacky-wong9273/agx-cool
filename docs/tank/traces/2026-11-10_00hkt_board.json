@@ -1,0 +1,2477 @@
+{
+ "note": "Frozen tank leaderboard used by the 2026-11-10 00hkt scale fit and rating. Fetched 2026-11-09T16:21:46.268847Z through 2026-11-09T16:21:56.362574Z, 288 entries, page size 30. Duplicate display names keep the later, lower row. The closing board fetched at 2026-11-09T17:00:39Z was not fed into the fit and is not in this file.",
+ "tank": {
+  "fetched_at": "2026-11-09T16:21:46.268847+00:00",
+  "total": 288,
+  "rating_system": "openskill",
+  "settlement": "per_match",
+  "pages": [
+   {
+    "url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/leaderboard?offset=0",
+    "http": 200,
+    "x_request_id": "75af6dc8cc574aada9fc08cf40e0edda",
+    "fetched_at": "2026-11-09T16:21:46.268847+00:00",
+    "bytes": 4416,
+    "offset": 0,
+    "n": 30,
+    "total": 288,
+    "keys": [
+     "items",
+     "rating_system",
+     "settlement",
+     "total"
+    ]
+   },
+   {
+    "url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/leaderboard?offset=30",
+    "http": 200,
+    "x_request_id": "3ac84af9c9214f7391362f5d341e4ff5",
+    "fetched_at": "2026-11-09T16:21:47.500694+00:00",
+    "bytes": 4408,
+    "offset": 30,
+    "n": 30,
+    "total": 288,
+    "keys": [
+     "items",
+     "rating_system",
+     "settlement",
+     "total"
+    ]
+   },
+   {
+    "url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/leaderboard?offset=60",
+    "http": 200,
+    "x_request_id": "4050afc67a6b43bfa0875773593c69af",
+    "fetched_at": "2026-11-09T16:21:48.801668+00:00",
+    "bytes": 4390,
+    "offset": 60,
+    "n": 30,
+    "total": 288,
+    "keys": [
+     "items",
+     "rating_system",
+     "settlement",
+     "total"
+    ]
+   },
+   {
+    "url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/leaderboard?offset=90",
+    "http": 200,
+    "x_request_id": "1832cefe52b94177b79881480d76c24a",
+    "fetched_at": "2026-11-09T16:21:49.800208+00:00",
+    "bytes": 4444,
+    "offset": 90,
+    "n": 30,
+    "total": 288,
+    "keys": [
+     "items",
+     "rating_system",
+     "settlement",
+     "total"
+    ]
+   },
+   {
+    "url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/leaderboard?offset=120",
+    "http": 200,
+    "x_request_id": "f5165db3b0e34e479cec6d94f982471b",
+    "fetched_at": "2026-11-09T16:21:51.051757+00:00",
+    "bytes": 4423,
+    "offset": 120,
+    "n": 30,
+    "total": 288,
+    "keys": [
+     "items",
+     "rating_system",
+     "settlement",
+     "total"
+    ]
+   },
+   {
+    "url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/leaderboard?offset=150",
+    "http": 200,
+    "x_request_id": "e815dec31f94496b9e3ce12ddb6fd34e",
+    "fetched_at": "2026-11-09T16:21:52.077401+00:00",
+    "bytes": 4464,
+    "offset": 150,
+    "n": 30,
+    "total": 288,
+    "keys": [
+     "items",
+     "rating_system",
+     "settlement",
+     "total"
+    ]
+   },
+   {
+    "url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/leaderboard?offset=180",
+    "http": 200,
+    "x_request_id": "268da03c657f4f348863ec774b444c94",
+    "fetched_at": "2026-11-09T16:21:53.057353+00:00",
+    "bytes": 4431,
+    "offset": 180,
+    "n": 30,
+    "total": 288,
+    "keys": [
+     "items",
+     "rating_system",
+     "settlement",
+     "total"
+    ]
+   },
+   {
+    "url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/leaderboard?offset=210",
+    "http": 200,
+    "x_request_id": "40340380595a431c98f5fa82bdceb881",
+    "fetched_at": "2026-11-09T16:21:54.051662+00:00",
+    "bytes": 4395,
+    "offset": 210,
+    "n": 30,
+    "total": 288,
+    "keys": [
+     "items",
+     "rating_system",
+     "settlement",
+     "total"
+    ]
+   },
+   {
+    "url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/leaderboard?offset=240",
+    "http": 200,
+    "x_request_id": "c811fae952f445e2bf57f193641cabbb",
+    "fetched_at": "2026-11-09T16:21:55.295539+00:00",
+    "bytes": 4387,
+    "offset": 240,
+    "n": 30,
+    "total": 288,
+    "keys": [
+     "items",
+     "rating_system",
+     "settlement",
+     "total"
+    ]
+   },
+   {
+    "url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/leaderboard?offset=270",
+    "http": 200,
+    "x_request_id": "e29fa6b70cba4e1a95fe512b8f244ff5",
+    "fetched_at": "2026-11-09T16:21:56.362574+00:00",
+    "bytes": 2642,
+    "offset": 270,
+    "n": 18,
+    "total": 288,
+    "keys": [
+     "items",
+     "rating_system",
+     "settlement",
+     "total"
+    ]
+   }
+  ],
+  "items": [
+   {
+    "entry_id": "d0526f5f-dad5-4aa9-912f-512f3ba7b06a",
+    "display_name": "duckduck",
+    "rank": 1,
+    "rating": 3874.48,
+    "win_rate_percent": 41,
+    "is_mine": false
+   },
+   {
+    "entry_id": "d2a6f4d7-7ef0-48cc-8cb2-c652d1d5aad5",
+    "display_name": "侯賽因想偷我雞？",
+    "rank": 2,
+    "rating": 3731.99,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "6fa38331-7902-4343-8990-73891232f106",
+    "display_name": "爆你缸",
+    "rank": 3,
+    "rating": 3722.98,
+    "win_rate_percent": 31,
+    "is_mine": false
+   },
+   {
+    "entry_id": "9253854f-e8c4-4342-afb8-6f1d9298a7bf",
+    "display_name": "時來運到",
+    "rank": 4,
+    "rating": 3722.92,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "aeb576b7-b3a5-4e9a-b297-dc53d6bda3f0",
+    "display_name": "我唔係好似同你好熟",
+    "rank": 5,
+    "rating": 3721.72,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "04fdbf99-dc9f-403c-b67c-dee1bdc5cf32",
+    "display_name": "faker",
+    "rank": 6,
+    "rating": 3513.58,
+    "win_rate_percent": 31,
+    "is_mine": false
+   },
+   {
+    "entry_id": "89a7d8b6-7d1d-4c52-8174-2cd4f43757f9",
+    "display_name": "Codex",
+    "rank": 7,
+    "rating": 3443.0,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "8df86259-5e49-4d74-8d71-6e219fdc696f",
+    "display_name": "zijian chen",
+    "rank": 8,
+    "rating": 3398.59,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "2a4144b7-e1f6-41e0-9afe-2c50dbfb6739",
+    "display_name": "Huuuuuu",
+    "rank": 9,
+    "rating": 3396.96,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "0a1f97c6-130e-4410-9d12-2d7e343313c7",
+    "display_name": "根本打不过啊",
+    "rank": 10,
+    "rating": 3375.71,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "3611673c-3f1b-4414-9746-f2bf4193e729",
+    "display_name": "JokerTheJoke",
+    "rank": 11,
+    "rating": 3369.54,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "ed263a9a-206b-40f3-96c4-63a9a9956172",
+    "display_name": "7777777",
+    "rank": 12,
+    "rating": 3368.72,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "1dc62c23-2e4f-455a-acca-21de848d2cbe",
+    "display_name": "jp h",
+    "rank": 13,
+    "rating": 3368.72,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "b3398cf3-4459-41e1-9275-57b8b4df5763",
+    "display_name": "Bunz",
+    "rank": 14,
+    "rating": 3366.32,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "c5ce4d92-5702-42e0-abec-b340b51ac013",
+    "display_name": "Saul",
+    "rank": 15,
+    "rating": 3363.91,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "429062df-1dc2-49bf-909c-37c915412653",
+    "display_name": "team87",
+    "rank": 16,
+    "rating": 3361.46,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "b28866a1-917c-456d-a632-deaba7ed8c77",
+    "display_name": "jay-weves",
+    "rank": 17,
+    "rating": 3356.73,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "9f1564a0-8656-465e-9f5a-6ac03519b4f1",
+    "display_name": "chickenchicken",
+    "rank": 18,
+    "rating": 3355.01,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "2f91d085-38ac-4d31-ab17-b1f282763a31",
+    "display_name": "9是笨蛋",
+    "rank": 19,
+    "rating": 3349.91,
+    "win_rate_percent": 29,
+    "is_mine": false
+   },
+   {
+    "entry_id": "a5fe4a0b-83b5-40ab-b8f9-632c4c202af8",
+    "display_name": "開司AI #賭博默示錄",
+    "rank": 20,
+    "rating": 3335.73,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "716d09a9-6e50-4d51-84ec-c216d7c366db",
+    "display_name": "Eva",
+    "rank": 21,
+    "rating": 3328.81,
+    "win_rate_percent": 32,
+    "is_mine": false
+   },
+   {
+    "entry_id": "b0044160-3049-4bad-ac66-dd564a17095b",
+    "display_name": "Yang Yuang",
+    "rank": 22,
+    "rating": 3326.88,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "76cedbaa-04c7-4cd1-98f3-a68473e5365f",
+    "display_name": "元宝",
+    "rank": 23,
+    "rating": 3320.9,
+    "win_rate_percent": 29,
+    "is_mine": false
+   },
+   {
+    "entry_id": "4cf1a63c-0fe4-415b-b3cc-1fb9d877411c",
+    "display_name": "letstrytry",
+    "rank": 24,
+    "rating": 3302.48,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "b599f328-517c-45a9-9ea6-a0c339d836f3",
+    "display_name": "Penumbra",
+    "rank": 25,
+    "rating": 3297.51,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "95d67bd6-7cf2-4750-ac3c-5a3be96b95a7",
+    "display_name": "wawangl wang'las",
+    "rank": 26,
+    "rating": 3295.04,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "dd1147e8-5a13-426d-ad3b-819638bfb23c",
+    "display_name": "koma",
+    "rank": 27,
+    "rating": 3279.88,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "3e58c46d-d119-42db-92ad-68308251bbf0",
+    "display_name": "rjks",
+    "rank": 28,
+    "rating": 3269.78,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "0a632a1d-a5c2-4947-9b70-5fe859b90272",
+    "display_name": "小刘鸭",
+    "rank": 29,
+    "rating": 3266.67,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "ecd1096d-5785-48ac-a0bc-67bcc2b3a0ab",
+    "display_name": "Andyoufor14",
+    "rank": 30,
+    "rating": 3249.5,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "dcf9f6dd-7c8f-42f4-8efd-cffac2201f7a",
+    "display_name": "xwdp",
+    "rank": 31,
+    "rating": 3246.64,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "612e4133-0fa1-4afa-bff6-b490feadc990",
+    "display_name": "廣州市第十六中學",
+    "rank": 32,
+    "rating": 3180.84,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "f0a7b513-746a-4bd9-95bb-46f2613bd6a7",
+    "display_name": "ha2333ley",
+    "rank": 33,
+    "rating": 3154.66,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "7309fcab-9fda-48b1-a169-919ee7fbf89b",
+    "display_name": "tomatooo",
+    "rank": 34,
+    "rating": 3060.41,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "a9716179-a8f7-4f40-b0e5-3cd572227b70",
+    "display_name": "MatchaBot",
+    "rank": 35,
+    "rating": 3040.15,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "df931ad3-d27a-4e42-b90e-075d1dfcfd5e",
+    "display_name": "ιoτa",
+    "rank": 36,
+    "rating": 3025.46,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "3689b4fe-af50-4d93-b709-3e380753b942",
+    "display_name": "lets go",
+    "rank": 37,
+    "rating": 3023.69,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "b7789c8a-7046-44af-b3bb-d4931a9bb4e5",
+    "display_name": "group50",
+    "rank": 38,
+    "rating": 3016.16,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "393f5637-0784-48ac-a950-caccdab879a3",
+    "display_name": "Fi-nale",
+    "rank": 39,
+    "rating": 3013.03,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "e1a7218e-3091-496e-ba7c-2997e675e913",
+    "display_name": "LIUYUCHANG",
+    "rank": 40,
+    "rating": 3012.92,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "a478b071-621e-4849-814b-847ef4fe74a8",
+    "display_name": "WudibaolongZZ",
+    "rank": 41,
+    "rating": 3005.65,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "9cd11eaa-1cee-4aa7-8858-68e874d25e14",
+    "display_name": "超哥超人",
+    "rank": 42,
+    "rating": 3003.16,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "5e650f80-584c-4f42-a1b4-5722f4500969",
+    "display_name": "TES.369",
+    "rank": 43,
+    "rating": 2996.85,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "9235002c-8100-48cb-8b72-6479a0967906",
+    "display_name": "屎到临头还想搅便",
+    "rank": 44,
+    "rating": 2991.81,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "457b0439-27c7-43fb-a580-1687bc37b3e5",
+    "display_name": "sdfgnhmvgn",
+    "rank": 45,
+    "rating": 2988.69,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "c2635eec-7243-41e0-ac60-c4fca49d016c",
+    "display_name": "進擊的Tanker",
+    "rank": 46,
+    "rating": 2986.13,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "94d5322a-1441-4bd3-8b76-aec1cc58fc3e",
+    "display_name": "Iris",
+    "rank": 47,
+    "rating": 2979.19,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "4c8fe246-ded2-40d0-a685-f1a09fc73a19",
+    "display_name": "fiveplusseven",
+    "rank": 48,
+    "rating": 2971.99,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "2d5501c9-a057-4741-8db7-807a0b35a45b",
+    "display_name": "我耍QQ飞车",
+    "rank": 49,
+    "rating": 2964.86,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "0c6c0c1b-8f85-4ca5-a542-5d746d1af2a1",
+    "display_name": "Testal",
+    "rank": 50,
+    "rating": 2960.66,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "6546b895-1781-4398-adab-2b1283427c01",
+    "display_name": "kimi antonelli",
+    "rank": 51,
+    "rating": 2959.24,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "b4d65d90-cd46-41fb-a091-2c2ff00f316b",
+    "display_name": "YU T",
+    "rank": 52,
+    "rating": 2953.79,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "f59917b0-5c67-4bd5-bc0a-91a9921a8726",
+    "display_name": "Gian",
+    "rank": 53,
+    "rating": 2947.16,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "9cddae2e-1c56-4af2-ab33-3eb994d4ee4f",
+    "display_name": "zwmxh",
+    "rank": 54,
+    "rating": 2946.25,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "3bcded29-1b3e-476e-9615-119c4025de4d",
+    "display_name": "kz0321",
+    "rank": 55,
+    "rating": 2941.7,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "c9785e52-2913-4d92-8662-5677b76fc0e6",
+    "display_name": "呱唧呱唧",
+    "rank": 56,
+    "rating": 2931.79,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "ac4c03fe-633a-47ca-9e08-f449aa51929c",
+    "display_name": "test1",
+    "rank": 57,
+    "rating": 2920.89,
+    "win_rate_percent": 29,
+    "is_mine": false
+   },
+   {
+    "entry_id": "37ec9d3e-c3c8-429a-b071-b61bc9e7fd90",
+    "display_name": "all_in",
+    "rank": 58,
+    "rating": 2917.6,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "994383ed-7f1b-4d13-a2b4-a44c126fa6a5",
+    "display_name": "baseline",
+    "rank": 59,
+    "rating": 2912.9,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "112f91c6-7fbd-44cf-a1e5-b3ac20b13c50",
+    "display_name": "Shamet Huang",
+    "rank": 60,
+    "rating": 2908.39,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "7bdbe972-5e34-4f1d-81ec-748a1202ec9c",
+    "display_name": "长崎素世爱上网",
+    "rank": 61,
+    "rating": 2908.01,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "eed2708d-2265-41f6-833f-e87f71c007a1",
+    "display_name": "梁文锋",
+    "rank": 62,
+    "rating": 2907.99,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "5655ce8d-5ed3-4f85-910d-fded4e068719",
+    "display_name": "DOU",
+    "rank": 63,
+    "rating": 2905.07,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "642b059c-27d3-4515-bf7c-3db05ca1a756",
+    "display_name": "打爆你",
+    "rank": 64,
+    "rating": 2899.26,
+    "win_rate_percent": 37,
+    "is_mine": false
+   },
+   {
+    "entry_id": "f8ee75fc-3182-480e-92cb-6b68e20be87c",
+    "display_name": "Best",
+    "rank": 65,
+    "rating": 2889.7,
+    "win_rate_percent": 22,
+    "is_mine": false
+   },
+   {
+    "entry_id": "26eba662-2c3c-4d8b-8697-3386027c7db1",
+    "display_name": "9是baka",
+    "rank": 66,
+    "rating": 2882.27,
+    "win_rate_percent": 34,
+    "is_mine": false
+   },
+   {
+    "entry_id": "0234416b-c78f-4c92-9ef8-232ffdeb1b60",
+    "display_name": "Anoxia D",
+    "rank": 67,
+    "rating": 2843.8,
+    "win_rate_percent": 41,
+    "is_mine": false
+   },
+   {
+    "entry_id": "7ab22688-95f8-4b25-a308-459010c6869f",
+    "display_name": "Jason Su",
+    "rank": 68,
+    "rating": 2828.53,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "630941b0-7c06-493c-b807-b029efd3d4e4",
+    "display_name": "fiveplussevenn",
+    "rank": 69,
+    "rating": 2823.21,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "0faf587e-e1e9-4ea3-8912-dc2fc428c123",
+    "display_name": "TheRyans520",
+    "rank": 70,
+    "rating": 2818.88,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "85b21871-f158-48d6-8af6-6848e9d36472",
+    "display_name": "豆包",
+    "rank": 71,
+    "rating": 2809.79,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "a69fb638-3bdc-4a10-887b-87dec692a086",
+    "display_name": "Qfwfq",
+    "rank": 72,
+    "rating": 2795.84,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "89787b58-f2f1-4168-880c-cd62fdfad6db",
+    "display_name": "全村的希望",
+    "rank": 73,
+    "rating": 2783.17,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "1b245607-a723-4cdd-a622-1d1329be76b0",
+    "display_name": "1111111",
+    "rank": 74,
+    "rating": 2775.67,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "5b662df3-9565-445c-8d84-9adf6c2a4664",
+    "display_name": "谜雨",
+    "rank": 75,
+    "rating": 2771.64,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "37e62117-6802-48f1-b8ff-c872d6b328a4",
+    "display_name": "Claude Code",
+    "rank": 76,
+    "rating": 2771.39,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "ca9a2b66-a1ff-4e4b-af0b-62c8906b1945",
+    "display_name": "Attack Only",
+    "rank": 77,
+    "rating": 2762.05,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "87593de0-18ac-4a2b-b038-2f492ffc0df5",
+    "display_name": "liuhe",
+    "rank": 78,
+    "rating": 2758.27,
+    "win_rate_percent": 31,
+    "is_mine": false
+   },
+   {
+    "entry_id": "7caac82f-6115-486d-b9e6-25da3215acf2",
+    "display_name": "pablo",
+    "rank": 79,
+    "rating": 2734.29,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "35a6d544-7cb7-4410-8c5f-402a65c5496b",
+    "display_name": "Ghostfox",
+    "rank": 80,
+    "rating": 2723.76,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "feb8ab15-af82-474d-bc23-b1fe69e7cd0a",
+    "display_name": "evo2233",
+    "rank": 81,
+    "rating": 2691.83,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "296e760e-e3bc-427c-9a8a-bd59fca769c4",
+    "display_name": "Ye Fenghua",
+    "rank": 82,
+    "rating": 2689.6,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "3b3af916-a095-4f80-9bd1-bbac04b666a1",
+    "display_name": "2+1=3",
+    "rank": 83,
+    "rating": 2671.16,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "1e8e93f0-0936-4391-95c9-c5fc98c36e08",
+    "display_name": "Tom Dwan",
+    "rank": 84,
+    "rating": 2661.82,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "8606c0b6-eeb2-4360-beb5-284fc1bc3e06",
+    "display_name": "Monet",
+    "rank": 85,
+    "rating": 2661.53,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "b55f2ee0-6889-4457-9dcd-15f73f6a8de6",
+    "display_name": "Wildcard",
+    "rank": 86,
+    "rating": 2645.12,
+    "win_rate_percent": 22,
+    "is_mine": false
+   },
+   {
+    "entry_id": "168f95e5-2422-43ac-9c66-8fd87c5ecea3",
+    "display_name": "無敵Alan哥",
+    "rank": 87,
+    "rating": 2634.45,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "5788b259-6fdb-477d-ac4e-47e8f4b25232",
+    "display_name": "Miao",
+    "rank": 88,
+    "rating": 2634.13,
+    "win_rate_percent": 31,
+    "is_mine": false
+   },
+   {
+    "entry_id": "90c11f42-6f63-45ec-a1c9-e7abad32449c",
+    "display_name": "灭霸他爹灭见过",
+    "rank": 89,
+    "rating": 2630.75,
+    "win_rate_percent": 19,
+    "is_mine": false
+   },
+   {
+    "entry_id": "1160f94e-72ac-4562-8713-5e959d0e6e8c",
+    "display_name": "Isidore Chan",
+    "rank": 90,
+    "rating": 2630.29,
+    "win_rate_percent": 32,
+    "is_mine": false
+   },
+   {
+    "entry_id": "c9ede607-c246-4106-921f-d1ff69c3cc0b",
+    "display_name": "Jason Ruke Morgan",
+    "rank": 91,
+    "rating": 2628.88,
+    "win_rate_percent": 22,
+    "is_mine": false
+   },
+   {
+    "entry_id": "23e55b9c-5405-4d8e-ae23-40ec66486bd1",
+    "display_name": "舟挽梦星河",
+    "rank": 92,
+    "rating": 2606.89,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "915cb252-7422-4780-b5f3-ffaa8f7bae0e",
+    "display_name": "zq g",
+    "rank": 93,
+    "rating": 2591.57,
+    "win_rate_percent": 30,
+    "is_mine": false
+   },
+   {
+    "entry_id": "59e672cc-44cb-47fe-9786-9ac79117e8dd",
+    "display_name": "stillbecoming",
+    "rank": 94,
+    "rating": 2554.02,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "1b65aff4-5399-41d9-9fd1-b101dd716786",
+    "display_name": "Miller",
+    "rank": 95,
+    "rating": 2550.69,
+    "win_rate_percent": 21,
+    "is_mine": false
+   },
+   {
+    "entry_id": "209a6240-16f1-4a9c-8a29-4f9938803753",
+    "display_name": "Xuantu",
+    "rank": 96,
+    "rating": 2548.23,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "3974628d-f5fb-4d98-956c-772fe0df00bd",
+    "display_name": "k1ngsleyyu",
+    "rank": 97,
+    "rating": 2532.97,
+    "win_rate_percent": 30,
+    "is_mine": false
+   },
+   {
+    "entry_id": "48bb22da-a4e6-483a-a95c-f57ea963f1a9",
+    "display_name": "icode499",
+    "rank": 98,
+    "rating": 2531.15,
+    "win_rate_percent": 22,
+    "is_mine": false
+   },
+   {
+    "entry_id": "ecc524f1-b909-45c9-96b3-4336167cea47",
+    "display_name": "hhx200405",
+    "rank": 99,
+    "rating": 2526.23,
+    "win_rate_percent": 21,
+    "is_mine": false
+   },
+   {
+    "entry_id": "27dbd2f2-bfb2-4dac-9a95-91fed3d630c9",
+    "display_name": "test-lg3",
+    "rank": 100,
+    "rating": 2522.58,
+    "win_rate_percent": 21,
+    "is_mine": false
+   },
+   {
+    "entry_id": "4a629895-d6fa-4488-a70d-0168665c89b5",
+    "display_name": "JoeyXuquant11",
+    "rank": 101,
+    "rating": 2516.72,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "9d2fc87a-935c-4afb-b41e-dd7bf14e7dac",
+    "display_name": "test-lg4",
+    "rank": 102,
+    "rating": 2511.72,
+    "win_rate_percent": 22,
+    "is_mine": false
+   },
+   {
+    "entry_id": "41ed67f8-82e0-4979-9f50-c36e6e03ec91",
+    "display_name": "gogogo",
+    "rank": 103,
+    "rating": 2495.86,
+    "win_rate_percent": 29,
+    "is_mine": false
+   },
+   {
+    "entry_id": "62c89ee4-182f-422e-9d9a-9640523c8076",
+    "display_name": "test-lg1",
+    "rank": 104,
+    "rating": 2492.57,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "6cb86cd2-8364-4c54-9be5-1dbd9e1d062f",
+    "display_name": "大狗大狗叫叫叫",
+    "rank": 105,
+    "rating": 2488.4,
+    "win_rate_percent": 21,
+    "is_mine": false
+   },
+   {
+    "entry_id": "89c7e61d-74dd-41c8-8b10-074b46cb4e2a",
+    "display_name": "Sam",
+    "rank": 106,
+    "rating": 2485.44,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "414d93b7-d67f-4738-aac0-ff4e9afd8deb",
+    "display_name": "SSSakana",
+    "rank": 107,
+    "rating": 2482.14,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "ca8fe59b-8a46-4f7d-bff1-2ca5d0db25b0",
+    "display_name": "ZZZ",
+    "rank": 108,
+    "rating": 2478.01,
+    "win_rate_percent": 29,
+    "is_mine": false
+   },
+   {
+    "entry_id": "57e5193c-4e4d-401d-b0ba-c711ff299386",
+    "display_name": "Snorlax",
+    "rank": 109,
+    "rating": 2477.69,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "a768ea75-701e-4269-bbd2-1170c28d3faf",
+    "display_name": "Ricardo M",
+    "rank": 110,
+    "rating": 2476.33,
+    "win_rate_percent": 30,
+    "is_mine": false
+   },
+   {
+    "entry_id": "779b2e80-8c3f-4621-88a7-a59120ee282f",
+    "display_name": "Tank7777",
+    "rank": 111,
+    "rating": 2458.76,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "e61f9a9e-9d09-4239-bc97-f0a801b7a999",
+    "display_name": "呱大统领我们敬爱你口牙",
+    "rank": 112,
+    "rating": 2453.14,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "a0c154e7-c1c5-4b24-a035-2df4eb39c033",
+    "display_name": "qianqian xu",
+    "rank": 113,
+    "rating": 2450.3,
+    "win_rate_percent": 19,
+    "is_mine": false
+   },
+   {
+    "entry_id": "b3b27068-5b03-4758-94df-8e58cb293777",
+    "display_name": "XiaoZheng",
+    "rank": 114,
+    "rating": 2450.24,
+    "win_rate_percent": 17,
+    "is_mine": false
+   },
+   {
+    "entry_id": "56b1f5bc-4e9e-41fa-b1a7-7190d8b66ece",
+    "display_name": "Kabigon",
+    "rank": 115,
+    "rating": 2447.09,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "10e9c822-7cb5-42a3-9d13-fdeb993ba2a8",
+    "display_name": "testing_account_3",
+    "rank": 116,
+    "rating": 2445.66,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "049e7b85-76c1-44ed-b2a5-bf4ab07aff68",
+    "display_name": "香港大学",
+    "rank": 117,
+    "rating": 2436.57,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "3311f4bd-f955-4135-89f2-04809f2d10c4",
+    "display_name": "test-lg2",
+    "rank": 118,
+    "rating": 2436.25,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "7673a362-b06c-4376-a40b-591f8d65f199",
+    "display_name": "hhhlhy",
+    "rank": 119,
+    "rating": 2433.84,
+    "win_rate_percent": 30,
+    "is_mine": false
+   },
+   {
+    "entry_id": "57f9c85e-68c7-4d66-94bc-8d4b619eff28",
+    "display_name": "sonder",
+    "rank": 120,
+    "rating": 2414.55,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "e4d647b7-c00e-47e1-9830-712338353bd1",
+    "display_name": "xxwdp",
+    "rank": 121,
+    "rating": 2410.31,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "ee671379-3fca-4212-9068-8d50c122755c",
+    "display_name": "XIONGHAHA",
+    "rank": 122,
+    "rating": 2409.17,
+    "win_rate_percent": 32,
+    "is_mine": false
+   },
+   {
+    "entry_id": "96f05b55-19d0-43d3-9798-f6f28f123a3b",
+    "display_name": "xixi",
+    "rank": 123,
+    "rating": 2405.64,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "b6c0581f-8f2d-4d84-9989-b02a53d65627",
+    "display_name": "susu",
+    "rank": 124,
+    "rating": 2400.72,
+    "win_rate_percent": 29,
+    "is_mine": false
+   },
+   {
+    "entry_id": "452d2ca7-1ea6-4a2a-b0c0-ab659af506ec",
+    "display_name": "testing_account_1",
+    "rank": 125,
+    "rating": 2395.08,
+    "win_rate_percent": 19,
+    "is_mine": false
+   },
+   {
+    "entry_id": "2c715752-423d-47fa-b3db-ada266817686",
+    "display_name": "tank_xinghe",
+    "rank": 126,
+    "rating": 2392.24,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "4a4551b9-8702-46c4-80b0-843495f0453f",
+    "display_name": "tank2048",
+    "rank": 127,
+    "rating": 2391.28,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "1796d2f1-8e70-4f97-81f5-f10d0d1e307f",
+    "display_name": "testing_account_2",
+    "rank": 128,
+    "rating": 2389.25,
+    "win_rate_percent": 22,
+    "is_mine": false
+   },
+   {
+    "entry_id": "39f0ed9e-e04b-41f3-93a4-545838b7c738",
+    "display_name": "Peter_X",
+    "rank": 129,
+    "rating": 2379.53,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "5229b476-2b4b-4b53-aa4e-8dd17725eb74",
+    "display_name": "VENI VIDI VICI",
+    "rank": 130,
+    "rating": 2370.99,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "bd8f8201-5735-42bc-b6b6-1536b2fafe80",
+    "display_name": "user",
+    "rank": 131,
+    "rating": 2353.93,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "2f94fc7d-5bee-4375-bfed-41f2f38dfe30",
+    "display_name": "uke",
+    "rank": 132,
+    "rating": 2353.4,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "4a0cd0df-92b0-4388-bdfa-0224c11c242e",
+    "display_name": "ZHONGLIN LIU",
+    "rank": 133,
+    "rating": 2344.96,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "d05deaff-2e64-441d-99d7-b15961451d3d",
+    "display_name": "jacky-wong9273",
+    "rank": 134,
+    "rating": 2334.57,
+    "win_rate_percent": 30,
+    "is_mine": true
+   },
+   {
+    "entry_id": "9a27397c-a2f1-44fa-b624-487a266385c5",
+    "display_name": "LEO LEE",
+    "rank": 135,
+    "rating": 2331.62,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "dd2ff7b8-10d6-4b72-834b-5c8e55bdc097",
+    "display_name": "jasmi",
+    "rank": 136,
+    "rating": 2325.01,
+    "win_rate_percent": 21,
+    "is_mine": false
+   },
+   {
+    "entry_id": "50b56353-7257-4db4-b303-cde4f1d28388",
+    "display_name": "kenny",
+    "rank": 137,
+    "rating": 2324.44,
+    "win_rate_percent": 21,
+    "is_mine": false
+   },
+   {
+    "entry_id": "936bc866-0400-4bbf-9fd6-e3b636793a7d",
+    "display_name": "gui",
+    "rank": 138,
+    "rating": 2309.11,
+    "win_rate_percent": 22,
+    "is_mine": false
+   },
+   {
+    "entry_id": "6049b3dd-c72f-413f-a505-507d675e3007",
+    "display_name": "Yuchen CAO",
+    "rank": 139,
+    "rating": 2296.47,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "bc4e36d6-540b-4d1a-b36d-13141aaf5609",
+    "display_name": "cyber_dino",
+    "rank": 140,
+    "rating": 2291.72,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "436c5ab0-dd6c-4e64-bb55-f4a420daa484",
+    "display_name": "mike_27",
+    "rank": 141,
+    "rating": 2285.01,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "273bd504-2bc6-4925-97c2-5bfde3dd83e1",
+    "display_name": "chris92",
+    "rank": 142,
+    "rating": 2278.88,
+    "win_rate_percent": 21,
+    "is_mine": false
+   },
+   {
+    "entry_id": "d6bbda45-7286-4512-85fa-bca7a85dec57",
+    "display_name": "fz2020",
+    "rank": 143,
+    "rating": 2267.48,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "6303b5b6-67a2-4ce5-b089-e7d606b3e861",
+    "display_name": "guoxinrui111",
+    "rank": 144,
+    "rating": 2257.09,
+    "win_rate_percent": 18,
+    "is_mine": false
+   },
+   {
+    "entry_id": "ec493a5f-83a8-4160-a425-b47d33ab1cad",
+    "display_name": "我来同你玩",
+    "rank": 145,
+    "rating": 2253.87,
+    "win_rate_percent": 31,
+    "is_mine": false
+   },
+   {
+    "entry_id": "3d838951-1fdb-4b63-bc5c-d73762bc7ddd",
+    "display_name": "hopeful",
+    "rank": 146,
+    "rating": 2244.22,
+    "win_rate_percent": 22,
+    "is_mine": false
+   },
+   {
+    "entry_id": "30ec82c9-b3e5-4df9-b790-2e6c174a24a1",
+    "display_name": "香港中文大学",
+    "rank": 147,
+    "rating": 2240.04,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "36cec990-9e68-401f-ba92-69e1416bb8b6",
+    "display_name": "重生之KENNY",
+    "rank": 148,
+    "rating": 2236.4,
+    "win_rate_percent": 31,
+    "is_mine": false
+   },
+   {
+    "entry_id": "0d6ddfd7-c3e2-4951-8040-3b70e76dbc39",
+    "display_name": "pu accidie",
+    "rank": 149,
+    "rating": 2234.18,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "24263846-63ca-4b32-91ff-f5fb881e51db",
+    "display_name": "test2",
+    "rank": 150,
+    "rating": 2232.74,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "41ea1f26-0d38-4c0f-aba4-51f0b992c17f",
+    "display_name": "Q",
+    "rank": 151,
+    "rating": 2230.29,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "95e847ec-c6c9-4ae9-8ce2-fb93544df2c5",
+    "display_name": "小狗汪汪叫",
+    "rank": 152,
+    "rating": 2228.74,
+    "win_rate_percent": 19,
+    "is_mine": false
+   },
+   {
+    "entry_id": "f2e1add9-d38a-4b50-8396-a5381cd1bebe",
+    "display_name": "justben",
+    "rank": 153,
+    "rating": 2219.45,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "e34be312-4964-4c54-92c9-541a1c733ba1",
+    "display_name": "notyouralex",
+    "rank": 154,
+    "rating": 2217.98,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "a08ffa2e-c7b7-498a-af33-5ec5240f4247",
+    "display_name": "RyanK",
+    "rank": 155,
+    "rating": 2207.94,
+    "win_rate_percent": 29,
+    "is_mine": false
+   },
+   {
+    "entry_id": "d8590002-47c6-4ff3-9e94-9621836a2f59",
+    "display_name": "Jenzen Fung",
+    "rank": 156,
+    "rating": 2203.41,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "d6152b56-c5df-44d5-a6a8-0a7975d40822",
+    "display_name": "Sam Carter",
+    "rank": 157,
+    "rating": 2197.03,
+    "win_rate_percent": 31,
+    "is_mine": false
+   },
+   {
+    "entry_id": "0b64ab31-7d6b-4f52-9c5e-4edd9239b174",
+    "display_name": "monee",
+    "rank": 158,
+    "rating": 2192.79,
+    "win_rate_percent": 29,
+    "is_mine": false
+   },
+   {
+    "entry_id": "def1e22a-283b-40ba-833a-17be25e6e475",
+    "display_name": "哥布林，一起，強大",
+    "rank": 159,
+    "rating": 2186.3,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "826c3cdc-8b96-41d9-8ca2-dca9f6ec089d",
+    "display_name": "Boyang Liu",
+    "rank": 160,
+    "rating": 2173.27,
+    "win_rate_percent": 22,
+    "is_mine": false
+   },
+   {
+    "entry_id": "59ff2f65-2554-4105-ba5f-aade332115a0",
+    "display_name": "奶龙的龙奶",
+    "rank": 161,
+    "rating": 2171.25,
+    "win_rate_percent": 19,
+    "is_mine": false
+   },
+   {
+    "entry_id": "e3d43e05-97b6-4a32-acbd-3cb6cb81341d",
+    "display_name": "Loey Blue",
+    "rank": 162,
+    "rating": 2169.8,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "d05780f0-6e1c-463a-b171-6f3e85e209e7",
+    "display_name": "Ma607",
+    "rank": 163,
+    "rating": 2168.8,
+    "win_rate_percent": 30,
+    "is_mine": false
+   },
+   {
+    "entry_id": "1c00d6c4-be03-46fc-91ad-ad613f9c4fc4",
+    "display_name": "J",
+    "rank": 164,
+    "rating": 2167.25,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "f1ed01b4-ead0-4e3c-8d77-492684c56d49",
+    "display_name": "CheahSlayco",
+    "rank": 165,
+    "rating": 2163.35,
+    "win_rate_percent": 18,
+    "is_mine": false
+   },
+   {
+    "entry_id": "0f69c988-7aa2-43ae-9f97-edea06fbaa69",
+    "display_name": "test4",
+    "rank": 166,
+    "rating": 2158.11,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "274df232-8a7c-4aa1-9103-2a912dd8de32",
+    "display_name": "天碼行空",
+    "rank": 167,
+    "rating": 2153.56,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "ec6b2320-45f9-442d-8207-99f446b5f724",
+    "display_name": "cloudyday",
+    "rank": 168,
+    "rating": 2151.24,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "a5030ce6-1b5a-41eb-95a6-31fb383879d1",
+    "display_name": "midnightowl",
+    "rank": 169,
+    "rating": 2143.18,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "ddcc94ec-4146-4622-aa3a-0651280c26be",
+    "display_name": "Connor Kwan",
+    "rank": 170,
+    "rating": 2142.82,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "1a44d469-fa16-409a-9d88-d95c419194a6",
+    "display_name": "jake.williams",
+    "rank": 171,
+    "rating": 2133.07,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "9b4e80cb-7052-4975-b76f-5fb34104cc8e",
+    "display_name": "ai_retarded",
+    "rank": 172,
+    "rating": 2132.83,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "6e3a0c65-7a9f-4217-9c37-5c2f56a04bf6",
+    "display_name": "nlpteam38",
+    "rank": 173,
+    "rating": 2123.25,
+    "win_rate_percent": 20,
+    "is_mine": false
+   },
+   {
+    "entry_id": "8149cc24-c5ca-429c-8966-cd9add7ff5a2",
+    "display_name": "亲爱的莫妮卡",
+    "rank": 174,
+    "rating": 2120.98,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "67f63b2a-afe3-42bb-8d2f-8a07be265578",
+    "display_name": "coffeeandrain",
+    "rank": 175,
+    "rating": 2120.69,
+    "win_rate_percent": 30,
+    "is_mine": false
+   },
+   {
+    "entry_id": "afae1bb2-42d0-4e0d-b890-b32be240ca0d",
+    "display_name": "褚嬴",
+    "rank": 176,
+    "rating": 2120.21,
+    "win_rate_percent": 31,
+    "is_mine": false
+   },
+   {
+    "entry_id": "79ba96e0-4b08-4f75-b885-cdcd4fc07f52",
+    "display_name": "tankaaa",
+    "rank": 177,
+    "rating": 2097.8,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "4baa4e70-a283-4950-b736-a8218e8ef7a8",
+    "display_name": "testing-jw2",
+    "rank": 178,
+    "rating": 2092.62,
+    "win_rate_percent": 21,
+    "is_mine": false
+   },
+   {
+    "entry_id": "6241f8d7-ec66-4dd8-92d6-e37f6035d552",
+    "display_name": "下次一定",
+    "rank": 179,
+    "rating": 2087.83,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "7e530adb-b078-43f8-a62d-0ea063490fa5",
+    "display_name": "优势在我陈刀仔",
+    "rank": 180,
+    "rating": 2080.63,
+    "win_rate_percent": 29,
+    "is_mine": false
+   },
+   {
+    "entry_id": "84cb7d4c-ba8d-4703-8564-5fe2f9780b68",
+    "display_name": "test3",
+    "rank": 181,
+    "rating": 2076.33,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "00827a37-31ea-4397-8946-417705bd9ed5",
+    "display_name": "XingkaiLiao",
+    "rank": 182,
+    "rating": 2074.21,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "53b16b49-4dd2-4dea-b701-4a06adc82556",
+    "display_name": "晚风",
+    "rank": 183,
+    "rating": 2066.11,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "da5cae1a-5d68-4e23-b7ed-01b663bba689",
+    "display_name": "業務用",
+    "rank": 184,
+    "rating": 2053.06,
+    "win_rate_percent": 21,
+    "is_mine": false
+   },
+   {
+    "entry_id": "c4ddff78-5c74-4c77-bb82-fb27edd21cf6",
+    "display_name": "慢半拍",
+    "rank": 185,
+    "rating": 2052.35,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "81113196-c37e-49d4-b7a2-6e9b0609abe0",
+    "display_name": "斷幺九斷你役滿",
+    "rank": 186,
+    "rating": 2051.17,
+    "win_rate_percent": 22,
+    "is_mine": false
+   },
+   {
+    "entry_id": "878c81bf-e439-4c03-bf81-2c5982704da2",
+    "display_name": "uknowho",
+    "rank": 187,
+    "rating": 2047.34,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "1af85341-4448-46e4-83cc-f73e74237840",
+    "display_name": "ricca007",
+    "rank": 188,
+    "rating": 2045.81,
+    "win_rate_percent": 22,
+    "is_mine": false
+   },
+   {
+    "entry_id": "fdc65fa2-9204-47c5-ba56-01d3ecd3cb1e",
+    "display_name": "Oliver James",
+    "rank": 189,
+    "rating": 2037.18,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "4ecc957c-5411-4109-9ee6-44edcdc57802",
+    "display_name": "Yuming Ma",
+    "rank": 190,
+    "rating": 2036.45,
+    "win_rate_percent": 17,
+    "is_mine": false
+   },
+   {
+    "entry_id": "9d08e995-20e8-4e84-8b0c-005987e34792",
+    "display_name": "BUFN",
+    "rank": 191,
+    "rating": 2036.35,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "9072989a-c1d7-41c6-889d-715146e48535",
+    "display_name": "MePierrot",
+    "rank": 192,
+    "rating": 2035.32,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "8ea7c79d-497b-4c44-8a1b-bc585a051d76",
+    "display_name": "閃身步",
+    "rank": 193,
+    "rating": 2034.04,
+    "win_rate_percent": 22,
+    "is_mine": false
+   },
+   {
+    "entry_id": "059137ec-14ce-454d-bd1f-ae2f392aa250",
+    "display_name": "Alvin Tsoi",
+    "rank": 194,
+    "rating": 2023.51,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "6cedbcb0-377a-4080-ab38-3d41e3bdb326",
+    "display_name": "Fii Lar",
+    "rank": 195,
+    "rating": 2018.69,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "29dbe5b1-b8e3-4291-9b4a-e4428ee10bf9",
+    "display_name": "jey-waves",
+    "rank": 196,
+    "rating": 2018.6,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "b0e8c8ef-ebed-47e2-b848-6fe827bb8d58",
+    "display_name": "Sandrone",
+    "rank": 197,
+    "rating": 2015.82,
+    "win_rate_percent": 29,
+    "is_mine": false
+   },
+   {
+    "entry_id": "58f2afdb-8ad4-40fd-80fb-91b76994e563",
+    "display_name": "bbbs",
+    "rank": 198,
+    "rating": 2015.27,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "052b9a50-d615-4bdb-acb5-2df640490461",
+    "display_name": "窓の前のサボテン",
+    "rank": 199,
+    "rating": 2014.61,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "a449808d-a91f-4862-adc3-5bebbbfb8d0a",
+    "display_name": "jw",
+    "rank": 200,
+    "rating": 2014.43,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "0cef7e74-290c-408d-a87f-b864bafbc7f1",
+    "display_name": "PigTester001",
+    "rank": 201,
+    "rating": 2003.71,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "19db293c-dd28-4513-84fd-333d5e3b3609",
+    "display_name": "AGX Research Bot",
+    "rank": 202,
+    "rating": 1999.98,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "669db9cc-10bc-41fa-969a-786a5f8e03f0",
+    "display_name": "奶龙",
+    "rank": 203,
+    "rating": 1996.09,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "069e340f-01e4-48dd-851d-4ecb9f209229",
+    "display_name": "Nate",
+    "rank": 204,
+    "rating": 1982.41,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "632815c8-b3e2-4d64-9418-3f8924cd4279",
+    "display_name": "bluehour",
+    "rank": 205,
+    "rating": 1980.3,
+    "win_rate_percent": 30,
+    "is_mine": false
+   },
+   {
+    "entry_id": "e076ecbf-a87c-45c8-8250-c4b6b291c5d1",
+    "display_name": "Ashen",
+    "rank": 206,
+    "rating": 1961.37,
+    "win_rate_percent": 16,
+    "is_mine": false
+   },
+   {
+    "entry_id": "22d44ce9-e5e7-4759-ac52-223730670508",
+    "display_name": "Ghost Kaze",
+    "rank": 207,
+    "rating": 1957.85,
+    "win_rate_percent": 22,
+    "is_mine": false
+   },
+   {
+    "entry_id": "fb91982c-8874-4b75-b099-d382cb44d66e",
+    "display_name": "probablyjoe",
+    "rank": 208,
+    "rating": 1945.09,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "caf7e43a-a20c-4979-885d-23d3b6dc303a",
+    "display_name": "tommy_b",
+    "rank": 209,
+    "rating": 1942.96,
+    "win_rate_percent": 29,
+    "is_mine": false
+   },
+   {
+    "entry_id": "595c730a-3fb4-4461-903f-0df2b3294b10",
+    "display_name": "八奈见杏菜",
+    "rank": 210,
+    "rating": 1942.23,
+    "win_rate_percent": 21,
+    "is_mine": false
+   },
+   {
+    "entry_id": "4a3b6149-84a7-4117-bf4f-4c09fc09e827",
+    "display_name": "FAL12",
+    "rank": 211,
+    "rating": 1941.27,
+    "win_rate_percent": 16,
+    "is_mine": false
+   },
+   {
+    "entry_id": "044f4f85-9582-48f2-8f7a-2bb2893173b6",
+    "display_name": "Leto",
+    "rank": 212,
+    "rating": 1932.33,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "c732b447-46e6-487d-9b12-c5b0a3126309",
+    "display_name": "codexY",
+    "rank": 213,
+    "rating": 1930.05,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "e6596d45-ac4f-4d99-8461-dfc34e6d5bfe",
+    "display_name": "pixelmatt",
+    "rank": 214,
+    "rating": 1928.67,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "e45add74-0223-462b-9fc7-9a358fb922af",
+    "display_name": "Felix",
+    "rank": 215,
+    "rating": 1922.01,
+    "win_rate_percent": 30,
+    "is_mine": false
+   },
+   {
+    "entry_id": "0590428e-81f3-4f6f-839b-dec5c6d2ccd7",
+    "display_name": "dylan.exe",
+    "rank": 216,
+    "rating": 1920.95,
+    "win_rate_percent": 20,
+    "is_mine": false
+   },
+   {
+    "entry_id": "397f469a-e422-4ce7-84ed-e0735468e983",
+    "display_name": "weston",
+    "rank": 217,
+    "rating": 1908.16,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "9b18fa53-7e72-44a6-abb4-493e8ec79073",
+    "display_name": "山泥若叶睦",
+    "rank": 218,
+    "rating": 1907.54,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "37ec034a-4e43-4f56-8228-92843a579d17",
+    "display_name": "afas13242",
+    "rank": 219,
+    "rating": 1905.75,
+    "win_rate_percent": 31,
+    "is_mine": false
+   },
+   {
+    "entry_id": "2f2980f7-ef33-4137-889f-6e4db4b8b649",
+    "display_name": "iolk",
+    "rank": 220,
+    "rating": 1890.79,
+    "win_rate_percent": 21,
+    "is_mine": false
+   },
+   {
+    "entry_id": "8cebf93a-47b9-4dd4-afe3-16feaf18cd45",
+    "display_name": "wys",
+    "rank": 221,
+    "rating": 1887.28,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "3a661d26-5581-4293-a462-5f84f8d924b4",
+    "display_name": "Gloaming951230",
+    "rank": 222,
+    "rating": 1873.35,
+    "win_rate_percent": 30,
+    "is_mine": false
+   },
+   {
+    "entry_id": "022c6928-997f-45b7-b142-6f8554589eee",
+    "display_name": "Alice03",
+    "rank": 223,
+    "rating": 1869.17,
+    "win_rate_percent": 32,
+    "is_mine": false
+   },
+   {
+    "entry_id": "7b7151f9-512e-4283-8b73-9a1acd12a143",
+    "display_name": "Kenny && DSH",
+    "rank": 224,
+    "rating": 1853.12,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "546a4f12-1dd9-4583-9d6a-4f6ec48e8482",
+    "display_name": "kestrel",
+    "rank": 225,
+    "rating": 1845.87,
+    "win_rate_percent": 20,
+    "is_mine": false
+   },
+   {
+    "entry_id": "4cccb102-3937-43d9-9df6-c6cdb743159b",
+    "display_name": "COMP7607 Classroom Demo",
+    "rank": 226,
+    "rating": 1841.23,
+    "win_rate_percent": 30,
+    "is_mine": false
+   },
+   {
+    "entry_id": "16f7ad2f-f337-442c-bab7-f4349736d551",
+    "display_name": "麻麻",
+    "rank": 227,
+    "rating": 1839.98,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "e2dc9d47-0bde-4946-910c-08feb0574cf3",
+    "display_name": "lllxxx",
+    "rank": 228,
+    "rating": 1839.31,
+    "win_rate_percent": 21,
+    "is_mine": false
+   },
+   {
+    "entry_id": "c71cf445-a8da-4c35-b869-f61649ea65a5",
+    "display_name": "乌鸦哥",
+    "rank": 229,
+    "rating": 1837.55,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "681d3f00-6d24-46bb-a837-2c86c5563995",
+    "display_name": "提前退场",
+    "rank": 230,
+    "rating": 1809.97,
+    "win_rate_percent": 29,
+    "is_mine": false
+   },
+   {
+    "entry_id": "7439203f-7d50-4b29-b2b5-0cde98cd79c8",
+    "display_name": "灰盒子",
+    "rank": 231,
+    "rating": 1809.18,
+    "win_rate_percent": 15,
+    "is_mine": false
+   },
+   {
+    "entry_id": "18b40f69-9fd5-4a2b-8dd2-1068dd89bf85",
+    "display_name": "XDDCC",
+    "rank": 232,
+    "rating": 1806.13,
+    "win_rate_percent": 22,
+    "is_mine": false
+   },
+   {
+    "entry_id": "1eb1d78c-8b9d-4b34-bcf3-ec4f900ec889",
+    "display_name": "aaa",
+    "rank": 233,
+    "rating": 1803.33,
+    "win_rate_percent": 29,
+    "is_mine": false
+   },
+   {
+    "entry_id": "08629cdc-c04e-45ee-a331-175c41883352",
+    "display_name": "Jasmine",
+    "rank": 234,
+    "rating": 1799.84,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "b81ae7db-eea0-4675-a1d6-d8eac8247875",
+    "display_name": "honeydew",
+    "rank": 235,
+    "rating": 1793.3,
+    "win_rate_percent": 15,
+    "is_mine": false
+   },
+   {
+    "entry_id": "3760016f-79bc-4ed1-a30d-adb4a194e1d9",
+    "display_name": "一心允行",
+    "rank": 236,
+    "rating": 1784.81,
+    "win_rate_percent": 19,
+    "is_mine": false
+   },
+   {
+    "entry_id": "f35ef229-214e-44e3-a554-c268aefa4e30",
+    "display_name": "solstice",
+    "rank": 237,
+    "rating": 1782.16,
+    "win_rate_percent": 22,
+    "is_mine": false
+   },
+   {
+    "entry_id": "618d5a32-75d7-4d0e-9654-e7e2ad49af07",
+    "display_name": "northwind",
+    "rank": 238,
+    "rating": 1781.72,
+    "win_rate_percent": 17,
+    "is_mine": false
+   },
+   {
+    "entry_id": "f332c3a4-90d7-4fbf-8aa1-da4b9bc9125e",
+    "display_name": "rr",
+    "rank": 239,
+    "rating": 1770.04,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "4280b945-eba0-4ea1-a105-b93d20bfca64",
+    "display_name": "murmur",
+    "rank": 240,
+    "rating": 1754.88,
+    "win_rate_percent": 17,
+    "is_mine": false
+   },
+   {
+    "entry_id": "96c15a6a-1f1e-4f3c-a736-3f80f7a41c93",
+    "display_name": "Jasonthc",
+    "rank": 241,
+    "rating": 1749.56,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "20c77174-5f3f-4724-ac88-d50c6d9faf8b",
+    "display_name": "silverleaf",
+    "rank": 242,
+    "rating": 1731.47,
+    "win_rate_percent": 14,
+    "is_mine": false
+   },
+   {
+    "entry_id": "d14400e3-2d23-4f53-bb42-a598a47d97f1",
+    "display_name": "1234",
+    "rank": 243,
+    "rating": 1708.64,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "5ecc6d65-5a3b-4b86-bd97-9c70d16948b6",
+    "display_name": "tidepool",
+    "rank": 244,
+    "rating": 1708.16,
+    "win_rate_percent": 8,
+    "is_mine": false
+   },
+   {
+    "entry_id": "f67fd600-5017-441e-898e-878f5beec2e2",
+    "display_name": "meadowlark",
+    "rank": 245,
+    "rating": 1698.1,
+    "win_rate_percent": 9,
+    "is_mine": false
+   },
+   {
+    "entry_id": "d92d9243-b25d-4909-ad90-6e53db04bb5b",
+    "display_name": "test1",
+    "rank": 246,
+    "rating": 1668.56,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "d43e8a82-9c36-4249-b8e7-f899b86510c5",
+    "display_name": "cerulean",
+    "rank": 247,
+    "rating": 1652.26,
+    "win_rate_percent": 9,
+    "is_mine": false
+   },
+   {
+    "entry_id": "0ab60366-3070-4e97-84d2-67c8170e475f",
+    "display_name": "馬鞍山區兒童",
+    "rank": 248,
+    "rating": 1648.28,
+    "win_rate_percent": 19,
+    "is_mine": false
+   },
+   {
+    "entry_id": "31c190e7-f2c4-47b1-8505-f356dcf9f744",
+    "display_name": "indigo",
+    "rank": 249,
+    "rating": 1622.12,
+    "win_rate_percent": 9,
+    "is_mine": false
+   },
+   {
+    "entry_id": "1e1c420c-e9de-4298-848a-d9bd0d420eb7",
+    "display_name": "HelloKitty",
+    "rank": 250,
+    "rating": 1606.78,
+    "win_rate_percent": 29,
+    "is_mine": false
+   },
+   {
+    "entry_id": "eaa15fd6-dab3-4c5d-83a4-f9778db0ddea",
+    "display_name": "test2",
+    "rank": 251,
+    "rating": 1602.67,
+    "win_rate_percent": 30,
+    "is_mine": false
+   },
+   {
+    "entry_id": "aaeb9c7e-453c-4165-b551-7d1fe8676d4e",
+    "display_name": "Serendipity",
+    "rank": 252,
+    "rating": 1589.3,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "522a75f8-c0f9-4731-b73d-96d8a554ca98",
+    "display_name": "testaccount01",
+    "rank": 253,
+    "rating": 1569.33,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "2b5356be-ccf0-4fbb-bf45-68f812069a9d",
+    "display_name": "Zong Yuhong",
+    "rank": 254,
+    "rating": 1567.29,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "21bc5341-3075-42a0-b1a0-350941af833c",
+    "display_name": "jj",
+    "rank": 255,
+    "rating": 1553.35,
+    "win_rate_percent": 31,
+    "is_mine": false
+   },
+   {
+    "entry_id": "70ba264b-6edc-425a-bd5e-a9a9e01a3929",
+    "display_name": "Aha!",
+    "rank": 256,
+    "rating": 1549.68,
+    "win_rate_percent": 22,
+    "is_mine": false
+   },
+   {
+    "entry_id": "d29464cb-5099-4a17-ad59-be7fbb801b8b",
+    "display_name": "efradfm",
+    "rank": 257,
+    "rating": 1544.42,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "092b887b-94c6-43c9-bf46-b471f998acb5",
+    "display_name": "冲冲斗士",
+    "rank": 258,
+    "rating": 1518.34,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "138c99d3-4a64-4e68-8169-bfb08cfafc24",
+    "display_name": "Uzelux",
+    "rank": 259,
+    "rating": 1508.75,
+    "win_rate_percent": 27,
+    "is_mine": false
+   },
+   {
+    "entry_id": "0ac0e5b0-80a2-48f1-a5bf-ec6714e08a56",
+    "display_name": "AGX Test",
+    "rank": 260,
+    "rating": 1504.23,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "833b64cd-bbf2-4980-afb0-7bd7ae78be9d",
+    "display_name": "chomi",
+    "rank": 261,
+    "rating": 1487.18,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "d0d56ed5-2868-4e78-833d-b7ef27b66b27",
+    "display_name": "john",
+    "rank": 262,
+    "rating": 1484.28,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "864af194-b1ef-4c96-8eea-5fdd94b9cd15",
+    "display_name": "MO Jiarui",
+    "rank": 263,
+    "rating": 1472.63,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "42ed8e2e-875d-4ca7-aaf4-d2c10eb69288",
+    "display_name": "IKUN",
+    "rank": 264,
+    "rating": 1469.38,
+    "win_rate_percent": 25,
+    "is_mine": false
+   },
+   {
+    "entry_id": "049e8602-b6f4-4c19-9c1e-1ecacf00c816",
+    "display_name": "DJWCB",
+    "rank": 265,
+    "rating": 1466.06,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "ba2f7920-882d-4b00-af03-84dff297dd09",
+    "display_name": "99A",
+    "rank": 266,
+    "rating": 1456.86,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "9fb24348-e5b2-4928-b33c-f85d67aa2d7c",
+    "display_name": "testaccount02",
+    "rank": 267,
+    "rating": 1431.86,
+    "win_rate_percent": 26,
+    "is_mine": false
+   },
+   {
+    "entry_id": "58ca239a-182a-42e6-9dcb-3c67090a34af",
+    "display_name": "ruth0225",
+    "rank": 268,
+    "rating": 1371.68,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "af77c4da-3658-4465-a4b6-3391f224813f",
+    "display_name": "PigTester002",
+    "rank": 269,
+    "rating": 1308.56,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "27ba7d73-478a-4e42-a29d-50e92b5e559c",
+    "display_name": "tankking",
+    "rank": 270,
+    "rating": 1290.88,
+    "win_rate_percent": 19,
+    "is_mine": false
+   },
+   {
+    "entry_id": "6dfe4bd8-bf8d-4afb-ba52-419a36d4f915",
+    "display_name": "丫够潮的",
+    "rank": 271,
+    "rating": 1276.35,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "0cb2c177-06ff-474e-bb0b-a134efab7be7",
+    "display_name": "CCheukKa",
+    "rank": 272,
+    "rating": 1239.26,
+    "win_rate_percent": 24,
+    "is_mine": false
+   },
+   {
+    "entry_id": "48840153-c17e-4a7d-bb5c-63cbdf01ee01",
+    "display_name": "Ann",
+    "rank": 273,
+    "rating": 1227.39,
+    "win_rate_percent": 16,
+    "is_mine": false
+   },
+   {
+    "entry_id": "f8ea38fb-0e02-4cad-842a-3fbab6a78f37",
+    "display_name": "jay",
+    "rank": 274,
+    "rating": 1149.38,
+    "win_rate_percent": 22,
+    "is_mine": false
+   },
+   {
+    "entry_id": "0387369f-8a87-4fbe-9a09-1171e20563d4",
+    "display_name": "ironman_tank",
+    "rank": 275,
+    "rating": 1000.0,
+    "win_rate_percent": null,
+    "is_mine": false
+   },
+   {
+    "entry_id": "8cd33f7c-02f1-4900-b8e7-51449ee52334",
+    "display_name": "Kenny && DSH",
+    "rank": 276,
+    "rating": 1000.0,
+    "win_rate_percent": 28,
+    "is_mine": false
+   },
+   {
+    "entry_id": "c8bf2440-fe9c-489f-ad0f-5109b6f9a896",
+    "display_name": "larloch",
+    "rank": 277,
+    "rating": 950.53,
+    "win_rate_percent": 12,
+    "is_mine": false
+   },
+   {
+    "entry_id": "07223017-9fba-4155-9395-fbca9a7ddb2e",
+    "display_name": "claude",
+    "rank": 278,
+    "rating": 946.37,
+    "win_rate_percent": 13,
+    "is_mine": false
+   },
+   {
+    "entry_id": "75ff3853-39ac-4af9-96f9-9942ba550519",
+    "display_name": "test_ay",
+    "rank": 279,
+    "rating": 946.13,
+    "win_rate_percent": 11,
+    "is_mine": false
+   },
+   {
+    "entry_id": "f0f59d08-eb67-4873-bab2-087533248fcb",
+    "display_name": "Koko",
+    "rank": 280,
+    "rating": 941.64,
+    "win_rate_percent": 20,
+    "is_mine": false
+   },
+   {
+    "entry_id": "2b643c84-a9ea-4b18-8478-0992b04f3728",
+    "display_name": "炮灰",
+    "rank": 281,
+    "rating": 924.69,
+    "win_rate_percent": 11,
+    "is_mine": false
+   },
+   {
+    "entry_id": "23904845-4b69-4ca4-88bc-fc542ac1d87f",
+    "display_name": "bot",
+    "rank": 282,
+    "rating": 922.11,
+    "win_rate_percent": 12,
+    "is_mine": false
+   },
+   {
+    "entry_id": "702a9298-0e92-49ef-9761-26f84901be79",
+    "display_name": "by-10086",
+    "rank": 283,
+    "rating": 902.47,
+    "win_rate_percent": 13,
+    "is_mine": false
+   },
+   {
+    "entry_id": "721af31e-75df-48a6-a200-319c983ebae8",
+    "display_name": "rogersmith",
+    "rank": 284,
+    "rating": 859.94,
+    "win_rate_percent": 17,
+    "is_mine": false
+   },
+   {
+    "entry_id": "9c178e57-6370-4df1-b05c-39291f78727a",
+    "display_name": "Al W",
+    "rank": 285,
+    "rating": 662.02,
+    "win_rate_percent": 14,
+    "is_mine": false
+   },
+   {
+    "entry_id": "e45b818b-22e7-4f9b-b948-f36cd37ea0f2",
+    "display_name": "JasonC",
+    "rank": 286,
+    "rating": 591.58,
+    "win_rate_percent": 23,
+    "is_mine": false
+   },
+   {
+    "entry_id": "eafffead-a2df-4648-8363-516c4ec7c941",
+    "display_name": "baseline",
+    "rank": 287,
+    "rating": 541.71,
+    "win_rate_percent": 13,
+    "is_mine": false
+   },
+   {
+    "entry_id": "c54e09f3-625c-498c-9443-f22677d905e3",
+    "display_name": "psycho_trex",
+    "rank": 288,
+    "rating": -211.02,
+    "win_rate_percent": 3,
+    "is_mine": false
+   }
+  ]
+ }
+}

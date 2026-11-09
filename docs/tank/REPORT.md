@@ -2,6 +2,12 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-10 00:48 HKT — sc1 KEEP, TESTv4 gate PASS (no tip)
+
+- **Why:** The fresh MAIN window after `2026-11-09T12:25:07.696761Z` is the next rate. Rule B is the standing rollback. TESTv4 is rescored on the locked gate. sc42 is in flight and is the bounded mutation lane.
+- **What changed:** Docs only. `tank/runscript.js` and `poker/runscript.js` were not edited. The gate JSON, the rollback blob, and `SEED_REGISTRY.json` were not edited. MAIN and TEST were not tipped. The sc42 agent was not contacted.
+- **Data-driven results:** Fresh n=47, short of 50. Isolated point rating **2240** against refit v7 **2090** (s = 875). The one-sided 90% lower bound of (v7 − fresh) is **−480** on seed 7 and **−500** on seed 11. Rule B does not fire. **KEEP.** At s = 1000 the same window is 2230 against this board’s v7 of 2110, and that bound is −500 and −530. The four-block lower bound of (full sc1 − v7) is −20 on seed 7 and +10 on seed 11. That is sensitivity. It is not a new victory, and the recorded first-50 gate stays v7 2120 versus sc1 3200. This board’s first 50 rates 3170. TESTv4: G0 PASS, G1 PASS (n=140), G2 PASS (sc1 − sc35 lower bound −1150 and −1150), G3 PASS (v7 − TEST lower bound −1440 and −1420). Overall **PASS**, MAIN-eligible. The 3200 TEST point is a weak-field fit (opponents average 1639.99; contemporaneous MAIN opponents average 2306.85; platform TEST rating at the close is 2116.73). A G2/G3 pass is not a live improvement. This cycle does not tip. Strict early-naked center deaths are 12/47, `skillCd` 4–114, never 0. Place 4 mean stars 2.273 (n=11). Detail: `docs/tank/traces/2026-11-10_00hkt_keep.json`.
+
 ### 2026-11-09 — sc41 star-preserving line exit, inconclusive (no tip)
 
 - **Why:** sc40's unguarded radius-2 cooldown exit was inconclusive versus sc1 and gave stars away (upper bound −0.06334285139931309). sc41 keeps that exit only when sc1's first star is not takeable. The question was locked before any match on stream `76_000_000`.
