@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-09 16:45 HKT — read-only health (no tip)
+
+- **Why:** This cycle watches MAIN v10 and the known-bad TEST tip. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
+- **What changed:** Nothing. `poker/runscript.js` was not edited. PR #125 and PR #177 were not merged.
+- **Data-driven results:** Live MAIN poker is still version **10**, `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` (`GET /me/competitions` `x-request-id` `46773898b6ef41ee964d83d8e17f8d61` at `2026-11-09T08:33:49Z`; version source `x-request-id` `655adb31fc6b45a0b0a5221d219b4016`). Rank **229**, rating **1211.18**, games 3,746. The closing leaderboard (first page `x-request-id` `f246e08693cd4c42a7f5bf780c69a384`, 261 entries) has fifth `Isidore Chan` at 2419.48. The own row (`x-request-id` `e29734ba127047828e883f3dba422b35`) is rank 229, rating 1211.18, the same cell as `/me`. The gap to fifth is 1208.30. Twenty-one rated succeeded jobs from `4343da4b` (`2026-11-09T04:50:01Z`) through `56939d1d` (`2026-11-09T08:10:01Z`) all carry that same source hash and version id `89f7b5cd-ba58-4dba-bb46-ac89de26d070`. Mean **+899.877** mbb/hand (18,897.415/21), median 550.292 (the 11th of 21), min −2638.125, max +7521.083, 10 negative. Decision faults **0**. VPIP **24.5%** (1,212/4,944), PFR **24.3%** (1,201/4,944). Premium first-action folds (QQ+/AK) **0/102**. The prior tail `75005c81` matches its stored sha256 (place 6, −2516.75). Two later jobs, `b8020ee8` (place 5, −819.625) and `85e83cdf` (place 1, +1492.833), hash the same way. Combined, the 23 jobs mean **+850.897** mbb/hand (19,570.623/23), median 550.292 (the 12th of 23), 11 negative, premium folds **0/114**, VPIP **24.0%** (1,302/5,416), PFR **23.7%** (1,282/5,416), faults 0. TEST poker is still version **3**, `799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e`, rank 233, rating 1136.31, games 3,478. No TEST poker training export was downloaded in this snapshot.
+- **Traces:** `traces/2026-11-09_16hkt_readonly.json`.
+
 ### 2026-11-09 12:43 HKT — read-only health (no tip)
 
 - **Why:** This cycle watches MAIN v10 and the known-bad TEST tip. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
