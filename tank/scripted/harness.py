@@ -198,6 +198,11 @@ class Bridge:
             "sc42_exit": int(res.get("sc42Exit") or 0),
             "sc42_banked_suppress": int(res.get("sc42BankedSuppress") or 0),
             "sc42_star_hold": int(res.get("sc42StarHold") or 0),
+            "route_calls": int(res.get("routeCalls") or 0),
+            "route_bfs": int(res.get("routeBfs") or 0),
+            "route_dijkstra": int(res.get("routeDijkstra") or 0),
+            "route_split": int(res.get("routeSplit") or 0),
+            "route_dir_split": int(res.get("routeDirSplit") or 0),
         }
         return res.get("out"), False, meta
 
@@ -606,6 +611,15 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
     sc42_exit = [0] * 4
     sc42_banked_suppress = [0] * 4
     sc42_star_hold = [0] * 4
+    # Soft measure. route() runs the planner turnAware selects, then the other
+    # planner, and returns the selected route. BFS is step-shortest. Dijkstra
+    # is turn-cost. A split is a disagreement on existence, first direction,
+    # or step distance. None of the counts queue a command.
+    route_calls = [0] * 4
+    route_bfs = [0] * 4
+    route_dijkstra = [0] * 4
+    route_split = [0] * 4
+    route_dir_split = [0] * 4
     # Soft measure. Start-of-tick hull cell, before finish() moves anyone.
     # Chebyshev distance to floor(center) = size // 2. Not a command.
     center_le5_ticks = [0] * 4
@@ -720,6 +734,11 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 sc42_exit[seat] = int(meta["sc42_exit"])
                 sc42_banked_suppress[seat] = int(meta["sc42_banked_suppress"])
                 sc42_star_hold[seat] = int(meta["sc42_star_hold"])
+                route_calls[seat] = int(meta["route_calls"])
+                route_bfs[seat] = int(meta["route_bfs"])
+                route_dijkstra[seat] = int(meta["route_dijkstra"])
+                route_split[seat] = int(meta["route_split"])
+                route_dir_split[seat] = int(meta["route_dir_split"])
             wn = aim_wait_length(out)
             if wn == 1:
                 aim_wait_1[seat] += 1
@@ -876,6 +895,11 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 "sc42_exit": sc42_exit[s],
                 "sc42_banked_suppress": sc42_banked_suppress[s],
                 "sc42_star_hold": sc42_star_hold[s],
+                "route_calls": route_calls[s],
+                "route_bfs": route_bfs[s],
+                "route_dijkstra": route_dijkstra[s],
+                "route_split": route_split[s],
+                "route_dir_split": route_dir_split[s],
                 "aim_wait_1": aim_wait_1[s],
                 "aim_wait_2": aim_wait_2[s],
                 "aim_wait_other": aim_wait_other[s],

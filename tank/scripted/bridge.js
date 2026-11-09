@@ -182,6 +182,13 @@ const slots = {};
 // sc1 has repairSteps 16, so a long-band path is inside the cap: refuse stays 0 and take counts the return.
 // sc43 has repairSteps 8, so a long-band path is outside the cap: take stays 0 and refuse counts the return.
 // When the stride counter is off, the same route line in goFor records __goDist before the existing return.
+// The route-planner counter is also a soft measure. SC_ROUTE_COUNT=0 keeps the other counters and skips it.
+// It wraps the existing route. It calls the planner P.turnAware selects, then the other planner, and returns the selected route.
+// The second call does not queue a command. bfs is step-shortest. dijkstra is turn-cost (3 per cell, 1 per 90-degree turn) and still reports step distance.
+// routeBfs counts a bfs selection. routeDijkstra counts a dijkstra selection.
+// routeSplit counts a disagreement on existence, first direction, or step distance. routeDirSplit counts a first-direction disagreement. A missing route is direction -1.
+// sc1 has turnAware 1, so routeBfs stays 0 and routeDijkstra counts the call.
+// sc44 has turnAware 0, so routeDijkstra stays 0 and routeBfs counts the call.
 // None of these counters queue a command or change one. Decision ticks are onIdle entries.
 const APPROACH_RETURN =
   "  if (t && t.d <= P.approachR && me.hp >= P.approachHpMin && goFor(me, game, avoid, (x, y) => shotDir(game, [x, y], t.c) >= 0 && dist([x, y], game.center.map(Math.floor)) <= P.approachCenterR, 300)) return;";
@@ -669,6 +676,26 @@ const AMMO_FIRE_ONLY =
   "  me.fire();\n" +
   AMMO_FIRE +
   "  return best;\n";
+const ROUTE_FN =
+  "function route(me, game, start, isGoal, avoid, limit) {\n" +
+  "  return P.turnAware ? dijkstra(game, start, isGoal, avoid, me.hull) : bfs(game, start, isGoal, avoid, limit);\n" +
+  "}";
+const ROUTE_COUNTED =
+  "function route(me, game, start, isGoal, avoid, limit) {\n" +
+  "  const __useDijkstra = !!P.turnAware;\n" +
+  "  const __picked = __useDijkstra ? dijkstra(game, start, isGoal, avoid, me.hull) : bfs(game, start, isGoal, avoid, limit);\n" +
+  "  const __other = __useDijkstra ? bfs(game, start, isGoal, avoid, limit) : dijkstra(game, start, isGoal, avoid, me.hull);\n" +
+  "  const __pd = __picked ? __picked.dir : -1;\n" +
+  "  const __od = __other ? __other.dir : -1;\n" +
+  "  const __pdist = __picked ? __picked.dist : -1;\n" +
+  "  const __odist = __other ? __other.dist : -1;\n" +
+  "  globalThis.__routeCalls = (globalThis.__routeCalls || 0) + 1;\n" +
+  "  if (__useDijkstra) globalThis.__routeDijkstra = (globalThis.__routeDijkstra || 0) + 1;\n" +
+  "  else globalThis.__routeBfs = (globalThis.__routeBfs || 0) + 1;\n" +
+  "  if (__pd !== __od || __pdist !== __odist) globalThis.__routeSplit = (globalThis.__routeSplit || 0) + 1;\n" +
+  "  if (__pd !== __od) globalThis.__routeDirSplit = (globalThis.__routeDirSplit || 0) + 1;\n" +
+  "  return __picked;\n" +
+  "}";
 
 function instrument(code, file) {
   if (process.env.SC_APPROACH_COUNT === "0") return code;
@@ -880,6 +907,13 @@ function instrument(code, file) {
     }
     out = out.replace(AMMO_CHASE, AMMO_CHASE_COUNTED);
   }
+  if (process.env.SC_ROUTE_COUNT !== "0") {
+    const nRoute = out.split(ROUTE_FN).length - 1;
+    if (nRoute > 1) {
+      throw new Error("route counter anchor mismatch in " + file + " route=" + nRoute);
+    }
+    if (nRoute === 1) out = out.replace(ROUTE_FN, ROUTE_COUNTED);
+  }
   return out;
 }
 
@@ -1009,6 +1043,11 @@ function load(slot, file, params, seed) {
   sandbox.__sc42Exit = 0;
   sandbox.__sc42BankedSuppress = 0;
   sandbox.__sc42StarHold = 0;
+  sandbox.__routeCalls = 0;
+  sandbox.__routeBfs = 0;
+  sandbox.__routeDijkstra = 0;
+  sandbox.__routeSplit = 0;
+  sandbox.__routeDirSplit = 0;
   sandbox.__guardFireExpect = 0;
   sandbox.__guardBlankExpect = 0;
   sandbox.__guardRedirectExpect = 0;
@@ -1138,6 +1177,11 @@ rl.on("line", (line) => {
         sc42Exit: s.sandbox.__sc42Exit || 0,
         sc42BankedSuppress: s.sandbox.__sc42BankedSuppress || 0,
         sc42StarHold: s.sandbox.__sc42StarHold || 0,
+        routeCalls: s.sandbox.__routeCalls || 0,
+        routeBfs: s.sandbox.__routeBfs || 0,
+        routeDijkstra: s.sandbox.__routeDijkstra || 0,
+        routeSplit: s.sandbox.__routeSplit || 0,
+        routeDirSplit: s.sandbox.__routeDirSplit || 0,
       });
     } else if (msg.op === "close") {
       reply({ ok: true });
