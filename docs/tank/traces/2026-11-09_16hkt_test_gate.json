@@ -1,0 +1,329 @@
+{
+ "kind": "tank_test_v4_gate_score",
+ "cycle": "2026-11-09 ~16:00 HKT",
+ "gate_file": "docs/tank/release/sc35_main_candidate.json",
+ "gate_file_edited": false,
+ "overall": "NOT YET",
+ "main_eligible": false,
+ "tip_change": false,
+ "gates": {
+  "G0_provenance_and_faults": {
+   "verdict": "PASS",
+   "n": 43,
+   "code_hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+   "version_id": "78f8b89f-83ee-45ec-abc6-1e8338b05b0b",
+   "speech": [
+    "sc35"
+   ],
+   "decision_faults": 0,
+   "outcome_faults": 0,
+   "export_complete_failures": [],
+   "hash_failures": []
+  },
+  "G1_sample": {
+   "verdict": "NOT YET",
+   "n": 43,
+   "required": 50,
+   "carry": true,
+   "promotion": false
+  },
+  "G2_noninferiority_vs_contemporaneous_sc1": {
+   "verdict": "PASS",
+   "block": false,
+   "seed7_lb90_sc1_minus_sc35": -2170.0,
+   "seed11_lb90_sc1_minus_sc35": -2160.0,
+   "both_le_0": true,
+   "both_gt_0": false,
+   "sc1_n": 42,
+   "sc1_rating": 2230.0,
+   "sc35_n": 43,
+   "sc35_rating": 3740.0,
+   "scale_s": 850.0,
+   "detail": {
+    "scale_s": 850.0,
+    "scale_fit": "MAIN career only, 1024 jobs, 6143 pairs. TEST jobs were not included in fit_scale.",
+    "contemporaneous_main_n": 42,
+    "contemporaneous_main_window": [
+     "2026-11-09T04:45:06.630754+00:00",
+     "2026-11-09T08:10:25.489712+00:00"
+    ],
+    "contemporaneous_main_ids": [
+     "1fb74098-84e7-496c-85c1-e3f4736851fa",
+     "ca3cbaa1-c924-4462-ad21-1738827d0f1e"
+    ],
+    "seed7_lb_sc1_minus_sc35": -2170.0,
+    "seed11_lb_sc1_minus_sc35": -2160.0,
+    "seed7": {
+     "sc1": {
+      "n": 42,
+      "mean_place": 2.5714285714285716,
+      "rating": 2230.0,
+      "ci90": [
+       1930.0,
+       2540.0
+      ],
+      "vs_sc35": {
+       "diff": -1510.0,
+       "lower90_one_sided": -2170.0,
+       "other_minus_this_lower90": 1070.0
+      }
+     },
+     "sc35": {
+      "n": 43,
+      "mean_place": 1.1627906976744187,
+      "rating": 3740.0,
+      "ci90": [
+       3280.0,
+       4500.0
+      ],
+      "vs_sc1": {
+       "diff": 1510.0,
+       "lower90_one_sided": 1070.0,
+       "other_minus_this_lower90": -2170.0
+      }
+     },
+     "lb90_sc1_minus_sc35": -2170.0,
+     "lb90_sc35_minus_sc1": 1070.0
+    },
+    "seed11": {
+     "sc1": {
+      "n": 42,
+      "mean_place": 2.5714285714285716,
+      "rating": 2230.0,
+      "ci90": [
+       1880.0,
+       2530.0
+      ],
+      "vs_sc35": {
+       "diff": -1510.0,
+       "lower90_one_sided": -2160.0,
+       "other_minus_this_lower90": 1070.0
+      }
+     },
+     "sc35": {
+      "n": 43,
+      "mean_place": 1.1627906976744187,
+      "rating": 3740.0,
+      "ci90": [
+       3310.0,
+       4500.0
+      ],
+      "vs_sc1": {
+       "diff": 1510.0,
+       "lower90_one_sided": 1070.0,
+       "other_minus_this_lower90": -2160.0
+      }
+     },
+     "lb90_sc1_minus_sc35": -2160.0,
+     "lb90_sc35_minus_sc1": 1070.0
+    },
+    "predicate": "PASS. Both lower bounds are <= 0. The block predicate (both > 0) is false."
+   }
+  },
+  "G3_v7_rule_on_the_test_block": {
+   "verdict": "PASS",
+   "rule_b_fired": false,
+   "test_point": 3740.0,
+   "refit_v7": 2090.0,
+   "seed7_lb90_v7_minus_test": -2300.0,
+   "seed11_lb90_v7_minus_test": -2270.0,
+   "detail": {
+    "seed7_lb_v7_minus_sc35": -2300.0,
+    "seed11_lb_v7_minus_sc35": -2270.0,
+    "point_rating": 3740.0,
+    "refit_v7": 2090.0,
+    "rule_b_fired": false,
+    "seed7": {
+     "v7": {
+      "n": 50,
+      "mean_place": 2.38,
+      "rating": 2090.0,
+      "ci90": [
+       1780.0,
+       2410.0
+      ]
+     },
+     "sc35": {
+      "n": 43,
+      "mean_place": 1.1627906976744187,
+      "rating": 3740.0,
+      "ci90": [
+       3200.0,
+       4500.0
+      ],
+      "vs_v7": {
+       "diff": 1650.0,
+       "lower90_one_sided": 1120.0,
+       "other_minus_this_lower90": -2300.0
+      }
+     },
+     "lb90_v7_minus_sc35": -2300.0
+    },
+    "seed11": {
+     "v7": {
+      "n": 50,
+      "mean_place": 2.38,
+      "rating": 2090.0,
+      "ci90": [
+       1790.0,
+       2440.0
+      ]
+     },
+     "sc35": {
+      "n": 43,
+      "mean_place": 1.1627906976744187,
+      "rating": 3740.0,
+      "ci90": [
+       3300.0,
+       4500.0
+      ],
+      "vs_v7": {
+       "diff": 1650.0,
+       "lower90_one_sided": 1210.0,
+       "other_minus_this_lower90": -2270.0
+      }
+     },
+     "lb90_v7_minus_sc35": -2270.0
+    },
+    "predicate": "PASS. The TEST point rating 3740 is not below refit v7 2090, and the one-sided 90% lower bound of (v7 - TEST) is -2300 on seed 7 and -2270 on seed 11. Rule B does not fire."
+   }
+  }
+ },
+ "field_gap": {
+  "test_mean_opponent_rating": {
+   "mean": 1260.658527131783,
+   "n_opponents": 129,
+   "n_jobs": 43,
+   "missing": 0
+  },
+  "main_contemporaneous_mean_opponent_rating": {
+   "mean": 2307.5325396825397,
+   "n_opponents": 126,
+   "n_jobs": 42,
+   "missing": 0
+  },
+  "main_fresh_mean_opponent_rating": {
+   "mean": 2313.803888888889,
+   "n_opponents": 144,
+   "n_jobs": 48,
+   "missing": 0
+  },
+  "rating_grid_cap": 4500,
+  "sc35_ci_upper_is_the_grid_cap": true,
+  "platform_test_opening": {
+   "rank": 266,
+   "rating": 1423.25,
+   "games": 7176
+  },
+  "platform_test_final": {
+   "rank": 266,
+   "rating": 1446.11,
+   "games": 7179
+  },
+  "reading": "The Bradley-Terry point 3740 is the fit of mean place 1.163 (50/43) against opponents whose frozen-board mean rating is 1260.66 (129 opponents, range -99.75 to 1850.20). Contemporaneous MAIN sc1 opponents average 2307.53 (126 opponents). The sc35 90% interval's upper end is the rating grid cap of 4500 on both seeds. The platform OpenSkill cell is rank 266, rating 1446.11 at the close. Those are different numbers. The locked gate says a G2 or G3 pass is not a live improvement, and it says the gate cannot demonstrate live benefit. This file records the literal bounds and the field gap. It does not reinterpret G2."
+ },
+ "informational_only": {
+  "mean_place": 1.1627906976744187,
+  "place_hist": {
+   "1": 37,
+   "2": 5,
+   "3": 1,
+   "4": 0
+  },
+  "mean_stars": 15.279069767441861,
+  "strict_early_naked": [
+   {
+    "id": "758cf5a4-86ad-43e3-b8bf-6c1fa3fa236a",
+    "place": 1,
+    "tick": 192,
+    "skillCd": 16,
+    "nearest_rival": 1,
+    "death_commands": "aim fire",
+    "cell": [
+     10,
+     10
+    ],
+    "chebyshev10": 0,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T07:35:01.604861+00:00"
+   },
+   {
+    "id": "97c860cf-4847-41f2-8075-c7fb3f69733c",
+    "place": 1,
+    "tick": 142,
+    "skillCd": 48,
+    "nearest_rival": 3,
+    "death_commands": "aim",
+    "cell": [
+     8,
+     9
+    ],
+    "chebyshev10": 2,
+    "hp": 1,
+    "shieldHp": 0,
+    "stars": 0,
+    "effects": {},
+    "created_at": "2026-11-09T08:00:01.553520+00:00"
+   }
+  ],
+  "strict_early_naked_n": 2,
+  "starred_center_n": 11,
+  "contemporaneous_main_early_naked": 9,
+  "contemporaneous_main_mean_place": 2.5714285714285716,
+  "not_used_to_promote": true
+ },
+ "after_freeze_not_in_score": [
+  {
+   "id": "7c06f808-afa3-4756-8f14-b73e7644b268",
+   "created_at": "2026-11-09T08:20:01.736687+00:00",
+   "place": 1,
+   "hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+   "speech": [
+    "sc35"
+   ],
+   "faults": 0,
+   "outcome": 0,
+   "complete": true,
+   "early": false,
+   "sha": "321084a632a15ff2a0dc9040b8ea35d5ede4618bdd18e6a9702ea49c7340be94",
+   "bytes": 375150,
+   "version_id": "78f8b89f-83ee-45ec-abc6-1e8338b05b0b"
+  },
+  {
+   "id": "6680f477-404a-45bf-a623-74d552e4ee69",
+   "created_at": "2026-11-09T08:25:01.605704+00:00",
+   "place": 1,
+   "hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+   "speech": [
+    "sc35"
+   ],
+   "faults": 0,
+   "outcome": 0,
+   "complete": true,
+   "early": false,
+   "sha": "eab2579d9443be3b646aff7feb28895337e0c1bc18191f4d792baae91a0ce69c",
+   "bytes": 165990,
+   "version_id": "78f8b89f-83ee-45ec-abc6-1e8338b05b0b"
+  },
+  {
+   "id": "8ed793e9-d752-44d2-9de5-5543c49970c3",
+   "created_at": "2026-11-09T08:30:01.583109+00:00",
+   "place": 3,
+   "hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+   "speech": [
+    "sc35"
+   ],
+   "faults": 0,
+   "outcome": 0,
+   "complete": true,
+   "early": false,
+   "sha": "55dd93111f473b80aa66fe460e4513301bf931e15d7088b7a05cf09c9b83b5f7",
+   "bytes": 142585,
+   "version_id": "78f8b89f-83ee-45ec-abc6-1e8338b05b0b"
+  }
+ ],
+ "not_a_live_improvement": true
+}
