@@ -1,0 +1,13 @@
+{
+ "arm": "D",
+ "arm_file": "tank/scripted/candidates/sc39d.js",
+ "ref_file": "tank/scripted/candidates/sc35.js",
+ "seed_base": 74000000,
+ "seeds": 8,
+ "matches": 32,
+ "diverged": 30,
+ "trigger_at_divergence": 30,
+ "obs_differ_before": 0,
+ "violations": [],
+ "ok": true
+}

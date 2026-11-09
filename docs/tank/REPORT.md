@@ -2,6 +2,50 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-09 14:45 HKT — evaluation relabel, sc35 MAIN gate locked, sc39 aimed-line NO-GO (no tip)
+
+- **Why:** At 13:16 HKT Jacky asked for three things:
+  - a refined evaluation and rejection record for sc2–sc38;
+  - a next MAIN dig;
+  - Claude Opus 5.5 xhigh for this one task, with no weight work and no posts.
+
+  The sc2–sc38 audit found three problems: decisions on a reused stream, a null lever read as a PASS (sc27), and raw early-naked counts overruling place.
+- **What changed:** Branch `cursor/tank-eval-labels-sc39-986d`, from main `ab08d077aed2adb23f84a861ad0aafbb99c41b4a`.
+  - The sc35-branch harness tree was imported with provenance.
+  - `tank/scripted/labels.py` adds the labels II, S+, H and I. TI is attached to historical decisions.
+  - `docs/tank/SEED_REGISTRY.json` lists every stream, and `evaluate` refuses reserved or consumed bases without the matching flags.
+  - Each seat gets a `cmd_hash`, and the counter-only `AimedLine` observer was added.
+  - sc39 aimed-line arms A–E are the sc35 bytes plus `P` keys that default off.
+  - The `aimline` tools are `stage2a`, `screen`, `diverge` and `select`.
+  - The sc35 TEST→MAIN gate and rollback were locked in `release/sc35_main_candidate.json` before any TEST version 4 window was scored.
+  - `tank/runscript.js` is still sc1 `ea180f6d…`. Nothing was posted. Poker was not touched.
+- **Data-driven results:**
+  - **Relabel of 37 decisions on 65M:**
+    - sc27 is II: commands identical on every row, so its PASS-as-tie is test-invalid.
+    - sc35 on 65M is I (nominal better). Its early-naked kill rested on 3 versus 2 discordant matches (McNemar p 1.0), which is test-invalid.
+    - H at the Bonferroni z = 3.0: sc4, sc8 and sc21. H nominally: sc6, sc20, sc25 and sc26. The other 28 are I.
+    - The sc35 73M confirm is S+.
+  - **Stage 2a on 74M** (sc35 rows) passes S1–S5:
+    - aimed share 0.060;
+    - hr_aimed 4.76 (LB90 4.65);
+    - hr_turret 1.40 (LB90 1.37);
+    - pre-shot share 0.539;
+    - hr_aimed 4.90 and 4.49 in the two place strata.
+  - **Screen vs sc35 on 74M × 400 seeds:**
+
+    | Arm | Δ (SE) | Label |
+    | --- | --- | --- |
+    | A | −0.0175 (0.0218) | I |
+    | B | −0.0194 (0.0239) | I |
+    | C | +0.1469 (0.0248) | H (Bonferroni) |
+    | D (turret-blind control) | −0.0313 (0.0221) | I |
+    | E (no cooldown gate) | +0.0500 (0.0235) | H (nominal) |
+
+    The rule selected B. D was not worse than B, so the result is NO-GO for the turret hypothesis, and 75M was not used. The decision-level audit puts the first command change on a trigger decision in 30–32 of 32 matches per arm, with 0 violations.
+  - **sc35 by-product on 74M:** +0.009375 (UB +0.0203). Pooled with 73M: −0.0034530 (90% interval −0.0083 to +0.0014).
+- **Verdict:** sc35 is the MAIN candidate, blocked on the locked live TEST version 4 gate (G0–G3, n ≥ 50) and on PA's independent exact-tip review. No sc39 arm is a candidate. This entry claims no live effect.
+- **Traces:** `EVALUATION.md`, `RELEASE_sc35.md`, `release/sc35_main_candidate.json`, `eval/history_sc2_sc38.json`, `DIG_sc39_aimline.md`, `traces/sc39_aimline_2026-11-09/`.
+
 ### 2026-11-09 12:43 HKT — sc1 kept after the fresh-window check (no new tip)
 
 - **Why:** The 08:46 HKT keep left a fresh window, jobs created at or after `2026-11-09T00:15:07.631376Z`, still open. Keep sc1 unless that window has at least 50 jobs, rates below the refit v7, and the one-sided 90% lower bound of (v7 − fresh) is above 0 on isolated seeds 7 and 11, or a hash or fault breaks the tip. The comparison against the frozen v7 last-50 value 2130 stays separate from the first-50 gate of 2120/3200. On this board that v7 block at fixed s = 1000 rates 2110.

@@ -1,0 +1,30 @@
+{
+  "kind": "tank offline seed-base registry",
+  "rule": "Every offline stream is listed before use. A seed base is source integers [base, base + seeds). tank.scripted.evaluate refuses a reserved or consumed base unless the matching flag is given; see docs/tank/EVALUATION.md section 'Streams'. Updating this file is part of the preregistration commit for any new stream.",
+  "statuses": {
+    "exploration": "free to reuse for screening, mechanism counts and debugging; never confirmatory",
+    "used": "historical use by tuning or gating pipelines; treat as exploration",
+    "reserved": "held for a named future use; needs --prereg naming this base",
+    "reserved_confirmatory": "single preregistered confirmatory use; needs --prereg naming this base and the exact candidate and reference sha256",
+    "confirmatory_consumed": "already used once as confirmatory; replay only with --allow-consumed, and the output is not new evidence"
+  },
+  "verified": "2026-11-09: no tank or claude branch on origin passes 74_000_000, 75_000_000 or 76_000_000 as a seed base in docs/tank/*.md, docs/tank/traces/**/run.json, docs/tank/traces/**.json seed_base fields, or tank/scripted/*.py.",
+  "bases": [
+    {"base": 20000000, "status": "used", "use": "referenced twice in the sc38 tree (Claude audit audit_seed_bases.txt); purpose not re-derived"},
+    {"base": 61000000, "status": "used", "use": "evaluate gate default (tank.v8.gate_v7 stream), freeze_check"},
+    {"base": 63000000, "status": "used", "use": "evaluate HELDOUT_GATE_SEED_BASE, final gate of tuned candidates"},
+    {"base": 64000000, "status": "used", "use": "evaluate VALIDATION_SEED_BASE"},
+    {"base": 65000000, "status": "exploration", "use": "evaluate paired default. sc2-sc38 all used seeds 0-199 adaptively (37 candidates on one stream). Exploration only; cannot confirm anything."},
+    {"base": 66000000, "status": "used", "use": "evaluate LEAVE_OUT_SEED_BASE"},
+    {"base": 68000000, "status": "used", "use": "tune ablate example"},
+    {"base": 69000000, "status": "used", "use": "tune SCREEN_SEED_BASE"},
+    {"base": 70000000, "status": "used", "use": "tune TUNE_SEED_BASE"},
+    {"base": 71000000, "status": "used", "use": "evaluate RR_SEED_BASE"},
+    {"base": 73000000, "status": "confirmatory_consumed", "use": "sc35 vs sc1, 1600 seeds, prereg lock f793cc0ac8ba5bac7ccd7f6dedd990b791a00f7b, verdict docs/tank/traces/sc35_confirm_2026-11-09/verdict.json. Seeds 0-2 are replayed by tests/test_aimline.py as a regression check, not as evidence."},
+    {"base": 74000000, "status": "exploration", "use": "sc39 aimed-line Stage 2a counters (sc35 vs sc1) and the five-arm screen (each arm vs sc35), seeds 0-399; decision-level divergence audits on seeds 0-7. docs/tank/traces/sc39_aimline_2026-11-09/"},
+    {"base": 75000000, "status": "reserved_confirmatory", "use": "unused. Reserved for one confirmatory test of an aimed-line arm after a passing screen; the 2026-11-09 screen was NO-GO (screen_verdict.json), so no aimed-line arm may use it. Any other use needs a new pushed preregistration naming this base and the exact candidate and reference sha256."},
+    {"base": 76000000, "status": "reserved", "use": "optional mirror-table kind (cand or sc1 vs three sc1)"},
+    {"base": 91000000, "status": "used", "use": "checks budget RECORD_SEED_BASE (runtime only, not a place measurement)"},
+    {"base": 92000000, "status": "used", "use": "tests/test_scripted.py recorded controller calls"}
+  ]
+}

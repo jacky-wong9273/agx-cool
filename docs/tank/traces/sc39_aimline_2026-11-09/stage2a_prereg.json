@@ -1,0 +1,54 @@
+{
+  "kind": "preregistration, counter-only Stage 2a for the aimed-line shape, written before any match on stream 74_000_000",
+  "branch": "cursor/tank-eval-labels-sc39-986d",
+  "parent_main": "ab08d077aed2adb23f84a861ad0aafbb99c41b4a",
+  "question": "Does the live loss pattern (naked-cooldown hp losses from rivals whose turret already points down a clear line at us) exist offline often enough, and predict hp loss strongly enough beyond merely being lined, for an aimed-line controller to be evaluable on this benchmark?",
+  "why_counter_only": "The live evidence is 36 hp losses from 4 selected weak rounds. Selection on bad outcomes and sc35's own choice to engage can manufacture an association. Building behaviour before measuring the signal on unselected offline matches would repeat the sc2-sc38 pattern of designing on a guess.",
+  "behaviour_change": "none. tank/scripted/harness.py AimedLine reads observations and post-tick hp only; tests/test_aimline.py replays 73M seeds 0-2 and requires every stored confirmatory field to be identical.",
+  "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc35.js --ref tank/scripted/candidates/sc1.js --seeds 400 --seed-base 74000000 --workers 4 --out docs/tank/traces/sc39_aimline_2026-11-09/stage2a_paired.json",
+  "stream": {
+    "seed_base": 74000000,
+    "seeds": 400,
+    "status": "exploration (registered in docs/tank/SEED_REGISTRY.json). Reuse by the screen below is allowed. Never confirmatory.",
+    "not_used": "75_000_000 (reserved confirmatory) and 76_000_000 (reserved mirror kind)"
+  },
+  "unit": "sc35 seat rows (side cand): 400 seeds x 4 rotations = 1600 rows. sc1 rows (side ref) are reported, not gated. Clustering is by seed (the 4 rotations share one table).",
+  "definitions": {
+    "naked_cooldown_decision": "a decision (one act call) with no shield effect, shieldHp 0, skillCd > 0, no spawn_guard",
+    "aimed": "a visible rival within Chebyshev 5 has shot_dir(rival cell -> our cell) = d >= 0 (sc1 shotDir, same solid tiles, same diagonal corner rule) and its turret == d",
+    "lined_only": "such a rival has the clear line but its turret is not d, and no rival is aimed",
+    "clear": "neither",
+    "loss_after_decision": "hp falls or deaths rise at some tick in [t, t+6) after a decision at tick t",
+    "preshot_loss": "an hp loss at tick L with an aimed naked-cooldown decision at a tick in (L-12, L] at which no enemy shell was incoming (sc1 incoming at threatLook 14, threatR 0.449)"
+  },
+  "statistics": {
+    "aimed_share": "sum aim_aimed / sum aim_decisions",
+    "p_aimed": "sum aim_loss_aimed / sum aim_aimed",
+    "p_not_aimed": "(sum aim_loss_lined_only + sum aim_loss_clear) / (sum aim_lined_only + sum aim_naked_clear)",
+    "p_lined_only": "sum aim_loss_lined_only / sum aim_lined_only",
+    "hr_aimed": "p_aimed / p_not_aimed",
+    "hr_turret": "p_aimed / p_lined_only",
+    "preshot_share": "sum hp_losses_preshot / sum hp_losses",
+    "uncertainty": "seed-cluster percentile bootstrap of log ratios: 2000 resamples of the 400 seeds with replacement, random.Random(20261109); one-sided 90% lower bound = 10th percentile. Implemented in tank/scripted/aimline.py, unit-tested before the run.",
+    "strata": "hr_aimed recomputed within rows where sc35 placed 1 and within rows where it placed worse than 1"
+  },
+  "gates_all_required": {
+    "S1_reach": "aimed_share >= 0.02",
+    "S2_hazard": "hr_aimed >= 2.0 and its one-sided 90% lower bound of log hr_aimed > 0",
+    "S3_turret_information": "one-sided 90% lower bound of log hr_turret > 0. Being lined without the turret on us must predict less loss than being aimed; otherwise the turret input adds nothing beyond sc36/sc38's line radius, which were inconclusive.",
+    "S4_preventable_share": "preshot_share >= 0.20",
+    "S5_not_only_bad_matches": "hr_aimed >= 1.5 in both place strata (guards against the association existing only in matches already lost, the weak-round selection of the live evidence)"
+  },
+  "if_any_gate_fails": "STOP. Label the aimed-line shape 'not evaluable or not supported on this offline benchmark' with the failing gate named. No arm is built or screened. sc35 stays the only MAIN candidate from this branch.",
+  "if_all_pass_screen_rules": {
+    "arms": "built on the exact sc35 bytes with new P keys that default off; pseudocode in the Claude review section 7.2(b). A core guard after shootIfLined, B = A + avoid aimed first steps, C = A + do-not-start-a-losing-aim-race (before shootIfLined), D = A turret-blind (any clear line counts), E = A without the skillCd > 0 gate.",
+    "screen": "each arm vs sc35 on 74_000_000 x 400 seeds (exploration), same harness and command shape",
+    "implementation_gate_per_arm": "0 errors and 0 fallbacks; every row whose arm-side trigger-condition count is 0 has cmd_hash equal to the paired sc35 row. Trigger-condition counts (each a superset of when the arm can act): A and C aim_aimed; B aim_exposed_near; D aim_lined_only + aim_aimed; E aim_aimed_any. A failure labels that arm implementation-invalid.",
+    "mechanism_gate": "arm pooled p_aimed below the paired sc35 pooled p_aimed",
+    "selection": "among A, B, C passing both gates, the lowest place delta (arm - sc35). None: NO-GO.",
+    "turret_control": "D's place delta must be greater (worse) than the selected arm's. Otherwise NO-GO: turret information not supported.",
+    "advance_to_confirmatory": "selected arm's screen delta < 0. The 74M estimate is selection-biased; only the fresh 75M run can confirm.",
+    "confirmatory": "a separate preregistration naming the selected arm's exact sha256 is committed and pushed before any 75_000_000 match. 1600 seeds vs sc35. GO if UB = delta + 1.645*SE < 0 (strict); HARMFUL if LB > 0; otherwise INCONCLUSIVE. Runtime budget check on 91_000_000 x 24 must be ok."
+  },
+  "what_this_cannot_show": "Counters on scripted offline opponents cannot show live benefit, and a passing hazard ratio is an association, not proof that stepping out prevents the loss; that is what the screen and confirmatory tests measure."
+}

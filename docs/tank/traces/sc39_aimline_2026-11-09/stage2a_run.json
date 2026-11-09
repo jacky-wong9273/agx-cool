@@ -1,0 +1,27 @@
+{
+ "stage": "2a counter-only",
+ "prereg": "docs/tank/traces/sc39_aimline_2026-11-09/stage2a_prereg.json",
+ "prereg_sha256": "b7e99853fda4cbeb06fbd6038c86a601e814781fa9a16f0abdf4a6b5b8d00750",
+ "prereg_commit": "5424c85c8809dcd25b76b1276d355f68f5d52885",
+ "prereg_pushed_before_run": "pushed 2026-11-09T05:36:12Z; run started 2026-11-09T05:36:21Z",
+ "harness_commit": "e37b8208661db5ef74b65cc4116357ce2f1c26f6",
+ "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc35.js --ref tank/scripted/candidates/sc1.js --seeds 400 --seed-base 74000000 --workers 4 --out docs/tank/traces/sc39_aimline_2026-11-09/stage2a_paired.json",
+ "analysis": "python3 -m tank.scripted.aimline stage2a --paired docs/tank/traces/sc39_aimline_2026-11-09/stage2a_paired.json --out docs/tank/traces/sc39_aimline_2026-11-09/stage2a_verdict.json",
+ "start": "2026-11-09T05:36:21Z",
+ "end": "2026-11-09T05:47:08Z",
+ "harness_exit_code": 1,
+ "exit_code_meaning": "evaluate exits 1 when its sc35-vs-sc1 place pass is false; the counters are the Stage 2a result",
+ "candidate": {
+  "path": "tank/scripted/candidates/sc35.js",
+  "sha256": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5"
+ },
+ "reference": {
+  "path": "tank/scripted/candidates/sc1.js",
+  "sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf"
+ },
+ "maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+ "paired_sha256": "aea863201c612de4c649239130f08f70fccc4267f86d10936a644452149fc6c6",
+ "stream_status": "exploration",
+ "quickjs": "1.19.4",
+ "node": "v22.23.4"
+}
