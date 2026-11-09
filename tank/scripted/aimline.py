@@ -149,13 +149,97 @@ def localize(rows: list[dict], arm: str) -> dict:
             "triggered_rows_changed": moved, "ok": violations == 0}
 
 
+def screen(arm_file: str, arm: str, ref_file: str, ref_rows_path: str, ref_side: str, seeds: int, seed_base: int,
+           workers: int, check_seeds: int = 2) -> dict:
+    """Arm vs stored reference rows on the same tables. Re-plays the reference on ``check_seeds`` seeds first."""
+    from tank.scripted.evaluate import _compact, _delta_summary, mean, se
+    from tank.scripted.harness import Bot, Pool
+    from tank.scripted.pool import ROSTER, draw_table, rotate
+
+    stored = json.loads(Path(ref_rows_path).read_text())
+    if int(stored["seed_base"]) != int(seed_base):
+        raise SystemExit("stored rows come from another stream")
+    ref = {(r["seed"], r["rot"]): r for r in stored["rows"] if r["side"] == ref_side}
+    cand = Bot("sc39" + arm.lower(), str(Path(arm_file).resolve()))
+    refbot = Bot("ref", str(Path(ref_file).resolve()))
+    tables, tasks = [], []
+    for s in range(seeds):
+        rng = random.Random(seed_base + s)
+        kind, opps = draw_table(rng, holdout=True)
+        tables.append((kind, opps))
+        bots = [ROSTER[o] for o in opps]
+        for r in range(4):
+            tasks.append((("A", s, r), rotate([cand] + bots, r), seed_base + s))
+            if s < check_seeds:
+                tasks.append((("B", s, r), rotate([refbot] + bots, r), seed_base + s))
+    with Pool(workers) as pool:
+        res = pool.run(tasks, label=f"screen {arm}")
+    for s in range(check_seeds):
+        for r in range(4):
+            again = _compact(ref_side, s, r, res[("B", s, r)]["seats"][r])
+            if again != ref[(s, r)]:
+                raise SystemExit(f"stored reference row seed {s} rot {r} does not replay")
+    rows, per_seed, by_kind = [], [], defaultdict(list)
+    for s, (kind, _) in enumerate(tables):
+        ds = []
+        for r in range(4):
+            c = _compact("cand", s, r, res[("A", s, r)]["seats"][r])
+            b = dict(ref[(s, r)], side="ref")
+            rows += [c, b]
+            ds.append(c["place"] - b["place"])
+        per_seed.append(mean(ds))
+        by_kind[kind].append(per_seed[-1])
+    out = _delta_summary(per_seed, 1.645, 1)
+    cand_rows = [r for r in rows if r["side"] == "cand"]
+    ref_only = [r for r in rows if r["side"] == "ref"]
+    tc, tr = totals(cand_rows), totals(ref_only)
+    out.update({
+        "arm": arm,
+        "arm_file": arm_file,
+        "ref_file": ref_file,
+        "seed_base": seed_base,
+        "ref_rows": ref_rows_path,
+        "ref_replayed_seeds": check_seeds,
+        "lb_delta": out["mean_delta"] - 1.645 * out["se_delta"],
+        "by_kind": {k: {"n": len(v), "mean_delta": mean(v), "se_delta": se(v)} for k, v in sorted(by_kind.items())},
+        "errors": sum(r["errors"] for r in cand_rows),
+        "fallbacks": sum(int(r["fallbacks"] or 0) for r in cand_rows),
+        "place_rows_differ": sum(1 for c, b in zip(rows[::2], rows[1::2]) if c["place"] != b["place"]),
+        "cmd_rows_differ": sum(1 for c, b in zip(rows[::2], rows[1::2]) if c["cmd_hash"] != b["cmd_hash"]),
+        "mechanism": {"p_aimed_arm": ratios(tc)["p_aimed"], "p_aimed_ref": ratios(tr)["p_aimed"],
+                      "hp_losses_arm": tc["hp_losses"], "hp_losses_ref": tr["hp_losses"],
+                      "aimed_arm": tc["aim_aimed"], "aimed_ref": tr["aim_aimed"]},
+        "guardrails": {k: {"arm": mean([float(r[k]) for r in cand_rows]), "ref": mean([float(r[k]) for r in ref_only])}
+                       for k in ("stars", "kills", "deaths")},
+        "localization": localize(rows, arm),
+        "rows": rows,
+    })
+    out["mechanism"]["improves"] = (out["mechanism"]["p_aimed_arm"] or 1) < (out["mechanism"]["p_aimed_ref"] or 0)
+    return out
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("mode", choices=("stage2a", "localize"))
-    p.add_argument("--paired", required=True)
+    p.add_argument("mode", choices=("stage2a", "localize", "screen"))
+    p.add_argument("--paired")
     p.add_argument("--trigger", choices=sorted(TRIGGERS))
+    p.add_argument("--arm-file")
+    p.add_argument("--ref-file")
+    p.add_argument("--ref-side", default="cand")
+    p.add_argument("--seeds", type=int, default=400)
+    p.add_argument("--seed-base", type=int, default=74_000_000)
+    p.add_argument("--workers", type=int, default=4)
     p.add_argument("--out")
     a = p.parse_args(argv)
+    if a.mode == "screen":
+        from tank.scripted.evaluate import check_stream
+
+        check_stream(a.seed_base, a.arm_file, a.ref_file, None, False)
+        out = screen(a.arm_file, a.trigger, a.ref_file, a.paired, a.ref_side, a.seeds, a.seed_base, a.workers)
+        print(json.dumps({k: v for k, v in out.items() if k != "rows"}, indent=1))
+        if a.out:
+            Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
+        return 0
     rows = json.loads(Path(a.paired).read_text())["rows"]
     if a.mode == "stage2a":
         out = {"cand": stage2a(rows, "cand"), "ref_report_only": stage2a(rows, "ref")}
