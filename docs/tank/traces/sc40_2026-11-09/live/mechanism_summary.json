@@ -1,0 +1,621 @@
+{
+ "definition": "Naked cooldown: no shield effect, shieldHp 0, skillCd>0, no spawn_guard. Line uses shotDir and Chebyshev. Loss is an hp drop or death whose observing tick is in [t, t+6). Selected 12hkt matches, not a population rate.",
+ "bands": {
+  "ALL|clear|none": {
+   "n": 3315,
+   "loss": 129,
+   "p": 0.03891402714932127
+  },
+  "ALL|lined|d1": {
+   "n": 195,
+   "loss": 60,
+   "p": 0.3076923076923077
+  },
+  "ALL|lined|d2": {
+   "n": 140,
+   "loss": 19,
+   "p": 0.1357142857142857
+  },
+  "ALL|lined|d3": {
+   "n": 78,
+   "loss": 4,
+   "p": 0.05128205128205128
+  },
+  "ALL|lined|d45": {
+   "n": 73,
+   "loss": 4,
+   "p": 0.0547945205479452
+  },
+  "ALL|aimed|d1": {
+   "n": 225,
+   "loss": 105,
+   "p": 0.4666666666666667
+  },
+  "ALL|aimed|d2": {
+   "n": 258,
+   "loss": 77,
+   "p": 0.29844961240310075
+  },
+  "ALL|aimed|d3": {
+   "n": 115,
+   "loss": 21,
+   "p": 0.1826086956521739
+  },
+  "ALL|aimed|d45": {
+   "n": 127,
+   "loss": 19,
+   "p": 0.14960629921259844
+  },
+  "WIN|clear|none": {
+   "n": 1872,
+   "loss": 63,
+   "p": 0.03365384615384615
+  },
+  "WIN|lined|d1": {
+   "n": 102,
+   "loss": 26,
+   "p": 0.2549019607843137
+  },
+  "WIN|lined|d2": {
+   "n": 68,
+   "loss": 3,
+   "p": 0.04411764705882353
+  },
+  "WIN|lined|d3": {
+   "n": 45,
+   "loss": 3,
+   "p": 0.06666666666666667
+  },
+  "WIN|lined|d45": {
+   "n": 44,
+   "loss": 3,
+   "p": 0.06818181818181818
+  },
+  "WIN|aimed|d1": {
+   "n": 90,
+   "loss": 40,
+   "p": 0.4444444444444444
+  },
+  "WIN|aimed|d2": {
+   "n": 115,
+   "loss": 32,
+   "p": 0.2782608695652174
+  },
+  "WIN|aimed|d3": {
+   "n": 59,
+   "loss": 13,
+   "p": 0.22033898305084745
+  },
+  "WIN|aimed|d45": {
+   "n": 78,
+   "loss": 10,
+   "p": 0.1282051282051282
+  },
+  "NOTWIN|clear|none": {
+   "n": 1443,
+   "loss": 66,
+   "p": 0.04573804573804574
+  },
+  "NOTWIN|lined|d1": {
+   "n": 93,
+   "loss": 34,
+   "p": 0.3655913978494624
+  },
+  "NOTWIN|lined|d2": {
+   "n": 72,
+   "loss": 16,
+   "p": 0.2222222222222222
+  },
+  "NOTWIN|lined|d3": {
+   "n": 33,
+   "loss": 1,
+   "p": 0.030303030303030304
+  },
+  "NOTWIN|lined|d45": {
+   "n": 29,
+   "loss": 1,
+   "p": 0.034482758620689655
+  },
+  "NOTWIN|aimed|d1": {
+   "n": 135,
+   "loss": 65,
+   "p": 0.48148148148148145
+  },
+  "NOTWIN|aimed|d2": {
+   "n": 143,
+   "loss": 45,
+   "p": 0.3146853146853147
+  },
+  "NOTWIN|aimed|d3": {
+   "n": 56,
+   "loss": 8,
+   "p": 0.14285714285714285
+  },
+  "NOTWIN|aimed|d45": {
+   "n": 49,
+   "loss": 9,
+   "p": 0.1836734693877551
+  },
+  "early|clear|none": {
+   "n": 875,
+   "loss": 37,
+   "p": 0.04228571428571429
+  },
+  "early|lined|d1": {
+   "n": 52,
+   "loss": 21,
+   "p": 0.40384615384615385
+  },
+  "early|lined|d2": {
+   "n": 49,
+   "loss": 11,
+   "p": 0.22448979591836735
+  },
+  "early|lined|d3": {
+   "n": 26,
+   "loss": 0,
+   "p": 0.0
+  },
+  "early|lined|d45": {
+   "n": 17,
+   "loss": 1,
+   "p": 0.058823529411764705
+  },
+  "early|aimed|d1": {
+   "n": 98,
+   "loss": 47,
+   "p": 0.47959183673469385
+  },
+  "early|aimed|d2": {
+   "n": 95,
+   "loss": 28,
+   "p": 0.29473684210526313
+  },
+  "early|aimed|d3": {
+   "n": 35,
+   "loss": 5,
+   "p": 0.14285714285714285
+  },
+  "early|aimed|d45": {
+   "n": 33,
+   "loss": 3,
+   "p": 0.09090909090909091
+  },
+  "place1|clear|none": {
+   "n": 1872,
+   "loss": 63,
+   "p": 0.03365384615384615
+  },
+  "place1|lined|d1": {
+   "n": 102,
+   "loss": 26,
+   "p": 0.2549019607843137
+  },
+  "place1|lined|d2": {
+   "n": 68,
+   "loss": 3,
+   "p": 0.04411764705882353
+  },
+  "place1|lined|d3": {
+   "n": 45,
+   "loss": 3,
+   "p": 0.06666666666666667
+  },
+  "place1|lined|d45": {
+   "n": 44,
+   "loss": 3,
+   "p": 0.06818181818181818
+  },
+  "place1|aimed|d1": {
+   "n": 90,
+   "loss": 40,
+   "p": 0.4444444444444444
+  },
+  "place1|aimed|d2": {
+   "n": 115,
+   "loss": 32,
+   "p": 0.2782608695652174
+  },
+  "place1|aimed|d3": {
+   "n": 59,
+   "loss": 13,
+   "p": 0.22033898305084745
+  },
+  "place1|aimed|d45": {
+   "n": 78,
+   "loss": 10,
+   "p": 0.1282051282051282
+  },
+  "place4|clear|none": {
+   "n": 568,
+   "loss": 29,
+   "p": 0.051056338028169015
+  },
+  "place4|lined|d1": {
+   "n": 41,
+   "loss": 13,
+   "p": 0.3170731707317073
+  },
+  "place4|lined|d2": {
+   "n": 23,
+   "loss": 5,
+   "p": 0.21739130434782608
+  },
+  "place4|lined|d3": {
+   "n": 7,
+   "loss": 1,
+   "p": 0.14285714285714285
+  },
+  "place4|lined|d45": {
+   "n": 12,
+   "loss": 0,
+   "p": 0.0
+  },
+  "place4|aimed|d1": {
+   "n": 37,
+   "loss": 18,
+   "p": 0.4864864864864865
+  },
+  "place4|aimed|d2": {
+   "n": 48,
+   "loss": 17,
+   "p": 0.3541666666666667
+  },
+  "place4|aimed|d3": {
+   "n": 21,
+   "loss": 3,
+   "p": 0.14285714285714285
+  },
+  "place4|aimed|d45": {
+   "n": 16,
+   "loss": 6,
+   "p": 0.375
+  }
+ },
+ "near_r2_escape": {
+  "('place1', 'lined', True)": {
+   "n": 128,
+   "loss": 19,
+   "p": 0.1484375
+  },
+  "('place1', 'aimed', True)": {
+   "n": 142,
+   "loss": 46,
+   "p": 0.323943661971831
+  },
+  "('place1', 'lined', False)": {
+   "n": 52,
+   "loss": 14,
+   "p": 0.2692307692307692
+  },
+  "('place1', 'aimed', False)": {
+   "n": 53,
+   "loss": 22,
+   "p": 0.41509433962264153
+  },
+  "('place4', 'aimed', True)": {
+   "n": 59,
+   "loss": 21,
+   "p": 0.3559322033898305
+  },
+  "('place4', 'aimed', False)": {
+   "n": 22,
+   "loss": 11,
+   "p": 0.5
+  },
+  "('place4', 'lined', False)": {
+   "n": 27,
+   "loss": 11,
+   "p": 0.4074074074074074
+  },
+  "('place4', 'lined', True)": {
+   "n": 41,
+   "loss": 10,
+   "p": 0.24390243902439024
+  },
+  "('early', 'lined', True)": {
+   "n": 84,
+   "loss": 27,
+   "p": 0.32142857142857145
+  },
+  "('early', 'aimed', True)": {
+   "n": 127,
+   "loss": 38,
+   "p": 0.2992125984251969
+  },
+  "('early', 'lined', False)": {
+   "n": 25,
+   "loss": 8,
+   "p": 0.32
+  },
+  "('early', 'aimed', False)": {
+   "n": 58,
+   "loss": 34,
+   "p": 0.5862068965517241
+  }
+ },
+ "early_first_deaths_r2": [
+  {
+   "id": "3ef2867a-7d78-4079-a154-049bb6177ef1",
+   "tick": 133,
+   "place": 2,
+   "skillCd": 48,
+   "hp": 1,
+   "stars": 0,
+   "cell": [
+    11,
+    9
+   ],
+   "cmds": [
+    "fire"
+   ],
+   "n_lined_r2": 1,
+   "n_aimed_r2": 0,
+   "nearest": 1,
+   "escape_r2": 0,
+   "liners": [
+    {
+     "seat": 3,
+     "dist": 1,
+     "aimed": false,
+     "turret": 4,
+     "dir": 2
+    }
+   ]
+  },
+  {
+   "id": "4ac46836-9b43-4918-9281-95bcead55c63",
+   "tick": 179,
+   "place": 3,
+   "skillCd": 52,
+   "hp": 1,
+   "stars": 0,
+   "cell": [
+    10,
+    10
+   ],
+   "cmds": [
+    "turn",
+    "go"
+   ],
+   "n_lined_r2": 1,
+   "n_aimed_r2": 1,
+   "nearest": 1,
+   "escape_r2": 2,
+   "liners": [
+    {
+     "seat": 1,
+     "dist": 1,
+     "aimed": true,
+     "turret": 1,
+     "dir": 1
+    }
+   ]
+  },
+  {
+   "id": "8e718184-24ce-4a8f-a9ba-fc0a42ab55b8",
+   "tick": 109,
+   "place": 4,
+   "skillCd": 81,
+   "hp": 1,
+   "stars": 0,
+   "cell": [
+    12,
+    9
+   ],
+   "cmds": [
+    "turn",
+    "turn",
+    "go"
+   ],
+   "n_lined_r2": 2,
+   "n_aimed_r2": 1,
+   "nearest": 2,
+   "escape_r2": 3,
+   "liners": [
+    {
+     "seat": 0,
+     "dist": 2,
+     "aimed": false,
+     "turret": 5,
+     "dir": 3
+    },
+    {
+     "seat": 2,
+     "dist": 2,
+     "aimed": true,
+     "turret": 0,
+     "dir": 0
+    }
+   ]
+  },
+  {
+   "id": "a66150a0-20e6-44ad-9bb1-cae36e867073",
+   "tick": 233,
+   "place": 3,
+   "skillCd": 96,
+   "hp": 1,
+   "stars": 0,
+   "cell": [
+    11,
+    8
+   ],
+   "cmds": [
+    "turn",
+    "go"
+   ],
+   "n_lined_r2": 1,
+   "n_aimed_r2": 1,
+   "nearest": 1,
+   "escape_r2": 1,
+   "liners": [
+    {
+     "seat": 3,
+     "dist": 1,
+     "aimed": true,
+     "turret": 5,
+     "dir": 5
+    }
+   ]
+  },
+  {
+   "id": "b7bf1194-c393-405f-ac86-9a7a239b31d6",
+   "tick": 209,
+   "place": 4,
+   "skillCd": 89,
+   "hp": 1,
+   "stars": 0,
+   "cell": [
+    10,
+    11
+   ],
+   "cmds": [
+    "turn",
+    "go"
+   ],
+   "n_lined_r2": 0,
+   "n_aimed_r2": 0,
+   "nearest": null,
+   "escape_r2": 1,
+   "liners": []
+  },
+  {
+   "id": "e44c97b8-e4b1-48fe-bce1-1d205f8a7390",
+   "tick": 158,
+   "place": 4,
+   "skillCd": 85,
+   "hp": 1,
+   "stars": 0,
+   "cell": [
+    11,
+    10
+   ],
+   "cmds": [
+    "turn",
+    "go"
+   ],
+   "n_lined_r2": 2,
+   "n_aimed_r2": 1,
+   "nearest": 1,
+   "escape_r2": 0,
+   "liners": [
+    {
+     "seat": 0,
+     "dist": 1,
+     "aimed": true,
+     "turret": 6,
+     "dir": 6
+    },
+    {
+     "seat": 2,
+     "dist": 1,
+     "aimed": false,
+     "turret": 4,
+     "dir": 1
+    }
+   ]
+  },
+  {
+   "id": "e54385d3-a1f4-4ebf-be5c-e9097b6b1972",
+   "tick": 208,
+   "place": 4,
+   "skillCd": 18,
+   "hp": 1,
+   "stars": 0,
+   "cell": [
+    10,
+    10
+   ],
+   "cmds": [
+    "turn",
+    "go"
+   ],
+   "n_lined_r2": 2,
+   "n_aimed_r2": 2,
+   "nearest": 2,
+   "escape_r2": 2,
+   "liners": [
+    {
+     "seat": 1,
+     "dist": 2,
+     "aimed": true,
+     "turret": 4,
+     "dir": 4
+    },
+    {
+     "seat": 3,
+     "dist": 2,
+     "aimed": true,
+     "turret": 2,
+     "dir": 2
+    }
+   ]
+  },
+  {
+   "id": "ecea5dea-1202-44f5-83c1-cd4c81713c73",
+   "tick": 123,
+   "place": 4,
+   "skillCd": 41,
+   "hp": 1,
+   "stars": 0,
+   "cell": [
+    12,
+    11
+   ],
+   "cmds": [
+    "aim",
+    "fire"
+   ],
+   "n_lined_r2": 1,
+   "n_aimed_r2": 1,
+   "nearest": 2,
+   "escape_r2": 1,
+   "liners": [
+    {
+     "seat": 2,
+     "dist": 2,
+     "aimed": true,
+     "turret": 3,
+     "dir": 3
+    }
+   ]
+  },
+  {
+   "id": "fa342c73-5514-45a8-96f8-87c4e0a04a7e",
+   "tick": 214,
+   "place": 3,
+   "skillCd": 31,
+   "hp": 1,
+   "stars": 0,
+   "cell": [
+    9,
+    11
+   ],
+   "cmds": [
+    "turn",
+    "turn",
+    "go"
+   ],
+   "n_lined_r2": 2,
+   "n_aimed_r2": 2,
+   "nearest": 1,
+   "escape_r2": 0,
+   "liners": [
+    {
+     "seat": 0,
+     "dist": 2,
+     "aimed": true,
+     "turret": 4,
+     "dir": 4
+    },
+    {
+     "seat": 2,
+     "dist": 1,
+     "aimed": true,
+     "turret": 0,
+     "dir": 0
+    }
+   ]
+  }
+ ]
+}

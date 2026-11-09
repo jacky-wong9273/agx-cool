@@ -65,9 +65,30 @@ def _sha256(path: str) -> str | None:
     return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
 
 
+def _locked_references(doc: dict) -> list[str]:
+    """Primary ``reference_sha256`` plus any extra hashes under ``comparisons``.
+
+    An extra comparison cannot become the primary. It can only be named in the
+    preregistration before the stream is opened.
+    """
+    refs = []
+    if doc.get("reference_sha256"):
+        refs.append(doc["reference_sha256"])
+    for comp in doc.get("comparisons") or []:
+        sha = comp.get("reference_sha256")
+        if sha:
+            refs.append(sha)
+    return refs
+
+
 def check_stream(base: int, cand: str | None, ref: str | None, prereg: str | None, allow_consumed: bool,
-                 registry: Path = SEED_REGISTRY) -> str:
-    """Refuse reserved or consumed streams without the matching flag. Returns the registered status."""
+                 seeds: int | None = None, registry: Path = SEED_REGISTRY) -> str:
+    """Refuse reserved or consumed streams without the matching flag. Returns the registered status.
+
+    A confirmatory file may lock one reference, or the primary reference plus
+    other references under ``comparisons``. When ``seeds`` is passed it must
+    equal the locked seed count. This does not apply the sc39 arm-selection rule.
+    """
     entries = {e["base"]: e for e in json.loads(registry.read_text())["bases"]} if registry.is_file() else {}
     entry = entries.get(int(base))
     if entry is None:
@@ -84,10 +105,15 @@ def check_stream(base: int, cand: str | None, ref: str | None, prereg: str | Non
         if int(doc.get("seed_base", -1)) != int(base):
             raise SystemExit(f"--prereg {prereg} does not name seed base {base}")
         if status == "reserved_confirmatory":
-            for label, spec, key in (("candidate", cand, "candidate_sha256"), ("reference", ref, "reference_sha256")):
-                got = _sha256(spec) if spec else None
-                if not got or got != doc.get(key):
-                    raise SystemExit(f"--prereg {key} does not match the {label} bytes ({got})")
+            got = _sha256(cand) if cand else None
+            if not got or got != doc.get("candidate_sha256"):
+                raise SystemExit(f"--prereg candidate_sha256 does not match the candidate bytes ({got})")
+            if seeds is not None and int(doc.get("seeds", -1)) != int(seeds):
+                raise SystemExit(f"--seeds {seeds} does not match prereg seeds {doc.get('seeds')}")
+            refs = _locked_references(doc)
+            got_ref = _sha256(ref) if ref else None
+            if not got_ref or got_ref not in refs:
+                raise SystemExit(f"--prereg comparisons do not lock the reference bytes ({got_ref})")
     return status
 
 
@@ -653,7 +679,7 @@ def main(argv=None) -> int:
     args = p.parse_args(argv)
     default_base = {"gate": GATE_SEED_BASE, "paired": PAIRED_SEED_BASE, "rr": RR_SEED_BASE}[args.mode]
     stream = check_stream(args.seed_base or default_base, args.cand, args.ref if args.mode == "paired" else None,
-                          args.prereg, args.allow_consumed)
+                          args.prereg, args.allow_consumed, seeds=args.seeds)
     with Pool(args.workers) as pool:
         if args.mode == "gate":
             cand = resolve(args.cand, args.cand_name)
@@ -676,6 +702,10 @@ def main(argv=None) -> int:
             rep = round_robin(pool, bots, args.seeds, args.seed_base or RR_SEED_BASE)
             ok = True
     rep["stream_status"] = stream
+    if args.prereg:
+        raw = Path(args.prereg).read_bytes()
+        rep["prereg"] = args.prereg
+        rep["prereg_sha256"] = hashlib.sha256(raw).hexdigest()
     print(json.dumps({k: v for k, v in rep.items() if k != "rows"}, indent=1))
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)

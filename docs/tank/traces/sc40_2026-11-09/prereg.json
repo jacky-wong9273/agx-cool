@@ -1,0 +1,124 @@
+{
+  "locked_before_run": true,
+  "cycle": "2026-11-09",
+  "role": "PA-assigned sc40 confirmatory measurement on stream 75000000",
+  "authority": "Jacky 2026-11-09 15:26 HKT authorized one trace-backed non-weight dig. This job does not post MAIN or TEST and does not merge.",
+  "parent": "083de93436e53a47ff1847e9fd9babd6c71ba824",
+  "parent_note": "The instruction named verified main ab08d077aed2adb23f84a861ad0aafbb99c41b4a. Before this lock, origin/main moved to 083de93, the squash of PR 176. This branch is cut from that squash so the review diff is the sc40 protocol. PR 176 is not edited. Its arm-selection rule is not this pass rule.",
+  "branch": "cursor/tank-sc40-line-exit-3cbc",
+  "candidate_sha256": "5f302cc7af14226cac0735d9ad64aba34442862d84739f3b4819fdd4586a1daa",
+  "reference_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "seed_base": 75000000,
+  "seeds": 5400,
+  "candidate": {
+    "path": "tank/scripted/candidates/sc40.js",
+    "sha256": "5f302cc7af14226cac0735d9ad64aba34442862d84739f3b4819fdd4586a1daa",
+    "bytes": 19729,
+    "base": "tank/scripted/candidates/sc1.js, identical to tank/runscript.js",
+    "helpers": {
+      "source_commit": "4c6497fd2bb560c9b9e8e308399098727b7c95be",
+      "source_file": "tank/scripted/candidates/sc39d.js",
+      "aimedOn_sha256": "d92f2e22295475da27a687d5dc6fb1b77e56d681884517d44a90dedab3edec48",
+      "aimedOn_bytes": 227,
+      "exitAimed_sha256": "ad8906d2b35d16e41780055e5380433fb4aa750f3560359dc1fad5583388c763",
+      "exitAimed_bytes": 801
+    },
+    "behaviour": "sc1 plus aimedOn and exitAimed. speech sc40. aimGuard 1, aimR 2, aimAvoid 0, aimRace 0, aimBlind 1, aimCdGate 1. ammoSteps stays 999. The exit runs only while naked, shieldHp 0, skillCd > 0, and not spawn-guarded, and only after shootIfLined."
+  },
+  "comparisons": [
+    {
+      "name": "sc1",
+      "role": "primary",
+      "path": "tank/scripted/candidates/sc1.js",
+      "reference_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+      "bytes": 17027
+    },
+    {
+      "name": "sc35",
+      "role": "harm_report",
+      "path": "tank/scripted/candidates/sc35.js",
+      "reference_sha256": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+      "bytes": 18023,
+      "note": "TEST version 4. This comparison cannot grant a pass. A place lower bound above 0 blocks release."
+    }
+  ],
+  "metric": {
+    "name": "place",
+    "sign": "cand minus ref",
+    "better": "negative",
+    "scale": "1 best, 4 worst",
+    "cluster": "one seed is the mean of its four rotation deltas. Rotations are not four samples.",
+    "se": "sample standard deviation of the seed means, divisor n-1, divided by sqrt(n). tank.scripted.evaluate.se and tank.scripted.sc40_score.cluster.",
+    "z": 1.645,
+    "z_source": "tank.scripted.engine.constants.V812A_PICK_Z and tank.scripted.labels.Z",
+    "upper_bound": "mean + 1.645 * se",
+    "lower_bound": "mean - 1.645 * se"
+  },
+  "sample_size": {
+    "seeds": 5400,
+    "planning_sd": 0.44138757910420254,
+    "planning_sd_source": "Recomputed from PR 176 screen_D.json rows at 4c6497fd, n=400 seed means of (sc39d place - sc35 place), stream 74000000. Sample SD uses divisor n-1. The stored SE 0.022069378955210127 times sqrt(400) is this SD. Exploratory variance only. It is not a prior and it is not updated from stream 75000000.",
+    "smallest_effect": 0.015,
+    "smallest_effect_reason": "Half of the exploratory sc39d point estimate 0.03125, rounded to a thousandth of a place. The protocol is sized for that effect. It does not retune the effect after the run.",
+    "alpha": 0.05,
+    "power": 0.8,
+    "z_alpha": 1.645,
+    "z_beta": 0.8416,
+    "n_formula": "(z_alpha + z_beta)^2 * sd^2 / effect^2",
+    "n_required": 5353.891379664439,
+    "n_locked": 5400,
+    "no_resize": "5400 is fixed. A larger or smaller observed SE does not add or drop seeds."
+  },
+  "multiplicity": {
+    "primary_tests": 1,
+    "n_tests_passed_to_labels_decide": 1,
+    "holm": "not applied. sc35 is not a second look at the primary.",
+    "sc39_arms": "A-E are not retested on this stream."
+  },
+  "rules": {
+    "primary_label": "tank.scripted.labels.decide(mean, se, confirmatory=True, n_tests=1, cmd_identical=(cmd_hash differs on 0 rows)) on sc40 versus sc1.",
+    "S+": "upper bound < 0 and commands are not identical. This is the only place pass.",
+    "H": "lower bound > 0. Demonstrated harm. nominal versus fw follows labels.decide with n_tests=1.",
+    "I": "neither bound excludes 0, or the place difference is exactly 0. Inconclusive. Not a pass and not proof of safety.",
+    "II": "cmd_hash agrees on every paired row versus sc1. No place result can pass.",
+    "early_naked": "tank.scripted.labels.early_noninferiority on the seed means of (cand flag - ref flag), margin 0.01. A flag (upper bound >= 0.01) does not change the place label. It blocks release.",
+    "sc35": "The same place label is computed and stored. S+ or I on sc35 cannot grant readiness. H on sc35 blocks release.",
+    "faults": "errors and fallbacks must be 0 on both sides of both comparisons. A positive count is NO-GO.",
+    "runtime": "docs/tank/traces/sc40_2026-11-09/budget.json sha256 43ac60f5977df765808dd47c77a69c6d5686b294722b22b4edd989480632aaee, source_bytes 19729, checks.ok true, seed base 91000000, 24 matches. A budget that is not ok is NO-GO.",
+    "agreement": "Recomputed mean, SE, and upper bound must match the harness fields within relative tolerance 1e-12, or exactly when both are 0. Disagreement is a broken run, not a result.",
+    "rows": "Exactly 5400 seeds, indexes 0..5399, four rotations, two sides, 43200 compact rows per comparison."
+  },
+  "stopping": "Run each locked comparison once, to 5400 seeds, in this order: sc1, then sc35. Do not stop, extend, or switch the reference from a partial or from the first result. A file with fewer than 43200 rows is not a result; delete it and rerun that same command. The first complete file for a comparison is the result.",
+  "archive": "The harness --out JSON is hashed. Its rows are stored as JSONL shards rows-0000-0899 through rows-4500-5399 under paired/sc1 and paired/sc35. The split is a fixed seed partition so a shard stays under the 100MB git limit. It is not a stopping rule.",
+  "commands": [
+    "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc40.js --ref tank/scripted/candidates/sc1.js --seeds 5400 --min-seeds 5400 --seed-base 75000000 --workers 4 --prereg docs/tank/traces/sc40_2026-11-09/prereg.json --out /tmp/sc40-75m/paired_sc1.full.json",
+    "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc40.js --ref tank/scripted/candidates/sc35.js --seeds 5400 --min-seeds 5400 --seed-base 75000000 --workers 4 --prereg docs/tank/traces/sc40_2026-11-09/prereg.json --out /tmp/sc40-75m/paired_sc35.full.json"
+  ],
+  "harness": {
+    "module": "tank.scripted.evaluate paired",
+    "workers": 4,
+    "workers_reason": "nproc is 4 and the sc35 confirmation used 4. Worker count is not a lever.",
+    "holdout": "default true. Do not pass --no-holdout or --force-holdout.",
+    "maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+    "min_seeds": 5400
+  },
+  "go": "READY_FOR_REVIEW only when the primary label is S+, faults are 0, the budget is ok, the command hash differs on at least one sc1 row, the early-naked flag is down against both references, and the sc35 place label is not H. Ready means ready for independent review. It does not authorize a post.",
+  "no_go": "NO-GO for faults, a failed budget, a broken run, or identical commands. NO-GO_HARM when the primary or the sc35 place lower bound is above 0. INCONCLUSIVE when the primary label is I and no harm or fault gate fired. BLOCKED when the primary label is S+ and an early-naked flag is up.",
+  "rollback": "Do not edit tank/runscript.js. Do not post MAIN or TEST. Do not replace TEST sc35 version 4 or MAIN sc1 version 8. 76_000_000 stays reserved.",
+  "not_evidence": [
+    "the sc39 screen point estimates",
+    "any match on stream 65000000 or 74000000",
+    "a wall-clock timing of 16 seeds on stream 65000000 whose place result was discarded",
+    "live MAIN ratings"
+  ],
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "not_in_this_dig": [
+    "MAIN or TEST posts",
+    "merges",
+    "tank/runscript.js edits",
+    "poker edits",
+    "weight-space edits",
+    "stream 76000000",
+    "a second arm on stream 75000000"
+  ]
+}

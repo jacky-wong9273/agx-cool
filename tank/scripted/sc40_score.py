@@ -1,0 +1,313 @@
+"""Locked scorer for the sc40 stream-75_000_000 protocol.
+
+Place delta is cand minus ref. Lower place is better, so a negative delta
+favours sc40. Four rotations of one seed are one cluster. The primary label
+is ``tank.scripted.labels.decide`` on the sc1 comparison only. The early-naked
+flag uses ``labels.early_noninferiority`` and does not change that label.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+from pathlib import Path
+
+from tank.scripted.labels import EARLY_MARGIN, Z, decide, early_noninferiority
+
+SEEDS = 5400
+SEED_BASE = 75_000_000
+RANGES = tuple((i, i + 899) for i in range(0, SEEDS, 900))
+OUTCOME = ("place", "stars", "kills", "deaths", "early_naked", "stars_at_first_death")
+REL = 1e-12
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _index(rows: list[dict], n: int) -> dict:
+    by = {}
+    for row in rows:
+        key = (row["side"], int(row["seed"]), int(row["rot"]))
+        if key in by:
+            raise ValueError(f"duplicate row {key}")
+        by[key] = row
+    expect = {("cand", s, r) for s in range(n) for r in range(4)} | {
+        ("ref", s, r) for s in range(n) for r in range(4)
+    }
+    if set(by) != expect:
+        raise ValueError(f"row keys {len(by)} do not equal seeds 0..{n - 1} x 4 rotations x 2 sides")
+    return by
+
+
+def seed_means(by: dict, n: int, value) -> list[float]:
+    out = []
+    for s in range(n):
+        ds = []
+        for r in range(4):
+            ds.append(value(by[("cand", s, r)]) - value(by[("ref", s, r)]))
+        out.append(sum(ds) / 4.0)
+    return out
+
+
+def cluster(xs: list[float]) -> dict:
+    n = len(xs)
+    if n < 2:
+        raise ValueError("need at least 2 seeds")
+    mu = sum(xs) / n
+    var = sum((x - mu) ** 2 for x in xs) / (n - 1)
+    sd = math.sqrt(var)
+    se = sd / math.sqrt(n)
+    return {"n": n, "mean": mu, "sd": sd, "se": se, "ub": mu + Z * se, "lb": mu - Z * se, "z": Z}
+
+
+def _faults(by: dict, n: int) -> dict:
+    out = {}
+    for side in ("cand", "ref"):
+        for field in ("errors", "fallbacks"):
+            total = 0
+            for s in range(n):
+                for r in range(4):
+                    v = by[(side, s, r)].get(field)
+                    if v is None:
+                        raise ValueError(f"missing {field} on {side} seed {s} rot {r}")
+                    total += int(v)
+            out[f"{side}_{field}"] = total
+    return out
+
+
+def _early(by: dict, n: int) -> dict:
+    means = seed_means(by, n, lambda row: 1.0 if row["early_naked"] else 0.0)
+    b = c = 0
+    for s in range(n):
+        for r in range(4):
+            left = bool(by[("cand", s, r)]["early_naked"])
+            right = bool(by[("ref", s, r)]["early_naked"])
+            b += int(left and not right)
+            c += int(right and not left)
+    flag = early_noninferiority(b, c, n * 4, means)
+    return {"seed": cluster(means), "paired_rows": n * 4, "only_cand": b, "only_ref": c, **flag}
+
+
+def _cmd_differ(by: dict, n: int) -> int:
+    n_diff = 0
+    for s in range(n):
+        for r in range(4):
+            if by[("cand", s, r)].get("cmd_hash") != by[("ref", s, r)].get("cmd_hash"):
+                n_diff += 1
+    return n_diff
+
+
+def _outcome_differ(by: dict, n: int) -> int:
+    n_diff = 0
+    for s in range(n):
+        for r in range(4):
+            a, b = by[("cand", s, r)], by[("ref", s, r)]
+            if any(a.get(k) != b.get(k) for k in OUTCOME):
+                n_diff += 1
+    return n_diff
+
+
+def analyze(rows: list[dict], n: int = SEEDS) -> dict:
+    by = _index(rows, n)
+    place = cluster(seed_means(by, n, lambda row: float(row["place"])))
+    label = decide(place["mean"], place["se"], confirmatory=True, n_tests=1,
+                   cmd_identical=_cmd_differ(by, n) == 0)
+    return {
+        "place": place,
+        "label": label,
+        "early": _early(by, n),
+        "faults": _faults(by, n),
+        "cmd_rows_differ": _cmd_differ(by, n),
+        "outcome_rows_differ": _outcome_differ(by, n),
+        "paired_rows": n * 4,
+    }
+
+
+def agrees(a: float, b: float, rel: float = REL) -> bool:
+    if a == b:
+        return True
+    denom = max(abs(a), abs(b))
+    if denom == 0:
+        return False
+    return abs(a - b) / denom <= rel
+
+
+def _load_rows(directory: Path, n: int) -> list[dict]:
+    manifest = json.loads((directory / "manifest.json").read_text())
+    rows = []
+    for part in manifest["parts"]:
+        path = directory / part["name"]
+        if sha256_file(path) != part["sha256"]:
+            raise ValueError(f"shard hash mismatch {path}")
+        for line in path.read_text().splitlines():
+            if line:
+                rows.append(json.loads(line))
+    if len(rows) != n * 8:
+        raise ValueError(f"{directory} has {len(rows)} rows, expected {n * 8}")
+    return rows
+
+
+def _check_summary(summary: dict, prereg: dict, prereg_sha: str, ref_sha: str) -> None:
+    if int(summary.get("seed_base", -1)) != int(prereg["seed_base"]):
+        raise ValueError("summary seed_base does not match the preregistration")
+    if int(summary.get("n_seeds", -1)) != int(prereg["seeds"]):
+        raise ValueError("summary n_seeds does not match the preregistration")
+    if summary.get("prereg_sha256") != prereg_sha:
+        raise ValueError("summary prereg_sha256 does not match the preregistration file")
+    cand = Path(summary["cand_spec"])
+    ref = Path(summary["ref_spec"])
+    if sha256_file(cand) != prereg["candidate_sha256"]:
+        raise ValueError("candidate bytes do not match the preregistration")
+    if sha256_file(ref) != ref_sha:
+        raise ValueError("reference bytes do not match the locked comparison")
+    for block in ("cand", "ref_same_seat"):
+        for field in ("errors", "fallbacks"):
+            if summary.get(block, {}).get(field) is None:
+                raise ValueError(f"summary {block} {field} is missing")
+
+
+def release_ready(primary: dict, secondary: dict, budget_ok: bool) -> dict:
+    """Readiness is stricter than the place label. It still cannot be granted by sc35."""
+    faults = {**primary["faults"], **{f"sc35_{k}": v for k, v in secondary["faults"].items()}}
+    fault_hit = any(v != 0 for v in faults.values())
+    early_flag = bool(primary["early"]["flag"] or secondary["early"]["flag"])
+    sc35_harm = secondary["label"]["place"] == "worse"
+    place_pass = primary["label"]["label"] == "S+"
+    reasons = []
+    if not place_pass:
+        reasons.append(f"primary place label {primary['label']['label']}")
+    if fault_hit:
+        reasons.append("errors or fallbacks are not zero")
+    if not budget_ok:
+        reasons.append("runtime budget is not ok")
+    if primary["early"]["flag"]:
+        reasons.append("early-naked flag vs sc1")
+    if secondary["early"]["flag"]:
+        reasons.append("early-naked flag vs sc35")
+    if sc35_harm:
+        reasons.append("sc35 place lower bound is above 0")
+    if primary["label"]["label"] == "II":
+        reasons.append("commands match sc1 on every row")
+    ready = not reasons
+    if fault_hit or not budget_ok or primary["label"]["label"] == "II":
+        status = "NO-GO"
+    elif primary["label"]["place"] == "worse" or sc35_harm:
+        status = "NO-GO_HARM"
+    elif ready:
+        status = "READY_FOR_REVIEW"
+    elif primary["label"]["label"] == "I":
+        status = "INCONCLUSIVE"
+    else:
+        status = "BLOCKED"
+    return {
+        "status": status,
+        "release_ready": ready,
+        "place_label": primary["label"]["label"],
+        "reasons": reasons,
+        "early_flag_is_not_a_place_kill": True,
+        "sc35_cannot_grant_pass": True,
+        "inconclusive_is_not_safety": primary["label"]["label"] == "I",
+        "faults": faults,
+        "early_margin": EARLY_MARGIN,
+    }
+
+
+def archive(full: Path, dest: Path, prereg_path: Path, ref_sha: str, n: int = SEEDS,
+            ranges: tuple[tuple[int, int], ...] = RANGES) -> dict:
+    prereg = json.loads(prereg_path.read_text())
+    if int(prereg["seeds"]) != n:
+        raise ValueError("archive seed count does not match the preregistration")
+    covered = []
+    for start, end in ranges:
+        covered.extend(range(start, end + 1))
+    if covered != list(range(n)):
+        raise ValueError("archive ranges do not cover every locked seed once")
+    source_sha = sha256_file(full)
+    doc = json.loads(full.read_text())
+    rows = doc.pop("rows")
+    prereg_sha = hashlib.sha256(prereg_path.read_bytes()).hexdigest()
+    _check_summary(doc, prereg, prereg_sha, ref_sha)
+    by = _index(rows, n)
+    dest.mkdir(parents=True, exist_ok=True)
+    parts = []
+    for start, end in ranges:
+        name = f"rows-{start:04d}-{end:04d}.jsonl"
+        lines = []
+        for s in range(start, end + 1):
+            for r in range(4):
+                for side in ("cand", "ref"):
+                    lines.append(json.dumps(by[(side, s, r)], separators=(",", ":")))
+        path = dest / name
+        path.write_text("\n".join(lines) + "\n")
+        parts.append({"name": name, "seeds": [start, end], "rows": (end - start + 1) * 8,
+                      "sha256": sha256_file(path), "bytes": path.stat().st_size})
+    manifest = {
+        "source_sha256": source_sha,
+        "source_bytes": full.stat().st_size,
+        "rows": n * 8,
+        "parts": parts,
+    }
+    (dest / "summary.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (dest / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    return manifest
+
+
+def score_dir(directory: Path, prereg_path: Path, ref_sha: str, n: int = SEEDS) -> dict:
+    prereg = json.loads(prereg_path.read_text())
+    summary = json.loads((directory / "summary.json").read_text())
+    prereg_sha = hashlib.sha256(prereg_path.read_bytes()).hexdigest()
+    _check_summary(summary, prereg, prereg_sha, ref_sha)
+    measured = analyze(_load_rows(directory, n), n)
+    harness_ok = all(agrees(summary[k], measured["place"][field])
+                     for k, field in (("mean_delta", "mean"), ("se_delta", "se"), ("ucb_delta", "ub")))
+    if not harness_ok:
+        raise ValueError(f"recomputed place does not match the harness summary in {directory}")
+    if int(summary["cand"]["errors"]) != measured["faults"]["cand_errors"]:
+        raise ValueError("recomputed errors do not match the harness summary")
+    measured["harness_agreement"] = True
+    measured["seed_base"] = summary["seed_base"]
+    return measured
+
+
+def main(argv=None) -> int:
+    import argparse
+    p = argparse.ArgumentParser(description=__doc__)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    a = sub.add_parser("archive")
+    a.add_argument("--full", type=Path, required=True)
+    a.add_argument("--dest", type=Path, required=True)
+    a.add_argument("--prereg", type=Path, required=True)
+    a.add_argument("--ref-sha", required=True)
+    s = sub.add_parser("ready")
+    s.add_argument("--primary", type=Path, required=True)
+    s.add_argument("--secondary", type=Path, required=True)
+    s.add_argument("--prereg", type=Path, required=True)
+    s.add_argument("--primary-sha", required=True)
+    s.add_argument("--secondary-sha", required=True)
+    s.add_argument("--budget", type=Path, required=True)
+    s.add_argument("--out", type=Path, required=True)
+    args = p.parse_args(argv)
+    if args.cmd == "archive":
+        archive(args.full, args.dest, args.prereg, args.ref_sha)
+        return 0
+    primary = score_dir(args.primary, args.prereg, args.primary_sha)
+    secondary = score_dir(args.secondary, args.prereg, args.secondary_sha)
+    budget = json.loads(args.budget.read_text())
+    out = release_ready(primary, secondary, bool(budget.get("ok")))
+    out["primary"] = primary
+    out["secondary"] = secondary
+    out["budget_ok"] = bool(budget.get("ok"))
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(out, indent=1) + "\n")
+    print(json.dumps({k: out[k] for k in ("status", "release_ready", "place_label", "reasons")}, indent=1))
+    return 0 if out["status"] != "BROKEN" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

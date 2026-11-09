@@ -1,0 +1,2072 @@
+[
+ {
+  "id": "112940be-34bf-4b4a-bbe6-99b9777f7c28",
+  "place": 1,
+  "early": false,
+  "tick": 311,
+  "hp": 1,
+  "skillCd": 88,
+  "stars": 2,
+  "cell": [
+   13,
+   10
+  ],
+  "cheb10": 3,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 3,
+  "n_aimed5": 1,
+  "nearest5": 1,
+  "nearest_aimed": 3,
+  "lined_detail": [
+   {
+    "seat": 0,
+    "dist": 1,
+    "turret": 5,
+    "dir": 6,
+    "aimed": false,
+    "hp": 2
+   },
+   {
+    "seat": 1,
+    "dist": 3,
+    "turret": 2,
+    "dir": 2,
+    "aimed": true,
+    "hp": 2
+   },
+   {
+    "seat": 3,
+    "dist": 3,
+    "turret": 1,
+    "dir": 0,
+    "aimed": false,
+    "hp": 3
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 1,
+  "n_lined8": 3,
+  "nearest8": 1,
+  "has_star": true,
+  "n_rivals": 3,
+  "n_shells": 2,
+  "incoming": true,
+  "first_death_match_tick": 311
+ },
+ {
+  "id": "112940be-34bf-4b4a-bbe6-99b9777f7c28",
+  "place": 1,
+  "early": false,
+  "tick": 579,
+  "hp": 1,
+  "skillCd": 70,
+  "stars": 3,
+  "cell": [
+   9,
+   7
+  ],
+  "cheb10": 3,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "go"
+  ],
+  "n_lined5": 2,
+  "n_aimed5": 1,
+  "nearest5": 1,
+  "nearest_aimed": 3,
+  "lined_detail": [
+   {
+    "seat": 1,
+    "dist": 1,
+    "turret": 6,
+    "dir": 5,
+    "aimed": false,
+    "hp": 2
+   },
+   {
+    "seat": 3,
+    "dist": 3,
+    "turret": 7,
+    "dir": 7,
+    "aimed": true,
+    "hp": 3
+   }
+  ],
+  "escape_ok": 2,
+  "n_lined2": 1,
+  "n_lined8": 2,
+  "nearest8": 1,
+  "has_star": false,
+  "n_rivals": 3,
+  "n_shells": 2,
+  "incoming": true,
+  "first_death_match_tick": 311
+ },
+ {
+  "id": "177d2267-2a51-497e-b370-b0d9fd57a1e7",
+  "place": 1,
+  "early": false,
+  "tick": 347,
+  "hp": 1,
+  "skillCd": 2,
+  "stars": 1,
+  "cell": [
+   9,
+   10
+  ],
+  "cheb10": 1,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "fire"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 1,
+  "nearest_aimed": 1,
+  "lined_detail": [
+   {
+    "seat": 2,
+    "dist": 1,
+    "turret": 5,
+    "dir": 5,
+    "aimed": true,
+    "hp": 3
+   }
+  ],
+  "escape_ok": 1,
+  "n_lined2": 1,
+  "n_lined8": 1,
+  "nearest8": 1,
+  "has_star": false,
+  "n_rivals": 1,
+  "n_shells": 1,
+  "incoming": false,
+  "first_death_match_tick": 347
+ },
+ {
+  "id": "177d2267-2a51-497e-b370-b0d9fd57a1e7",
+  "place": 1,
+  "early": false,
+  "tick": 815,
+  "hp": 1,
+  "skillCd": 68,
+  "stars": 8,
+  "cell": [
+   9,
+   10
+  ],
+  "cheb10": 1,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "aim"
+  ],
+  "n_lined5": 0,
+  "n_aimed5": 0,
+  "nearest5": null,
+  "nearest_aimed": null,
+  "lined_detail": [],
+  "escape_ok": 2,
+  "n_lined2": 0,
+  "n_lined8": 0,
+  "nearest8": null,
+  "has_star": false,
+  "n_rivals": 1,
+  "n_shells": 2,
+  "incoming": true,
+  "first_death_match_tick": 347
+ },
+ {
+  "id": "1d91f363-2d7e-4386-a8c1-1b2a69f08f2e",
+  "place": 1,
+  "early": false,
+  "tick": 958,
+  "hp": 1,
+  "skillCd": 52,
+  "stars": 10,
+  "cell": [
+   9,
+   12
+  ],
+  "cheb10": 2,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 3,
+  "nearest_aimed": 3,
+  "lined_detail": [
+   {
+    "seat": 1,
+    "dist": 3,
+    "turret": 4,
+    "dir": 4,
+    "aimed": true,
+    "hp": 1
+   }
+  ],
+  "escape_ok": 1,
+  "n_lined2": 0,
+  "n_lined8": 1,
+  "nearest8": 3,
+  "has_star": true,
+  "n_rivals": 1,
+  "n_shells": 1,
+  "incoming": true,
+  "first_death_match_tick": 958
+ },
+ {
+  "id": "3a2380f0-30bb-4024-9255-fa178db8f16d",
+  "place": 4,
+  "early": false,
+  "tick": 400,
+  "hp": 1,
+  "skillCd": 43,
+  "stars": 1,
+  "cell": [
+   9,
+   11
+  ],
+  "cheb10": 1,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "turn",
+   "go"
+  ],
+  "n_lined5": 2,
+  "n_aimed5": 1,
+  "nearest5": 2,
+  "nearest_aimed": 2,
+  "lined_detail": [
+   {
+    "seat": 1,
+    "dist": 2,
+    "turret": 2,
+    "dir": 4,
+    "aimed": false,
+    "hp": 3
+   },
+   {
+    "seat": 2,
+    "dist": 2,
+    "turret": 0,
+    "dir": 0,
+    "aimed": true,
+    "hp": 3
+   }
+  ],
+  "escape_ok": 2,
+  "n_lined2": 2,
+  "n_lined8": 2,
+  "nearest8": 2,
+  "has_star": false,
+  "n_rivals": 2,
+  "n_shells": 2,
+  "incoming": true,
+  "first_death_match_tick": 400
+ },
+ {
+  "id": "3a2380f0-30bb-4024-9255-fa178db8f16d",
+  "place": 4,
+  "early": false,
+  "tick": 517,
+  "hp": 2,
+  "skillCd": 62,
+  "stars": 1,
+  "cell": [
+   9,
+   11
+  ],
+  "cheb10": 1,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "turn",
+   "go"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 4,
+  "nearest_aimed": 4,
+  "lined_detail": [
+   {
+    "seat": 1,
+    "dist": 4,
+    "turret": 4,
+    "dir": 4,
+    "aimed": true,
+    "hp": 1
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 0,
+  "n_lined8": 1,
+  "nearest8": 4,
+  "has_star": false,
+  "n_rivals": 2,
+  "n_shells": 2,
+  "incoming": true,
+  "first_death_match_tick": 400
+ },
+ {
+  "id": "3ef2867a-7d78-4079-a154-049bb6177ef1",
+  "place": 2,
+  "early": true,
+  "tick": 133,
+  "hp": 1,
+  "skillCd": 48,
+  "stars": 0,
+  "cell": [
+   11,
+   9
+  ],
+  "cheb10": 1,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "fire"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 0,
+  "nearest5": 1,
+  "nearest_aimed": null,
+  "lined_detail": [
+   {
+    "seat": 3,
+    "dist": 1,
+    "turret": 4,
+    "dir": 2,
+    "aimed": false,
+    "hp": 2
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 1,
+  "n_lined8": 1,
+  "nearest8": 1,
+  "has_star": false,
+  "n_rivals": 2,
+  "n_shells": 0,
+  "incoming": false,
+  "first_death_match_tick": 133
+ },
+ {
+  "id": "3ef2867a-7d78-4079-a154-049bb6177ef1",
+  "place": 2,
+  "early": true,
+  "tick": 826,
+  "hp": 1,
+  "skillCd": 60,
+  "stars": 3,
+  "cell": [
+   10,
+   10
+  ],
+  "cheb10": 0,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 2,
+  "nearest_aimed": 2,
+  "lined_detail": [
+   {
+    "seat": 0,
+    "dist": 2,
+    "turret": 0,
+    "dir": 0,
+    "aimed": true,
+    "hp": 1
+   }
+  ],
+  "escape_ok": 2,
+  "n_lined2": 1,
+  "n_lined8": 1,
+  "nearest8": 2,
+  "has_star": true,
+  "n_rivals": 1,
+  "n_shells": 0,
+  "incoming": false,
+  "first_death_match_tick": 133
+ },
+ {
+  "id": "4ac46836-9b43-4918-9281-95bcead55c63",
+  "place": 3,
+  "early": true,
+  "tick": 179,
+  "hp": 1,
+  "skillCd": 52,
+  "stars": 0,
+  "cell": [
+   10,
+   10
+  ],
+  "cheb10": 0,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 1,
+  "nearest_aimed": 1,
+  "lined_detail": [
+   {
+    "seat": 1,
+    "dist": 1,
+    "turret": 1,
+    "dir": 1,
+    "aimed": true,
+    "hp": 1
+   }
+  ],
+  "escape_ok": 2,
+  "n_lined2": 1,
+  "n_lined8": 1,
+  "nearest8": 1,
+  "has_star": false,
+  "n_rivals": 1,
+  "n_shells": 1,
+  "incoming": false,
+  "first_death_match_tick": 179
+ },
+ {
+  "id": "4e28ab02-086d-4b61-bfd8-03add516f46f",
+  "place": 4,
+  "early": false,
+  "tick": 280,
+  "hp": 1,
+  "skillCd": 77,
+  "stars": 1,
+  "cell": [
+   9,
+   12
+  ],
+  "cheb10": 2,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "aim",
+   "fire"
+  ],
+  "n_lined5": 2,
+  "n_aimed5": 2,
+  "nearest5": 1,
+  "nearest_aimed": 1,
+  "lined_detail": [
+   {
+    "seat": 1,
+    "dist": 1,
+    "turret": 0,
+    "dir": 0,
+    "aimed": true,
+    "hp": 2
+   },
+   {
+    "seat": 3,
+    "dist": 1,
+    "turret": 4,
+    "dir": 4,
+    "aimed": true,
+    "hp": 3
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 2,
+  "n_lined8": 2,
+  "nearest8": 1,
+  "has_star": false,
+  "n_rivals": 2,
+  "n_shells": 0,
+  "incoming": false,
+  "first_death_match_tick": 280
+ },
+ {
+  "id": "4e28ab02-086d-4b61-bfd8-03add516f46f",
+  "place": 4,
+  "early": false,
+  "tick": 405,
+  "hp": 1,
+  "skillCd": 82,
+  "stars": 1,
+  "cell": [
+   11,
+   7
+  ],
+  "cheb10": 3,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "turn",
+   "go"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 2,
+  "nearest_aimed": 2,
+  "lined_detail": [
+   {
+    "seat": 3,
+    "dist": 2,
+    "turret": 7,
+    "dir": 7,
+    "aimed": true,
+    "hp": 2
+   }
+  ],
+  "escape_ok": 4,
+  "n_lined2": 1,
+  "n_lined8": 1,
+  "nearest8": 2,
+  "has_star": true,
+  "n_rivals": 2,
+  "n_shells": 4,
+  "incoming": true,
+  "first_death_match_tick": 280
+ },
+ {
+  "id": "5602e6d8-08a1-482b-a8ea-388d17e09fa0",
+  "place": 1,
+  "early": false,
+  "tick": 643,
+  "hp": 1,
+  "skillCd": 63,
+  "stars": 3,
+  "cell": [
+   8,
+   12
+  ],
+  "cheb10": 2,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 0,
+  "n_aimed5": 0,
+  "nearest5": null,
+  "nearest_aimed": null,
+  "lined_detail": [],
+  "escape_ok": 2,
+  "n_lined2": 0,
+  "n_lined8": 0,
+  "nearest8": null,
+  "has_star": false,
+  "n_rivals": 2,
+  "n_shells": 1,
+  "incoming": false,
+  "first_death_match_tick": 643
+ },
+ {
+  "id": "6e220435-9c38-43a2-a50a-749eab73af73",
+  "place": 1,
+  "early": false,
+  "tick": 339,
+  "hp": 1,
+  "skillCd": 71,
+  "stars": 3,
+  "cell": [
+   14,
+   10
+  ],
+  "cheb10": 4,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "go"
+  ],
+  "n_lined5": 0,
+  "n_aimed5": 0,
+  "nearest5": null,
+  "nearest_aimed": null,
+  "lined_detail": [],
+  "escape_ok": 0,
+  "n_lined2": 0,
+  "n_lined8": 0,
+  "nearest8": null,
+  "has_star": false,
+  "n_rivals": 1,
+  "n_shells": 1,
+  "incoming": false,
+  "first_death_match_tick": 339
+ },
+ {
+  "id": "6e220435-9c38-43a2-a50a-749eab73af73",
+  "place": 1,
+  "early": false,
+  "tick": 458,
+  "hp": 1,
+  "skillCd": 84,
+  "stars": 3,
+  "cell": [
+   10,
+   9
+  ],
+  "cheb10": 1,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 2,
+  "nearest_aimed": 2,
+  "lined_detail": [
+   {
+    "seat": 3,
+    "dist": 2,
+    "turret": 0,
+    "dir": 0,
+    "aimed": true,
+    "hp": 3
+   }
+  ],
+  "escape_ok": 1,
+  "n_lined2": 1,
+  "n_lined8": 1,
+  "nearest8": 2,
+  "has_star": true,
+  "n_rivals": 3,
+  "n_shells": 0,
+  "incoming": false,
+  "first_death_match_tick": 339
+ },
+ {
+  "id": "7151db58-caf1-46a3-bb7c-cf495d4e600e",
+  "place": 4,
+  "early": false,
+  "tick": 284,
+  "hp": 1,
+  "skillCd": 29,
+  "stars": 2,
+  "cell": [
+   11,
+   10
+  ],
+  "cheb10": 1,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "go"
+  ],
+  "n_lined5": 0,
+  "n_aimed5": 0,
+  "nearest5": null,
+  "nearest_aimed": null,
+  "lined_detail": [],
+  "escape_ok": 4,
+  "n_lined2": 0,
+  "n_lined8": 0,
+  "nearest8": null,
+  "has_star": false,
+  "n_rivals": 0,
+  "n_shells": 1,
+  "incoming": false,
+  "first_death_match_tick": 284
+ },
+ {
+  "id": "7151db58-caf1-46a3-bb7c-cf495d4e600e",
+  "place": 4,
+  "early": false,
+  "tick": 507,
+  "hp": 1,
+  "skillCd": 80,
+  "stars": 3,
+  "cell": [
+   7,
+   12
+  ],
+  "cheb10": 3,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "fire"
+  ],
+  "n_lined5": 2,
+  "n_aimed5": 2,
+  "nearest5": 1,
+  "nearest_aimed": 1,
+  "lined_detail": [
+   {
+    "seat": 0,
+    "dist": 3,
+    "turret": 5,
+    "dir": 5,
+    "aimed": true,
+    "hp": 3
+   },
+   {
+    "seat": 2,
+    "dist": 1,
+    "turret": 1,
+    "dir": 1,
+    "aimed": true,
+    "hp": 1
+   }
+  ],
+  "escape_ok": 2,
+  "n_lined2": 1,
+  "n_lined8": 2,
+  "nearest8": 1,
+  "has_star": true,
+  "n_rivals": 2,
+  "n_shells": 0,
+  "incoming": false,
+  "first_death_match_tick": 284
+ },
+ {
+  "id": "89925221-7e16-47a5-9acd-00ce2c118286",
+  "place": 1,
+  "early": false,
+  "tick": 132,
+  "hp": 1,
+  "skillCd": 31,
+  "stars": 1,
+  "cell": [
+   12,
+   6
+  ],
+  "cheb10": 4,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "go"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 4,
+  "nearest_aimed": 4,
+  "lined_detail": [
+   {
+    "seat": 0,
+    "dist": 4,
+    "turret": 0,
+    "dir": 0,
+    "aimed": true,
+    "hp": 1
+   }
+  ],
+  "escape_ok": 1,
+  "n_lined2": 0,
+  "n_lined8": 1,
+  "nearest8": 4,
+  "has_star": false,
+  "n_rivals": 3,
+  "n_shells": 4,
+  "incoming": true,
+  "first_death_match_tick": 132
+ },
+ {
+  "id": "89925221-7e16-47a5-9acd-00ce2c118286",
+  "place": 1,
+  "early": false,
+  "tick": 358,
+  "hp": 1,
+  "skillCd": 84,
+  "stars": 3,
+  "cell": [
+   4,
+   9
+  ],
+  "cheb10": 6,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "aim",
+   "fire"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 2,
+  "nearest_aimed": 2,
+  "lined_detail": [
+   {
+    "seat": 1,
+    "dist": 2,
+    "turret": 5,
+    "dir": 5,
+    "aimed": true,
+    "hp": 3
+   }
+  ],
+  "escape_ok": 4,
+  "n_lined2": 1,
+  "n_lined8": 1,
+  "nearest8": 2,
+  "has_star": true,
+  "n_rivals": 1,
+  "n_shells": 1,
+  "incoming": true,
+  "first_death_match_tick": 132
+ },
+ {
+  "id": "8e718184-24ce-4a8f-a9ba-fc0a42ab55b8",
+  "place": 4,
+  "early": true,
+  "tick": 109,
+  "hp": 1,
+  "skillCd": 81,
+  "stars": 0,
+  "cell": [
+   12,
+   9
+  ],
+  "cheb10": 2,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "turn",
+   "go"
+  ],
+  "n_lined5": 3,
+  "n_aimed5": 1,
+  "nearest5": 2,
+  "nearest_aimed": 2,
+  "lined_detail": [
+   {
+    "seat": 0,
+    "dist": 2,
+    "turret": 5,
+    "dir": 3,
+    "aimed": false,
+    "hp": 1
+   },
+   {
+    "seat": 2,
+    "dist": 2,
+    "turret": 0,
+    "dir": 0,
+    "aimed": true,
+    "hp": 2
+   },
+   {
+    "seat": 3,
+    "dist": 4,
+    "turret": 1,
+    "dir": 2,
+    "aimed": false,
+    "hp": 3
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 2,
+  "n_lined8": 3,
+  "nearest8": 2,
+  "has_star": false,
+  "n_rivals": 3,
+  "n_shells": 2,
+  "incoming": true,
+  "first_death_match_tick": 109
+ },
+ {
+  "id": "8e718184-24ce-4a8f-a9ba-fc0a42ab55b8",
+  "place": 4,
+  "early": true,
+  "tick": 178,
+  "hp": 1,
+  "skillCd": 12,
+  "stars": 0,
+  "cell": [
+   13,
+   9
+  ],
+  "cheb10": 3,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 1,
+  "nearest_aimed": 1,
+  "lined_detail": [
+   {
+    "seat": 3,
+    "dist": 1,
+    "turret": 0,
+    "dir": 0,
+    "aimed": true,
+    "hp": 2
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 1,
+  "n_lined8": 1,
+  "nearest8": 1,
+  "has_star": false,
+  "n_rivals": 1,
+  "n_shells": 0,
+  "incoming": false,
+  "first_death_match_tick": 109
+ },
+ {
+  "id": "a30578bd-5847-4548-8d16-ecc6f6684941",
+  "place": 1,
+  "early": false,
+  "tick": 154,
+  "hp": 1,
+  "skillCd": 31,
+  "stars": 1,
+  "cell": [
+   10,
+   11
+  ],
+  "cheb10": 1,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 0,
+  "n_aimed5": 0,
+  "nearest5": null,
+  "nearest_aimed": null,
+  "lined_detail": [],
+  "escape_ok": 4,
+  "n_lined2": 0,
+  "n_lined8": 0,
+  "nearest8": null,
+  "has_star": true,
+  "n_rivals": 0,
+  "n_shells": 0,
+  "incoming": false,
+  "first_death_match_tick": 154
+ },
+ {
+  "id": "a66150a0-20e6-44ad-9bb1-cae36e867073",
+  "place": 3,
+  "early": true,
+  "tick": 233,
+  "hp": 1,
+  "skillCd": 96,
+  "stars": 0,
+  "cell": [
+   11,
+   8
+  ],
+  "cheb10": 2,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 1,
+  "nearest_aimed": 1,
+  "lined_detail": [
+   {
+    "seat": 3,
+    "dist": 1,
+    "turret": 5,
+    "dir": 5,
+    "aimed": true,
+    "hp": 1
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 1,
+  "n_lined8": 1,
+  "nearest8": 1,
+  "has_star": false,
+  "n_rivals": 3,
+  "n_shells": 1,
+  "incoming": false,
+  "first_death_match_tick": 233
+ },
+ {
+  "id": "a66150a0-20e6-44ad-9bb1-cae36e867073",
+  "place": 3,
+  "early": true,
+  "tick": 747,
+  "hp": 1,
+  "skillCd": 33,
+  "stars": 2,
+  "cell": [
+   12,
+   11
+  ],
+  "cheb10": 2,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "go"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 1,
+  "nearest_aimed": 1,
+  "lined_detail": [
+   {
+    "seat": 0,
+    "dist": 1,
+    "turret": 7,
+    "dir": 7,
+    "aimed": true,
+    "hp": 1
+   }
+  ],
+  "escape_ok": 2,
+  "n_lined2": 1,
+  "n_lined8": 1,
+  "nearest8": 1,
+  "has_star": false,
+  "n_rivals": 1,
+  "n_shells": 1,
+  "incoming": false,
+  "first_death_match_tick": 233
+ },
+ {
+  "id": "b39bbfe0-a49c-4fed-ab11-3b0e5b9fd8df",
+  "place": 1,
+  "early": false,
+  "tick": 221,
+  "hp": 1,
+  "skillCd": 82,
+  "stars": 2,
+  "cell": [
+   8,
+   7
+  ],
+  "cheb10": 3,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 2,
+  "nearest_aimed": 2,
+  "lined_detail": [
+   {
+    "seat": 3,
+    "dist": 2,
+    "turret": 6,
+    "dir": 6,
+    "aimed": true,
+    "hp": 3
+   }
+  ],
+  "escape_ok": 1,
+  "n_lined2": 1,
+  "n_lined8": 1,
+  "nearest8": 2,
+  "has_star": false,
+  "n_rivals": 1,
+  "n_shells": 1,
+  "incoming": true,
+  "first_death_match_tick": 221
+ },
+ {
+  "id": "b39bbfe0-a49c-4fed-ab11-3b0e5b9fd8df",
+  "place": 1,
+  "early": false,
+  "tick": 674,
+  "hp": 1,
+  "skillCd": 17,
+  "stars": 5,
+  "cell": [
+   11,
+   6
+  ],
+  "cheb10": 4,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 0,
+  "n_aimed5": 0,
+  "nearest5": null,
+  "nearest_aimed": null,
+  "lined_detail": [],
+  "escape_ok": 3,
+  "n_lined2": 0,
+  "n_lined8": 0,
+  "nearest8": null,
+  "has_star": false,
+  "n_rivals": 2,
+  "n_shells": 1,
+  "incoming": true,
+  "first_death_match_tick": 221
+ },
+ {
+  "id": "b7bf1194-c393-405f-ac86-9a7a239b31d6",
+  "place": 4,
+  "early": true,
+  "tick": 209,
+  "hp": 1,
+  "skillCd": 89,
+  "stars": 0,
+  "cell": [
+   10,
+   11
+  ],
+  "cheb10": 1,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 0,
+  "n_aimed5": 0,
+  "nearest5": null,
+  "nearest_aimed": null,
+  "lined_detail": [],
+  "escape_ok": 1,
+  "n_lined2": 0,
+  "n_lined8": 0,
+  "nearest8": null,
+  "has_star": true,
+  "n_rivals": 3,
+  "n_shells": 2,
+  "incoming": true,
+  "first_death_match_tick": 209
+ },
+ {
+  "id": "b7bf1194-c393-405f-ac86-9a7a239b31d6",
+  "place": 4,
+  "early": true,
+  "tick": 476,
+  "hp": 1,
+  "skillCd": 77,
+  "stars": 0,
+  "cell": [
+   14,
+   5
+  ],
+  "cheb10": 5,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "aim",
+   "fire"
+  ],
+  "n_lined5": 2,
+  "n_aimed5": 1,
+  "nearest5": 3,
+  "nearest_aimed": 3,
+  "lined_detail": [
+   {
+    "seat": 1,
+    "dist": 3,
+    "turret": 6,
+    "dir": 6,
+    "aimed": true,
+    "hp": 2
+   },
+   {
+    "seat": 3,
+    "dist": 4,
+    "turret": 2,
+    "dir": 1,
+    "aimed": false,
+    "hp": 3
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 0,
+  "n_lined8": 2,
+  "nearest8": 3,
+  "has_star": false,
+  "n_rivals": 2,
+  "n_shells": 2,
+  "incoming": true,
+  "first_death_match_tick": 209
+ },
+ {
+  "id": "c926a209-897e-42dc-a609-716e3f5951d3",
+  "place": 4,
+  "early": false,
+  "tick": 172,
+  "hp": 1,
+  "skillCd": 16,
+  "stars": 1,
+  "cell": [
+   10,
+   7
+  ],
+  "cheb10": 3,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "go"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 1,
+  "nearest_aimed": 1,
+  "lined_detail": [
+   {
+    "seat": 2,
+    "dist": 1,
+    "turret": 4,
+    "dir": 4,
+    "aimed": true,
+    "hp": 3
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 1,
+  "n_lined8": 1,
+  "nearest8": 1,
+  "has_star": false,
+  "n_rivals": 1,
+  "n_shells": 2,
+  "incoming": false,
+  "first_death_match_tick": 172
+ },
+ {
+  "id": "c926a209-897e-42dc-a609-716e3f5951d3",
+  "place": 4,
+  "early": false,
+  "tick": 397,
+  "hp": 1,
+  "skillCd": 89,
+  "stars": 1,
+  "cell": [
+   10,
+   10
+  ],
+  "cheb10": 0,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "fire"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 1,
+  "nearest_aimed": 1,
+  "lined_detail": [
+   {
+    "seat": 1,
+    "dist": 1,
+    "turret": 4,
+    "dir": 4,
+    "aimed": true,
+    "hp": 3
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 1,
+  "n_lined8": 1,
+  "nearest8": 1,
+  "has_star": false,
+  "n_rivals": 3,
+  "n_shells": 1,
+  "incoming": false,
+  "first_death_match_tick": 172
+ },
+ {
+  "id": "deb43436-acf8-4be0-b3f4-9fc316546cd5",
+  "place": 1,
+  "early": false,
+  "tick": 237,
+  "hp": 1,
+  "skillCd": 82,
+  "stars": 1,
+  "cell": [
+   13,
+   11
+  ],
+  "cheb10": 3,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 0,
+  "n_aimed5": 0,
+  "nearest5": null,
+  "nearest_aimed": null,
+  "lined_detail": [],
+  "escape_ok": 4,
+  "n_lined2": 0,
+  "n_lined8": 0,
+  "nearest8": null,
+  "has_star": false,
+  "n_rivals": 0,
+  "n_shells": 0,
+  "incoming": false,
+  "first_death_match_tick": 237
+ },
+ {
+  "id": "deb43436-acf8-4be0-b3f4-9fc316546cd5",
+  "place": 1,
+  "early": false,
+  "tick": 427,
+  "hp": 1,
+  "skillCd": 14,
+  "stars": 2,
+  "cell": [
+   13,
+   10
+  ],
+  "cheb10": 3,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "turn",
+   "go"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 0,
+  "nearest5": 1,
+  "nearest_aimed": null,
+  "lined_detail": [
+   {
+    "seat": 1,
+    "dist": 1,
+    "turret": 1,
+    "dir": 0,
+    "aimed": false,
+    "hp": 1
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 1,
+  "n_lined8": 1,
+  "nearest8": 1,
+  "has_star": false,
+  "n_rivals": 1,
+  "n_shells": 0,
+  "incoming": false,
+  "first_death_match_tick": 237
+ },
+ {
+  "id": "e44c97b8-e4b1-48fe-bce1-1d205f8a7390",
+  "place": 4,
+  "early": true,
+  "tick": 158,
+  "hp": 1,
+  "skillCd": 85,
+  "stars": 0,
+  "cell": [
+   11,
+   10
+  ],
+  "cheb10": 1,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 2,
+  "n_aimed5": 1,
+  "nearest5": 1,
+  "nearest_aimed": 1,
+  "lined_detail": [
+   {
+    "seat": 0,
+    "dist": 1,
+    "turret": 6,
+    "dir": 6,
+    "aimed": true,
+    "hp": 3
+   },
+   {
+    "seat": 2,
+    "dist": 1,
+    "turret": 4,
+    "dir": 1,
+    "aimed": false,
+    "hp": 1
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 2,
+  "n_lined8": 2,
+  "nearest8": 1,
+  "has_star": false,
+  "n_rivals": 3,
+  "n_shells": 0,
+  "incoming": false,
+  "first_death_match_tick": 158
+ },
+ {
+  "id": "e44c97b8-e4b1-48fe-bce1-1d205f8a7390",
+  "place": 4,
+  "early": true,
+  "tick": 357,
+  "hp": 1,
+  "skillCd": 71,
+  "stars": 0,
+  "cell": [
+   6,
+   5
+  ],
+  "cheb10": 5,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "go"
+  ],
+  "n_lined5": 0,
+  "n_aimed5": 0,
+  "nearest5": null,
+  "nearest_aimed": null,
+  "lined_detail": [],
+  "escape_ok": 3,
+  "n_lined2": 0,
+  "n_lined8": 0,
+  "nearest8": null,
+  "has_star": true,
+  "n_rivals": 0,
+  "n_shells": 0,
+  "incoming": false,
+  "first_death_match_tick": 158
+ },
+ {
+  "id": "e54385d3-a1f4-4ebf-be5c-e9097b6b1972",
+  "place": 4,
+  "early": true,
+  "tick": 208,
+  "hp": 1,
+  "skillCd": 18,
+  "stars": 0,
+  "cell": [
+   10,
+   10
+  ],
+  "cheb10": 0,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 2,
+  "n_aimed5": 2,
+  "nearest5": 2,
+  "nearest_aimed": 2,
+  "lined_detail": [
+   {
+    "seat": 1,
+    "dist": 2,
+    "turret": 4,
+    "dir": 4,
+    "aimed": true,
+    "hp": 3
+   },
+   {
+    "seat": 3,
+    "dist": 2,
+    "turret": 2,
+    "dir": 2,
+    "aimed": true,
+    "hp": 2
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 2,
+  "n_lined8": 2,
+  "nearest8": 2,
+  "has_star": true,
+  "n_rivals": 2,
+  "n_shells": 1,
+  "incoming": true,
+  "first_death_match_tick": 208
+ },
+ {
+  "id": "e54385d3-a1f4-4ebf-be5c-e9097b6b1972",
+  "place": 4,
+  "early": true,
+  "tick": 496,
+  "hp": 1,
+  "skillCd": 5,
+  "stars": 1,
+  "cell": [
+   9,
+   11
+  ],
+  "cheb10": 1,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "go"
+  ],
+  "n_lined5": 2,
+  "n_aimed5": 1,
+  "nearest5": 1,
+  "nearest_aimed": 1,
+  "lined_detail": [
+   {
+    "seat": 2,
+    "dist": 2,
+    "turret": 3,
+    "dir": 4,
+    "aimed": false,
+    "hp": 2
+   },
+   {
+    "seat": 3,
+    "dist": 1,
+    "turret": 3,
+    "dir": 3,
+    "aimed": true,
+    "hp": 3
+   }
+  ],
+  "escape_ok": 1,
+  "n_lined2": 2,
+  "n_lined8": 2,
+  "nearest8": 1,
+  "has_star": false,
+  "n_rivals": 2,
+  "n_shells": 1,
+  "incoming": false,
+  "first_death_match_tick": 208
+ },
+ {
+  "id": "e7bc974f-690f-4eca-8a4f-14c3c0164791",
+  "place": 1,
+  "early": false,
+  "tick": 165,
+  "hp": 1,
+  "skillCd": 63,
+  "stars": 1,
+  "cell": [
+   7,
+   10
+  ],
+  "cheb10": 3,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "aim",
+   "fire"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 1,
+  "nearest_aimed": 1,
+  "lined_detail": [
+   {
+    "seat": 0,
+    "dist": 1,
+    "turret": 4,
+    "dir": 4,
+    "aimed": true,
+    "hp": 3
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 1,
+  "n_lined8": 1,
+  "nearest8": 1,
+  "has_star": false,
+  "n_rivals": 1,
+  "n_shells": 0,
+  "incoming": false,
+  "first_death_match_tick": 165
+ },
+ {
+  "id": "e7bc974f-690f-4eca-8a4f-14c3c0164791",
+  "place": 1,
+  "early": false,
+  "tick": 480,
+  "hp": 1,
+  "skillCd": 22,
+  "stars": 3,
+  "cell": [
+   11,
+   9
+  ],
+  "cheb10": 1,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "aim"
+  ],
+  "n_lined5": 0,
+  "n_aimed5": 0,
+  "nearest5": null,
+  "nearest_aimed": null,
+  "lined_detail": [],
+  "escape_ok": 3,
+  "n_lined2": 0,
+  "n_lined8": 0,
+  "nearest8": null,
+  "has_star": false,
+  "n_rivals": 0,
+  "n_shells": 0,
+  "incoming": false,
+  "first_death_match_tick": 165
+ },
+ {
+  "id": "ecea5dea-1202-44f5-83c1-cd4c81713c73",
+  "place": 4,
+  "early": true,
+  "tick": 123,
+  "hp": 1,
+  "skillCd": 41,
+  "stars": 0,
+  "cell": [
+   12,
+   11
+  ],
+  "cheb10": 2,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "aim",
+   "fire"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 2,
+  "nearest_aimed": 2,
+  "lined_detail": [
+   {
+    "seat": 2,
+    "dist": 2,
+    "turret": 3,
+    "dir": 3,
+    "aimed": true,
+    "hp": 2
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 1,
+  "n_lined8": 1,
+  "nearest8": 2,
+  "has_star": false,
+  "n_rivals": 3,
+  "n_shells": 0,
+  "incoming": false,
+  "first_death_match_tick": 123
+ },
+ {
+  "id": "ecea5dea-1202-44f5-83c1-cd4c81713c73",
+  "place": 4,
+  "early": true,
+  "tick": 333,
+  "hp": 1,
+  "skillCd": 66,
+  "stars": 2,
+  "cell": [
+   10,
+   13
+  ],
+  "cheb10": 3,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "go"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 2,
+  "nearest_aimed": 2,
+  "lined_detail": [
+   {
+    "seat": 0,
+    "dist": 2,
+    "turret": 2,
+    "dir": 2,
+    "aimed": true,
+    "hp": 3
+   }
+  ],
+  "escape_ok": 2,
+  "n_lined2": 1,
+  "n_lined8": 1,
+  "nearest8": 2,
+  "has_star": false,
+  "n_rivals": 2,
+  "n_shells": 0,
+  "incoming": false,
+  "first_death_match_tick": 123
+ },
+ {
+  "id": "ed35b8e7-0b69-43a0-be1d-52ebed80c2a6",
+  "place": 4,
+  "early": false,
+  "tick": 227,
+  "hp": 1,
+  "skillCd": 83,
+  "stars": 1,
+  "cell": [
+   10,
+   12
+  ],
+  "cheb10": 2,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "aim",
+   "fire"
+  ],
+  "n_lined5": 3,
+  "n_aimed5": 0,
+  "nearest5": 1,
+  "nearest_aimed": null,
+  "lined_detail": [
+   {
+    "seat": 0,
+    "dist": 2,
+    "turret": 7,
+    "dir": 6,
+    "aimed": false,
+    "hp": 2
+   },
+   {
+    "seat": 1,
+    "dist": 1,
+    "turret": 0,
+    "dir": 7,
+    "aimed": false,
+    "hp": 3
+   },
+   {
+    "seat": 3,
+    "dist": 1,
+    "turret": 2,
+    "dir": 3,
+    "aimed": false,
+    "hp": 3
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 3,
+  "n_lined8": 3,
+  "nearest8": 1,
+  "has_star": true,
+  "n_rivals": 3,
+  "n_shells": 1,
+  "incoming": false,
+  "first_death_match_tick": 227
+ },
+ {
+  "id": "ed35b8e7-0b69-43a0-be1d-52ebed80c2a6",
+  "place": 4,
+  "early": false,
+  "tick": 609,
+  "hp": 1,
+  "skillCd": 11,
+  "stars": 3,
+  "cell": [
+   12,
+   13
+  ],
+  "cheb10": 3,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 0,
+  "n_aimed5": 0,
+  "nearest5": null,
+  "nearest_aimed": null,
+  "lined_detail": [],
+  "escape_ok": 4,
+  "n_lined2": 0,
+  "n_lined8": 0,
+  "nearest8": null,
+  "has_star": true,
+  "n_rivals": 0,
+  "n_shells": 1,
+  "incoming": false,
+  "first_death_match_tick": 227
+ },
+ {
+  "id": "f444ac4e-0d89-42e0-af1f-2885976a78ce",
+  "place": 4,
+  "early": false,
+  "tick": 432,
+  "hp": 1,
+  "skillCd": 83,
+  "stars": 2,
+  "cell": [
+   6,
+   5
+  ],
+  "cheb10": 5,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 0,
+  "n_aimed5": 0,
+  "nearest5": null,
+  "nearest_aimed": null,
+  "lined_detail": [],
+  "escape_ok": 2,
+  "n_lined2": 0,
+  "n_lined8": 0,
+  "nearest8": null,
+  "has_star": true,
+  "n_rivals": 0,
+  "n_shells": 0,
+  "incoming": false,
+  "first_death_match_tick": 432
+ },
+ {
+  "id": "f444ac4e-0d89-42e0-af1f-2885976a78ce",
+  "place": 4,
+  "early": false,
+  "tick": 576,
+  "hp": 1,
+  "skillCd": 63,
+  "stars": 3,
+  "cell": [
+   11,
+   9
+  ],
+  "cheb10": 1,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 0,
+  "n_aimed5": 0,
+  "nearest5": null,
+  "nearest_aimed": null,
+  "lined_detail": [],
+  "escape_ok": 3,
+  "n_lined2": 0,
+  "n_lined8": 0,
+  "nearest8": null,
+  "has_star": false,
+  "n_rivals": 1,
+  "n_shells": 1,
+  "incoming": true,
+  "first_death_match_tick": 432
+ },
+ {
+  "id": "fa342c73-5514-45a8-96f8-87c4e0a04a7e",
+  "place": 3,
+  "early": true,
+  "tick": 214,
+  "hp": 1,
+  "skillCd": 31,
+  "stars": 0,
+  "cell": [
+   9,
+   11
+  ],
+  "cheb10": 1,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "turn",
+   "go"
+  ],
+  "n_lined5": 2,
+  "n_aimed5": 2,
+  "nearest5": 1,
+  "nearest_aimed": 1,
+  "lined_detail": [
+   {
+    "seat": 0,
+    "dist": 2,
+    "turret": 4,
+    "dir": 4,
+    "aimed": true,
+    "hp": 3
+   },
+   {
+    "seat": 2,
+    "dist": 1,
+    "turret": 0,
+    "dir": 0,
+    "aimed": true,
+    "hp": 2
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 2,
+  "n_lined8": 2,
+  "nearest8": 1,
+  "has_star": true,
+  "n_rivals": 2,
+  "n_shells": 1,
+  "incoming": true,
+  "first_death_match_tick": 214
+ },
+ {
+  "id": "fa342c73-5514-45a8-96f8-87c4e0a04a7e",
+  "place": 3,
+  "early": true,
+  "tick": 604,
+  "hp": 1,
+  "skillCd": 78,
+  "stars": 3,
+  "cell": [
+   9,
+   11
+  ],
+  "cheb10": 1,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 2,
+  "n_aimed5": 2,
+  "nearest5": 1,
+  "nearest_aimed": 1,
+  "lined_detail": [
+   {
+    "seat": 0,
+    "dist": 1,
+    "turret": 0,
+    "dir": 0,
+    "aimed": true,
+    "hp": 3
+   },
+   {
+    "seat": 1,
+    "dist": 2,
+    "turret": 5,
+    "dir": 5,
+    "aimed": true,
+    "hp": 1
+   }
+  ],
+  "escape_ok": 0,
+  "n_lined2": 2,
+  "n_lined8": 2,
+  "nearest8": 1,
+  "has_star": true,
+  "n_rivals": 2,
+  "n_shells": 2,
+  "incoming": false,
+  "first_death_match_tick": 214
+ },
+ {
+  "id": "fad92925-7707-49c9-8a24-8789a80d2b28",
+  "place": 1,
+  "early": false,
+  "tick": 599,
+  "hp": 1,
+  "skillCd": 31,
+  "stars": 1,
+  "cell": [
+   7,
+   10
+  ],
+  "cheb10": 3,
+  "effects": {},
+  "shieldHp": 0,
+  "naked_cd": true,
+  "cmds": [
+   "turn",
+   "go"
+  ],
+  "n_lined5": 1,
+  "n_aimed5": 1,
+  "nearest5": 3,
+  "nearest_aimed": 3,
+  "lined_detail": [
+   {
+    "seat": 3,
+    "dist": 3,
+    "turret": 6,
+    "dir": 6,
+    "aimed": true,
+    "hp": 3
+   }
+  ],
+  "escape_ok": 1,
+  "n_lined2": 0,
+  "n_lined8": 1,
+  "nearest8": 3,
+  "has_star": false,
+  "n_rivals": 1,
+  "n_shells": 1,
+  "incoming": true,
+  "first_death_match_tick": 599
+ }
+]
