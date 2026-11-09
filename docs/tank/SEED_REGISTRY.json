@@ -21,8 +21,8 @@
     {"base": 70000000, "status": "used", "use": "tune TUNE_SEED_BASE"},
     {"base": 71000000, "status": "used", "use": "evaluate RR_SEED_BASE"},
     {"base": 73000000, "status": "confirmatory_consumed", "use": "sc35 vs sc1, 1600 seeds, prereg lock f793cc0ac8ba5bac7ccd7f6dedd990b791a00f7b, verdict docs/tank/traces/sc35_confirm_2026-11-09/verdict.json. Seeds 0-2 are replayed by tests/test_aimline.py as a regression check, not as evidence."},
-    {"base": 74000000, "status": "exploration", "use": "sc39 aimed-line Stage 2a counters and arm screen (docs/tank/traces/sc39_aimline_2026-11-09/stage2a_prereg.json), 400 seeds"},
-    {"base": 75000000, "status": "reserved_confirmatory", "use": "single confirmatory test of an aimed-line arm, only after a passing screen and a pushed preregistration naming the arm sha256"},
+    {"base": 74000000, "status": "exploration", "use": "sc39 aimed-line Stage 2a counters (sc35 vs sc1) and the five-arm screen (each arm vs sc35), seeds 0-399; decision-level divergence audits on seeds 0-7. docs/tank/traces/sc39_aimline_2026-11-09/"},
+    {"base": 75000000, "status": "reserved_confirmatory", "use": "unused. Reserved for one confirmatory test of an aimed-line arm after a passing screen; the 2026-11-09 screen was NO-GO (screen_verdict.json), so no aimed-line arm may use it. Any other use needs a new pushed preregistration naming this base and the exact candidate and reference sha256."},
     {"base": 76000000, "status": "reserved", "use": "optional mirror-table kind (cand or sc1 vs three sc1)"},
     {"base": 91000000, "status": "used", "use": "checks budget RECORD_SEED_BASE (runtime only, not a place measurement)"},
     {"base": 92000000, "status": "used", "use": "tests/test_scripted.py recorded controller calls"}

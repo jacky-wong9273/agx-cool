@@ -1,0 +1,48 @@
+{
+ "stage": "arm screen, exploration",
+ "prereg": "docs/tank/traces/sc39_aimline_2026-11-09/stage2a_prereg.json",
+ "prereg_sha256": "b7e99853fda4cbeb06fbd6038c86a601e814781fa9a16f0abdf4a6b5b8d00750",
+ "prereg_commit": "5424c85c8809dcd25b76b1276d355f68f5d52885",
+ "arms_commit": "126742399d07ef2258256ee0d6e24fbc56b0bcc6",
+ "arms_pushed_before_screen": "pushed 2026-11-09T05:52:50Z; arms ran one after another, A first",
+ "end": "2026-11-09T06:17:57Z",
+ "wall_seconds_per_arm": {"A": 341, "B": 339, "C": 250, "D": 284, "E": 285},
+ "exit_codes": {"A": 0, "B": 0, "C": 0, "D": 0, "E": 0},
+ "command": "python3 -m tank.scripted.aimline screen --trigger $A --arm-file tank/scripted/candidates/sc39$a.js --ref-file tank/scripted/candidates/sc35.js --paired docs/tank/traces/sc39_aimline_2026-11-09/stage2a_paired.json --ref-side cand --seeds 400 --seed-base 74000000 --workers 4 --out docs/tank/traces/sc39_aimline_2026-11-09/screen_$A.json",
+ "reference_rows": {
+  "path": "docs/tank/traces/sc39_aimline_2026-11-09/stage2a_paired.json",
+  "sha256": "aea863201c612de4c649239130f08f70fccc4267f86d10936a644452149fc6c6",
+  "side": "cand (sc35 1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5)",
+  "replayed": "seeds 0-1 replayed inside every arm run; all 8 rows equal the stored rows"
+ },
+ "harness_note": "Arms B-E started while record-only edits were being made to harness.py (the recorded command list used by the diverge audit). Those lines run only when play() is called with record, which the screen never does. Check after the final harness commit: arm rows on seeds 0-2 replayed with the final tree are identical to the stored screen rows for every arm (60 of 60).",
+ "final_harness_replay": {"A": [12, 12], "B": [12, 12], "C": [12, 12], "D": [12, 12], "E": [12, 12]},
+ "arms_sha256": {
+  "A": "2ba115b695c6baab29f5aab54d018826991288ad01d7d9e6400768065e8ab4e5",
+  "B": "402e613a96c4d410ec50c02a3b39aacb4ae5b649ed7223afcb4bc8aa2d324f34",
+  "C": "46ad13622ecf01089ed349d05b83d119fcbbda2aa4928ecc1da0230d6ea3c1ad",
+  "D": "e113807471b59e632171dca4f6c61ef8e85366280fd1f25626b2c3df26b1d528",
+  "E": "d55b21ac716afbee5b31f06a4edd244b783015ae3c7808803c0e7917e56001df"
+ },
+ "outputs_sha256": {
+  "screen_A.json": "9bc386e719cf5cd91717974086a7f9733cd1983f4d7db9cd318ea9ff64f7f788",
+  "screen_B.json": "bbe4193228beb4cf13b39417888d3f0161b48e4c3241d9645fdfc78539b960e9",
+  "screen_C.json": "c745da69d9d49472ce088261213f5b9d8aa93094c7c0fff59cbdd21b28194c6c",
+  "screen_D.json": "d686b6923b426896e32ccd6fdb1958d58c9e716bed951b50e7a49b4d335f15dc",
+  "screen_E.json": "175ee9a75733ab62af4f551afa6db8e08349fcb15428bc4b7183730b73c8d76c",
+  "diverge_A.json": "8ce3a8606eeebbd1fc5b29058b5a73a0555d0bf3e2c79ba51fd420ec3dec1f92",
+  "diverge_B.json": "ff4321f4df4f81bf85b0a00033f3b9ab94949386da37855c34a58d1c8aed816e",
+  "diverge_C.json": "293971e39dc1d9b554fa4064a26bf39c2d22048f1e44f586cbcb1afb909e0080",
+  "diverge_D.json": "56c118644c62d2d8c59be6a728270e46db18e3eca291224dd92e15bec093017b",
+  "diverge_E.json": "d708d9dd181ccb2e4c02bcf84f0346c9bc423abe877a344c386439fe7f2af757",
+  "screen_verdict.json": "bdc996cd11f4ab9827d2703222fa2dcd3c107765e59d127370a89934792f6cb5"
+ },
+ "diverge_command": "python3 -m tank.scripted.aimline diverge --trigger $A --arm-file tank/scripted/candidates/sc39$a.js --ref-file tank/scripted/candidates/sc35.js --seeds 8 --seed-base 74000000 --out docs/tank/traces/sc39_aimline_2026-11-09/diverge_$A.json",
+ "diverge_note": "Added after the lock; it can only demote an arm. A first run compared queue objects that the engine had already consumed and is discarded; the stored files are from the serialized-command recorder.",
+ "select_command": "python3 -m tank.scripted.aimline select --dir docs/tank/traces/sc39_aimline_2026-11-09 --out docs/tank/traces/sc39_aimline_2026-11-09/screen_verdict.json",
+ "decision": "NO-GO (turret control). 75_000_000 not used.",
+ "stream_status": "exploration",
+ "maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+ "quickjs": "1.19.4",
+ "node": "v22.23.4"
+}
