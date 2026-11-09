@@ -137,9 +137,11 @@ class Sc42Bytes(unittest.TestCase):
         self.assertFalse(doc["closes_family"])
         self.assertFalse(doc["tip"]["main"])
         self.assertFalse(doc["tip"]["test"])
+        with self.assertRaises(SystemExit):
+            check_stream(77_000_000, str(SC42), str(SC1), str(prereg), False, seeds=5400)
         self.assertEqual(
-            check_stream(77_000_000, str(SC42), str(SC1), str(prereg), False, seeds=5400),
-            "reserved_confirmatory",
+            check_stream(77_000_000, str(SC42), str(SC1), str(prereg), True, seeds=5400),
+            "confirmatory_consumed",
         )
         with self.assertRaises(SystemExit):
             check_stream(77_000_000, str(SC42), str(SC1), str(prereg), False, seeds=100)
