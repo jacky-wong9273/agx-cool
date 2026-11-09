@@ -1,0 +1,1770 @@
+{
+ "kind": "tank_sc1_cycle_keep",
+ "cycle": "2026-11-09 ~12:00-12:46 HKT",
+ "decision": "KEEP",
+ "decided": true,
+ "tip_change": false,
+ "submitted": false,
+ "poker_mutation": false,
+ "weight_space": false,
+ "new_design_opened": false,
+ "sc35_confirmatory_started_here": false,
+ "aimed_line_follow_on_started_here": false,
+ "rollback_bound_fired": false,
+ "prs_left_untouched": [
+  125,
+  130,
+  131,
+  133,
+  134,
+  136,
+  139,
+  140,
+  141,
+  142,
+  143,
+  144,
+  145,
+  146,
+  147,
+  148,
+  149,
+  150,
+  151,
+  152,
+  153,
+  154,
+  155,
+  156,
+  157,
+  158,
+  159,
+  160,
+  161,
+  162,
+  163,
+  164,
+  165,
+  166,
+  167,
+  168,
+  169,
+  170,
+  171,
+  172
+ ],
+ "also_open_and_untouched": [
+  122
+ ],
+ "account": "jacky-wong9273",
+ "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+ "repo_main_at_start": "130e73f0921102c950808c21f306ad68ac049506",
+ "branch": "cursor/tank-sc1-12hkt-keep-0254",
+ "model": "Grok 4.7",
+ "reasoning": "xhigh for trace acquisition and the rate",
+ "auth": {
+  "key": "agx_cool_api_key as MAIN bearer",
+  "test_key_used_for": "read-only TEST standing, TEST version hashes, and one succeeded TEST poker export",
+  "first_me_competitions": {
+   "url": "https://agx.cool/api/v1/me/competitions",
+   "status": 200,
+   "x_request_id": "de7bfa5ed719482994141d8031b30de8",
+   "fetched_at": "2026-11-09T04:18:56.117752+00:00",
+   "bytes": 3349,
+   "content_type": "application/json"
+  },
+  "final_me_competitions": {
+   "url": "https://agx.cool/api/v1/me/competitions",
+   "status": 200,
+   "x_request_id": "da61f8844a8349a39b6bb4afbc37cd5b",
+   "fetched_at": "2026-11-09T04:43:08.319394+00:00",
+   "bytes": 3345
+  },
+  "tank_version_source": {
+   "path": "/me/competitions/4e549814-238e-529f-a048-6dc71fadd109/versions/8",
+   "http": 200,
+   "x_request_id": "67401d52286343cb8ff705754be91740",
+   "fetched_at": "2026-11-09T04:19:36.682123+00:00",
+   "number": 8,
+   "created_at": "2026-11-06T05:01:05.564344+00:00",
+   "notes": "ship dca7e2c: tank",
+   "code_hash_short": "ea180f6d482e",
+   "source_bytes": 17027,
+   "source_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "local_bytes": 17027,
+   "local_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "match": true
+  },
+  "rollback_blob": {
+   "path": "tank/v7_control.js",
+   "sha256": "2ed1c7b4cbe94a9be677246ef62ac90d67b5102578cef0376e99a5cce9d5fa11",
+   "bytes": 38362,
+   "posted": false
+  }
+ },
+ "rule_this_cycle": {
+  "locked_at": "2026-11-09T04:18:56.117752+00:00",
+  "locked_before_the_rate": true,
+  "text": "Keep sc1 unless a decision fault, an outcome fault, or a source hash other than ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf shows up on a succeeded MAIN tank export created at or after 2026-11-09T00:15:07.631376Z, or that fresh window has at least 50 jobs, its isolated point rating is below refit v7, and the one-sided 90% lower bound of (v7 - fresh) is above 0 on isolated seed 7 and isolated seed 11. The four-block call, the fixed s=1000 call, and the frozen 2130 hold are sensitivity. The recorded first-50 gate stays v7 2120 versus sc1 3200. Offline FAILs and the Claude audit are not live claims. Platform rank is not the rollback statistic.",
+  "fresh_window": [
+   "2026-11-09T00:15:07.631376+00:00",
+   "2026-11-09T04:15:06.858145+00:00"
+  ],
+  "rule_A_fired": false,
+  "rule_B_fired": false,
+  "why_B_did_not_fire": "n is 48, short of 50. The fresh point rating 2360 is above refit v7 2090. The one-sided 90% lower bound of (v7 - fresh) is -590 on isolated seed 7 and -600 on isolated seed 11. Both are below 0. Any one of those three keeps the bound from firing."
+ },
+ "live_tank_main": {
+  "version": 8,
+  "code_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "code_hash_short": "ea180f6d482e",
+  "opening": {
+   "current_version": {
+    "number": 8,
+    "code_hash_short": "ea180f6d482e",
+    "created_at": "2026-11-06T05:01:05.564344+00:00"
+   },
+   "standing": {
+    "rank": 135,
+    "rating": 2333.85,
+    "games": 7432,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 30,
+    "metric": {
+     "kind": "rating",
+     "value": 2333.85,
+     "unit": "rating"
+    }
+   },
+   "queue": {
+    "state": "idle",
+    "pending": 0
+   },
+   "round_match": {
+    "round_id": "0539eb63-6699-4b75-8749-1ee5e6f32476",
+    "round_start_at": "2026-11-09T04:15:00+00:00",
+    "round_end_at": "2026-11-09T04:20:00+00:00",
+    "round_state": "completed",
+    "state": "completed",
+    "reason_code": "completed",
+    "job_id": "112940be-34bf-4b4a-bbe6-99b9777f7c28",
+    "job_created_at": "2026-11-09T04:15:06.858144+00:00",
+    "assigned_at": "2026-11-09T04:15:06.858144+00:00",
+    "version": {
+     "number": 8,
+     "code_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+     "code_hash_short": "ea180f6d482e"
+    },
+    "role": 0,
+    "message": null,
+    "message_en": null
+   }
+  },
+  "final": {
+   "current_version": {
+    "number": 8,
+    "code_hash_short": "ea180f6d482e",
+    "created_at": "2026-11-06T05:01:05.564344+00:00"
+   },
+   "standing": {
+    "rank": 135,
+    "rating": 2334.31,
+    "games": 7437,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 30,
+    "metric": {
+     "kind": "rating",
+     "value": 2334.31,
+     "unit": "rating"
+    }
+   },
+   "queue": {
+    "state": "idle",
+    "pending": 0
+   },
+   "round_match": {
+    "round_id": "62abd11b-efe4-4fa1-996f-0de22614e068",
+    "round_start_at": "2026-11-09T04:40:00+00:00",
+    "round_end_at": "2026-11-09T04:45:00+00:00",
+    "round_state": "running",
+    "state": "completed",
+    "reason_code": "completed",
+    "job_id": "e928204b-10fb-41e6-94a9-183635c322eb",
+    "job_created_at": "2026-11-09T04:40:24.355257+00:00",
+    "assigned_at": "2026-11-09T04:40:24.355257+00:00",
+    "version": {
+     "number": 8,
+     "code_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+     "code_hash_short": "ea180f6d482e"
+    },
+    "role": 0,
+    "message": null,
+    "message_en": null
+   }
+  },
+  "prior_cycle_final": {
+   "rank": 133,
+   "rating": 2348.16,
+   "games": 7390
+  },
+  "versus_prior_cycle": "At the opening read, rank moved from 133 to 135. Rating 2348.16 to 2333.85, difference -14.31. Games 7390 to 7432, difference +42. At the closing /me, rank is 135, rating 2334.31, games 7437.",
+  "versus_opening_read": "Rank stayed 135. Rating 2333.85 to 2334.31, difference +0.46. Games 7432 to 7437, difference +5.",
+  "platform_rating_is_not_the_rollback_statistic": true,
+  "opening_dip_is_a_real_signal": "From the prior cycle's final read (rank 133, rating 2348.16) to this cycle's opening read (rank 135, rating 2333.85) the account moved 2 places down and the rating fell 14.31 across the 42 matches after 76e8663f. That stall is real. It is recorded beside the rate. The rollback statistic is the isolated bound."
+ },
+ "live_poker_main": {
+  "version": 10,
+  "code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "code_hash_short": "9fb1d1cdee0b",
+  "opening": {
+   "current_version": {
+    "number": 10,
+    "code_hash_short": "9fb1d1cdee0b",
+    "created_at": "2026-10-26T08:08:42.275352+00:00"
+   },
+   "standing": {
+    "rank": 227,
+    "rating": 1221.39,
+    "games": 3720,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 27,
+    "metric": {
+     "kind": "rating",
+     "value": 1221.39,
+     "unit": "rating"
+    }
+   },
+   "queue": {
+    "state": "idle",
+    "pending": 0
+   },
+   "round_match": {
+    "round_id": "b994d9f7-5f9a-4db8-8e09-ec62429c7e54",
+    "round_start_at": "2026-11-09T04:10:00+00:00",
+    "round_end_at": "2026-11-09T04:20:00+00:00",
+    "round_state": "completed",
+    "state": "completed",
+    "reason_code": "completed",
+    "job_id": "83738da8-a811-4583-b9b2-7fcaa950a7e0",
+    "job_created_at": "2026-11-09T04:10:01.579506+00:00",
+    "assigned_at": "2026-11-09T04:10:01.579506+00:00",
+    "version": {
+     "number": 10,
+     "code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+     "code_hash_short": "9fb1d1cdee0b"
+    },
+    "role": 0,
+    "message": null,
+    "message_en": null
+   }
+  },
+  "final": {
+   "current_version": {
+    "number": 10,
+    "code_hash_short": "9fb1d1cdee0b",
+    "created_at": "2026-10-26T08:08:42.275352+00:00"
+   },
+   "standing": {
+    "rank": 228,
+    "rating": 1222.05,
+    "games": 3723,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 27,
+    "metric": {
+     "kind": "rating",
+     "value": 1222.05,
+     "unit": "rating"
+    }
+   },
+   "queue": {
+    "state": "idle",
+    "pending": 0
+   },
+   "round_match": {
+    "round_id": "248e9892-4cbc-4e1d-9e15-0edb399fdb66",
+    "round_start_at": "2026-11-09T04:40:00+00:00",
+    "round_end_at": "2026-11-09T04:50:00+00:00",
+    "round_state": "running",
+    "state": "completed",
+    "reason_code": "completed",
+    "job_id": "75005c81-d1bd-40d7-88c6-e265922ef48e",
+    "job_created_at": "2026-11-09T04:40:01.520400+00:00",
+    "assigned_at": "2026-11-09T04:40:01.520400+00:00",
+    "version": {
+     "number": 10,
+     "code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+     "code_hash_short": "9fb1d1cdee0b"
+    },
+    "role": 0,
+    "message": null,
+    "message_en": null
+   }
+  },
+  "version_source_match": true,
+  "version_x_request_id": "728f90fcdc854b4d9d424fbf23fe1c69",
+  "version_fetched_at": "2026-11-09T04:19:39.252706+00:00",
+  "source_bytes": 1184992,
+  "source_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "prior_cycle_final": {
+   "rank": 228,
+   "rating": 1211.3,
+   "games": 3699
+  }
+ },
+ "test_opening_read_only": {
+  "fetched_at": "2026-11-09T04:18:57.161445+00:00",
+  "x_request_id": "97c2f25dd521408da6e057d1ad6ca036",
+  "tank": {
+   "standing": {
+    "current_version": {
+     "number": 3,
+     "code_hash_short": "e2a26cd7c0db",
+     "created_at": "2026-10-18T04:03:26.554956+00:00"
+    },
+    "standing": {
+     "rank": 273,
+     "rating": 1040.68,
+     "games": 7128,
+     "wins": null,
+     "losses": null,
+     "draws": null,
+     "provisional": false,
+     "win_rate_percent": 20,
+     "metric": {
+      "kind": "rating",
+      "value": 1040.68,
+      "unit": "rating"
+     }
+    },
+    "queue": {
+     "state": "idle",
+     "pending": 0
+    },
+    "round_match": {
+     "round_id": "0539eb63-6699-4b75-8749-1ee5e6f32476",
+     "round_start_at": "2026-11-09T04:15:00+00:00",
+     "round_end_at": "2026-11-09T04:20:00+00:00",
+     "round_state": "completed",
+     "state": "completed",
+     "reason_code": "completed",
+     "job_id": "63270e71-d076-4081-a3cb-e2e133a4dc6a",
+     "job_created_at": "2026-11-09T04:15:01.369648+00:00",
+     "assigned_at": "2026-11-09T04:15:01.369648+00:00",
+     "version": {
+      "number": 3,
+      "code_hash": "e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1",
+      "code_hash_short": "e2a26cd7c0db"
+     },
+     "role": 0,
+     "message": null,
+     "message_en": null
+    }
+   },
+   "source_sha256": "e2a26cd7c0db55b1f39bdbb3cefbedb4cfee486c4ef4cdaab57384371398d1d1",
+   "source_bytes": 777605,
+   "version_x_request_id": "8f9aae3c49fa496c9da5addaa5b97cd8",
+   "version_fetched_at": "2026-11-09T04:19:41.257608+00:00",
+   "match_historical": true
+  },
+  "poker": {
+   "standing": {
+    "current_version": {
+     "number": 3,
+     "code_hash_short": "799ebfe66d31",
+     "created_at": "2026-10-18T16:14:37.529573+00:00"
+    },
+    "standing": {
+     "rank": 236,
+     "rating": 1125.03,
+     "games": 3452,
+     "wins": null,
+     "losses": null,
+     "draws": null,
+     "provisional": false,
+     "win_rate_percent": 3,
+     "metric": {
+      "kind": "rating",
+      "value": 1125.03,
+      "unit": "rating"
+     }
+    },
+    "queue": {
+     "state": "idle",
+     "pending": 0
+    },
+    "round_match": {
+     "round_id": "b994d9f7-5f9a-4db8-8e09-ec62429c7e54",
+     "round_start_at": "2026-11-09T04:10:00+00:00",
+     "round_end_at": "2026-11-09T04:20:00+00:00",
+     "round_state": "completed",
+     "state": "completed",
+     "reason_code": "completed",
+     "job_id": "78fbd3c9-3912-4ca4-81a0-db0f6ed8c490",
+     "job_created_at": "2026-11-09T04:10:01.579506+00:00",
+     "assigned_at": "2026-11-09T04:10:01.579506+00:00",
+     "version": {
+      "number": 3,
+      "code_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+      "code_hash_short": "799ebfe66d31"
+     },
+     "role": 0,
+     "message": null,
+     "message_en": null
+    }
+   },
+   "source_sha256": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+   "source_bytes": 895553,
+   "version_x_request_id": "3d4242bf8d4d41a7bc7f205dfb45c4c3",
+   "version_fetched_at": "2026-11-09T04:19:44.161134+00:00",
+   "match_historical": true
+  }
+ },
+ "hashes": {
+  "rate_window_n": 48,
+  "ordinals_in_rate": [
+   804,
+   851
+  ],
+  "after_freeze_ordinals": [
+   852,
+   856
+  ],
+  "combined_hashed_sc1": 856,
+  "bad_hash": [],
+  "bad_version": [],
+  "bad_fault": [],
+  "bad_speech": [],
+  "incomplete": [],
+  "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+  "speech": [
+   "sc1"
+  ],
+  "prior_tail_reconfirm": {
+   "id": "f0b8154c-d464-4208-b726-ec0a1aacce0e",
+   "training_file_sha256": "af8a2abb7b898a607db8edea79e98e9c8411e8a1a2e2bd3b72a3ab28d5509ef2",
+   "training_file_bytes": 241563,
+   "expected_sha256": "af8a2abb7b898a607db8edea79e98e9c8411e8a1a2e2bd3b72a3ab28d5509ef2",
+   "match": true,
+   "first_death_tick": 318,
+   "cell": [
+    15,
+    3
+   ],
+   "skillCd": 16,
+   "stars": 0,
+   "chebyshev10": 7,
+   "commands": "aim fire",
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "speech": [
+    "sc1"
+   ],
+   "fault_rows": 0,
+   "x_request_id": "138a478e64b04df19d409a248834157a",
+   "fetched_at": "2026-11-09T04:25:09.162351+00:00"
+  },
+  "prior_six_sha_recheck": [
+   {
+    "id": "d80f9b90-2443-4aa6-b835-e4176a5a5f20",
+    "ordinal": 804,
+    "prior_ordinal": 804,
+    "match": true
+   },
+   {
+    "id": "fa7653d5-cc46-49b8-a15f-6c1d022d9227",
+    "ordinal": 805,
+    "prior_ordinal": 805,
+    "match": true
+   },
+   {
+    "id": "015dd625-c722-4c6d-9cf2-4b8a458e7488",
+    "ordinal": 806,
+    "prior_ordinal": 806,
+    "match": true
+   },
+   {
+    "id": "393ec764-c088-4650-8b98-56faffdf161c",
+    "ordinal": 807,
+    "prior_ordinal": 807,
+    "match": true
+   },
+   {
+    "id": "8d264b20-3583-4aa0-a156-985cc08dbc9f",
+    "ordinal": 808,
+    "prior_ordinal": 808,
+    "match": true
+   },
+   {
+    "id": "76e8663f-cc24-48c4-bf4a-efa780f9198c",
+    "ordinal": 809,
+    "prior_ordinal": 809,
+    "match": true
+   }
+  ]
+ },
+ "rate": {
+  "method": "tank.scripted.live.rate arithmetic from commit 33e3171002a154a945d362228be1a3d98d2f07d5. Scale grid 50..2000 step 25. Rating grid 0..4500 step 10. 300 bootstraps. ci90 is bs[int(0.05*n)] and bs[int(0.95*n)-1]. The one-sided 90% lower bound is the 10th percentile of the paired difference. The decision statistic is the isolated two-block bootstrap, not the shared four-block stream.",
+  "prior_replay": "Replaying the stored 928 jobs on the stored 08:46 board reproduced that cycle's scale 875, 5567 pairs, and the isolated seed 7 and seed 11 point ratings and (v7 - fresh) bounds before this refit: v7 2100, fresh n=42 rating 2220, bounds -530 and -480.",
+  "scale_s": 850.0,
+  "scale_pairs": 5855,
+  "scale_jobs": 976,
+  "fresh_hi": "2026-11-09T04:15:06.858145+00:00",
+  "isolated_seed7": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2090.0,
+    "ci90": [
+     1770.0,
+     2400.0
+    ]
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-09T00:15:07.631376+00:00",
+     "2026-11-09T04:15:06.858145+00:00"
+    ],
+    "n": 48,
+    "mean_place": 2.4791666666666665,
+    "rating": 2360.0,
+    "ci90": [
+     2060.0,
+     2650.0
+    ],
+    "vs_v7": {
+     "diff": 270.0,
+     "lower90_one_sided": -80.0,
+     "pass": false,
+     "v7_minus_block_lower90": -590.0
+    }
+   }
+  },
+  "isolated_seed11": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2090.0,
+    "ci90": [
+     1790.0,
+     2430.0
+    ]
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-09T00:15:07.631376+00:00",
+     "2026-11-09T04:15:06.858145+00:00"
+    ],
+    "n": 48,
+    "mean_place": 2.4791666666666665,
+    "rating": 2360.0,
+    "ci90": [
+     2080.0,
+     2610.0
+    ],
+    "vs_v7": {
+     "diff": 270.0,
+     "lower90_one_sided": -50.0,
+     "pass": false,
+     "v7_minus_block_lower90": -600.0
+    }
+   }
+  },
+  "s1000_seed7": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2110.0,
+    "ci90": [
+     1740.0,
+     2480.0
+    ]
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-09T00:15:07.631376+00:00",
+     "2026-11-09T04:15:06.858145+00:00"
+    ],
+    "n": 48,
+    "mean_place": 2.4791666666666665,
+    "rating": 2360.0,
+    "ci90": [
+     2010.0,
+     2700.0
+    ],
+    "vs_v7": {
+     "diff": 250.0,
+     "lower90_one_sided": -170.0,
+     "pass": false,
+     "v7_minus_block_lower90": -630.0
+    }
+   }
+  },
+  "s1000_seed11": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2110.0,
+    "ci90": [
+     1760.0,
+     2510.0
+    ]
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-09T00:15:07.631376+00:00",
+     "2026-11-09T04:15:06.858145+00:00"
+    ],
+    "n": 48,
+    "mean_place": 2.4791666666666665,
+    "rating": 2360.0,
+    "ci90": [
+     2040.0,
+     2670.0
+    ],
+    "vs_v7": {
+     "diff": 250.0,
+     "lower90_one_sided": -130.0,
+     "pass": false,
+     "v7_minus_block_lower90": -640.0
+    }
+   }
+  },
+  "constant_2130": {
+   "seed7": {
+    "lower90_fresh_minus_hold": -10.0,
+    "lower90_hold_minus_fresh": -440.0,
+    "fresh_point": 2360.0,
+    "delta_vs_hold": 230.0
+   },
+   "seed11": {
+    "lower90_fresh_minus_hold": 0.0,
+    "lower90_hold_minus_fresh": -440.0,
+    "fresh_point": 2360.0,
+    "delta_vs_hold": 230.0
+   }
+  },
+  "duplicate_name_exclusion": {
+   "names": {
+    "Kenny && DSH": [
+     {
+      "rank": 208,
+      "rating": 1964.65,
+      "entry_id": "7b7151f9-512e-4283-8b73-9a1acd12a143"
+     },
+     {
+      "rank": 275,
+      "rating": 1000.0,
+      "entry_id": "8cd33f7c-02f1-4900-b8e7-51449ee52334"
+     }
+    ],
+    "baseline": [
+     {
+      "rank": 50,
+      "rating": 2967.05,
+      "entry_id": "994383ed-7f1b-4d13-a2b4-a44c126fa6a5"
+     },
+     {
+      "rank": 287,
+      "rating": 561.89,
+      "entry_id": "eafffead-a2df-4648-8363-516c4ec7c941"
+     }
+    ],
+    "test1": [
+     {
+      "rank": 58,
+      "rating": 2931.47,
+      "entry_id": "ac4c03fe-633a-47ca-9e08-f449aa51929c"
+     },
+     {
+      "rank": 253,
+      "rating": 1611.24,
+      "entry_id": "d92d9243-b25d-4909-ad90-6e53db04bb5b"
+     }
+    ],
+    "test2": [
+     {
+      "rank": 169,
+      "rating": 2146.17,
+      "entry_id": "24263846-63ca-4b32-91ff-f5fb881e51db"
+     },
+     {
+      "rank": 250,
+      "rating": 1629.14,
+      "entry_id": "eaa15fd6-dab3-4c5d-83a4-f9778db0ddea"
+     }
+    ]
+   },
+   "fresh_matches_dropped": 0,
+   "seed7": {
+    "v7": {
+     "entry": "jacky-wong9273",
+     "window": [
+      "2026-11-06T00:55:03.223805+00:00",
+      "2026-11-06T05:05:03.030117+00:00"
+     ],
+     "n": 44,
+     "mean_place": 2.4318181818181817,
+     "rating": 2060.0,
+     "ci90": [
+      1730.0,
+      2380.0
+     ]
+    },
+    "fresh": {
+     "entry": "jacky-wong9273",
+     "window": [
+      "2026-11-09T00:15:07.631376+00:00",
+      "2026-11-09T04:15:06.858145+00:00"
+     ],
+     "n": 48,
+     "mean_place": 2.4791666666666665,
+     "rating": 2360.0,
+     "ci90": [
+      2090.0,
+      2640.0
+     ],
+     "vs_v7": {
+      "diff": 300.0,
+      "lower90_one_sided": -50.0,
+      "pass": false,
+      "v7_minus_block_lower90": -640.0
+     }
+    }
+   },
+   "seed11": {
+    "v7": {
+     "entry": "jacky-wong9273",
+     "window": [
+      "2026-11-06T00:55:03.223805+00:00",
+      "2026-11-06T05:05:03.030117+00:00"
+     ],
+     "n": 44,
+     "mean_place": 2.4318181818181817,
+     "rating": 2060.0,
+     "ci90": [
+      1750.0,
+      2360.0
+     ]
+    },
+    "fresh": {
+     "entry": "jacky-wong9273",
+     "window": [
+      "2026-11-09T00:15:07.631376+00:00",
+      "2026-11-09T04:15:06.858145+00:00"
+     ],
+     "n": 48,
+     "mean_place": 2.4791666666666665,
+     "rating": 2360.0,
+     "ci90": [
+      2060.0,
+      2610.0
+     ],
+     "vs_v7": {
+      "diff": 300.0,
+      "lower90_one_sided": -40.0,
+      "pass": false,
+      "v7_minus_block_lower90": -650.0
+     }
+    }
+   }
+  },
+  "four_block_seed7": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2090.0,
+    "ci90": [
+     1750.0,
+     2410.0
+    ]
+   },
+   "b1": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T05:05:03.030117+00:00",
+     "2026-11-06T09:15:06.802403+00:00"
+    ],
+    "n": 50,
+    "mean_place": 1.74,
+    "rating": 3150.0,
+    "ci90": [
+     2820.0,
+     3520.0
+    ],
+    "vs_v7": {
+     "diff": 1060.0,
+     "lower90_one_sided": 660.0,
+     "pass": true,
+     "v7_minus_block_lower90": -1410.0
+    }
+   },
+   "sc1_all": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T05:05:03.030117+00:00",
+     "2026-11-09T04:15:06.858145+00:00"
+    ],
+    "n": 851,
+    "mean_place": 2.475910693301998,
+    "rating": 2370.0,
+    "ci90": [
+     2300.0,
+     2440.0
+    ],
+    "vs_v7": {
+     "diff": 280.0,
+     "lower90_one_sided": 10.0,
+     "pass": true,
+     "v7_minus_block_lower90": -520.0
+    }
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-09T00:15:07.631376+00:00",
+     "2026-11-09T04:15:06.858145+00:00"
+    ],
+    "n": 48,
+    "mean_place": 2.4791666666666665,
+    "rating": 2360.0,
+    "ci90": [
+     2060.0,
+     2650.0
+    ],
+    "vs_v7": {
+     "diff": 270.0,
+     "lower90_one_sided": -90.0,
+     "pass": false,
+     "v7_minus_block_lower90": -580.0
+    }
+   }
+  },
+  "four_block_seed11": {
+   "v7": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T00:55:03.223805+00:00",
+     "2026-11-06T05:05:03.030117+00:00"
+    ],
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2090.0,
+    "ci90": [
+     1750.0,
+     2400.0
+    ]
+   },
+   "b1": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T05:05:03.030117+00:00",
+     "2026-11-06T09:15:06.802403+00:00"
+    ],
+    "n": 50,
+    "mean_place": 1.74,
+    "rating": 3150.0,
+    "ci90": [
+     2830.0,
+     3530.0
+    ],
+    "vs_v7": {
+     "diff": 1060.0,
+     "lower90_one_sided": 740.0,
+     "pass": true,
+     "v7_minus_block_lower90": -1460.0
+    }
+   },
+   "sc1_all": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-06T05:05:03.030117+00:00",
+     "2026-11-09T04:15:06.858145+00:00"
+    ],
+    "n": 851,
+    "mean_place": 2.475910693301998,
+    "rating": 2370.0,
+    "ci90": [
+     2310.0,
+     2430.0
+    ],
+    "vs_v7": {
+     "diff": 280.0,
+     "lower90_one_sided": 30.0,
+     "pass": true,
+     "v7_minus_block_lower90": -570.0
+    }
+   },
+   "fresh": {
+    "entry": "jacky-wong9273",
+    "window": [
+     "2026-11-09T00:15:07.631376+00:00",
+     "2026-11-09T04:15:06.858145+00:00"
+    ],
+    "n": 48,
+    "mean_place": 2.4791666666666665,
+    "rating": 2360.0,
+    "ci90": [
+     2050.0,
+     2650.0
+    ],
+    "vs_v7": {
+     "diff": 270.0,
+     "lower90_one_sided": -60.0,
+     "pass": false,
+     "v7_minus_block_lower90": -680.0
+    }
+   }
+  },
+  "recorded_first50_gate_unchanged": {
+   "v7": 2120,
+   "sc1": 3200,
+   "source": "2026-11-06 20:32 HKT"
+  },
+  "this_board_first50_reading_not_a_redeclaration": {
+   "rating": 3150.0,
+   "versus_refit_v7": 2090.0
+  },
+  "mean_opponent_rating": {
+   "fresh": 2332.756875,
+   "fresh_n": 144,
+   "v7": 1952.863,
+   "v7_n": 150,
+   "sc1_through_fresh_hi": 2344.625499412456,
+   "sc1_n": 2553,
+   "sc1_jobs": 851
+  }
+ },
+ "failure_mode": {
+  "strict_early_naked_center": 9,
+  "strict": [
+   {
+    "id": "fa342c73-5514-45a8-96f8-87c4e0a04a7e",
+    "place": 3,
+    "tick": 214,
+    "skillCd": 31,
+    "nearest_rival": 1,
+    "commands": "turn turn go",
+    "cell": [
+     9,
+     11
+    ],
+    "shieldHp": 0,
+    "effects": {},
+    "hp": 1,
+    "stars": 0,
+    "died_event_tick": 245
+   },
+   {
+    "id": "ecea5dea-1202-44f5-83c1-cd4c81713c73",
+    "place": 4,
+    "tick": 123,
+    "skillCd": 41,
+    "nearest_rival": 2,
+    "commands": "aim fire",
+    "cell": [
+     12,
+     11
+    ],
+    "shieldHp": 0,
+    "effects": {},
+    "hp": 1,
+    "stars": 0,
+    "died_event_tick": 155
+   },
+   {
+    "id": "b7bf1194-c393-405f-ac86-9a7a239b31d6",
+    "place": 4,
+    "tick": 209,
+    "skillCd": 89,
+    "nearest_rival": 2,
+    "commands": "turn go",
+    "cell": [
+     10,
+     11
+    ],
+    "shieldHp": 0,
+    "effects": {},
+    "hp": 1,
+    "stars": 0,
+    "died_event_tick": 240
+   },
+   {
+    "id": "a66150a0-20e6-44ad-9bb1-cae36e867073",
+    "place": 3,
+    "tick": 233,
+    "skillCd": 96,
+    "nearest_rival": 1,
+    "commands": "turn go",
+    "cell": [
+     11,
+     8
+    ],
+    "shieldHp": 0,
+    "effects": {},
+    "hp": 1,
+    "stars": 0,
+    "died_event_tick": 265
+   },
+   {
+    "id": "4ac46836-9b43-4918-9281-95bcead55c63",
+    "place": 3,
+    "tick": 179,
+    "skillCd": 52,
+    "nearest_rival": 1,
+    "commands": "turn go",
+    "cell": [
+     10,
+     10
+    ],
+    "shieldHp": 0,
+    "effects": {},
+    "hp": 1,
+    "stars": 0,
+    "died_event_tick": 211
+   },
+   {
+    "id": "3ef2867a-7d78-4079-a154-049bb6177ef1",
+    "place": 2,
+    "tick": 133,
+    "skillCd": 48,
+    "nearest_rival": 1,
+    "commands": "fire",
+    "cell": [
+     11,
+     9
+    ],
+    "shieldHp": 0,
+    "effects": {},
+    "hp": 1,
+    "stars": 0,
+    "died_event_tick": 165
+   },
+   {
+    "id": "e44c97b8-e4b1-48fe-bce1-1d205f8a7390",
+    "place": 4,
+    "tick": 158,
+    "skillCd": 85,
+    "nearest_rival": 1,
+    "commands": "turn go",
+    "cell": [
+     11,
+     10
+    ],
+    "shieldHp": 0,
+    "effects": {},
+    "hp": 1,
+    "stars": 0,
+    "died_event_tick": 191
+   },
+   {
+    "id": "8e718184-24ce-4a8f-a9ba-fc0a42ab55b8",
+    "place": 4,
+    "tick": 109,
+    "skillCd": 81,
+    "nearest_rival": 2,
+    "commands": "turn turn go",
+    "cell": [
+     12,
+     9
+    ],
+    "shieldHp": 0,
+    "effects": {},
+    "hp": 1,
+    "stars": 0,
+    "died_event_tick": 140
+   },
+   {
+    "id": "e54385d3-a1f4-4ebf-be5c-e9097b6b1972",
+    "place": 4,
+    "tick": 208,
+    "skillCd": 18,
+    "nearest_rival": 2,
+    "commands": "turn go",
+    "cell": [
+     10,
+     10
+    ],
+    "shieldHp": 0,
+    "effects": {},
+    "hp": 1,
+    "stars": 0,
+    "died_event_tick": 239
+   }
+  ],
+  "strict_skill_sum": 541,
+  "starred_center_cooldown_n": 23,
+  "starred_by_place": {
+   "2": 5,
+   "3": 6,
+   "1": 8,
+   "4": 4
+  },
+  "starred_skillCd": [
+   38,
+   54,
+   50,
+   12,
+   81,
+   31,
+   29,
+   71,
+   77,
+   8,
+   31,
+   82,
+   82,
+   75,
+   2,
+   20,
+   84,
+   61,
+   16,
+   26,
+   63,
+   83,
+   88
+  ],
+  "other_early": [
+   {
+    "id": "fa7653d5-cc46-49b8-a15f-6c1d022d9227",
+    "place": 2,
+    "tick": 302,
+    "hp": 1,
+    "stars": 1,
+    "skillCd": 14,
+    "shieldHp": 0,
+    "cell": [
+     5,
+     6
+    ],
+    "chebyshev10": 5,
+    "commands": "turn go",
+    "effects": {},
+    "nearest_rival": 1
+   },
+   {
+    "id": "8d264b20-3583-4aa0-a156-985cc08dbc9f",
+    "place": 3,
+    "tick": 313,
+    "hp": 1,
+    "stars": 2,
+    "skillCd": 33,
+    "shieldHp": 0,
+    "cell": [
+     5,
+     3
+    ],
+    "chebyshev10": 7,
+    "commands": "turn go",
+    "effects": {},
+    "nearest_rival": null
+   },
+   {
+    "id": "d865b62f-d27d-4541-b54d-19cc496b8e1c",
+    "place": 3,
+    "tick": 241,
+    "hp": 1,
+    "stars": 1,
+    "skillCd": 0,
+    "shieldHp": 0,
+    "cell": [
+     15,
+     13
+    ],
+    "chebyshev10": 5,
+    "commands": "turn go",
+    "effects": {},
+    "nearest_rival": null
+   },
+   {
+    "id": "764acde1-945b-49d2-b3a2-bc38ccc80d6c",
+    "place": 2,
+    "tick": 154,
+    "hp": 1,
+    "stars": 1,
+    "skillCd": 42,
+    "shieldHp": 0,
+    "cell": [
+     10,
+     5
+    ],
+    "chebyshev10": 5,
+    "commands": "turn go",
+    "effects": {},
+    "nearest_rival": null
+   }
+  ],
+  "hp1_death_exceptions": [
+   {
+    "id": "3a2380f0-30bb-4024-9255-fa178db8f16d",
+    "place": 4,
+    "first_tick": 400,
+    "second": {
+     "tick": 517,
+     "hp": 2,
+     "skillCd": 62,
+     "stars": 1,
+     "cell": [
+      9,
+      11
+     ]
+    }
+   },
+   {
+    "id": "320faf01-ffb2-4081-865e-3034148c1d8f",
+    "place": 3,
+    "first_tick": 220,
+    "second": {
+     "tick": 414,
+     "hp": 2,
+     "skillCd": 26,
+     "stars": 3,
+     "cell": [
+      10,
+      10
+     ]
+    }
+   }
+  ],
+  "place_table": {
+   "1": {
+    "n": 12,
+    "mean_stars": 7.083333333333333,
+    "mean_kills": 3.5,
+    "mean_deaths": 1.5,
+    "mean_lives": 1.5,
+    "mean_score": 27.666666666666668,
+    "early_naked": 0,
+    "mean_first_death_tick": 373.27272727272725,
+    "n_died": 11,
+    "mean_stars_at_first_death": 2.3636363636363638,
+    "mean_rejected": 13.333333333333334,
+    "deaths": 18,
+    "deaths_hp1": 18,
+    "never_died": [
+     "1e59f8c9-3acb-4042-a7b6-b040972d9b44"
+    ]
+   },
+   "2": {
+    "n": 12,
+    "mean_stars": 4.916666666666667,
+    "mean_kills": 2.9166666666666665,
+    "mean_deaths": 1.9166666666666667,
+    "mean_lives": 1.0833333333333333,
+    "mean_score": 20.75,
+    "early_naked": 1,
+    "mean_first_death_tick": 338.4166666666667,
+    "n_died": 12,
+    "mean_stars_at_first_death": 1.6666666666666667,
+    "mean_rejected": 11.333333333333334,
+    "deaths": 23,
+    "deaths_hp1": 23,
+    "never_died": []
+   },
+   "3": {
+    "n": 13,
+    "mean_stars": 4.3076923076923075,
+    "mean_kills": 1.7692307692307692,
+    "mean_deaths": 1.9230769230769231,
+    "mean_lives": 1.0769230769230769,
+    "mean_score": 16.076923076923077,
+    "early_naked": 3,
+    "mean_first_death_tick": 255.92307692307693,
+    "n_died": 13,
+    "mean_stars_at_first_death": 1.3076923076923077,
+    "mean_rejected": 12.153846153846153,
+    "deaths": 25,
+    "deaths_hp1": 24,
+    "never_died": []
+   },
+   "4": {
+    "n": 11,
+    "mean_stars": 2.090909090909091,
+    "mean_kills": 1.1818181818181819,
+    "mean_deaths": 2.0,
+    "mean_lives": 1.0,
+    "mean_score": 9.727272727272727,
+    "early_naked": 5,
+    "mean_first_death_tick": 236.54545454545453,
+    "n_died": 11,
+    "mean_stars_at_first_death": 0.7272727272727273,
+    "mean_rejected": 8.727272727272727,
+    "deaths": 22,
+    "deaths_hp1": 21,
+    "never_died": []
+   }
+  },
+  "after_freeze": [
+   {
+    "id": "13ea83e8-b44e-4412-a1a7-23022e7c4356",
+    "ordinal": 852,
+    "place": 2,
+    "created_at": "2026-11-09T04:20:29.257626+00:00",
+    "early": false,
+    "final": {
+     "stars": 6,
+     "kills": 1,
+     "deaths": 0,
+     "hp": 1,
+     "lives": 3,
+     "score": 21,
+     "ammo": 3,
+     "cell": [
+      11,
+      7
+     ]
+    },
+    "first_death": null,
+    "bytes": 391481,
+    "sha": "dbe1dae515ea7b41fda6e8ac75c0292470adb1115a252b00888e3448716ec94e",
+    "xid": "d9ced552cb084590956bfd0a1d706d7f"
+   },
+   {
+    "id": "b14a2ee1-b44b-4f1d-a817-5667ea6c2132",
+    "ordinal": 853,
+    "place": 3,
+    "created_at": "2026-11-09T04:25:07.021130+00:00",
+    "early": false,
+    "final": {
+     "stars": 5,
+     "kills": 2,
+     "deaths": 2,
+     "hp": 3,
+     "lives": 1,
+     "score": 18,
+     "ammo": 4,
+     "cell": [
+      18,
+      14
+     ]
+    },
+    "first_death": {
+     "tick": 972,
+     "died_event_tick": 1005,
+     "cell": [
+      11,
+      9
+     ],
+     "hp": 1,
+     "shieldHp": 0,
+     "skillCd": 55,
+     "stars": 5,
+     "kills": 2,
+     "lives": 3,
+     "chebyshev10": 1,
+     "nearest_rival": 4,
+     "death_commands": "turn turn go",
+     "effects": {}
+    },
+    "bytes": 401700,
+    "sha": "443a09d068832abb5fd7f25792c31ae0223d7382866db417dfe67e94f4d7d150",
+    "xid": "ec544044bbac4f6fab537524d5fb07ec"
+   },
+   {
+    "id": "c31d68bb-571e-43cf-8454-dba953c07209",
+    "ordinal": 854,
+    "place": 1,
+    "created_at": "2026-11-09T04:30:08.733758+00:00",
+    "early": false,
+    "final": {
+     "stars": 9,
+     "kills": 4,
+     "deaths": 2,
+     "hp": 2,
+     "lives": 1,
+     "score": 32,
+     "ammo": 3,
+     "cell": [
+      11,
+      7
+     ]
+    },
+    "first_death": {
+     "tick": 560,
+     "died_event_tick": 591,
+     "cell": [
+      11,
+      8
+     ],
+     "hp": 1,
+     "shieldHp": 0,
+     "skillCd": 6,
+     "stars": 4,
+     "kills": 2,
+     "lives": 3,
+     "chebyshev10": 2,
+     "nearest_rival": 1,
+     "death_commands": "turn go",
+     "effects": {}
+    },
+    "bytes": 408763,
+    "sha": "bd11ff06af6f9a998cb71bb25571c98a05aafee2230ef437aae6ec64df9c9810",
+    "xid": "7f7529428fcc469f85eccd876c02be56"
+   },
+   {
+    "id": "3618c16a-97e1-43e4-bf60-273921f9f47f",
+    "ordinal": 855,
+    "place": 3,
+    "created_at": "2026-11-09T04:35:06.857593+00:00",
+    "early": false,
+    "final": {
+     "stars": 5,
+     "kills": 2,
+     "deaths": 2,
+     "hp": 3,
+     "lives": 1,
+     "score": 18,
+     "ammo": 4,
+     "cell": [
+      9,
+      8
+     ]
+    },
+    "first_death": {
+     "tick": 209,
+     "died_event_tick": 241,
+     "cell": [
+      14,
+      10
+     ],
+     "hp": 1,
+     "shieldHp": 0,
+     "skillCd": 81,
+     "stars": 3,
+     "kills": 1,
+     "lives": 3,
+     "chebyshev10": 4,
+     "nearest_rival": 2,
+     "death_commands": "fire",
+     "effects": {}
+    },
+    "bytes": 426298,
+    "sha": "d2eee85e640971890c79e7b0e75ff53a14ae35040a3a1e35ef1f034cfd3c44a4",
+    "xid": "5c6d65241c744fe798972567793494d2"
+   },
+   {
+    "id": "e928204b-10fb-41e6-94a9-183635c322eb",
+    "ordinal": 856,
+    "place": 4,
+    "created_at": "2026-11-09T04:40:24.355257+00:00",
+    "early": false,
+    "final": {
+     "stars": 2,
+     "kills": 1,
+     "deaths": 2,
+     "hp": 2,
+     "lives": 1,
+     "score": 9,
+     "ammo": 2,
+     "cell": [
+      12,
+      9
+     ]
+    },
+    "first_death": {
+     "tick": 129,
+     "died_event_tick": 161,
+     "cell": [
+      5,
+      8
+     ],
+     "hp": 1,
+     "shieldHp": 0,
+     "skillCd": 54,
+     "stars": 0,
+     "kills": 0,
+     "lives": 3,
+     "chebyshev10": 5,
+     "nearest_rival": 5,
+     "death_commands": "turn go",
+     "effects": {}
+    },
+    "bytes": 161085,
+    "sha": "2ab80fb773ebf086b51a55a3829e23e355c10d780eb7c9e51aaacd502ecd5fb5",
+    "xid": "4a4411d3acbb49b3a697dfde99dae6cc"
+   }
+  ],
+  "max_gap_seconds": 322.402663,
+  "max_gap_jobs": [
+   "deb43436-acf8-4be0-b3f4-9fc316546cd5",
+   "b39bbfe0-a49c-4fed-ab11-3b0e5b9fd8df"
+  ]
+ },
+ "audit": {
+  "agent": "bc-e7ae06ef-af15-5440-99cd-3ae96bd1986d",
+  "name": "Claude one-time Tank design and decision audit",
+  "model_on_the_run_listing": "claude-opus-5-5-xhigh",
+  "reviewer_line_in_the_transcript": "Reviewer: Claude Opus 5.5 (xhigh)",
+  "last_tool_completed_at": "2026-11-09T01:58:49.896Z",
+  "last_tool_completed_at_hkt": "2026-11-09T09:58:49.896+08:00",
+  "url": "https://cursor.com/agents/bc-e7ae06ef-af15-5440-99cd-3ae96bd1986d",
+  "rerun_here": false,
+  "classification": "Most sc2-sc38 FAILs mean improvement was not established on a reused stream. They do not mean the family is invalid. The transcript says harm, a lower bound above 0, holds nominally for sc4, sc6, sc8, sc20, sc21, sc25, and sc26, and at Bonferroni z=3.0 only for sc4, sc8, and sc21.",
+  "sc27": "Implementation-null. threatR 0.449 and 0.30 both admit only offset 0 because shells sit at cell centers and incoming() steps by half a cell. 0 of 800 rows differ. PASS-as-tie is a test-invalid label on that PR. The opening TEST read in this cycle was version 3. The later TEST tip is sc35 version 4, not sc27. MAIN is still sc1.",
+  "sc35": "PR #169 cursor/tank-sc35-20261109-29eb. Ledger place delta -0.01875, UB -0.002799028534422557, early 121/800 vs 120/800, commit 093eac1b. The audit rounds that upper bound to -0.0028 and says the early-naked 121 vs 120 rejection is 3 vs 2 discordant matches, McNemar p=1.0, and that rejection is invalid. The same transcript says the place pass is not certified on the reused 65_000_000 x 200-seed stream.",
+  "knob_retune": "The audit's final message says retuning sc1's knobs looks exhausted offline.",
+  "recommended_next": {
+   "confirmatory_sc35": "Pre-registered confirmatory on stream 73_000_000 with 1600 seeds, raw early-naked <=120 kill dropped. 65_000_000 treated as exploration-only.",
+   "aimed_line": "Conditional follow-on. Aimed-line guard using rival turret. The findings name a screen on 74_000_000 (400 seeds) and a confirmatory 75_000_000 (1600 seeds).",
+   "audit_says_the_review_itself_does_not_authorize": true,
+   "pa_authorized_confirmatory_for_this_cycle": true,
+   "in_flight": {
+    "bcId": "bc-f4b64baa-2298-5f0f-a81b-55f196c5d268",
+    "name": "tank-sc35 confirmatory 73M/1600 dig",
+    "status_when_listed": "RUNNING",
+    "branchName_when_listed": null,
+    "url": "https://cursor.com/agents/bc-f4b64baa-2298-5f0f-a81b-55f196c5d268",
+    "steered_or_replied": false,
+    "later_observation": {
+     "listed_before_commit": true,
+     "status": "IDLE",
+     "branchName": "cursor/tank-sc35-confirm-20261109-d268",
+     "merged_pr": 174,
+     "merged_main": "c8f9e6e2e4656a359e6e9935d3b61bcf1942fe0b",
+     "merged_at_hkt": "2026-11-09T12:50:19+08:00",
+     "steered_or_merged_by_this_cycle": false,
+     "verdict_from_that_merge": {
+      "verdict": "PASS",
+      "place_sc35": 1.469140625,
+      "place_sc1": 1.475703125,
+      "delta": -0.0065625,
+      "se": 0.003266973150650793,
+      "upper_bound": -0.0011883291671794458,
+      "differing_outcome_rows": 468,
+      "rows": 6400,
+      "early_naked_sc35": 983,
+      "early_naked_sc1": 986,
+      "mcnemar_p": 0.7607916425613439,
+      "candidate_sha256": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+      "candidate_bytes": 18023,
+      "test_version": 4,
+      "test_created_at": "2026-11-09T04:43:20.007861+00:00",
+      "main_tip": false
+     }
+    }
+   }
+  },
+  "dig_metrics_source": "docs/tank/traces/2026-11-09_08hkt_keep.json offline_measurements. Not remeasured in this cycle."
+ },
+ "leaderboard_frozen_for_the_rate": {
+  "fetched_at": "2026-11-09T04:19:56.084351+00:00",
+  "last_page_fetched_at": "2026-11-09T04:20:05.953838+00:00",
+  "total": 288,
+  "rating_system": "openskill",
+  "settlement": "per_match",
+  "first_page_x_request_id": "8519726e90f344eaae15934a94e571c8",
+  "last_page_x_request_id": "d22ed52e50c4434d9d35de4640db4c83",
+  "own": {
+   "rank": 135,
+   "rating": 2333.85,
+   "entry_id": "d05deaff-2e64-441d-99d7-b15961451d3d"
+  },
+  "fifth": {
+   "display_name": "我唔係好似同你好熟",
+   "rating": 3584.05,
+   "entry_id": "aeb576b7-b3a5-4e9a-b297-dc53d6bda3f0",
+   "gap_from_opening_me": 1250.2
+  },
+  "top5": [
+   {
+    "rank": 1,
+    "display_name": "duckduck",
+    "rating": 3793.67,
+    "entry_id": "d0526f5f-dad5-4aa9-912f-512f3ba7b06a"
+   },
+   {
+    "rank": 2,
+    "display_name": "時來運到",
+    "rating": 3759.7,
+    "entry_id": "9253854f-e8c4-4342-afb8-6f1d9298a7bf"
+   },
+   {
+    "rank": 3,
+    "display_name": "侯賽因想偷我雞？",
+    "rating": 3722.18,
+    "entry_id": "d2a6f4d7-7ef0-48cc-8cb2-c652d1d5aad5"
+   },
+   {
+    "rank": 4,
+    "display_name": "爆你缸",
+    "rating": 3683.66,
+    "entry_id": "6fa38331-7902-4343-8990-73891232f106"
+   },
+   {
+    "rank": 5,
+    "display_name": "我唔係好似同你好熟",
+    "rating": 3584.05,
+    "entry_id": "aeb576b7-b3a5-4e9a-b297-dc53d6bda3f0"
+   }
+  ],
+  "fed_into_the_fit": true
+ },
+ "leaderboard_closing_not_fed_into_the_fit": {
+  "top_fetched_at": "2026-11-09T04:46:14.460309+00:00",
+  "x_request_id_top": "053763e6ef97440c810a79b3336fce1e",
+  "own_page_fetched_at": "2026-11-09T04:46:20.757239+00:00",
+  "x_request_id_own": "c057f669d14142a6868aa134deea40d9",
+  "total": 288,
+  "rating_system": "openskill",
+  "settlement": "per_match",
+  "top5": [
+   {
+    "rank": 1,
+    "display_name": "duckduck",
+    "rating": 3781.0,
+    "entry_id": "d0526f5f-dad5-4aa9-912f-512f3ba7b06a"
+   },
+   {
+    "rank": 2,
+    "display_name": "時來運到",
+    "rating": 3767.62,
+    "entry_id": "9253854f-e8c4-4342-afb8-6f1d9298a7bf"
+   },
+   {
+    "rank": 3,
+    "display_name": "侯賽因想偷我雞？",
+    "rating": 3725.1,
+    "entry_id": "d2a6f4d7-7ef0-48cc-8cb2-c652d1d5aad5"
+   },
+   {
+    "rank": 4,
+    "display_name": "爆你缸",
+    "rating": 3653.27,
+    "entry_id": "6fa38331-7902-4343-8990-73891232f106"
+   },
+   {
+    "rank": 5,
+    "display_name": "我唔係好似同你好熟",
+    "rating": 3599.47,
+    "entry_id": "aeb576b7-b3a5-4e9a-b297-dc53d6bda3f0"
+   }
+  ],
+  "own_on_that_later_page": [
+   {
+    "entry_id": "d05deaff-2e64-441d-99d7-b15961451d3d",
+    "display_name": "jacky-wong9273",
+    "rank": 135,
+    "rating": 2342.36,
+    "win_rate_percent": 30,
+    "is_mine": true
+   }
+  ],
+  "fifth_gap_from_final_me": 1265.16,
+  "note": "The /me cell at 2026-11-09T04:43:08Z is rank 135, rating 2334.31. The own row fetched at 2026-11-09T04:46:20Z is rank 135, rating 2342.36. Those are different cells. The fifth gap above uses the /me rating. This board was not fed into the fit."
+ },
+ "evidence": [
+  "docs/tank/traces/2026-11-09_12hkt_keep.json",
+  "docs/tank/traces/2026-11-09_12hkt_sc1_matches.jsonl",
+  "docs/tank/traces/2026-11-09_12hkt_rate_jobs.json",
+  "docs/tank/traces/2026-11-09_12hkt_board.json",
+  "docs/tank/traces/2026-11-09_12hkt_weak_rounds.md",
+  "docs/poker/traces/2026-11-09_12hkt_readonly.json"
+ ],
+ "next_fresh_window_start": "2026-11-09T04:15:06.858145+00:00",
+ "gaps": "The longest gap inside the 48 is 322.403 seconds, between deb43436 and b39bbfe0. That is the ordinary five-minute cadence. No opponent rating is missing on the frozen board. No fresh match faces baseline, test1, test2, or Kenny && DSH.",
+ "artifact_sha256": {
+  "sc1_matches_jsonl": "ded1e2feb37d69b85c15308e5571100057f7eac9e6dfb9839511aa84c11a8165",
+  "rate_jobs_json": "efa455e7f8ea9587712b735258fa96e7bbe5abaadd91036142957bce865d4260",
+  "board_json": "f3de606bd9ba40f82d34c6d457f4ab833926d90a9c08aa2b729c6be2a5d48a1b",
+  "matches_bytes": 106326,
+  "rate_jobs_bytes": 902436,
+  "board_bytes": 57407
+ },
+ "uncertainty": [
+  "The fresh window has 48 jobs, short of the 50-job bar.",
+  "Five succeeded jobs after 112940be are hashed and outside the bootstrap.",
+  "The closing leaderboard own rating was read about three minutes after /me and is 2342.36 against the /me rating 2334.31.",
+  "v7 training exports were not re-parsed. The v7 comparison is the rating on this frozen board.",
+  "The Claude audit numbers are from that transcript. The dig place and early counts are the 08hkt ledger. Neither was re-run here.",
+  "The sc35 confirmatory dig was already running. Its result is not in this rate."
+ ],
+ "later_me_after_pr174": {
+  "main": {
+   "fetched_at": "2026-11-09T04:54:06.773163+00:00",
+   "x_request_id": "6f583d4d11ca44378f51759280a740f3",
+   "tank": {
+    "version": 8,
+    "code_hash_short": "ea180f6d482e",
+    "rank": 135,
+    "rating": 2339.58,
+    "games": 7439
+   },
+   "poker": {
+    "version": 10,
+    "code_hash_short": "9fb1d1cdee0b",
+    "rank": 229,
+    "rating": 1209.79,
+    "games": 3724
+   },
+   "not_added_to_the_rate": true
+  },
+  "test": {
+   "fetched_at": "2026-11-09T04:54:08.476468+00:00",
+   "x_request_id": "7727a4b9921647119157b79a7b2ccc39",
+   "tank": {
+    "version": 4,
+    "code_hash_short": "1388f59bc67d",
+    "created_at": "2026-11-09T04:43:20.007861+00:00",
+    "rank": 273,
+    "rating": 1058.01,
+    "games": 7135
+   },
+   "poker": {
+    "version": 3,
+    "code_hash_short": "799ebfe66d31",
+    "rank": 233,
+    "rating": 1144.29,
+    "games": 3456
+   },
+   "version_source": {
+    "fetched_at": "2026-11-09T04:54:19.811607+00:00",
+    "x_request_id": "6feb7a395a384e8f95bcdc8cc1e89e66",
+    "source_bytes": 18023,
+    "source_sha256": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+    "notes": "TEST sc35 1388f59bc67d (tank/scripted)",
+    "matches_pr174_candidate": true
+   }
+  }
+ },
+ "repo_main_at_pr_prepare": "c8f9e6e2e4656a359e6e9935d3b61bcf1942fe0b"
+}
