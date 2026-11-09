@@ -1,0 +1,113 @@
+{
+  "verdict": "FAIL",
+  "candidate": "sc38",
+  "tie": false,
+  "null_lever": false,
+  "identical_800": false,
+  "tip": false,
+  "test_tip": "not posted",
+  "main_tip": false,
+  "follow_on_design": "not opened",
+  "runscript_unchanged": true,
+  "poker_unchanged": true,
+  "candidate_sha256": "4da0b0fbde3eb5ae0125f8e0218e982fac26173eee6f6f34fa18fcffc8ac19b2",
+  "candidate_bytes": 18410,
+  "candidate_commit": "12145d7a91b22ec00d28992203e9b3cbaec74b40",
+  "base_main": "9a14520911c29c510b535f9f65701d922523d68c",
+  "runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "poker_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "platform_maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+  "maps_repulled": false,
+  "definition": "early naked = first death, last decision before deaths increases, tick < 400, hp == 1, shieldHp == 0, stars == 0, Chebyshev <= 4 from [10, 10]",
+  "line_gate_definition": "lineStepEff is 2 when game.tick < 400 and 1 otherwise. The existing naked sidestep filters on lineStepEff. P.lineStep stays 1. line_step_2_early counts a drive return whose closest lined rival is at Chebyshev distance 2 and game.tick < 400. line_step_2_late counts that return when game.tick >= 400. The distance is cheb of the liners already filtered. The candidate file does not contain the counter. Neither count is a pass bar.",
+  "outcome_row_definition": "An outcome row differs when place, stars, kills, deaths, early_naked, or stars_at_first_death differs. Identical 800/800 on those fields is a null lever.",
+  "command": "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc38.js --ref tank/scripted/candidates/sc1.js --seeds 200 --seed-base 65000000",
+  "streams": {
+    "paired_seed_base": 65000000,
+    "paired_seeds": 200,
+    "paired_rotations": 4,
+    "paired_matches_per_side": 800,
+    "z": 1.645,
+    "workers": 4,
+    "wall_s": 149.617,
+    "harness_progress_s": 149,
+    "harness_exit_code": 1,
+    "harness_exit_note": "The harness pass field requires the place upper bound to be strictly below 0. That field is false. The dig bar fails on the same place bound, which is above 0.",
+    "prefix_seeds": 2,
+    "prefix_workers": 4,
+    "prefix_progress_s": 2,
+    "prefix_ammo_chase_1_sc1": 46,
+    "prefix_ammo1_fired_sc1": 43,
+    "prefix_aim_wait_2_sc1": 215,
+    "prefix_aim_wait_cmds_sc1": 430,
+    "prefix_pre_star_kit_sc1": 118,
+    "prefix_post_star_kit_hp2_sc1": 178,
+    "prefix_line_step_2_early_sc38": 4,
+    "prefix_line_step_2_late_sc38": 0
+  },
+  "place": {
+    "sc38": 1.47125,
+    "sc1": 1.4575,
+    "delta": 0.01375,
+    "se": 0.01738182460598328,
+    "upper_bound": 0.0423431014768425,
+    "match_sum": 11.0,
+    "place_sums": [1177.0, 1166.0]
+  },
+  "early_naked": {
+    "sc38": 116,
+    "sc1": 120,
+    "n": 800,
+    "both": 106,
+    "only_sc38": 10,
+    "only_sc1": 14,
+    "rate_sc38": 0.145,
+    "rate_sc1": 0.15
+  },
+  "stars_median": {
+    "sc38": 5.0,
+    "sc1": 5.0
+  },
+  "faults": {
+    "errors": [0, 0],
+    "fallbacks": [0, 0]
+  },
+  "line_step_2_early": {
+    "sc38": 1102,
+    "sc1": 0,
+    "sc38_rows_above_0": 573,
+    "sc38_rows_at_0": 227,
+    "sc38_max": 7,
+    "sc1_rows_at_0": 800
+  },
+  "line_step_2_late": {
+    "sc38": 0,
+    "sc1": 0,
+    "rows_at_0": 800
+  },
+  "kills": {
+    "sc38": 4.0,
+    "sc1": 4.03
+  },
+  "deaths": {
+    "sc38": 1.3425,
+    "sc1": 1.31875
+  },
+  "identical_outcome_rows": 575,
+  "differing_outcome_rows": 225,
+  "seeds_with_differing_outcome": 135,
+  "seeds_with_nonzero_place_mean": 69,
+  "seed_means_at_0": 131,
+  "seed_mean_min": -1.0,
+  "seed_mean_max": 0.75,
+  "bars": {
+    "place_ub_le_0": false,
+    "faults_0": true,
+    "early_naked_le_120": true,
+    "non_null_lever": true,
+    "star_median_drop_2": false,
+    "errors": false,
+    "interesting_mean_place_and_early_and_cheb_split": false
+  },
+  "sc1_house_column_match": true
+}
