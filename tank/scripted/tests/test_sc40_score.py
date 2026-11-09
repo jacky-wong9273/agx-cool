@@ -7,7 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tank.scripted.sc40_score import RANGES, SEEDS, analyze, archive, release_ready, score_dir
+from tank.scripted.evaluate import se
+from tank.scripted.sc40_score import RANGES, SEEDS, analyze, archive, cluster, release_ready, score_dir
 
 
 def rows(n: int, place_delta: float, early: bool = False, cmd_diff: bool = True, errors: int = 0) -> list[dict]:
@@ -33,6 +34,12 @@ def rows(n: int, place_delta: float, early: bool = False, cmd_diff: bool = True,
 
 
 class Score(unittest.TestCase):
+    def test_se_matches_the_harness(self):
+        xs = [(-1) ** i * (i % 5) / 4 for i in range(30)]
+        got = cluster(xs)
+        self.assertEqual(got["se"], se(xs))
+        self.assertEqual(got["ub"], got["mean"] + 1.645 * got["se"])
+
     def test_ranges_cover_the_locked_seeds_once(self):
         covered = [s for start, end in RANGES for s in range(start, end + 1)]
         self.assertEqual(covered, list(range(SEEDS)))

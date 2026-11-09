@@ -56,14 +56,17 @@ def seed_means(by: dict, n: int, value) -> list[float]:
 
 
 def cluster(xs: list[float]) -> dict:
+    """Same mean and SE the harness stores. The SD is the n-1 sample deviation."""
+    from tank.scripted.evaluate import mean as eval_mean
+    from tank.scripted.evaluate import se as eval_se
+
     n = len(xs)
     if n < 2:
         raise ValueError("need at least 2 seeds")
-    mu = sum(xs) / n
+    mu = eval_mean(xs)
+    se = eval_se(xs)
     var = sum((x - mu) ** 2 for x in xs) / (n - 1)
-    sd = math.sqrt(var)
-    se = sd / math.sqrt(n)
-    return {"n": n, "mean": mu, "sd": sd, "se": se, "ub": mu + Z * se, "lb": mu - Z * se, "z": Z}
+    return {"n": n, "mean": mu, "sd": math.sqrt(var), "se": se, "ub": mu + Z * se, "lb": mu - Z * se, "z": Z}
 
 
 def _faults(by: dict, n: int) -> dict:
