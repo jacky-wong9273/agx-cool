@@ -1,0 +1,149 @@
+{
+ "status": "NO-GO_HARM",
+ "release_ready": false,
+ "place_label": "I",
+ "reasons": [
+  "primary place label I",
+  "sc35 place lower bound is above 0"
+ ],
+ "early_flag_is_not_a_place_kill": true,
+ "sc35_cannot_grant_pass": true,
+ "inconclusive_is_not_safety": true,
+ "faults": {
+  "cand_errors": 0,
+  "cand_fallbacks": 0,
+  "ref_errors": 0,
+  "ref_fallbacks": 0,
+  "sc35_cand_errors": 0,
+  "sc35_cand_fallbacks": 0,
+  "sc35_ref_errors": 0,
+  "sc35_ref_fallbacks": 0
+ },
+ "early_margin": 0.01,
+ "primary": {
+  "place": {
+   "n": 5400,
+   "mean": 0.006342592592592592,
+   "sd": 0.40075296471776767,
+   "se": 0.0054535570914784485,
+   "ub": 0.015313694008074641,
+   "lb": -0.002628508822889456,
+   "z": 1.645
+  },
+  "label": {
+   "mean": 0.006342592592592592,
+   "se": 0.0054535570914784485,
+   "ub": 0.015313694008074641,
+   "lb": -0.002628508822889456,
+   "z": 1.645,
+   "confirmatory": true,
+   "n_tests": 1,
+   "place": "inconclusive",
+   "bonferroni_z": 1.6448536269514715,
+   "label": "I",
+   "promotable": false,
+   "why": "LB <= 0 <= UB",
+   "closes_family": false,
+   "retire_setting": false
+  },
+  "early": {
+   "seed": {
+    "n": 5400,
+    "mean": 0.004768518518518518,
+    "sd": 0.13841621994582556,
+    "se": 0.0018836061721784448,
+    "ub": 0.00786705067175206,
+    "lb": 0.0016699863652849764,
+    "z": 1.645
+   },
+   "paired_rows": 21600,
+   "only_cand": 907,
+   "only_ref": 804,
+   "diff": 0.004768518518518518,
+   "se": 0.0018836061721784448,
+   "ub": 0.00786705067175206,
+   "margin": 0.01,
+   "flag": false,
+   "mcnemar_p": 0.013643720358688953,
+   "discordant": [
+    907,
+    804
+   ]
+  },
+  "faults": {
+   "cand_errors": 0,
+   "cand_fallbacks": 0,
+   "ref_errors": 0,
+   "ref_fallbacks": 0
+  },
+  "cmd_rows_differ": 18341,
+  "outcome_rows_differ": 17352,
+  "paired_rows": 21600,
+  "harness_agreement": true,
+  "seed_base": 75000000
+ },
+ "secondary": {
+  "place": {
+   "n": 5400,
+   "mean": 0.009953703703703704,
+   "sd": 0.4020927124928809,
+   "se": 0.005471788749439874,
+   "ub": 0.018954796196532297,
+   "lb": 0.0009526112108751116,
+   "z": 1.645
+  },
+  "label": {
+   "mean": 0.009953703703703704,
+   "se": 0.005471788749439874,
+   "ub": 0.018954796196532297,
+   "lb": 0.0009526112108751116,
+   "z": 1.645,
+   "confirmatory": true,
+   "n_tests": 1,
+   "place": "worse",
+   "bonferroni_z": 1.6448536269514715,
+   "label": "H",
+   "strength": "fw",
+   "promotable": false,
+   "why": "LB > 0 at the Bonferroni z",
+   "closes_family": false,
+   "retire_setting": true
+  },
+  "early": {
+   "seed": {
+    "n": 5400,
+    "mean": 0.005787037037037037,
+    "sd": 0.14168413584249195,
+    "se": 0.0019280768747849026,
+    "ub": 0.008958723496058201,
+    "lb": 0.002615350578015872,
+    "z": 1.645
+   },
+   "paired_rows": 21600,
+   "only_cand": 951,
+   "only_ref": 826,
+   "diff": 0.005787037037037037,
+   "se": 0.0019280768747849026,
+   "ub": 0.008958723496058201,
+   "margin": 0.01,
+   "flag": false,
+   "mcnemar_p": 0.003254484131634299,
+   "discordant": [
+    951,
+    826
+   ]
+  },
+  "faults": {
+   "cand_errors": 0,
+   "cand_fallbacks": 0,
+   "ref_errors": 0,
+   "ref_fallbacks": 0
+  },
+  "cmd_rows_differ": 18566,
+  "outcome_rows_differ": 17610,
+  "paired_rows": 21600,
+  "harness_agreement": true,
+  "seed_base": 75000000
+ },
+ "budget_ok": true
+}

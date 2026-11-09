@@ -16,6 +16,8 @@ Shipping runscript: `tank/runscript.js` · branch policy: develop on `dev`, ship
 
 On 2026-11-09 the confirmatory offline measurement of sc35 passed the preregistered bar on stream `73_000_000` (1600 seeds, place upper bound −0.0011883291671794458, faults 0, 468/6400 outcome rows differ). The same bytes, sha256 `1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5`, were posted to the TEST tank entry as version **4** (`created_at` `2026-11-09T04:43:20.007861+00:00`, `request_id` `0e54418a-ec15-5e01-ba74-1535ae18b81f`, entry `active`, `effective` `next_round`). Version-4 source matches that file. MAIN tank stayed version 8 `ea180f6d482e`. `tank/runscript.js` was not edited. Detail: `docs/tank/DIG_sc35_confirm.md`. The 2026-11-09 16:45 HKT cycle scored the first live window: 43 succeeded jobs, all hash `1388f59b…`, faults 0. The locked gate is NOT YET because n is short of 50. G2 and G3 pass on the literal bounds. That is not a MAIN tip.
 
+sc40 is not part of this model. On stream `75_000_000` its place label against sc1 is I and its place label against sc35 is H. Nothing was posted. Detail: `docs/tank/DIG_sc40.md`.
+
 ### MAIN candidate (not shipped)
 
 - **Candidate:** sc35, the exact TEST version 4 bytes. `tank/scripted/candidates/sc35.js`, sha256 `1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5`, 18,023 bytes. Behaviour delta from the shipping sc1: `P.ammoSteps` 999 → 16 and speech `sc35`.

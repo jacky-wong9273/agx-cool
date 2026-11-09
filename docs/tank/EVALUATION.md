@@ -117,7 +117,7 @@ These are never waived and never traded for place:
   - At Bonferroni z = 3.0, sc35's 65M UB was +0.0103.
 - **Confirmatory:** one preregistered decision per fresh stream, run once.
   - 73M is consumed by sc35.
-  - 75M was reserved for one aimed-line arm. The 2026-11-09 screen was NO-GO, so 75M is unused. Any other use needs its own pushed preregistration.
+  - 75M is consumed by sc40 (`docs/tank/traces/sc40_2026-11-09/`). Primary label against sc1 is I. The sc35 comparison is H and blocks release. Replay needs `--allow-consumed` and is not new evidence.
 
 **Multiplicity.** When more than one candidate competes for one decision, use Holm across their one-sided p-values, or Bonferroni z. Report it in the verdict.
 
@@ -128,7 +128,7 @@ These are never waived and never traded for place:
 ## 8. Held-out confirmation procedure
 
 1. **Write the preregistration JSON.** It contains:
-   - `seed_base`, `seeds`, `candidate_sha256`, `reference_sha256`;
+   - `seed_base`, `seeds`, `candidate_sha256`, `reference_sha256` (the primary). Extra references, if any, sit under `comparisons` and cannot grant the primary pass;
    - the exact command;
    - the primary metric with sign and unit;
    - the GO, HARMFUL and INCONCLUSIVE rules;

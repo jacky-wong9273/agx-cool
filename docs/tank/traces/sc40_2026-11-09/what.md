@@ -1,0 +1,7 @@
+# What ran
+
+Paired sc40 against sc1, then against sc35, for 5400 seeds × 4 rotations, seed base `75000000`, 4 workers. Candidate sha256 `5f302cc7af14226cac0735d9ad64aba34442862d84739f3b4819fdd4586a1daa`, 19,729 bytes. sc1 sha256 `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`. sc35 sha256 `1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5`. Lock commit `5720179324231e23f2d2ca672ba80e5a42a52dac`. Preregistration sha256 `5ee0a30ba1e9b263c8d9f3827866e93a33351b5c84308316d4feef633adea092`.
+
+The sc1 run went from `2026-11-09T08:23:58Z` to `2026-11-09T10:08:48Z` (progress clock 4252 seconds, harness exit 1). The sc35 run went from `2026-11-09T10:08:50Z` to `2026-11-09T11:39:36Z` (progress clock 4198 seconds, harness exit 1). Scoring finished at `2026-11-09T11:39:41Z`.
+
+Verdict **NO-GO_HARM**. Primary place label **I**: means 1.495763888888889 versus 1.4894212962962963, delta +0.006342592592592592, SE 0.0054535570914784485, upper bound +0.015313694008074641, lower bound −0.002628508822889456. sc35 place label **H**: mean 1.4858101851851853, delta +0.009953703703703704, SE 0.005471788749439874, lower bound +0.0009526112108751116. Errors 0 and fallbacks 0. Command hashes differ on 18341 of 21600 sc1 rows. Early-naked flag down. Full-file sha256 `09a4fc4a533f9f5325476e81aec965045f747a77bdf9532f9901e823638826de` (sc1, 139,027,721 bytes) and `3b3fa3ade00419e110fb756fa49c92b6b113f0f0b2b55efa8219d4bc5f64eb48` (sc35, 139,028,104 bytes). The committed rows are the JSONL shards.

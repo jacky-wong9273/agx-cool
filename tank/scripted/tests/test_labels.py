@@ -191,7 +191,7 @@ class Streams(unittest.TestCase):
     def test_repo_registry_protects_75m_and_73m(self):
         reg = json.loads((REPO / "docs" / "tank" / "SEED_REGISTRY.json").read_text())
         st = {e["base"]: e["status"] for e in reg["bases"]}
-        self.assertEqual(st[75_000_000], "reserved_confirmatory")
+        self.assertEqual(st[75_000_000], "confirmatory_consumed")
         self.assertEqual(st[73_000_000], "confirmatory_consumed")
         self.assertEqual(st[65_000_000], "exploration")
         self.assertEqual(st[76_000_000], "reserved")
