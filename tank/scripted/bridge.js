@@ -124,6 +124,13 @@ const slots = {};
 // dodgeShieldMismatch increments when the dry read and the dodge() return disagree.
 // sc1 has dodgeShielded 1, so a shielded dry hit is inside the gate: refused stays 0 and returns equals would.
 // sc28 has dodgeShielded 0, so a shielded dry hit is outside the gate: returns stays 0 and refused equals would.
+// The dodge-off counter sits in that same replacement, so SC_THREATLOOK_COUNT=0 skips it too.
+// incomingCalls increments when the existing incoming() return is a shell. It does not queue a command.
+// dodgeWould increments when the dry read is true, shielded or not. dodgeRefused increments when that
+// read is true and the dodge gate does not call dodge(). dodgeNakedWould and dodgeNakedRefused are those
+// counts while the shield is down. dodgeMismatch increments when the dry read and dodge() disagree.
+// sc1 has dodge 1 and dodgeShielded 1, so a dry hit is inside the gate: refused stays 0 and returns equals would.
+// sc45 has dodge 0, so a dry hit is outside the gate: returns stays 0 and refused equals would.
 // The spawn-guard counter is also a soft measure. SC_GUARD_COUNT=0 keeps the other counters and skips it.
 // It is a dry read of the nearest rival inside fireRange that passes skipShielded, shotDir, and the hit floor.
 // That read ignores skipGuarded. It does not aim and it does not fire.
@@ -513,6 +520,7 @@ const THREAT_BLOCK =
   "  if (P.skillOnThreat && threat && me.skillCd === 0) castSkill();\n";
 const THREAT_COUNTED =
   "  const threat = incoming(me, game);\n" +
+  "  if (threat) globalThis.__incomingCalls = (globalThis.__incomingCalls || 0) + 1;\n" +
   "  let __threatK = threat ? __threatFirstK(me, game, threat) : -1;\n" +
   "  let __threatMissV = threat ? __threatMissOf(me, game, threat) : -1;\n" +
   "  let __threatWideV = __threatWide(me, game);\n" +
@@ -580,10 +588,15 @@ const GUARD_MARK =
 const DODGE_LINE =
   "  if (P.dodge && (P.dodgeShielded || !shieldUp) && dodge(me, game, avoid)) return;\n";
 const DODGE_COUNTED =
-  "  const __dodgeShieldWould = !!(shieldUp && __dodgeWould(me, game, avoid));\n" +
+  "  const __dodgeWouldV = !!__dodgeWould(me, game, avoid);\n" +
+  "  const __dodgeShieldWould = !!(shieldUp && __dodgeWouldV);\n" +
+  "  const __dodgeGate = !!(P.dodge && (P.dodgeShielded || !shieldUp));\n" +
+  "  if (__dodgeWouldV) globalThis.__dodgeOffWould = (globalThis.__dodgeOffWould || 0) + 1;\n" +
+  "  if (__dodgeWouldV && !shieldUp) globalThis.__dodgeNakedWould = (globalThis.__dodgeNakedWould || 0) + 1;\n" +
   "  if (__dodgeShieldWould) globalThis.__dodgeShieldWould = (globalThis.__dodgeShieldWould || 0) + 1;\n" +
-  "  if (P.dodge && (P.dodgeShielded || !shieldUp) && dodge(me, game, avoid)) {\n" +
+  "  if (__dodgeGate && dodge(me, game, avoid)) {\n" +
   "    globalThis.__dodgeReturns = (globalThis.__dodgeReturns || 0) + 1;\n" +
+  "    if (!__dodgeWouldV) globalThis.__dodgeMismatch = (globalThis.__dodgeMismatch || 0) + 1;\n" +
   "    if (shieldUp) {\n" +
   "      globalThis.__dodgeShieldReturns = (globalThis.__dodgeShieldReturns || 0) + 1;\n" +
   "      if (!__dodgeShieldWould) globalThis.__dodgeShieldMismatch = (globalThis.__dodgeShieldMismatch || 0) + 1;\n" +
@@ -592,8 +605,12 @@ const DODGE_COUNTED =
   "    if (__threatMissV > 0.30 && __threatMissV <= 0.449) globalThis.__threatRDodges = (globalThis.__threatRDodges || 0) + 1;\n" +
   "    return;\n" +
   "  }\n" +
+  "  if (__dodgeWouldV && !__dodgeGate) {\n" +
+  "    globalThis.__dodgeRefused = (globalThis.__dodgeRefused || 0) + 1;\n" +
+  "    if (!shieldUp) globalThis.__dodgeNakedRefused = (globalThis.__dodgeNakedRefused || 0) + 1;\n" +
+  "  } else if (__dodgeWouldV) globalThis.__dodgeMismatch = (globalThis.__dodgeMismatch || 0) + 1;\n" +
   "  if (__dodgeShieldWould) {\n" +
-  "    if (!(P.dodge && (P.dodgeShielded || !shieldUp))) globalThis.__dodgeShieldRefused = (globalThis.__dodgeShieldRefused || 0) + 1;\n" +
+  "    if (!__dodgeGate) globalThis.__dodgeShieldRefused = (globalThis.__dodgeShieldRefused || 0) + 1;\n" +
   "    else globalThis.__dodgeShieldMismatch = (globalThis.__dodgeShieldMismatch || 0) + 1;\n" +
   "  }\n";
 const KIT_IDLE = "    onIdle(me, rivals, game);\n";
@@ -1008,6 +1025,12 @@ function load(slot, file, params, seed) {
   sandbox.__dodgeShieldRefused = 0;
   sandbox.__dodgeShieldMismatch = 0;
   sandbox.__dodgeReturns = 0;
+  sandbox.__incomingCalls = 0;
+  sandbox.__dodgeOffWould = 0;
+  sandbox.__dodgeRefused = 0;
+  sandbox.__dodgeNakedWould = 0;
+  sandbox.__dodgeNakedRefused = 0;
+  sandbox.__dodgeMismatch = 0;
   sandbox.__skillThreatFired = 0;
   sandbox.__skillThreatRefused = 0;
   sandbox.__skillThreatSwallowed = 0;
@@ -1143,6 +1166,12 @@ rl.on("line", (line) => {
         dodgeShieldRefused: s.sandbox.__dodgeShieldRefused || 0,
         dodgeShieldMismatch: s.sandbox.__dodgeShieldMismatch || 0,
         dodgeReturns: s.sandbox.__dodgeReturns || 0,
+        incomingCalls: s.sandbox.__incomingCalls || 0,
+        dodgeWould: s.sandbox.__dodgeOffWould || 0,
+        dodgeRefused: s.sandbox.__dodgeRefused || 0,
+        dodgeNakedWould: s.sandbox.__dodgeNakedWould || 0,
+        dodgeNakedRefused: s.sandbox.__dodgeNakedRefused || 0,
+        dodgeMismatch: s.sandbox.__dodgeMismatch || 0,
         skillThreatFired: s.sandbox.__skillThreatFired || 0,
         skillThreatRefused: s.sandbox.__skillThreatRefused || 0,
         skillThreatSwallowed: s.sandbox.__skillThreatSwallowed || 0,

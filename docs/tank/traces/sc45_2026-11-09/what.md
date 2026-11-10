@@ -1,0 +1,7 @@
+# What ran
+
+Paired sc45 against sc1 for 5400 seeds × 4 rotations, seed base `80000000`, 4 workers. Candidate sha256 `15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9`, 17,631 bytes. sc1 sha256 `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`. Preregistration commit `4db9246c645f651a85ab88101c873d45e5129567`. Alignment commit `424df0e151264428767e8fae16c0a3a509f30a2d`. Preregistration sha256 `62d1d0906bc67534b70058b9ea763879d1f8c3c8b8f174c4528ba94cecc64c0b`.
+
+The run went from `2026-11-09T23:23:01Z` to `2026-11-10T00:46:04Z` (progress clock 4457 seconds, harness exit 0). Scoring finished at `2026-11-10T00:46:08Z`.
+
+Verdict **PASS**. Place label **S+**: means 1.3798611111111112 versus 1.4740972222222222, delta −0.09423611111111112, SE 0.005979228678809892, upper bound −0.08440027993446884, lower bound −0.10407194228775339. Errors 0 and fallbacks 0. Command hashes differ on 20859 of 21600 rows, and `incoming_cmd_hash` differs on the same 20859 rows. Dodge refusals 136314. sc45 `dodge()` returns 0. Early-naked flag down (upper bound −0.010105628090538776, margin 0.01). Deaths delta −0.12643518518518518, upper bound −0.1148062358921151, descriptive. `closes_family` is false. No MAIN tip and no TEST tip in this dig. PA may TEST-tip these bytes. MAIN stays sc1 version 8. TEST stays sc43 version 5. Full-file sha256 `4d45a90b8aacf4dd6e961d601bd11cdcde4217c3c2df805bb2cec49afd9d334e` (156,710,568 bytes). The committed rows are the JSONL shards.

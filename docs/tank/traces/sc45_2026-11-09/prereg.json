@@ -1,0 +1,150 @@
+{
+  "locked_before_run": true,
+  "cycle": "2026-11-09",
+  "role": "sc45 confirmatory measurement on stream 80000000",
+  "authority": "Expert DESIGN plus the locked AD soft-shape. This job does not post MAIN or TEST, does not merge, and does not submit to the platform.",
+  "parent": "13dee1e86cebf64e8fda065800771002697b245a",
+  "parent_note": "origin/main at the cut, the squash of PR 186. MAIN sc1 version 8 is unchanged. TEST sc43 version 5 is unchanged.",
+  "branch": "cursor/tank-sc45-dodge-off-e3c6",
+  "closes_family": false,
+  "candidate_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+  "reference_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "seed_base": 80000000,
+  "seeds": 5400,
+  "candidate": {
+    "path": "tank/scripted/candidates/sc45.js",
+    "sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "bytes": 17631,
+    "base": "tank/scripted/candidates/sc1.js, identical to tank/runscript.js",
+    "behaviour": "sc1 bytes. speech sc45. dodge 0. Every other P value is the sc1 value: turnAware 1, dodgeShielded 1, repairSteps 16, ammoSteps 999, repairFirstHp 1, repairHp 2, ammoAt 1, lineStep 1, and the fire, skill, star, and wait keys are untouched. The dodge gate stays if (P.dodge && (P.dodgeShielded || !shieldUp) && dodge(me, game, avoid)) return. dodge() still calls incoming(). With dodge 0 that gate does not return. That switch is the only lever. No aim helper, no exitAimed, no banked suppress, and no counter assignment in the candidate file. repairSteps is not 8. ammoSteps is not 16. turnAware is not 0.",
+    "not_in_the_file": "aimedOn, exitAimed, banked suppress, sc43 repairSteps 8, sc35 ammoSteps 16, sc44 turnAware 0, sc28 dodgeShielded 0, and any code after @@P_END that differs from sc1."
+  },
+  "comparisons": [
+    {
+      "name": "sc1",
+      "role": "primary",
+      "path": "tank/scripted/candidates/sc1.js",
+      "reference_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+      "bytes": 17027
+    }
+  ],
+  "not_compared": {
+    "sc43": "TEST version 5 sha256 7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a, repairSteps 8. Not run. Not stacked. An sc43 comparison would confound dodge with the kit cap and is not a pass bar and not a family close.",
+    "sc44": "turnAware 0 on sc1, NO-GO_HARM on stream 79000000 (place label H, STOPPED-as-HARM). Not run. Not stacked. The router axis stays closed.",
+    "sc35": "Former TEST version 4 sha256 1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5, ammoSteps 16. Not run. Not bundled.",
+    "sc28": "dodgeShielded 0 on the exploration stream 65000000. Not run. This dodge 0 ablation is a different parameter. It is not a replay of that file.",
+    "sc40": "NO-GO_HARM on consumed stream 75000000. Not played here.",
+    "sc41": "INCONCLUSIVE on consumed stream 76000000. Not played here.",
+    "sc42": "INCONCLUSIVE on consumed stream 77000000. Not played here."
+  },
+  "metric": {
+    "name": "place",
+    "sign": "cand minus ref",
+    "better": "negative",
+    "scale": "1 best, 4 worst",
+    "cluster": "one seed is the mean of its four rotation deltas. Rotations are not four samples.",
+    "se": "sample standard deviation of the seed means, divisor n-1, divided by sqrt(n). tank.scripted.evaluate.se and tank.scripted.sc45_score.cluster.",
+    "z": 1.645,
+    "z_source": "tank.scripted.engine.constants.V812A_PICK_Z and tank.scripted.labels.Z",
+    "upper_bound": "mean + 1.645 * se",
+    "lower_bound": "mean - 1.645 * se"
+  },
+  "sample_size": {
+    "seeds": 5400,
+    "planning_sd": 0.44138757910420257,
+    "planning_sd_source": "Recomputed on this parent from docs/tank/traces/sc39_aimline_2026-11-09/screen_D.json, n=400 seed means of (sc39d place - sc35 place), stream 74000000. Sample SD uses divisor n-1. The stored SE 0.022069378955210127 matches sd/sqrt(400). Exploratory variance only. It is not a prior and it is not updated from stream 80000000. Same power family as sc40 through sc44.",
+    "smallest_effect": 0.015,
+    "smallest_effect_reason": "The same 0.015 place effect sc40 through sc44 locked: half of the exploratory sc39d point estimate 0.03125, rounded to a thousandth of a place. Not retuned after the run.",
+    "alpha": 0.05,
+    "power": 0.8,
+    "z_alpha": 1.645,
+    "z_beta": 0.8416,
+    "n_formula": "(z_alpha + z_beta)^2 * sd^2 / effect^2",
+    "n_required": 5353.89137966444,
+    "n_locked": 5400,
+    "no_resize": "5400 is fixed. A larger or smaller observed SE does not add or drop seeds."
+  },
+  "multiplicity": {
+    "primary_tests": 1,
+    "n_tests_passed_to_labels_decide": 1,
+    "holm": "not applied. There is no second place test.",
+    "sc35": "not run",
+    "sc40": "not run",
+    "sc41": "not run",
+    "sc42": "not run",
+    "sc43": "not run",
+    "sc44": "not run"
+  },
+  "rules": {
+    "primary_label": "tank.scripted.labels.decide(mean, se, confirmatory=True, n_tests=1, cmd_identical=(cmd_hash differs on 0 rows)) on sc45 versus sc1.",
+    "S+": "upper bound < 0 and commands are not identical. This is the only place pass. UB = 0 is not a pass. The preferred clear win is an upper bound strictly below 0.",
+    "H": "lower bound > 0. Demonstrated harm versus sc1. nominal versus fw follows labels.decide with n_tests=1. H is NO-GO_HARM. No tip. closes_family stays false.",
+    "I": "neither bound excludes 0, or the place difference is exactly 0. Inconclusive. Not a pass, not proof of safety, and not a tip.",
+    "II": "cmd_hash agrees on every paired row versus sc1. Null identical. STOPPED-as-null. No place result can pass. No tip.",
+    "early_naked": "tank.scripted.labels.early_noninferiority on the seed means of (cand flag - ref flag), margin 0.01. A flag (upper bound >= 0.01) does not change the place label. It blocks PASS. Early-naked is soft.",
+    "stars": "Descriptive, not a place label and not a pass gate. Delta is cand stars minus sc1 stars, same seed cluster and z. A star upper bound below 0 does not block PASS and does not change the place label. Kills and deaths are descriptive the same way.",
+    "soft_counts": "The bridge counts incoming() at the existing threat line. incoming_calls increments when that return is a shell. The harness folds the command step of that call into incoming_cmd_hash and leaves every other step out of that hash. __dodgeWould copies dodge() without drive(). dodge_would increments when that dry read is true. dodge_refused increments when the dry read is true and the dodge gate does not call dodge(). dodge_naked_would and dodge_naked_refused are the same counts while the shield is down. dodge_returns is the existing true dodge() return. dodge_mismatch increments when the dry read and the dodge() return disagree given the gate. These counts queue nothing. They are soft. They are not a place label. dodge_shield_* stays the shielded-only counter and is not this lever.",
+    "lever": "Non-null only when incoming_cmd_hash differs on at least one paired row. That is command divergence under incoming(). A dodge_refused count above 0 does not by itself make the lever non-null. Identical command hashes are null. A full cmd_hash difference whose incoming_cmd_hash still matches is also null. A place pass still needs the primary label S+.",
+    "integrity": "A place pass is blocked when cand dodge_returns > 0, cand dodge_refused == 0, ref dodge_refused > 0, ref dodge_returns == 0, either side's dodge_mismatch > 0, cand dodge_would != cand dodge_refused, or ref dodge_would != ref dodge_returns. Those counts would mean the locked dodge 0 switch is not what the rows measured.",
+    "faults": "errors and fallbacks must be 0 on both sides. A positive count is NO-GO.",
+    "runtime": "docs/tank/traces/sc45_2026-11-09/budget.json sha256 d68355492f136c7c25fb1b7d6fa1aa5e204cc6d6e543e858ccd69d801d0cebb2, source_bytes 17631, checks.ok true, seed base 91000000, 24 matches, 8021 calls, 0 throws, max act 2.6040080000000465 ms. A budget that is not ok is NO-GO.",
+    "agreement": "Recomputed mean, SE, and upper bound must match the harness fields within relative tolerance 1e-12, or exactly when both are 0. Disagreement is a broken run, not a result.",
+    "rows": "Exactly 5400 seeds, indexes 0..5399, four rotations, two sides, 43200 compact rows."
+  },
+  "stopping": "Run the locked sc1 comparison once, to 5400 seeds. Do not stop, extend, or add sc35, sc40, sc41, sc42, sc43, or sc44 from a partial. A file with fewer than 43200 rows is not a result; delete it and rerun that same command. The first complete file is the result. Identical commands, and a full command-hash difference whose incoming_cmd_hash still matches, are STOPPED-as-null and are not rerun. A place label H is NO-GO_HARM and is not rerun.",
+  "archive": "The harness --out JSON is hashed. Its rows are stored as JSONL shards rows-0000-0899 through rows-4500-5399 under paired/sc1. The split is a fixed seed partition so a shard stays under the 100MB git limit. It is not a stopping rule.",
+  "commands": [
+    "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc45.js --ref tank/scripted/candidates/sc1.js --seeds 5400 --min-seeds 5400 --seed-base 80000000 --workers 4 --prereg docs/tank/traces/sc45_2026-11-09/prereg.json --out /tmp/sc45-80m/paired_sc1.full.json"
+  ],
+  "harness": {
+    "module": "tank.scripted.evaluate paired",
+    "workers": 4,
+    "workers_reason": "nproc is 4 and the sc40 through sc44 confirmatories used 4. Worker count is not a lever.",
+    "holdout": "default true. Do not pass --no-holdout or --force-holdout.",
+    "maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+    "min_seeds": 5400
+  },
+  "go": "PASS only when the primary label is S+, faults are 0, the budget is ok, the early-naked flag is down, the integrity counts hold, and the lever is non-null (incoming_cmd_hash differs on at least one paired row). PASS means PA may TEST-tip these bytes. It does not authorize a MAIN tip, a TEST tip from this agent, or a post.",
+  "no_go": "NO-GO for faults, a failed budget, a broken run, or an integrity failure on an otherwise passing place label. STOPPED when commands are identical, or when the full command hash differs and the incoming command hash does not: STOPPED-as-null. NO-GO_HARM when the place lower bound versus sc1 is above 0. INCONCLUSIVE when the primary label is I. BLOCKED when the place label is S+ and the early-naked flag is up. closes_family is false on every status. No tip from I, H, or a null identical result.",
+  "tip": {
+    "main": false,
+    "test": false,
+    "note": "This agent does not tip. MAIN stays sc1 version 8 ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf. TEST stays sc43 version 5 7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a. An offline PASS is left for PA to TEST-tip. MAIN stays held."
+  },
+  "rollback": "Do not edit tank/runscript.js or poker/runscript.js. Do not post MAIN or TEST. Do not merge. 65000000, 73000000, 74000000, 75000000, 76000000, 77000000 and 78000000 stay as registered and are not reopened. 79000000 was consumed by sc44 and is not reopened and not rewritten by this file.",
+  "not_evidence": [
+    "the sc39 screen point estimates",
+    "the sc40 75M result",
+    "the sc41 76M result",
+    "the sc42 77M result",
+    "the sc43 78M result",
+    "the sc44 79M result",
+    "the sc28 65M result",
+    "any match on stream 65000000 or 74000000",
+    "live MAIN ratings",
+    "the TEST version 5 live window"
+  ],
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "not_in_this_dig": [
+    "MAIN or TEST posts",
+    "merges",
+    "tank/runscript.js edits",
+    "poker/runscript.js edits",
+    "weight-space edits",
+    "stream 65000000",
+    "stream 73000000",
+    "stream 74000000",
+    "stream 75000000",
+    "stream 76000000",
+    "stream 77000000",
+    "stream 78000000",
+    "stream 79000000",
+    "an sc43 comparison",
+    "an sc44 comparison",
+    "an sc35 comparison",
+    "stacking repairSteps 8 or ammoSteps 16",
+    "setting turnAware 0",
+    "an aim or line-exit helper",
+    "a follow-on design"
+  ]
+}
