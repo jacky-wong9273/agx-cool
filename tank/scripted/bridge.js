@@ -1233,6 +1233,18 @@ function load(slot, file, params, seed) {
   sandbox.__sc49FireTail = 0;
   sandbox.__sc49LeaveTake = 0;
   sandbox.__sc49HoldTake = 0;
+  sandbox.__sc50Predicate = 0;
+  sandbox.__sc50Reroute = 0;
+  sandbox.__sc50DeadEnd = 0;
+  sandbox.__sc50Leave = 0;
+  sandbox.__sc50Hold = 0;
+  sandbox.__sc50FireSkip = 0;
+  sandbox.__sc50Live = 0;
+  sandbox.__sc50InGate = 0;
+  sandbox.__sc50Moved = 0;
+  sandbox.__sc50Counted = 0;
+  sandbox.__sc50Wrapped = 0;
+  sandbox.__sc50FromStep = 0;
   sandbox.__routeCalls = 0;
   sandbox.__routeBfs = 0;
   sandbox.__routeDijkstra = 0;
@@ -1397,6 +1409,12 @@ rl.on("line", (line) => {
         sc49FireTail: s.sandbox.__sc49FireTail || 0,
         sc49LeaveTake: s.sandbox.__sc49LeaveTake || 0,
         sc49HoldTake: s.sandbox.__sc49HoldTake || 0,
+        sc50Predicate: s.sandbox.__sc50Predicate || 0,
+        sc50Reroute: s.sandbox.__sc50Reroute || 0,
+        sc50DeadEnd: s.sandbox.__sc50DeadEnd || 0,
+        sc50LeaveTake: s.sandbox.__sc50Leave || 0,
+        sc50HoldTake: s.sandbox.__sc50Hold || 0,
+        sc50FireSkip: s.sandbox.__sc50FireSkip || 0,
         routeCalls: s.sandbox.__routeCalls || 0,
         routeBfs: s.sandbox.__routeBfs || 0,
         routeDijkstra: s.sandbox.__routeDijkstra || 0,
