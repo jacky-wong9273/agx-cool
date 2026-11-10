@@ -1229,6 +1229,10 @@ function load(slot, file, params, seed) {
   sandbox.__sc47HoldSkip = 0;
   sandbox.__sc47CoverSkip = 0;
   sandbox.__sc47LeaveTake = 0;
+  sandbox.__sc49Predicate = 0;
+  sandbox.__sc49FireTail = 0;
+  sandbox.__sc49LeaveTake = 0;
+  sandbox.__sc49HoldTake = 0;
   sandbox.__routeCalls = 0;
   sandbox.__routeBfs = 0;
   sandbox.__routeDijkstra = 0;
@@ -1389,6 +1393,10 @@ rl.on("line", (line) => {
         sc47HoldSkip: s.sandbox.__sc47HoldSkip || 0,
         sc47CoverSkip: s.sandbox.__sc47CoverSkip || 0,
         sc47LeaveTake: s.sandbox.__sc47LeaveTake || 0,
+        sc49Predicate: s.sandbox.__sc49Predicate || 0,
+        sc49FireTail: s.sandbox.__sc49FireTail || 0,
+        sc49LeaveTake: s.sandbox.__sc49LeaveTake || 0,
+        sc49HoldTake: s.sandbox.__sc49HoldTake || 0,
         routeCalls: s.sandbox.__routeCalls || 0,
         routeBfs: s.sandbox.__routeBfs || 0,
         routeDijkstra: s.sandbox.__routeDijkstra || 0,
