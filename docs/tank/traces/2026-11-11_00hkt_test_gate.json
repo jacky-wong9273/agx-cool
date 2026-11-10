@@ -1,0 +1,386 @@
+{
+ "kind": "tank_test_v6_continuation_gate_score",
+ "cycle": "2026-11-11 ~00:00 HKT",
+ "which_score": "Second eight-hour window after the sc45 TEST tip. The first post-tip score stays the locked file. This file does not replace it.",
+ "gate_file": "docs/tank/release/sc45_main_candidate.json",
+ "gate_sha256": "b69a89ee1313aca7975f7a3e24fbe32a5f6fd5d4649336eef654145bce217746",
+ "gate_lock_commit": "0b7621d60a07c4b01d5ce8ebd36b810418f634f5",
+ "gate_edited_after_lock": false,
+ "sc43_gate_sha256_unchanged": "872330e1ec047013556213b7bbe2991db4ea02a916ccbe8f9836455bdf6d5c32",
+ "sc35_gate_sha256_unchanged": "c696bd60cdc11b9fe0f71ed1a2a61216c57e323100454c945716716879d25be8",
+ "sc43_gate_rescored": false,
+ "sc35_gate_rescored": false,
+ "overall": "PASS",
+ "main_eligible": true,
+ "live_improvement": false,
+ "tip": false,
+ "stop_for": "MAIN-eligible. Stop for PA independent exact-tip review. This cycle does not tip MAIN, including if a later reader treats the PASS as a live improvement. The reverse bounds are below 0, so this window does not demonstrate a live improvement.",
+ "g0": {
+  "verdict": "PASS",
+  "n": 94,
+  "hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+  "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+  "speech": "sc45",
+  "decision_faults": 0,
+  "outcome_faults": 0,
+  "export_complete": true,
+  "bad": []
+ },
+ "g1": {
+  "verdict": "PASS",
+  "n": 94,
+  "bar": 50
+ },
+ "g2": {
+  "verdict": "PASS",
+  "order": "newest-first in both blocks; sc1 drawn before sc45",
+  "scale": "MAIN career scale s = 975, not a TEST-inclusive refit",
+  "contemporaneous_main": {
+   "n": 93,
+   "equals_the_fresh_main_window": true,
+   "first": "bf6a65a0-63f5-41e0-a6d2-6e45806af3d3",
+   "last": "a2f2f82c-3a63-4750-8240-83a222fb60a2",
+   "span": [
+    "2026-11-10T08:20:30.283098+00:00",
+    "2026-11-10T16:00:12.725312+00:00"
+   ],
+   "note": "The TEST window starts at 2026-11-10T08:15:11.986507Z. The previous MAIN job 57300544 is 2026-11-10T08:15:07.844292Z and is outside. The first MAIN job at or after the TEST start is bf6a65a0."
+  },
+  "shared_job_ids_counted_once_per_block": [
+   "34806e5d-1600-414e-aa93-90be6c1d9986",
+   "4fbd80bc-ab47-47a3-adad-6326f0c529bf",
+   "5385f047-67fe-4044-8a4e-447afd7c2fcc",
+   "680cbb1b-f403-49ed-a633-b1bc98b9843a",
+   "94f62484-c13b-4ff0-beb9-7e50ddd1700a",
+   "a2f2f82c-3a63-4750-8240-83a222fb60a2",
+   "b3b8717f-03e2-4ae6-8169-5736306b1c0d",
+   "b700e726-cd03-4530-b823-ac341d429eaf",
+   "e82b5391-b21e-4d7c-be1d-b5e8c9fdf1c3"
+  ],
+  "seed7": {
+   "sc1": {
+    "n": 93,
+    "mean_place": 2.4623655913978495,
+    "rating": 2340.0,
+    "ci90": [
+     2070.0,
+     2570.0
+    ]
+   },
+   "sc45": {
+    "n": 94,
+    "mean_place": 2.4148936170212765,
+    "rating": 2410.0,
+    "ci90": [
+     2160.0,
+     2690.0
+    ]
+   },
+   "lb90_sc1_minus_sc45": -340.0,
+   "lb90_sc45_minus_sc1": -160.0,
+   "diff_point_sc1_minus_sc45": -70.0
+  },
+  "seed11": {
+   "sc1": {
+    "n": 93,
+    "mean_place": 2.4623655913978495,
+    "rating": 2340.0,
+    "ci90": [
+     2150.0,
+     2620.0
+    ]
+   },
+   "sc45": {
+    "n": 94,
+    "mean_place": 2.4148936170212765,
+    "rating": 2410.0,
+    "ci90": [
+     2170.0,
+     2660.0
+    ]
+   },
+   "lb90_sc1_minus_sc45": -320.0,
+   "lb90_sc45_minus_sc1": -230.0,
+   "diff_point_sc1_minus_sc45": -70.0
+  },
+  "pass_rule": "PASS iff the lower bound of (sc1 - sc45) is <= 0 on seed 7 and seed 11. Both are below 0. The reverse bounds are -160 and -230, also below 0, so the point gap of -70 is not a live improvement. The 16hkt reverse bounds were -30 and -40."
+ },
+ "g3": {
+  "verdict": "PASS",
+  "order": "v7 in career order, then sc45 newest-first",
+  "rule_b_fired": false,
+  "seed7": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2110.0,
+    "ci90": [
+     1740.0,
+     2500.0
+    ]
+   },
+   "sc45": {
+    "n": 94,
+    "mean_place": 2.4148936170212765,
+    "rating": 2410.0,
+    "ci90": [
+     2180.0,
+     2690.0
+    ]
+   },
+   "lb90_v7_minus_sc45": -660.0,
+   "lb90_sc45_minus_v7": -60.0
+  },
+  "seed11": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2110.0,
+    "ci90": [
+     1730.0,
+     2480.0
+    ]
+   },
+   "sc45": {
+    "n": 94,
+    "mean_place": 2.4148936170212765,
+    "rating": 2410.0,
+    "ci90": [
+     2160.0,
+     2690.0
+    ]
+   },
+   "lb90_v7_minus_sc45": -640.0,
+   "lb90_sc45_minus_v7": -60.0
+  },
+  "pass_rule": "PASS unless the TEST point is below refit v7 and the one-sided 90% lower bound of (v7 - TEST) is above 0 on both seeds. The point is 2410 against v7 2110. The bounds are -660 and -640."
+ },
+ "window": {
+  "lo_inclusive": "2026-11-10T08:15:11.986507+00:00",
+  "first_id": "b04735b1-9990-4667-a2b4-bf0e5727d7c2",
+  "hi_inclusive": "2026-11-10T16:00:12.725312+00:00",
+  "last_id": "a2f2f82c-3a63-4750-8240-83a222fb60a2",
+  "n": 94,
+  "ordinals": [
+   84,
+   177
+  ],
+  "ordinal_meaning": "Cumulative version-6 index. The locked first score covered ordinals 1-83. This window is 84-177.",
+  "excludes_prior_scored_through": "e0776c2c-6d90-45a8-8408-b55daf29102e",
+  "freeze_marked_at": "2026-11-10T16:03:41.126765+00:00",
+  "freeze_x_request_id": "3dfbc6af51f4412495a9917a5f38da7f",
+  "freeze_page_total": 7609
+ },
+ "failed_not_in_gate": [],
+ "after_freeze_not_in_score": [
+  {
+   "ordinal": 178,
+   "id": "1671de76-a969-4a46-8c4a-73858b6e9075",
+   "created_at": "2026-11-10T16:05:11.875757+00:00",
+   "place": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "39097e9902b864fc972ea1cfd49f093bb7f5f849e99356ee1eae3cbf08c7d493",
+   "early_naked_center": true,
+   "starred_center_cooldown": false,
+   "first_death_tick": 237,
+   "skillCd": 96,
+   "death_commands": "aim fire"
+  },
+  {
+   "ordinal": 179,
+   "id": "fc5e8b87-29c4-4a30-816d-16ed8caee2ef",
+   "created_at": "2026-11-10T16:10:24.047430+00:00",
+   "place": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "d3b06b2a1b12e37a19e91076be0d2568b3c60955c0bd56ac77e26f72e26a8677",
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "first_death_tick": 248,
+   "skillCd": 51,
+   "death_commands": "go"
+  },
+  {
+   "ordinal": 180,
+   "id": "a85f9b57-4eca-48d6-a418-b44264212241",
+   "created_at": "2026-11-10T16:15:09.180065+00:00",
+   "place": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "9d66d408736236e0ea6f24259dc9cd3e7d99f5498959faaa727ffb93f1b0982e",
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "first_death_tick": 337,
+   "skillCd": 2,
+   "death_commands": "turn go"
+  },
+  {
+   "ordinal": 181,
+   "id": "156a01f9-3f45-4b3a-84fa-9ccf17263660",
+   "created_at": "2026-11-10T16:20:23.983346+00:00",
+   "place": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "41b2e711661cd026d3e422b334498ef5bc5bd3e4c28a4f5aa7d72c581fa93ba0",
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "first_death_tick": 350,
+   "skillCd": 12,
+   "death_commands": "go"
+  },
+  {
+   "ordinal": 182,
+   "id": "dc59f6f0-429b-40b6-a0b1-8bd76daf1d66",
+   "created_at": "2026-11-10T16:25:07.827147+00:00",
+   "place": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "59ee0c2a3e2a171b0a912a3be68c1b9c80d966008d5e30bc00faa03293f8f277",
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "first_death_tick": 526,
+   "skillCd": 45,
+   "death_commands": "aim fire"
+  },
+  {
+   "ordinal": 183,
+   "id": "00348f2b-e4a7-4ece-b0a5-d5150f840182",
+   "created_at": "2026-11-10T16:30:33.471188+00:00",
+   "place": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "3f74c8fcc493009ccc8ffacb9a94a70eda664752cf74ca3216a94b4d74042e46",
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "first_death_tick": 414,
+   "skillCd": 39,
+   "death_commands": "go"
+  },
+  {
+   "ordinal": 184,
+   "id": "8fdec638-b5e9-43bf-84c6-8049837b8d51",
+   "created_at": "2026-11-10T16:35:09.185937+00:00",
+   "place": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "2102ed63027ed1dd315c4abf5d2bd2c22ca93f346f0f93432970368cc574e553",
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "first_death_tick": 406,
+   "skillCd": 87,
+   "death_commands": "turn go"
+  },
+  {
+   "ordinal": 185,
+   "id": "d4021d6e-ea48-4da1-9fa4-92ff65f86ef8",
+   "created_at": "2026-11-10T16:40:31.821948+00:00",
+   "place": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "aa6bb1d27b67fc7ad1a21f887f0f545a14db81a6cb81e92cab32fcf68c9522bf",
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "first_death_tick": 337,
+   "skillCd": 8,
+   "death_commands": "go"
+  },
+  {
+   "ordinal": 186,
+   "id": "7b49406d-b465-4608-9bce-ca8d848c70e2",
+   "created_at": "2026-11-10T16:45:07.436146+00:00",
+   "place": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "b6c5fe2672b01746a0b37f8e8111f9eeb87c2f2da86782a887015733e8e3a33a",
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "first_death_tick": 222,
+   "skillCd": 108,
+   "death_commands": "turn go"
+  }
+ ],
+ "next_test_window_start": {
+  "created_at": "2026-11-10T16:05:11.875757+00:00",
+  "id": "1671de76-a969-4a46-8c4a-73858b6e9075"
+ },
+ "informational": {
+  "early_naked_main": "23/93",
+  "early_naked_test": "13/94",
+  "test_early_skillCd_zero": 0,
+  "test_early_commands": {
+   "aim fire": 1,
+   "go": 4,
+   "turn go": 3,
+   "turn turn go": 2,
+   "fire": 2,
+   "aim": 1
+  },
+  "not_a_promotion_statistic": true,
+  "offline_s_plus_on_stream_80m_is_not_a_live_benefit": true
+ },
+ "pages": {
+  "test_freeze": {
+   "http": 200,
+   "x_request_id": "3dfbc6af51f4412495a9917a5f38da7f",
+   "date": "Tue, 10 Nov 2026 16:03:41 GMT",
+   "fetched_at": "2026-11-10T16:03:41.126765+00:00",
+   "bytes": 83313,
+   "offset": 0,
+   "n": 100,
+   "total": 7609,
+   "keys": [
+    "items",
+    "total"
+   ],
+   "newest": "2026-11-10T16:00:12.725312+00:00",
+   "oldest": "2026-11-10T07:45:12.489468+00:00",
+   "statuses": {
+    "succeeded": 100
+   }
+  },
+  "test_refresh": {
+   "http": 200,
+   "x_request_id": "24d1498845704ae6be91fc06ff87df80",
+   "date": "Tue, 10 Nov 2026 16:47:36 GMT",
+   "fetched_at": "2026-11-10T16:47:35.779233+00:00",
+   "bytes": 83314
+  }
+ }
+}
