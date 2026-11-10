@@ -205,6 +205,12 @@ const slots = {};
 // sc1 has oneCast 1, so a second gate is swallowed: skillMultiQueued stays 0 and skillMultiSwallowed counts it.
 // sc46 has oneCast 0, so a second gate is queued: skillSwallowed stays 0 and skillMultiQueued counts it.
 // This family is not the route planner and it is not the dodge ablation.
+// The early-hold counter is also a soft measure. SC_EARLY_HOLD_COUNT=0 keeps the other counters and skips it.
+// It wraps the sc48 earlyCdHold return. The predicate stays earlyCdHold && !shieldUp && skillCd > 0 && tick < 400 && cheb(cell, floor(center)) <= 4.
+// earlyHoldTake counts that return. The dry read uses the same tail order as sc1 and does not step, drive, or goFor.
+// earlyHoldStarSkip, earlyHoldKitSkip, earlyHoldLineSkip, and earlyHoldCoverSkip count the tail action that return suppressed.
+// earlyHoldLeave counts a goFor whose cell is cheb > 4 while that gate is live. The hold itself does not goFor.
+// sc1 has no earlyCdHold gate, so every early-hold count stays 0. These counts queue nothing.
 // None of these counters queue a command or change one. Decision ticks are onIdle entries.
 const APPROACH_RETURN =
   "  if (t && t.d <= P.approachR && me.hp >= P.approachHpMin && goFor(me, game, avoid, (x, y) => shotDir(game, [x, y], t.c) >= 0 && dist([x, y], game.center.map(Math.floor)) <= P.approachCenterR, 300)) return;";
@@ -286,6 +292,22 @@ const RETREAT_COUNTED =
   "    globalThis.__lowRetreatEntries = (globalThis.__lowRetreatEntries || 0) + 1;\n" +
   "    if (takeKit(me, game, avoid)) { globalThis.__lowRetreatKit = (globalThis.__lowRetreatKit || 0) + 1; return; }\n" +
   "    const c = [Math.floor(game.center[0]), Math.floor(game.center[1])];\n" +
+  "    const safe = (x, y) => cheb([x, y], c) > 3 && !lined(game, rivals, x, y, 8);\n" +
+  "    if (safe(me.cell[0], me.cell[1])) { aimOrWait(me, game, t); globalThis.__lowRetreatAim = (globalThis.__lowRetreatAim || 0) + 1; return; }\n" +
+  "    if (goFor(me, game, avoid, safe, 300)) { globalThis.__lowRetreatFlee = (globalThis.__lowRetreatFlee || 0) + 1; return; }\n" +
+  "    globalThis.__lowRetreatFall = (globalThis.__lowRetreatFall || 0) + 1;\n" +
+  "  }\n";
+const RETREAT_BLOCK_REUSED =
+  "  if (P.lowRetreatHp > 0 && me.hp <= P.lowRetreatHp && !shieldUp && me.skillCd > 0 && t && t.d <= P.retreatR) {\n" +
+  "    if (takeKit(me, game, avoid)) return;\n" +
+  "    const safe = (x, y) => cheb([x, y], c) > 3 && !lined(game, rivals, x, y, 8);\n" +
+  "    if (safe(me.cell[0], me.cell[1])) { aimOrWait(me, game, t); return; }\n" +
+  "    if (goFor(me, game, avoid, safe, 300)) return;\n" +
+  "  }\n";
+const RETREAT_COUNTED_REUSED =
+  "  if (P.lowRetreatHp > 0 && me.hp <= P.lowRetreatHp && !shieldUp && me.skillCd > 0 && t && t.d <= P.retreatR) {\n" +
+  "    globalThis.__lowRetreatEntries = (globalThis.__lowRetreatEntries || 0) + 1;\n" +
+  "    if (takeKit(me, game, avoid)) { globalThis.__lowRetreatKit = (globalThis.__lowRetreatKit || 0) + 1; return; }\n" +
   "    const safe = (x, y) => cheb([x, y], c) > 3 && !lined(game, rivals, x, y, 8);\n" +
   "    if (safe(me.cell[0], me.cell[1])) { aimOrWait(me, game, t); globalThis.__lowRetreatAim = (globalThis.__lowRetreatAim || 0) + 1; return; }\n" +
   "    if (goFor(me, game, avoid, safe, 300)) { globalThis.__lowRetreatFlee = (globalThis.__lowRetreatFlee || 0) + 1; return; }\n" +
@@ -744,6 +766,84 @@ const CAST_COUNTED =
   "    }\n" +
   "    cast = true;\n" +
   "  };\n";
+const HOLD_BLOCK =
+  "  if (P.earlyCdHold && !shieldUp && me.skillCd > 0 && game.tick < 400 && cheb(me.cell, c) <= 4) {\n" +
+  "    aimOrWait(me, game, t);\n" +
+  "    return;\n" +
+  "  }\n";
+const HOLD_COUNTED =
+  "  if (P.earlyCdHold && !shieldUp && me.skillCd > 0 && game.tick < 400 && cheb(me.cell, c) <= 4) {\n" +
+  "    __countEarlyHold(me, game, rivals, avoid, t, c, shieldUp);\n" +
+  "    return;\n" +
+  "  }\n";
+const HOLD_HELPER =
+  "function __holdRoute(me, game, isGoal, avoid, limit) {\n" +
+  "  return P.turnAware ? dijkstra(game, me.cell, isGoal, avoid, me.hull) : bfs(game, me.cell, isGoal, avoid, limit);\n" +
+  "}\n" +
+  "function __holdWouldKit(me, game, avoid) {\n" +
+  "  const kit = nearest(me, pickup(game, 'repair').map(p => ({cell: cellOf(p)})));\n" +
+  "  if (!kit) return false;\n" +
+  "  const r = __holdRoute(me, game, (x, y) => x === kit.c[0] && y === kit.c[1], avoid);\n" +
+  "  return !!r && r.dist <= P.repairSteps;\n" +
+  "}\n" +
+  "function __earlyHoldKind(me, game, rivals, avoid, t, c, shieldUp) {\n" +
+  "  if (P.lowRetreatHp > 0 && me.hp <= P.lowRetreatHp && !shieldUp && me.skillCd > 0 && t && t.d <= P.retreatR) {\n" +
+  "    if (__holdWouldKit(me, game, avoid)) return 'kit';\n" +
+  "    const safe = (x, y) => cheb([x, y], c) > 3 && !lined(game, rivals, x, y, 8);\n" +
+  "    if (safe(me.cell[0], me.cell[1])) return 'other';\n" +
+  "    if (__holdRoute(me, game, safe, avoid, 300)) return 'other';\n" +
+  "  }\n" +
+  "  if (P.repairFirstHp > 0 && me.hp <= P.repairFirstHp && __holdWouldKit(me, game, avoid)) return 'kit';\n" +
+  "  const star = pickup(game, 'star')[0];\n" +
+  "  if (star) {\n" +
+  "    const sc = cellOf(star);\n" +
+  "    const r = __holdRoute(me, game, (x, y) => x === sc[0] && y === sc[1], avoid);\n" +
+  "    let ok = !!r && r.dist <= P.starSteps;\n" +
+  "    if (ok && P.starRace) ok = !rivals.some(rv => cheb(rv.cell, sc) + P.starRaceMargin < r.dist);\n" +
+  "    if (ok) return 'star';\n" +
+  "  }\n" +
+  "  if (P.lineStep > 0 && !shieldUp) {\n" +
+  "    const liners = rivals.filter(rv => cheb(rv.cell, me.cell) <= P.lineStep && shotDir(game, rv.cell, me.cell) >= 0);\n" +
+  "    if (liners.length) {\n" +
+  "      for (const k of [me.hull, (me.hull + 1) & 3, (me.hull + 3) & 3]) {\n" +
+  "        const nx = me.cell[0] + DIRS4[k][0], ny = me.cell[1] + DIRS4[k][1];\n" +
+  "        if (!game.passable(nx, ny) || avoid.has(key(nx, ny)) || liners.some(rv => shotDir(game, rv.cell, [nx, ny]) >= 0)) continue;\n" +
+  "        return 'line';\n" +
+  "      }\n" +
+  "    }\n" +
+  "  }\n" +
+  "  if (me.hp <= P.repairHp && __holdWouldKit(me, game, avoid)) return 'kit';\n" +
+  "  if (me.ammo <= P.ammoAt) {\n" +
+  "    const box = nearest(me, pickup(game, 'ammo').map(p => ({cell: cellOf(p)})));\n" +
+  "    if (box) {\n" +
+  "      const r = __holdRoute(me, game, (x, y) => x === box.c[0] && y === box.c[1], avoid);\n" +
+  "      if (r && r.dist <= P.ammoSteps) return 'other';\n" +
+  "    }\n" +
+  "  }\n" +
+  "  if (t && t.d <= P.approachR && me.hp >= P.approachHpMin) {\n" +
+  "    const goal = (x, y) => shotDir(game, [x, y], t.c) >= 0 && dist([x, y], game.center.map(Math.floor)) <= P.approachCenterR;\n" +
+  "    if (__holdRoute(me, game, goal, avoid, 300)) return 'other';\n" +
+  "  }\n" +
+  "  if (dist(me.cell, c) > P.holdR) {\n" +
+  "    if (__holdRoute(me, game, (x, y) => dist([x, y], c) <= P.holdR, avoid)) return 'other';\n" +
+  "  } else if (P.coverWait && t && lined(game, rivals, me.cell[0], me.cell[1])) {\n" +
+  "    const goal = (x, y) => dist([x, y], c) <= P.holdR && !lined(game, rivals, x, y);\n" +
+  "    if (__holdRoute(me, game, goal, avoid, 200)) return 'cover';\n" +
+  "  }\n" +
+  "  return 'other';\n" +
+  "}\n" +
+  "function __countEarlyHold(me, game, rivals, avoid, t, c, shieldUp) {\n" +
+  "  globalThis.__earlyHoldLive = 1;\n" +
+  "  globalThis.__earlyHoldCenter = c;\n" +
+  "  const __kind = __earlyHoldKind(me, game, rivals, avoid, t, c, shieldUp);\n" +
+  "  if (__kind === 'star') globalThis.__earlyHoldStarSkip = (globalThis.__earlyHoldStarSkip || 0) + 1;\n" +
+  "  else if (__kind === 'kit') globalThis.__earlyHoldKitSkip = (globalThis.__earlyHoldKitSkip || 0) + 1;\n" +
+  "  else if (__kind === 'line') globalThis.__earlyHoldLineSkip = (globalThis.__earlyHoldLineSkip || 0) + 1;\n" +
+  "  else if (__kind === 'cover') globalThis.__earlyHoldCoverSkip = (globalThis.__earlyHoldCoverSkip || 0) + 1;\n" +
+  "  globalThis.__earlyHoldTake = (globalThis.__earlyHoldTake || 0) + 1;\n" +
+  "  aimOrWait(me, game, t);\n" +
+  "  globalThis.__earlyHoldLive = 0;\n" +
+  "}\n";
 
 function instrument(code, file) {
   if (process.env.SC_APPROACH_COUNT === "0") return code;
@@ -760,7 +860,7 @@ function instrument(code, file) {
   const cover = process.env.SC_COVER_COUNT === "0" ? "" : COVER_PROBE;
   let out = code.replace(
     IDLE_HEAD,
-    shield + early + IDLE_HEAD + "  globalThis.__approachDecisions = (globalThis.__approachDecisions || 0) + 1;\n" + bank + star + cover,
+    shield + early + IDLE_HEAD + "  globalThis.__earlyHoldLive = 0;\n" + "  globalThis.__approachDecisions = (globalThis.__approachDecisions || 0) + 1;\n" + bank + star + cover,
   ).replace(APPROACH_RETURN, APPROACH_COUNTED);
   if (process.env.SC_STAR_COUNT !== "0") {
     const nStar = out.split(STAR_TAKE).length - 1;
@@ -771,10 +871,12 @@ function instrument(code, file) {
   }
   if (process.env.SC_RETREAT_COUNT !== "0") {
     const nRetreat = out.split(RETREAT_BLOCK).length - 1;
-    if (nRetreat !== 1) {
-      throw new Error("low-retreat counter anchor mismatch in " + file + " retreat=" + nRetreat);
+    const nReused = out.split(RETREAT_BLOCK_REUSED).length - 1;
+    if (nRetreat === 1 && nReused === 0) out = out.replace(RETREAT_BLOCK, RETREAT_COUNTED);
+    else if (nRetreat === 0 && nReused === 1) out = out.replace(RETREAT_BLOCK_REUSED, RETREAT_COUNTED_REUSED);
+    else {
+      throw new Error("low-retreat counter anchor mismatch in " + file + " retreat=" + nRetreat + " reused=" + nReused);
     }
-    out = out.replace(RETREAT_BLOCK, RETREAT_COUNTED);
   }
   if (process.env.SC_PRESTAR_COUNT !== "0") {
     const nPre = out.split(PRESTAR_KIT).length - 1;
@@ -969,6 +1071,24 @@ function instrument(code, file) {
     }
     if (nCast === 1) out = out.replace(CAST_LINE, CAST_COUNTED);
   }
+  if (process.env.SC_EARLY_HOLD_COUNT !== "0") {
+    const leaveNeedle = "  step(me, r);\n  return true;\n";
+    const nLeave = out.split(leaveNeedle).length - 1;
+    if (nLeave !== 1) {
+      throw new Error("early-hold leave anchor mismatch in " + file + " goFor=" + nLeave);
+    }
+    out = out.replace(
+      leaveNeedle,
+      "  if (globalThis.__earlyHoldLive && r && globalThis.__earlyHoldCenter && cheb(r.cell, globalThis.__earlyHoldCenter) > 4) globalThis.__earlyHoldLeave = (globalThis.__earlyHoldLeave || 0) + 1;\n" + leaveNeedle,
+    );
+    const nHold = out.split(HOLD_BLOCK).length - 1;
+    if (nHold > 1) {
+      throw new Error("early-hold counter anchor mismatch in " + file + " hold=" + nHold);
+    }
+    if (nHold === 1) {
+      out = out.replace(IDLE_HEAD, HOLD_HELPER + IDLE_HEAD).replace(HOLD_BLOCK, HOLD_COUNTED);
+    }
+  }
   return out;
 }
 
@@ -1121,6 +1241,14 @@ function load(slot, file, params, seed) {
   sandbox.__skillMultiQueued = 0;
   sandbox.__skillMultiSwallowed = 0;
   sandbox.__skillCastMismatch = 0;
+  sandbox.__earlyHoldTake = 0;
+  sandbox.__earlyHoldStarSkip = 0;
+  sandbox.__earlyHoldKitSkip = 0;
+  sandbox.__earlyHoldLineSkip = 0;
+  sandbox.__earlyHoldCoverSkip = 0;
+  sandbox.__earlyHoldLeave = 0;
+  sandbox.__earlyHoldLive = 0;
+  sandbox.__earlyHoldCenter = null;
   sandbox.__guardFireExpect = 0;
   sandbox.__guardBlankExpect = 0;
   sandbox.__guardRedirectExpect = 0;
@@ -1273,6 +1401,12 @@ rl.on("line", (line) => {
         skillMultiQueued: s.sandbox.__skillMultiQueued || 0,
         skillMultiSwallowed: s.sandbox.__skillMultiSwallowed || 0,
         skillCastMismatch: s.sandbox.__skillCastMismatch || 0,
+        earlyHoldTake: s.sandbox.__earlyHoldTake || 0,
+        earlyHoldStarSkip: s.sandbox.__earlyHoldStarSkip || 0,
+        earlyHoldKitSkip: s.sandbox.__earlyHoldKitSkip || 0,
+        earlyHoldLineSkip: s.sandbox.__earlyHoldLineSkip || 0,
+        earlyHoldCoverSkip: s.sandbox.__earlyHoldCoverSkip || 0,
+        earlyHoldLeave: s.sandbox.__earlyHoldLeave || 0,
       });
     } else if (msg.op === "close") {
       reply({ ok: true });
