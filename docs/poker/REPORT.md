@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-11 00:53 HKT — read-only snapshot (no tip)
+
+- **Why:** This cycle watches MAIN v10. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
+- **What changed:** Nothing. `poker/runscript.js` was not edited. PR #125, PR #194, and draft #177 were not merged.
+- **Data-driven results:** Live MAIN poker is still version **10**, `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` (version source `x-request-id` `d724bac2db104eebb97508e0c3d3352d` at `2026-11-10T16:03:08.853121Z`, 1,184,992 bytes). Version 11 is HTTP 404 (`x-request-id` `8de1139c86b94a61a4c25e9665962055` at `2026-11-10T16:03:11.047553Z`, message `Not found.`). Closing `/me` (`x-request-id` `da485a476d3b41798f956d15f21b6c00` at `2026-11-10T16:53:20.989403Z`): rank **240**, rating **1219.12**, games 3,940. The opening read at `2026-11-10T16:03:04Z` was rank 240, rating 1231.86, games 3,934. The closing leaderboard (first page `x-request-id` `16a94bb67af34b979a08d2832319e7b2`, 274 entries) has fifth `Isidore Chan` at 2461.34. The own row on that read is rank 240, rating 1219.12, the same cell as the closing `/me`. The gap is 1242.22. The 16hkt close was rank 227, rating 1278.39, gap 1190.33, fifth `faker` at 2468.72. Rank moved 13 places further from fifth and the rating fell by 59.27. Eight newest succeeded jobs, newest first, from `ff95951b` (`2026-11-10T16:40:03.095252Z`) through `02cacf88` (`2026-11-10T15:30:01.582371Z`) carry the same source hash and version id `89f7b5cd-ba58-4dba-bb46-ac89de26d070`. Schema v2. Decision faults **0**. Export complete. 240 hands each. Places in that newest-first order: 6, 6, 2, 5, 1, 4, 6, 2. Seat net chips sum **−58108**. The mbb, VPIP, and premium-fold window was not recomputed. TEST poker is still version **3**, `799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e`. Closing `/me` rank 250, rating 1141.38, games 3,672. Two newest TEST exports hash to that file. v11 is not live on MAIN.
+- **Traces:** `traces/2026-11-11_00hkt_readonly.json`.
+
 ### 2026-11-10 16:55 HKT — read-only snapshot (no tip)
 
 - **Why:** This cycle watches MAIN v10. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.

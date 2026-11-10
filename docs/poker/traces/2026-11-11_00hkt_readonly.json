@@ -1,0 +1,593 @@
+{
+ "kind": "poker_readonly_snapshot",
+ "cycle": "2026-11-11 ~00:00 HKT",
+ "mutation": false,
+ "tip": false,
+ "mbb_vpip_recomputed": false,
+ "main_version": {
+  "number": 10,
+  "source_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "source_bytes": 1184992,
+  "created_at": "2026-10-26T08:08:42.275352+00:00",
+  "x_request_id": "d724bac2db104eebb97508e0c3d3352d",
+  "fetched_at": "2026-11-10T16:03:08.853121+00:00",
+  "matches_poker_runscript": true
+ },
+ "main_v11": {
+  "http": 404,
+  "x_request_id": "8de1139c86b94a61a4c25e9665962055",
+  "fetched_at": "2026-11-10T16:03:11.047553+00:00",
+  "message_en": "Not found.",
+  "live": false
+ },
+ "test_version": {
+  "number": 3,
+  "source_sha256": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+  "source_bytes": 895553,
+  "created_at": "2026-10-18T16:14:37.529573+00:00",
+  "x_request_id": "c9a42f498db241a7a536fca9f7dc69ec",
+  "fetched_at": "2026-11-10T16:03:12.687935+00:00"
+ },
+ "sample": [
+  {
+   "account": "main",
+   "id": "ff95951b-3cac-49a3-b24f-87d26536c83b",
+   "created_at": "2026-11-10T16:40:03.095252+00:00",
+   "seat": 5,
+   "place": 6,
+   "net": -46732,
+   "hands": 240,
+   "steps": 278,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "export_complete": true,
+   "fault_rows": 0,
+   "file_sha256": "6ab44a8967999ca4a51164bb5b331417505f1691ab3f7ce9b244481fe534aa7e",
+   "file_bytes": 449555,
+   "x_request_id": "457d568f52ab4c22913d0167c5b34bb0",
+   "fetched_at": "2026-11-10T16:50:06.394896+00:00"
+  },
+  {
+   "account": "main",
+   "id": "7edbd55f-81b3-48af-90a1-527449576fc4",
+   "created_at": "2026-11-10T16:30:01.795919+00:00",
+   "seat": 3,
+   "place": 6,
+   "net": -29684,
+   "hands": 240,
+   "steps": 267,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "export_complete": true,
+   "fault_rows": 0,
+   "file_sha256": "946aa2e95dc346685c3198d95a531eb82260bf533cf656a2ebf03a6f68a56c79",
+   "file_bytes": 425753,
+   "x_request_id": "7e5892eb97d34ba6bc483233fe063e59",
+   "fetched_at": "2026-11-10T16:50:08.662362+00:00"
+  },
+  {
+   "account": "main",
+   "id": "6e8b8675-f270-4405-b4c1-517890a14ac7",
+   "created_at": "2026-11-10T16:20:02.004303+00:00",
+   "seat": 3,
+   "place": 2,
+   "net": 13305,
+   "hands": 240,
+   "steps": 300,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "export_complete": true,
+   "fault_rows": 0,
+   "file_sha256": "9a2495b9851132b89e0e1cd905cfe8125b80acc21bb4e37d71a57c71760d85f7",
+   "file_bytes": 504667,
+   "x_request_id": "d40d865944514f1dabb4387b61a97f4d",
+   "fetched_at": "2026-11-10T16:50:10.650324+00:00"
+  },
+  {
+   "account": "main",
+   "id": "3595ca2e-fef4-4702-a757-bd16e0034f7f",
+   "created_at": "2026-11-10T16:10:02.086068+00:00",
+   "seat": 4,
+   "place": 5,
+   "net": -18760,
+   "hands": 240,
+   "steps": 323,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "export_complete": true,
+   "fault_rows": 0,
+   "file_sha256": "6db26c4a71b8ff6ae198d1a5c129b57c15e4e831a7ec0c2cab24401f89548a70",
+   "file_bytes": 570970,
+   "x_request_id": "e61d6d5a10b94701976f5e24a6f24aac",
+   "fetched_at": "2026-11-10T16:50:12.501898+00:00"
+  },
+  {
+   "account": "main",
+   "id": "5b26f559-c063-429d-8942-28193bb3ea5e",
+   "created_at": "2026-11-10T16:00:01.570091+00:00",
+   "seat": 3,
+   "place": 1,
+   "net": 25864,
+   "hands": 240,
+   "steps": 259,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "export_complete": true,
+   "fault_rows": 0,
+   "file_sha256": "97a3892731af64959d1cd438423280ff4d7d6712cb06e31528ca027029828428",
+   "file_bytes": 404531,
+   "x_request_id": "4734ccababf74604add7ede190fcd63b",
+   "fetched_at": "2026-11-10T16:50:14.885324+00:00"
+  },
+  {
+   "account": "main",
+   "id": "beaa5296-88b9-4d15-8983-9e499daebada",
+   "created_at": "2026-11-10T15:50:01.807389+00:00",
+   "seat": 3,
+   "place": 4,
+   "net": -521,
+   "hands": 240,
+   "steps": 289,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "export_complete": true,
+   "fault_rows": 0,
+   "file_sha256": "93d2020eda9df5415d0af17ef3da5c95fa0422e389058e9b3a33c961158921ed",
+   "file_bytes": 471553,
+   "x_request_id": "a21c1049f0e64cbbb7dc67704495633c",
+   "fetched_at": "2026-11-10T16:50:16.956134+00:00"
+  },
+  {
+   "account": "main",
+   "id": "0678d6da-a27a-4c2e-a945-1861206fe7e3",
+   "created_at": "2026-11-10T15:40:01.750758+00:00",
+   "seat": 5,
+   "place": 6,
+   "net": -19290,
+   "hands": 240,
+   "steps": 264,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "export_complete": true,
+   "fault_rows": 0,
+   "file_sha256": "cdbef9750a04a8a872884a62265f04d3f6c7f0bc335ce0e930be6b2d41295da5",
+   "file_bytes": 413701,
+   "x_request_id": "4e5c93a9a3744e5f85252ff4cfd7fe21",
+   "fetched_at": "2026-11-10T16:50:19.077145+00:00"
+  },
+  {
+   "account": "main",
+   "id": "02cacf88-a865-4382-ba65-f0f5d7134675",
+   "created_at": "2026-11-10T15:30:01.582371+00:00",
+   "seat": 1,
+   "place": 2,
+   "net": 17710,
+   "hands": 240,
+   "steps": 258,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "export_complete": true,
+   "fault_rows": 0,
+   "file_sha256": "742573c117484ef16e8f7611a6a1253c425cc0e48d42af16b24a944343debda8",
+   "file_bytes": 404840,
+   "x_request_id": "fa2021584aaf420db63cc7f1d70ff268",
+   "fetched_at": "2026-11-10T16:50:21.520077+00:00"
+  },
+  {
+   "account": "test",
+   "id": "c7e9cbc4-f971-42cf-ac11-7d8f7ffa592c",
+   "created_at": "2026-11-10T16:40:01.787504+00:00",
+   "seat": 3,
+   "place": 4,
+   "net": -4850,
+   "hands": 240,
+   "steps": 287,
+   "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+   "version_id": "a0b47e4f-f1d2-4e4e-8fab-b162dbaac57e",
+   "schema": "agent-tournament.training-export.v2",
+   "export_complete": true,
+   "fault_rows": 0,
+   "file_sha256": "79ba0f2196fd262aefc6da004529ae083cd9bb810f98374c570b707b79a4fad3",
+   "file_bytes": 487419,
+   "x_request_id": "def03bfd7fdb42cf827a553a2b174883",
+   "fetched_at": "2026-11-10T16:50:23.980883+00:00"
+  },
+  {
+   "account": "test",
+   "id": "040be14e-4a62-468d-9439-757e9b2a06df",
+   "created_at": "2026-11-10T16:30:01.795919+00:00",
+   "seat": 3,
+   "place": 3,
+   "net": -6000,
+   "hands": 240,
+   "steps": 243,
+   "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+   "version_id": "a0b47e4f-f1d2-4e4e-8fab-b162dbaac57e",
+   "schema": "agent-tournament.training-export.v2",
+   "export_complete": true,
+   "fault_rows": 0,
+   "file_sha256": "ef4164da1c2b604e32e0374f4abe9425182d6736b385d76c6e72e03ade87f15f",
+   "file_bytes": 374179,
+   "x_request_id": "5dba04f8cd214f959d4006904b20c03d",
+   "fetched_at": "2026-11-10T16:50:26.063343+00:00"
+  }
+ ],
+ "sample_note": "Eight newest succeeded MAIN jobs and two newest succeeded TEST jobs. Schema v2. Decision fault rows 0. export_complete true. 240 hands each. Seat net is outcome.net at our metadata seat. mbb, VPIP, and premium folds were not recomputed. The sample is not a soft-watch replacement.",
+ "main_sample_net_sum": -58108,
+ "main_sample_places": [
+  6,
+  6,
+  2,
+  5,
+  1,
+  4,
+  6,
+  2
+ ],
+ "pages": {
+  "main": {
+   "http": 200,
+   "x_request_id": "9db79a9686ad4a57a2825ac8aca1a598",
+   "date": "Tue, 10 Nov 2026 16:47:40 GMT",
+   "fetched_at": "2026-11-10T16:47:40.089017+00:00",
+   "bytes": 19937
+  },
+  "test": {
+   "http": 200,
+   "x_request_id": "33488884ac224a26bf8986e9528c2e0f",
+   "date": "Tue, 10 Nov 2026 16:47:41 GMT",
+   "fetched_at": "2026-11-10T16:47:41.593546+00:00",
+   "bytes": 19817
+  },
+  "main_total": 3940,
+  "test_total": 3672
+ },
+ "frozen_board": {
+  "fetched_at": "2026-11-10T16:12:38.632134+00:00",
+  "total": 274,
+  "rating_system_retained": null,
+  "fifth": {
+   "rank": 5,
+   "display_name": "Isidore Chan",
+   "rating": 2476.81
+  },
+  "duplicates_later_row_kept": [
+   {
+    "display_name": "HelloKitty",
+    "earlier_row": {
+     "rank": 140,
+     "rating": 1734.74,
+     "is_mine": false
+    },
+    "later_row_kept_by_the_rater": {
+     "rank": 257,
+     "rating": 1000.0,
+     "is_mine": false
+    }
+   },
+   {
+    "display_name": "dshnb",
+    "earlier_row": {
+     "rank": 190,
+     "rating": 1576.35,
+     "is_mine": false
+    },
+    "later_row_kept_by_the_rater": {
+     "rank": 258,
+     "rating": 1000.0,
+     "is_mine": false
+    }
+   }
+  ],
+  "not_a_fit": true
+ },
+ "opening_me": {
+  "main": {
+   "fetched_at": "2026-11-10T16:03:04.512671+00:00",
+   "x_request_id": "da31e9082b364497994a4ff46214fb03",
+   "version": {
+    "number": 10,
+    "code_hash_short": "9fb1d1cdee0b",
+    "created_at": "2026-10-26T08:08:42.275352+00:00"
+   },
+   "standing": {
+    "rank": 240,
+    "rating": 1231.86,
+    "games": 3934,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 27,
+    "metric": {
+     "kind": "rating",
+     "value": 1231.86,
+     "unit": "rating"
+    }
+   },
+   "queue": {
+    "state": "running",
+    "pending": 0
+   },
+   "round_match": {
+    "round_id": "883bca90-754e-47d2-a5b6-69aba719f9b7",
+    "round_start_at": "2026-11-10T16:00:00+00:00",
+    "round_end_at": "2026-11-10T16:10:00+00:00",
+    "round_state": "running",
+    "state": "running",
+    "reason_code": null,
+    "job_id": "5b26f559-c063-429d-8942-28193bb3ea5e",
+    "job_created_at": "2026-11-10T16:00:01.570091+00:00",
+    "assigned_at": "2026-11-10T16:00:01.570091+00:00",
+    "version": {
+     "number": 10,
+     "code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+     "code_hash_short": "9fb1d1cdee0b"
+    },
+    "role": 0,
+    "message": null,
+    "message_en": null
+   }
+  },
+  "test": {
+   "fetched_at": "2026-11-10T16:03:05.725906+00:00",
+   "x_request_id": "81de849cf4b04d7b90719f322951baef",
+   "version": {
+    "number": 3,
+    "code_hash_short": "799ebfe66d31",
+    "created_at": "2026-10-18T16:14:37.529573+00:00"
+   },
+   "standing": {
+    "rank": 250,
+    "rating": 1130.59,
+    "games": 3667,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 3,
+    "metric": {
+     "kind": "rating",
+     "value": 1130.59,
+     "unit": "rating"
+    }
+   },
+   "queue": {
+    "state": "idle",
+    "pending": 0
+   },
+   "round_match": {
+    "round_id": "883bca90-754e-47d2-a5b6-69aba719f9b7",
+    "round_start_at": "2026-11-10T16:00:00+00:00",
+    "round_end_at": "2026-11-10T16:10:00+00:00",
+    "round_state": "running",
+    "state": "completed",
+    "reason_code": "completed",
+    "job_id": "12058ad9-a799-4338-acb0-e7446ae784b2",
+    "job_created_at": "2026-11-10T16:00:01.570091+00:00",
+    "assigned_at": "2026-11-10T16:00:01.570091+00:00",
+    "version": {
+     "number": 3,
+     "code_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+     "code_hash_short": "799ebfe66d31"
+    },
+    "role": 0,
+    "message": null,
+    "message_en": null
+   }
+  }
+ },
+ "closing_me": {
+  "main": {
+   "fetched_at": "2026-11-10T16:53:20.989403+00:00",
+   "x_request_id": "da485a476d3b41798f956d15f21b6c00",
+   "item": {
+    "game": "poker",
+    "version": {
+     "number": 10,
+     "code_hash_short": "9fb1d1cdee0b",
+     "created_at": "2026-10-26T08:08:42.275352+00:00"
+    },
+    "standing": {
+     "rank": 240,
+     "rating": 1219.12,
+     "games": 3940,
+     "wins": null,
+     "losses": null,
+     "draws": null,
+     "provisional": false,
+     "win_rate_percent": 27,
+     "metric": {
+      "kind": "rating",
+      "value": 1219.12,
+      "unit": "rating"
+     }
+    },
+    "queue": {
+     "state": "idle",
+     "pending": 0
+    },
+    "round": {
+     "state": "completed",
+     "round_state": "running",
+     "job_id": "48e947e5-6be9-4d7c-8b1f-c21b4004362c",
+     "job_created_at": "2026-11-10T16:50:01.845541+00:00",
+     "reason_code": "completed"
+    }
+   }
+  },
+  "test": {
+   "fetched_at": "2026-11-10T16:53:21.845680+00:00",
+   "x_request_id": "5bba3fb254154749a579475628a218c1",
+   "item": {
+    "game": "poker",
+    "version": {
+     "number": 3,
+     "code_hash_short": "799ebfe66d31",
+     "created_at": "2026-10-18T16:14:37.529573+00:00"
+    },
+    "standing": {
+     "rank": 250,
+     "rating": 1141.38,
+     "games": 3672,
+     "wins": null,
+     "losses": null,
+     "draws": null,
+     "provisional": false,
+     "win_rate_percent": 3,
+     "metric": {
+      "kind": "rating",
+      "value": 1141.38,
+      "unit": "rating"
+     }
+    },
+    "queue": {
+     "state": "idle",
+     "pending": 0
+    },
+    "round": {
+     "state": "completed",
+     "round_state": "running",
+     "job_id": "902aabbb-2232-4d77-a7d1-43fe8cd12643",
+     "job_created_at": "2026-11-10T16:50:01.845541+00:00",
+     "reason_code": "completed"
+    }
+   }
+  }
+ },
+ "closing_board": {
+  "fifth": {
+   "rank": 5,
+   "display_name": "Isidore Chan",
+   "rating": 2461.34
+  },
+  "own": {
+   "rank": 240,
+   "rating": 1219.12,
+   "is_mine": true,
+   "win_rate_percent": 27,
+   "page_x": "a308efa2c7144997a9da7d5de867ca05"
+  },
+  "test": {
+   "rank": 250,
+   "rating": 1141.38,
+   "is_mine": false,
+   "win_rate_percent": 3,
+   "page_x": "6440d2e51fa944d9b73c5089751ab2f0"
+  },
+  "gap_main_to_fifth": 1242.22,
+  "rating_system": "openskill",
+  "settlement": "per_match",
+  "total": 274,
+  "pages": [
+   {
+    "offset": 0,
+    "http": 200,
+    "x_request_id": "16a94bb67af34b979a08d2832319e7b2",
+    "fetched_at": "2026-11-10T16:53:28.101861+00:00",
+    "n": 30,
+    "total": 274
+   },
+   {
+    "offset": 30,
+    "http": 200,
+    "x_request_id": "7560c15d675e4b548d7520324a35348a",
+    "fetched_at": "2026-11-10T16:53:29.183199+00:00",
+    "n": 30,
+    "total": 274
+   },
+   {
+    "offset": 60,
+    "http": 200,
+    "x_request_id": "ea59fecf37e24fc4acc26b34629c1631",
+    "fetched_at": "2026-11-10T16:53:30.040384+00:00",
+    "n": 30,
+    "total": 274
+   },
+   {
+    "offset": 90,
+    "http": 200,
+    "x_request_id": "ae5ff8d85eb946c5ae4e4c58f8cd1869",
+    "fetched_at": "2026-11-10T16:53:31.221428+00:00",
+    "n": 30,
+    "total": 274
+   },
+   {
+    "offset": 120,
+    "http": 200,
+    "x_request_id": "e62152eb45cd4ffdb5619e694df90ca3",
+    "fetched_at": "2026-11-10T16:53:32.340850+00:00",
+    "n": 30,
+    "total": 274
+   },
+   {
+    "offset": 150,
+    "http": 200,
+    "x_request_id": "1e3353eb3ba34268b144370a0d84c4b5",
+    "fetched_at": "2026-11-10T16:53:33.179787+00:00",
+    "n": 30,
+    "total": 274
+   },
+   {
+    "offset": 180,
+    "http": 200,
+    "x_request_id": "a69fd91c09724793976586db507abb07",
+    "fetched_at": "2026-11-10T16:53:34.307725+00:00",
+    "n": 30,
+    "total": 274
+   },
+   {
+    "offset": 210,
+    "http": 200,
+    "x_request_id": "a308efa2c7144997a9da7d5de867ca05",
+    "fetched_at": "2026-11-10T16:53:35.656580+00:00",
+    "n": 30,
+    "total": 274
+   },
+   {
+    "offset": 240,
+    "http": 200,
+    "x_request_id": "6440d2e51fa944d9b73c5089751ab2f0",
+    "fetched_at": "2026-11-10T16:53:36.564813+00:00",
+    "n": 30,
+    "total": 274
+   }
+  ],
+  "matches_closing_me": true
+ },
+ "versus_16hkt_close": {
+  "prior_main_rank": 227,
+  "prior_main_rating": 1278.39,
+  "prior_gap": 1190.33,
+  "prior_fifth": "faker",
+  "prior_fifth_rating": 2468.72,
+  "rank_delta_places": 13,
+  "rating_delta": -59.27,
+  "gap_delta": 51.89,
+  "prior_test_rank": 238,
+  "prior_test_rating": 1160.71,
+  "test_rank_now": 250,
+  "test_rating_now": 1141.38,
+  "note": "Rank 227 to 240 and a lower rating is a real decline on this read. It is not waved off as platform noise. It is also not a mutation. v11 is not live. PR #125, PR #194, and draft #177 stay open."
+ },
+ "not_hashed_closing_rounds": [
+  {
+   "account": "main",
+   "id": "48e947e5-6be9-4d7c-8b1f-c21b4004362c",
+   "created_at": "2026-11-10T16:50:01.845541+00:00"
+  },
+  {
+   "account": "test",
+   "id": "902aabbb-2232-4d77-a7d1-43fe8cd12643",
+   "created_at": "2026-11-10T16:50:01.845541+00:00"
+  }
+ ]
+}
