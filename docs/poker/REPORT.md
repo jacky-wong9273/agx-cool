@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-10 — Plan A W2 ablation archive (docs/traces only, no tip)
+
+- **Why:** Jacky’s Plan A W2 greedy ablation finished. On dev seeds the keep rule retains a motif when the paired composite mbb is >= 0 and no panel is below -1 SE versus the then-current kept set. Fresh seed 15000 then scores that kept set against W0 and against v10 LIVE. Both fresh G2 results fail. The kept file is untrained (`trained` false, `stage` `W2_kept`). The untrained residual is not a tip candidate. W3 stays unopened. Weights stay unregistered.
+- **What changed:** Docs and traces only. Added `docs/poker/traces/w2_2026-11-10/` (`w2_log.json`, the LF `w2_kept.json`, `why.md`, `what.md`). `poker/runscript.js`, `tank/runscript.js`, poker v11a source, train scripts, and `SEED_REGISTRY` were not edited. `weights/` and `weights/MANIFEST.json` were not written. LIVE, TEST, and MAIN versions were not changed. No submission bot was compiled.
+- **Data-driven results:** Windows serial pool (kind `serial`, start_method `spawn`, platform `win32`, workers_requested 1, workers_used 1), 3589.0 seconds. n_deals 3000, dev_seed 7700, fresh_seed 15000. Kept: M1_SB, M4_2p, M5, M6, M8 (n_params 7750, l1_units 23, l2_units 5). Dropped: M1_HJ, M1_CO, M1_BTN, M2_pair, M2_sbw, M3_wet, M3_mw, M4_tp, M7. M9 stays off by the plan. M1_SB (versus empty), M6, and M8 are vacuous keeps: on the 3000-deal dev panels, every panel is mbb 0 and se 0 when the motif was accepted. The log marks them kept. M4_tp’s dev G2 pass is true and the keep rule still drops it (v9x5 below -1 SE). Fresh versus W0: composite mbb 1.374206349206349, se 3.1568348692649164, lcb90 -3.8187870107344386 (four decimal places +1.3742, 3.1568, -3.8188). G2 pass false (`composite_lcb90_gt_0` false; `no_panel_below_minus_2se` true; `esc5x5_ge_minus_1se` true; `premium_folds_0` true; `all_main_panels_present` true). faults 0, premium_first_action_folds 0. Fresh versus v10 LIVE: composite mbb -41.65460317460319, se 78.40774392668591, lcb90 -170.6353419340015 (four decimal places -41.6546, 78.4077, -170.6353). G2 pass false. The machine path in the log is `C:\Users\jackywong\v11a_out\w2_manual\w2_kept.json`. Stored kept sha256 `091ca4c56e547a5e28f52aa0263e67271a9a17f5e9ff5ed8d368628efb578beb` (LF, matches `log["weights"]["sha256"]`). Log sha256 `742409bb89864e1c61bfa30cf6bd5fa24aa7c66c54e876a1a93b30c052e13a08`.
+- **Traces:** `docs/poker/traces/w2_2026-11-10/why.md`, `docs/poker/traces/w2_2026-11-10/what.md`, `docs/poker/traces/w2_2026-11-10/w2_log.json`, `docs/poker/traces/w2_2026-11-10/w2_kept.json`.
+
 ### 2026-11-10 16:55 HKT — read-only snapshot (no tip)
 
 - **Why:** This cycle watches MAIN v10. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
@@ -134,6 +141,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-11-10 | Plan A W2 ablation, dev_seed 7700, fresh_seed 15000, n_deals 3000 | `traces/w2_2026-11-10/w2_log.json`; `traces/w2_2026-11-10/w2_kept.json`; `traces/w2_2026-11-10/why.md`; `traces/w2_2026-11-10/what.md` | Archive only. Kept M1_SB, M4_2p, M5, M6, M8. Vacuous zero-delta keeps: M1_SB, M6, M8. Fresh vs W0 composite mbb +1.3742, se 3.1568, lcb90 -3.8188, G2 fail. Fresh vs v10 composite mbb -41.6546, se 78.4077, lcb90 -170.6353, G2 fail. No tip. Weights not registered. W3 not started. |
 | 2026-11-09 04:47 HKT | MAIN v10 49 jobs `12:40Z`–`20:40Z`; TEST sample `7e842507-e44e-46d4-8114-edba82de9fe2` | `traces/2026-11-09_04hkt_readonly.json` | Read-only. MAIN premium folds 0/301 in the 49 and 0/161 across the trailing 24, faults 0. TEST still fold/check, premium folds 7/7. No tip. v11 is not live. |
 | 2026-11-08 20:36 HKT | MAIN v10 27 jobs `08:10Z`–`12:30Z`; TEST sample `27482412-82ee-4404-b14a-5e6bd8411f7e` | `traces/2026-11-08_20hkt_readonly.json` | Read-only. MAIN premium folds 0/158 in the 27 and 0/148 across the trailing 24, faults 0. TEST still fold/check, premium folds 8/9. No tip. v11 is not live. |
 | 2026-11-08 16:12 HKT | MAIN v10 20 jobs `04:40Z`–`07:50Z`; schema-v3 `b6bcd1c5`; after the snapshot `12448f74`; TEST sample `4d0335e6-4ffe-4f3e-86f5-0a506017d95e` | `traces/2026-11-08_16hkt_readonly.json` | Read-only. MAIN premium folds 0/128 in the 20 and 0/141 across the trailing 23, faults 0. TEST still fold/check, premium folds 6/6. No tip. v11 is not live. |
@@ -164,6 +172,13 @@ For every change that affects this competition (especially each `main` push that
 Raw exports live in `traces/` (jsonl / json). Summarize findings here; keep blobs in `traces/`.
 
 ## Change + results log (newest first)
+
+### 2026-11-10 — Plan A W2 ablation archive (docs/traces only, no tip)
+
+- **Why:** The finished dev ablation needed a traceable keep set, and the fresh G2 against W0 and against v10 LIVE both fail. Detail: `docs/poker/traces/w2_2026-11-10/why.md`.
+- **What:** Docs only. LF `w2_log.json` sha256 `742409bb89864e1c61bfa30cf6bd5fa24aa7c66c54e876a1a93b30c052e13a08` and LF `w2_kept.json` sha256 `091ca4c56e547a5e28f52aa0263e67271a9a17f5e9ff5ed8d368628efb578beb` (the log’s weights sha) live under `docs/poker/traces/w2_2026-11-10/`. `poker/runscript.js`, `tank/runscript.js`, v11a source, train scripts, `SEED_REGISTRY`, `weights/`, and `weights/MANIFEST.json` were not edited. No submission bot. LIVE, TEST, and MAIN versions unchanged. W3 not started.
+- **Data-driven results:** 3589.0 seconds, serial win32, workers_used 1, n_deals 3000, dev_seed 7700, fresh_seed 15000. Kept M1_SB, M4_2p, M5, M6, M8 (`trained` false, n_params 7750). Dropped M1_HJ, M1_CO, M1_BTN, M2_pair, M2_sbw, M3_wet, M3_mw, M4_tp, M7. M9 stays off. Vacuous zero-delta keeps (all dev panels mbb 0, se 0): M1_SB, M6, M8. Fresh vs W0 composite mbb 1.374206349206349, se 3.1568348692649164, lcb90 -3.8187870107344386, G2 pass false. Fresh vs v10 composite mbb -41.65460317460319, se 78.40774392668591, lcb90 -170.6353419340015, G2 pass false. faults 0. premium_first_action_folds 0. The untrained residual is not a tip candidate.
+- **Traces:** `docs/poker/traces/w2_2026-11-10/`.
 
 ### 2026-11-02 — MAIN v10 soft-watch FLIP KEEP→ROLLBACK (n=1021)
 
