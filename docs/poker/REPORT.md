@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-10 16:55 HKT — read-only snapshot (no tip)
+
+- **Why:** This cycle watches MAIN v10. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
+- **What changed:** Nothing. `poker/runscript.js` was not edited. PR #125 and draft #177 were not merged.
+- **Data-driven results:** Live MAIN poker is still version **10**, `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` (version source `x-request-id` `6f19827008394796a5f00e4ef73e3284` at `2026-11-10T08:15:45.201476Z`). Version 11 is HTTP 404 on two reads (`x-request-id` `d02a0d38fff24048b79cdfb83151441c` and `f60af6559ddf4de58722ee0c535e8f7f`). Last `/me` (`x-request-id` `f95f49527c4545a0b687c1157cdb6d00` at `2026-11-10T08:55:13.267097Z`): rank **227**, rating **1278.39**, games 3,892. The opening body, saved at 08:09:06Z, was rank 226, rating 1277.57, games 3,887. The closing leaderboard (first page `x-request-id` `3f0987dfe14e4b7481c0171b088b8949`, 264 entries) has fifth `faker` at 2468.72. The own row on that read is rank 227, rating 1278.39, the same cell as the last `/me`. The gap is 1190.33. The frozen board fifth is `faker` at 2450.93, and that own row is rank 225, rating 1284.03 (gap 1166.90), a different cell from the opening `/me`. Eight newest succeeded jobs from `c2336a84` (`2026-11-10T07:00:02.821094Z`) through `12615ce1` (`2026-11-10T08:10:01.721858Z`) carry the same source hash and version id `89f7b5cd-ba58-4dba-bb46-ac89de26d070`. Schema v2. Decision faults **0**. Export complete. 240 hands each. Places 1, 1, 6, 6, 2, 4, 1, 2. Seat net chips sum **159879**. The mbb, VPIP, and premium-fold window was not recomputed. TEST poker is still version **3**, `799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e`. Last `/me` rank 238, rating 1160.71, games 3,624. Two newest TEST exports hash to that file. v11 is not live on MAIN.
+- **Traces:** `traces/2026-11-10_16hkt_readonly.json`.
+
 ### 2026-11-10 08:46 HKT — read-only snapshot (no tip)
 
 - **Why:** This cycle watches MAIN v10. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
