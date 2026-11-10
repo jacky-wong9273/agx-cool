@@ -8,7 +8,7 @@ The measurement on stream `80_000_000` is in this commit. The bytes and the stop
 
 The cooldown line-exit family is still open. sc40 on stream `75_000_000` was NO-GO_HARM: place label I versus sc1 (delta +0.006342592592592592, upper bound +0.015313694008074641) and H versus sc35. sc41 on stream `76_000_000` was I (delta +0.002384259259259259, upper bound +0.010364193633300812). sc42 on stream `77_000_000` was I (delta −0.0005092592592592592, upper bound +0.0044049585779227015). Those three stay open. This dig does not reopen `aimedOn`, `exitAimed`, or the banked suppress, and it does not replay those streams.
 
-sc43 on stream `78_000_000` was PASS S+ with `repairSteps` 8 and is TEST version 5. This file keeps `repairSteps` at 16 and `ammoSteps` at 999. sc44 on stream `79_000_000` was NO-GO_HARM with `turnAware` 0. This file keeps `turnAware` at 1. Stream `79_000_000` is not a row on this parent, and this dig does not rewrite it.
+sc43 on stream `78_000_000` was PASS S+ with `repairSteps` 8 and is TEST version 5. This file keeps `repairSteps` at 16 and `ammoSteps` at 999. sc44 on stream `79_000_000` was NO-GO_HARM with `turnAware` 0. This file keeps `turnAware` at 1. Stream `79_000_000` stays the sc44 confirmatory_consumed row, and this dig does not rewrite it.
 
 sc45 is the sc1 bytes with one parameter change. `dodge` goes from 1 to 0. `dodge()` still calls `incoming()`. The gate `P.dodge && (P.dodgeShielded || !shieldUp) && dodge(...)` does not return. `dodgeShielded` stays 1. This is not sc28, which only set `dodgeShielded` to 0.
 
