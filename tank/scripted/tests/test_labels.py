@@ -204,6 +204,7 @@ class Streams(unittest.TestCase):
         self.assertEqual(st[82_000_000], "confirmatory_consumed")
         self.assertEqual(st[83_000_000], "confirmatory_consumed")
         self.assertEqual(st[84_000_000], "confirmatory_consumed")
+        self.assertEqual(st[85_000_000], "reserved_confirmatory")
         use84 = next(e["use"] for e in reg["bases"] if e["base"] == 84_000_000)
         for token in (
             "sc49 vs sc1",
