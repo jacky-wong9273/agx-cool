@@ -196,6 +196,15 @@ const slots = {};
 // routeSplit counts a disagreement on existence, first direction, or step distance. routeDirSplit counts a first-direction disagreement. A missing route is direction -1.
 // sc1 has turnAware 1, so routeBfs stays 0 and routeDijkstra counts the call.
 // sc44 has turnAware 0, so routeDijkstra stays 0 and routeBfs counts the call.
+// The multi-gate skill counter is also a soft measure. SC_ONECAST_COUNT=0 keeps the other counters and skips it.
+// It wraps the existing castSkill. The predicate stays !(P.oneCast && cast), read before cast becomes true.
+// skillGates counts reached castSkill calls. skillQueued counts useSkill calls. skillSwallowed counts reached
+// gates where oneCast already consumed the cast. skillMulti counts onIdle calls that reach a second gate.
+// skillMultiQueued counts useSkill on that second-or-later gate. skillMultiSwallowed counts swallowed gates there.
+// skillCastMismatch counts a disagreement between the predicate and the queue. The wrap does not add a command.
+// sc1 has oneCast 1, so a second gate is swallowed: skillMultiQueued stays 0 and skillMultiSwallowed counts it.
+// sc46 has oneCast 0, so a second gate is queued: skillSwallowed stays 0 and skillMultiQueued counts it.
+// This family is not the route planner and it is not the dodge ablation.
 // None of these counters queue a command or change one. Decision ticks are onIdle entries.
 const APPROACH_RETURN =
   "  if (t && t.d <= P.approachR && me.hp >= P.approachHpMin && goFor(me, game, avoid, (x, y) => shotDir(game, [x, y], t.c) >= 0 && dist([x, y], game.center.map(Math.floor)) <= P.approachCenterR, 300)) return;";
@@ -713,6 +722,28 @@ const ROUTE_COUNTED =
   "  if (__pd !== __od) globalThis.__routeDirSplit = (globalThis.__routeDirSplit || 0) + 1;\n" +
   "  return __picked;\n" +
   "}";
+const CAST_LINE =
+  "  let cast = false;\n" +
+  "  const castSkill = () => { if (!(P.oneCast && cast)) me.useSkill(); cast = true; };\n";
+const CAST_COUNTED =
+  "  let cast = false;\n" +
+  "  let __skillGatesNow = 0;\n" +
+  "  const castSkill = () => {\n" +
+  "    const __will = !(P.oneCast && cast);\n" +
+  "    __skillGatesNow += 1;\n" +
+  "    globalThis.__skillGates = (globalThis.__skillGates || 0) + 1;\n" +
+  "    if (__will) {\n" +
+  "      me.useSkill();\n" +
+  "      globalThis.__skillQueued = (globalThis.__skillQueued || 0) + 1;\n" +
+  "    } else globalThis.__skillSwallowed = (globalThis.__skillSwallowed || 0) + 1;\n" +
+  "    if (__skillGatesNow === 2) globalThis.__skillMulti = (globalThis.__skillMulti || 0) + 1;\n" +
+  "    if (__skillGatesNow >= 2 && __will) globalThis.__skillMultiQueued = (globalThis.__skillMultiQueued || 0) + 1;\n" +
+  "    if (__skillGatesNow >= 2 && !__will) globalThis.__skillMultiSwallowed = (globalThis.__skillMultiSwallowed || 0) + 1;\n" +
+  "    if ((!P.oneCast && !__will) || (P.oneCast && __will && cast) || (P.oneCast && !__will && !cast)) {\n" +
+  "      globalThis.__skillCastMismatch = (globalThis.__skillCastMismatch || 0) + 1;\n" +
+  "    }\n" +
+  "    cast = true;\n" +
+  "  };\n";
 
 function instrument(code, file) {
   if (process.env.SC_APPROACH_COUNT === "0") return code;
@@ -931,6 +962,13 @@ function instrument(code, file) {
     }
     if (nRoute === 1) out = out.replace(ROUTE_FN, ROUTE_COUNTED);
   }
+  if (process.env.SC_ONECAST_COUNT !== "0") {
+    const nCast = out.split(CAST_LINE).length - 1;
+    if (nCast > 1) {
+      throw new Error("oneCast counter anchor mismatch in " + file + " cast=" + nCast);
+    }
+    if (nCast === 1) out = out.replace(CAST_LINE, CAST_COUNTED);
+  }
   return out;
 }
 
@@ -1071,6 +1109,13 @@ function load(slot, file, params, seed) {
   sandbox.__routeDijkstra = 0;
   sandbox.__routeSplit = 0;
   sandbox.__routeDirSplit = 0;
+  sandbox.__skillGates = 0;
+  sandbox.__skillQueued = 0;
+  sandbox.__skillSwallowed = 0;
+  sandbox.__skillMulti = 0;
+  sandbox.__skillMultiQueued = 0;
+  sandbox.__skillMultiSwallowed = 0;
+  sandbox.__skillCastMismatch = 0;
   sandbox.__guardFireExpect = 0;
   sandbox.__guardBlankExpect = 0;
   sandbox.__guardRedirectExpect = 0;
@@ -1211,6 +1256,13 @@ rl.on("line", (line) => {
         routeDijkstra: s.sandbox.__routeDijkstra || 0,
         routeSplit: s.sandbox.__routeSplit || 0,
         routeDirSplit: s.sandbox.__routeDirSplit || 0,
+        skillGates: s.sandbox.__skillGates || 0,
+        skillQueued: s.sandbox.__skillQueued || 0,
+        skillSwallowed: s.sandbox.__skillSwallowed || 0,
+        skillMulti: s.sandbox.__skillMulti || 0,
+        skillMultiQueued: s.sandbox.__skillMultiQueued || 0,
+        skillMultiSwallowed: s.sandbox.__skillMultiSwallowed || 0,
+        skillCastMismatch: s.sandbox.__skillCastMismatch || 0,
       });
     } else if (msg.op === "close") {
       reply({ ok: true });
