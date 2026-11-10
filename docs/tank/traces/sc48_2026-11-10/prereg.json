@@ -1,0 +1,149 @@
+{
+  "locked_before_run": true,
+  "cycle": "2026-11-10",
+  "role": "sc48 confirmatory measurement on stream 83000000",
+  "authority": "Locked earlyCdHold cut. This job does not post MAIN or TEST, does not merge, and does not submit to the platform.",
+  "parent": "3df80048b57e3f15a1cc0b16c1c4be69bdacfc83",
+  "parent_note": "origin/main at the cut. sc46 on stream 81000000 is already on this tip. PR #192 and stream 82000000 are unmerged and stay unmerged. This file records 82000000 as already consumed and does not replay it. MAIN sc1 version 8 is unchanged. TEST sc45 version 6 is unchanged.",
+  "alignment": "33a9ed7b56492cb36a6b36a0bc58f0dde092121f",
+  "branch": "cursor/tank-sc48-early-cd-hold-1302",
+  "closes_family": false,
+  "candidate_sha256": "d0d15059fe040d0df5f445cb41faee2efc47295be258708d1d89bf97efe4f12a",
+  "reference_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "seed_base": 83000000,
+  "seeds": 5400,
+  "candidate": {
+    "path": "tank/scripted/candidates/sc48.js",
+    "sha256": "d0d15059fe040d0df5f445cb41faee2efc47295be258708d1d89bf97efe4f12a",
+    "bytes": 17915,
+    "base": "tank/scripted/candidates/sc1.js, identical to tank/runscript.js",
+    "behaviour": "sc1 bytes. speech sc48. earlyCdHold 1. Every other P value is the sc1 value: dodge 1, oneCast 1, repairSteps 16, ammoSteps 999, turnAware 1, skillOnThreat 1, repairFirstHp 1, ammoAt 1, repairHp 2, holdR 6, coverWait 1, lineStep 1. banked cooldown leave is absent. floor(center) is computed once at the top of onIdle and reused. After the unchanged sc1 combat head, earlyCdHold with shield down, skillCd > 0, tick < 400, and cheb(cell, floor(center)) <= 4 calls aimOrWait and returns. That hold stays in the band. It does not goFor a cell with cheb > 4. The predicate fires at stars 0. When the predicate is false the remainder of onIdle is the sc1 tail. Fire, dodge, bombs, casts, and the router stay sc1.",
+    "not_in_the_file": "dodge 0, repairSteps 8, ammoSteps 16, oneCast 0, turnAware 0, a banked cooldown leave, an aimed line-exit helper, and any counter assignment."
+  },
+  "comparisons": [
+    {
+      "name": "sc1",
+      "role": "primary",
+      "path": "tank/scripted/candidates/sc1.js",
+      "reference_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+      "bytes": 17027
+    }
+  ],
+  "not_compared": {
+    "sc47": "Unmerged PR #192. banked cooldown leave versus sc1 on stream 82000000, primary label H. Not run. Not stacked. Not reopened. A milder leave is not this cut.",
+    "sc46": "oneCast 0, INCONCLUSIVE on consumed stream 81000000. Not run. Not stacked. oneCast stays 1.",
+    "sc45": "dodge 0, TEST version 6 sha256 15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9. Not run. Not stacked. dodge stays 1.",
+    "sc43": "Former TEST version 5 sha256 7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a, repairSteps 8. Not run. Not stacked. repairSteps stays 16.",
+    "sc44": "turnAware 0, NO-GO_HARM on stream 79000000. Not run. Not stacked. turnAware stays 1.",
+    "sc35": "Former TEST version 4, ammoSteps 16. Not run. Not stacked. ammoSteps stays 999.",
+    "sc40": "NO-GO_HARM on consumed stream 75000000. Not played here. The line-exit family stays open.",
+    "sc41": "INCONCLUSIVE on consumed stream 76000000. Not played here.",
+    "sc42": "INCONCLUSIVE on consumed stream 77000000. Not played here."
+  },
+  "question": "Does staying in the band and suppressing non-combat movement while naked on cooldown before tick 400 improve place versus sc1? The predicate fires at stars 0. This does not reopen the banked cooldown leave.",
+  "metric": {
+    "name": "place",
+    "sign": "cand minus ref",
+    "better": "negative",
+    "scale": "1 best, 4 worst",
+    "cluster": "one seed is the mean of its four rotation deltas. Rotations are not four samples.",
+    "se": "sample standard deviation of the seed means, divisor n-1, divided by sqrt(n). tank.scripted.evaluate.se and tank.scripted.sc48_score.cluster.",
+    "z": 1.645,
+    "z_source": "tank.scripted.engine.constants.V812A_PICK_Z and tank.scripted.labels.Z",
+    "upper_bound": "mean + 1.645 * se",
+    "lower_bound": "mean - 1.645 * se"
+  },
+  "sample_size": {
+    "seeds": 5400,
+    "planning_sd": 0.44138757910420257,
+    "planning_sd_source": "Recomputed on the sc46 parent from docs/tank/traces/sc39_aimline_2026-11-09/screen_D.json, n=400 seed means of (sc39d place - sc35 place), stream 74000000. Sample SD uses divisor n-1. Exploratory variance only. It is not a prior and it is not updated from stream 83000000. Same power family as sc40 through sc46. Not resized.",
+    "smallest_effect": 0.015,
+    "smallest_effect_reason": "The same 0.015 place effect sc40 through sc46 locked. Not retuned after the run.",
+    "alpha": 0.05,
+    "power": 0.8,
+    "z_alpha": 1.645,
+    "z_beta": 0.8416,
+    "n_formula": "(z_alpha + z_beta)^2 * sd^2 / effect^2",
+    "n_required": 5353.89137966444,
+    "n_locked": 5400,
+    "no_resize": "5400 is fixed. A larger or smaller observed SE does not add or drop seeds."
+  },
+  "multiplicity": {
+    "primary_tests": 1,
+    "n_tests_passed_to_labels_decide": 1,
+    "holm": "not applied. There is no second place test.",
+    "sc35": "not run",
+    "sc43": "not run",
+    "sc45": "not run",
+    "sc46": "not run",
+    "sc47": "not run"
+  },
+  "rules": {
+    "primary_label": "tank.scripted.labels.decide(mean, se, confirmatory=True, n_tests=1, cmd_identical=(cmd_hash differs on 0 rows)) on sc48 versus sc1. A row that never meets the hold predicate and still changes cmd_hash is II.",
+    "S+": "upper bound < 0 and commands are not identical. This is the only place pass. UB = 0 is not a pass.",
+    "H": "lower bound > 0. Demonstrated harm versus sc1. H is NO-GO_HARM when the hold hash differs. No tip. closes_family stays false.",
+    "I": "neither bound excludes 0, or the place difference is exactly 0. Inconclusive. Not a pass and not a tip.",
+    "II": "cmd_hash agrees on every paired row versus sc1, or a row that never meets the hold predicate changed cmd_hash. STOPPED. No place result can pass. No tip.",
+    "early_naked": "tank.scripted.labels.early_noninferiority on the seed means of (cand flag - ref flag), margin 0.01. A flag (upper bound >= 0.01) does not change the place label. It blocks PASS.",
+    "stars": "Descriptive, not a place label and not a pass gate. Delta is cand stars minus sc1 stars, same seed cluster and z. Kills and deaths are descriptive the same way.",
+    "soft_counts": "The bridge dry-reads the sc1 tail when the early-hold gate is entered and does not step, drive, or goFor for that read. early_hold_take counts gate entries. early_hold_star_skip, early_hold_kit_skip, early_hold_line_skip, and early_hold_cover_skip count the first sc1 tail action that read would have taken. early_hold_leave counts a real goFor whose route cell has cheb > 4 while the gate is live. These counts queue nothing. They are soft. They are not a place label. skill_multi_cmd_hash stays. The unmerged leave hash is not ported.",
+    "lever": "Non-null only when hold_cmd_hash differs on at least one paired row. hold_cmd_hash folds the sanitized command on every call whose observation meets shield down, skillCd > 0, tick < 400, and cheb(cell, floor(center)) <= 4, on both sides. Counts alone do not suffice. Identical full cmd_hash is STOPPED-as-null. A full cmd_hash split whose hold_cmd_hash still matches is STOPPED-as-null. Do not widen the predicate if the lever is quiet. Keep tick < 400.",
+    "localization": "A row whose candidate hold_calls is 0 must keep sc1 cmd_hash. A violation is label II.",
+    "integrity": "A place pass is blocked when sc1 records any early-hold skip, hold-take, or leave above 0; when hold_cmd_hash differs and the candidate star-skip, kit-skip, line-skip, cover-skip, and hold-take counts are all 0; or when the candidate records a leave (goFor with cheb > 4) under this gate. Soft counts queue nothing.",
+    "faults": "errors and fallbacks must be 0 on both sides. A positive count is NO-GO.",
+    "runtime": "docs/tank/traces/sc48_2026-11-10/budget.json sha256 4eeee5288c33c13783914725ab12dfa459f9eb9d152319c4f3d5317eef04cbf8, source_bytes 17915, checks.ok true, seed base 91000000, 24 matches, 9370 calls, 0 throws, max act 1.9726919999998316 ms. A budget that is not ok is NO-GO. 91000000 is budget only.",
+    "agreement": "Recomputed mean, SE, and upper bound must match the harness fields within relative tolerance 1e-12, or exactly when both are 0. Disagreement is a broken run, not a result.",
+    "rows": "Exactly 5400 seeds, indexes 0..5399, four rotations, two sides, 43200 compact rows."
+  },
+  "stopping": "Run the locked sc1 comparison once, to 5400 seeds, on stream 83000000 only. Do not stop, extend, or add sc35, sc43, sc45, sc46, or sc47 from a partial. Do not play sc48 on 91000000, 82000000, 84000000, or 92000000. Do not reopen 65000000 or 73000000 through 82000000. A file with fewer than 43200 rows is not a result; delete it and rerun that same command. The first complete file is the result. Identical commands, and a full command-hash difference whose hold_cmd_hash still matches, are STOPPED-as-null and are not rerun. Do not widen the predicate. A place label H is NO-GO_HARM and is not rerun.",
+  "archive": "The harness --out JSON is hashed. Its rows are stored as JSONL shards rows-0000-0899 through rows-4500-5399 under paired/sc1. The split is a fixed seed partition so a shard stays under the 100MB git limit. It is not a stopping rule.",
+  "commands": [
+    "python3 -m tank.scripted.evaluate paired --cand tank/scripted/candidates/sc48.js --ref tank/scripted/candidates/sc1.js --seeds 5400 --min-seeds 5400 --seed-base 83000000 --workers 4 --prereg docs/tank/traces/sc48_2026-11-10/prereg.json --out /tmp/sc48-83m/paired_sc1.full.json"
+  ],
+  "harness": {
+    "module": "tank.scripted.evaluate paired",
+    "workers": 4,
+    "workers_reason": "nproc is 4 and the sc40 through sc46 confirmatories used 4. Worker count is not a lever.",
+    "holdout": "default true. Do not pass --no-holdout or --force-holdout.",
+    "maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+    "min_seeds": 5400
+  },
+  "go": "PASS only when the primary label is S+, faults are 0, the budget is ok, the early-naked flag is down, the integrity counts hold, and the lever is non-null (hold_cmd_hash differs on at least one paired row). PASS means PA may TEST-tip these bytes. It does not authorize a MAIN tip, a TEST tip from this agent, or a post.",
+  "no_go": "NO-GO for faults, a failed budget, a broken run, or an integrity failure on an otherwise passing place label. STOPPED when commands are identical, when the full command hash differs and the hold command hash does not, or when a row that never meets the predicate changed cmd_hash. STOPPED-as-null is the quiet hold hash. NO-GO_HARM when the place lower bound versus sc1 is above 0 and the hold hash differs. INCONCLUSIVE when the primary label is I and the hold hash differs. BLOCKED when the place label is S+ and the early-naked flag is up. closes_family is false on every status. No tip.",
+  "tip": {
+    "main": false,
+    "test": false,
+    "note": "This agent does not tip. MAIN stays sc1 version 8 ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf. TEST stays sc45 version 6 15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9. An offline PASS is left for PA to TEST-tip. MAIN stays held."
+  },
+  "rollback": "Do not edit tank/runscript.js or poker/runscript.js. Do not post MAIN or TEST. Do not merge. Do not touch PR #192. 65000000 and 73000000 through 82000000 stay consumed or recorded consumed and are not reopened. 81000000 is already on main and is not rewritten. 82000000 is recorded from PR #192 and is not replayed.",
+  "not_evidence": [
+    "the sc39 screen point estimates",
+    "the sc40 75M result",
+    "the sc41 76M result",
+    "the sc42 77M result",
+    "the sc43 78M result",
+    "the sc44 79M result",
+    "the sc45 80M result",
+    "the sc46 81M result",
+    "the sc47 82M result",
+    "any match on stream 65000000, 74000000, 82000000, 91000000, or 92000000",
+    "live MAIN ratings"
+  ],
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "not_in_this_dig": [
+    "MAIN or TEST posts",
+    "merges",
+    "tank/runscript.js edits",
+    "poker/runscript.js edits",
+    "PR #192 edits",
+    "replaying stream 82000000",
+    "stream 84000000",
+    "stream 91000000 as a place measurement",
+    "stream 92000000",
+    "stacking dodge 0, repairSteps 8, ammoSteps 16, oneCast 0, or turnAware 0",
+    "a banked cooldown leave",
+    "a milder leave",
+    "an aimed line-exit helper",
+    "widening the hold predicate"
+  ]
+}

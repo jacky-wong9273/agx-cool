@@ -6,10 +6,12 @@ The hold counts are a bridge wrap. They do not use stream 83_000_000.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import unittest
 from pathlib import Path
 
+from tank.scripted.evaluate import check_stream
 from tank.scripted.harness import Bot, Bridge, hold_observation, play
 
 HERE = Path(__file__).resolve().parents[1]
@@ -19,6 +21,9 @@ SC48 = HERE / "candidates" / "sc48.js"
 RUN = REPO / "tank" / "runscript.js"
 POKER = REPO / "poker" / "runscript.js"
 SC1_SHA = "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf"
+CAND_SHA = "d0d15059fe040d0df5f445cb41faee2efc47295be258708d1d89bf97efe4f12a"
+PREREG = REPO / "docs" / "tank" / "traces" / "sc48_2026-11-10" / "prereg.json"
+PREREG_SHA = "65a85de4281585ce4e7632c581eab352ad8557465a670099893eb25b45723e2e"
 
 
 def fields(text: str) -> dict[str, str]:
@@ -137,6 +142,10 @@ class Sc48Bytes(unittest.TestCase):
             "lowRetreatHp", "oneCast",
         ):
             self.assertEqual(b[key], a[key], key)
+        harness = (HERE / "harness.py").read_text()
+        self.assertIn("skill_multi_cmd_hash", harness)
+        self.assertIn("hold_cmd_hash", harness)
+        self.assertIn("leave_cmd_hash", harness)
         self.assertEqual(b["dodge"], "1")
         self.assertEqual(b["oneCast"], "1")
         self.assertEqual(b["turnAware"], "1")
@@ -149,6 +158,49 @@ class Sc48Bytes(unittest.TestCase):
         self.assertEqual(b["lineStep"], "1")
         self.assertEqual(b["holdR"], "6")
         self.assertEqual(b["coverWait"], "1")
+
+    def test_prereg_locks_these_bytes(self):
+        raw = PREREG.read_bytes()
+        doc = json.loads(raw)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), PREREG_SHA)
+        self.assertEqual(hashlib.sha256(SC48.read_bytes()).hexdigest(), CAND_SHA)
+        self.assertEqual(doc["candidate_sha256"], CAND_SHA)
+        self.assertEqual(doc["reference_sha256"], SC1_SHA)
+        self.assertEqual(doc["candidate"]["path"], "tank/scripted/candidates/sc48.js")
+        self.assertEqual(doc["seeds"], 5400)
+        self.assertEqual(doc["seed_base"], 83_000_000)
+        self.assertEqual(doc["metric"]["z"], 1.645)
+        self.assertEqual(doc["sample_size"]["planning_sd"], 0.44138757910420257)
+        self.assertEqual(doc["comparisons"][0]["role"], "primary")
+        self.assertEqual(doc["comparisons"][0]["name"], "sc1")
+        self.assertFalse(doc["closes_family"])
+        self.assertFalse(doc["tip"]["main"])
+        self.assertFalse(doc["tip"]["test"])
+        self.assertIn("15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9", doc["tip"]["note"])
+        self.assertNotIn("TEST stays sc43", doc["tip"]["note"])
+        self.assertIn("hold_cmd_hash", doc["rules"]["lever"])
+        self.assertIn("4eeee5288c33c13783914725ab12dfa459f9eb9d152319c4f3d5317eef04cbf8", doc["rules"]["runtime"])
+        budget = REPO / "docs" / "tank" / "traces" / "sc48_2026-11-10" / "budget.json"
+        self.assertEqual(
+            hashlib.sha256(budget.read_bytes()).hexdigest(),
+            "4eeee5288c33c13783914725ab12dfa459f9eb9d152319c4f3d5317eef04cbf8",
+        )
+        self.assertTrue(json.loads(budget.read_text())["ok"])
+        self.assertEqual(
+            check_stream(83_000_000, str(SC48), str(SC1), str(PREREG), False, seeds=5400),
+            "reserved_confirmatory",
+        )
+        with self.assertRaises(SystemExit):
+            check_stream(83_000_000, str(SC48), str(SC1), None, False, seeds=5400)
+        with self.assertRaises(SystemExit):
+            check_stream(82_000_000, str(SC48), str(SC1), str(PREREG), False, seeds=5400)
+        self.assertEqual(
+            check_stream(82_000_000, str(SC48), str(SC1), str(PREREG), True, seeds=5400),
+            "confirmatory_consumed",
+        )
+        for base in (73_000_000, 75_000_000, 76_000_000, 77_000_000, 78_000_000, 79_000_000, 80_000_000, 81_000_000):
+            with self.assertRaises(SystemExit):
+                check_stream(base, str(SC48), str(SC1), str(PREREG), False)
 
 
 class Sc48Hold(unittest.TestCase):
