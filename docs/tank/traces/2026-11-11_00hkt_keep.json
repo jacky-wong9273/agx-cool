@@ -1,0 +1,1274 @@
+{
+ "kind": "tank_sc1_cycle_keep",
+ "cycle": "2026-11-11 ~00:00 HKT",
+ "parent_main_at_start": "67f1532a97589b7a612130cab7555cba0b2fbdc6",
+ "origin_main_observed_later": {
+  "sha": "83d164cd4ff666555d24da1c3c5421325b0efb60",
+  "subject": "tank sc49: naked cooldown no-fire is H versus sc1 on 84M (NO-GO_HARM) (#196)",
+  "fetched_after_the_rate": true,
+  "note": "Fetched after the rate. This docs branch was not rebased onto it. This cycle did not merge, review, comment, contact the sc49 agent, or read that diff into the rate. SEED_REGISTRY.json was not edited. Stream 84000000 was not reserved. Stream 83000000 was not reopened."
+ },
+ "rule_lock_commit": "4d750f171670f052113151531f0b9b9371267ef3",
+ "rule_lock_file": "docs/tank/traces/2026-11-11_00hkt_rule_lock.json",
+ "decision": "KEEP",
+ "decided": true,
+ "tip_change": false,
+ "submitted": false,
+ "poker_mutation": false,
+ "weight_space": false,
+ "new_design_opened": false,
+ "sc49_contacted": false,
+ "seed_registry_edited": false,
+ "stream_84000000_reserved_or_consumed_here": false,
+ "stream_83000000_reopened": false,
+ "test_gate_overall": "PASS",
+ "main_eligible": true,
+ "live_improvement": false,
+ "tip": false,
+ "why": "The fresh MAIN window from 2026-11-10T08:20:30.283098Z through a2f2f82c has 93 hash-verified sc1 jobs. Decision faults are 0 and our outcome faults are 0, including the nine succeeded jobs hashed after the freeze. No succeeded export in that set has a source hash other than ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf. Job 09b34089 has outcome faults [0, 0, 6, 0]; our seat is 1 and that seat's count is 0. The isolated point rating is 2340 against refit v7 at 2110. The one-sided 90% lower bound of (v7 - fresh) is -540 on seed 7 and -620 on seed 11. n is at least 50, the point rating is above refit v7, and both bounds are below 0, so Rule B does not fire and sc1 stays. TESTv6/sc45 on the new window is G0 PASS, G1 PASS (n=94), G2 PASS (bounds -340 and -320), G3 PASS (Rule B does not fire). Overall PASS. That is MAIN-eligible. This cycle does not tip. A G2 pass is not a live improvement: the reverse bounds of (sc45 - sc1) are -160 and -230. The locked first post-tip score in docs/tank/release/sc45_main_candidate.json was not edited.",
+ "what": "Docs only. tank/runscript.js and poker/runscript.js were not edited. The locked sc45, sc43, and sc35 gate files were not edited. SEED_REGISTRY.json was not edited. MAIN and TEST were not tipped. The sc49 agent bc-b21f28f7 was not contacted. Open FAIL, dig, and plan PRs were left open, including poker #125, #194, and draft #177. origin/main moved to the sc49 squash 83d164c during this cycle. This branch was not rebased onto it.",
+ "rule": {
+  "locked_before_the_rate": true,
+  "text": "Keep sc1 unless a decision fault, an outcome fault, or a source hash other than ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf shows up on a succeeded MAIN tank export in the fresh window, or that window has at least 50 jobs, its isolated point rating is below refit v7, and the one-sided 90% lower bound of (v7 - fresh) is above 0 on isolated seeds 7 and 11. The four-block call, the fixed s = 1000 call, and the frozen 2130 hold are sensitivity only. The preregistered first-50 gate stays v7 2120 versus sc1 3200.",
+  "fired": false,
+  "clauses": {
+   "hash_or_fault_break": false,
+   "n_at_least_50": true,
+   "point_below_refit_v7": false,
+   "v7_minus_fresh_lb_above_0_both_seeds": false
+  },
+  "after_freeze_included_in_the_hash_clause": true,
+  "after_freeze_included_in_the_bootstrap": false
+ },
+ "fresh_window": {
+  "lo_inclusive": "2026-11-10T08:20:30.283098+00:00",
+  "first_id": "bf6a65a0-63f5-41e0-a6d2-6e45806af3d3",
+  "hi_inclusive": "2026-11-10T16:00:12.725312+00:00",
+  "last_id": "a2f2f82c-3a63-4750-8240-83a222fb60a2",
+  "n_succeeded_in_rate": 93,
+  "ordinals_in_rate": [
+   1186,
+   1278
+  ],
+  "excludes_prior_rated_through": "57300544-af0f-4b26-89ca-253031043f18",
+  "freeze_marked_at": "2026-11-10T16:03:35.798855+00:00",
+  "freeze_x_request_id": "a232577939a148329b4f409ab90a0473",
+  "freeze_page_total": 7862,
+  "hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "speech": [
+   "sc1"
+  ],
+  "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+  "decision_faults": 0,
+  "outcome_faults": 0,
+  "export_complete": true,
+  "bad": [],
+  "previously_unhashed_8050b829_now_inside": "8050b829-9f98-4e0e-9b53-934410870e78"
+ },
+ "platform_failed_not_in_rate": [],
+ "longest_succeeded_gaps_seconds": [
+  {
+   "seconds": 331.131926,
+   "before": "5f7d34b8-1963-4e66-b22e-05325b9f266f",
+   "after": "cffc5697-7ac4-40bb-b238-f35a314844cc"
+  },
+  {
+   "seconds": 325.947324,
+   "before": "b57049e6-3fc4-4930-b7a1-e3ece0f0daf2",
+   "after": "55fe9c11-e2fc-4e2d-b35a-c643ec2779d8"
+  },
+  {
+   "seconds": 324.932591,
+   "before": "7245af43-3f15-467e-80fd-68cd43fc40c6",
+   "after": "76e15aa0-536a-4a5e-90e1-8b49b84dfca8"
+  },
+  {
+   "seconds": 324.682514,
+   "before": "ed5105f7-7b2b-4ee3-bbe4-0e62a0864ab1",
+   "after": "b1a28326-0bcb-4c53-8e21-97d0a68de509"
+  },
+  {
+   "seconds": 324.111235,
+   "before": "440cedc6-32cc-47f9-9518-d371fdf1f596",
+   "after": "85f83f5f-a80a-4fab-9050-163ea2d1b300"
+  }
+ ],
+ "tail_recheck": {
+  "id": "57300544-af0f-4b26-89ca-253031043f18",
+  "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "speech": [
+   "sc1"
+  ],
+  "training_file_sha256": "9ec7421fe4cd913c25222f3e5dbf17eb55b05c26c637eb5ac041e8db68e4340f",
+  "sha_match": true,
+  "fault_rows": 0,
+  "our_outcome_faults": 0,
+  "export_complete": true,
+  "early_naked_center": false,
+  "training_x_request_id": "7f4ee9d1f41e4fa9a5a822e4ddb1bfb9"
+ },
+ "carried_file_sha_matched": [
+  {
+   "id": "bf6a65a0-63f5-41e0-a6d2-6e45806af3d3",
+   "match": true,
+   "got": "a3a0a3a91bec951de23528846a96071b5043bc4104895f757ca35f2fcab9dfc3",
+   "early": false,
+   "place": 1,
+   "speech": [
+    "sc1"
+   ]
+  },
+  {
+   "id": "b3b07c26-67f1-4b73-8e26-94d9379f60f6",
+   "match": true,
+   "got": "c4e7595b4574d58e123cce930ca4dd5481c3a398968ac7411462c8d0c4e12272",
+   "early": true,
+   "place": 3,
+   "speech": [
+    "sc1"
+   ]
+  },
+  {
+   "id": "aae5ec95-6d4c-4844-adde-c7fc76cc79a3",
+   "match": true,
+   "got": "15aff3a756302bf3c7633821b943ec6cea84579a83f25ea2950356777b9e25eb",
+   "early": true,
+   "place": 4,
+   "speech": [
+    "sc1"
+   ]
+  },
+  {
+   "id": "b04735b1-9990-4667-a2b4-bf0e5727d7c2",
+   "match": true,
+   "got": "c0017c70ee5e54c45f633260a3dd2e8d9239d24573b0b8e4de5555b5febb37ce",
+   "early": false,
+   "place": 4,
+   "speech": [
+    "sc45"
+   ]
+  },
+  {
+   "id": "18af98a8-e1b7-4cd3-99ba-9575c7adb706",
+   "match": true,
+   "got": "f0af8f73fc52b0290f9dd2a10d381dd5905ec3fa53799dba9db5a225a2abba7d",
+   "early": false,
+   "place": 4,
+   "speech": [
+    "sc45"
+   ]
+  },
+  {
+   "id": "753cdd76-2357-453b-8941-90125ac5c910",
+   "match": true,
+   "got": "2dd430ee9bb586768a2ab80db6d78d28b8be52139b8e3bc9b4c4283e9ab5d6d2",
+   "early": false,
+   "place": 1,
+   "speech": [
+    "sc45"
+   ]
+  },
+  {
+   "id": "d6b60e1a-8189-46db-a98c-1440830cd8da",
+   "match": true,
+   "got": "0a8fed7eb3c6a9dc8619a59f9c92d8f177f63d030c426570faaa3bbccb6d8c35",
+   "early": false,
+   "place": 2,
+   "speech": [
+    "sc45"
+   ]
+  }
+ ],
+ "shared_match_redownload": {
+  "what": "Nine job ids are on both the MAIN and TEST pages. The collector wrote both accounts to one directory, so the later TEST download replaced the MAIN export. Ratings use the job result and the leaderboard, not the export. Those nine were downloaded again with the MAIN key. The repaired files hash to sc1, speech sc1, decision faults 0. The match rows use the re-download request ids.",
+  "ids": [
+   "34806e5d-1600-414e-aa93-90be6c1d9986",
+   "4fbd80bc-ab47-47a3-adad-6326f0c529bf",
+   "5385f047-67fe-4044-8a4e-447afd7c2fcc",
+   "680cbb1b-f403-49ed-a633-b1bc98b9843a",
+   "94f62484-c13b-4ff0-beb9-7e50ddd1700a",
+   "a2f2f82c-3a63-4750-8240-83a222fb60a2",
+   "b3b8717f-03e2-4ae6-8169-5736306b1c0d",
+   "b700e726-cd03-4530-b823-ac341d429eaf",
+   "e82b5391-b21e-4d7c-be1d-b5e8c9fdf1c3"
+  ],
+  "counted_once_per_block": true
+ },
+ "after_freeze_hashed_not_in_bootstrap": [
+  {
+   "ordinal": 1279,
+   "id": "14732665-5e90-46e7-be08-f9957b8cf5d3",
+   "created_at": "2026-11-10T16:05:11.875757+00:00",
+   "place": 3,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "speech": [
+    "sc1"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "3593562a19907d5711a693483075925b2b4d51028cbf39c4031759b5d3906eba",
+   "early_naked_center": true,
+   "starred_center_cooldown": false,
+   "first_death_tick": 194,
+   "skillCd": 31,
+   "death_commands": "turn turn go"
+  },
+  {
+   "ordinal": 1280,
+   "id": "943a7fbe-ad63-4bde-8d26-64dea4112d31",
+   "created_at": "2026-11-10T16:10:24.047430+00:00",
+   "place": 2,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "speech": [
+    "sc1"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "1ca364b8d256cefc98779ed409efc7a83f6ece309e15a6a5b284d4a624301c84",
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "first_death_tick": 115,
+   "skillCd": 68,
+   "death_commands": "turn go"
+  },
+  {
+   "ordinal": 1281,
+   "id": "990ddb34-19f0-4634-bc4d-d578609b406b",
+   "created_at": "2026-11-10T16:15:09.180065+00:00",
+   "place": 3,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "speech": [
+    "sc1"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "8c84fa3032100fa58c3c4cbdd59d4a905ef90c4b041d24199b4bc67f511cba04",
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "first_death_tick": 129,
+   "skillCd": 63,
+   "death_commands": "turn go"
+  },
+  {
+   "ordinal": 1282,
+   "id": "fbd1bc8a-0419-40fa-9d9a-1fc0baf487f5",
+   "created_at": "2026-11-10T16:20:23.983346+00:00",
+   "place": 1,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "speech": [
+    "sc1"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "24ea8c6d339e9667f56fa9d915d002ec51ab11b28f5d311a51bcdf66595d715c",
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "first_death_tick": 470,
+   "skillCd": 10,
+   "death_commands": "turn go"
+  },
+  {
+   "ordinal": 1283,
+   "id": "5a711ff8-bda4-40e4-85db-ea9da79a0bea",
+   "created_at": "2026-11-10T16:25:05.228530+00:00",
+   "place": 2,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "speech": [
+    "sc1"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "ad516b89a5d97aecec105c8e53794f77cb5c9e8e190c7ef579098e627664e34d",
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "first_death_tick": 290,
+   "skillCd": 73,
+   "death_commands": "turn turn go"
+  },
+  {
+   "ordinal": 1284,
+   "id": "09b34089-fcd1-4fbc-8c48-bfa37ab6a250",
+   "created_at": "2026-11-10T16:30:33.471188+00:00",
+   "place": 4,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "speech": [
+    "sc1"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "1ecd7246f0852f652aaff6f2fa92c89b402e86ed8e8445aa0e3cce39a90c501e",
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "first_death_tick": 257,
+   "skillCd": 56,
+   "death_commands": "aim fire"
+  },
+  {
+   "ordinal": 1285,
+   "id": "1745b709-80fe-47e8-a37f-c3fde95af808",
+   "created_at": "2026-11-10T16:35:04.888813+00:00",
+   "place": 3,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "speech": [
+    "sc1"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "96bfb3210d9374540cd60700d3aa894918cb526606da66bbb0a7a3f49e27e384",
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "first_death_tick": 218,
+   "skillCd": 10,
+   "death_commands": "go"
+  },
+  {
+   "ordinal": 1286,
+   "id": "9c98c2af-4121-471c-943a-de53aa3e5e8f",
+   "created_at": "2026-11-10T16:40:31.821948+00:00",
+   "place": 4,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "speech": [
+    "sc1"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "0ba7612641f62eb9bc1b1e5f9cb9265064504be7cd3201195ee655dbe9a3be84",
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "first_death_tick": 411,
+   "skillCd": 101,
+   "death_commands": "turn turn go"
+  },
+  {
+   "ordinal": 1287,
+   "id": "d1928801-2782-495f-a7b9-c19f74266916",
+   "created_at": "2026-11-10T16:45:07.436146+00:00",
+   "place": 3,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "speech": [
+    "sc1"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "0d0bdb6acc132546ad38fca1f05911aae06fb6e7c6778f1005a12b450ee8de2c",
+   "early_naked_center": true,
+   "starred_center_cooldown": false,
+   "first_death_tick": 119,
+   "skillCd": 71,
+   "death_commands": "turn go"
+  }
+ ],
+ "opponent_outcome_faults_not_ours": {
+  "id": "09b34089-fcd1-4fbc-8c48-bfa37ab6a250",
+  "outcome_faults_by_seat": [
+   0,
+   0,
+   6,
+   0
+  ],
+  "our_seat": 1,
+  "our_outcome_faults": 0,
+  "opponent_seat_with_6": 2,
+  "note": "Seat 2 is an opponent. The export's decision fault rows are 0. This is not a MAIN outcome fault."
+ },
+ "not_hashed": [
+  {
+   "id": "afdf91be-8c59-4922-a106-935672ab594a",
+   "created_at": "2026-11-10T16:50:22.657670+00:00",
+   "account": "main",
+   "game": "tank",
+   "status_at_closing_me": "completed",
+   "closing_me_at": "2026-11-10T16:53:20.989403+00:00",
+   "note": "Created after the 16:47 refresh. Not downloaded. Not in the bootstrap. Not the next window start."
+  },
+  {
+   "id": "cb580957-aabc-4da8-950e-c527e4327380",
+   "created_at": "2026-11-10T16:50:22.657670+00:00",
+   "account": "test",
+   "game": "tank",
+   "status_at_closing_me": "completed",
+   "closing_me_at": "2026-11-10T16:53:21.845680+00:00",
+   "note": "Created after the 16:47 refresh. Not downloaded."
+  }
+ ],
+ "next_fresh_window_start": {
+  "created_at": "2026-11-10T16:05:11.875757+00:00",
+  "id": "14732665-5e90-46e7-be08-f9957b8cf5d3",
+  "rule": "The next cycle's fresh window starts at this job, the first succeeded MAIN job after the in-rate end. The nine hashed-after-freeze jobs are the start of that window. The closing 16:50 round was not hashed and is not the start."
+ },
+ "arithmetic": {
+  "module": "tank.scripted.live from 33e3171002a154a945d362228be1a3d98d2f07d5",
+  "live_py_diff_vs_33e31710": "empty",
+  "bootstraps": 300,
+  "scale_s": 975.0,
+  "scale_pairs": 8417,
+  "scale_jobs": 1403,
+  "isolated_draw_order": "v7 then fresh, jobs created_at ascending",
+  "ci90_index": "sorted[floor(0.05 n)] and sorted[floor(0.95 n)-1]",
+  "one_sided_90_index": "floor(0.10 n)",
+  "decision_statistic": "isolated two-block, not four-block",
+  "cross_check_live_rate_seed7": {
+   "scale_s": 975.0,
+   "jobs": 1403,
+   "blocks": {
+    "v7": {
+     "entry": "jacky-wong9273",
+     "window": [
+      "2026-11-06T00:55:03.223805+00:00",
+      "2026-11-06T05:05:03.030117+00:00"
+     ],
+     "n": 50,
+     "mean_place": 2.38,
+     "rating": 2110.0,
+     "ci90": [
+      1750.0,
+      2480.0
+     ]
+    },
+    "fresh": {
+     "entry": "jacky-wong9273",
+     "window": [
+      "2026-11-10T08:20:30.283098+00:00",
+      "2026-11-10T16:00:12.725313+00:00"
+     ],
+     "n": 93,
+     "mean_place": 2.4623655913978495,
+     "rating": 2340.0,
+     "ci90": [
+      2080.0,
+      2570.0
+     ],
+     "vs_v7": {
+      "diff": 230.0,
+      "lower90_one_sided": -140.0,
+      "pass": false
+     }
+    }
+   }
+  },
+  "live_rate_matches_isolated_seed7": true,
+  "replay_of_16hkt": {
+   "board": "docs/tank/traces/2026-11-10_16hkt_board.json",
+   "jobs": 1310,
+   "scale_s": 975.0,
+   "seed": 7,
+   "v7": 2120.0,
+   "v7_ci90": [
+    1750.0,
+    2510.0
+   ],
+   "fresh_n": 94,
+   "fresh": 2220.0,
+   "fresh_ci90": [
+    1980.0,
+    2450.0
+   ],
+   "lb90_fresh_minus_v7": -280.0,
+   "matches_the_stored_16hkt_keep": true
+  },
+  "v7_block": {
+   "first": "b2f7cad3-33bb-455e-8427-45f9361bc6f4",
+   "last": "6d317fa3-ba47-40b6-b9fc-db681c35e6b3",
+   "n": 50
+  },
+  "b1_block": {
+   "first": "a43808fe-c163-434e-9aea-5317b17b9e72",
+   "last": "5f5aaa58-251d-4217-a66b-1b427ba0d98a",
+   "n": 50
+  },
+  "sc1_all_n": 1278,
+  "recorded_first50_gate_unchanged": {
+   "v7": 2120,
+   "sc1": 3200
+  }
+ },
+ "isolated": {
+  "7": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2110.0,
+    "ci90": [
+     1750.0,
+     2480.0
+    ]
+   },
+   "fresh": {
+    "n": 93,
+    "mean_place": 2.4623655913978495,
+    "rating": 2340.0,
+    "ci90": [
+     2080.0,
+     2570.0
+    ],
+    "diff_point_minus_v7": 230.0,
+    "lb90_this_minus_v7": -140.0,
+    "lb90_v7_minus_this": -540.0
+   },
+   "constant_2130": {
+    "lower90_fresh_minus_hold": 20.0,
+    "lower90_hold_minus_fresh": -400.0,
+    "fresh_point": 2340.0,
+    "delta_vs_hold": 210.0
+   }
+  },
+  "11": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2110.0,
+    "ci90": [
+     1670.0,
+     2470.0
+    ]
+   },
+   "fresh": {
+    "n": 93,
+    "mean_place": 2.4623655913978495,
+    "rating": 2340.0,
+    "ci90": [
+     2110.0,
+     2590.0
+    ],
+    "diff_point_minus_v7": 230.0,
+    "lb90_this_minus_v7": -120.0,
+    "lb90_v7_minus_this": -620.0
+   },
+   "constant_2130": {
+    "lower90_fresh_minus_hold": 30.0,
+    "lower90_hold_minus_fresh": -400.0,
+    "fresh_point": 2340.0,
+    "delta_vs_hold": 210.0
+   }
+  }
+ },
+ "sensitivity_only": {
+  "s1000": {
+   "7": {
+    "v7": {
+     "n": 50,
+     "mean_place": 2.38,
+     "rating": 2110.0,
+     "ci90": [
+      1750.0,
+      2490.0
+     ]
+    },
+    "fresh": {
+     "n": 93,
+     "mean_place": 2.4623655913978495,
+     "rating": 2340.0,
+     "ci90": [
+      2070.0,
+      2580.0
+     ],
+     "diff_point_minus_v7": 230.0,
+     "lb90_this_minus_v7": -160.0,
+     "lb90_v7_minus_this": -550.0
+    },
+    "constant_2130": {
+     "lower90_fresh_minus_hold": 20.0,
+     "lower90_hold_minus_fresh": -410.0,
+     "fresh_point": 2340.0,
+     "delta_vs_hold": 210.0
+    }
+   },
+   "11": {
+    "v7": {
+     "n": 50,
+     "mean_place": 2.38,
+     "rating": 2110.0,
+     "ci90": [
+      1670.0,
+      2480.0
+     ]
+    },
+    "fresh": {
+     "n": 93,
+     "mean_place": 2.4623655913978495,
+     "rating": 2340.0,
+     "ci90": [
+      2110.0,
+      2590.0
+     ],
+     "diff_point_minus_v7": 230.0,
+     "lb90_this_minus_v7": -130.0,
+     "lb90_v7_minus_this": -630.0
+    },
+    "constant_2130": {
+     "lower90_fresh_minus_hold": 30.0,
+     "lower90_hold_minus_fresh": -400.0,
+     "fresh_point": 2340.0,
+     "delta_vs_hold": 210.0
+    }
+   }
+  },
+  "four_block": {
+   "7": {
+    "v7": {
+     "n": 50,
+     "mean_place": 2.38,
+     "rating": 2110.0,
+     "ci90": [
+      1760.0,
+      2470.0
+     ]
+    },
+    "b1": {
+     "n": 50,
+     "mean_place": 1.74,
+     "rating": 3270.0,
+     "ci90": [
+      2910.0,
+      3690.0
+     ],
+     "diff_point_minus_v7": 1160.0,
+     "lb90_this_minus_v7": 770.0,
+     "lb90_v7_minus_this": -1630.0
+    },
+    "sc1_all": {
+     "n": 1278,
+     "mean_place": 2.4906103286384975,
+     "rating": 2330.0,
+     "ci90": [
+      2270.0,
+      2410.0
+     ],
+     "diff_point_minus_v7": 220.0,
+     "lb90_this_minus_v7": -20.0,
+     "lb90_v7_minus_this": -520.0
+    },
+    "fresh": {
+     "n": 93,
+     "mean_place": 2.4623655913978495,
+     "rating": 2340.0,
+     "ci90": [
+      2120.0,
+      2600.0
+     ],
+     "diff_point_minus_v7": 230.0,
+     "lb90_this_minus_v7": -70.0,
+     "lb90_v7_minus_this": -560.0
+    }
+   },
+   "11": {
+    "v7": {
+     "n": 50,
+     "mean_place": 2.38,
+     "rating": 2110.0,
+     "ci90": [
+      1670.0,
+      2440.0
+     ]
+    },
+    "b1": {
+     "n": 50,
+     "mean_place": 1.74,
+     "rating": 3270.0,
+     "ci90": [
+      2910.0,
+      3740.0
+     ],
+     "diff_point_minus_v7": 1160.0,
+     "lb90_this_minus_v7": 740.0,
+     "lb90_v7_minus_this": -1620.0
+    },
+    "sc1_all": {
+     "n": 1278,
+     "mean_place": 2.4906103286384975,
+     "rating": 2330.0,
+     "ci90": [
+      2270.0,
+      2390.0
+     ],
+     "diff_point_minus_v7": 220.0,
+     "lb90_this_minus_v7": -60.0,
+     "lb90_v7_minus_this": -560.0
+    },
+    "fresh": {
+     "n": 93,
+     "mean_place": 2.4623655913978495,
+     "rating": 2340.0,
+     "ci90": [
+      2100.0,
+      2590.0
+     ],
+     "diff_point_minus_v7": 230.0,
+     "lb90_this_minus_v7": -90.0,
+     "lb90_v7_minus_this": -620.0
+    }
+   }
+  },
+  "duplicate_name_matches_dropped_scale_not_refit": {
+   "names": {
+    "test1": [
+     {
+      "rank": 44,
+      "rating": 3013.23
+     },
+     {
+      "rank": 258,
+      "rating": 1559.65
+     }
+    ],
+    "test2": [
+     {
+      "rank": 166,
+      "rating": 2181.09
+     },
+     {
+      "rank": 261,
+      "rating": 1536.34
+     }
+    ],
+    "Kenny && DSH": [
+     {
+      "rank": 220,
+      "rating": 1907.33
+     },
+     {
+      "rank": 286,
+      "rating": 1000.0
+     }
+    ],
+    "baseline": [
+     {
+      "rank": 52,
+      "rating": 2980.85
+     },
+     {
+      "rank": 297,
+      "rating": 602.65
+     }
+    ]
+   },
+   "v7_dropped": [
+    "8723b428-3416-4e89-a705-160347de41ad",
+    "b6da477b-b262-40b8-a6e8-ef0008faf759",
+    "308059c5-94f1-4bd0-a769-d4020ce1ba29",
+    "07abae13-4bcb-4507-a1d5-c7345eaf773f",
+    "1a8319e5-e508-41fe-872f-a27db7a45cf1",
+    "86d90284-4915-4b42-aa67-58f0837b9ac9"
+   ],
+   "fresh_dropped": [
+    "60ff1ae6-0c7d-4cd8-9160-8eac33a2e978",
+    "564354e0-05ed-4a60-9244-14ab31ef022b",
+    "66fe4c18-d5f0-4fb7-959d-ee59517bf3c0"
+   ],
+   "rate": {
+    "7": {
+     "v7": {
+      "n": 44,
+      "mean_place": 2.4318181818181817,
+      "rating": 2060.0,
+      "ci90": [
+       1610.0,
+       2450.0
+      ]
+     },
+     "fresh": {
+      "n": 90,
+      "mean_place": 2.4444444444444446,
+      "rating": 2370.0,
+      "ci90": [
+       2140.0,
+       2590.0
+      ],
+      "diff_point_minus_v7": 310.0,
+      "lb90_this_minus_v7": -90.0,
+      "lb90_v7_minus_this": -680.0
+     }
+    },
+    "11": {
+     "v7": {
+      "n": 44,
+      "mean_place": 2.4318181818181817,
+      "rating": 2060.0,
+      "ci90": [
+       1680.0,
+       2510.0
+      ]
+     },
+     "fresh": {
+      "n": 90,
+      "mean_place": 2.4444444444444446,
+      "rating": 2370.0,
+      "ci90": [
+       2150.0,
+       2610.0
+      ],
+      "diff_point_minus_v7": 310.0,
+      "lb90_this_minus_v7": -100.0,
+      "lb90_v7_minus_this": -670.0
+     }
+    }
+   }
+  },
+  "note": "The four-block call, s = 1000, the frozen 2130 hold, and the duplicate-name drop are not the decision. This board's first 50 rates 3270. That is a refit of the recorded 3200, not a new victory. The positive lower bound of (fresh - 2130) is not a victory and is not the decision statistic."
+ },
+ "opponent_means": {
+  "v7": {
+   "mean": 1955.5012,
+   "n": 150
+  },
+  "sc1_all": {
+   "mean": 2322.9034611371935,
+   "n": 3834
+  },
+  "fresh": {
+   "mean": 2290.3934050179214,
+   "n": 279
+  },
+  "test": {
+   "mean": 2303.3893617021276,
+   "n": 282
+  },
+  "contemp": {
+   "mean": 2290.3934050179214,
+   "n": 279
+  }
+ },
+ "by_place_fresh": {
+  "1": {
+   "n": 23,
+   "mean_stars": 8.08695652173913,
+   "mean_kills": 3.347826086956522,
+   "mean_deaths": 1.4782608695652173,
+   "mean_score": 29.26086956521739,
+   "early_naked": 3,
+   "starred_center": 6,
+   "mean_first_death_tick": 436.59090909090907,
+   "n_with_death": 22,
+   "n_never_died": 1,
+   "mean_rejected": 12.956521739130435,
+   "mean_opp_rating": 2280.5014492753626
+  },
+  "2": {
+   "n": 28,
+   "mean_stars": 5.571428571428571,
+   "mean_kills": 2.5714285714285716,
+   "mean_deaths": 1.9285714285714286,
+   "mean_score": 21.0,
+   "early_naked": 5,
+   "starred_center": 9,
+   "mean_first_death_tick": 361.7857142857143,
+   "n_with_death": 28,
+   "n_never_died": 0,
+   "mean_rejected": 13.535714285714286,
+   "mean_opp_rating": 2276.5901190476193
+  },
+  "3": {
+   "n": 18,
+   "mean_stars": 3.9444444444444446,
+   "mean_kills": 1.6111111111111112,
+   "mean_deaths": 1.9444444444444444,
+   "mean_score": 14.833333333333334,
+   "early_naked": 6,
+   "starred_center": 5,
+   "mean_first_death_tick": 285.77777777777777,
+   "n_with_death": 18,
+   "n_never_died": 0,
+   "mean_rejected": 10.833333333333334,
+   "mean_opp_rating": 2291.7344444444443
+  },
+  "4": {
+   "n": 24,
+   "mean_stars": 2.4583333333333335,
+   "mean_kills": 0.9583333333333334,
+   "mean_deaths": 2.0,
+   "mean_score": 9.791666666666666,
+   "early_naked": 9,
+   "starred_center": 11,
+   "mean_first_death_tick": 213.375,
+   "n_with_death": 24,
+   "n_never_died": 0,
+   "mean_rejected": 9.041666666666666,
+   "mean_opp_rating": 2314.97125
+  }
+ },
+ "counts": {
+  "early_naked_center": 23,
+  "starred_center_cooldown": 31,
+  "early_commands": {
+   "turn turn go": 4,
+   "turn go": 10,
+   "fire": 6,
+   "aim fire": 2,
+   "wait wait": 1
+  },
+  "early_skillCd_zero": 1,
+  "starred_skillCd_zero": 0,
+  "starred_skillCd_sum": 1829,
+  "other_death_before_tick_400": 10
+ },
+ "missing_opponent_ratings": [],
+ "replay_states": {
+  "default": "not_fetched",
+  "descriptor_fetched": [
+   "b79a8eb9-258b-4c6b-9602-5615d9176a90",
+   "aae5ec95-6d4c-4844-adde-c7fc76cc79a3",
+   "8050b829-9f98-4e0e-9b53-934410870e78",
+   "124bbb4b-95da-4442-a867-14aa2bdf44eb"
+  ],
+  "chunk_bodies_downloaded": false
+ },
+ "pages": {
+  "main_freeze": {
+   "http": 200,
+   "x_request_id": "a232577939a148329b4f409ab90a0473",
+   "date": "Tue, 10 Nov 2026 16:03:35 GMT",
+   "fetched_at": "2026-11-10T16:03:35.798855+00:00",
+   "bytes": 83552,
+   "offset": 0,
+   "n": 100,
+   "total": 7862,
+   "keys": [
+    "items",
+    "total"
+   ],
+   "newest": "2026-11-10T16:00:12.725312+00:00",
+   "oldest": "2026-11-10T07:45:08.011278+00:00",
+   "statuses": {
+    "succeeded": 100
+   }
+  },
+  "test_freeze": {
+   "http": 200,
+   "x_request_id": "3dfbc6af51f4412495a9917a5f38da7f",
+   "date": "Tue, 10 Nov 2026 16:03:41 GMT",
+   "fetched_at": "2026-11-10T16:03:41.126765+00:00",
+   "bytes": 83313,
+   "offset": 0,
+   "n": 100,
+   "total": 7609,
+   "keys": [
+    "items",
+    "total"
+   ],
+   "newest": "2026-11-10T16:00:12.725312+00:00",
+   "oldest": "2026-11-10T07:45:12.489468+00:00",
+   "statuses": {
+    "succeeded": 100
+   }
+  },
+  "main_refresh": {
+   "http": 200,
+   "x_request_id": "ee68ebec59634427ac7759a79db5dfae",
+   "date": "Tue, 10 Nov 2026 16:47:31 GMT",
+   "fetched_at": "2026-11-10T16:47:31.741470+00:00",
+   "bytes": 83572
+  },
+  "test_refresh": {
+   "http": 200,
+   "x_request_id": "24d1498845704ae6be91fc06ff87df80",
+   "date": "Tue, 10 Nov 2026 16:47:36 GMT",
+   "fetched_at": "2026-11-10T16:47:35.779233+00:00",
+   "bytes": 83314
+  }
+ },
+ "versions": {
+  "main_tank_v8": {
+   "http": 200,
+   "x_request_id": "3ef10122b1114077a311ed8586445b29",
+   "fetched_at": "2026-11-10T16:03:06.899827+00:00",
+   "source_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "source_bytes": 17027,
+   "created_at": "2026-11-06T05:01:05.564344+00:00",
+   "matches_tank_runscript": true
+  },
+  "main_tank_v11": {
+   "http": 404,
+   "x_request_id": "640fb846fae24f309767d7980825b30a",
+   "fetched_at": "2026-11-10T16:03:07.836505+00:00",
+   "message_en": "Not found."
+  },
+  "test_tank_v6": {
+   "http": 200,
+   "x_request_id": "68c53395747b4ce083a1719b4f9321b9",
+   "fetched_at": "2026-11-10T16:03:11.768183+00:00",
+   "source_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "source_bytes": 17631,
+   "created_at": "2026-11-10T01:08:11.926767+00:00",
+   "matches_sc45_js": true
+  }
+ },
+ "standings": {
+  "opening_me_main": {
+   "fetched_at": "2026-11-10T16:03:04.512671+00:00",
+   "x_request_id": "da31e9082b364497994a4ff46214fb03",
+   "version": {
+    "number": 8,
+    "code_hash_short": "ea180f6d482e",
+    "created_at": "2026-11-06T05:01:05.564344+00:00"
+   },
+   "standing": {
+    "rank": 141,
+    "rating": 2332.93,
+    "games": 7859,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 30,
+    "metric": {
+     "kind": "rating",
+     "value": 2332.93,
+     "unit": "rating"
+    }
+   },
+   "queue": {
+    "state": "idle",
+    "pending": 0
+   },
+   "round_match": {
+    "round_id": "c0cd92b2-cc6e-40e3-aa13-7de6dd647cf4",
+    "round_start_at": "2026-11-10T16:00:00+00:00",
+    "round_end_at": "2026-11-10T16:05:00+00:00",
+    "round_state": "running",
+    "state": "completed",
+    "reason_code": "completed",
+    "job_id": "a2f2f82c-3a63-4750-8240-83a222fb60a2",
+    "job_created_at": "2026-11-10T16:00:12.725312+00:00",
+    "assigned_at": "2026-11-10T16:00:12.725312+00:00",
+    "version": {
+     "number": 8,
+     "code_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+     "code_hash_short": "ea180f6d482e"
+    },
+    "role": 0,
+    "message": null,
+    "message_en": null
+   }
+  },
+  "opening_me_test": {
+   "fetched_at": "2026-11-10T16:03:05.725906+00:00",
+   "x_request_id": "81de849cf4b04d7b90719f322951baef",
+   "version": {
+    "number": 6,
+    "code_hash_short": "15409f8c0d5f",
+    "created_at": "2026-11-10T01:08:11.926767+00:00"
+   },
+   "standing": {
+    "rank": 140,
+    "rating": 2333.01,
+    "games": 7555,
+    "wins": null,
+    "losses": null,
+    "draws": null,
+    "provisional": false,
+    "win_rate_percent": 21,
+    "metric": {
+     "kind": "rating",
+     "value": 2333.01,
+     "unit": "rating"
+    }
+   },
+   "queue": {
+    "state": "idle",
+    "pending": 0
+   },
+   "round_match": {
+    "round_id": "c0cd92b2-cc6e-40e3-aa13-7de6dd647cf4",
+    "round_start_at": "2026-11-10T16:00:00+00:00",
+    "round_end_at": "2026-11-10T16:05:00+00:00",
+    "round_state": "running",
+    "state": "completed",
+    "reason_code": "completed",
+    "job_id": "a2f2f82c-3a63-4750-8240-83a222fb60a2",
+    "job_created_at": "2026-11-10T16:00:12.725312+00:00",
+    "assigned_at": "2026-11-10T16:00:12.725312+00:00",
+    "version": {
+     "number": 6,
+     "code_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+     "code_hash_short": "15409f8c0d5f"
+    },
+    "role": 0,
+    "message": null,
+    "message_en": null
+   }
+  },
+  "frozen_board_not_the_closing_read": {
+   "used_in_the_fit": true,
+   "own_row_on_this_snapshot": {
+    "rank": 141,
+    "rating": 2333.2,
+    "display_name": "jacky-wong9273"
+   },
+   "test_row_on_this_snapshot": {
+    "rank": 139,
+    "rating": 2344.41,
+    "display_name": "testing-jw2",
+    "is_mine_on_the_main_key": false
+   },
+   "fifth": {
+    "rank": 5,
+    "display_name": "\u7206\u4f60\u7f38",
+    "rating": 3727.94
+   },
+   "gap_main_to_fifth": 1394.74,
+   "gap_test_to_fifth": 1383.53,
+   "closing_read_not_used_in_the_fit": true
+  },
+  "closing_me_main": {
+   "fetched_at": "2026-11-10T16:53:20.989403+00:00",
+   "x_request_id": "da485a476d3b41798f956d15f21b6c00",
+   "item": {
+    "game": "tank",
+    "version": {
+     "number": 8,
+     "code_hash_short": "ea180f6d482e",
+     "created_at": "2026-11-06T05:01:05.564344+00:00"
+    },
+    "standing": {
+     "rank": 139,
+     "rating": 2344.79,
+     "games": 7869,
+     "wins": null,
+     "losses": null,
+     "draws": null,
+     "provisional": false,
+     "win_rate_percent": 30,
+     "metric": {
+      "kind": "rating",
+      "value": 2344.79,
+      "unit": "rating"
+     }
+    },
+    "queue": {
+     "state": "idle",
+     "pending": 0
+    },
+    "round": {
+     "state": "completed",
+     "round_state": "running",
+     "job_id": "afdf91be-8c59-4922-a106-935672ab594a",
+     "job_created_at": "2026-11-10T16:50:22.657670+00:00",
+     "reason_code": "completed"
+    }
+   }
+  },
+  "closing_me_test": {
+   "fetched_at": "2026-11-10T16:53:21.845680+00:00",
+   "x_request_id": "5bba3fb254154749a579475628a218c1",
+   "item": {
+    "game": "tank",
+    "version": {
+     "number": 6,
+     "code_hash_short": "15409f8c0d5f",
+     "created_at": "2026-11-10T01:08:11.926767+00:00"
+    },
+    "standing": {
+     "rank": 133,
+     "rating": 2388.51,
+     "games": 7565,
+     "wins": null,
+     "losses": null,
+     "draws": null,
+     "provisional": false,
+     "win_rate_percent": 21,
+     "metric": {
+      "kind": "rating",
+      "value": 2388.51,
+      "unit": "rating"
+     }
+    },
+    "queue": {
+     "state": "idle",
+     "pending": 0
+    },
+    "round": {
+     "state": "completed",
+     "round_state": "running",
+     "job_id": "cb580957-aabc-4da8-950e-c527e4327380",
+     "job_created_at": "2026-11-10T16:50:22.657670+00:00",
+     "reason_code": "completed"
+    }
+   }
+  },
+  "closing_board": {
+   "fifth": {
+    "rank": 5,
+    "display_name": "\u7206\u4f60\u7f38",
+    "rating": 3725.88
+   },
+   "own": {
+    "rank": 139,
+    "rating": 2344.79,
+    "is_mine": true,
+    "win_rate_percent": 30,
+    "page_x": "138f7428c799451bbc8d240d7d6a419d"
+   },
+   "test": {
+    "rank": 133,
+    "rating": 2388.51,
+    "is_mine": false,
+    "win_rate_percent": 21,
+    "page_x": "138f7428c799451bbc8d240d7d6a419d"
+   },
+   "gap_main_to_fifth": 1381.09,
+   "gap_test_to_fifth": 1337.37,
+   "rating_system": "openskill",
+   "settlement": "per_match",
+   "total": 300,
+   "pages": [
+    {
+     "offset": 0,
+     "http": 200,
+     "x_request_id": "8252072cfb4948ea92eae50ac10d93fe",
+     "fetched_at": "2026-11-10T16:53:23.017335+00:00",
+     "n": 30,
+     "total": 300
+    },
+    {
+     "offset": 30,
+     "http": 200,
+     "x_request_id": "16f640f668f744f9b75b15292aeac7dd",
+     "fetched_at": "2026-11-10T16:53:24.103557+00:00",
+     "n": 30,
+     "total": 300
+    },
+    {
+     "offset": 60,
+     "http": 200,
+     "x_request_id": "99f5f9539cbd4950a6e29c9de5a801b9",
+     "fetched_at": "2026-11-10T16:53:25.168639+00:00",
+     "n": 30,
+     "total": 300
+    },
+    {
+     "offset": 90,
+     "http": 200,
+     "x_request_id": "68464ce3c2bc49a79c3e81bd5c09db72",
+     "fetched_at": "2026-11-10T16:53:26.079715+00:00",
+     "n": 30,
+     "total": 300
+    },
+    {
+     "offset": 120,
+     "http": 200,
+     "x_request_id": "138f7428c799451bbc8d240d7d6a419d",
+     "fetched_at": "2026-11-10T16:53:27.139297+00:00",
+     "n": 30,
+     "total": 300
+    }
+   ],
+   "not_used_in_the_fit": true,
+   "matches_closing_me": true
+  },
+  "versus_16hkt_close": {
+   "prior_main_rank": 135,
+   "prior_main_rating": 2313.96,
+   "prior_gap": 1413.84,
+   "prior_fifth": "\u6211\u5514\u4fc2\u597d\u4f3c\u540c\u4f60\u597d\u719f",
+   "prior_fifth_rating": 3727.8,
+   "main_rank_delta_places": 4,
+   "main_rating_delta": 30.83,
+   "main_gap_delta": -32.75,
+   "prior_test_rank": 141,
+   "prior_test_rating": 2295.49,
+   "test_rank_delta_places": -8,
+   "test_rating_delta": 93.02,
+   "note": "Rank 135 to 139 is four places further from fifth. The rating is higher and the gap is narrower. That is a stalled mid-pack climb, not progress into the top five. The TEST row moved from rank 141 to 133. That board movement is not the reverse-G2 live-improvement test."
+  }
+ }
+}
