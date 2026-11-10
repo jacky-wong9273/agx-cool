@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-10 — sc45 dodge 0, confirmatory PASS (no tip)
+
+- **Why:** The line-exit family stayed open after sc40–sc42. sc43 is TEST version 5 with `repairSteps` 8, and sc44 was NO-GO_HARM with `turnAware` 0. sc45 leaves both axes. The only change from sc1 is `dodge` 1 to 0. The question was locked before any match on stream `80_000_000`.
+- **What changed:** `tank/scripted/candidates/sc45.js` (sha256 `15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9`, 17,631 bytes) is the sc1 bytes with speech `sc45` and `dodge` 0. `turnAware` stays 1, `dodgeShielded` stays 1, `repairSteps` stays 16, and `ammoSteps` stays 999. `tank/runscript.js` was not edited and is still sc1 `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf`. `poker/runscript.js` was not edited. MAIN was not tipped. TEST was not tipped. Nothing was posted. Nothing was merged. `closes_family` is false.
+- **Data-driven results:** 5400 paired seeds × 4 rotations, seed base `80000000`, z = 1.645, four workers, progress clock 4457 seconds, from `2026-11-09T23:23:01Z` to `2026-11-10T00:46:04Z`. Place mean 1.3798611111111112 versus sc1 1.4740972222222222. Delta −0.09423611111111112, SE 0.005979228678809892, lower bound −0.10407194228775339, upper bound −0.08440027993446884. Label **S+**. Errors 0, fallbacks 0. Command hashes differ on 20859/21600 rows. `incoming_cmd_hash` differs on the same 20859 rows. Outcome rows differ on 20237/21600. Dodge refusals 136314 (21156 rows). sc45 `dodge()` returns 0. sc1 `dodge()` returns 110964 (21156 rows). Naked refusals 100619. Shielded refusals 35695. Dodge mismatches 0. Early-naked flag down (upper bound −0.010105628090538776, 1102 versus 1402, McNemar p 2.2019991006567745e-09, margin 0.01). Stars delta +0.3772685185185185, lower bound +0.33723342120382327. Deaths delta −0.12643518518518518, upper bound −0.1148062358921151. Deaths are descriptive under the lock. The harness recomputation matches. Preregistration commit `4db9246c645f651a85ab88101c873d45e5129567`. Alignment commit `424df0e151264428767e8fae16c0a3a509f30a2d`. Preregistration sha256 `62d1d0906bc67534b70058b9ea763879d1f8c3c8b8f174c4528ba94cecc64c0b`. Full-file sha256 `4d45a90b8aacf4dd6e961d601bd11cdcde4217c3c2df805bb2cec49afd9d334e` (156,710,568 bytes). The committed rows are the JSONL shards. Status **PASS**. This measurement entry does not tip. PA may TEST-tip these bytes. MAIN stays sc1 version 8. TEST stays sc43 version 5.
+- **Traces:** `DIG_sc45.md`, `traces/sc45_2026-11-09/`.
+
 ### 2026-11-09 — sc44 turnAware 0, confirmatory NO-GO_HARM (no tip)
 
 - **Why:** sc43 changed the kit path budget and passed on stream `78_000_000`. sc44 leaves that lever alone. The only change from sc1 is the route planner, `turnAware` 1 to 0: BFS step-shortest instead of Dijkstra turn-cost. The question was locked before any match on stream `79_000_000`.
@@ -229,6 +236,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Tip | Job / match ids | Files | Used for |
 | --- | --- | --- | --- | --- |
+| 2026-11-10 | no tip; sc1 `ea180f6d482e` stays MAIN; TEST stays sc43 v5 | offline stream `80000000`, 5400 seeds, lock `4db9246c` | `DIG_sc45.md`, `traces/sc45_2026-11-09/` | sc45 place label S+ versus sc1 (delta −0.09423611111111112, upper bound −0.08440027993446884). Lever not null. PASS. Left for PA to TEST-tip. No post. |
 | 2026-11-09 | no tip; sc1 `ea180f6d482e` stays MAIN; TEST stays sc43 v5 `7696c1ab` | offline stream `79000000`, 5400 seeds, lock `3affda46` | `DIG_sc44.md`, `traces/sc44_2026-11-09/` | sc44 place label H versus sc1 (delta +0.08699074074074074, lower bound +0.07530360834749639). Lever not null. NO-GO_HARM. No post. |
 | 2026-11-09 | no tip; sc1 `ea180f6d482e` stays MAIN | offline stream `78000000`, 5400 seeds, lock `b164e47e` | `DIG_sc43.md`, `traces/sc43_2026-11-09/` | sc43 place label S+ versus sc1 (delta −0.03546296296296296, upper bound −0.02724572431212415). Lever not null. PASS. No post. |
 | 2026-11-10 | no tip; sc1 `ea180f6d482e` stays MAIN | offline stream `77000000`, 5400 seeds, lock `38d1f422` | `DIG_sc42.md`, `traces/sc42_2026-11-09/` | sc42 place label I versus sc1 (delta −0.0005092592592592592, upper bound +0.0044049585779227015). Lever not null. INCONCLUSIVE. No post. |
