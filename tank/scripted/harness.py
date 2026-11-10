@@ -204,6 +204,11 @@ class Bridge:
             "sc42_exit": int(res.get("sc42Exit") or 0),
             "sc42_banked_suppress": int(res.get("sc42BankedSuppress") or 0),
             "sc42_star_hold": int(res.get("sc42StarHold") or 0),
+            "sc47_predicate": int(res.get("sc47Predicate") or 0),
+            "sc47_star_skip": int(res.get("sc47StarSkip") or 0),
+            "sc47_hold_skip": int(res.get("sc47HoldSkip") or 0),
+            "sc47_cover_skip": int(res.get("sc47CoverSkip") or 0),
+            "sc47_leave_take": int(res.get("sc47LeaveTake") or 0),
             "route_calls": int(res.get("routeCalls") or 0),
             "route_bfs": int(res.get("routeBfs") or 0),
             "route_dijkstra": int(res.get("routeDijkstra") or 0),
@@ -464,6 +469,29 @@ class AimedLine:
         }
 
 
+def banked_cd_state(obs: dict) -> bool:
+    """State clause of the sc47 banked-CD leave predicate.
+
+    The candidate switch is ``P.bankedCdLeave``. This reads the observation
+    fields the gate reads: ``(stars|0) >= 1``, shield down, and ``skillCd > 0``.
+    sc1 has no switch, so the same ticks still enter ``leave_cmd_hash`` and the
+    two hashes compare. A count assignment does not select the tick.
+    """
+    me = obs.get("me") or {}
+    effects = me.get("effects") or {}
+    if effects.get("shield"):
+        return False
+    try:
+        stars = int(me.get("stars") or 0)
+    except (TypeError, ValueError):
+        stars = 0
+    try:
+        skill = float(me.get("skillCd") or 0)
+    except (TypeError, ValueError):
+        skill = 0.0
+    return stars >= 1 and skill > 0
+
+
 def aim_wait_length(out) -> int:
     """How many ``wait`` commands this decision already queued.
 
@@ -635,6 +663,18 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
     sc42_exit = [0] * 4
     sc42_banked_suppress = [0] * 4
     sc42_star_hold = [0] * 4
+    # Soft measure. sc47 banked-CD leave. Predicate counts onIdle entries where
+    # P.bankedCdLeave and the state clause hold. Star skip counts a star step
+    # that was not queued. Hold skip counts an inbound hold that was not queued.
+    # Cover skip counts a coverWait step that was not queued. Leave take counts
+    # a successful goFor to an unlined cell outside Chebyshev 4. None of them
+    # queues a command. leave_cmd_hash is separate: it folds the command step
+    # of every call whose observation meets the state clause, on both sides.
+    sc47_predicate = [0] * 4
+    sc47_star_skip = [0] * 4
+    sc47_hold_skip = [0] * 4
+    sc47_cover_skip = [0] * 4
+    sc47_leave_take = [0] * 4
     # Soft measure. route() runs the planner turnAware selects, then the other
     # planner, and returns the selected route. BFS is step-shortest. Dijkstra
     # is turn-cost. A split is a disagreement on existence, first direction,
@@ -666,6 +706,7 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
     cmd_hash = [hashlib.sha256() for _ in range(4)]
     incoming_cmd_hash = [hashlib.sha256() for _ in range(4)]
     skill_multi_cmd_hash = [hashlib.sha256() for _ in range(4)]
+    leave_cmd_hash = [hashlib.sha256() for _ in range(4)]
     recorded: dict[int, list] = {s: [] for s in record}
     recorded_cmds: dict[int, list] = {s: [] for s in record}
     while m.tick < m.max_ticks:
@@ -680,6 +721,7 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
             errors[seat] += int(err)
             saw_incoming = False
             saw_multi = False
+            saw_leave = banked_cd_state(obs)
             if meta:
                 approach_fires[seat] = int(meta["approach_fires"])
                 approach_decisions[seat] = int(meta["approach_decisions"])
@@ -781,6 +823,11 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 sc42_exit[seat] = int(meta["sc42_exit"])
                 sc42_banked_suppress[seat] = int(meta["sc42_banked_suppress"])
                 sc42_star_hold[seat] = int(meta["sc42_star_hold"])
+                sc47_predicate[seat] = int(meta["sc47_predicate"])
+                sc47_star_skip[seat] = int(meta["sc47_star_skip"])
+                sc47_hold_skip[seat] = int(meta["sc47_hold_skip"])
+                sc47_cover_skip[seat] = int(meta["sc47_cover_skip"])
+                sc47_leave_take[seat] = int(meta["sc47_leave_take"])
                 route_calls[seat] = int(meta["route_calls"])
                 route_bfs[seat] = int(meta["route_bfs"])
                 route_dijkstra[seat] = int(meta["route_dijkstra"])
@@ -818,6 +865,8 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 incoming_cmd_hash[seat].update(step.encode())
             if saw_multi:
                 skill_multi_cmd_hash[seat].update(step.encode())
+            if saw_leave:
+                leave_cmd_hash[seat].update(step.encode())
         cx = m.size // 2
         for s, t in enumerate(m.tanks):
             if not t.alive:
@@ -929,6 +978,7 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 "dodge_naked_refused": dodge_naked_refused[s],
                 "dodge_mismatch": dodge_mismatch[s],
                 "incoming_cmd_hash": incoming_cmd_hash[s].hexdigest()[:16],
+                "leave_cmd_hash": leave_cmd_hash[s].hexdigest()[:16],
                 "skill_threat_fired": skill_threat_fired[s],
                 "skill_threat_refused": skill_threat_refused[s],
                 "skill_threat_swallowed": skill_threat_swallowed[s],
@@ -962,6 +1012,11 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 "sc42_exit": sc42_exit[s],
                 "sc42_banked_suppress": sc42_banked_suppress[s],
                 "sc42_star_hold": sc42_star_hold[s],
+                "sc47_predicate": sc47_predicate[s],
+                "sc47_star_skip": sc47_star_skip[s],
+                "sc47_hold_skip": sc47_hold_skip[s],
+                "sc47_cover_skip": sc47_cover_skip[s],
+                "sc47_leave_take": sc47_leave_take[s],
                 "route_calls": route_calls[s],
                 "route_bfs": route_bfs[s],
                 "route_dijkstra": route_dijkstra[s],

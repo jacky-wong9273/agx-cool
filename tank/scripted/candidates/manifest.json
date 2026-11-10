@@ -183,6 +183,34 @@
    "budget_bar": "tip bar (3 s seat at 600 calls)",
    "budget_from": "docs/tank/traces/sc45_2026-11-09/budget.json",
    "ok": true
+  },
+  "sc47": {
+   "file": "tank/scripted/candidates/sc47.js",
+   "sha256": "81d27703761279ee2c0ec7905c3af7bdd4ac8497a2a404387aaf389f5aa14e15",
+   "bytes": 18759,
+   "source": "sc47",
+   "budget": {
+    "calls": 10039,
+    "throws": 0,
+    "mean_act_ms": 0.15868064757446232,
+    "max_act_ms": 2.676240999999635,
+    "seat_s_max": 0.6897090863999692,
+    "seat_s_at_600_calls": 0.46397793861445236,
+    "ok": true,
+    "platform_ok": true
+   },
+   "checks": {
+    "source": true,
+    "init": true,
+    "act": true,
+    "seat": true,
+    "seat_at_600_calls": true,
+    "bar_3s": true,
+    "no_throws": true
+   },
+   "budget_bar": "tip bar (3 s seat at 600 calls)",
+   "budget_from": "docs/tank/traces/sc47_2026-11-10/budget.json",
+   "ok": true
   }
  }
 }
