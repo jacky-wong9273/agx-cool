@@ -202,7 +202,17 @@ class Streams(unittest.TestCase):
         self.assertEqual(st[80_000_000], "confirmatory_consumed")
         self.assertEqual(st[81_000_000], "confirmatory_consumed")
         self.assertEqual(st[82_000_000], "confirmatory_consumed")
-        self.assertEqual(st[83_000_000], "reserved_confirmatory")
+        self.assertEqual(st[83_000_000], "confirmatory_consumed")
+        use83 = next(e["use"] for e in reg["bases"] if e["base"] == 83_000_000)
+        for token in (
+            "sc48 vs sc1",
+            "df4813293cf36aeae7a55057e7afaa164c730028",
+            "33a9ed7b56492cb36a6b36a0bc58f0dde092121f",
+            "65a85de4281585ce4e7632c581eab352ad8557465a670099893eb25b45723e2e",
+            "docs/tank/traces/sc48_2026-11-10/verdict.json",
+            "Primary label H",
+        ):
+            self.assertIn(token, use83)
         use82 = next(e["use"] for e in reg["bases"] if e["base"] == 82_000_000)
         for token in (
             "sc47 vs sc1",

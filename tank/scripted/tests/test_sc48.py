@@ -186,9 +186,11 @@ class Sc48Bytes(unittest.TestCase):
             "4eeee5288c33c13783914725ab12dfa459f9eb9d152319c4f3d5317eef04cbf8",
         )
         self.assertTrue(json.loads(budget.read_text())["ok"])
+        with self.assertRaises(SystemExit):
+            check_stream(83_000_000, str(SC48), str(SC1), str(PREREG), False, seeds=5400)
         self.assertEqual(
-            check_stream(83_000_000, str(SC48), str(SC1), str(PREREG), False, seeds=5400),
-            "reserved_confirmatory",
+            check_stream(83_000_000, str(SC48), str(SC1), str(PREREG), True, seeds=5400),
+            "confirmatory_consumed",
         )
         with self.assertRaises(SystemExit):
             check_stream(83_000_000, str(SC48), str(SC1), None, False, seeds=5400)
