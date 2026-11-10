@@ -1,0 +1,785 @@
+{
+ "kind": "tank_sc1_cycle_keep",
+ "cycle": "2026-11-10 ~16:00 HKT",
+ "parent_main_at_start": "3df80048b57e3f15a1cc0b16c1c4be69bdacfc83",
+ "origin_main_observed_later": {
+  "sha": "9c48b6cf273e48cad9aad8c6f85d5535bd73c6bd",
+  "subject": "tank sc47: banked-CD leave is NO-GO_HARM on stream 82000000 (#192)",
+  "note": "Fetched after the rate. This docs branch was not rebased onto it. PR #192 was merged by jacky-wong9273 at 2026-11-10T08:50:46Z. This cycle did not merge, review, comment, or read that diff into the rate."
+ },
+ "rule_lock_commit": "0b7621d60a07c4b01d5ce8ebd36b810418f634f5",
+ "rule_lock_file": "docs/tank/traces/2026-11-10_16hkt_rule_lock.json",
+ "decision": "KEEP",
+ "decided": true,
+ "tip_change": false,
+ "submitted": false,
+ "poker_mutation": false,
+ "weight_space": false,
+ "new_design_opened": false,
+ "sc47_contacted": false,
+ "seed_registry_edited": false,
+ "stream_82000000_consumed_here": false,
+ "test_gate_overall": "PASS",
+ "main_eligible": true,
+ "live_improvement": false,
+ "tip": false,
+ "why": "The fresh MAIN window from 2026-11-10T00:20:11.033012Z through 57300544 has 94 hash-verified sc1 jobs. Decision faults are 0 and outcome faults are 0. No succeeded export in the window has a source hash other than ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf. The isolated point rating is 2220 against refit v7 at 2120. The one-sided 90% lower bound of (v7 - fresh) is -460 on seed 7 and -440 on seed 11. n is at least 50, but the point rating is above refit v7 and both bounds are below 0, so Rule B does not fire and sc1 stays. TESTv6/sc45 on the gate locked in this cycle is G0 PASS, G1 PASS (n=83), G2 PASS (bounds -500 and -470), G3 PASS (Rule B does not fire). Overall PASS. That is MAIN-eligible. This cycle does not tip. A G2 pass is not a live improvement: the reverse bounds of (sc45 - sc1) are -30 and -40.",
+ "what": "Docs only. tank/runscript.js and poker/runscript.js were not edited. The locked sc43 and sc35 gate files were not edited. SEED_REGISTRY.json was not edited. MAIN and TEST were not tipped. The sc47 agent bc-e7cc4df7 was not contacted. Open FAIL, dig, and plan PRs were left open, including #125 and draft #177. PR #192 had already been merged by jacky-wong9273 before this branch was pushed; this cycle did not merge it.",
+ "rule": {
+  "locked_before_the_rate": true,
+  "text": "Keep sc1 unless a decision fault, an outcome fault, or a source hash other than ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf shows up on a succeeded MAIN tank export in the fresh window, or that window has at least 50 jobs, its isolated point rating is below refit v7, and the one-sided 90% lower bound of (v7 - fresh) is above 0 on isolated seeds 7 and 11. The four-block call, the fixed s = 1000 call, and the frozen 2130 hold are sensitivity only. The preregistered first-50 gate stays v7 2120 versus sc1 3200.",
+  "fired": false,
+  "clauses": {
+   "hash_or_fault_break": false,
+   "n_at_least_50": true,
+   "point_below_refit_v7": false,
+   "v7_minus_fresh_lb_above_0_both_seeds": false
+  }
+ },
+ "fresh_window": {
+  "lo_inclusive": "2026-11-10T00:20:11.033012+00:00",
+  "first_id": "a005bb09-7933-4bf5-91e8-6c15d87fc02f",
+  "hi_inclusive": "2026-11-10T08:15:07.844292+00:00",
+  "last_id": "57300544-af0f-4b26-89ca-253031043f18",
+  "n_succeeded_in_rate": 94,
+  "ordinals_in_rate": [
+   1092,
+   1185
+  ],
+  "excludes_prior_rated_through": "801487bb-8075-4d25-89c4-3bad3d9177df",
+  "freeze_marked_at": "2026-11-10T08:16:27.808721+00:00",
+  "hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "speech": [
+   "sc1"
+  ],
+  "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+  "decision_faults": 0,
+  "outcome_faults": 0,
+  "export_complete": true,
+  "bad": []
+ },
+ "platform_failed_not_in_rate": [
+  {
+   "id": "24f8a7e6-a5f2-4e73-aadd-0d52bb893ba0",
+   "created_at": "2026-11-10T06:50:28.951077+00:00",
+   "status": "failed",
+   "error": "\u5e73\u53f0\u5185\u90e8\u95ee\u9898\uff0c\u672c\u5c40\u4e0d\u8ba1\u5206 / Platform issue; this match does not count",
+   "note": "No training export. Not a succeeded-export hash or decision fault. It sits in the 924-second gap between 45386a9e (2026-11-10T06:45:12.894650Z) and d7e8198f (2026-11-10T07:00:37.006618Z). No job was returned for the 06:55 slot."
+  }
+ ],
+ "longest_succeeded_gaps_seconds": [
+  {
+   "seconds": 924.111968,
+   "before": "45386a9e-f0d0-4a64-aac1-57750da81f71",
+   "after": "d7e8198f-f945-4316-b572-f89b276b9b0f"
+  },
+  {
+   "seconds": 329.324088,
+   "before": "e3bf74e8-5c77-47d6-a788-c72faba4a98d",
+   "after": "39b84b3f-fc83-4868-a009-99c4342d9179"
+  },
+  {
+   "seconds": 326.393496,
+   "before": "b0a0d134-100e-421e-a04d-20468e8d239d",
+   "after": "3ac0ef98-7b7c-48a9-a3c8-1465bf15082f"
+  },
+  {
+   "seconds": 324.992556,
+   "before": "2f90e3a9-6fa7-4c31-82f7-5a90a6a0a7eb",
+   "after": "d44fbf55-ce35-466f-8210-647a5b4e8c50"
+  },
+  {
+   "seconds": 322.888844,
+   "before": "f5b182c6-bfd3-47dc-a36f-1db93ba40757",
+   "after": "2fab018f-967e-4249-9aeb-7c1061ff48fb"
+  }
+ ],
+ "tail_recheck": {
+  "id": "801487bb-8075-4d25-89c4-3bad3d9177df",
+  "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "training_file_sha256": "05861af81f20f1421a51b4dc960261105afe206c2b6db3584ed843c3a6da5255",
+  "matches_prior": true,
+  "prior_sha": "05861af81f20f1421a51b4dc960261105afe206c2b6db3584ed843c3a6da5255"
+ },
+ "prior_five_file_sha_matched": true,
+ "after_freeze_hashed_not_in_bootstrap": [
+  {
+   "ordinal": 1186,
+   "id": "bf6a65a0-63f5-41e0-a6d2-6e45806af3d3",
+   "created_at": "2026-11-10T08:20:30.283098+00:00",
+   "place": 1,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "speech": [
+    "sc1"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "a3a0a3a91bec951de23528846a96071b5043bc4104895f757ca35f2fcab9dfc3",
+   "early_naked_center": false,
+   "starred_center_cooldown": false
+  },
+  {
+   "ordinal": 1187,
+   "id": "b3b07c26-67f1-4b73-8e26-94d9379f60f6",
+   "created_at": "2026-11-10T08:25:11.566117+00:00",
+   "place": 3,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "speech": [
+    "sc1"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "c4e7595b4574d58e123cce930ca4dd5481c3a398968ac7411462c8d0c4e12272",
+   "early_naked_center": true,
+   "starred_center_cooldown": false
+  },
+  {
+   "ordinal": 1188,
+   "id": "aae5ec95-6d4c-4844-adde-c7fc76cc79a3",
+   "created_at": "2026-11-10T08:30:23.200168+00:00",
+   "place": 4,
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "speech": [
+    "sc1"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "training_file_sha256": "15aff3a756302bf3c7633821b943ec6cea84579a83f25ea2950356777b9e25eb",
+   "early_naked_center": true,
+   "starred_center_cooldown": false
+  }
+ ],
+ "not_hashed": [
+  {
+   "id": "8050b829-9f98-4e0e-9b53-934410870e78",
+   "created_at": "2026-11-10T08:35:12.467253+00:00",
+   "status_at_refresh": "running",
+   "refresh_at": "2026-11-10T08:36:04.666984+00:00"
+  }
+ ],
+ "next_fresh_window_start": {
+  "created_at": "2026-11-10T08:20:30.283098+00:00",
+  "id": "bf6a65a0-63f5-41e0-a6d2-6e45806af3d3",
+  "rule": "The next cycle's fresh window starts at this job, the first succeeded MAIN job after the in-rate end. The three hashed-after-freeze jobs are the start of that window."
+ },
+ "arithmetic": {
+  "module": "tank.scripted.live from 33e3171002a154a945d362228be1a3d98d2f07d5",
+  "live_py_diff_vs_33e31710": "empty",
+  "bootstraps": 300,
+  "scale_s": 975.0,
+  "scale_pairs": 7859,
+  "scale_jobs": 1310,
+  "isolated_draw_order": "v7 then fresh, jobs created_at ascending",
+  "ci90_index": "sorted[floor(0.05 n)] and sorted[floor(0.95 n)-1]",
+  "one_sided_90_index": "floor(0.10 n)",
+  "cross_check_live_rate_seed7": {
+   "scale_s": 975.0,
+   "jobs": 1310,
+   "v7": 2120.0,
+   "v7_ci90": [
+    1750.0,
+    2510.0
+   ],
+   "fresh": 2220.0,
+   "fresh_ci90": [
+    1980.0,
+    2450.0
+   ],
+   "lb90_fresh_minus_v7": -280.0,
+   "matches_this_file": true
+  },
+  "replay_of_08hkt": {
+   "scale_s": 950.0,
+   "jobs": 1216,
+   "seed7": {
+    "v7": 2120.0,
+    "v7_ci90": [
+     1750.0,
+     2500.0
+    ],
+    "fresh": 2450.0,
+    "fresh_n": 46,
+    "fresh_ci90": [
+     2130.0,
+     2770.0
+    ],
+    "lb90_fresh_minus_v7": -40.0
+   },
+   "seed11": {
+    "v7": 2120.0,
+    "v7_ci90": [
+     1760.0,
+     2500.0
+    ],
+    "fresh": 2450.0,
+    "fresh_ci90": [
+     2100.0,
+     2770.0
+    ],
+    "lb90_fresh_minus_v7": -90.0
+   },
+   "note": "Matches the stored 08hkt forward bounds. The stored (v7 - fresh) bounds of -670 and -710 were not redrawn as a second stream."
+  }
+ },
+ "isolated": {
+  "seed7": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1750.0,
+     2510.0
+    ]
+   },
+   "fresh": {
+    "n": 94,
+    "mean_place": 2.574468085106383,
+    "rating": 2220.0,
+    "ci90": [
+     1980.0,
+     2450.0
+    ],
+    "diff_point_minus_v7": 100.0,
+    "lb90_this_minus_v7": -280.0,
+    "lb90_v7_minus_this": -460.0
+   },
+   "constant_2130": {
+    "lower90_fresh_minus_hold": -90.0,
+    "lower90_hold_minus_fresh": -290.0,
+    "fresh_point": 2220.0,
+    "delta_vs_hold": 90.0
+   }
+  },
+  "seed11": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1740.0,
+     2490.0
+    ]
+   },
+   "fresh": {
+    "n": 94,
+    "mean_place": 2.574468085106383,
+    "rating": 2220.0,
+    "ci90": [
+     1980.0,
+     2420.0
+    ],
+    "diff_point_minus_v7": 100.0,
+    "lb90_this_minus_v7": -260.0,
+    "lb90_v7_minus_this": -440.0
+   },
+   "constant_2130": {
+    "lower90_fresh_minus_hold": -110.0,
+    "lower90_hold_minus_fresh": -250.0,
+    "fresh_point": 2220.0,
+    "delta_vs_hold": 90.0
+   }
+  }
+ },
+ "sensitivity_only": {
+  "s1000": {
+   "seed7": {
+    "v7": {
+     "n": 50,
+     "mean_place": 2.38,
+     "rating": 2120.0,
+     "ci90": [
+      1750.0,
+      2530.0
+     ]
+    },
+    "fresh": {
+     "n": 94,
+     "mean_place": 2.574468085106383,
+     "rating": 2220.0,
+     "ci90": [
+      1970.0,
+      2460.0
+     ],
+     "diff_point_minus_v7": 100.0,
+     "lb90_this_minus_v7": -300.0,
+     "lb90_v7_minus_this": -460.0
+    },
+    "constant_2130": {
+     "lower90_fresh_minus_hold": -100.0,
+     "lower90_hold_minus_fresh": -290.0,
+     "fresh_point": 2220.0,
+     "delta_vs_hold": 90.0
+    }
+   },
+   "seed11": {
+    "v7": {
+     "n": 50,
+     "mean_place": 2.38,
+     "rating": 2120.0,
+     "ci90": [
+      1740.0,
+      2500.0
+     ]
+    },
+    "fresh": {
+     "n": 94,
+     "mean_place": 2.574468085106383,
+     "rating": 2220.0,
+     "ci90": [
+      1970.0,
+      2430.0
+     ],
+     "diff_point_minus_v7": 100.0,
+     "lb90_this_minus_v7": -280.0,
+     "lb90_v7_minus_this": -440.0
+    },
+    "constant_2130": {
+     "lower90_fresh_minus_hold": -120.0,
+     "lower90_hold_minus_fresh": -250.0,
+     "fresh_point": 2220.0,
+     "delta_vs_hold": 90.0
+    }
+   }
+  },
+  "four_block": {
+   "order": "v7, b1, sc1_all, fresh",
+   "seed7": {
+    "v7": {
+     "n": 50,
+     "mean_place": 2.38,
+     "rating": 2120.0,
+     "ci90": [
+      1730.0,
+      2530.0
+     ]
+    },
+    "b1": {
+     "n": 50,
+     "mean_place": 1.74,
+     "rating": 3270.0,
+     "ci90": [
+      2910.0,
+      3660.0
+     ],
+     "diff_point_minus_v7": 1150.0,
+     "lb90_this_minus_v7": 720.0,
+     "lb90_v7_minus_this": -1490.0
+    },
+    "sc1_all": {
+     "n": 1185,
+     "mean_place": 2.4928270042194094,
+     "rating": 2330.0,
+     "ci90": [
+      2260.0,
+      2400.0
+     ],
+     "diff_point_minus_v7": 210.0,
+     "lb90_this_minus_v7": -110.0,
+     "lb90_v7_minus_this": -480.0
+    },
+    "fresh": {
+     "n": 94,
+     "mean_place": 2.574468085106383,
+     "rating": 2220.0,
+     "ci90": [
+      2000.0,
+      2450.0
+     ],
+     "diff_point_minus_v7": 100.0,
+     "lb90_this_minus_v7": -240.0,
+     "lb90_v7_minus_this": -390.0
+    }
+   },
+   "seed11": {
+    "v7": {
+     "n": 50,
+     "mean_place": 2.38,
+     "rating": 2120.0,
+     "ci90": [
+      1760.0,
+      2510.0
+     ]
+    },
+    "b1": {
+     "n": 50,
+     "mean_place": 1.74,
+     "rating": 3270.0,
+     "ci90": [
+      2890.0,
+      3770.0
+     ],
+     "diff_point_minus_v7": 1150.0,
+     "lb90_this_minus_v7": 730.0,
+     "lb90_v7_minus_this": -1620.0
+    },
+    "sc1_all": {
+     "n": 1185,
+     "mean_place": 2.4928270042194094,
+     "rating": 2330.0,
+     "ci90": [
+      2270.0,
+      2390.0
+     ],
+     "diff_point_minus_v7": 210.0,
+     "lb90_this_minus_v7": -70.0,
+     "lb90_v7_minus_this": -500.0
+    },
+    "fresh": {
+     "n": 94,
+     "mean_place": 2.574468085106383,
+     "rating": 2220.0,
+     "ci90": [
+      2000.0,
+      2490.0
+     ],
+     "diff_point_minus_v7": 100.0,
+     "lb90_this_minus_v7": -220.0,
+     "lb90_v7_minus_this": -460.0
+    }
+   },
+   "first50_recorded_gate_unchanged": "v7 2120 versus sc1 3200. This board's first-50 point is 3270. That is a refit, not a new victory.",
+   "full_window_lb90_sc1_minus_v7": [
+    -110.0,
+    -70.0
+   ]
+  },
+  "duplicate_name_exclusion": {
+   "dropped_names": [
+    "baseline",
+    "test1",
+    "test2",
+    "Kenny && DSH"
+   ],
+   "later_row_kept": {
+    "test1": [
+     {
+      "rank": 40,
+      "rating": 3031.8
+     },
+     {
+      "rank": 251,
+      "rating": 1576.24
+     }
+    ],
+    "Kenny && DSH": [
+     {
+      "rank": 202,
+      "rating": 1976.07
+     },
+     {
+      "rank": 277,
+      "rating": 1000.0
+     }
+    ],
+    "test2": [
+     {
+      "rank": 150,
+      "rating": 2236.82
+     },
+     {
+      "rank": 250,
+      "rating": 1578.18
+     }
+    ],
+    "baseline": [
+     {
+      "rank": 61,
+      "rating": 2925.99
+     },
+     {
+      "rank": 287,
+      "rating": 558.3
+     }
+    ]
+   },
+   "n": {
+    "v7": 44,
+    "fresh": 92,
+    "fresh_dropped": [
+     "31002499-6b2a-4a28-94d3-6cdb2c971df5",
+     "7d56d1a0-f8de-4dbc-950e-ea3406188133"
+    ]
+   },
+   "scale_not_refit": true,
+   "seed7": {
+    "v7": {
+     "n": 44,
+     "mean_place": 2.4318181818181817,
+     "rating": 2070.0,
+     "ci90": [
+      1690.0,
+      2450.0
+     ]
+    },
+    "fresh": {
+     "n": 92,
+     "mean_place": 2.5760869565217392,
+     "rating": 2220.0,
+     "ci90": [
+      1980.0,
+      2480.0
+     ],
+     "diff_point_minus_v7": 150.0,
+     "lb90_this_minus_v7": -230.0,
+     "lb90_v7_minus_this": -510.0
+    }
+   },
+   "seed11": {
+    "v7": {
+     "n": 44,
+     "mean_place": 2.4318181818181817,
+     "rating": 2070.0,
+     "ci90": [
+      1680.0,
+      2500.0
+     ]
+    },
+    "fresh": {
+     "n": 92,
+     "mean_place": 2.5760869565217392,
+     "rating": 2220.0,
+     "ci90": [
+      1980.0,
+      2470.0
+     ],
+     "diff_point_minus_v7": 150.0,
+     "lb90_this_minus_v7": -210.0,
+     "lb90_v7_minus_this": -480.0
+    }
+   }
+  }
+ },
+ "opponent_means": {
+  "v7": {
+   "mean": 1966.7098666666666,
+   "n": 150
+  },
+  "sc1_all": {
+   "mean": 2324.4942362869197,
+   "n": 3555
+  },
+  "fresh": {
+   "mean": 2318.211914893617,
+   "n": 282
+  }
+ },
+ "by_place_fresh": {
+  "1": {
+   "n": 17,
+   "mean_stars": 8.0,
+   "mean_kills": 3.5294117647058822,
+   "mean_deaths": 1.6470588235294117,
+   "mean_score": 29.294117647058822,
+   "early_naked": 1,
+   "starred_center": 6,
+   "mean_first_death_tick": 410.625,
+   "n_with_death": 16,
+   "mean_rejected": 12.0,
+   "mean_opp_rating": 2306.5913725490195
+  },
+  "2": {
+   "n": 32,
+   "mean_stars": 5.875,
+   "mean_kills": 2.9375,
+   "mean_deaths": 1.90625,
+   "mean_score": 22.75,
+   "early_naked": 9,
+   "starred_center": 8,
+   "mean_first_death_tick": 369.03125,
+   "n_with_death": 32,
+   "mean_rejected": 11.96875,
+   "mean_opp_rating": 2313.4122916666665
+  },
+  "3": {
+   "n": 19,
+   "mean_stars": 3.8947368421052633,
+   "mean_kills": 2.1052631578947367,
+   "mean_deaths": 2.0,
+   "mean_score": 16.105263157894736,
+   "early_naked": 7,
+   "starred_center": 7,
+   "mean_first_death_tick": 253.05263157894737,
+   "n_with_death": 19,
+   "mean_rejected": 11.526315789473685,
+   "mean_opp_rating": 2296.046140350877
+  },
+  "4": {
+   "n": 26,
+   "mean_stars": 2.0384615384615383,
+   "mean_kills": 1.1538461538461537,
+   "mean_deaths": 2.0,
+   "mean_score": 9.538461538461538,
+   "early_naked": 15,
+   "starred_center": 5,
+   "mean_first_death_tick": 227.57692307692307,
+   "n_with_death": 26,
+   "mean_rejected": 10.076923076923077,
+   "mean_opp_rating": 2347.9152564102565
+  }
+ },
+ "counts": {
+  "v7": 50,
+  "fresh": 94,
+  "sc1_all": 1185,
+  "b1": 50
+ },
+ "b1": {
+  "first": {
+   "id": "a43808fe-c163-434e-9aea-5317b17b9e72",
+   "created_at": "2026-11-06T05:05:03.030117+00:00"
+  },
+  "last": {
+   "id": "5f5aaa58-251d-4217-a66b-1b427ba0d98a",
+   "created_at": "2026-11-06T09:10:09.769174+00:00"
+  }
+ },
+ "missing_opponent_ratings": [],
+ "replay_states": {
+  "available": 97
+ },
+ "replay_descriptors": [
+  {
+   "id": "25f011ca-0cec-4a45-a0d7-295a18f21a23",
+   "why": "strict early-naked, place 4, also the first contemporaneous MAIN job",
+   "http": 200,
+   "x_request_id": "7723549994724e3d80a4c70aacea10b8",
+   "fetched_at": "2026-11-10T08:55:22.217568+00:00",
+   "bytes": 1329,
+   "sha256": "6ecd945b69d3ab7ff596a6f643177473cbdaa234ee6f00dd840ccc152de2c3c9",
+   "schema": "agent-tournament.replay.v2",
+   "complete": true,
+   "steps": 1200,
+   "recording": "rsi-tank.recording-24.v1",
+   "chunk_bodies_downloaded": false
+  },
+  {
+   "id": "0fd0039b-f49e-4564-9c06-1716ea6a16b6",
+   "why": "strict early-naked, place 4, cell [10, 10]",
+   "http": 200,
+   "x_request_id": "60f30ff0b66b47309be6c9d95cd68683",
+   "fetched_at": "2026-11-10T08:55:22.932613+00:00",
+   "bytes": 1329,
+   "sha256": "5ddf06f19cc8618183190b8077aeb45e0bfcfbe1402d2147b7d4ccd5dab3af3f",
+   "schema": "agent-tournament.replay.v2",
+   "complete": true,
+   "steps": 1200,
+   "recording": "rsi-tank.recording-24.v1",
+   "chunk_bodies_downloaded": false
+  }
+ ],
+ "pages": {
+  "main_tank": {
+   "http": 200,
+   "x_request_id": "20b03afa436b4d2bb6d319e4d4bf837b",
+   "date": "Tue, 10 Nov 2026 08:16:11 GMT",
+   "fetched_at": "2026-11-10T08:16:15.371233+00:00",
+   "bytes": 83595,
+   "n": 100,
+   "total": 7769,
+   "newest": "2026-11-10T08:15:07.844292+00:00",
+   "oldest": "2026-11-09T23:55:11.433692+00:00",
+   "statuses": {
+    "succeeded": 99,
+    "failed": 1
+   }
+  },
+  "refresh": {
+   "http": 200,
+   "x_request_id": "ce154d68f5024c5fb59a0ff7d7f34c50",
+   "date": "Tue, 10 Nov 2026 08:36:00 GMT",
+   "fetched_at": "2026-11-10T08:36:04.666984+00:00",
+   "total": 7773,
+   "newest": "2026-11-10T08:35:12.467253+00:00",
+   "statuses": {
+    "running": 1,
+    "succeeded": 98,
+    "failed": 1
+   }
+  }
+ },
+ "download_retry": {
+  "id": "418034c1-21a0-4702-95b5-99b3859b293b",
+  "created_at": "2026-11-10T05:10:14.899210+00:00",
+  "first_http": 429,
+  "retry_http": 200,
+  "x_request_id": "f3dac3a3bbf14a1a8f6eead728b88915",
+  "note": "Inside the freeze. Hashed into the rate. The 429 was a rate limit, not a missing match."
+ },
+ "standings": {
+  "opening_me_body_saved_at": "2026-11-10T08:09:06Z",
+  "opening_me_header_retained": false,
+  "opening_me": {
+   "rank": 141,
+   "rating": 2294.11,
+   "games": 7764,
+   "win_rate_percent": 30,
+   "version": 8,
+   "code_hash_short": "ea180f6d482e",
+   "round_job": "9fa96c70-ba74-4cb0-95da-4a5a729bd103",
+   "round_created_at": "2026-11-10T08:05:07.656933+00:00",
+   "queue": "idle"
+  },
+  "frozen_board": {
+   "fetched_at": "2026-11-10T08:15:48.932195+00:00",
+   "total": 289,
+   "fifth": {
+    "rank": 5,
+    "display_name": "\u6211\u5514\u4fc2\u597d\u4f3c\u540c\u4f60\u597d\u719f",
+    "rating": 3735.24
+   },
+   "own": {
+    "rank": 139,
+    "rating": 2303.39,
+    "win_rate_percent": 30
+   },
+   "gap_to_fifth": 1431.85,
+   "test_row": {
+    "rank": 140,
+    "rating": 2292.91,
+    "win_rate_percent": 21
+   },
+   "note": "Different cell from the 08:09 /me read (rank 141, rating 2294.11). This is the board used in the fit."
+  },
+  "closing_me": {
+   "x_request_id": "f95f49527c4545a0b687c1157cdb6d00",
+   "fetched_at": "2026-11-10T08:55:13.267097+00:00",
+   "rank": 135,
+   "rating": 2313.96,
+   "games": 7773,
+   "win_rate_percent": 30,
+   "version": 8,
+   "queue": "queued",
+   "round_job": "b520d96f-6244-49d6-935f-193b8de58389",
+   "round_created_at": "2026-11-10T08:55:08.284293+00:00",
+   "round_state": "queued",
+   "not_hashed": true
+  },
+  "closing_board": {
+   "x_request_id_top": "e742ae49a8d844e3a408bf652ef356c1",
+   "fetched_at": "2026-11-10T08:55:16.446593+00:00",
+   "total": 289,
+   "fifth": {
+    "rank": 5,
+    "display_name": "\u6211\u5514\u4fc2\u597d\u4f3c\u540c\u4f60\u597d\u719f",
+    "rating": 3727.8
+   },
+   "own_x_request_id": "0c415ab277534fa5a45e7cc674103dc5",
+   "own": {
+    "rank": 135,
+    "rating": 2313.96
+   },
+   "gap_to_fifth": 1413.84,
+   "matches_closing_me": true,
+   "not_used_in_the_fit": true
+  },
+  "prior_cycle_closing": {
+   "rank": 136,
+   "rating": 2343.29,
+   "fifth_rating": 3707.76,
+   "gap": 1364.47,
+   "source": "docs/tank/traces/2026-11-10_08hkt_weak_rounds.md"
+  },
+  "progress": "Closing rank moved from 136 to 135. Closing rating moved from 2343.29 to 2313.96. The gap to fifth moved from 1364.47 to 1413.84. That is a stalled mid-pack climb: one place on the board, a lower rating, and a wider gap. It is not progress toward fifth, and it is not the rollback statistic."
+ }
+}

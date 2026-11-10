@@ -1,0 +1,158 @@
+{
+  "kind": "poker_readonly_snapshot",
+  "cycle": "2026-11-10 ~16:00 HKT",
+  "mutation": false,
+  "mbb_window_recomputed": false,
+  "vpip_recomputed": false,
+  "autonomy": "Poker autonomous improvement stays off until an initial v11 is verifiably live on MAIN with a matching version and code hash. This read does not change code, the tip, TEST, or any poker PR. PR #125 and draft #177 were not merged. MAIN v10 stays read-only.",
+  "main": {
+    "version": 10,
+    "code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "v11_live": false,
+    "local_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "local_bytes": 1184992,
+    "match": true,
+    "version_source": {
+      "http": 200,
+      "x_request_id": "6f19827008394796a5f00e4ef73e3284",
+      "fetched_at": "2026-11-10T08:15:45.201476+00:00",
+      "source_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+      "source_bytes": 1184992,
+      "created_at": "2026-10-26T08:08:42.275352+00:00",
+      "notes": "MAIN tip v10 net3_h505000_mbb+96 code_hash 9fb1d1cdee0b6443 Jacky OVERRIDE skip TEST"
+    },
+    "v11": [
+      {
+        "http": 404,
+        "x_request_id": "d02a0d38fff24048b79cdfb83151441c",
+        "fetched_at": "2026-11-10T08:15:45.926185+00:00",
+        "message_en": "Not found."
+      },
+      {
+        "http": 404,
+        "x_request_id": "f60af6559ddf4de58722ee0c535e8f7f",
+        "fetched_at": "2026-11-10T08:55:15.493934+00:00",
+        "message_en": "Not found."
+      }
+    ],
+    "standing_at_start": {
+      "body_saved_at": "2026-11-10T08:09:06Z",
+      "header_retained": false,
+      "rank": 226,
+      "rating": 1277.57,
+      "games": 3887,
+      "provisional": false,
+      "win_rate_percent": 27,
+      "version": 10,
+      "code_hash_short": "9fb1d1cdee0b",
+      "round_job_id": "16cb22ed-1978-46dc-9ca9-312a65dd2d99",
+      "round_job_created_at": "2026-11-10T08:00:01.678866+00:00",
+      "round_state": "completed",
+      "queue": {"state": "idle", "pending": 0}
+    },
+    "standing_at_last_me": {
+      "rank": 227,
+      "rating": 1278.39,
+      "games": 3892,
+      "provisional": false,
+      "win_rate_percent": 27,
+      "version": 10,
+      "code_hash_short": "9fb1d1cdee0b",
+      "round_job_id": "d7907693-d1ed-41ce-ad43-187e13c33807",
+      "round_job_created_at": "2026-11-10T08:50:01.628676+00:00",
+      "round_state": "completed",
+      "queue": {"state": "idle", "pending": 0},
+      "x_request_id": "f95f49527c4545a0b687c1157cdb6d00",
+      "fetched_at": "2026-11-10T08:55:13.267097+00:00",
+      "round_not_hashed": true
+    },
+    "sample": {
+      "n": 8,
+      "schema": "agent-tournament.training-export.v2",
+      "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+      "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+      "decision_faults": 0,
+      "export_complete": true,
+      "hands_each": 240,
+      "places_newest_first": [2, 1, 4, 2, 6, 6, 1, 1],
+      "mean_place": 2.875,
+      "seat_net_chips": [17501, 118586, -2003, 66570, -61298, -44906, 12709, 52720],
+      "sum_net_chips": 159879,
+      "jobs": [
+        {"id": "12615ce1-4507-45f1-9a40-242f5a6720c1", "created_at": "2026-11-10T08:10:01.721858+00:00", "seat": 0, "place": 2, "net": 17501, "steps": 267, "file_sha256": "88160b82e4080faaae21c8aee6812ea5ba5aaba3249d88e5ad9c9ffd6eb8bf53"},
+        {"id": "16cb22ed-1978-46dc-9ca9-312a65dd2d99", "created_at": "2026-11-10T08:00:01.678866+00:00", "seat": 5, "place": 1, "net": 118586, "steps": 328, "file_sha256": "5a9481e736d46406cf4e51d58d12cfaade806a3728b7368703c5762ca2f8e9c2"},
+        {"id": "54dc1f2e-1c7d-4ee2-9ae3-24d0ca5a7655", "created_at": "2026-11-10T07:50:01.592113+00:00", "seat": 2, "place": 4, "net": -2003, "steps": 278, "file_sha256": "75c4eb47950794f4d52cb572486d18b148d8974760c807f165fd0492c3436da7"},
+        {"id": "a2b3c297-e0dd-4954-a989-742cb9ec523e", "created_at": "2026-11-10T07:40:01.734601+00:00", "seat": 1, "place": 2, "net": 66570, "steps": 299, "file_sha256": "839515764b91de9f9a19431ccceadd4d3af61523680bd6cdd872008a57cfb4d8"},
+        {"id": "000412bd-80b9-40b6-801c-06329833c82d", "created_at": "2026-11-10T07:30:01.566195+00:00", "seat": 4, "place": 6, "net": -61298, "steps": 302, "file_sha256": "ced6c7f37d73799074802fe769126b1fc19d01514300239523911af46b6aabf0"},
+        {"id": "5dd74e30-baa0-4b4a-9905-0a7ae17df908", "created_at": "2026-11-10T07:20:01.642370+00:00", "seat": 4, "place": 6, "net": -44906, "steps": 273, "file_sha256": "ff70c23bf99b69ac7672d4bd09c2a0660ada9f82aadd5e0311a6cc854b37192c"},
+        {"id": "6c54c602-0268-4d0a-8ba1-b8d7b72a89dc", "created_at": "2026-11-10T07:10:01.725445+00:00", "seat": 2, "place": 1, "net": 12709, "steps": 302, "file_sha256": "810ee5b53a095c960e9cdb10b99a820b3ff15a8f03ef030e18727824e8cd08ef"},
+        {"id": "c2336a84-87bd-4896-9b84-d67892394652", "created_at": "2026-11-10T07:00:02.821094+00:00", "seat": 3, "place": 1, "net": 52720, "steps": 391, "file_sha256": "4ed0d9765b7091bc3cee34cb7ff82ca73dda98e86381edd276a0f708998a6d6f"}
+      ]
+    }
+  },
+  "test": {
+    "version": 3,
+    "code_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+    "version_source": {
+      "http": 200,
+      "x_request_id": "da6101c66caa47cb94c96bceeeb7a327",
+      "fetched_at": "2026-11-10T08:15:48.121194+00:00",
+      "source_sha256": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+      "source_bytes": 895553,
+      "created_at": "2026-10-18T16:14:37.529573+00:00"
+    },
+    "standing_at_start": {
+      "x_request_id": "6b8e6dcfb6bb4bb789c0c77b768b3f44",
+      "fetched_at": "2026-11-10T08:15:40.230232+00:00",
+      "rank": 237,
+      "rating": 1156.26,
+      "games": 3620,
+      "version": 3,
+      "code_hash_short": "799ebfe66d31"
+    },
+    "standing_at_last_me": {
+      "x_request_id": "fa152a35320943898396cfa476a24473",
+      "fetched_at": "2026-11-10T08:55:14.295119+00:00",
+      "rank": 238,
+      "rating": 1160.71,
+      "games": 3624,
+      "version": 3,
+      "code_hash_short": "799ebfe66d31"
+    },
+    "sample": [
+      {"id": "5d0e70c6-d480-4b7d-a527-b543d1d58dad", "created_at": "2026-11-10T08:10:01.721858+00:00", "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e", "version_id": "a0b47e4f-f1d2-4e4e-8fab-b162dbaac57e", "schema": "agent-tournament.training-export.v2"},
+      {"id": "4e03faa9-6271-487f-8427-924d975ed293", "created_at": "2026-11-10T08:00:16.756383+00:00", "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e", "version_id": "a0b47e4f-f1d2-4e4e-8fab-b162dbaac57e", "schema": "agent-tournament.training-export.v2"}
+    ]
+  },
+  "leaderboard": {
+    "frozen": {
+      "fetched_at": "2026-11-10T08:16:00.012192+00:00",
+      "total": 264,
+      "fifth": {"display_name": "faker", "rating": 2450.93},
+      "own": {"rank": 225, "rating": 1284.03, "win_rate_percent": 27},
+      "gap_to_fifth": 1166.9,
+      "test_row": {"rank": 237, "rating": 1156.26},
+      "note": "Different cell from the 08:09 /me read (rank 226, rating 1277.57)."
+    },
+    "closing": {
+      "x_request_id_top": "3f0987dfe14e4b7481c0171b088b8949",
+      "fetched_at": "2026-11-10T08:55:19.599142+00:00",
+      "total": 264,
+      "fifth": {"display_name": "faker", "rating": 2468.72},
+      "own": {"rank": 227, "rating": 1278.39},
+      "gap_to_fifth": 1190.33,
+      "own_page_x_request_id": "4e6d1065410a408ab6a3dac2f7ef94d9",
+      "matches_closing_me": true,
+      "test_row": {"rank": 238, "rating": 1160.71}
+    },
+    "prior_cycle_closing_gap": 1144.66,
+    "progress": "Closing rank is 227 and closing rating is 1278.39. The prior cycle's closing own row was rank 221, rating 1336.67, gap 1144.66. This closing gap is 1190.33. Rank is further from fifth. Neither account is in the top five."
+  },
+  "jobs_page": {
+    "x_request_id": "6027b9f2e2f94822984dabaf16753404",
+    "fetched_at": "2026-11-10T08:16:23.187974+00:00",
+    "total": 3889,
+    "n": 100,
+    "statuses": {"succeeded": 100}
+  }
+}

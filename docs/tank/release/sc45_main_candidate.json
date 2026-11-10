@@ -1,0 +1,105 @@
+{
+  "kind": "tank MAIN release candidate and TEST-to-MAIN gate, locked before any TEST version 6 window is scored",
+  "locked_at_utc": "2026-11-10T08:39:00Z",
+  "lock_rule": "The gate below is fixed by the first pushed commit that contains this file, before this 16:00 HKT cycle scores any TEST version 6 window. Later commits may add evidence elsewhere but must not change the test_to_main_gate or rollback_after_main_release blocks. docs/tank/release/sc43_main_candidate.json and docs/tank/release/sc35_main_candidate.json are historical. Their locked blocks were not edited. sha256 at this lock: sc43 872330e1ec047013556213b7bbe2991db4ea02a916ccbe8f9836455bdf6d5c32, sc35 c696bd60cdc11b9fe0f71ed1a2a61216c57e323100454c945716716879d25be8.",
+  "locked_by": "Grok 4.7 cloud agent bc-eb69f0a6-41f8-5c54-ae50-4c9e0bdeeb8e, branch cursor/tank-16hkt-docs-eb8e",
+  "parent_main": "3df80048b57e3f15a1cc0b16c1c4be69bdacfc83",
+  "parent_main_note": "origin/main at the fetch before this file was written is 3df80048b57e3f15a1cc0b16c1c4be69bdacfc83, the squash of PR #191.",
+  "authority": "Scheduled 2026-11-10 16:00 HKT traces-review cycle. This file posts nothing and authorizes no post. PA arranges independent exact-tip review and any actual MAIN deployment. A later G0-G3 pass is MAIN-eligible only. It is not a tip.",
+  "candidate": {
+    "name": "sc45",
+    "path": "tank/scripted/candidates/sc45.js",
+    "sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "bytes": 17631,
+    "behaviour_delta_vs_sc1": "P.speech sc1 -> sc45 and P.dodge 1 -> 0. turnAware stays 1. dodgeShielded stays 1. repairSteps stays 16. ammoSteps stays 999. The dodge gate stays if (P.dodge && (P.dodgeShielded || !shieldUp) && dodge(me, game, avoid)) return. dodge() still calls incoming(). With dodge 0 that gate does not return. That switch is the only lever.",
+    "verified_on_lock": "Local tank/scripted/candidates/sc45.js sha256 matches 15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9, 17631 bytes. tank/runscript.js on parent_main equals sc1.js, sha256 ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf, 17027 bytes.",
+    "header_comment_note": "Line 1 says 'Offline dig candidate; not a MAIN or TEST tip.' That comment is historical. The bytes are kept identical to TEST version 6 so the MAIN source would equal the TEST-evaluated source; editing the comment would change the hash and void the TEST window. The comment is not a platform version claim."
+  },
+  "known_good_rollback_bytes": {
+    "name": "sc1",
+    "platform": "MAIN tank version 8, created 2026-11-06T05:01:05.564344Z (docs/tank/traces/2026-11-06_sc1_ea180f6d482e_tip.json)",
+    "sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+    "bytes": 17027,
+    "live_check_at_lock": "GET /me/competitions/.../versions/8 with the MAIN key at 2026-11-10T08:15:41.404863Z, x-request-id 1972d8d246ff46a9bf5d783e348414c1, source sha256 matches tank/runscript.js, 17027 bytes, notes 'ship dca7e2c: tank'. GET /me/competitions at 2026-11-10T08:09:05Z, x-request-id b790246b75b2477b828cc399f208dc86, current_version number 8, code_hash_short ea180f6d482e, created_at 2026-11-06T05:01:05.564344+00:00.",
+    "paths": [
+      "tank/runscript.js at 3df80048b57e3f15a1cc0b16c1c4be69bdacfc83",
+      "tank/scripted/candidates/sc1.js on this branch"
+    ],
+    "restore_command": "git show 3df80048b57e3f15a1cc0b16c1c4be69bdacfc83:tank/runscript.js > tank/runscript.js && sha256sum tank/runscript.js"
+  },
+  "test_receipt": {
+    "account": "TEST",
+    "version": 6,
+    "code_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "created_at": "2026-11-10T01:08:11.926767+00:00",
+    "request_id": "ddc4d68b-7968-5fb1-9a77-4f7266d6faf7",
+    "evidence": "docs/tank/traces/sc45_2026-11-10/tip.json",
+    "prior_test": "sc43 version 5 7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+    "live_check_at_lock": "GET /me/competitions/.../versions/6 with the TEST key at 2026-11-10T08:15:42.545102Z, x-request-id 221bc878ce994c998244af075ea5caab, source sha256 matches tank/scripted/candidates/sc45.js, 17631 bytes, notes 'TEST sc45 15409f8c0d5f (tank/scripted)', created_at 2026-11-10T01:08:11.926767+00:00. GET /me/competitions with the TEST key at 2026-11-10T08:15:40.230232Z, x-request-id 6b8e6dcfb6bb4bb789c0c77b768b3f44, current_version number 6, code_hash_short 15409f8c0d5f."
+  },
+  "offline_evidence": {
+    "confirmatory": {
+      "stream": 80000000,
+      "seeds": 5400,
+      "rotations": 4,
+      "prereg_lock_commit": "4db9246c645f651a85ab88101c873d45e5129567",
+      "prereg_sha256": "62d1d0906bc67534b70058b9ea763879d1f8c3c8b8f174c4528ba94cecc64c0b",
+      "alignment_commit": "424df0e151264428767e8fae16c0a3a509f30a2d",
+      "archive_pr": 188,
+      "tip_pr": 190,
+      "place_mean_cand": 1.3798611111111112,
+      "place_mean_ref": 1.4740972222222222,
+      "delta": -0.09423611111111112,
+      "se": 0.005979228678809892,
+      "lb": -0.10407194228775339,
+      "ub": -0.08440027993446884,
+      "label": "S+",
+      "status": "PASS",
+      "faults": 0,
+      "closes_family": false,
+      "lever": "command hashes differ under incoming() on 20859 of 21600 rows; dodge refusals 136314; sc45 dodge() returns 0",
+      "early_naked_flag": "down; upper bound -0.010105628090538776; margin 0.01",
+      "deaths_descriptive": "delta -0.12643518518518518, upper bound -0.1148062358921151; the lock scores deaths as descriptive",
+      "evidence": "docs/tank/traces/sc45_2026-11-09/ and docs/tank/DIG_sc45.md"
+    },
+    "runtime_budget": "quickjs check recorded in docs/tank/traces/sc45_2026-11-10/tip.json budget: stream 91000000, 24 matches, 8021 calls, throws 0, worst seat 0.7543622208000216 s, 600-call projection 0.47520639333668724 s"
+  },
+  "what_offline_cannot_show": [
+    "Live benefit. Offline opponents are weaker than the live field.",
+    "Live maps are generated per match; the offline engine replays frozen maps.",
+    "A TEST-to-MAIN pass under the gates below detects a gross live regression or a fault. It does not demonstrate a live improvement."
+  ],
+  "supersedes": {
+    "file": "docs/tank/release/sc43_main_candidate.json",
+    "note": "Historical TEST version 5 / sc43 gate. TEST is no longer on sc43 version 5. That file was not edited and is not re-scored as the current TEST entry. The sc35 gate was not edited and is not re-scored."
+  },
+  "test_to_main_gate": {
+    "purpose": "Detect a gross live regression or a fault before MAIN. It cannot demonstrate live benefit.",
+    "window": "Succeeded rated TEST jobs created at or after 2026-11-10T01:08:11.926767Z, scored at a scheduled PA cycle with the frozen-board procedure of the 08hkt keep (tank.scripted.live.rate arithmetic from commit 33e3171002a154a945d362228be1a3d98d2f07d5, 300 bootstraps, isolated two-block bootstrap, isolated seeds 7 and 11). The newest completed job before the rate is frozen ends the scored window.",
+    "contemporaneous_reference": "MAIN sc1 version 8 jobs (export sha256 ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf) created between the first and last TEST version 6 job in the scored window, rated on the same frozen board and the same scale fit.",
+    "gates": {
+      "G0_provenance_and_faults": "Every TEST job in the window has export source sha256 15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9, speech sc45, decision faults 0, outcome faults 0, export_complete. Any failure: BLOCK.",
+      "G1_sample": "n >= 50 TEST version 6 jobs created at or after 2026-11-10T01:08:11.926767Z. Fewer: NOT YET, carry to the next cycle. No promotion on a short window.",
+      "G2_noninferiority_vs_contemporaneous_sc1": "One-sided 90% bootstrap lower bound of (sc1 MAIN block - sc45 TEST block) rating is <= 0 on isolated seed 7 AND isolated seed 11. If it is > 0 on both seeds: BLOCK (sc45 measurably worse live). Rating points, higher is better. Match order is newest-first in both blocks, with the sc1 block drawn before the sc45 block.",
+      "G3_v7_rule_on_the_test_block": "The existing Rule B must not fire on the TEST block: NOT (TEST point rating below refit v7 AND one-sided 90% lower bound of (v7 - TEST) > 0 on isolated seeds 7 and 11 AND n >= 50). If it fires: BLOCK. Draw order is v7 in career order, then sc45 newest-first."
+    },
+    "informational_only": "Mean place, strict early-naked count and rate against the MAIN window, skillCd at early naked, place-4 share, stars. Reported, never used to promote. A new fault type counts under G0.",
+    "result_meaning": "G0-G3 pass means MAIN-eligible: no gross regression detected. PA still decides, after independent exact-tip review. This cycle does not tip even on PASS.",
+    "not_allowed": "Changing these gates after any TEST version 6 window has been scored. Promoting on fewer than 50 jobs. Treating a G2/G3 pass as a live improvement. Tipping MAIN from this file. Reusing or rewriting the locked sc43 or sc35 gate files as this gate."
+  },
+  "release_steps_pa_only": [
+    "1. Independent exact-tip review of the PR head and of the candidate bytes (sha256 above).",
+    "2. TEST gate G0-G3 pass at a scheduled cycle, recorded in that cycle's keep JSON. A short window stays NOT YET.",
+    "3. On main: cp tank/scripted/candidates/sc45.js tank/runscript.js; verify sha256 15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9 and 17631 bytes; commit. That commit does not claim a version.",
+    "4. AGX_COOL_API_KEY=<MAIN key> ./scripts/submit.sh tank (202 admission_checking), poll the status_url to passed, send the confirming POST. The new version number is whatever the platform returns; do not assume 9.",
+    "5. GET /me/competitions/<tank id>/versions/<returned n>: source sha256 must equal the candidate sha256. Store the receipt as docs/tank/traces/<date>_sc45_main_tip.json. Only then update the MAIN line in docs/tank/MODEL.md."
+  ],
+  "rollback_after_main_release": {
+    "immediate_any_single_job": "MAIN export source sha256 not equal to the candidate sha256, a decision fault, an outcome fault, or a fallback or timeout.",
+    "rule_b_unchanged": "Fresh MAIN window n >= 50, fresh point rating below refit v7, and one-sided 90% lower bound of (v7 - fresh) > 0 on isolated seeds 7 and 11.",
+    "rule_s_sc1_noninferiority": "Fresh sc45 MAIN window n >= 100, and one-sided 90% lower bound of (sc1 reference block - fresh) > 0 on isolated seeds 7 and 11, where the sc1 reference block is the last 200 hash-verified sc1 version 8 MAIN jobs before the sc45 MAIN version's created_at, rated on the same frozen board and scale.",
+    "schedule": "Immediate triggers on every hash-verification pass; Rule B and Rule S at each scheduled 4-hourly cycle.",
+    "procedure": "Restore the known-good sc1 bytes (restore_command above), verify sha256 ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf, submit through scripts/submit.sh tank with the MAIN key, and record the version number the platform returns."
+  },
+  "not_in_this_lock": "sc47 (bc-e7cc4df7) is a separate dig on stream 82_000_000. This file does not contact that agent, does not score it, does not reserve or consume 82_000_000, and does not tip. PR #192, if open, is left open."
+}
