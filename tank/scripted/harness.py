@@ -209,6 +209,13 @@ class Bridge:
             "route_dijkstra": int(res.get("routeDijkstra") or 0),
             "route_split": int(res.get("routeSplit") or 0),
             "route_dir_split": int(res.get("routeDirSplit") or 0),
+            "skill_gates": int(res.get("skillGates") or 0),
+            "skill_queued": int(res.get("skillQueued") or 0),
+            "skill_swallowed": int(res.get("skillSwallowed") or 0),
+            "skill_multi": int(res.get("skillMulti") or 0),
+            "skill_multi_queued": int(res.get("skillMultiQueued") or 0),
+            "skill_multi_swallowed": int(res.get("skillMultiSwallowed") or 0),
+            "skill_cast_mismatch": int(res.get("skillCastMismatch") or 0),
         }
         return res.get("out"), False, meta
 
@@ -637,6 +644,17 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
     route_dijkstra = [0] * 4
     route_split = [0] * 4
     route_dir_split = [0] * 4
+    # Soft measure. castSkill on the existing gates. A multi call reaches a
+    # second gate in the same onIdle. oneCast 1 swallows that gate. oneCast 0
+    # queues another useSkill. The command step of a multi call is folded into
+    # skill_multi_cmd_hash. None of the counts queue a command.
+    skill_gates = [0] * 4
+    skill_queued = [0] * 4
+    skill_swallowed = [0] * 4
+    skill_multi = [0] * 4
+    skill_multi_queued = [0] * 4
+    skill_multi_swallowed = [0] * 4
+    skill_cast_mismatch = [0] * 4
     # Soft measure. Start-of-tick hull cell, before finish() moves anyone.
     # Chebyshev distance to floor(center) = size // 2. Not a command.
     center_le5_ticks = [0] * 4
@@ -647,6 +665,7 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
     aimline = [AimedLine() for _ in range(4)]
     cmd_hash = [hashlib.sha256() for _ in range(4)]
     incoming_cmd_hash = [hashlib.sha256() for _ in range(4)]
+    skill_multi_cmd_hash = [hashlib.sha256() for _ in range(4)]
     recorded: dict[int, list] = {s: [] for s in record}
     recorded_cmds: dict[int, list] = {s: [] for s in record}
     while m.tick < m.max_ticks:
@@ -660,6 +679,7 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
             calls[seat] += 1
             errors[seat] += int(err)
             saw_incoming = False
+            saw_multi = False
             if meta:
                 approach_fires[seat] = int(meta["approach_fires"])
                 approach_decisions[seat] = int(meta["approach_decisions"])
@@ -766,6 +786,15 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 route_dijkstra[seat] = int(meta["route_dijkstra"])
                 route_split[seat] = int(meta["route_split"])
                 route_dir_split[seat] = int(meta["route_dir_split"])
+                skill_gates[seat] = int(meta["skill_gates"])
+                skill_queued[seat] = int(meta["skill_queued"])
+                skill_swallowed[seat] = int(meta["skill_swallowed"])
+                prev_multi = skill_multi[seat]
+                skill_multi[seat] = int(meta["skill_multi"])
+                saw_multi = skill_multi[seat] > prev_multi
+                skill_multi_queued[seat] = int(meta["skill_multi_queued"])
+                skill_multi_swallowed[seat] = int(meta["skill_multi_swallowed"])
+                skill_cast_mismatch[seat] = int(meta["skill_cast_mismatch"])
             wn = aim_wait_length(out)
             if wn == 1:
                 aim_wait_1[seat] += 1
@@ -787,6 +816,8 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
             cmd_hash[seat].update(step.encode())
             if saw_incoming:
                 incoming_cmd_hash[seat].update(step.encode())
+            if saw_multi:
+                skill_multi_cmd_hash[seat].update(step.encode())
         cx = m.size // 2
         for s, t in enumerate(m.tanks):
             if not t.alive:
@@ -936,6 +967,14 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 "route_dijkstra": route_dijkstra[s],
                 "route_split": route_split[s],
                 "route_dir_split": route_dir_split[s],
+                "skill_gates": skill_gates[s],
+                "skill_queued": skill_queued[s],
+                "skill_swallowed": skill_swallowed[s],
+                "skill_multi": skill_multi[s],
+                "skill_multi_queued": skill_multi_queued[s],
+                "skill_multi_swallowed": skill_multi_swallowed[s],
+                "skill_cast_mismatch": skill_cast_mismatch[s],
+                "skill_multi_cmd_hash": skill_multi_cmd_hash[s].hexdigest()[:16],
                 "aim_wait_1": aim_wait_1[s],
                 "aim_wait_2": aim_wait_2[s],
                 "aim_wait_other": aim_wait_other[s],
