@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-10 08:46 HKT — sc1 KEEP, TESTv5 gate PASS (no tip)
+
+- **Why:** Four-hour rate check since the 04:50 HKT keep (PR #186, main `13dee1e8`). Main at the start of this run is `40286760`, the squash of PR #187 (sc44 NO-GO_HARM). Keep sc1 unless the rollback bound fires. Re-score the locked sc43 TEST gate. Do not tip.
+- **What changed:** Docs only. `tank/runscript.js` was not edited. MAIN and TEST were not posted. The locked gate file was not edited. This cycle did not contact the sc45 dig. sc45 is archived by PR #188. Stream `80000000` is `confirmatory_consumed`.
+- **Data-driven results:** Fresh n=46, short of 50. Isolated point rating **2450** against refit v7 **2120** (s = 950). The one-sided 90% lower bound of (v7 − fresh) is **−670** on seed 7 and **−710** on seed 11. Rule B does not fire. **KEEP.** At s = 1000 the same window is 2450 against this board’s v7 of 2120, and that bound is −700 and −730. Holding 2130, the (2130 − fresh) bound is −580 and −590. The four-block lower bound of (full sc1 − v7) is −70 on seed 7 and −70 on seed 11 (n=1091, rating 2340). That is sensitivity. It is not a new victory, and the recorded first-50 gate stays v7 2120 versus sc1 3200. This board’s first 50 rates 3250. Replaying the prior 1,170 jobs on the prior board reproduces the 04:50 numbers (s = 900, v7 2100, fresh 2140, bounds −390 and −400). TESTv5: G0 PASS, G1 PASS (n=50), G2 PASS (sc1 − sc43 lower bound −40 and −80), G3 PASS (v7 − TEST lower bound −450 and −480). Overall **PASS**. MAIN-eligible. This cycle does not tip. Strict early-naked center deaths are 6/46, `skillCd` 7–116, never 0. Place 4 mean stars 2.333 (n=9) against place 1 mean stars 8.583 (n=12). Opening `/me` rank 135, rating 2344.38, games 7672, same cell as the frozen board (fifth `duckduck` 3691.22, gap 1346.84). Last `/me` rank 135, rating 2344.09, games 7675. Closing board own row rank 136, rating 2343.29; fifth `duckduck` 3707.76; gap 1364.47. sc45 is archived by PR #188 as PASS S+ on stream `80000000` (`confirmatory_consumed`) and was not scored by this cycle. 75M–80M stay consumed.
+- **Traces:** `traces/2026-11-10_08hkt_keep.json`, `traces/2026-11-10_08hkt_test_gate.json`, `traces/2026-11-10_08hkt_weak_rounds.md`.
+
 ### 2026-11-10 — sc45 dodge 0, confirmatory PASS (no tip)
 
 - **Why:** The line-exit family stayed open after sc40–sc42. sc43 is TEST version 5 with `repairSteps` 8, and sc44 was NO-GO_HARM with `turnAware` 0. sc45 leaves both axes. The only change from sc1 is `dodge` 1 to 0. The question was locked before any match on stream `80_000_000`.
