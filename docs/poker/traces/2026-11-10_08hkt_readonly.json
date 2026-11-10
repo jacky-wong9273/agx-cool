@@ -1,0 +1,395 @@
+{
+ "kind": "poker_readonly_snapshot",
+ "cycle": "2026-11-10 ~08:00 HKT",
+ "mutation": false,
+ "window_recomputed": false,
+ "autonomy": "Poker autonomous improvement stays off until an initial v11 is verifiably live on MAIN with a matching version and code hash. This read does not change code, the tip, TEST, or any poker PR. PR #125 and PR #177 were not merged. MAIN v10 stays read-only.",
+ "main": {
+  "version": 10,
+  "code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "v11_live": false,
+  "local_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "local_bytes": 1184992,
+  "match": true,
+  "version_source": {
+   "http": 200,
+   "x_request_id": "a08a1eb4e42c4dcb8b1e08277572db64",
+   "date": "Tue, 10 Nov 2026 00:19:33 GMT",
+   "fetched_at_local": "2026-11-10T00:19:33.845160+00:00",
+   "bytes": 1185474,
+   "url": "/me/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/versions/10",
+   "number": 10,
+   "created_at": "2026-10-26T08:08:42.275352+00:00",
+   "notes": "MAIN tip v10 net3_h505000_mbb+96 code_hash 9fb1d1cdee0b6443 Jacky OVERRIDE skip TEST",
+   "code_hash": null,
+   "source_bytes": 1184992,
+   "source_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "body_keys": [
+    "code_hash_short",
+    "created_at",
+    "notes",
+    "number",
+    "source"
+   ]
+  },
+  "standing_at_start": {
+   "rank": 223,
+   "rating": 1319.92,
+   "games": 3840,
+   "provisional": false,
+   "win_rate_percent": 27,
+   "version": 10,
+   "code_hash_short": "9fb1d1cdee0b",
+   "version_created_at": "2026-10-26T08:08:42.275352+00:00",
+   "round_job_id": "c83177c6-8109-4dc6-9181-91f543962bc4",
+   "round_job_created_at": "2026-11-10T00:10:01.541637+00:00",
+   "round_state": "completed",
+   "round_version": {
+    "number": 10,
+    "code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "code_hash_short": "9fb1d1cdee0b"
+   },
+   "queue": {
+    "state": "idle",
+    "pending": 0
+   },
+   "x_request_id": "7c3350b5ac0d415e95a305eb06309daa",
+   "fetched_at": "2026-11-10T00:19:02.977388+00:00"
+  },
+  "standing_at_last_me": {
+   "rank": 219,
+   "rating": 1338.83,
+   "games": 3842,
+   "provisional": false,
+   "win_rate_percent": 27,
+   "version": 10,
+   "code_hash_short": "9fb1d1cdee0b",
+   "version_created_at": "2026-10-26T08:08:42.275352+00:00",
+   "round_job_id": "4c4e15d1-d06e-42f0-a3ec-be6112cd2b0d",
+   "round_job_created_at": "2026-11-10T00:30:01.565552+00:00",
+   "round_state": "completed",
+   "round_version": {
+    "number": 10,
+    "code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "code_hash_short": "9fb1d1cdee0b"
+   },
+   "queue": {
+    "state": "idle",
+    "pending": 0
+   },
+   "x_request_id": "24c0cb24e90441a38c7796b4d09f1519",
+   "fetched_at": "2026-11-10T00:31:35Z"
+  },
+  "frozen_board": {
+   "pages": [
+    {
+     "http": 200,
+     "x_request_id": "2c4259c7b9ac48a99fa8bcdb7468c777",
+     "date": "Tue, 10 Nov 2026 00:20:12 GMT",
+     "fetched_at_local": "2026-11-10T00:20:12.751034+00:00",
+     "bytes": 4374,
+     "url": "/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/leaderboard?offset=0",
+     "offset": 0,
+     "n": 30,
+     "total": 263,
+     "keys": [
+      "items",
+      "rating_system",
+      "settlement",
+      "total"
+     ]
+    },
+    {
+     "http": 200,
+     "x_request_id": "3f66bc54b9154dd2aa3e8250efbe08fe",
+     "date": "Tue, 10 Nov 2026 00:20:14 GMT",
+     "fetched_at_local": "2026-11-10T00:20:13.810118+00:00",
+     "bytes": 4385,
+     "url": "/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/leaderboard?offset=30",
+     "offset": 30,
+     "n": 30,
+     "total": 263,
+     "keys": [
+      "items",
+      "rating_system",
+      "settlement",
+      "total"
+     ]
+    },
+    {
+     "http": 200,
+     "x_request_id": "f54b4d6dccd04f15a0f2fa9a54de6dde",
+     "date": "Tue, 10 Nov 2026 00:20:15 GMT",
+     "fetched_at_local": "2026-11-10T00:20:15.391774+00:00",
+     "bytes": 4393,
+     "url": "/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/leaderboard?offset=60",
+     "offset": 60,
+     "n": 30,
+     "total": 263,
+     "keys": [
+      "items",
+      "rating_system",
+      "settlement",
+      "total"
+     ]
+    },
+    {
+     "http": 200,
+     "x_request_id": "e805d7d404d34e6ba435568bd700d737",
+     "date": "Tue, 10 Nov 2026 00:20:16 GMT",
+     "fetched_at_local": "2026-11-10T00:20:16.358920+00:00",
+     "bytes": 4377,
+     "url": "/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/leaderboard?offset=90",
+     "offset": 90,
+     "n": 30,
+     "total": 263,
+     "keys": [
+      "items",
+      "rating_system",
+      "settlement",
+      "total"
+     ]
+    },
+    {
+     "http": 200,
+     "x_request_id": "763d60f792c44fa98b8ca6accde66e92",
+     "date": "Tue, 10 Nov 2026 00:20:17 GMT",
+     "fetched_at_local": "2026-11-10T00:20:17.412819+00:00",
+     "bytes": 4451,
+     "url": "/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/leaderboard?offset=120",
+     "offset": 120,
+     "n": 30,
+     "total": 263,
+     "keys": [
+      "items",
+      "rating_system",
+      "settlement",
+      "total"
+     ]
+    },
+    {
+     "http": 200,
+     "x_request_id": "0279c9a512a3493e840f79daa8be6d3a",
+     "date": "Tue, 10 Nov 2026 00:20:18 GMT",
+     "fetched_at_local": "2026-11-10T00:20:18.463464+00:00",
+     "bytes": 4435,
+     "url": "/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/leaderboard?offset=150",
+     "offset": 150,
+     "n": 30,
+     "total": 263,
+     "keys": [
+      "items",
+      "rating_system",
+      "settlement",
+      "total"
+     ]
+    },
+    {
+     "http": 200,
+     "x_request_id": "aeb110b45abc40a6a2b31828f8aff28d",
+     "date": "Tue, 10 Nov 2026 00:20:19 GMT",
+     "fetched_at_local": "2026-11-10T00:20:19.507790+00:00",
+     "bytes": 4433,
+     "url": "/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/leaderboard?offset=180",
+     "offset": 180,
+     "n": 30,
+     "total": 263,
+     "keys": [
+      "items",
+      "rating_system",
+      "settlement",
+      "total"
+     ]
+    },
+    {
+     "http": 200,
+     "x_request_id": "64df5faf0c0a4fd7b9e0932ce479c90f",
+     "date": "Tue, 10 Nov 2026 00:20:20 GMT",
+     "fetched_at_local": "2026-11-10T00:20:20.987296+00:00",
+     "bytes": 4458,
+     "url": "/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/leaderboard?offset=210",
+     "offset": 210,
+     "n": 30,
+     "total": 263,
+     "keys": [
+      "items",
+      "rating_system",
+      "settlement",
+      "total"
+     ]
+    },
+    {
+     "http": 200,
+     "x_request_id": "e09c98f748454dd0ab300b974b6e2fcb",
+     "date": "Tue, 10 Nov 2026 00:20:21 GMT",
+     "fetched_at_local": "2026-11-10T00:20:22.007946+00:00",
+     "bytes": 3367,
+     "url": "/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/leaderboard?offset=240",
+     "offset": 240,
+     "n": 23,
+     "total": 263,
+     "keys": [
+      "items",
+      "rating_system",
+      "settlement",
+      "total"
+     ]
+    }
+   ],
+   "total": 263,
+   "fifth": {
+    "rank": 5,
+    "display_name": "faker",
+    "rating": 2470.93
+   },
+   "own_row": {
+    "rank": 223,
+    "rating": 1319.92
+   },
+   "gap_from_own_row": 1151.01,
+   "own_row_matches_opening_me": true
+  },
+  "closing_leaderboard": {
+   "date": "Tue, 10 Nov 2026 00:46:35 GMT",
+   "x_request_id_first_page": "df2882c844294abb9a1ccaebfb3168c5",
+   "x_request_id_own_row": "380a08fcbdad468da7e465e9c8b04e64",
+   "total": 263,
+   "fifth": {
+    "rank": 5,
+    "display_name": "梁文锋",
+    "rating": 2481.33
+   },
+   "own_row": {
+    "entry_id": "f92cec8b-0753-4df0-81db-eeace0504d94",
+    "display_name": "jacky-wong9273",
+    "rank": 221,
+    "rating": 1336.67,
+    "win_rate_percent": 27,
+    "is_mine": true
+   },
+   "gap_from_own_row": 1144.66
+  },
+  "hashed_job": {
+   "id": "c83177c6-8109-4dc6-9181-91f543962bc4",
+   "created_at": "2026-11-10T00:10:01.541637+00:00",
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "schema": "agent-tournament.training-export.v2",
+   "seat": 4,
+   "place": 2,
+   "net": 9806,
+   "hands": 240,
+   "decision_rows": 279,
+   "decision_faults": 0,
+   "export_complete": true,
+   "export_sha256": "f1dded50fd09af4c5682cc5446d5cbe30808e9fbc074a7374b3e9ae72530fe11",
+   "file_sha256": "bfc279e74ed74d1ff8083fa2eebdbfbe5f588442aa3e16cff463aaec5a240a16",
+   "file_bytes": 453607
+  },
+  "jobs_page": [
+   {
+    "http": 200,
+    "x_request_id": "3301520b008541c3a6ad2340a3fa1bc4",
+    "date": "Tue, 10 Nov 2026 00:19:56 GMT",
+    "fetched_at_local": "2026-11-10T00:19:56.930854+00:00",
+    "bytes": 99581,
+    "url": "/jobs?game_id=poker&competition_id=b70f410e-2e0b-5136-8883-2e81f340cb7e&mine=true&limit=100&offset=0",
+    "offset": 0,
+    "n": 100,
+    "total": 3841,
+    "keys": [
+     "items",
+     "total"
+    ],
+    "newest": "2026-11-10T00:10:01.541637+00:00",
+    "oldest": "2026-11-09T07:40:01.659002+00:00",
+    "statuses": {
+     "succeeded": 100
+    }
+   }
+  ],
+  "later_jobs_not_hashed": "The last /me names completed poker round 4c4e15d1-d06e-42f0-a3ec-be6112cd2b0d. That export was not downloaded. The mbb, VPIP, and premium-fold window was not recomputed."
+ },
+ "test": {
+  "version": 3,
+  "code_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+  "version_source": {
+   "http": 200,
+   "x_request_id": "b42f28cb72924f49a3c783f1bbe7be50",
+   "date": "Tue, 10 Nov 2026 00:19:37 GMT",
+   "fetched_at_local": "2026-11-10T00:19:37.091560+00:00",
+   "bytes": 895826,
+   "url": "/me/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/versions/3",
+   "number": 3,
+   "created_at": "2026-10-18T16:14:37.529573+00:00",
+   "notes": "ship b86af91: poker",
+   "code_hash": null,
+   "source_bytes": 895553,
+   "source_sha256": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+   "body_keys": [
+    "code_hash_short",
+    "created_at",
+    "notes",
+    "number",
+    "source"
+   ]
+  },
+  "standing_at_start": {
+   "rank": 236,
+   "rating": 1138.74,
+   "games": 3572,
+   "provisional": false,
+   "win_rate_percent": 3,
+   "version": 3,
+   "code_hash_short": "799ebfe66d31",
+   "version_created_at": "2026-10-18T16:14:37.529573+00:00",
+   "round_job_id": "05c43b57-0773-4306-9f45-bc8770092d50",
+   "round_job_created_at": "2026-11-10T00:10:01.541637+00:00",
+   "round_state": "completed",
+   "round_version": {
+    "number": 3,
+    "code_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+    "code_hash_short": "799ebfe66d31"
+   },
+   "queue": {
+    "state": "idle",
+    "pending": 0
+   },
+   "x_request_id": "bedb4f608a2c407a8eacdddfa3be3bb6",
+   "fetched_at": "2026-11-10T00:19:04.332446+00:00"
+  },
+  "standing_at_last_me": {
+   "rank": 236,
+   "rating": 1143.57,
+   "games": 3573,
+   "provisional": false,
+   "win_rate_percent": 3,
+   "version": 3,
+   "code_hash_short": "799ebfe66d31",
+   "version_created_at": "2026-10-18T16:14:37.529573+00:00",
+   "round_job_id": "4e7a72b8-74c5-45f3-9876-1cd57f2d6259",
+   "round_job_created_at": "2026-11-10T00:30:01.565552+00:00",
+   "round_state": "queued",
+   "round_version": {
+    "number": 3,
+    "code_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+    "code_hash_short": "799ebfe66d31"
+   },
+   "queue": {
+    "state": "queued",
+    "pending": 1
+   },
+   "x_request_id": "9ee307cc02ca4b53badeefa1ed3ed2f7",
+   "fetched_at": "2026-11-10T00:31:36Z"
+  },
+  "closing_board_row": {
+   "entry_id": "5cd91fb5-33ef-467c-9879-5bdf42edc1aa",
+   "display_name": "testing-jw2",
+   "rank": 235,
+   "rating": 1148.13,
+   "win_rate_percent": 3,
+   "is_mine": false
+  },
+  "training_exports_downloaded": 0
+ }
+}

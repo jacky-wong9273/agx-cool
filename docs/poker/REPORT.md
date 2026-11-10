@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-10 08:46 HKT — read-only snapshot (no tip)
+
+- **Why:** This cycle watches MAIN v10. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.
+- **What changed:** Nothing. `poker/runscript.js` was not edited. PR #125 and PR #177 were not merged.
+- **Data-driven results:** Live MAIN poker is still version **10**, `code_hash` `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` (version source `x-request-id` `a08a1eb4e42c4dcb8b1e08277572db64` at `2026-11-10T00:19:33.845160Z`). Last `/me` (`x-request-id` `24c0cb24e90441a38c7796b4d09f1519` at `2026-11-10T00:31:35Z`): rank **219**, rating **1338.83**, games 3,842. Opening `/me` was rank 223, rating 1319.92, games 3,840. The closing leaderboard (first page `x-request-id` `df2882c844294abb9a1ccaebfb3168c5`, 263 entries) has fifth `梁文锋` at 2481.33. The own row on that read is rank 221, rating 1336.67. Those are different cells from the last `/me`. The gap from the own row to fifth is 1144.66. The frozen board fifth is `faker` at 2470.93, and that own row matches the opening `/me` (gap 1151.01). This cycle did not recompute the mbb, VPIP, or premium-fold window. The completed round named by the opening `/me` read, `c83177c6-8109-4dc6-9181-91f543962bc4`, carries the same source hash and version id `89f7b5cd-ba58-4dba-bb46-ac89de26d070`. Place 2, net chips 9806 on 240 hands, decision faults **0** on 279 steps, export complete. The later completed round `4c4e15d1-d06e-42f0-a3ec-be6112cd2b0d` was not hashed. TEST poker is still version **3**, `799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e`. Last `/me` rank 236, rating 1143.57, games 3,573, with one queued job. Closing board row rank 235, rating 1148.13. No TEST poker training export was downloaded. v11 is not live on MAIN.
+- **Traces:** `traces/2026-11-10_08hkt_readonly.json`.
+
 ### 2026-11-10 04:50 HKT — read-only snapshot (no tip)
 
 - **Why:** This cycle watches MAIN v10. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is live on MAIN.

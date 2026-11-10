@@ -1,0 +1,6021 @@
+{
+ "kind": "tank_test_v5_main_gate_score",
+ "cycle": "2026-11-10 ~08:00 HKT",
+ "gate_file": "docs/tank/release/sc43_main_candidate.json",
+ "gate_sha256": "872330e1ec047013556213b7bbe2991db4ea02a916ccbe8f9836455bdf6d5c32",
+ "gate_sha256_expected": "872330e1ec047013556213b7bbe2991db4ea02a916ccbe8f9836455bdf6d5c32",
+ "gate_lock_commit": "f715fc04053ed844cf1fddcfe79a8b62b80223a0",
+ "gate_edited": false,
+ "sc35_gate_rescored": false,
+ "overall": "PASS",
+ "main_eligible": true,
+ "live_improvement": false,
+ "tip": false,
+ "stop_for": "MAIN-eligible. Stop for PA independent exact-tip review. This cycle does not tip MAIN.",
+ "result_meaning_quoted": "G0-G3 pass means MAIN-eligible: no gross regression detected. PA still decides, after independent exact-tip review. This cycle does not tip even on PASS.",
+ "window": {
+  "rule": "succeeded rated TEST tank jobs created at or after 2026-11-09T20:08:16.177686Z through the newest completed job on the freeze page",
+  "n": 50,
+  "first": "c6d9732c-9cb0-496c-80cc-292fe9949c6b",
+  "last": "801487bb-8075-4d25-89c4-3bad3d9177df",
+  "first_at": "2026-11-09T20:10:22.890082+00:00",
+  "last_at": "2026-11-10T00:15:07.352462+00:00",
+  "pages": [
+   {
+    "http": 200,
+    "x_request_id": "d60935d0cc274ccba0bb8cfc51b60a27",
+    "date": "Tue, 10 Nov 2026 00:19:48 GMT",
+    "fetched_at_local": "2026-11-10T00:19:48.067358+00:00",
+    "bytes": 83386,
+    "url": "/jobs?game_id=tank&competition_id=4e549814-238e-529f-a048-6dc71fadd109&mine=true&limit=100&offset=0",
+    "offset": 0,
+    "n": 100,
+    "total": 7421,
+    "keys": [
+     "items",
+     "total"
+    ],
+    "newest": "2026-11-10T00:15:07.352462+00:00",
+    "oldest": "2026-11-09T16:00:15.104234+00:00",
+    "statuses": {
+     "succeeded": 100
+    }
+   },
+   {
+    "http": 200,
+    "x_request_id": "a9adeec996be4ce180b4d650cec0cb56",
+    "date": "Tue, 10 Nov 2026 00:19:52 GMT",
+    "fetched_at_local": "2026-11-10T00:19:52.701598+00:00",
+    "bytes": 83069,
+    "url": "/jobs?game_id=tank&competition_id=4e549814-238e-529f-a048-6dc71fadd109&mine=true&limit=100&offset=100",
+    "offset": 100,
+    "n": 100,
+    "total": 7421,
+    "keys": [
+     "items",
+     "total"
+    ],
+    "newest": "2026-11-09T15:55:06.749873+00:00",
+    "oldest": "2026-11-09T07:40:01.534653+00:00",
+    "statuses": {
+     "succeeded": 100
+    }
+   }
+  ]
+ },
+ "g0": {
+  "verdict": "PASS",
+  "n": 50,
+  "hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+  "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+  "speech": "sc43",
+  "decision_faults": 0,
+  "outcome_faults": 0,
+  "export_complete": true,
+  "bad": []
+ },
+ "g1": {
+  "verdict": "PASS",
+  "n": 50,
+  "bar": 50
+ },
+ "g2": {
+  "verdict": "PASS",
+  "block": false,
+  "scale_s": 950.0,
+  "order": "newest-first in both blocks; sc1 drawn before sc43",
+  "contemporaneous_main": {
+   "rule": "MAIN sc1 jobs created between the first and last TEST v5 job in the scored window, inclusive",
+   "n": 50,
+   "before_fresh": [
+    [
+     "88874288-b0a1-418b-b6a3-e5166df80f2c",
+     "2026-11-09T20:10:22.890082+00:00"
+    ],
+    [
+     "a90892eb-d17f-4cd2-9902-e50ff35a076a",
+     "2026-11-09T20:15:07.886060+00:00"
+    ],
+    [
+     "a9c34813-040e-4a9a-a4a8-41e2f59f8bd4",
+     "2026-11-09T20:20:25.088722+00:00"
+    ],
+    [
+     "2903b6d8-cd89-4611-b20f-3e798514e312",
+     "2026-11-09T20:25:12.661425+00:00"
+    ]
+   ],
+   "fresh_n": 46,
+   "includes_shared_once": true
+  },
+  "seed7": {
+   "sc1": {
+    "n": 50,
+    "mean_place": 2.34,
+    "rating": 2510.0,
+    "ci90": [
+     2190.0,
+     2810.0
+    ]
+   },
+   "sc43": {
+    "n": 50,
+    "mean_place": 2.52,
+    "rating": 2190.0,
+    "ci90": [
+     1810.0,
+     2510.0
+    ]
+   },
+   "lb90_sc1_minus_sc43": -40.0,
+   "lb90_sc43_minus_sc1": -720.0,
+   "diff_point_a_minus_b": 320.0
+  },
+  "seed11": {
+   "sc1": {
+    "n": 50,
+    "mean_place": 2.34,
+    "rating": 2510.0,
+    "ci90": [
+     2190.0,
+     2840.0
+    ]
+   },
+   "sc43": {
+    "n": 50,
+    "mean_place": 2.52,
+    "rating": 2190.0,
+    "ci90": [
+     1830.0,
+     2570.0
+    ]
+   },
+   "lb90_sc1_minus_sc43": -80.0,
+   "lb90_sc43_minus_sc1": -730.0,
+   "diff_point_a_minus_b": 320.0
+  },
+  "lb90_sc1_minus_sc43": [
+   -40.0,
+   -80.0
+  ]
+ },
+ "g3": {
+  "verdict": "PASS",
+  "rule_b_fired": false,
+  "order": "v7 in career order, then sc43 newest-first",
+  "seed7": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1750.0,
+     2490.0
+    ]
+   },
+   "sc43": {
+    "n": 50,
+    "mean_place": 2.52,
+    "rating": 2190.0,
+    "ci90": [
+     1810.0,
+     2510.0
+    ]
+   },
+   "lb90_v7_minus_sc43": -450.0,
+   "lb90_sc43_minus_v7": -370.0,
+   "diff_point_a_minus_b": -70.0
+  },
+  "seed11": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1770.0,
+     2490.0
+    ]
+   },
+   "sc43": {
+    "n": 50,
+    "mean_place": 2.52,
+    "rating": 2190.0,
+    "ci90": [
+     1830.0,
+     2570.0
+    ]
+   },
+   "lb90_v7_minus_sc43": -480.0,
+   "lb90_sc43_minus_v7": -340.0,
+   "diff_point_a_minus_b": -70.0
+  },
+  "lb90_v7_minus_sc43": [
+   -450.0,
+   -480.0
+  ]
+ },
+ "informational": {
+  "mean_place_test": 2.52,
+  "mean_place_contemporaneous_main": 2.34,
+  "early_naked_test": 13,
+  "early_naked_contemporaneous_main": 7,
+  "contemporaneous_main_note": "6 of the fresh 46 plus a9c34813. a9c34813 is place 3, first death tick 158, stars 0, skillCd 1.",
+  "mean_stars_test": 5.32,
+  "mean_stars_fresh_main": 5.086956521739131,
+  "by_place_test": {
+   "1": {
+    "n": 15,
+    "mean_stars": 8.466666666666667,
+    "mean_kills": 3.7333333333333334,
+    "mean_deaths": 1.8,
+    "mean_lives": 1.2,
+    "mean_score": 30.533333333333335,
+    "early_naked": 3,
+    "starred_center": 6,
+    "mean_first_death_tick": 418.26666666666665,
+    "n_with_death": 15,
+    "mean_stars_at_first_death": 3.066666666666667,
+    "mean_rejected": 13.133333333333333,
+    "deaths": 27,
+    "deaths_hp1": 26
+   },
+   "2": {
+    "n": 10,
+    "mean_stars": 5.8,
+    "mean_kills": 2.8,
+    "mean_deaths": 1.9,
+    "mean_lives": 1.1,
+    "mean_score": 22.2,
+    "early_naked": 2,
+    "starred_center": 5,
+    "mean_first_death_tick": 362.9,
+    "n_with_death": 10,
+    "mean_stars_at_first_death": 2.1,
+    "mean_rejected": 11.8,
+    "deaths": 19,
+    "deaths_hp1": 19
+   },
+   "3": {
+    "n": 9,
+    "mean_stars": 4.666666666666667,
+    "mean_kills": 2.2222222222222223,
+    "mean_deaths": 2.0,
+    "mean_lives": 1.0,
+    "mean_score": 18.0,
+    "early_naked": 1,
+    "starred_center": 3,
+    "mean_first_death_tick": 352.8888888888889,
+    "n_with_death": 9,
+    "mean_stars_at_first_death": 1.6666666666666667,
+    "mean_rejected": 13.0,
+    "deaths": 18,
+    "deaths_hp1": 17
+   },
+   "4": {
+    "n": 16,
+    "mean_stars": 2.4375,
+    "mean_kills": 0.75,
+    "mean_deaths": 2.0,
+    "mean_lives": 1.0,
+    "mean_score": 9.125,
+    "early_naked": 7,
+    "starred_center": 6,
+    "mean_first_death_tick": 195.125,
+    "n_with_death": 16,
+    "mean_stars_at_first_death": 0.5625,
+    "mean_rejected": 10.0625,
+    "deaths": 32,
+    "deaths_hp1": 30
+   }
+  },
+  "opponent_mean_test": {
+   "mean": 2217.4830666666667,
+   "n_opponents": 150,
+   "n_jobs": 50,
+   "missing": []
+  },
+  "opponent_mean_contemporaneous_main": {
+   "mean": 2305.6785333333337,
+   "n_opponents": 150,
+   "n_jobs": 50,
+   "missing": []
+  },
+  "used_to_promote": false
+ },
+ "boundary_before_tip": {
+  "id": "6b6dc95d-4128-486f-a323-caf1b048c13f",
+  "created_at": "2026-11-09T20:05:07.742467+00:00",
+  "source_hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+  "speech": [
+   "sc35"
+  ],
+  "in_window": false,
+  "expected_hash": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5"
+ },
+ "shared_job_ids": [
+  {
+   "id": "a90892eb-d17f-4cd2-9902-e50ff35a076a",
+   "main_seat": 2,
+   "main_place": 1,
+   "main_speech": [
+    "sc1"
+   ],
+   "main_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "main_rehash_sha256": "a60ead3c000069b5c7d17f1a6ced8e3146c570d18f7630879adea27a03b3c0f9",
+   "test_seat": 1,
+   "test_place": 2,
+   "test_speech": [
+    "sc43"
+   ],
+   "test_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a"
+  },
+  {
+   "id": "d625e3b1-af1b-4b3a-9c00-0363bfbd2331",
+   "main_seat": 2,
+   "main_place": 2,
+   "main_speech": [
+    "sc1"
+   ],
+   "main_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "test_seat": 3,
+   "test_place": 3,
+   "test_speech": [
+    "sc43"
+   ],
+   "test_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a"
+  },
+  {
+   "id": "462239bd-e682-4d13-beab-2f8018508188",
+   "main_seat": 0,
+   "main_place": 2,
+   "main_speech": [
+    "sc1"
+   ],
+   "main_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "test_seat": 2,
+   "test_place": 1,
+   "test_speech": [
+    "sc43"
+   ],
+   "test_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a"
+  },
+  {
+   "id": "801487bb-8075-4d25-89c4-3bad3d9177df",
+   "main_seat": 3,
+   "main_place": 1,
+   "main_speech": [
+    "sc1"
+   ],
+   "main_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "test_seat": 0,
+   "test_place": 3,
+   "test_speech": [
+    "sc43"
+   ],
+   "test_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a"
+  }
+ ],
+ "matches": [
+  {
+   "id": "c6d9732c-9cb0-496c-80cc-292fe9949c6b",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T20:10:22.890082+00:00",
+   "created_at_hkt": "2026-11-10T04:10:22.890082+08:00",
+   "finished_at": "2026-11-09T20:12:14.852469+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 2,
+   "place": 3,
+   "opponents": [
+    {
+     "display_name": "cyber_dino",
+     "seat": 0,
+     "place": 1,
+     "board_rating": 2247.64,
+     "board_rank": 146
+    },
+    {
+     "display_name": "我来同你玩",
+     "seat": 1,
+     "place": 4,
+     "board_rating": 2224.39,
+     "board_rank": 149
+    },
+    {
+     "display_name": "justben",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 2206.52,
+     "board_rank": 153
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "fdde9303ad9c44a037a4259f3a7d781c595d211a36aaa9a07fcee0af3e53bd0f",
+   "training_file_sha256": "ef5fcad21ed2cdeb42389d16bfa70f87c1073fdf5d5f409ece2f5444dd555904",
+   "training_file_bytes": 292050,
+   "training_x_request_id": "1f974c8d0fbe41369feabb6be7a5b988",
+   "training_fetched_at": "2026-11-10T00:24:51.413457+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 5,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 15,
+    "ammo": 3,
+    "cell": [
+     10,
+     7
+    ]
+   },
+   "events": {
+    "hit_dealt": 11,
+    "rejected": 11,
+    "pickup": 5,
+    "hit_taken": 9,
+    "died": 2,
+    "respawn": 2,
+    "kill": 1
+   },
+   "first_death": {
+    "tick": 172,
+    "died_event_tick": 204,
+    "cell": [
+     12,
+     10
+    ],
+    "hp": 2,
+    "shieldHp": 0,
+    "skillCd": 10,
+    "stars": 1,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 2,
+    "nearest_rival": 2,
+    "death_commands": "go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 1,
+   "nearest_rival": 2,
+   "death_commands": "go",
+   "died_event_tick": 204,
+   "source_url": "https://agx.cool/api/v1/jobs/c6d9732c-9cb0-496c-80cc-292fe9949c6b/training.jsonl",
+   "replay_url": "https://agx.cool/replay/c6d9732c-9cb0-496c-80cc-292fe9949c6b",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "a90892eb-d17f-4cd2-9902-e50ff35a076a",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T20:15:07.886060+00:00",
+   "created_at_hkt": "2026-11-10T04:15:07.886060+08:00",
+   "finished_at": "2026-11-09T20:15:53.904843+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 1,
+   "place": 2,
+   "opponents": [
+    {
+     "display_name": "哥布林，一起，強大",
+     "seat": 0,
+     "place": 4,
+     "board_rating": 2183.47,
+     "board_rank": 161
+    },
+    {
+     "display_name": "jacky-wong9273",
+     "seat": 2,
+     "place": 1,
+     "board_rating": 2344.38,
+     "board_rank": 135
+    },
+    {
+     "display_name": "chris92",
+     "seat": 3,
+     "place": 3,
+     "board_rating": 2267.61,
+     "board_rank": 143
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "6ae1e26df15f527884e0d94047f8812bec2cfb18a3994a41d929911a2fdd742b",
+   "training_file_sha256": "dc1f30e65fb6abfdd1ec970b69371519b8cd981c48395eb3feddb3aa9477cba3",
+   "training_file_bytes": 429282,
+   "training_x_request_id": "b8643022475c420e82607b2604623ef3",
+   "training_fetched_at": "2026-11-10T00:24:51.173977+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 9,
+    "kills": 2,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 26,
+    "ammo": 4,
+    "cell": [
+     14,
+     10
+    ]
+   },
+   "events": {
+    "hit_taken": 13,
+    "hit_dealt": 14,
+    "rejected": 10,
+    "pickup": 9,
+    "kill": 2,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 406,
+    "died_event_tick": 438,
+    "cell": [
+     9,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 73,
+    "stars": 4,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 3,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 3,
+   "death_commands": "turn go",
+   "died_event_tick": 438,
+   "source_url": "https://agx.cool/api/v1/jobs/a90892eb-d17f-4cd2-9902-e50ff35a076a/training.jsonl",
+   "replay_url": "https://agx.cool/replay/a90892eb-d17f-4cd2-9902-e50ff35a076a",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "77fdfe28-5089-4db6-a2d0-3bb3e8b97901",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T20:20:25.088722+00:00",
+   "created_at_hkt": "2026-11-10T04:20:25.088722+08:00",
+   "finished_at": "2026-11-09T20:22:30.985816+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 1,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "tank_xinghe",
+     "seat": 0,
+     "place": 3,
+     "board_rating": 2403.03,
+     "board_rank": 126
+    },
+    {
+     "display_name": "哥布林，一起，強大",
+     "seat": 2,
+     "place": 1,
+     "board_rating": 2183.47,
+     "board_rank": 161
+    },
+    {
+     "display_name": "kenny",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 2399.64,
+     "board_rank": 128
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "366d9d6800fdadebb1172f46e3ad65382c464f88f46d17eebc4dbe404c0c23ea",
+   "training_file_sha256": "ac4076173922275b57e90465c52ecb3de58c90c1c98b97d8054af96076afd964",
+   "training_file_bytes": 246595,
+   "training_x_request_id": "f1c016405d864ae4b8daa4a08b523b7c",
+   "training_fetched_at": "2026-11-10T00:29:27.204048+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 5,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 15,
+    "ammo": 1,
+    "cell": [
+     7,
+     7
+    ]
+   },
+   "events": {
+    "rejected": 14,
+    "hit_taken": 13,
+    "pickup": 7,
+    "hit_dealt": 8,
+    "died": 2,
+    "respawn": 2,
+    "kill": 1
+   },
+   "first_death": {
+    "tick": 363,
+    "died_event_tick": 395,
+    "cell": [
+     11,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 69,
+    "stars": 2,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 2,
+    "death_commands": "fire",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 2,
+   "death_commands": "fire",
+   "died_event_tick": 395,
+   "source_url": "https://agx.cool/api/v1/jobs/77fdfe28-5089-4db6-a2d0-3bb3e8b97901/training.jsonl",
+   "replay_url": "https://agx.cool/replay/77fdfe28-5089-4db6-a2d0-3bb3e8b97901",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "ec5739f0-0d64-4f98-9ae5-32822fa1c314",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T20:25:07.971424+00:00",
+   "created_at_hkt": "2026-11-10T04:25:07.971424+08:00",
+   "finished_at": "2026-11-09T20:25:55.641520+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "Q",
+     "seat": 1,
+     "place": 3,
+     "board_rating": 2205.37,
+     "board_rank": 154
+    },
+    {
+     "display_name": "test4",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2146.0,
+     "board_rank": 168
+    },
+    {
+     "display_name": "哥布林，一起，強大",
+     "seat": 3,
+     "place": 4,
+     "board_rating": 2183.47,
+     "board_rank": 161
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "9719c4610617bc3c5800992e76403ba2e1a01f655615a5687ab8ccb17ef04165",
+   "training_file_sha256": "15f08ad599f22318672900861cc40744ec54204586b4a987039ea1986cfced5e",
+   "training_file_bytes": 404754,
+   "training_x_request_id": "226713a3349b43c7a65a18684ee8971a",
+   "training_fetched_at": "2026-11-10T00:29:23.742771+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 10,
+    "kills": 4,
+    "deaths": 1,
+    "hp": 2,
+    "lives": 2,
+    "score": 36,
+    "ammo": 4,
+    "cell": [
+     14,
+     15
+    ]
+   },
+   "events": {
+    "rejected": 23,
+    "hit_dealt": 20,
+    "kill": 4,
+    "pickup": 17,
+    "hit_taken": 13,
+    "died": 1,
+    "respawn": 1
+   },
+   "first_death": {
+    "tick": 814,
+    "died_event_tick": 848,
+    "cell": [
+     10,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 35,
+    "stars": 5,
+    "kills": 4,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 2,
+    "death_commands": "turn turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 1,
+   "deaths_hp1": 1,
+   "nearest_rival": 2,
+   "death_commands": "turn turn go",
+   "died_event_tick": 848,
+   "source_url": "https://agx.cool/api/v1/jobs/ec5739f0-0d64-4f98-9ae5-32822fa1c314/training.jsonl",
+   "replay_url": "https://agx.cool/replay/ec5739f0-0d64-4f98-9ae5-32822fa1c314",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "f4739e21-24a9-44e2-869a-acb3c0b4a8c1",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T20:30:31.401039+00:00",
+   "created_at_hkt": "2026-11-10T04:30:31.401039+08:00",
+   "finished_at": "2026-11-09T20:32:15.542597+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 3,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "VENI VIDI VICI",
+     "seat": 0,
+     "place": 3,
+     "board_rating": 2413.76,
+     "board_rank": 122
+    },
+    {
+     "display_name": "Kabigon",
+     "seat": 1,
+     "place": 1,
+     "board_rating": 2441.31,
+     "board_rank": 115
+    },
+    {
+     "display_name": "kenny",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2399.64,
+     "board_rank": 128
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "dfc98f657074c53c57ffa2a1e5d47ed69bebee32deee2b16a2be10a4f7ddcced",
+   "training_file_sha256": "a9e4903490d939b601c54f795d8ea25d08228e87300c105746acc6a3bbc37f30",
+   "training_file_bytes": 229600,
+   "training_x_request_id": "3b055bad9e664c5c9a93a37d285c71eb",
+   "training_fetched_at": "2026-11-10T00:29:20.950076+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 1,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 7,
+    "ammo": 2,
+    "cell": [
+     15,
+     10
+    ]
+   },
+   "events": {
+    "hit_dealt": 12,
+    "hit_taken": 9,
+    "rejected": 12,
+    "died": 2,
+    "respawn": 2,
+    "pickup": 1,
+    "kill": 1
+   },
+   "first_death": {
+    "tick": 149,
+    "died_event_tick": 181,
+    "cell": [
+     6,
+     8
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 39,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 4,
+    "nearest_rival": null,
+    "death_commands": "aim",
+    "effects": {}
+   },
+   "early_naked_center": true,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": null,
+   "death_commands": "aim",
+   "died_event_tick": 181,
+   "source_url": "https://agx.cool/api/v1/jobs/f4739e21-24a9-44e2-869a-acb3c0b4a8c1/training.jsonl",
+   "replay_url": "https://agx.cool/replay/f4739e21-24a9-44e2-869a-acb3c0b4a8c1",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "d625e3b1-af1b-4b3a-9c00-0363bfbd2331",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T20:35:08.277255+00:00",
+   "created_at_hkt": "2026-11-10T04:35:08.277255+08:00",
+   "finished_at": "2026-11-09T20:36:16.139416+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 3,
+   "place": 3,
+   "opponents": [
+    {
+     "display_name": "Q",
+     "seat": 0,
+     "place": 1,
+     "board_rating": 2205.37,
+     "board_rank": 154
+    },
+    {
+     "display_name": "midnightowl",
+     "seat": 1,
+     "place": 4,
+     "board_rating": 2121.47,
+     "board_rank": 175
+    },
+    {
+     "display_name": "jacky-wong9273",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2344.38,
+     "board_rank": 135
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "81b93e5570d9003435ee4dbd9b75b4d93c5d8c1512a188d745b13b75a3303ef8",
+   "training_file_sha256": "e67617192897695f5d987f551c83c4f805daeecce6cb3d37d5eb447ecd79f861",
+   "training_file_bytes": 432916,
+   "training_x_request_id": "68dba5c048f74217824b8106efbfd111",
+   "training_fetched_at": "2026-11-10T00:29:17.425141+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 4,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 3,
+    "lives": 1,
+    "score": 19,
+    "ammo": 4,
+    "cell": [
+     16,
+     17
+    ]
+   },
+   "events": {
+    "hit_taken": 17,
+    "rejected": 19,
+    "hit_dealt": 22,
+    "pickup": 10,
+    "kill": 3,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 825,
+    "died_event_tick": 857,
+    "cell": [
+     13,
+     13
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 37,
+    "stars": 3,
+    "kills": 2,
+    "lives": 3,
+    "chebyshev10": 3,
+    "nearest_rival": 3,
+    "death_commands": "turn turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 3,
+   "death_commands": "turn turn go",
+   "died_event_tick": 857,
+   "source_url": "https://agx.cool/api/v1/jobs/d625e3b1-af1b-4b3a-9c00-0363bfbd2331/training.jsonl",
+   "replay_url": "https://agx.cool/replay/d625e3b1-af1b-4b3a-9c00-0363bfbd2331",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "c5866ca1-aeed-4978-9773-1b249d0d73e8",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T20:40:23.390650+00:00",
+   "created_at_hkt": "2026-11-10T04:40:23.390650+08:00",
+   "finished_at": "2026-11-09T20:41:20.202156+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 2,
+   "place": 2,
+   "opponents": [
+    {
+     "display_name": "重生之KENNY",
+     "seat": 0,
+     "place": 4,
+     "board_rating": 2211.46,
+     "board_rank": 152
+    },
+    {
+     "display_name": "tank_xinghe",
+     "seat": 1,
+     "place": 3,
+     "board_rating": 2403.03,
+     "board_rank": 126
+    },
+    {
+     "display_name": "奶龙的龙奶",
+     "seat": 3,
+     "place": 1,
+     "board_rating": 2221.94,
+     "board_rank": 150
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "533b9621c804cb8a5f9ce73a0fd11049b9eb57a554d5a0ac2023e80e529b908f",
+   "training_file_sha256": "05cbf9c3cf4476f218bb58d4dfedc83dfbe5bd4565fa06f95482d3bd1784ba33",
+   "training_file_bytes": 246878,
+   "training_x_request_id": "07bc57198c7d46938a48430a6ecc0ab4",
+   "training_fetched_at": "2026-11-10T00:29:14.522112+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 5,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 21,
+    "ammo": 0,
+    "cell": [
+     10,
+     11
+    ]
+   },
+   "events": {
+    "hit_dealt": 10,
+    "rejected": 6,
+    "kill": 3,
+    "pickup": 6,
+    "hit_taken": 14,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 330,
+    "died_event_tick": 361,
+    "cell": [
+     11,
+     11
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 10,
+    "stars": 2,
+    "kills": 2,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 1,
+    "death_commands": "fire",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 1,
+   "death_commands": "fire",
+   "died_event_tick": 361,
+   "source_url": "https://agx.cool/api/v1/jobs/c5866ca1-aeed-4978-9773-1b249d0d73e8/training.jsonl",
+   "replay_url": "https://agx.cool/replay/c5866ca1-aeed-4978-9773-1b249d0d73e8",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "e7484596-489d-4ea6-ae2b-763f4bdbd6bc",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T20:45:07.296731+00:00",
+   "created_at_hkt": "2026-11-10T04:45:07.296731+08:00",
+   "finished_at": "2026-11-09T20:45:48.579062+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 2,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "褚嬴",
+     "seat": 0,
+     "place": 2,
+     "board_rating": 2144.7,
+     "board_rank": 169
+    },
+    {
+     "display_name": "奶龙的龙奶",
+     "seat": 1,
+     "place": 3,
+     "board_rating": 2221.94,
+     "board_rank": 150
+    },
+    {
+     "display_name": "XingkaiLiao",
+     "seat": 3,
+     "place": 4,
+     "board_rating": 2088.97,
+     "board_rank": 179
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "f267e35928332495ed7b0682bfbe14e056ddd4e0de5ab7183482240f4ec3c97a",
+   "training_file_sha256": "0903315321cd9a3b7e8bd8b44f402fa57c17eb574f6efe16d0c0491e9d70294b",
+   "training_file_bytes": 269736,
+   "training_x_request_id": "5b1e42a973b0423e98af5a248d04a89b",
+   "training_fetched_at": "2026-11-10T00:29:11.183803+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 7,
+    "kills": 5,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 31,
+    "ammo": 3,
+    "cell": [
+     12,
+     11
+    ]
+   },
+   "events": {
+    "hit_dealt": 19,
+    "rejected": 13,
+    "kill": 5,
+    "pickup": 8,
+    "hit_taken": 12,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 293,
+    "died_event_tick": 325,
+    "cell": [
+     11,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 65,
+    "stars": 3,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 2,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 2,
+   "death_commands": "turn go",
+   "died_event_tick": 325,
+   "source_url": "https://agx.cool/api/v1/jobs/e7484596-489d-4ea6-ae2b-763f4bdbd6bc/training.jsonl",
+   "replay_url": "https://agx.cool/replay/e7484596-489d-4ea6-ae2b-763f4bdbd6bc",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "154acc44-d7c5-4739-a9c3-3a4b53e88518",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T20:50:12.446294+00:00",
+   "created_at_hkt": "2026-11-10T04:50:12.446294+08:00",
+   "finished_at": "2026-11-09T20:51:25.689169+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "麻麻",
+     "seat": 1,
+     "place": 1,
+     "board_rating": 2525.76,
+     "board_rank": 103
+    },
+    {
+     "display_name": "fz2020",
+     "seat": 2,
+     "place": 3,
+     "board_rating": 2276.92,
+     "board_rank": 142
+    },
+    {
+     "display_name": "sonder",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 2328.28,
+     "board_rank": 137
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "ebee068b0fcc369bdb2a6ceb8ef357d1cbf32592109dff06d6136492b0b418c0",
+   "training_file_sha256": "0d067650b1014b37ef3f8572aebd3eeac93afcb9efe4dc65f748138f5704c46f",
+   "training_file_bytes": 237624,
+   "training_x_request_id": "d65f177a350941a88961079743e31b69",
+   "training_fetched_at": "2026-11-10T00:24:16.076567+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 1,
+    "kills": 0,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 4,
+    "ammo": 2,
+    "cell": [
+     7,
+     11
+    ]
+   },
+   "events": {
+    "hit_taken": 10,
+    "rejected": 4,
+    "hit_dealt": 6,
+    "died": 2,
+    "respawn": 2,
+    "pickup": 1
+   },
+   "first_death": {
+    "tick": 219,
+    "died_event_tick": 250,
+    "cell": [
+     10,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 13,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 1,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": true,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 1,
+   "death_commands": "turn go",
+   "died_event_tick": 250,
+   "source_url": "https://agx.cool/api/v1/jobs/154acc44-d7c5-4739-a9c3-3a4b53e88518/training.jsonl",
+   "replay_url": "https://agx.cool/replay/154acc44-d7c5-4739-a9c3-3a4b53e88518",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "abc38d74-4e21-44a5-bfad-83cbdd84660e",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T20:55:06.786047+00:00",
+   "created_at_hkt": "2026-11-10T04:55:06.786047+08:00",
+   "finished_at": "2026-11-09T20:55:50.659538+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 1,
+   "place": 3,
+   "opponents": [
+    {
+     "display_name": "fz2020",
+     "seat": 0,
+     "place": 4,
+     "board_rating": 2276.92,
+     "board_rank": 142
+    },
+    {
+     "display_name": "Loey Blue",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2205.25,
+     "board_rank": 155
+    },
+    {
+     "display_name": "chris92",
+     "seat": 3,
+     "place": 1,
+     "board_rating": 2267.61,
+     "board_rank": 143
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "036bfaae0e4a1cec0bfe4eaddc86324a1ddea0d062f34b8a631b6c039cf73f44",
+   "training_file_sha256": "ccdb976bd5ca3c5ee22449325fcfd9fda1c1fa8a7bb81b4bba2b9cb8c6565545",
+   "training_file_bytes": 166717,
+   "training_x_request_id": "f6f7a7fc3369437d8d218a62856d970c",
+   "training_fetched_at": "2026-11-10T00:24:15.892294+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 2,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 9,
+    "ammo": 3,
+    "cell": [
+     7,
+     9
+    ]
+   },
+   "events": {
+    "rejected": 10,
+    "hit_dealt": 7,
+    "pickup": 3,
+    "hit_taken": 13,
+    "died": 2,
+    "respawn": 2,
+    "kill": 1
+   },
+   "first_death": {
+    "tick": 158,
+    "died_event_tick": 190,
+    "cell": [
+     10,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 35,
+    "stars": 1,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 0,
+    "nearest_rival": 2,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 2,
+   "death_commands": "turn go",
+   "died_event_tick": 190,
+   "source_url": "https://agx.cool/api/v1/jobs/abc38d74-4e21-44a5-bfad-83cbdd84660e/training.jsonl",
+   "replay_url": "https://agx.cool/replay/abc38d74-4e21-44a5-bfad-83cbdd84660e",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "10400e92-4544-4d91-aa95-a7a6f50de89a",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T21:00:21.246017+00:00",
+   "created_at_hkt": "2026-11-10T05:00:21.246017+08:00",
+   "finished_at": "2026-11-09T21:02:10.969030+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 2,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "jasmi",
+     "seat": 0,
+     "place": 2,
+     "board_rating": 2361.43,
+     "board_rank": 134
+    },
+    {
+     "display_name": "Loey Blue",
+     "seat": 1,
+     "place": 4,
+     "board_rating": 2205.25,
+     "board_rank": 155
+    },
+    {
+     "display_name": "Connor Kwan",
+     "seat": 3,
+     "place": 3,
+     "board_rating": 2193.19,
+     "board_rank": 159
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "00fc34c9c5c98061979c807383f8aace984e75dda7079fd44c1d2c13a8cf9cf3",
+   "training_file_sha256": "22b187f4d23329809610ad729206661f2c8d14aa6a016aefab49894978b0eb06",
+   "training_file_bytes": 393186,
+   "training_x_request_id": "7c95e86382cc4d03a7166e09be6a2602",
+   "training_fetched_at": "2026-11-10T00:24:14.915495+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 9,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 2,
+    "lives": 1,
+    "score": 29,
+    "ammo": 4,
+    "cell": [
+     10,
+     7
+    ]
+   },
+   "events": {
+    "pickup": 9,
+    "hit_taken": 13,
+    "hit_dealt": 15,
+    "rejected": 13,
+    "kill": 3,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 564,
+    "died_event_tick": 595,
+    "cell": [
+     11,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 68,
+    "stars": 4,
+    "kills": 2,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 1,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 1,
+   "death_commands": "turn go",
+   "died_event_tick": 595,
+   "source_url": "https://agx.cool/api/v1/jobs/10400e92-4544-4d91-aa95-a7a6f50de89a/training.jsonl",
+   "replay_url": "https://agx.cool/replay/10400e92-4544-4d91-aa95-a7a6f50de89a",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "a78cf2fd-25ec-461c-b40d-89446128c316",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T21:05:07.550071+00:00",
+   "created_at_hkt": "2026-11-10T05:05:07.550071+08:00",
+   "finished_at": "2026-11-09T21:05:48.224944+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 3,
+   "place": 2,
+   "opponents": [
+    {
+     "display_name": "Ma607",
+     "seat": 0,
+     "place": 4,
+     "board_rating": 2131.2,
+     "board_rank": 173
+    },
+    {
+     "display_name": "guoxinrui111",
+     "seat": 1,
+     "place": 1,
+     "board_rating": 2294.31,
+     "board_rank": 139
+    },
+    {
+     "display_name": "香港中文大学",
+     "seat": 2,
+     "place": 3,
+     "board_rating": 2203.3,
+     "board_rank": 157
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "58a88219a51a52d80ba46e0cb8a0e8302b50787bba5bc0f7a224bfed9491e961",
+   "training_file_sha256": "4e69046035cf49b9cf662a96e82eb82911894db3c9159cf01a85bd0a78b453a4",
+   "training_file_bytes": 224084,
+   "training_x_request_id": "586f8dd34af040d9815c4dcb6dc54f1b",
+   "training_fetched_at": "2026-11-10T00:24:14.649395+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 5,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 21,
+    "ammo": 2,
+    "cell": [
+     10,
+     6
+    ]
+   },
+   "events": {
+    "rejected": 8,
+    "pickup": 5,
+    "hit_taken": 12,
+    "hit_dealt": 12,
+    "died": 2,
+    "respawn": 2,
+    "kill": 3
+   },
+   "first_death": {
+    "tick": 280,
+    "died_event_tick": 311,
+    "cell": [
+     14,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 36,
+    "stars": 2,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 4,
+    "nearest_rival": 1,
+    "death_commands": "turn turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 1,
+   "death_commands": "turn turn go",
+   "died_event_tick": 311,
+   "source_url": "https://agx.cool/api/v1/jobs/a78cf2fd-25ec-461c-b40d-89446128c316/training.jsonl",
+   "replay_url": "https://agx.cool/replay/a78cf2fd-25ec-461c-b40d-89446128c316",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "8913cdfd-ef4f-4d74-b08d-b678b95bf698",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T21:10:16.141438+00:00",
+   "created_at_hkt": "2026-11-10T05:10:16.141438+08:00",
+   "finished_at": "2026-11-09T21:11:15.119700+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 2,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "gui",
+     "seat": 0,
+     "place": 3,
+     "board_rating": 2292.17,
+     "board_rank": 140
+    },
+    {
+     "display_name": "J",
+     "seat": 1,
+     "place": 4,
+     "board_rating": 2115.74,
+     "board_rank": 177
+    },
+    {
+     "display_name": "mike_27",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 2266.1,
+     "board_rank": 144
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "17797079fffafc37317029fe3ee0ca16d7e529859445a0ae22907d900fbba5a6",
+   "training_file_sha256": "60e5171fd8a05d5758d6b38151d74884c65775aa57e7c662cdce5754721cf719",
+   "training_file_bytes": 358749,
+   "training_x_request_id": "6f5bbfc3129540b8b0f3652044f0bda4",
+   "training_fetched_at": "2026-11-10T00:24:14.553298+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 9,
+    "kills": 6,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 38,
+    "ammo": 3,
+    "cell": [
+     13,
+     13
+    ]
+   },
+   "events": {
+    "pickup": 9,
+    "rejected": 18,
+    "hit_dealt": 20,
+    "kill": 6,
+    "hit_taken": 10,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 439,
+    "died_event_tick": 471,
+    "cell": [
+     10,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 8,
+    "stars": 6,
+    "kills": 4,
+    "lives": 3,
+    "chebyshev10": 0,
+    "nearest_rival": 4,
+    "death_commands": "fire",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 4,
+   "death_commands": "fire",
+   "died_event_tick": 471,
+   "source_url": "https://agx.cool/api/v1/jobs/8913cdfd-ef4f-4d74-b08d-b678b95bf698/training.jsonl",
+   "replay_url": "https://agx.cool/replay/8913cdfd-ef4f-4d74-b08d-b678b95bf698",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "3f9d1042-78c3-479d-8628-f6b8e5ec1486",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T21:15:07.627256+00:00",
+   "created_at_hkt": "2026-11-10T05:15:07.627256+08:00",
+   "finished_at": "2026-11-09T21:15:36.255613+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 2,
+   "place": 2,
+   "opponents": [
+    {
+     "display_name": "justben",
+     "seat": 0,
+     "place": 1,
+     "board_rating": 2206.52,
+     "board_rank": 153
+    },
+    {
+     "display_name": "test2",
+     "seat": 1,
+     "place": 4,
+     "board_rating": 1496.97,
+     "board_rank": 259
+    },
+    {
+     "display_name": "小狗汪汪叫",
+     "seat": 3,
+     "place": 3,
+     "board_rating": 2084.37,
+     "board_rank": 180
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "7d2341996c05d1b012307152f0011bd7b911b5f985d6995571583e769cc2704a",
+   "training_file_sha256": "8d1f3d7e522937dba7b64ff51f3d022bc01860d560d502b876bb05a3738f157b",
+   "training_file_bytes": 300472,
+   "training_x_request_id": "0a29b2b59ba642138740b3829594ee57",
+   "training_fetched_at": "2026-11-10T00:24:14.344930+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 6,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 23,
+    "ammo": 3,
+    "cell": [
+     12,
+     10
+    ]
+   },
+   "events": {
+    "hit_dealt": 18,
+    "pickup": 9,
+    "rejected": 20,
+    "hit_taken": 13,
+    "kill": 3,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 187,
+    "died_event_tick": 218,
+    "cell": [
+     11,
+     12
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 34,
+    "stars": 1,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 2,
+    "nearest_rival": 2,
+    "death_commands": "go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 2,
+   "death_commands": "go",
+   "died_event_tick": 218,
+   "source_url": "https://agx.cool/api/v1/jobs/3f9d1042-78c3-479d-8628-f6b8e5ec1486/training.jsonl",
+   "replay_url": "https://agx.cool/replay/3f9d1042-78c3-479d-8628-f6b8e5ec1486",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "b7ecde94-97a5-4954-a664-6becc9da9b5e",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T21:20:25.418055+00:00",
+   "created_at_hkt": "2026-11-10T05:20:25.418055+08:00",
+   "finished_at": "2026-11-09T21:22:03.264101+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "jasmi",
+     "seat": 1,
+     "place": 3,
+     "board_rating": 2361.43,
+     "board_rank": 134
+    },
+    {
+     "display_name": "Peter_X",
+     "seat": 2,
+     "place": 1,
+     "board_rating": 2327.42,
+     "board_rank": 138
+    },
+    {
+     "display_name": "testing_account_1",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 2408.52,
+     "board_rank": 123
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "49fc0bcb0a856eb0d81a90a020bf9887095d6294b0977745c9edf7ef2cc452de",
+   "training_file_sha256": "0b376bb24b9b14c281c65aeb4c00179b53f2b012d11e75fe8f07172586fb18ab",
+   "training_file_bytes": 223942,
+   "training_x_request_id": "9419633874724773a15b33a24729b32b",
+   "training_fetched_at": "2026-11-10T00:24:14.175281+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 4,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 13,
+    "ammo": 3,
+    "cell": [
+     13,
+     13
+    ]
+   },
+   "events": {
+    "hit_taken": 11,
+    "hit_dealt": 14,
+    "rejected": 7,
+    "died": 2,
+    "respawn": 2,
+    "pickup": 4,
+    "kill": 1
+   },
+   "first_death": {
+    "tick": 83,
+    "died_event_tick": 115,
+    "cell": [
+     11,
+     5
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 74,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 5,
+    "nearest_rival": 2,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 2,
+   "death_commands": "turn go",
+   "died_event_tick": 115,
+   "source_url": "https://agx.cool/api/v1/jobs/b7ecde94-97a5-4954-a664-6becc9da9b5e/training.jsonl",
+   "replay_url": "https://agx.cool/replay/b7ecde94-97a5-4954-a664-6becc9da9b5e",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "696fa089-0e1a-4e45-9eb2-4b5f634f150c",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T21:25:07.719205+00:00",
+   "created_at_hkt": "2026-11-10T05:25:07.719205+08:00",
+   "finished_at": "2026-11-09T21:25:40.798491+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 3,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "sonder",
+     "seat": 0,
+     "place": 2,
+     "board_rating": 2328.28,
+     "board_rank": 137
+    },
+    {
+     "display_name": "hopeful",
+     "seat": 1,
+     "place": 4,
+     "board_rating": 2245.34,
+     "board_rank": 147
+    },
+    {
+     "display_name": "midnightowl",
+     "seat": 2,
+     "place": 3,
+     "board_rating": 2121.47,
+     "board_rank": 175
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "55796311d32d7164dfb4f8cb2247cc0dbf842597cbf785c0b7ce8203f1ca123c",
+   "training_file_sha256": "f6ebf761c726b53f50109a54ff918a3ba200ab0a81bea9789e416b585b80efde",
+   "training_file_bytes": 431433,
+   "training_x_request_id": "65aa504f3efd46c681bc71626527d91a",
+   "training_fetched_at": "2026-11-10T00:24:14.161304+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 8,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 3,
+    "lives": 1,
+    "score": 27,
+    "ammo": 4,
+    "cell": [
+     10,
+     10
+    ]
+   },
+   "events": {
+    "rejected": 11,
+    "hit_dealt": 10,
+    "hit_taken": 8,
+    "kill": 3,
+    "died": 2,
+    "respawn": 2,
+    "pickup": 10
+   },
+   "first_death": {
+    "tick": 218,
+    "died_event_tick": 249,
+    "cell": [
+     10,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 12,
+    "stars": 0,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 3,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": true,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 3,
+   "death_commands": "turn go",
+   "died_event_tick": 249,
+   "source_url": "https://agx.cool/api/v1/jobs/696fa089-0e1a-4e45-9eb2-4b5f634f150c/training.jsonl",
+   "replay_url": "https://agx.cool/replay/696fa089-0e1a-4e45-9eb2-4b5f634f150c",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "d4056ac1-11eb-405b-8f82-108b47590924",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T21:30:16.489022+00:00",
+   "created_at_hkt": "2026-11-10T05:30:16.489022+08:00",
+   "finished_at": "2026-11-09T21:31:39.630720+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 3,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "Yuchen CAO",
+     "seat": 0,
+     "place": 3,
+     "board_rating": 2250.42,
+     "board_rank": 145
+    },
+    {
+     "display_name": "user",
+     "seat": 1,
+     "place": 1,
+     "board_rating": 2379.22,
+     "board_rank": 129
+    },
+    {
+     "display_name": "cyber_dino",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2247.64,
+     "board_rank": 146
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "4a43d8f6c840bb241da1f3a99e166cb5dd7acd4778340be14e3be3f57ea083cc",
+   "training_file_sha256": "a633f8b3bf5dd3a512fd9727af4846ffae0f75a26703cc549cfde6b8e266b487",
+   "training_file_bytes": 210139,
+   "training_x_request_id": "6cb2d3376ee44891b2734380cb07b774",
+   "training_fetched_at": "2026-11-10T00:24:07.174933+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 3,
+    "kills": 0,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 8,
+    "ammo": 2,
+    "cell": [
+     10,
+     8
+    ]
+   },
+   "events": {
+    "hit_dealt": 8,
+    "rejected": 7,
+    "pickup": 3,
+    "hit_taken": 12,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 272,
+    "died_event_tick": 306,
+    "cell": [
+     7,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 79,
+    "stars": 2,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 3,
+    "nearest_rival": 2,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 2,
+   "death_commands": "turn go",
+   "died_event_tick": 306,
+   "source_url": "https://agx.cool/api/v1/jobs/d4056ac1-11eb-405b-8f82-108b47590924/training.jsonl",
+   "replay_url": "https://agx.cool/replay/d4056ac1-11eb-405b-8f82-108b47590924",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "2f0647ed-50ac-46ee-b586-082acfc5445d",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T21:35:06.437803+00:00",
+   "created_at_hkt": "2026-11-10T05:35:06.437803+08:00",
+   "finished_at": "2026-11-09T21:36:00.080946+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 3,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "RyanK",
+     "seat": 0,
+     "place": 1,
+     "board_rating": 2146.82,
+     "board_rank": 166
+    },
+    {
+     "display_name": "tankaaa",
+     "seat": 1,
+     "place": 2,
+     "board_rating": 2116.03,
+     "board_rank": 176
+    },
+    {
+     "display_name": "小狗汪汪叫",
+     "seat": 2,
+     "place": 3,
+     "board_rating": 2084.37,
+     "board_rank": 180
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "f59dd75f1fcc8517fc096cfd267c353feb986ab008a4740e354e5f652c700866",
+   "training_file_sha256": "e23c4126dea12c14f263712ee0df1b7298aaf1b961e29aa2038c424d77a3baa3",
+   "training_file_bytes": 200305,
+   "training_x_request_id": "b0c998b4f9614cdd8df8044ae29eb98b",
+   "training_fetched_at": "2026-11-10T00:23:46.601692+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 1,
+    "kills": 0,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 4,
+    "ammo": 3,
+    "cell": [
+     15,
+     8
+    ]
+   },
+   "events": {
+    "rejected": 3,
+    "hit_taken": 11,
+    "died": 2,
+    "respawn": 2,
+    "hit_dealt": 7,
+    "pickup": 4
+   },
+   "first_death": {
+    "tick": 73,
+    "died_event_tick": 106,
+    "cell": [
+     10,
+     11
+    ],
+    "hp": 2,
+    "shieldHp": 0,
+    "skillCd": 81,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 4,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 1,
+   "nearest_rival": 4,
+   "death_commands": "turn go",
+   "died_event_tick": 106,
+   "source_url": "https://agx.cool/api/v1/jobs/2f0647ed-50ac-46ee-b586-082acfc5445d/training.jsonl",
+   "replay_url": "https://agx.cool/replay/2f0647ed-50ac-46ee-b586-082acfc5445d",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "eaf50ded-bf12-4328-bdf9-a89ebdc7dcef",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T21:40:24.351738+00:00",
+   "created_at_hkt": "2026-11-10T05:40:24.351738+08:00",
+   "finished_at": "2026-11-09T21:41:19.321902+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 1,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "Boyang Liu",
+     "seat": 0,
+     "place": 1,
+     "board_rating": 2152.16,
+     "board_rank": 165
+    },
+    {
+     "display_name": "Jenzen Fung",
+     "seat": 2,
+     "place": 3,
+     "board_rating": 2122.85,
+     "board_rank": 174
+    },
+    {
+     "display_name": "test2",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 1496.97,
+     "board_rank": 259
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "b6f4a5307db11b7595ebfd612372e9525ebdc0a67e60d12d35187a1e9cf9357e",
+   "training_file_sha256": "8e824e494238ff6603089f72f785cedc1f005e9fa48e0b7190fee7ccc7b55b20",
+   "training_file_bytes": 194818,
+   "training_x_request_id": "0370ba755de6456d96db6afb06fa31b1",
+   "training_fetched_at": "2026-11-10T00:29:08.286390+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 2,
+    "kills": 0,
+    "deaths": 2,
+    "hp": 2,
+    "lives": 1,
+    "score": 6,
+    "ammo": 3,
+    "cell": [
+     4,
+     14
+    ]
+   },
+   "events": {
+    "rejected": 7,
+    "hit_taken": 10,
+    "hit_dealt": 5,
+    "died": 2,
+    "respawn": 2,
+    "pickup": 2
+   },
+   "first_death": {
+    "tick": 257,
+    "died_event_tick": 290,
+    "cell": [
+     13,
+     11
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 37,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 3,
+    "nearest_rival": 4,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": true,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 4,
+   "death_commands": "turn go",
+   "died_event_tick": 290,
+   "source_url": "https://agx.cool/api/v1/jobs/eaf50ded-bf12-4328-bdf9-a89ebdc7dcef/training.jsonl",
+   "replay_url": "https://agx.cool/replay/eaf50ded-bf12-4328-bdf9-a89ebdc7dcef",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "f302c6ec-9369-4210-896c-21e0221c5d97",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T21:45:06.332738+00:00",
+   "created_at_hkt": "2026-11-10T05:45:06.332738+08:00",
+   "finished_at": "2026-11-09T21:45:53.237689+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 3,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "nlpteam38",
+     "seat": 0,
+     "place": 3,
+     "board_rating": 2132.34,
+     "board_rank": 172
+    },
+    {
+     "display_name": "Yuchen CAO",
+     "seat": 1,
+     "place": 4,
+     "board_rating": 2250.42,
+     "board_rank": 145
+    },
+    {
+     "display_name": "uke",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2282.12,
+     "board_rank": 141
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "8269ad55e549da0080069aa82b2064dbbfa4054c349fdde05b8f6d4c5e342e0e",
+   "training_file_sha256": "1f0114565f2304df82695c191e18bc14a31177d6c98c91d784a87f8810516c2a",
+   "training_file_bytes": 407908,
+   "training_x_request_id": "5ce7ffd07f9d4b70bfe117ddee2401e5",
+   "training_fetched_at": "2026-11-10T00:29:05.006773+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 11,
+    "kills": 4,
+    "deaths": 2,
+    "hp": 3,
+    "lives": 1,
+    "score": 36,
+    "ammo": 4,
+    "cell": [
+     6,
+     12
+    ]
+   },
+   "events": {
+    "hit_dealt": 17,
+    "rejected": 13,
+    "hit_taken": 8,
+    "kill": 4,
+    "died": 2,
+    "respawn": 2,
+    "pickup": 11
+   },
+   "first_death": {
+    "tick": 222,
+    "died_event_tick": 255,
+    "cell": [
+     8,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 79,
+    "stars": 0,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 2,
+    "nearest_rival": 5,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": true,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 5,
+   "death_commands": "turn go",
+   "died_event_tick": 255,
+   "source_url": "https://agx.cool/api/v1/jobs/f302c6ec-9369-4210-896c-21e0221c5d97/training.jsonl",
+   "replay_url": "https://agx.cool/replay/f302c6ec-9369-4210-896c-21e0221c5d97",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "d64dabfa-3d0b-42ac-8ed1-0850552d0e69",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T21:50:16.823233+00:00",
+   "created_at_hkt": "2026-11-10T05:50:16.823233+08:00",
+   "finished_at": "2026-11-09T21:51:48.518478+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 3,
+   "place": 3,
+   "opponents": [
+    {
+     "display_name": "Connor Kwan",
+     "seat": 0,
+     "place": 1,
+     "board_rating": 2193.19,
+     "board_rank": 159
+    },
+    {
+     "display_name": "gui",
+     "seat": 1,
+     "place": 4,
+     "board_rating": 2292.17,
+     "board_rank": 140
+    },
+    {
+     "display_name": "monee",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2157.85,
+     "board_rank": 163
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "15ae87c6a88a5f88df9a6a12209ff143c878431c2b30c13a5c26d20a706673a8",
+   "training_file_sha256": "f55a9a0121f520c7d341a680c08ec10d59c53fd416c6132e093f06729bae94b8",
+   "training_file_bytes": 350974,
+   "training_x_request_id": "6594572b75454bc281b1be94dbd4f0de",
+   "training_fetched_at": "2026-11-10T00:29:02.222116+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 6,
+    "kills": 2,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 20,
+    "ammo": 1,
+    "cell": [
+     9,
+     11
+    ]
+   },
+   "events": {
+    "rejected": 14,
+    "hit_taken": 18,
+    "hit_dealt": 16,
+    "kill": 2,
+    "died": 2,
+    "respawn": 2,
+    "pickup": 9
+   },
+   "first_death": {
+    "tick": 168,
+    "died_event_tick": 200,
+    "cell": [
+     10,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 87,
+    "stars": 0,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 2,
+    "death_commands": "go",
+    "effects": {}
+   },
+   "early_naked_center": true,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 2,
+   "death_commands": "go",
+   "died_event_tick": 200,
+   "source_url": "https://agx.cool/api/v1/jobs/d64dabfa-3d0b-42ac-8ed1-0850552d0e69/training.jsonl",
+   "replay_url": "https://agx.cool/replay/d64dabfa-3d0b-42ac-8ed1-0850552d0e69",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "3fcd20a9-9520-4548-8455-703162ba784e",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T21:55:06.502282+00:00",
+   "created_at_hkt": "2026-11-10T05:55:06.502282+08:00",
+   "finished_at": "2026-11-09T21:56:20.873567+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "我来同你玩",
+     "seat": 1,
+     "place": 3,
+     "board_rating": 2224.39,
+     "board_rank": 149
+    },
+    {
+     "display_name": "XIONGHAHA",
+     "seat": 2,
+     "place": 1,
+     "board_rating": 2369.1,
+     "board_rank": 133
+    },
+    {
+     "display_name": "cyber_dino",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 2247.64,
+     "board_rank": 146
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "135195fbc576b55d3126d2b556f732ed2fb2570d3aea486e6bd18a81cc0c44ac",
+   "training_file_sha256": "068a8175cc1467f6ccd898b316b130a0d8e755beb7279e48f05b13286e6bc990",
+   "training_file_bytes": 151041,
+   "training_x_request_id": "e1db04610a8b406ab95d192b0792a92c",
+   "training_fetched_at": "2026-11-10T00:28:59.593349+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 0,
+    "kills": 0,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 2,
+    "ammo": 2,
+    "cell": [
+     7,
+     5
+    ]
+   },
+   "events": {
+    "hit_taken": 11,
+    "died": 2,
+    "respawn": 2,
+    "hit_dealt": 3,
+    "rejected": 6,
+    "pickup": 1
+   },
+   "first_death": {
+    "tick": 175,
+    "died_event_tick": 206,
+    "cell": [
+     6,
+     12
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 2,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 4,
+    "nearest_rival": 1,
+    "death_commands": "go",
+    "effects": {}
+   },
+   "early_naked_center": true,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 1,
+   "death_commands": "go",
+   "died_event_tick": 206,
+   "source_url": "https://agx.cool/api/v1/jobs/3fcd20a9-9520-4548-8455-703162ba784e/training.jsonl",
+   "replay_url": "https://agx.cool/replay/3fcd20a9-9520-4548-8455-703162ba784e",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "c6e98378-62ce-495a-832b-9bb895223388",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T22:00:24.582645+00:00",
+   "created_at_hkt": "2026-11-10T06:00:24.582645+08:00",
+   "finished_at": "2026-11-09T22:02:07.886726+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 3,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "test3",
+     "seat": 0,
+     "place": 3,
+     "board_rating": 2140.93,
+     "board_rank": 170
+    },
+    {
+     "display_name": "重生之KENNY",
+     "seat": 1,
+     "place": 2,
+     "board_rating": 2211.46,
+     "board_rank": 152
+    },
+    {
+     "display_name": "CheahSlayco",
+     "seat": 2,
+     "place": 1,
+     "board_rating": 2185.58,
+     "board_rank": 160
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "3a2bce4d35e1603a6e84073c87e44d1d8d5cce84114bbbcd383cff934d0ceea0",
+   "training_file_sha256": "c0bad6943875a706c3125ed8c36a9f2a4725ef6084d4bdfe408ce8168f89308b",
+   "training_file_bytes": 258736,
+   "training_x_request_id": "297d91bf0c8b4bc5aca48fc33404ef68",
+   "training_fetched_at": "2026-11-10T00:28:56.748305+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 6,
+    "kills": 0,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 14,
+    "ammo": 2,
+    "cell": [
+     11,
+     8
+    ]
+   },
+   "events": {
+    "rejected": 15,
+    "hit_dealt": 13,
+    "pickup": 10,
+    "hit_taken": 13,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 164,
+    "died_event_tick": 195,
+    "cell": [
+     14,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 23,
+    "stars": 1,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 4,
+    "nearest_rival": 1,
+    "death_commands": "aim fire",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 1,
+   "death_commands": "aim fire",
+   "died_event_tick": 195,
+   "source_url": "https://agx.cool/api/v1/jobs/c6e98378-62ce-495a-832b-9bb895223388/training.jsonl",
+   "replay_url": "https://agx.cool/replay/c6e98378-62ce-495a-832b-9bb895223388",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "3226e9f5-53b3-418e-990a-a670290214cc",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T22:05:06.985970+00:00",
+   "created_at_hkt": "2026-11-10T06:05:06.985970+08:00",
+   "finished_at": "2026-11-09T22:06:13.410714+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 2,
+   "opponents": [
+    {
+     "display_name": "我来同你玩",
+     "seat": 1,
+     "place": 1,
+     "board_rating": 2224.39,
+     "board_rank": 149
+    },
+    {
+     "display_name": "nlpteam38",
+     "seat": 2,
+     "place": 4,
+     "board_rating": 2132.34,
+     "board_rank": 172
+    },
+    {
+     "display_name": "jake.williams",
+     "seat": 3,
+     "place": 3,
+     "board_rating": 2213.44,
+     "board_rank": 151
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "36264a637b28c3cfeb9d057c5312a9c9657c75a9365e03d5a9a39b297c083f60",
+   "training_file_sha256": "dc91b52421541237769e57bfe94f39e831d3aff5d239c0ed68276e4fe6c6930e",
+   "training_file_bytes": 218070,
+   "training_x_request_id": "a9478228f66548428135fe84815f50c4",
+   "training_fetched_at": "2026-11-10T00:28:53.732835+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 5,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 21,
+    "ammo": 0,
+    "cell": [
+     10,
+     5
+    ]
+   },
+   "events": {
+    "rejected": 12,
+    "hit_taken": 15,
+    "hit_dealt": 14,
+    "kill": 3,
+    "pickup": 8,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 273,
+    "died_event_tick": 304,
+    "cell": [
+     10,
+     11
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 46,
+    "stars": 1,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 1,
+    "death_commands": "go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 1,
+   "death_commands": "go",
+   "died_event_tick": 304,
+   "source_url": "https://agx.cool/api/v1/jobs/3226e9f5-53b3-418e-990a-a670290214cc/training.jsonl",
+   "replay_url": "https://agx.cool/replay/3226e9f5-53b3-418e-990a-a670290214cc",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "d81cb811-d434-4d22-9067-7ffd295ef459",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T22:10:09.891519+00:00",
+   "created_at_hkt": "2026-11-10T06:10:09.891519+08:00",
+   "finished_at": "2026-11-09T22:10:53.728485+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "test4",
+     "seat": 1,
+     "place": 4,
+     "board_rating": 2146.0,
+     "board_rank": 168
+    },
+    {
+     "display_name": "chris92",
+     "seat": 2,
+     "place": 3,
+     "board_rating": 2267.61,
+     "board_rank": 143
+    },
+    {
+     "display_name": "RyanK",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 2146.82,
+     "board_rank": 166
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "be0264811118f295c246de7e2c40bb9dc67076bfa1d6ba3c120a37a2d4d0871f",
+   "training_file_sha256": "3e484d4f7c2afa2794998b5b1bc877d4e8a4dee406a2597719d2930117237f0f",
+   "training_file_bytes": 280034,
+   "training_x_request_id": "ea3ed422b0d545f88a0e81b703e69909",
+   "training_fetched_at": "2026-11-10T00:28:50.898060+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 7,
+    "kills": 2,
+    "deaths": 1,
+    "hp": 1,
+    "lives": 2,
+    "score": 24,
+    "ammo": 2,
+    "cell": [
+     12,
+     9
+    ]
+   },
+   "events": {
+    "rejected": 14,
+    "hit_dealt": 16,
+    "kill": 2,
+    "pickup": 9,
+    "hit_taken": 13,
+    "died": 1,
+    "respawn": 1
+   },
+   "first_death": {
+    "tick": 665,
+    "died_event_tick": 697,
+    "cell": [
+     13,
+     13
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 27,
+    "stars": 7,
+    "kills": 2,
+    "lives": 3,
+    "chebyshev10": 3,
+    "nearest_rival": 3,
+    "death_commands": "turn turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 1,
+   "deaths_hp1": 1,
+   "nearest_rival": 3,
+   "death_commands": "turn turn go",
+   "died_event_tick": 697,
+   "source_url": "https://agx.cool/api/v1/jobs/d81cb811-d434-4d22-9067-7ffd295ef459/training.jsonl",
+   "replay_url": "https://agx.cool/replay/d81cb811-d434-4d22-9067-7ffd295ef459",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "01d08152-f8c8-4bb5-af25-75dd65334f3e",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T22:15:07.549953+00:00",
+   "created_at_hkt": "2026-11-10T06:15:07.549953+08:00",
+   "finished_at": "2026-11-09T22:15:41.628423+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "pu accidie",
+     "seat": 1,
+     "place": 3,
+     "board_rating": 2374.74,
+     "board_rank": 132
+    },
+    {
+     "display_name": "哥布林，一起，強大",
+     "seat": 2,
+     "place": 4,
+     "board_rating": 2183.47,
+     "board_rank": 161
+    },
+    {
+     "display_name": "tank2048",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 2406.08,
+     "board_rank": 125
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "dc5ed61536a43d2809a585b463ad1e433518d0eb551489bee134c107585c15bd",
+   "training_file_sha256": "78b665acfdcd9a673d4e1843cf24747de53fb723a26305aa2bfd33703cd9a72a",
+   "training_file_bytes": 288105,
+   "training_x_request_id": "d8f9d8d68b674e4188bc99a721f13017",
+   "training_fetched_at": "2026-11-10T00:28:47.840836+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 8,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 27,
+    "ammo": 4,
+    "cell": [
+     10,
+     10
+    ]
+   },
+   "events": {
+    "pickup": 9,
+    "rejected": 5,
+    "hit_taken": 13,
+    "hit_dealt": 13,
+    "kill": 3,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 332,
+    "died_event_tick": 367,
+    "cell": [
+     11,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 1,
+    "stars": 4,
+    "kills": 2,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 2,
+    "death_commands": "turn turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 2,
+   "death_commands": "turn turn go",
+   "died_event_tick": 367,
+   "source_url": "https://agx.cool/api/v1/jobs/01d08152-f8c8-4bb5-af25-75dd65334f3e/training.jsonl",
+   "replay_url": "https://agx.cool/replay/01d08152-f8c8-4bb5-af25-75dd65334f3e",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "58fb1409-fcfd-40b0-8de1-bb4db905bbbb",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T22:20:16.188155+00:00",
+   "created_at_hkt": "2026-11-10T06:20:16.188155+08:00",
+   "finished_at": "2026-11-09T22:21:38.289634+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 1,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "notyouralex",
+     "seat": 0,
+     "place": 2,
+     "board_rating": 2203.36,
+     "board_rank": 156
+    },
+    {
+     "display_name": "mike_27",
+     "seat": 2,
+     "place": 4,
+     "board_rating": 2266.1,
+     "board_rank": 144
+    },
+    {
+     "display_name": "guoxinrui111",
+     "seat": 3,
+     "place": 3,
+     "board_rating": 2294.31,
+     "board_rank": 139
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "6957b32056ee3b990ff6e72d23c44f56b7ddfdbfe256b8310138c83a76051a85",
+   "training_file_sha256": "0603dfecc54c53a0a32749e426c129f9f6f0d77bc877be721afa17bb02015485",
+   "training_file_bytes": 287370,
+   "training_x_request_id": "a8233e7ff492420f82fea0112f82f346",
+   "training_fetched_at": "2026-11-10T00:28:44.859340+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 4,
+    "kills": 5,
+    "deaths": 2,
+    "hp": 3,
+    "lives": 1,
+    "score": 25,
+    "ammo": 4,
+    "cell": [
+     11,
+     10
+    ]
+   },
+   "events": {
+    "hit_dealt": 17,
+    "rejected": 13,
+    "hit_taken": 12,
+    "kill": 5,
+    "pickup": 7,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 363,
+    "died_event_tick": 394,
+    "cell": [
+     9,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 74,
+    "stars": 0,
+    "kills": 3,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 1,
+    "death_commands": "go",
+    "effects": {}
+   },
+   "early_naked_center": true,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 1,
+   "death_commands": "go",
+   "died_event_tick": 394,
+   "source_url": "https://agx.cool/api/v1/jobs/58fb1409-fcfd-40b0-8de1-bb4db905bbbb/training.jsonl",
+   "replay_url": "https://agx.cool/replay/58fb1409-fcfd-40b0-8de1-bb4db905bbbb",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "462239bd-e682-4d13-beab-2f8018508188",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T22:25:07.290382+00:00",
+   "created_at_hkt": "2026-11-10T06:25:07.290382+08:00",
+   "finished_at": "2026-11-09T22:26:11.948519+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 2,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "jacky-wong9273",
+     "seat": 0,
+     "place": 2,
+     "board_rating": 2344.38,
+     "board_rank": 135
+    },
+    {
+     "display_name": "Q",
+     "seat": 1,
+     "place": 3,
+     "board_rating": 2205.37,
+     "board_rank": 154
+    },
+    {
+     "display_name": "justben",
+     "seat": 3,
+     "place": 4,
+     "board_rating": 2206.52,
+     "board_rank": 153
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "b1152ac47697bb2c9428d6117e5c83f04dc4607f7a2c3a044cadf82f45f5b116",
+   "training_file_sha256": "f482c83ba3fb167ec7229281c8ff2d1960dc971ba80ec49118260d71ca82b200",
+   "training_file_bytes": 326667,
+   "training_x_request_id": "c2cda6d274654c799be278c6c82bfe43",
+   "training_fetched_at": "2026-11-10T00:28:42.006546+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 9,
+    "kills": 2,
+    "deaths": 2,
+    "hp": 2,
+    "lives": 1,
+    "score": 26,
+    "ammo": 3,
+    "cell": [
+     10,
+     8
+    ]
+   },
+   "events": {
+    "rejected": 12,
+    "pickup": 9,
+    "hit_dealt": 13,
+    "hit_taken": 14,
+    "died": 2,
+    "respawn": 2,
+    "kill": 2
+   },
+   "first_death": {
+    "tick": 341,
+    "died_event_tick": 374,
+    "cell": [
+     7,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 93,
+    "stars": 3,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 3,
+    "nearest_rival": 1,
+    "death_commands": "turn turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 1,
+   "death_commands": "turn turn go",
+   "died_event_tick": 374,
+   "source_url": "https://agx.cool/api/v1/jobs/462239bd-e682-4d13-beab-2f8018508188/training.jsonl",
+   "replay_url": "https://agx.cool/replay/462239bd-e682-4d13-beab-2f8018508188",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "0447afc1-3f69-40f9-b31c-dde3eed05988",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T22:30:15.933754+00:00",
+   "created_at_hkt": "2026-11-10T06:30:15.933754+08:00",
+   "finished_at": "2026-11-09T22:32:16.131769+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "cloudyday",
+     "seat": 1,
+     "place": 3,
+     "board_rating": 2132.41,
+     "board_rank": 171
+    },
+    {
+     "display_name": "奶龙的龙奶",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2221.94,
+     "board_rank": 150
+    },
+    {
+     "display_name": "褚嬴",
+     "seat": 3,
+     "place": 1,
+     "board_rating": 2144.7,
+     "board_rank": 169
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "303c85473023eb804d093feb47c71db622bd6fcba3805701844c55601d88d9f9",
+   "training_file_sha256": "049e3c77245daea18eff730f6da779b52f6c139dd70e355655faa1767d8c408b",
+   "training_file_bytes": 156790,
+   "training_x_request_id": "7e6f02c94cf544c098ea428d33a7ffbe",
+   "training_fetched_at": "2026-11-10T00:28:39.158645+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 0,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 2,
+    "lives": 1,
+    "score": 5,
+    "ammo": 2,
+    "cell": [
+     11,
+     7
+    ]
+   },
+   "events": {
+    "hit_dealt": 8,
+    "hit_taken": 10,
+    "rejected": 7,
+    "pickup": 2,
+    "died": 2,
+    "respawn": 2,
+    "kill": 1
+   },
+   "first_death": {
+    "tick": 176,
+    "died_event_tick": 208,
+    "cell": [
+     11,
+     11
+    ],
+    "hp": 2,
+    "shieldHp": 0,
+    "skillCd": 10,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 2,
+    "death_commands": "wait wait",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 1,
+   "nearest_rival": 2,
+   "death_commands": "wait wait",
+   "died_event_tick": 208,
+   "source_url": "https://agx.cool/api/v1/jobs/0447afc1-3f69-40f9-b31c-dde3eed05988/training.jsonl",
+   "replay_url": "https://agx.cool/replay/0447afc1-3f69-40f9-b31c-dde3eed05988",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "c3170648-944c-4d13-b7ae-b0623920a931",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T22:35:11.680287+00:00",
+   "created_at_hkt": "2026-11-10T06:35:11.680287+08:00",
+   "finished_at": "2026-11-09T22:36:25.786211+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 1,
+   "place": 3,
+   "opponents": [
+    {
+     "display_name": "susu",
+     "seat": 0,
+     "place": 1,
+     "board_rating": 2402.59,
+     "board_rank": 127
+    },
+    {
+     "display_name": "麻麻",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2525.76,
+     "board_rank": 103
+    },
+    {
+     "display_name": "LEO LEE",
+     "seat": 3,
+     "place": 4,
+     "board_rating": 2375.42,
+     "board_rank": 131
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "e4ce6133003ab92f69d203ca0a35ef5ff9ae4c4d44d29bce1477c520741bbe35",
+   "training_file_sha256": "1fce3f8e145954726889da11cdc30d6f3a94d1b7de05e486efa7b5bb72161c22",
+   "training_file_bytes": 187523,
+   "training_x_request_id": "c4c99006a07d4349b4205165087bcebb",
+   "training_fetched_at": "2026-11-10T00:23:02.820165+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 3,
+    "kills": 2,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 14,
+    "ammo": 2,
+    "cell": [
+     14,
+     11
+    ]
+   },
+   "events": {
+    "pickup": 3,
+    "rejected": 8,
+    "hit_dealt": 5,
+    "kill": 2,
+    "hit_taken": 13,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 254,
+    "died_event_tick": 288,
+    "cell": [
+     12,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 61,
+    "stars": 3,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 2,
+    "nearest_rival": null,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": null,
+   "death_commands": "turn go",
+   "died_event_tick": 288,
+   "source_url": "https://agx.cool/api/v1/jobs/c3170648-944c-4d13-b7ae-b0623920a931/training.jsonl",
+   "replay_url": "https://agx.cool/replay/c3170648-944c-4d13-b7ae-b0623920a931",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "d6426480-4741-4da3-976c-83340fed31ea",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T22:40:15.354490+00:00",
+   "created_at_hkt": "2026-11-10T06:40:15.354490+08:00",
+   "finished_at": "2026-11-09T22:41:06.093331+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 2,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "chris92",
+     "seat": 0,
+     "place": 2,
+     "board_rating": 2267.61,
+     "board_rank": 143
+    },
+    {
+     "display_name": "mike_27",
+     "seat": 1,
+     "place": 1,
+     "board_rating": 2266.1,
+     "board_rank": 144
+    },
+    {
+     "display_name": "fz2020",
+     "seat": 3,
+     "place": 3,
+     "board_rating": 2276.92,
+     "board_rank": 142
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "7f5bba4da9ffb5e70f2de6aab9e543ce061d6568fd0917e12001cd61020bd329",
+   "training_file_sha256": "24bcffaa1fc3be8859d1c1f1093897b81f928b9db4afbff8a86de3b8be3353dc",
+   "training_file_bytes": 192598,
+   "training_x_request_id": "f1f41235167c4f22a1c768f36f780dbb",
+   "training_fetched_at": "2026-11-10T00:23:02.773483+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 3,
+    "kills": 0,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 8,
+    "ammo": 1,
+    "cell": [
+     6,
+     9
+    ]
+   },
+   "events": {
+    "hit_taken": 12,
+    "hit_dealt": 5,
+    "rejected": 16,
+    "died": 2,
+    "respawn": 2,
+    "pickup": 5
+   },
+   "first_death": {
+    "tick": 227,
+    "died_event_tick": 259,
+    "cell": [
+     6,
+     12
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 83,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 4,
+    "nearest_rival": 1,
+    "death_commands": "fire",
+    "effects": {}
+   },
+   "early_naked_center": true,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 1,
+   "death_commands": "fire",
+   "died_event_tick": 259,
+   "source_url": "https://agx.cool/api/v1/jobs/d6426480-4741-4da3-976c-83340fed31ea/training.jsonl",
+   "replay_url": "https://agx.cool/replay/d6426480-4741-4da3-976c-83340fed31ea",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "c834533f-8d6e-455c-8def-9bf567ff53a3",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T22:45:06.126920+00:00",
+   "created_at_hkt": "2026-11-10T06:45:06.126920+08:00",
+   "finished_at": "2026-11-09T22:46:14.744073+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 2,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "我来同你玩",
+     "seat": 0,
+     "place": 2,
+     "board_rating": 2224.39,
+     "board_rank": 149
+    },
+    {
+     "display_name": "香港中文大学",
+     "seat": 1,
+     "place": 3,
+     "board_rating": 2203.3,
+     "board_rank": 157
+    },
+    {
+     "display_name": "XingkaiLiao",
+     "seat": 3,
+     "place": 4,
+     "board_rating": 2088.97,
+     "board_rank": 179
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "26ee5f0e4efaf34f6797850eb945d1da9bb83f735b400dbe9b97ac03e74c9c34",
+   "training_file_sha256": "e0f79c8f1017098179f0f4e67bd07a181320a0e4f18257c1dbed2fb6bfcfa6c8",
+   "training_file_bytes": 304708,
+   "training_x_request_id": "a113a540c20d4fe59a4b869633260740",
+   "training_fetched_at": "2026-11-10T00:23:02.700919+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 5,
+    "kills": 4,
+    "deaths": 2,
+    "hp": 3,
+    "lives": 1,
+    "score": 24,
+    "ammo": 4,
+    "cell": [
+     10,
+     13
+    ]
+   },
+   "events": {
+    "hit_dealt": 17,
+    "pickup": 6,
+    "kill": 4,
+    "hit_taken": 13,
+    "died": 2,
+    "respawn": 2,
+    "rejected": 9
+   },
+   "first_death": {
+    "tick": 260,
+    "died_event_tick": 292,
+    "cell": [
+     10,
+     11
+    ],
+    "hp": 2,
+    "shieldHp": 0,
+    "skillCd": 93,
+    "stars": 2,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 1,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 1,
+   "nearest_rival": 1,
+   "death_commands": "turn go",
+   "died_event_tick": 292,
+   "source_url": "https://agx.cool/api/v1/jobs/c834533f-8d6e-455c-8def-9bf567ff53a3/training.jsonl",
+   "replay_url": "https://agx.cool/replay/c834533f-8d6e-455c-8def-9bf567ff53a3",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "50447f3c-7689-4c10-821c-a7e8162f51cc",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T22:50:23.515966+00:00",
+   "created_at_hkt": "2026-11-10T06:50:23.515966+08:00",
+   "finished_at": "2026-11-09T22:51:59.041264+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 2,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "Loey Blue",
+     "seat": 0,
+     "place": 3,
+     "board_rating": 2205.25,
+     "board_rank": 155
+    },
+    {
+     "display_name": "jake.williams",
+     "seat": 1,
+     "place": 1,
+     "board_rating": 2213.44,
+     "board_rank": 151
+    },
+    {
+     "display_name": "Yuming Ma",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 2146.29,
+     "board_rank": 167
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "293fb427874de5aab09abc95b0ddab824ab9df7e7b4191085779349dc69d954b",
+   "training_file_sha256": "358549dfa265b01b5242c7f388ead2b1575531ece0f70b424122086892cfe8d8",
+   "training_file_bytes": 273471,
+   "training_x_request_id": "16ba5ce7992e44fc878fdba19bdb573f",
+   "training_fetched_at": "2026-11-10T00:23:02.292348+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 4,
+    "kills": 0,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 10,
+    "ammo": 3,
+    "cell": [
+     11,
+     9
+    ]
+   },
+   "events": {
+    "hit_taken": 12,
+    "hit_dealt": 10,
+    "rejected": 9,
+    "pickup": 4,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 256,
+    "died_event_tick": 287,
+    "cell": [
+     13,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 47,
+    "stars": 1,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 3,
+    "nearest_rival": 1,
+    "death_commands": "turn turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 1,
+   "death_commands": "turn turn go",
+   "died_event_tick": 287,
+   "source_url": "https://agx.cool/api/v1/jobs/50447f3c-7689-4c10-821c-a7e8162f51cc/training.jsonl",
+   "replay_url": "https://agx.cool/replay/50447f3c-7689-4c10-821c-a7e8162f51cc",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "2c9c5a72-6577-4883-b960-7c98d0b14ca2",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T22:55:07.134392+00:00",
+   "created_at_hkt": "2026-11-10T06:55:07.134392+08:00",
+   "finished_at": "2026-11-09T22:56:01.750071+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 3,
+   "place": 3,
+   "opponents": [
+    {
+     "display_name": "Ma607",
+     "seat": 0,
+     "place": 4,
+     "board_rating": 2131.2,
+     "board_rank": 173
+    },
+    {
+     "display_name": "fz2020",
+     "seat": 1,
+     "place": 1,
+     "board_rating": 2276.92,
+     "board_rank": 142
+    },
+    {
+     "display_name": "天碼行空",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2153.2,
+     "board_rank": 164
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "47450f3e4c5999d30345582fd10496c6a10b321434d1fb29e913aacdea07f28d",
+   "training_file_sha256": "30a70ca8a80f162bb563e74b7cdef69853d28bf13ad4437215e5aff56d394e5f",
+   "training_file_bytes": 426521,
+   "training_x_request_id": "95dce295847c43138ccfeb9c4c3d64ba",
+   "training_fetched_at": "2026-11-10T00:23:01.749642+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 5,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 3,
+    "lives": 1,
+    "score": 15,
+    "ammo": 3,
+    "cell": [
+     7,
+     9
+    ]
+   },
+   "events": {
+    "rejected": 19,
+    "hit_taken": 9,
+    "hit_dealt": 14,
+    "pickup": 6,
+    "kill": 1,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 623,
+    "died_event_tick": 655,
+    "cell": [
+     12,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 30,
+    "stars": 1,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 2,
+    "nearest_rival": 2,
+    "death_commands": "wait wait",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 2,
+   "death_commands": "wait wait",
+   "died_event_tick": 655,
+   "source_url": "https://agx.cool/api/v1/jobs/2c9c5a72-6577-4883-b960-7c98d0b14ca2/training.jsonl",
+   "replay_url": "https://agx.cool/replay/2c9c5a72-6577-4883-b960-7c98d0b14ca2",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "40ddca35-ce4c-4802-8128-c86b9c7caec3",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T23:00:23.709279+00:00",
+   "created_at_hkt": "2026-11-10T07:00:23.709279+08:00",
+   "finished_at": "2026-11-09T23:02:43.825009+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 1,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "Loey Blue",
+     "seat": 0,
+     "place": 1,
+     "board_rating": 2205.25,
+     "board_rank": 155
+    },
+    {
+     "display_name": "guoxinrui111",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2294.31,
+     "board_rank": 139
+    },
+    {
+     "display_name": "哥布林，一起，強大",
+     "seat": 3,
+     "place": 3,
+     "board_rating": 2183.47,
+     "board_rank": 161
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "5d2d9282e7d4f65f7e905fd37b0dbd326e4afde0fd42f34d530e28a11001c691",
+   "training_file_sha256": "eece1403221129660c38ae3ce3668223cbfbf291faf2886b730cd29bfaf6218e",
+   "training_file_bytes": 287313,
+   "training_x_request_id": "34ebafa95aa04936b6ab82345dfbe856",
+   "training_fetched_at": "2026-11-10T00:22:51.651943+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 2,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 15,
+    "ammo": 3,
+    "cell": [
+     10,
+     10
+    ]
+   },
+   "events": {
+    "hit_taken": 14,
+    "hit_dealt": 8,
+    "rejected": 10,
+    "kill": 3,
+    "pickup": 2,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 306,
+    "died_event_tick": 337,
+    "cell": [
+     11,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 20,
+    "stars": 1,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 2,
+    "death_commands": "aim fire",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 2,
+   "death_commands": "aim fire",
+   "died_event_tick": 337,
+   "source_url": "https://agx.cool/api/v1/jobs/40ddca35-ce4c-4802-8128-c86b9c7caec3/training.jsonl",
+   "replay_url": "https://agx.cool/replay/40ddca35-ce4c-4802-8128-c86b9c7caec3",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "d4a2d6af-b2be-4f77-9d88-4b26d0d6fba5",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T23:05:06.646095+00:00",
+   "created_at_hkt": "2026-11-10T07:05:06.646095+08:00",
+   "finished_at": "2026-11-09T23:06:06.462698+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 1,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "justben",
+     "seat": 0,
+     "place": 1,
+     "board_rating": 2206.52,
+     "board_rank": 153
+    },
+    {
+     "display_name": "test2",
+     "seat": 2,
+     "place": 3,
+     "board_rating": 1496.97,
+     "board_rank": 259
+    },
+    {
+     "display_name": "奶龙的龙奶",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 2221.94,
+     "board_rank": 150
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "d0bb37dea4e009536ccf6e9307807468f6d2a59f0f64ac5cb4dd3ab135d0a79c",
+   "training_file_sha256": "3437f03fd227316d7964f3cc9850ceb70c4880bbe990e31c774c45fdde93f21e",
+   "training_file_bytes": 179575,
+   "training_x_request_id": "4763ed5e80fa44358dba767703fcc793",
+   "training_fetched_at": "2026-11-10T00:22:51.648547+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 0,
+    "kills": 2,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 8,
+    "ammo": 0,
+    "cell": [
+     12,
+     7
+    ]
+   },
+   "events": {
+    "hit_taken": 14,
+    "hit_dealt": 8,
+    "rejected": 13,
+    "died": 2,
+    "respawn": 2,
+    "kill": 2,
+    "pickup": 1
+   },
+   "first_death": {
+    "tick": 137,
+    "died_event_tick": 170,
+    "cell": [
+     12,
+     7
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 49,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 3,
+    "nearest_rival": 2,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": true,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 2,
+   "death_commands": "turn go",
+   "died_event_tick": 170,
+   "source_url": "https://agx.cool/api/v1/jobs/d4a2d6af-b2be-4f77-9d88-4b26d0d6fba5/training.jsonl",
+   "replay_url": "https://agx.cool/replay/d4a2d6af-b2be-4f77-9d88-4b26d0d6fba5",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "31420b2e-6709-49aa-93dd-c2466f4ba045",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T23:10:14.723307+00:00",
+   "created_at_hkt": "2026-11-10T07:10:14.723307+08:00",
+   "finished_at": "2026-11-09T23:11:49.530325+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 2,
+   "opponents": [
+    {
+     "display_name": "Connor Kwan",
+     "seat": 1,
+     "place": 1,
+     "board_rating": 2193.19,
+     "board_rank": 159
+    },
+    {
+     "display_name": "J",
+     "seat": 2,
+     "place": 3,
+     "board_rating": 2115.74,
+     "board_rank": 177
+    },
+    {
+     "display_name": "midnightowl",
+     "seat": 3,
+     "place": 4,
+     "board_rating": 2121.47,
+     "board_rank": 175
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "b9414a277d44b243baeea54a69e52bff007d721abdcd0e1161465154e6d2d9f1",
+   "training_file_sha256": "b4cdd17df33c20fc0702062ae1a20e511a505e34bbed093cd054d25932393528",
+   "training_file_bytes": 254693,
+   "training_x_request_id": "89e3d23cce484dc5bca49149b2713950",
+   "training_fetched_at": "2026-11-10T00:22:51.389385+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 5,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 21,
+    "ammo": 3,
+    "cell": [
+     9,
+     7
+    ]
+   },
+   "events": {
+    "hit_taken": 12,
+    "pickup": 8,
+    "hit_dealt": 12,
+    "kill": 3,
+    "rejected": 11,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 281,
+    "died_event_tick": 312,
+    "cell": [
+     9,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 79,
+    "stars": 1,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 1,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 1,
+   "death_commands": "turn go",
+   "died_event_tick": 312,
+   "source_url": "https://agx.cool/api/v1/jobs/31420b2e-6709-49aa-93dd-c2466f4ba045/training.jsonl",
+   "replay_url": "https://agx.cool/replay/31420b2e-6709-49aa-93dd-c2466f4ba045",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "be4a474e-333c-45b8-b215-d3b6180a51fa",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T23:15:06.483009+00:00",
+   "created_at_hkt": "2026-11-10T07:15:06.483009+08:00",
+   "finished_at": "2026-11-09T23:15:47.651764+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 2,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "亲爱的莫妮卡",
+     "seat": 0,
+     "place": 3,
+     "board_rating": 2171.8,
+     "board_rank": 162
+    },
+    {
+     "display_name": "褚嬴",
+     "seat": 1,
+     "place": 2,
+     "board_rating": 2144.7,
+     "board_rank": 169
+    },
+    {
+     "display_name": "notyouralex",
+     "seat": 3,
+     "place": 4,
+     "board_rating": 2203.36,
+     "board_rank": 156
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "b944eaa21338581e378fc4920d98bc77ae36b2951fe95c50f16c54113cc759cd",
+   "training_file_sha256": "56076ff61d6f4465db7135626091ac7f01904c34999dce825c1e90c695f986ec",
+   "training_file_bytes": 401832,
+   "training_x_request_id": "f21e9be041994d50938514f7a0b24f63",
+   "training_fetched_at": "2026-11-10T00:22:50.889322+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 9,
+    "kills": 2,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 26,
+    "ammo": 4,
+    "cell": [
+     7,
+     10
+    ]
+   },
+   "events": {
+    "hit_taken": 17,
+    "rejected": 11,
+    "hit_dealt": 17,
+    "pickup": 12,
+    "kill": 2,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 282,
+    "died_event_tick": 314,
+    "cell": [
+     7,
+     7
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 9,
+    "stars": 1,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 3,
+    "nearest_rival": null,
+    "death_commands": "aim",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": null,
+   "death_commands": "aim",
+   "died_event_tick": 314,
+   "source_url": "https://agx.cool/api/v1/jobs/be4a474e-333c-45b8-b215-d3b6180a51fa/training.jsonl",
+   "replay_url": "https://agx.cool/replay/be4a474e-333c-45b8-b215-d3b6180a51fa",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "42ee47ba-7d5d-43ee-9fd0-94595df53f63",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T23:20:23.266775+00:00",
+   "created_at_hkt": "2026-11-10T07:20:23.266775+08:00",
+   "finished_at": "2026-11-09T23:20:54.416227+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 2,
+   "opponents": [
+    {
+     "display_name": "J",
+     "seat": 1,
+     "place": 4,
+     "board_rating": 2115.74,
+     "board_rank": 177
+    },
+    {
+     "display_name": "下次一定",
+     "seat": 2,
+     "place": 3,
+     "board_rating": 2096.71,
+     "board_rank": 178
+    },
+    {
+     "display_name": "Loey Blue",
+     "seat": 3,
+     "place": 1,
+     "board_rating": 2205.25,
+     "board_rank": 155
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "5f4245bbb77f9000918918644e1b6528d010491ab38933515c2d8fb1fb1e1d3d",
+   "training_file_sha256": "7b556f0118e87fb48fce0c5662baa81413e2c4cd2346f3463884301697e24572",
+   "training_file_bytes": 277904,
+   "training_x_request_id": "96a9b1ff9fc64421a191a9f4f5096932",
+   "training_fetched_at": "2026-11-10T00:22:50.815699+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 3,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 17,
+    "ammo": 3,
+    "cell": [
+     11,
+     13
+    ]
+   },
+   "events": {
+    "rejected": 10,
+    "hit_taken": 15,
+    "hit_dealt": 13,
+    "died": 2,
+    "respawn": 2,
+    "pickup": 5,
+    "kill": 3
+   },
+   "first_death": {
+    "tick": 157,
+    "died_event_tick": 188,
+    "cell": [
+     13,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 80,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 3,
+    "nearest_rival": 1,
+    "death_commands": "turn turn go",
+    "effects": {}
+   },
+   "early_naked_center": true,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 1,
+   "death_commands": "turn turn go",
+   "died_event_tick": 188,
+   "source_url": "https://agx.cool/api/v1/jobs/42ee47ba-7d5d-43ee-9fd0-94595df53f63/training.jsonl",
+   "replay_url": "https://agx.cool/replay/42ee47ba-7d5d-43ee-9fd0-94595df53f63",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "0fc174b5-5c92-449a-a5e9-47ea8c7d8e1e",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T23:25:07.126051+00:00",
+   "created_at_hkt": "2026-11-10T07:25:07.126051+08:00",
+   "finished_at": "2026-11-09T23:26:02.017026+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 1,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "hopeful",
+     "seat": 0,
+     "place": 4,
+     "board_rating": 2245.34,
+     "board_rank": 147
+    },
+    {
+     "display_name": "fz2020",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2276.92,
+     "board_rank": 142
+    },
+    {
+     "display_name": "test2",
+     "seat": 3,
+     "place": 3,
+     "board_rating": 1496.97,
+     "board_rank": 259
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "1da652da78b7117cc50e4439539c79cbe7971e7194982808890558620f044934",
+   "training_file_sha256": "1ba587ed5a85d157aa2af4539bb6bfb6b51c218aa264fc5c7d5d4c415612424c",
+   "training_file_bytes": 367985,
+   "training_x_request_id": "70335372716444fe91c159714a9d5803",
+   "training_fetched_at": "2026-11-10T00:28:36.098621+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 7,
+    "kills": 6,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 34,
+    "ammo": 1,
+    "cell": [
+     11,
+     8
+    ]
+   },
+   "events": {
+    "hit_dealt": 23,
+    "hit_taken": 12,
+    "kill": 6,
+    "pickup": 7,
+    "rejected": 13,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 300,
+    "died_event_tick": 333,
+    "cell": [
+     12,
+     7
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 40,
+    "stars": 1,
+    "kills": 2,
+    "lives": 3,
+    "chebyshev10": 3,
+    "nearest_rival": 1,
+    "death_commands": "turn turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 1,
+   "death_commands": "turn turn go",
+   "died_event_tick": 333,
+   "source_url": "https://agx.cool/api/v1/jobs/0fc174b5-5c92-449a-a5e9-47ea8c7d8e1e/training.jsonl",
+   "replay_url": "https://agx.cool/replay/0fc174b5-5c92-449a-a5e9-47ea8c7d8e1e",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "542a8cf9-dd6d-4dab-a37a-c92b283a5c56",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T23:30:15.741511+00:00",
+   "created_at_hkt": "2026-11-10T07:30:15.741511+08:00",
+   "finished_at": "2026-11-09T23:31:09.574868+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 2,
+   "place": 2,
+   "opponents": [
+    {
+     "display_name": "guoxinrui111",
+     "seat": 0,
+     "place": 3,
+     "board_rating": 2294.31,
+     "board_rank": 139
+    },
+    {
+     "display_name": "Yuchen CAO",
+     "seat": 1,
+     "place": 1,
+     "board_rating": 2250.42,
+     "board_rank": 145
+    },
+    {
+     "display_name": "ai_retarded",
+     "seat": 3,
+     "place": 4,
+     "board_rating": 2047.51,
+     "board_rank": 190
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "9d0b30a7a71210bb2e908703447dd6444b3c63e0c311a7f76ea8597c9524e65f",
+   "training_file_sha256": "28079bc991ffe01e404502c0676ea2a68af5f3b7b306b497fcadd9921db3a95f",
+   "training_file_bytes": 413332,
+   "training_x_request_id": "806bf43e2c1a4942a75da676fee969a6",
+   "training_fetched_at": "2026-11-10T00:22:34.300682+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 8,
+    "kills": 1,
+    "deaths": 1,
+    "hp": 2,
+    "lives": 2,
+    "score": 23,
+    "ammo": 4,
+    "cell": [
+     7,
+     9
+    ]
+   },
+   "events": {
+    "pickup": 12,
+    "hit_taken": 14,
+    "rejected": 10,
+    "hit_dealt": 12,
+    "kill": 1,
+    "died": 1,
+    "respawn": 1
+   },
+   "first_death": {
+    "tick": 1065,
+    "died_event_tick": 1096,
+    "cell": [
+     7,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 53,
+    "stars": 7,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 3,
+    "nearest_rival": 1,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 1,
+   "deaths_hp1": 1,
+   "nearest_rival": 1,
+   "death_commands": "turn go",
+   "died_event_tick": 1096,
+   "source_url": "https://agx.cool/api/v1/jobs/542a8cf9-dd6d-4dab-a37a-c92b283a5c56/training.jsonl",
+   "replay_url": "https://agx.cool/replay/542a8cf9-dd6d-4dab-a37a-c92b283a5c56",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "2ce5b57e-a676-43bb-af93-feefcddca375",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T23:35:07.365411+00:00",
+   "created_at_hkt": "2026-11-10T07:35:07.365411+08:00",
+   "finished_at": "2026-11-09T23:36:17.589448+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 3,
+   "opponents": [
+    {
+     "display_name": "重生之KENNY",
+     "seat": 1,
+     "place": 2,
+     "board_rating": 2211.46,
+     "board_rank": 152
+    },
+    {
+     "display_name": "monee",
+     "seat": 2,
+     "place": 4,
+     "board_rating": 2157.85,
+     "board_rank": 163
+    },
+    {
+     "display_name": "gui",
+     "seat": 3,
+     "place": 1,
+     "board_rating": 2292.17,
+     "board_rank": 140
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "992ba860d153a9c06d4fb0d12336c998790ccdeb655d7a906eef94a178d475c1",
+   "training_file_sha256": "1b357eb5d8e7a2691c971be21491a5c7e6b8cd61ba192f5f5e0bded5e2f29e32",
+   "training_file_bytes": 264798,
+   "training_x_request_id": "a86151875de7438f8a494c5b7dbb4339",
+   "training_fetched_at": "2026-11-10T00:22:32.462625+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 5,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 21,
+    "ammo": 3,
+    "cell": [
+     10,
+     13
+    ]
+   },
+   "events": {
+    "hit_taken": 12,
+    "hit_dealt": 16,
+    "rejected": 12,
+    "pickup": 6,
+    "died": 2,
+    "respawn": 2,
+    "kill": 3
+   },
+   "first_death": {
+    "tick": 238,
+    "died_event_tick": 270,
+    "cell": [
+     11,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 94,
+    "stars": 1,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 1,
+    "death_commands": "wait wait",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 1,
+   "death_commands": "wait wait",
+   "died_event_tick": 270,
+   "source_url": "https://agx.cool/api/v1/jobs/2ce5b57e-a676-43bb-af93-feefcddca375/training.jsonl",
+   "replay_url": "https://agx.cool/replay/2ce5b57e-a676-43bb-af93-feefcddca375",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "a1705a1d-9103-4493-8545-b90364eeb75a",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T23:40:16.110784+00:00",
+   "created_at_hkt": "2026-11-10T07:40:16.110784+08:00",
+   "finished_at": "2026-11-09T23:41:48.181063+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "Sam Carter",
+     "seat": 1,
+     "place": 4,
+     "board_rating": 2081.46,
+     "board_rank": 181
+    },
+    {
+     "display_name": "Yuming Ma",
+     "seat": 2,
+     "place": 3,
+     "board_rating": 2146.29,
+     "board_rank": 167
+    },
+    {
+     "display_name": "Boyang Liu",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 2152.16,
+     "board_rank": 165
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "da623e3847ca413022c5a158c43883ae113ec3347a318ee50dc64d59ce524503",
+   "training_file_sha256": "ecf577c05bf310f604ae3a07555f242ece1deb9091df22603aa4380cd1c308f6",
+   "training_file_bytes": 396435,
+   "training_x_request_id": "d734eb2e61024e1bbd7738b546b00810",
+   "training_fetched_at": "2026-11-10T00:22:30.427911+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 9,
+    "kills": 2,
+    "deaths": 1,
+    "hp": 2,
+    "lives": 2,
+    "score": 28,
+    "ammo": 4,
+    "cell": [
+     9,
+     7
+    ]
+   },
+   "events": {
+    "pickup": 14,
+    "hit_dealt": 15,
+    "rejected": 12,
+    "hit_taken": 14,
+    "kill": 2,
+    "died": 1,
+    "respawn": 1
+   },
+   "first_death": {
+    "tick": 870,
+    "died_event_tick": 902,
+    "cell": [
+     11,
+     11
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 84,
+    "stars": 7,
+    "kills": 2,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 2,
+    "death_commands": "wait wait",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 1,
+   "deaths_hp1": 1,
+   "nearest_rival": 2,
+   "death_commands": "wait wait",
+   "died_event_tick": 902,
+   "source_url": "https://agx.cool/api/v1/jobs/a1705a1d-9103-4493-8545-b90364eeb75a/training.jsonl",
+   "replay_url": "https://agx.cool/replay/a1705a1d-9103-4493-8545-b90364eeb75a",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "608d7351-c395-4502-a903-25d711b99cd3",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T23:45:07.403394+00:00",
+   "created_at_hkt": "2026-11-10T07:45:07.403394+08:00",
+   "finished_at": "2026-11-09T23:45:54.429628+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 2,
+   "opponents": [
+    {
+     "display_name": "uke",
+     "seat": 1,
+     "place": 4,
+     "board_rating": 2282.12,
+     "board_rank": 141
+    },
+    {
+     "display_name": "Peter_X",
+     "seat": 2,
+     "place": 3,
+     "board_rating": 2327.42,
+     "board_rank": 138
+    },
+    {
+     "display_name": "VENI VIDI VICI",
+     "seat": 3,
+     "place": 1,
+     "board_rating": 2413.76,
+     "board_rank": 122
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "bf062224abae4498c25eedf6c854d4228fe65a8190588050e0527378dc9f78e8",
+   "training_file_sha256": "ec17eafc7e7638f91d9e60530f55bc1fbdcbc58cf5e52eddc11c60a4e1af7b59",
+   "training_file_bytes": 401169,
+   "training_x_request_id": "bf7416ef5a904bb1aaafb957c3a10ce8",
+   "training_fetched_at": "2026-11-10T00:22:28.546947+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 8,
+    "kills": 5,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 33,
+    "ammo": 4,
+    "cell": [
+     12,
+     9
+    ]
+   },
+   "events": {
+    "pickup": 10,
+    "hit_taken": 16,
+    "hit_dealt": 15,
+    "rejected": 17,
+    "kill": 5,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 478,
+    "died_event_tick": 511,
+    "cell": [
+     9,
+     11
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 2,
+    "stars": 3,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 5,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 5,
+   "death_commands": "turn go",
+   "died_event_tick": 511,
+   "source_url": "https://agx.cool/api/v1/jobs/608d7351-c395-4502-a903-25d711b99cd3/training.jsonl",
+   "replay_url": "https://agx.cool/replay/608d7351-c395-4502-a903-25d711b99cd3",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "f64efc70-e947-46d9-8b5a-b40e2e090b1f",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T23:50:17.039575+00:00",
+   "created_at_hkt": "2026-11-10T07:50:17.039575+08:00",
+   "finished_at": "2026-11-09T23:52:17.147921+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 3,
+   "opponents": [
+    {
+     "display_name": "重生之KENNY",
+     "seat": 1,
+     "place": 4,
+     "board_rating": 2211.46,
+     "board_rank": 152
+    },
+    {
+     "display_name": "CheahSlayco",
+     "seat": 2,
+     "place": 1,
+     "board_rating": 2185.58,
+     "board_rank": 160
+    },
+    {
+     "display_name": "我来同你玩",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 2224.39,
+     "board_rank": 149
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "75d47bee7b64d888a1a62324802a1a6a7556da1363b6dec6ff5752a38aeee227",
+   "training_file_sha256": "898851b8b06d23756dadc8919b5d24105b1e68a4fbaf0db985e0be4054e689be",
+   "training_file_bytes": 302900,
+   "training_x_request_id": "e89517f308804d16ba4c2111210648c8",
+   "training_fetched_at": "2026-11-10T00:22:26.671289+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 3,
+    "kills": 5,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 23,
+    "ammo": 3,
+    "cell": [
+     11,
+     10
+    ]
+   },
+   "events": {
+    "rejected": 17,
+    "hit_taken": 12,
+    "pickup": 3,
+    "hit_dealt": 13,
+    "kill": 5,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 504,
+    "died_event_tick": 536,
+    "cell": [
+     11,
+     13
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 72,
+    "stars": 2,
+    "kills": 2,
+    "lives": 3,
+    "chebyshev10": 3,
+    "nearest_rival": 3,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 3,
+   "death_commands": "turn go",
+   "died_event_tick": 536,
+   "source_url": "https://agx.cool/api/v1/jobs/f64efc70-e947-46d9-8b5a-b40e2e090b1f/training.jsonl",
+   "replay_url": "https://agx.cool/replay/f64efc70-e947-46d9-8b5a-b40e2e090b1f",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "aad15b86-6c17-452a-89df-e97ea49cdee9",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-09T23:55:07.335048+00:00",
+   "created_at_hkt": "2026-11-10T07:55:07.335048+08:00",
+   "finished_at": "2026-11-09T23:56:16.648637+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "XIONGHAHA",
+     "seat": 1,
+     "place": 1,
+     "board_rating": 2369.1,
+     "board_rank": 133
+    },
+    {
+     "display_name": "jasmi",
+     "seat": 2,
+     "place": 3,
+     "board_rating": 2361.43,
+     "board_rank": 134
+    },
+    {
+     "display_name": "進擊的Tanker",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 2333.98,
+     "board_rank": 136
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "ca24f6d8e204d89edfdb8a0dcdb04a6b32e2fe09ce8c6bb95e27a589e40962ce",
+   "training_file_sha256": "72e02989464533e7d3a818de8b0c236aa5690b7a44765eda979d67cb71bf6e3d",
+   "training_file_bytes": 202172,
+   "training_x_request_id": "a0bf40e961494756afba0b07fc9ddac6",
+   "training_fetched_at": "2026-11-10T00:22:25.061395+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 4,
+    "kills": 2,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 16,
+    "ammo": 0,
+    "cell": [
+     9,
+     5
+    ]
+   },
+   "events": {
+    "rejected": 18,
+    "hit_dealt": 15,
+    "hit_taken": 13,
+    "kill": 2,
+    "pickup": 5,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 184,
+    "died_event_tick": 216,
+    "cell": [
+     13,
+     11
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 14,
+    "stars": 2,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 3,
+    "nearest_rival": 1,
+    "death_commands": "turn turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 1,
+   "death_commands": "turn turn go",
+   "died_event_tick": 216,
+   "source_url": "https://agx.cool/api/v1/jobs/aad15b86-6c17-452a-89df-e97ea49cdee9/training.jsonl",
+   "replay_url": "https://agx.cool/replay/aad15b86-6c17-452a-89df-e97ea49cdee9",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "08557766-a2e9-4452-9966-a19bebd97a2f",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-10T00:00:17.444010+00:00",
+   "created_at_hkt": "2026-11-10T08:00:17.444010+08:00",
+   "finished_at": "2026-11-10T00:02:20.051240+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 3,
+   "place": 2,
+   "opponents": [
+    {
+     "display_name": "cyber_dino",
+     "seat": 0,
+     "place": 1,
+     "board_rating": 2247.64,
+     "board_rank": 146
+    },
+    {
+     "display_name": "sonder",
+     "seat": 1,
+     "place": 4,
+     "board_rating": 2328.28,
+     "board_rank": 137
+    },
+    {
+     "display_name": "亲爱的莫妮卡",
+     "seat": 2,
+     "place": 3,
+     "board_rating": 2171.8,
+     "board_rank": 162
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "80831762baa9115131ddb438cd155aefdd4ee963263ca583d2fca928bd836c69",
+   "training_file_sha256": "97a6e493dbcb0883c842191b6137de7147bc10a6e37dcd3ade2c3abe04603bd7",
+   "training_file_bytes": 380981,
+   "training_x_request_id": "e41a3d8bcf0b41be8a1800b355b0810f",
+   "training_fetched_at": "2026-11-10T00:22:23.222276+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 4,
+    "kills": 2,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 16,
+    "ammo": 4,
+    "cell": [
+     13,
+     9
+    ]
+   },
+   "events": {
+    "hit_dealt": 12,
+    "hit_taken": 15,
+    "rejected": 14,
+    "died": 2,
+    "respawn": 2,
+    "kill": 2,
+    "pickup": 6
+   },
+   "first_death": {
+    "tick": 172,
+    "died_event_tick": 206,
+    "cell": [
+     11,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 28,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 3,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": true,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 3,
+   "death_commands": "turn go",
+   "died_event_tick": 206,
+   "source_url": "https://agx.cool/api/v1/jobs/08557766-a2e9-4452-9966-a19bebd97a2f/training.jsonl",
+   "replay_url": "https://agx.cool/replay/08557766-a2e9-4452-9966-a19bebd97a2f",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "1bf00dbf-5a2a-4261-b2db-de504aae25ed",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-10T00:05:07.503478+00:00",
+   "created_at_hkt": "2026-11-10T08:05:07.503478+08:00",
+   "finished_at": "2026-11-10T00:05:46.289001+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 2,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "Q",
+     "seat": 0,
+     "place": 3,
+     "board_rating": 2205.37,
+     "board_rank": 154
+    },
+    {
+     "display_name": "jake.williams",
+     "seat": 1,
+     "place": 2,
+     "board_rating": 2213.44,
+     "board_rank": 151
+    },
+    {
+     "display_name": "uke",
+     "seat": 3,
+     "place": 1,
+     "board_rating": 2282.12,
+     "board_rank": 141
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "08438fe30d6ffbe071fa9b4d0a0d7fc5754090eb841c66887fdd1a6277b66f99",
+   "training_file_sha256": "38a96e8efa2d014da2b58cb17767c09fc4e57c14ee3a59f1711a71a4cae577cc",
+   "training_file_bytes": 209958,
+   "training_x_request_id": "ccfab41ef81a4737a100c191ae17db29",
+   "training_fetched_at": "2026-11-10T00:22:21.452961+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 3,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 11,
+    "ammo": 2,
+    "cell": [
+     14,
+     13
+    ]
+   },
+   "events": {
+    "rejected": 13,
+    "hit_taken": 13,
+    "hit_dealt": 12,
+    "died": 2,
+    "respawn": 2,
+    "kill": 1,
+    "pickup": 7
+   },
+   "first_death": {
+    "tick": 81,
+    "died_event_tick": 113,
+    "cell": [
+     11,
+     7
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 103,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 3,
+    "nearest_rival": 2,
+    "death_commands": "aim fire",
+    "effects": {}
+   },
+   "early_naked_center": true,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 2,
+   "death_commands": "aim fire",
+   "died_event_tick": 113,
+   "source_url": "https://agx.cool/api/v1/jobs/1bf00dbf-5a2a-4261-b2db-de504aae25ed/training.jsonl",
+   "replay_url": "https://agx.cool/replay/1bf00dbf-5a2a-4261-b2db-de504aae25ed",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "8bb531ee-d9eb-433b-8ab6-f4106bc80e7e",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-10T00:10:23.646984+00:00",
+   "created_at_hkt": "2026-11-10T08:10:23.646984+08:00",
+   "finished_at": "2026-11-10T00:12:43.304925+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 2,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "Q",
+     "seat": 0,
+     "place": 4,
+     "board_rating": 2205.37,
+     "board_rank": 154
+    },
+    {
+     "display_name": "hopeful",
+     "seat": 1,
+     "place": 3,
+     "board_rating": 2245.34,
+     "board_rank": 147
+    },
+    {
+     "display_name": "Yuchen CAO",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 2250.42,
+     "board_rank": 145
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "ff00c61729e26bc10be5fc6fb6ef7686a17aa76830e51b4a3a86dfb09d094388",
+   "training_file_sha256": "46227c46b47cbf3a2757955245fb43865c7e615a6ef718fc6d5642ba42c1e140",
+   "training_file_bytes": 451099,
+   "training_x_request_id": "acbfb19aea874fc1b384d11b0a5cd716",
+   "training_fetched_at": "2026-11-10T00:22:19.336557+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 15,
+    "kills": 5,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 47,
+    "ammo": 4,
+    "cell": [
+     7,
+     10
+    ]
+   },
+   "events": {
+    "hit_dealt": 15,
+    "kill": 5,
+    "rejected": 17,
+    "pickup": 15,
+    "hit_taken": 11,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 311,
+    "died_event_tick": 342,
+    "cell": [
+     7,
+     7
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 8,
+    "stars": 3,
+    "kills": 2,
+    "lives": 3,
+    "chebyshev10": 3,
+    "nearest_rival": 1,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 1,
+   "death_commands": "turn go",
+   "died_event_tick": 342,
+   "source_url": "https://agx.cool/api/v1/jobs/8bb531ee-d9eb-433b-8ab6-f4106bc80e7e/training.jsonl",
+   "replay_url": "https://agx.cool/replay/8bb531ee-d9eb-433b-8ab6-f4106bc80e7e",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "801487bb-8075-4d25-89c4-3bad3d9177df",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": true,
+   "created_at": "2026-11-10T00:15:07.352462+00:00",
+   "created_at_hkt": "2026-11-10T08:15:07.352462+08:00",
+   "finished_at": "2026-11-10T00:16:17.311653+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 3,
+   "opponents": [
+    {
+     "display_name": "Yuchen CAO",
+     "seat": 1,
+     "place": 2,
+     "board_rating": 2250.42,
+     "board_rank": 145
+    },
+    {
+     "display_name": "cyber_dino",
+     "seat": 2,
+     "place": 4,
+     "board_rating": 2247.64,
+     "board_rank": 146
+    },
+    {
+     "display_name": "jacky-wong9273",
+     "seat": 3,
+     "place": 1,
+     "board_rating": 2344.38,
+     "board_rank": 135
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "e267a1a0edea8c31cddb49d95f499a046a96479bfb6210e72a3f54a9a65729be",
+   "training_file_sha256": "1549fb3e3e7dc1a71fda570078b40ff0adfa6451f4163a1877e50c989db800f0",
+   "training_file_bytes": 282109,
+   "training_x_request_id": "48a59c3ddd84450e8914a9dec9ea9116",
+   "training_fetched_at": "2026-11-10T00:22:17.475607+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 9,
+    "kills": 2,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 26,
+    "ammo": 3,
+    "cell": [
+     16,
+     8
+    ]
+   },
+   "events": {
+    "pickup": 10,
+    "hit_dealt": 9,
+    "hit_taken": 11,
+    "rejected": 7,
+    "died": 2,
+    "respawn": 2,
+    "kill": 2
+   },
+   "first_death": {
+    "tick": 234,
+    "died_event_tick": 265,
+    "cell": [
+     4,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 26,
+    "stars": 3,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 6,
+    "nearest_rival": 2,
+    "death_commands": "turn turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 2,
+   "death_commands": "turn turn go",
+   "died_event_tick": 265,
+   "source_url": "https://agx.cool/api/v1/jobs/801487bb-8075-4d25-89c4-3bad3d9177df/training.jsonl",
+   "replay_url": "https://agx.cool/replay/801487bb-8075-4d25-89c4-3bad3d9177df",
+   "replay_state": "available",
+   "replay_availability": "available"
+  }
+ ],
+ "after_freeze_not_scored": [
+  {
+   "id": "8a3ebd70-3be9-4472-8955-e94df43b38be",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": false,
+   "created_at": "2026-11-10T00:20:11.033012+00:00",
+   "created_at_hkt": "2026-11-10T08:20:11.033012+08:00",
+   "finished_at": "2026-11-10T00:21:51.481302+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 1,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "閃身步",
+     "seat": 0,
+     "place": 2,
+     "board_rating": 1988.32,
+     "board_rank": 201
+    },
+    {
+     "display_name": "RyanK",
+     "seat": 2,
+     "place": 1,
+     "board_rating": 2146.82,
+     "board_rank": 166
+    },
+    {
+     "display_name": "CheahSlayco",
+     "seat": 3,
+     "place": 3,
+     "board_rating": 2185.58,
+     "board_rank": 160
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "1846cb51308ab821939c48f78098106f9923daeb117e18379bee55e0924baf7a",
+   "training_file_sha256": "6d0453dba400e075ed4cddb005fdadad146686ee7f8e92ae858a71b69b14999d",
+   "training_file_bytes": 246315,
+   "training_x_request_id": "19aad451d6584dffb897f7b4573490da",
+   "training_fetched_at": "2026-11-10T00:32:34.287485+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 1,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 7,
+    "ammo": 1,
+    "cell": [
+     7,
+     13
+    ]
+   },
+   "events": {
+    "hit_dealt": 17,
+    "rejected": 11,
+    "pickup": 4,
+    "hit_taken": 13,
+    "died": 2,
+    "respawn": 2,
+    "kill": 1
+   },
+   "first_death": {
+    "tick": 112,
+    "died_event_tick": 145,
+    "cell": [
+     10,
+     6
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 68,
+    "stars": 0,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 4,
+    "nearest_rival": 2,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": true,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 1,
+   "nearest_rival": 2,
+   "death_commands": "turn go",
+   "died_event_tick": 145,
+   "source_url": "https://agx.cool/api/v1/jobs/8a3ebd70-3be9-4472-8955-e94df43b38be/training.jsonl",
+   "replay_url": "https://agx.cool/replay/8a3ebd70-3be9-4472-8955-e94df43b38be",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "0129ca92-b838-4a35-85e3-f9c66fbb7799",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": false,
+   "created_at": "2026-11-10T00:25:07.501514+00:00",
+   "created_at_hkt": "2026-11-10T08:25:07.501514+08:00",
+   "finished_at": "2026-11-10T00:25:39.194635+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 3,
+   "place": 3,
+   "opponents": [
+    {
+     "display_name": "mike_27",
+     "seat": 0,
+     "place": 1,
+     "board_rating": 2266.1,
+     "board_rank": 144
+    },
+    {
+     "display_name": "test4",
+     "seat": 1,
+     "place": 4,
+     "board_rating": 2146.0,
+     "board_rank": 168
+    },
+    {
+     "display_name": "fz2020",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2276.92,
+     "board_rank": 142
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "84681a7734050b575a0d1a97a72d19c7e7450f89439a9a84f50bc0ca9d44051a",
+   "training_file_sha256": "44208ef3193f1e426c8aa5f346a185beed54b60d5848716490a71e9831b4fed9",
+   "training_file_bytes": 219901,
+   "training_x_request_id": "2b1775fab02a43a2b7f877cb81c363bf",
+   "training_fetched_at": "2026-11-10T00:32:37.458036+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 3,
+    "kills": 4,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 20,
+    "ammo": 0,
+    "cell": [
+     6,
+     11
+    ]
+   },
+   "events": {
+    "hit_dealt": 16,
+    "hit_taken": 14,
+    "kill": 4,
+    "rejected": 12,
+    "pickup": 3,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 307,
+    "died_event_tick": 339,
+    "cell": [
+     9,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 59,
+    "stars": 1,
+    "kills": 3,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 3,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 3,
+   "death_commands": "turn go",
+   "died_event_tick": 339,
+   "source_url": "https://agx.cool/api/v1/jobs/0129ca92-b838-4a35-85e3-f9c66fbb7799/training.jsonl",
+   "replay_url": "https://agx.cool/replay/0129ca92-b838-4a35-85e3-f9c66fbb7799",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "cf68c00c-fa1d-4267-9557-9d23618c3e40",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": false,
+   "created_at": "2026-11-10T00:30:16.469635+00:00",
+   "created_at_hkt": "2026-11-10T08:30:16.469635+08:00",
+   "finished_at": "2026-11-10T00:31:21.030190+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 2,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "Connor Kwan",
+     "seat": 0,
+     "place": 4,
+     "board_rating": 2193.19,
+     "board_rank": 159
+    },
+    {
+     "display_name": "jake.williams",
+     "seat": 1,
+     "place": 2,
+     "board_rating": 2213.44,
+     "board_rank": 151
+    },
+    {
+     "display_name": "奶龙的龙奶",
+     "seat": 3,
+     "place": 3,
+     "board_rating": 2221.94,
+     "board_rank": 150
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "74f34eacd7476b113896ea5fe80ac136143f89dd4ff8f38aa726cf0a76194434",
+   "training_file_sha256": "c9663d02e11cd640d2015ee865adddf64f988b8a4daab1e125aa60a45248b745",
+   "training_file_bytes": 453899,
+   "training_x_request_id": "2bb41774ba964174ab67be1c01d08a4b",
+   "training_fetched_at": "2026-11-10T00:32:40.380492+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 10,
+    "kills": 2,
+    "deaths": 1,
+    "hp": 1,
+    "lives": 2,
+    "score": 30,
+    "ammo": 3,
+    "cell": [
+     8,
+     10
+    ]
+   },
+   "events": {
+    "hit_dealt": 17,
+    "pickup": 10,
+    "rejected": 21,
+    "hit_taken": 11,
+    "kill": 2,
+    "died": 1,
+    "respawn": 1
+   },
+   "first_death": {
+    "tick": 476,
+    "died_event_tick": 508,
+    "cell": [
+     11,
+     11
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 7,
+    "stars": 4,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 1,
+    "death_commands": "turn turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 1,
+   "deaths_hp1": 1,
+   "nearest_rival": 1,
+   "death_commands": "turn turn go",
+   "died_event_tick": 508,
+   "source_url": "https://agx.cool/api/v1/jobs/cf68c00c-fa1d-4267-9557-9d23618c3e40/training.jsonl",
+   "replay_url": "https://agx.cool/replay/cf68c00c-fa1d-4267-9557-9d23618c3e40",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "d35b90fa-f943-4e3c-a370-d637b0e1d70a",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": false,
+   "created_at": "2026-11-10T00:35:06.564456+00:00",
+   "created_at_hkt": "2026-11-10T08:35:06.564456+08:00",
+   "finished_at": "2026-11-10T00:35:35.895622+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 3,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "我来同你玩",
+     "seat": 0,
+     "place": 3,
+     "board_rating": 2224.39,
+     "board_rank": 149
+    },
+    {
+     "display_name": "chris92",
+     "seat": 1,
+     "place": 2,
+     "board_rating": 2267.61,
+     "board_rank": 143
+    },
+    {
+     "display_name": "Peter_X",
+     "seat": 2,
+     "place": 4,
+     "board_rating": 2327.42,
+     "board_rank": 138
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "acb13531b79d66409548465e6a59caffce77fc2464982a1726bc28e51d6fd962",
+   "training_file_sha256": "5d9e2feba008b724ca9d4fe0d502d46ccb552cd03345cc70794d2d5ced15b39f",
+   "training_file_bytes": 338102,
+   "training_x_request_id": "5aea4b7921384fe5a290b9da70b08aac",
+   "training_fetched_at": "2026-11-10T00:42:32.450681+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 6,
+    "kills": 3,
+    "deaths": 1,
+    "hp": 1,
+    "lives": 2,
+    "score": 25,
+    "ammo": 3,
+    "cell": [
+     9,
+     7
+    ]
+   },
+   "events": {
+    "hit_dealt": 13,
+    "rejected": 10,
+    "hit_taken": 12,
+    "pickup": 8,
+    "kill": 3,
+    "died": 1,
+    "respawn": 1
+   },
+   "first_death": {
+    "tick": 553,
+    "died_event_tick": 585,
+    "cell": [
+     10,
+     10
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 52,
+    "stars": 2,
+    "kills": 2,
+    "lives": 3,
+    "chebyshev10": 0,
+    "nearest_rival": 1,
+    "death_commands": "fire",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 1,
+   "deaths_hp1": 1,
+   "nearest_rival": 1,
+   "death_commands": "fire",
+   "died_event_tick": 585,
+   "source_url": "https://agx.cool/api/v1/jobs/d35b90fa-f943-4e3c-a370-d637b0e1d70a/training.jsonl",
+   "replay_url": "https://agx.cool/replay/d35b90fa-f943-4e3c-a370-d637b0e1d70a",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "c010230c-a0dd-4b61-a9da-277dee0ff5eb",
+   "ordinal": null,
+   "block": null,
+   "in_rate_window": false,
+   "created_at": "2026-11-10T00:40:10.740598+00:00",
+   "created_at_hkt": "2026-11-10T08:40:10.740598+08:00",
+   "finished_at": "2026-11-10T00:40:56.657552+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "CheahSlayco",
+     "seat": 1,
+     "place": 3,
+     "board_rating": 2185.58,
+     "board_rank": 160
+    },
+    {
+     "display_name": "香港中文大学",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2203.3,
+     "board_rank": 157
+    },
+    {
+     "display_name": "Oliver James",
+     "seat": 3,
+     "place": 4,
+     "board_rating": 2060.52,
+     "board_rank": 185
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "version_id": "0903f104-5a18-420a-a132-ca7a7470e9ac",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "08829e5e95c0a1e3e0638d9131c6904e5ebe2553c8c7522648811520b31df2b6",
+   "training_file_sha256": "1558937b9a6d97c91f3ad3149352ee807dcdaaabc6a9e51e1624b09208ca4201",
+   "training_file_bytes": 482738,
+   "training_x_request_id": "146f9db504eb4a0a83d3a35787864303",
+   "training_fetched_at": "2026-11-10T00:42:29.182837+00:00",
+   "speech": [
+    "sc43"
+   ],
+   "final": {
+    "stars": 12,
+    "kills": 3,
+    "deaths": 0,
+    "hp": 1,
+    "lives": 3,
+    "score": 39,
+    "ammo": 3,
+    "cell": [
+     11,
+     10
+    ]
+   },
+   "events": {
+    "hit_dealt": 21,
+    "pickup": 15,
+    "rejected": 18,
+    "hit_taken": 8,
+    "kill": 3
+   },
+   "first_death": null,
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 0,
+   "deaths_hp1": 0,
+   "nearest_rival": null,
+   "death_commands": null,
+   "died_event_tick": null,
+   "source_url": "https://agx.cool/api/v1/jobs/c010230c-a0dd-4b61-a9da-277dee0ff5eb/training.jsonl",
+   "replay_url": "https://agx.cool/replay/c010230c-a0dd-4b61-a9da-277dee0ff5eb",
+   "replay_state": "available",
+   "replay_availability": "available"
+  }
+ ],
+ "test_standing_at_start": {
+  "rank": 148,
+  "rating": 2226.65,
+  "games": 7368,
+  "provisional": false,
+  "win_rate_percent": 21,
+  "version": 5,
+  "code_hash_short": "7696c1ab4994",
+  "version_created_at": "2026-11-09T20:08:16.177686+00:00",
+  "round_job_id": "801487bb-8075-4d25-89c4-3bad3d9177df",
+  "round_job_created_at": "2026-11-10T00:15:07.352462+00:00",
+  "round_state": "completed",
+  "round_version": {
+   "number": 5,
+   "code_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "code_hash_short": "7696c1ab4994"
+  },
+  "queue": {
+   "state": "idle",
+   "pending": 0
+  },
+  "x_request_id": "bedb4f608a2c407a8eacdddfa3be3bb6",
+  "fetched_at": "2026-11-10T00:19:04.332446+00:00"
+ },
+ "test_standing_at_last_me": {
+  "rank": 152,
+  "rating": 2218.76,
+  "games": 7371,
+  "provisional": false,
+  "win_rate_percent": 21,
+  "version": 5,
+  "code_hash_short": "7696c1ab4994",
+  "version_created_at": "2026-11-09T20:08:16.177686+00:00",
+  "round_job_id": "cf68c00c-fa1d-4267-9557-9d23618c3e40",
+  "round_job_created_at": "2026-11-10T00:30:16.469635+00:00",
+  "round_state": "completed",
+  "round_version": {
+   "number": 5,
+   "code_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "code_hash_short": "7696c1ab4994"
+  },
+  "queue": {
+   "state": "idle",
+   "pending": 0
+  },
+  "x_request_id": "9ee307cc02ca4b53badeefa1ed3ed2f7",
+  "fetched_at": "2026-11-10T00:31:36Z"
+ },
+ "test_closing_board_row": {
+  "entry_id": "4baa4e70-a283-4950-b736-a8218e8ef7a8",
+  "display_name": "testing-jw2",
+  "rank": 147,
+  "rating": 2246.03,
+  "win_rate_percent": 21,
+  "is_mine": false
+ }
+}

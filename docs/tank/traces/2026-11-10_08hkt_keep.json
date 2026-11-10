@@ -1,0 +1,1604 @@
+{
+ "kind": "tank_sc1_cycle_keep",
+ "cycle": "2026-11-10 ~08:00 HKT",
+ "last_me_hkt": "2026-11-10 08:31",
+ "closing_board_hkt": "2026-11-10 08:46",
+ "decision": "KEEP",
+ "decided": true,
+ "tip_change": false,
+ "submitted": false,
+ "poker_mutation": false,
+ "weight_space": false,
+ "new_design_opened": false,
+ "sc45_scored_here": false,
+ "sc45_agent_contacted": false,
+ "test_promoted": false,
+ "rollback_bound_fired": false,
+ "test_gate_overall": "PASS",
+ "main_eligible": true,
+ "live_improvement": false,
+ "why": "The fresh MAIN window after 2026-11-09T20:30:31.401039Z has 46 hash-verified sc1 jobs, decision faults 0, and outcome faults 0. Its isolated point rating is 2450 against refit v7 at 2120. The one-sided 90% lower bound of (v7 - fresh) is -670 on seed 7 and -710 on seed 11. n is short of 50, the point rating is above refit v7, and both bounds are below 0, so Rule B does not fire and sc1 stays. TESTv5/sc43 on the locked gate is G0 PASS, G1 PASS (n=50), G2 PASS (bounds -40 and -80), G3 PASS (Rule B does not fire). Overall PASS. That is MAIN-eligible. This cycle does not tip. Strict early-naked center deaths are 6/46, all with skillCd above 0. sc45 is the in-flight bounded mutation and is not scored.",
+ "what": "Docs only. tank/runscript.js, poker/runscript.js, the locked sc43 gate JSON, the historical sc35 gate JSON, the rollback blob, and SEED_REGISTRY.json were not edited. MAIN and TEST were not tipped. The sc45 agent was not contacted. Open FAIL, dig, and plan PRs were left open.",
+ "rule": {
+  "locked_before_the_rate": true,
+  "text": "Keep sc1 unless a decision fault, an outcome fault, or a source hash other than ea180f6d… shows up on a succeeded MAIN tank export created at or after 2026-11-09T20:30:31.401039Z, or that fresh window has at least 50 jobs, its isolated point rating is below refit v7, and the one-sided 90% lower bound of (v7 - fresh) is above 0 on isolated seeds 7 and 11. The four-block call, the fixed s = 1000 call, and the frozen 2130 hold are sensitivity. The recorded first-50 gate stays v7 2120 versus sc1 3200.",
+  "fired": false,
+  "clauses": {
+   "hash_or_fault_break": false,
+   "n_at_least_50": false,
+   "point_below_refit_v7": false,
+   "v7_minus_fresh_lb_above_0_both_seeds": false
+  }
+ },
+ "open_pr_count_at_listing": 104,
+ "open_pr_numbers": [
+  177,
+  172,
+  171,
+  170,
+  169,
+  168,
+  167,
+  166,
+  165,
+  164,
+  163,
+  162,
+  161,
+  160,
+  159,
+  158,
+  157,
+  155,
+  154,
+  153,
+  152,
+  151,
+  150,
+  149,
+  148,
+  147,
+  146,
+  145,
+  144,
+  143,
+  142,
+  141,
+  140,
+  139,
+  136,
+  134,
+  133,
+  131,
+  130,
+  125,
+  122,
+  121,
+  120,
+  119,
+  118,
+  115,
+  113,
+  109,
+  106,
+  94,
+  93,
+  81,
+  79,
+  78,
+  77,
+  76,
+  75,
+  74,
+  73,
+  71,
+  66,
+  65,
+  58,
+  57,
+  55,
+  54,
+  53,
+  52,
+  51,
+  50,
+  49,
+  48,
+  47,
+  46,
+  45,
+  44,
+  43,
+  42,
+  41,
+  40,
+  39,
+  38,
+  37,
+  36,
+  35,
+  34,
+  33,
+  32,
+  31,
+  30,
+  29,
+  28,
+  27,
+  26,
+  25,
+  24,
+  22,
+  21,
+  20,
+  19,
+  18,
+  15,
+  6,
+  4
+ ],
+ "prs_left_untouched_note": "104 open pull requests were left open, including #125 and draft #177. No sc45 pull request was among them.",
+ "sc45_pr": null,
+ "account": "jacky-wong9273",
+ "test_account": "testing-jw2",
+ "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+ "repo_main_at_start": "40286760a79f87793bcf77cef5ba0ce7aa46ba0c",
+ "ancestors": {
+  "pr_187_sc44": "40286760a79f87793bcf77cef5ba0ce7aa46ba0c",
+  "pr_186_04hkt_keep": "13dee1e8",
+  "pr_185_test_tip": "c8703be1463786c5cc7a072364429f5d54aa1cc1"
+ },
+ "live_main": {
+  "version": 8,
+  "code_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "bytes": 17027,
+  "local_runscript_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "match": true,
+  "version_source": {
+   "http": 200,
+   "x_request_id": "92d53d441e5b474e898c56805785067f",
+   "date": "Tue, 10 Nov 2026 00:19:32 GMT",
+   "fetched_at_local": "2026-11-10T00:19:32.684009+00:00",
+   "bytes": 17538,
+   "url": "/me/competitions/4e549814-238e-529f-a048-6dc71fadd109/versions/8",
+   "number": 8,
+   "created_at": "2026-11-06T05:01:05.564344+00:00",
+   "notes": "ship dca7e2c: tank",
+   "code_hash": null,
+   "source_bytes": 17027,
+   "source_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "body_keys": [
+    "code_hash_short",
+    "created_at",
+    "notes",
+    "number",
+    "source"
+   ]
+  }
+ },
+ "live_test": {
+  "version": 5,
+  "code_hash": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+  "bytes": 17524,
+  "local_candidate_sha256": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+  "match": true,
+  "speech": "sc43",
+  "repairSteps": 8,
+  "ammoSteps": 999,
+  "tipped_at": "2026-11-09T20:08:16.177686+00:00",
+  "request_id": "f5871441-1b91-59c8-b2cd-61fe1571f8f7",
+  "version_source": {
+   "http": 200,
+   "x_request_id": "6c0ed57bdea745beb4fce2e9601d185c",
+   "date": "Tue, 10 Nov 2026 00:19:36 GMT",
+   "fetched_at_local": "2026-11-10T00:19:35.939413+00:00",
+   "bytes": 18062,
+   "url": "/me/competitions/4e549814-238e-529f-a048-6dc71fadd109/versions/5",
+   "number": 5,
+   "created_at": "2026-11-09T20:08:16.177686+00:00",
+   "notes": "TEST sc43 7696c1ab4994 (tank/scripted)",
+   "code_hash": null,
+   "source_bytes": 17524,
+   "source_sha256": "7696c1ab49949aea930efa65d36ecfc3da9e61e1ac09a73f47874f8746f9c50a",
+   "body_keys": [
+    "code_hash_short",
+    "created_at",
+    "notes",
+    "number",
+    "source"
+   ]
+  }
+ },
+ "standing_at_start": {
+  "rank": 135,
+  "rating": 2344.38,
+  "games": 7672,
+  "provisional": false,
+  "win_rate_percent": 30,
+  "version": 8,
+  "code_hash_short": "ea180f6d482e",
+  "version_created_at": "2026-11-06T05:01:05.564344+00:00",
+  "round_job_id": "801487bb-8075-4d25-89c4-3bad3d9177df",
+  "round_job_created_at": "2026-11-10T00:15:07.352462+00:00",
+  "round_state": "completed",
+  "round_version": {
+   "number": 8,
+   "code_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "code_hash_short": "ea180f6d482e"
+  },
+  "queue": {
+   "state": "idle",
+   "pending": 0
+  },
+  "x_request_id": "7c3350b5ac0d415e95a305eb06309daa",
+  "fetched_at": "2026-11-10T00:19:02.977388+00:00"
+ },
+ "standing_at_last_me": {
+  "rank": 135,
+  "rating": 2344.09,
+  "games": 7675,
+  "provisional": false,
+  "win_rate_percent": 30,
+  "version": 8,
+  "code_hash_short": "ea180f6d482e",
+  "version_created_at": "2026-11-06T05:01:05.564344+00:00",
+  "round_job_id": "ec92a3b0-0080-48e6-85dc-3239f765b655",
+  "round_job_created_at": "2026-11-10T00:30:22.008880+00:00",
+  "round_state": "completed",
+  "round_version": {
+   "number": 8,
+   "code_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "code_hash_short": "ea180f6d482e"
+  },
+  "queue": {
+   "state": "idle",
+   "pending": 0
+  },
+  "x_request_id": "24c0cb24e90441a38c7796b4d09f1519",
+  "fetched_at": "2026-11-10T00:31:35Z"
+ },
+ "closing_leaderboard": {
+  "fetched_date": "Tue, 10 Nov 2026 00:46:33 GMT",
+  "x_request_id_first_page": "cc4574aeba5b4aa0a5a57e7a5620f7a4",
+  "x_request_id_own_row": "21be1870d2664964841796c6511f7e09",
+  "total": 289,
+  "fifth": {
+   "rank": 5,
+   "display_name": "duckduck",
+   "rating": 3707.76
+  },
+  "own_row": {
+   "entry_id": "d05deaff-2e64-441d-99d7-b15961451d3d",
+   "display_name": "jacky-wong9273",
+   "rank": 136,
+   "rating": 2343.29,
+   "win_rate_percent": 30,
+   "is_mine": true
+  },
+  "test_row": {
+   "entry_id": "4baa4e70-a283-4950-b736-a8218e8ef7a8",
+   "display_name": "testing-jw2",
+   "rank": 147,
+   "rating": 2246.03,
+   "win_rate_percent": 21,
+   "is_mine": false
+  },
+  "gap_from_own_row": 1364.47,
+  "fed_into_the_fit": false
+ },
+ "frozen_board_top": {
+  "fifth": {
+   "rank": 5,
+   "display_name": "duckduck",
+   "rating": 3691.22
+  },
+  "own_row": {
+   "rank": 135,
+   "rating": 2344.38
+  },
+  "gap_from_own_row": 1346.84,
+  "opening_me_matches_own_row": true
+ },
+ "window": {
+  "fresh_lo_inclusive": "2026-11-09T20:30:31.401039+00:00",
+  "fresh_last_created_at": "2026-11-10T00:15:07.352462+00:00",
+  "fresh_hi_exclusive": "2026-11-10T00:15:07.352463+00:00",
+  "n": 46,
+  "first": "4c69dde2-d7c0-472f-baba-9702d8347814",
+  "last": "801487bb-8075-4d25-89c4-3bad3d9177df",
+  "ordinals": [
+   1046,
+   1091
+  ],
+  "short_of_50": true,
+  "longest_created_at_gap_seconds": {
+   "seconds": 321.813829,
+   "before": "e8e90d15-b2e9-487f-8334-ef6c21f3fca7",
+   "after": "5049cdcb-e1b9-4edf-9b9f-df587ffdb2f0"
+  },
+  "missing_opponent_ratings": [],
+  "next_fresh_window_start": "2026-11-10T00:20:11.033012+00:00",
+  "next_fresh_first_id": "a005bb09-7933-4bf5-91e8-6c15d87fc02f"
+ },
+ "v7_window": {
+  "lo": "2026-11-06T00:55:03.223805+00:00",
+  "hi_exclusive": "2026-11-06T05:00:03.028691+00:00",
+  "n": 50,
+  "first": "b2f7cad3-33bb-455e-8427-45f9361bc6f4",
+  "last": "6d317fa3-ba47-40b6-b9fc-db681c35e6b3"
+ },
+ "arithmetic": {
+  "source": "tank.scripted.live from 33e3171002a154a945d362228be1a3d98d2f07d5",
+  "scale_grid": "50..2000 step 25",
+  "rating_grid": "0..4500 step 10",
+  "clip": "1e-9",
+  "bootstraps": 300,
+  "ci90_indexes": "[floor(0.05 n), floor(0.95 n) - 1]",
+  "one_sided_90_index": "floor(0.10 n)",
+  "isolated_draw_order": "v7 then fresh, jobs created_at ascending",
+  "four_block_draw_order": "v7, b1, sc1_all, fresh",
+  "point_ratings": "fit_rating",
+  "bootstrap_nll": "same grid, clip, and argmin as fit_rating",
+  "replay_of_04hkt": {
+   "scale_s": 900.0,
+   "pairs": 7019,
+   "jobs": 1170,
+   "note": "Point ratings and CI90 arrays match docs/tank/traces/2026-11-10_04hkt_keep.json. The two bound keys below are in that file's orientation: v7_minus_fresh is the one-sided 90% lower bound of (v7 - fresh).",
+   "seed7": {
+    "v7": 2100.0,
+    "fresh": 2140.0,
+    "fresh_minus_v7": -310.0,
+    "v7_minus_fresh": -390.0,
+    "ci_v7": [
+     1760.0,
+     2460.0
+    ],
+    "ci_fresh": [
+     1800.0,
+     2450.0
+    ]
+   },
+   "seed11": {
+    "v7": 2100.0,
+    "fresh": 2140.0,
+    "fresh_minus_v7": -310.0,
+    "v7_minus_fresh": -400.0,
+    "ci_v7": [
+     1800.0,
+     2460.0
+    ],
+    "ci_fresh": [
+     1820.0,
+     2480.0
+    ]
+   }
+  }
+ },
+ "scale": {
+  "s": 950.0,
+  "pairs": 7295,
+  "jobs": 1216
+ },
+ "rate": {
+  "scale_s": 950.0,
+  "scale_pairs": 7295,
+  "scale_jobs": 1216,
+  "isolated_seed7": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1750.0,
+     2500.0
+    ]
+   },
+   "fresh": {
+    "n": 46,
+    "mean_place": 2.391304347826087,
+    "rating": 2450.0,
+    "ci90": [
+     2130.0,
+     2770.0
+    ]
+   },
+   "fresh_minus_v7": -40.0,
+   "v7_minus_fresh": -670.0,
+   "diff_point": 330.0,
+   "diff_point_fresh_minus_v7": 330.0,
+   "constant_2130": {
+    "lower90_fresh_minus_hold": 80.0,
+    "lower90_hold_minus_fresh": -580.0,
+    "fresh_point": 2450.0,
+    "delta_vs_hold": 320.0
+   }
+  },
+  "s1000_seed7": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1740.0,
+     2520.0
+    ]
+   },
+   "fresh": {
+    "n": 46,
+    "mean_place": 2.391304347826087,
+    "rating": 2450.0,
+    "ci90": [
+     2120.0,
+     2790.0
+    ]
+   },
+   "fresh_minus_v7": -60.0,
+   "v7_minus_fresh": -700.0,
+   "diff_point_fresh_minus_v7": 330.0
+  },
+  "four_block_seed7": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1760.0,
+     2490.0
+    ]
+   },
+   "b1": {
+    "n": 50,
+    "mean_place": 1.74,
+    "rating": 3250.0,
+    "ci90": [
+     2900.0,
+     3650.0
+    ],
+    "fresh_or_block_minus_v7": 660.0,
+    "v7_minus_block": -1530.0,
+    "diff_point": 1130.0
+   },
+   "sc1_all": {
+    "n": 1091,
+    "mean_place": 2.4857928505957836,
+    "rating": 2340.0,
+    "ci90": [
+     2280.0,
+     2410.0
+    ],
+    "fresh_or_block_minus_v7": -70.0,
+    "v7_minus_block": -510.0,
+    "diff_point": 220.0
+   },
+   "fresh": {
+    "n": 46,
+    "mean_place": 2.391304347826087,
+    "rating": 2450.0,
+    "ci90": [
+     2130.0,
+     2820.0
+    ],
+    "fresh_or_block_minus_v7": -90.0,
+    "v7_minus_block": -730.0,
+    "diff_point": 330.0
+   }
+  },
+  "isolated_seed11": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1760.0,
+     2500.0
+    ]
+   },
+   "fresh": {
+    "n": 46,
+    "mean_place": 2.391304347826087,
+    "rating": 2450.0,
+    "ci90": [
+     2100.0,
+     2770.0
+    ]
+   },
+   "fresh_minus_v7": -90.0,
+   "v7_minus_fresh": -710.0,
+   "diff_point": 330.0,
+   "diff_point_fresh_minus_v7": 330.0,
+   "constant_2130": {
+    "lower90_fresh_minus_hold": 30.0,
+    "lower90_hold_minus_fresh": -590.0,
+    "fresh_point": 2450.0,
+    "delta_vs_hold": 320.0
+   }
+  },
+  "s1000_seed11": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1750.0,
+     2530.0
+    ]
+   },
+   "fresh": {
+    "n": 46,
+    "mean_place": 2.391304347826087,
+    "rating": 2450.0,
+    "ci90": [
+     2090.0,
+     2800.0
+    ]
+   },
+   "fresh_minus_v7": -110.0,
+   "v7_minus_fresh": -730.0,
+   "diff_point_fresh_minus_v7": 330.0
+  },
+  "four_block_seed11": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1780.0,
+     2480.0
+    ]
+   },
+   "b1": {
+    "n": 50,
+    "mean_place": 1.74,
+    "rating": 3250.0,
+    "ci90": [
+     2900.0,
+     3630.0
+    ],
+    "fresh_or_block_minus_v7": 730.0,
+    "v7_minus_block": -1550.0,
+    "diff_point": 1130.0
+   },
+   "sc1_all": {
+    "n": 1091,
+    "mean_place": 2.4857928505957836,
+    "rating": 2340.0,
+    "ci90": [
+     2270.0,
+     2410.0
+    ],
+    "fresh_or_block_minus_v7": -70.0,
+    "v7_minus_block": -480.0,
+    "diff_point": 220.0
+   },
+   "fresh": {
+    "n": 46,
+    "mean_place": 2.391304347826087,
+    "rating": 2450.0,
+    "ci90": [
+     2090.0,
+     2790.0
+    ],
+    "fresh_or_block_minus_v7": -50.0,
+    "v7_minus_block": -720.0,
+    "diff_point": 330.0
+   }
+  },
+  "duplicate_exclusion": {
+   "7": {
+    "v7": {
+     "n": 44,
+     "mean_place": 2.4318181818181817,
+     "rating": 2070.0,
+     "ci90": [
+      1690.0,
+      2420.0
+     ]
+    },
+    "fresh": {
+     "n": 44,
+     "mean_place": 2.340909090909091,
+     "rating": 2530.0,
+     "ci90": [
+      2220.0,
+      2840.0
+     ]
+    },
+    "v7_minus_fresh": -840.0,
+    "diff_point_fresh_minus_v7": 460.0
+   },
+   "11": {
+    "v7": {
+     "n": 44,
+     "mean_place": 2.4318181818181817,
+     "rating": 2070.0,
+     "ci90": [
+      1670.0,
+      2440.0
+     ]
+    },
+    "fresh": {
+     "n": 44,
+     "mean_place": 2.340909090909091,
+     "rating": 2530.0,
+     "ci90": [
+      2180.0,
+      2860.0
+     ]
+    },
+    "v7_minus_fresh": -850.0,
+    "diff_point_fresh_minus_v7": 460.0
+   }
+  },
+  "fresh_dropped": [
+   "f9d5a04a-c5e4-4916-8a3f-2a1a3e583650",
+   "7d0e2705-c559-4a95-baef-55bf2e5022d4"
+  ],
+  "v7_dropped": [
+   "8723b428-3416-4e89-a705-160347de41ad",
+   "b6da477b-b262-40b8-a6e8-ef0008faf759",
+   "308059c5-94f1-4bd0-a769-d4020ce1ba29",
+   "07abae13-4bcb-4507-a1d5-c7345eaf773f",
+   "1a8319e5-e508-41fe-872f-a27db7a45cf1",
+   "86d90284-4915-4b42-aa67-58f0837b9ac9"
+  ],
+  "duplicate_names": {
+   "baseline": [
+    {
+     "rank": 49,
+     "rating": 2979.48,
+     "entry_id": "994383ed-7f1b-4d13-a2b4-a44c126fa6a5"
+    },
+    {
+     "rank": 287,
+     "rating": 579.7,
+     "entry_id": "eafffead-a2df-4648-8363-516c4ec7c941"
+    }
+   ],
+   "test1": [
+    {
+     "rank": 53,
+     "rating": 2975.81,
+     "entry_id": "ac4c03fe-633a-47ca-9e08-f449aa51929c"
+    },
+    {
+     "rank": 249,
+     "rating": 1618.87,
+     "entry_id": "d92d9243-b25d-4909-ad90-6e53db04bb5b"
+    }
+   ],
+   "test2": [
+    {
+     "rank": 158,
+     "rating": 2199.5,
+     "entry_id": "24263846-63ca-4b32-91ff-f5fb881e51db"
+    },
+    {
+     "rank": 259,
+     "rating": 1496.97,
+     "entry_id": "eaa15fd6-dab3-4c5d-83a4-f9778db0ddea"
+    }
+   ],
+   "Kenny && DSH": [
+    {
+     "rank": 213,
+     "rating": 1928.6,
+     "entry_id": "7b7151f9-512e-4283-8b73-9a1acd12a143"
+    },
+    {
+     "rank": 277,
+     "rating": 1000.0,
+     "entry_id": "8cd33f7c-02f1-4900-b8e7-51449ee52334"
+    }
+   ]
+  }
+ },
+ "decision_statistic": {
+  "isolated_seed7_v7_minus_fresh": -670.0,
+  "isolated_seed11_v7_minus_fresh": -710.0,
+  "point_fresh_minus_v7": 330.0,
+  "s1000_v7_minus_fresh": [
+   -700.0,
+   -730.0
+  ],
+  "hold_2130_minus_fresh": [
+   -580.0,
+   -590.0
+  ],
+  "four_block_sc1_minus_v7": [
+   -70.0,
+   -70.0
+  ],
+  "four_block_v7_minus_fresh": [
+   -730.0,
+   -720.0
+  ],
+  "first_50_on_this_board": 3250.0,
+  "recorded_first_50_gate": "v7 2120 versus sc1 3200",
+  "first_50_redeclared": false
+ },
+ "opponent_means": {
+  "v7": {
+   "mean": 1963.0896,
+   "n_opponents": 150,
+   "n_jobs": 50,
+   "missing": []
+  },
+  "fresh": {
+   "mean": 2308.4734057971013,
+   "n_opponents": 138,
+   "n_jobs": 46,
+   "missing": []
+  },
+  "sc1_all": {
+   "mean": 2325.6529880843264,
+   "n_opponents": 3273,
+   "n_jobs": 1091,
+   "missing": []
+  }
+ },
+ "by_place": {
+  "1": {
+   "n": 12,
+   "mean_stars": 8.583333333333334,
+   "mean_kills": 3.25,
+   "mean_deaths": 1.8333333333333333,
+   "mean_lives": 1.1666666666666667,
+   "mean_score": 29.25,
+   "early_naked": 0,
+   "starred_center": 4,
+   "mean_first_death_tick": 473.3333333333333,
+   "n_with_death": 12,
+   "mean_stars_at_first_death": 3.1666666666666665,
+   "mean_rejected": 13.416666666666666,
+   "deaths": 22,
+   "deaths_hp1": 21
+  },
+  "2": {
+   "n": 13,
+   "mean_stars": 5.538461538461538,
+   "mean_kills": 2.8461538461538463,
+   "mean_deaths": 1.9230769230769231,
+   "mean_lives": 1.0769230769230769,
+   "mean_score": 21.76923076923077,
+   "early_naked": 2,
+   "starred_center": 7,
+   "mean_first_death_tick": 313.7692307692308,
+   "n_with_death": 13,
+   "mean_stars_at_first_death": 1.3076923076923077,
+   "mean_rejected": 13.23076923076923,
+   "deaths": 25,
+   "deaths_hp1": 23
+  },
+  "3": {
+   "n": 12,
+   "mean_stars": 3.1666666666666665,
+   "mean_kills": 1.75,
+   "mean_deaths": 1.75,
+   "mean_lives": 1.25,
+   "mean_score": 14.083333333333334,
+   "early_naked": 3,
+   "starred_center": 6,
+   "mean_first_death_tick": 260.0,
+   "n_with_death": 11,
+   "mean_stars_at_first_death": 1.0,
+   "mean_rejected": 8.583333333333334,
+   "deaths": 21,
+   "deaths_hp1": 19
+  },
+  "4": {
+   "n": 9,
+   "mean_stars": 2.3333333333333335,
+   "mean_kills": 1.1111111111111112,
+   "mean_deaths": 2.0,
+   "mean_lives": 1.0,
+   "mean_score": 10.0,
+   "early_naked": 1,
+   "starred_center": 7,
+   "mean_first_death_tick": 241.55555555555554,
+   "n_with_death": 9,
+   "mean_stars_at_first_death": 0.8888888888888888,
+   "mean_rejected": 10.222222222222221,
+   "deaths": 18,
+   "deaths_hp1": 18
+  }
+ },
+ "early_naked": {
+  "n": 6,
+  "skillCd": [
+   37,
+   7,
+   75,
+   74,
+   116,
+   62
+  ],
+  "min": 7,
+  "max": 116,
+  "sum": 371,
+  "mean": 61.833333333333336,
+  "never0": true,
+  "rows": [
+   {
+    "id": "4e247a08-2bf4-4a15-bf5c-c87ce6074f1c",
+    "place": 3,
+    "tick": 107,
+    "skillCd": 37,
+    "nearest": 3,
+    "commands": "turn go",
+    "cell": [
+     14,
+     6
+    ],
+    "effects": {},
+    "shieldHp": 0,
+    "stars": 0
+   },
+   {
+    "id": "107c788d-f450-495c-9786-d773dc2ce564",
+    "place": 3,
+    "tick": 341,
+    "skillCd": 7,
+    "nearest": 1,
+    "commands": "turn turn go",
+    "cell": [
+     7,
+     9
+    ],
+    "effects": {},
+    "shieldHp": 0,
+    "stars": 0
+   },
+   {
+    "id": "462239bd-e682-4d13-beab-2f8018508188",
+    "place": 2,
+    "tick": 274,
+    "skillCd": 75,
+    "nearest": 2,
+    "commands": "go",
+    "cell": [
+     9,
+     11
+    ],
+    "effects": {},
+    "shieldHp": 0,
+    "stars": 0
+   },
+   {
+    "id": "348d5b81-92fb-488e-b1b9-99aace9be18c",
+    "place": 4,
+    "tick": 260,
+    "skillCd": 74,
+    "nearest": 3,
+    "commands": "turn go",
+    "cell": [
+     11,
+     11
+    ],
+    "effects": {},
+    "shieldHp": 0,
+    "stars": 0
+   },
+   {
+    "id": "ad467501-2bd3-4fdc-967b-3d4e0900623e",
+    "place": 3,
+    "tick": 194,
+    "skillCd": 116,
+    "nearest": 1,
+    "commands": "turn turn go",
+    "cell": [
+     9,
+     10
+    ],
+    "effects": {},
+    "shieldHp": 0,
+    "stars": 0
+   },
+   {
+    "id": "352635fe-0651-4efb-9d67-5c02720aa1bc",
+    "place": 2,
+    "tick": 226,
+    "skillCd": 62,
+    "nearest": 4,
+    "commands": "turn turn go",
+    "cell": [
+     7,
+     6
+    ],
+    "effects": {},
+    "shieldHp": 0,
+    "stars": 0
+   }
+  ]
+ },
+ "starred_center_cooldown": {
+  "n": 24,
+  "min": 5,
+  "max": 107,
+  "sum": 1227,
+  "mean": 51.125,
+  "never0": true,
+  "by_place": {
+   "2": 7,
+   "1": 4,
+   "4": 7,
+   "3": 6
+  }
+ },
+ "other_early_first_deaths": [
+  {
+   "id": "de46c1d1-f5f5-4bcc-a5ab-c7b18b4ce545",
+   "place": 3,
+   "tick": 275,
+   "hp": 1,
+   "stars": 0,
+   "skillCd": 29,
+   "shieldHp": 0,
+   "effects": {},
+   "cell": [
+    18,
+    14
+   ],
+   "chebyshev": 8,
+   "commands": "turn turn go"
+  },
+  {
+   "id": "ee960f19-b79e-4b18-ae18-052d5a1ab63f",
+   "place": 1,
+   "tick": 237,
+   "hp": 1,
+   "stars": 1,
+   "skillCd": 2,
+   "shieldHp": 0,
+   "effects": {},
+   "cell": [
+    16,
+    8
+   ],
+   "chebyshev": 6,
+   "commands": "turn go"
+  },
+  {
+   "id": "ea0843ab-f392-4d54-b74f-39a4a04f9dea",
+   "place": 4,
+   "tick": 180,
+   "hp": 1,
+   "stars": 1,
+   "skillCd": 35,
+   "shieldHp": 0,
+   "effects": {},
+   "cell": [
+    15,
+    15
+   ],
+   "chebyshev": 5,
+   "commands": "turn go"
+  },
+  {
+   "id": "3f5766e6-ffd5-43d3-a8bd-0371cc8cf602",
+   "place": 1,
+   "tick": 331,
+   "hp": 1,
+   "stars": 1,
+   "skillCd": 2,
+   "shieldHp": 0,
+   "effects": {},
+   "cell": [
+    15,
+    15
+   ],
+   "chebyshev": 5,
+   "commands": "turn go"
+  }
+ ],
+ "sha_recheck_of_prior_after_freeze": [
+  {
+   "id": "4c69dde2-d7c0-472f-baba-9702d8347814",
+   "match": true,
+   "bytes": 404602,
+   "old_bytes": 404602
+  },
+  {
+   "id": "d625e3b1-af1b-4b3a-9c00-0363bfbd2331",
+   "match": true,
+   "bytes": 363713,
+   "old_bytes": 363713
+  },
+  {
+   "id": "a7bb9780-5d9b-4cae-8a67-154272de8379",
+   "match": true,
+   "bytes": 373154,
+   "old_bytes": 373154
+  },
+  {
+   "id": "2bf6bcaf-55ce-4e9a-bd27-e4c413f4284b",
+   "match": true,
+   "bytes": 417585,
+   "old_bytes": 417585
+  }
+ ],
+ "after_freeze_main": [
+  {
+   "id": "a005bb09-7933-4bf5-91e8-6c15d87fc02f",
+   "ordinal": 1092,
+   "block": 22,
+   "in_rate_window": false,
+   "created_at": "2026-11-10T00:20:11.033012+00:00",
+   "created_at_hkt": "2026-11-10T08:20:11.033012+08:00",
+   "finished_at": "2026-11-10T00:22:22.952364+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 3,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "guoxinrui111",
+     "seat": 0,
+     "place": 3,
+     "board_rating": 2294.31,
+     "board_rank": 139
+    },
+    {
+     "display_name": "VENI VIDI VICI",
+     "seat": 1,
+     "place": 1,
+     "board_rating": 2413.76,
+     "board_rank": 122
+    },
+    {
+     "display_name": "sonder",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2328.28,
+     "board_rank": 137
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "827319af9e514b37e42ea25607f8f0cfe87b323a7f0e5add44463aba1427e4da",
+   "training_file_sha256": "7a9b8734826328df7dc1b88dbffd56950827f22709b72aee258a567995235e36",
+   "training_file_bytes": 194478,
+   "training_x_request_id": "83fc2c6c08334239bf6ff02dc6c02904",
+   "training_fetched_at": "2026-11-10T00:32:25.085981+00:00",
+   "speech": [
+    "sc1"
+   ],
+   "final": {
+    "stars": 1,
+    "kills": 0,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 4,
+    "ammo": 3,
+    "cell": [
+     12,
+     1
+    ]
+   },
+   "events": {
+    "hit_taken": 12,
+    "rejected": 6,
+    "hit_dealt": 2,
+    "pickup": 3,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 207,
+    "died_event_tick": 239,
+    "cell": [
+     10,
+     6
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 22,
+    "stars": 1,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 4,
+    "nearest_rival": 3,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 1,
+   "nearest_rival": 3,
+   "death_commands": "turn go",
+   "died_event_tick": 239,
+   "source_url": "https://agx.cool/api/v1/jobs/a005bb09-7933-4bf5-91e8-6c15d87fc02f/training.jsonl",
+   "replay_url": "https://agx.cool/replay/a005bb09-7933-4bf5-91e8-6c15d87fc02f",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "15386537-de92-4ae2-aa8a-10e80ac4dcc0",
+   "ordinal": 1093,
+   "block": 22,
+   "in_rate_window": false,
+   "created_at": "2026-11-10T00:25:07.501514+00:00",
+   "created_at_hkt": "2026-11-10T08:25:07.501514+08:00",
+   "finished_at": "2026-11-10T00:26:03.391172+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 3,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "gui",
+     "seat": 0,
+     "place": 4,
+     "board_rating": 2292.17,
+     "board_rank": 140
+    },
+    {
+     "display_name": "CheahSlayco",
+     "seat": 1,
+     "place": 3,
+     "board_rating": 2185.58,
+     "board_rank": 160
+    },
+    {
+     "display_name": "亲爱的莫妮卡",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2171.8,
+     "board_rank": 162
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "28e52aa1964314d89391f5816ca2e8b3645b8b9289179ad6d33c5421667d8940",
+   "training_file_sha256": "5fdda70c0c35a78ea57886a53a3962a759136612cabddf6dae5bae8ea9d034d0",
+   "training_file_bytes": 365356,
+   "training_x_request_id": "76467dc02c1b411a99311fb340985c1b",
+   "training_fetched_at": "2026-11-10T00:32:28.256838+00:00",
+   "speech": [
+    "sc1"
+   ],
+   "final": {
+    "stars": 8,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 27,
+    "ammo": 4,
+    "cell": [
+     10,
+     10
+    ]
+   },
+   "events": {
+    "hit_taken": 13,
+    "hit_dealt": 14,
+    "rejected": 13,
+    "pickup": 10,
+    "kill": 3,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 394,
+    "died_event_tick": 425,
+    "cell": [
+     10,
+     7
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 55,
+    "stars": 2,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 3,
+    "nearest_rival": null,
+    "death_commands": "aim",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": null,
+   "death_commands": "aim",
+   "died_event_tick": 425,
+   "source_url": "https://agx.cool/api/v1/jobs/15386537-de92-4ae2-aa8a-10e80ac4dcc0/training.jsonl",
+   "replay_url": "https://agx.cool/replay/15386537-de92-4ae2-aa8a-10e80ac4dcc0",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "ec92a3b0-0080-48e6-85dc-3239f765b655",
+   "ordinal": 1094,
+   "block": 22,
+   "in_rate_window": false,
+   "created_at": "2026-11-10T00:30:22.008880+00:00",
+   "created_at_hkt": "2026-11-10T08:30:22.008880+08:00",
+   "finished_at": "2026-11-10T00:31:26.881363+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 1,
+   "place": 2,
+   "opponents": [
+    {
+     "display_name": "guoxinrui111",
+     "seat": 0,
+     "place": 3,
+     "board_rating": 2294.31,
+     "board_rank": 139
+    },
+    {
+     "display_name": "tank2048",
+     "seat": 2,
+     "place": 1,
+     "board_rating": 2406.08,
+     "board_rank": 125
+    },
+    {
+     "display_name": "pu accidie",
+     "seat": 3,
+     "place": 4,
+     "board_rating": 2374.74,
+     "board_rank": 132
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "126d3b3a9157f47fc5d1fc991393bea5a02003161b927140ac0e1af7959c3985",
+   "training_file_sha256": "a6eafbfe17c17e445c7880fada8912f2a671fc5b6024979e2fc05f1e15c96b67",
+   "training_file_bytes": 272460,
+   "training_x_request_id": "9ce34f391fb346e385bd5658e52689b0",
+   "training_fetched_at": "2026-11-10T00:32:31.164346+00:00",
+   "speech": [
+    "sc1"
+   ],
+   "final": {
+    "stars": 5,
+    "kills": 2,
+    "deaths": 2,
+    "hp": 2,
+    "lives": 1,
+    "score": 18,
+    "ammo": 3,
+    "cell": [
+     12,
+     11
+    ]
+   },
+   "events": {
+    "rejected": 16,
+    "pickup": 7,
+    "hit_dealt": 12,
+    "kill": 2,
+    "hit_taken": 12,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 442,
+    "died_event_tick": 473,
+    "cell": [
+     9,
+     15
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 9,
+    "stars": 2,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 5,
+    "nearest_rival": null,
+    "death_commands": "go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": null,
+   "death_commands": "go",
+   "died_event_tick": 473,
+   "source_url": "https://agx.cool/api/v1/jobs/ec92a3b0-0080-48e6-85dc-3239f765b655/training.jsonl",
+   "replay_url": "https://agx.cool/replay/ec92a3b0-0080-48e6-85dc-3239f765b655",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "4ac32740-ca2a-463f-aea7-5f36072e7991",
+   "ordinal": 1095,
+   "block": 22,
+   "in_rate_window": false,
+   "created_at": "2026-11-10T00:35:06.564456+00:00",
+   "created_at_hkt": "2026-11-10T08:35:06.564456+08:00",
+   "finished_at": "2026-11-10T00:35:45.428189+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 0,
+   "place": 1,
+   "opponents": [
+    {
+     "display_name": "uke",
+     "seat": 1,
+     "place": 3,
+     "board_rating": 2282.12,
+     "board_rank": 141
+    },
+    {
+     "display_name": "susu",
+     "seat": 2,
+     "place": 4,
+     "board_rating": 2402.59,
+     "board_rank": 127
+    },
+    {
+     "display_name": "cyber_dino",
+     "seat": 3,
+     "place": 2,
+     "board_rating": 2247.64,
+     "board_rank": 146
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "651af430b083de3dd1f12443725baa0bd2ee6d5a30675406a4631f2ac8a13226",
+   "training_file_sha256": "656fcc100d2e53575d15fe9fee868d79dd6637a5f619ef7263b611a94cf37a78",
+   "training_file_bytes": 263180,
+   "training_x_request_id": "acdbf47970834a3b91c3e56f85cd8bdf",
+   "training_fetched_at": "2026-11-10T00:42:26.002218+00:00",
+   "speech": [
+    "sc1"
+   ],
+   "final": {
+    "stars": 6,
+    "kills": 3,
+    "deaths": 2,
+    "hp": 3,
+    "lives": 1,
+    "score": 23,
+    "ammo": 2,
+    "cell": [
+     12,
+     7
+    ]
+   },
+   "events": {
+    "hit_dealt": 20,
+    "pickup": 7,
+    "rejected": 16,
+    "kill": 3,
+    "hit_taken": 9,
+    "died": 2,
+    "respawn": 2
+   },
+   "first_death": {
+    "tick": 219,
+    "died_event_tick": 251,
+    "cell": [
+     13,
+     7
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 90,
+    "stars": 2,
+    "kills": 1,
+    "lives": 3,
+    "chebyshev10": 3,
+    "nearest_rival": 3,
+    "death_commands": "turn turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 3,
+   "death_commands": "turn turn go",
+   "died_event_tick": 251,
+   "source_url": "https://agx.cool/api/v1/jobs/4ac32740-ca2a-463f-aea7-5f36072e7991/training.jsonl",
+   "replay_url": "https://agx.cool/replay/4ac32740-ca2a-463f-aea7-5f36072e7991",
+   "replay_state": "available",
+   "replay_availability": "available"
+  },
+  {
+   "id": "5b10339e-30c6-4392-8461-fdabf4c6e043",
+   "ordinal": 1096,
+   "block": 22,
+   "in_rate_window": false,
+   "created_at": "2026-11-10T00:40:20.940806+00:00",
+   "created_at_hkt": "2026-11-10T08:40:20.940806+08:00",
+   "finished_at": "2026-11-10T00:41:14.288637+00:00",
+   "status": "succeeded",
+   "rated": true,
+   "mode": "ranked",
+   "seat": 1,
+   "place": 4,
+   "opponents": [
+    {
+     "display_name": "uke",
+     "seat": 0,
+     "place": 1,
+     "board_rating": 2282.12,
+     "board_rank": 141
+    },
+    {
+     "display_name": "user",
+     "seat": 2,
+     "place": 2,
+     "board_rating": 2379.22,
+     "board_rank": 129
+    },
+    {
+     "display_name": "哥布林，一起，強大",
+     "seat": 3,
+     "place": 3,
+     "board_rating": 2183.47,
+     "board_rank": 161
+    }
+   ],
+   "missing_opponent_ratings": [],
+   "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "export_complete": true,
+   "export_sha256": "e03b7aa17db12843a28b2c5e22f202186e5532b8a0f0e81ef131a9668da73507",
+   "training_file_sha256": "16a526bcde2424ba5055ea8e5744da1c867eec1987555961bd74e0aefc7cdf39",
+   "training_file_bytes": 175644,
+   "training_x_request_id": "3c7fa4706d444cafb6a7c016270fb06b",
+   "training_fetched_at": "2026-11-10T00:42:23.143479+00:00",
+   "speech": [
+    "sc1"
+   ],
+   "final": {
+    "stars": 1,
+    "kills": 1,
+    "deaths": 2,
+    "hp": 1,
+    "lives": 1,
+    "score": 7,
+    "ammo": 1,
+    "cell": [
+     9,
+     7
+    ]
+   },
+   "events": {
+    "pickup": 1,
+    "hit_dealt": 8,
+    "hit_taken": 12,
+    "died": 2,
+    "respawn": 2,
+    "rejected": 8,
+    "kill": 1
+   },
+   "first_death": {
+    "tick": 165,
+    "died_event_tick": 197,
+    "cell": [
+     10,
+     9
+    ],
+    "hp": 1,
+    "shieldHp": 0,
+    "skillCd": 74,
+    "stars": 1,
+    "kills": 0,
+    "lives": 3,
+    "chebyshev10": 1,
+    "nearest_rival": 2,
+    "death_commands": "turn go",
+    "effects": {}
+   },
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "deaths": 2,
+   "deaths_hp1": 2,
+   "nearest_rival": 2,
+   "death_commands": "turn go",
+   "died_event_tick": 197,
+   "source_url": "https://agx.cool/api/v1/jobs/5b10339e-30c6-4392-8461-fdabf4c6e043/training.jsonl",
+   "replay_url": "https://agx.cool/replay/5b10339e-30c6-4392-8461-fdabf4c6e043",
+   "replay_state": "available",
+   "replay_availability": "available"
+  }
+ ],
+ "sc45": {
+  "bc_id": "bc-3d9d4520-30e2-560d-a9c2-25c35834e3c6",
+  "lane": "dodge 1 to 0 on sc1 only",
+  "speech": "sc45",
+  "turnAware": 1,
+  "dodgeShielded": 1,
+  "repairSteps": 16,
+  "ammoSteps": 999,
+  "stream": 80000000,
+  "closes_family": false,
+  "scored": false,
+  "contacted": false,
+  "note": "Recorded from the cycle assignment as running. This docs cycle did not reply, steer, cancel, open a competing branch, or score the dig. 80_000_000 stays reserved. 75_000_000 through 79_000_000 stay confirmatory_consumed. SEED_REGISTRY.json was not edited."
+ },
+ "pages": {
+  "freeze_main": [
+   {
+    "http": 200,
+    "x_request_id": "46a4d22d7d234a838c28454803f20ce0",
+    "date": "Tue, 10 Nov 2026 00:19:40 GMT",
+    "fetched_at_local": "2026-11-10T00:19:39.396387+00:00",
+    "bytes": 83511,
+    "url": "/jobs?game_id=tank&competition_id=4e549814-238e-529f-a048-6dc71fadd109&mine=true&limit=100&offset=0",
+    "offset": 0,
+    "n": 100,
+    "total": 7674,
+    "keys": [
+     "items",
+     "total"
+    ],
+    "newest": "2026-11-10T00:15:07.352462+00:00",
+    "oldest": "2026-11-09T16:00:15.104234+00:00",
+    "statuses": {
+     "succeeded": 100
+    }
+   },
+   {
+    "http": 200,
+    "x_request_id": "5aa5756ee65d4f468973fd3a8ca91b68",
+    "date": "Tue, 10 Nov 2026 00:19:44 GMT",
+    "fetched_at_local": "2026-11-10T00:19:43.718047+00:00",
+    "bytes": 83631,
+    "url": "/jobs?game_id=tank&competition_id=4e549814-238e-529f-a048-6dc71fadd109&mine=true&limit=100&offset=100",
+    "offset": 100,
+    "n": 100,
+    "total": 7674,
+    "keys": [
+     "items",
+     "total"
+    ],
+    "newest": "2026-11-09T15:55:06.749873+00:00",
+    "oldest": "2026-11-09T07:40:22.118404+00:00",
+    "statuses": {
+     "succeeded": 100
+    }
+   }
+  ],
+  "refresh_main": {
+   "http": 200,
+   "x_request_id": "8e0ad6a2cf424fcb808eaca889684373",
+   "date": "Tue, 10 Nov 2026 00:31:27 GMT",
+   "fetched_at": "2026-11-10T00:31:27.436739+00:00",
+   "bytes": 83528,
+   "total": 7677,
+   "n": 100,
+   "newest": "2026-11-10T00:30:22.008880+00:00",
+   "newest_id": "ec92a3b0-0080-48e6-85dc-3239f765b655",
+   "newest_status": "succeeded"
+  },
+  "later_main": {
+   "x_request_id": "a5f127d6981b4679b3002b9e2b4a11d3",
+   "total": 7679
+  }
+ }
+}
