@@ -1,0 +1,67 @@
+{
+ "source_sha256": "f5c2a5167fab344299de06304db5fbfee7a238cdd34e833345e45d6d52a0f01e",
+ "source_bytes": 204612939,
+ "rows": 43200,
+ "parts": [
+  {
+   "name": "rows-0000-0899.jsonl",
+   "seeds": [
+    0,
+    899
+   ],
+   "rows": 7200,
+   "sha256": "95e2d4935e80cddf4089255434805b4e418caeb909315d69e1e608448ec60109",
+   "bytes": 27534670
+  },
+  {
+   "name": "rows-0900-1799.jsonl",
+   "seeds": [
+    900,
+    1799
+   ],
+   "rows": 7200,
+   "sha256": "d13bafcffb906a0e3f04a09efdc9f824c315acd4232e1c966a566a13dec6cf13",
+   "bytes": 27543833
+  },
+  {
+   "name": "rows-1800-2699.jsonl",
+   "seeds": [
+    1800,
+    2699
+   ],
+   "rows": 7200,
+   "sha256": "36cd1e63f52a0a00e4a298494ff1f07737a1d286a88cbdced1c002f081ce5b2a",
+   "bytes": 27542122
+  },
+  {
+   "name": "rows-2700-3599.jsonl",
+   "seeds": [
+    2700,
+    3599
+   ],
+   "rows": 7200,
+   "sha256": "8b038409ee1a8b9b230a6496272b1943e2073c6ad0c58dbbb2ebc7d2acece23f",
+   "bytes": 27540604
+  },
+  {
+   "name": "rows-3600-4499.jsonl",
+   "seeds": [
+    3600,
+    4499
+   ],
+   "rows": 7200,
+   "sha256": "130e4812b1ed146dc7678eb8f6b6bf832453ef31ae6476357e853b10568d126e",
+   "bytes": 27542567
+  },
+  {
+   "name": "rows-4500-5399.jsonl",
+   "seeds": [
+    4500,
+    5399
+   ],
+   "rows": 7200,
+   "sha256": "69e80b6309d7016feca149fdcd01ea648a68158b7ee76e9e02864ca00d3c80c9",
+   "bytes": 27542787
+  }
+ ]
+}
