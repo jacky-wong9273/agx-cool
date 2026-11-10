@@ -1,0 +1,7 @@
+# Why sc50
+
+sc49 on stream `84_000_000` skipped the lined shot while naked at 1 hp inside Chebyshev 4 and was place label H (delta +0.0437037037037037, lower bound +0.03512345535327425). That no-fire is stopped. sc48's early hold in the same band was place label H (lower bound +0.09861557049566462). sc47's leave after a banked star was place label H (lower bound +0.3768515259403759). None of those is restacked.
+
+sc50 does not skip the shot, does not hold, and does not leave. `earlyCdLineAvoid` is 1. After the unchanged sc1 combat prefix, and only while the shield is down, `skillCd` > 0, tick < 400, and cheb(cell, floor(center)) <= 4, passable cells within cheb 6 of floor(center) that a rival lines at range 8 are added to the avoid set. The call then follows the sc1 tail. `earlyNoTrade` stays 21. `dodge` stays 1. `oneCast` stays 1. `turnAware` stays 1. `repairSteps` stays 16. `ammoSteps` stays 999. `holdR` stays 6. `coverWait` stays 1. `lineStep` stays 1.
+
+The question on stream `85_000_000` was whether that path-avoiding reroute improves place versus sc1. It does not. The place label is H. `lineavoid_cmd_hash` differs on the same 20,986 rows as `cmd_hash`, and reroute takes are 50,367, so the lever is not null and the result is not STOPPED-as-hold-like. Dead-end `aimOrWait` substitutions are also in the trace (160,445). Leave takes, hold takes, and fire skips are 0. The early-naked flag is up and does not change the place label.

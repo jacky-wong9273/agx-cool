@@ -127,7 +127,7 @@ These are never waived and never traded for place:
   - 82M is consumed by sc47 (`docs/tank/traces/sc47_2026-11-10/`). One test against sc1, 5400 seeds. The place label is H (lower bound +0.3768515259403759). Replay needs `--allow-consumed` and is not new evidence. It does not reopen 65M, 73M, 74M, 75M, 76M, 77M, 78M, 79M, 80M, or 81M.
   - 83M is consumed by sc48 (`docs/tank/traces/sc48_2026-11-10/`). One test against sc1, 5400 seeds. The place label is H (lower bound +0.09861557049566462). Replay needs `--allow-consumed` and is not new evidence. It does not reopen 65M or 73M through 82M.
   - 84M is consumed by sc49 (`docs/tank/traces/sc49_2026-11-10/`). One test against sc1, 5400 seeds. The place label is H (lower bound +0.03512345535327425). Replay needs `--allow-consumed` and is not new evidence. It does not reopen 65M or 73M through 83M. It does not assign 85M, 91M, or 92M.
-  - 85M is reserved for the sc50 confirmatory (`docs/tank/traces/sc50_2026-11-10/prereg.json`). One test against sc1, 5400 seeds. It is not a measurement until that preregistered run finishes. It does not assign 86M, 91M, or 92M.
+  - 85M is consumed by sc50 (`docs/tank/traces/sc50_2026-11-10/`). One test against sc1, 5400 seeds. The place label is H (lower bound +0.003859831297459298). Replay needs `--allow-consumed` and is not new evidence. It does not reopen 65M or 73M through 84M. It does not assign 86M, 91M, or 92M.
 
 **Multiplicity.** When more than one candidate competes for one decision, use Holm across their one-sided p-values, or Bonferroni z. Report it in the verdict.
 
