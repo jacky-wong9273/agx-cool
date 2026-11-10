@@ -1,5 +1,5 @@
 {
- "note": "Rendered by tank/scripted/build.py. Posting needs a tip-go. sc43 was posted to the TEST tank entry; see docs/tank/traces/sc43_2026-11-09/tip.json. This file does not post to MAIN.",
+ "note": "Rendered by tank/scripted/build.py. Posting needs a tip-go. sc45 was posted to the TEST tank entry; see docs/tank/traces/sc45_2026-11-10/tip.json. sc43 was the prior TEST post. This file does not post to MAIN.",
  "candidates": {
   "controller_transfer": {
    "file": "tank/scripted/candidates/controller_transfer.js",
@@ -154,6 +154,34 @@
    },
    "budget_bar": "tip bar (3 s seat at 600 calls)",
    "budget_from": "docs/tank/traces/sc43_2026-11-09/budget.json",
+   "ok": true
+  },
+  "sc45": {
+   "file": "tank/scripted/candidates/sc45.js",
+   "sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "bytes": 17631,
+   "source": "sc45",
+   "budget": {
+    "calls": 8021,
+    "throws": 0,
+    "mean_act_ms": 0.1629380665752391,
+    "max_act_ms": 2.6040080000000465,
+    "seat_s_max": 0.7543622208000216,
+    "seat_s_at_600_calls": 0.47520639333668724,
+    "ok": true,
+    "platform_ok": true
+   },
+   "checks": {
+    "source": true,
+    "init": true,
+    "act": true,
+    "seat": true,
+    "seat_at_600_calls": true,
+    "bar_3s": true,
+    "no_throws": true
+   },
+   "budget_bar": "tip bar (3 s seat at 600 calls)",
+   "budget_from": "docs/tank/traces/sc45_2026-11-09/budget.json",
    "ok": true
   }
  }
