@@ -6,6 +6,7 @@ The gate counts are assignments on that gate. They do not use stream 84_000_000.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import unittest
 from pathlib import Path
@@ -85,6 +86,23 @@ def _types(commands):
 
 
 class Sc49Bytes(unittest.TestCase):
+    def test_prereg_locks_these_bytes(self):
+        raw = (REPO / "docs/tank/traces/sc49_2026-11-10/prereg.json").read_bytes()
+        self.assertEqual(
+            hashlib.sha256(raw).hexdigest(),
+            "87a31326de3efc64d47aa37d75f9817aefef1a4ca1c06afdacb5b802179598ba",
+        )
+        doc = json.loads(raw)
+        self.assertEqual(doc["candidate_sha256"], hashlib.sha256(SC49.read_bytes()).hexdigest())
+        self.assertEqual(doc["reference_sha256"], hashlib.sha256(SC1.read_bytes()).hexdigest())
+        self.assertEqual(doc["seed_base"], 84_000_000)
+        self.assertEqual(doc["seeds"], 5400)
+        self.assertTrue(doc["multiplicity"]["confirmatory"])
+        self.assertEqual(doc["metric"]["z"], 1.645)
+        self.assertFalse(doc["tip"]["main"])
+        self.assertFalse(doc["tip"]["test"])
+        self.assertFalse(doc["closes_family"])
+
     def test_sc1_bytes_are_the_live_tip(self):
         raw = SC1.read_bytes()
         self.assertEqual(hashlib.sha256(raw).hexdigest(), SC1_SHA)
