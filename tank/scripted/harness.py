@@ -25,6 +25,7 @@ from __future__ import annotations
 import bisect
 import hashlib
 import json
+import math
 import multiprocessing as mp
 import os
 import random
@@ -221,6 +222,12 @@ class Bridge:
             "skill_multi_queued": int(res.get("skillMultiQueued") or 0),
             "skill_multi_swallowed": int(res.get("skillMultiSwallowed") or 0),
             "skill_cast_mismatch": int(res.get("skillCastMismatch") or 0),
+            "early_hold_take": int(res.get("earlyHoldTake") or 0),
+            "early_hold_star_skip": int(res.get("earlyHoldStarSkip") or 0),
+            "early_hold_kit_skip": int(res.get("earlyHoldKitSkip") or 0),
+            "early_hold_line_skip": int(res.get("earlyHoldLineSkip") or 0),
+            "early_hold_cover_skip": int(res.get("earlyHoldCoverSkip") or 0),
+            "early_hold_leave": int(res.get("earlyHoldLeave") or 0),
         }
         return res.get("out"), False, meta
 
@@ -240,6 +247,33 @@ class Bridge:
 
 # Same cell the live sc1 traces use: floor(center) on a 21-map is [10, 10].
 EARLY_NAKED_CENTER = (10, 10)
+
+
+def hold_observation(obs: dict) -> bool:
+    """The sc48 early-hold gate, read from the observation on both sides.
+
+    Shield down, skill cooldown above 0, tick below 400, and Chebyshev
+    distance from the hull cell to floor(center) at most 4. Stars are not
+    part of the predicate. A false read leaves the command out of hold_cmd_hash.
+    """
+    me = obs.get("me") or {}
+    effects = me.get("effects") or {}
+    if effects.get("shield"):
+        return False
+    try:
+        skill_cd = float(me.get("skillCd") or 0)
+        tick = float(obs.get("tick") or 0)
+        cell = me.get("cell") or [None, None]
+        center = obs.get("center") or [None, None]
+        cx = math.floor(float(center[0]))
+        cy = math.floor(float(center[1]))
+        x = int(cell[0])
+        y = int(cell[1])
+    except (TypeError, ValueError, IndexError):
+        return False
+    if not skill_cd > 0 or not tick < 400:
+        return False
+    return max(abs(x - cx), abs(y - cy)) <= 4
 
 
 def early_naked_snapshot(prev: dict | None) -> bool:
@@ -695,6 +729,16 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
     skill_multi_queued = [0] * 4
     skill_multi_swallowed = [0] * 4
     skill_cast_mismatch = [0] * 4
+    # Soft measure. sc48 early-hold counts. The bridge dry-reads the sc1 tail
+    # and does not step. A leave is a goFor whose cell is cheb > 4 while the
+    # gate is live. None of the counts queue a command. sc1 stays at 0.
+    early_hold_take = [0] * 4
+    early_hold_star_skip = [0] * 4
+    early_hold_kit_skip = [0] * 4
+    early_hold_line_skip = [0] * 4
+    early_hold_cover_skip = [0] * 4
+    early_hold_leave = [0] * 4
+    hold_calls = [0] * 4
     # Soft measure. Start-of-tick hull cell, before finish() moves anyone.
     # Chebyshev distance to floor(center) = size // 2. Not a command.
     center_le5_ticks = [0] * 4
@@ -706,6 +750,7 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
     cmd_hash = [hashlib.sha256() for _ in range(4)]
     incoming_cmd_hash = [hashlib.sha256() for _ in range(4)]
     skill_multi_cmd_hash = [hashlib.sha256() for _ in range(4)]
+    hold_cmd_hash = [hashlib.sha256() for _ in range(4)]
     leave_cmd_hash = [hashlib.sha256() for _ in range(4)]
     recorded: dict[int, list] = {s: [] for s in record}
     recorded_cmds: dict[int, list] = {s: [] for s in record}
@@ -721,6 +766,7 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
             errors[seat] += int(err)
             saw_incoming = False
             saw_multi = False
+            saw_hold = hold_observation(obs)
             saw_leave = banked_cd_state(obs)
             if meta:
                 approach_fires[seat] = int(meta["approach_fires"])
@@ -842,6 +888,12 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 skill_multi_queued[seat] = int(meta["skill_multi_queued"])
                 skill_multi_swallowed[seat] = int(meta["skill_multi_swallowed"])
                 skill_cast_mismatch[seat] = int(meta["skill_cast_mismatch"])
+                early_hold_take[seat] = int(meta["early_hold_take"])
+                early_hold_star_skip[seat] = int(meta["early_hold_star_skip"])
+                early_hold_kit_skip[seat] = int(meta["early_hold_kit_skip"])
+                early_hold_line_skip[seat] = int(meta["early_hold_line_skip"])
+                early_hold_cover_skip[seat] = int(meta["early_hold_cover_skip"])
+                early_hold_leave[seat] = int(meta["early_hold_leave"])
             wn = aim_wait_length(out)
             if wn == 1:
                 aim_wait_1[seat] += 1
@@ -865,6 +917,9 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 incoming_cmd_hash[seat].update(step.encode())
             if saw_multi:
                 skill_multi_cmd_hash[seat].update(step.encode())
+            if saw_hold:
+                hold_cmd_hash[seat].update(step.encode())
+                hold_calls[seat] += 1
             if saw_leave:
                 leave_cmd_hash[seat].update(step.encode())
         cx = m.size // 2
@@ -1030,6 +1085,14 @@ def play(bridge: Bridge, bots: list[Bot], src: int, ticks: int = MAX_TICKS, reco
                 "skill_multi_swallowed": skill_multi_swallowed[s],
                 "skill_cast_mismatch": skill_cast_mismatch[s],
                 "skill_multi_cmd_hash": skill_multi_cmd_hash[s].hexdigest()[:16],
+                "early_hold_take": early_hold_take[s],
+                "early_hold_star_skip": early_hold_star_skip[s],
+                "early_hold_kit_skip": early_hold_kit_skip[s],
+                "early_hold_line_skip": early_hold_line_skip[s],
+                "early_hold_cover_skip": early_hold_cover_skip[s],
+                "early_hold_leave": early_hold_leave[s],
+                "hold_calls": hold_calls[s],
+                "hold_cmd_hash": hold_cmd_hash[s].hexdigest()[:16],
                 "aim_wait_1": aim_wait_1[s],
                 "aim_wait_2": aim_wait_2[s],
                 "aim_wait_other": aim_wait_other[s],
