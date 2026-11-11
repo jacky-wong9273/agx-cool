@@ -19,7 +19,7 @@ Requires python3 + numpy, and node ≥ 18 (for the exact-bytes bots and the JS e
 | `readout.py` | Regenerates every offline readout into `docs/poker/traces/2026-11-06_planA_impl/` with a manifest |
 | `run_tests.py` | All correctness gates; exits 1 on failure |
 | `w2_ablate.py`, `w2.sbatch` | W2 ablation. **Needs Jacky's yes**; `run` refuses without `--approved-w2` |
-| `train_w3.py`, `w3.sbatch` | W3 supervised fit to v10. **Needs Jacky's separate yes**; `fit` refuses without `--approved-w3` |
+| `train_w3.py`, `w3.sbatch` | W3 supervised fit to v10. **Needs Jacky's separate yes**; `fit` refuses without `--approved-w3`. The corpus copies the view at the decision. Diagnosis of candidate `6a119ecc…`: [REPORT_v11_A_W3_tightness.md](../../docs/poker/REPORT_v11_A_W3_tightness.md) |
 
 ```bash
 cd poker/v11a

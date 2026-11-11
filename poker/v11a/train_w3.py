@@ -6,11 +6,13 @@ Jacky's node through w3.sbatch. Imitation only: no rollout reward enters the los
 Phases
   check   correctness only, no optimizer step: label projection cases, analytic vs
           finite-difference gradients, frozen-unit gradients exactly 0, training
-          forward == residual.delta.
+          forward == residual.delta, and the corpus recorder snapshots the view
+          before the engine appends to the shared actions list.
   corpus  seat v10 LIVE (exact bytes, sha-checked through the node bridge) as hero
-          in the MAIN panels and record every hero (view, action). Label =
-          v10's action projected onto A(view): a premium fold becomes check/call,
-          a near-jam snaps to R_L, a jam above SPR 3 becomes R_L (no jam class).
+          in the MAIN panels and record every hero (view, action). The view is
+          copied at the decision. Label = v10's action projected onto A(view):
+          a premium fold becomes check/call, a near-jam snaps to R_L, a jam
+          above SPR 3 becomes R_L (no jam class).
   fit     cross-entropy over A(view) on s = kappa*onehot(k_T) + clip(Delta(phi), +-4).
           Units compiled from --init motifs (W1, or the W2-kept set) stay frozen.
           Refuses to start without --approved-w3 (the separate yes).
@@ -27,6 +29,7 @@ registers their sha256 (residual.register); TEST v3 is refused as a label source
     python3 train_w3.py report --weights OUT/w3_candidate.json --corpus OUT/corpus.npz --out OUT
 """
 import argparse
+import copy
 import gzip
 import hashlib
 import json
@@ -206,7 +209,20 @@ def phase_check():
     out["gradcheck_rel_err_max"] = worst
     out["frozen_grad_zero"] = True
     out["optimizer_steps"] = 0
+    out["recorder_snapshot"] = test_recorder_snapshots_decision_time_view()
     return out
+
+
+def snapshot_view(view):
+    """Copy the view at the decision.
+
+    poker.play_hand stores one `acts` list on every view (`view["actions"] is acts`)
+    and appends to it after the bot returns. A recorder that keeps the view object
+    and featurizes it after the hand trains on the finished history, including the
+    hero's own action. phi's raise counts and last-aggressor bit, and the teacher's
+    class, then describe a different spot from the one the bot played.
+    """
+    return copy.deepcopy(view)
 
 
 class Recorder:
@@ -216,11 +232,64 @@ class Recorder:
 
     def act(self, view):
         a = self.inner.act(view)
-        self.sink.append((view, a))
+        self.sink.append((snapshot_view(view), a))
         return a
 
     def explain(self, view):
         return self.act(view), None
+
+
+def test_recorder_snapshots_decision_time_view():
+    """The stored actions list must stay the prefix the bot saw.
+
+    Fails if Recorder keeps the engine's list: after the hand that list holds
+    every later action, and every stored view would share it.
+    """
+    import random
+
+    import poker
+    from h0 import to_engine
+
+    class Folder:
+        name, sha256, what = "folder", None, "folder"
+
+        def act(self, view):
+            legal = view.get("legal") or []
+            if "fold" in legal and int(view.get("toCall") or 0) > 0:
+                return {"type": "fold"}
+            if int(view.get("toCall") or 0) == 0 and "check" in legal:
+                return {"type": "check"}
+            if "call" in legal:
+                return {"type": "call"}
+            return {"type": "check"}
+
+    sink, seen = [], []
+
+    class Remember(Folder):
+        def act(self, view):
+            seen.append((view, len(view.get("actions") or [])))
+            return Folder.act(self, view)
+
+    rec = Recorder(Remember(), sink)
+    g = poker.play_hand(6, 0, random.Random(7))
+    try:
+        req = next(g)
+        while True:
+            _seat, view, mask = req
+            a = rec.act(view)
+            m = to_engine(view, mask, a)
+            if m is None:
+                raise AssertionError("recorder test produced an illegal action %r" % (a,))
+            req = g.send(m)
+    except StopIteration:
+        pass
+    assert len(sink) >= 4 and len(sink) == len(seen)
+    stored = [len(s["actions"]) for s, _a in sink]
+    at_decision = [n for _v, n in seen]
+    assert stored == at_decision, (stored, at_decision)
+    assert any(len(v["actions"]) > n for (v, n) in seen), "engine did not append; the test cannot see a leak"
+    assert all(s["actions"] is not v["actions"] for (v, _n), (s, _a) in zip(seen, sink))
+    return {"decisions": len(sink), "prefixes_frozen": True}
 
 
 def phase_corpus(deals, seed, out, holdout=0.1, keep_views=False):
