@@ -1,0 +1,762 @@
+{
+ "kind": "tank_test_v6_continuation_gate",
+ "cycle": "2026-11-11 ~08:00 HKT",
+ "which_score": "Third post-tip eight-hour window. The locked first score and the 00hkt second-window score are not this decision and were not rescored.",
+ "gate_file": "docs/tank/release/sc45_main_candidate.json",
+ "gate_sha256": "b69a89ee1313aca7975f7a3e24fbe32a5f6fd5d4649336eef654145bce217746",
+ "gate_lock_commit": "0b7621d60a07c4b01d5ce8ebd36b810418f634f5",
+ "gate_edited_after_lock": false,
+ "sc43_gate_sha256_unchanged": "872330e1ec047013556213b7bbe2991db4ea02a916ccbe8f9836455bdf6d5c32",
+ "sc35_gate_sha256_unchanged": "c696bd60cdc11b9fe0f71ed1a2a61216c57e323100454c945716716879d25be8",
+ "sc43_gate_rescored": false,
+ "sc35_gate_rescored": false,
+ "overall": "PASS",
+ "main_eligible": true,
+ "live_improvement": false,
+ "tip": false,
+ "stop_for": "MAIN-eligible. Stop for PA independent exact-tip review. This cycle does not tip MAIN. The reverse bounds are not both above 0, so this window does not demonstrate a live improvement.",
+ "g0": {
+  "result": "PASS",
+  "n": 97,
+  "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+  "speech": [
+   "sc45"
+  ],
+  "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+  "decision_fault_rows": 0,
+  "our_outcome_faults": 0,
+  "export_complete": 97,
+  "opponent_outcome_faults_not_ours": [
+   {
+    "account": "test",
+    "id": "dc2db655-db37-4357-bb47-ec8a36ca21a3",
+    "seat": 2,
+    "place": 4,
+    "outcome_faults": [
+     0,
+     23,
+     0,
+     0
+    ],
+    "our_outcome_faults": 0,
+    "fault_rows": 0
+   },
+   {
+    "account": "test",
+    "id": "881f638b-3ffc-457b-b982-b9628ee61bf4",
+    "seat": 3,
+    "place": 4,
+    "outcome_faults": [
+     12,
+     0,
+     0,
+     0
+    ],
+    "our_outcome_faults": 0,
+    "fault_rows": 0
+   },
+   {
+    "account": "test",
+    "id": "37849b57-a62b-475b-b569-64b6b0a8d203",
+    "seat": 0,
+    "place": 4,
+    "outcome_faults": [
+     0,
+     0,
+     16,
+     0
+    ],
+    "our_outcome_faults": 0,
+    "fault_rows": 0
+   },
+   {
+    "account": "test",
+    "id": "8be4414d-0ec8-4738-8586-0ba951340bb0",
+    "seat": 2,
+    "place": 2,
+    "outcome_faults": [
+     0,
+     13,
+     0,
+     0
+    ],
+    "our_outcome_faults": 0,
+    "fault_rows": 0
+   }
+  ],
+  "after_freeze_same_hash_and_faults": true
+ },
+ "g1": {
+  "result": "PASS",
+  "n": 97,
+  "bar": 50
+ },
+ "g2": {
+  "result": "PASS",
+  "order": "newest-first in both blocks; sc1 drawn before sc45",
+  "scale_s": 950,
+  "scale_note": "MAIN career fit on 1,500 jobs. TEST-only jobs are not in the fit.",
+  "seed7": {
+   "sc1": {
+    "n": 97,
+    "mean_place": 2.5670103092783507,
+    "rating": 2230.0,
+    "ci90": [
+     1980.0,
+     2450.0
+    ]
+   },
+   "sc45": {
+    "n": 97,
+    "mean_place": 2.4536082474226806,
+    "rating": 2470.0,
+    "ci90": [
+     2230.0,
+     2700.0
+    ],
+    "diff_point_minus_base": 240.0,
+    "lb90_this_minus_base": -30.0,
+    "lb90_base_minus_this": -530.0
+   }
+  },
+  "seed11": {
+   "sc1": {
+    "n": 97,
+    "mean_place": 2.5670103092783507,
+    "rating": 2230.0,
+    "ci90": [
+     2010.0,
+     2460.0
+    ]
+   },
+   "sc45": {
+    "n": 97,
+    "mean_place": 2.4536082474226806,
+    "rating": 2470.0,
+    "ci90": [
+     2260.0,
+     2670.0
+    ],
+    "diff_point_minus_base": 240.0,
+    "lb90_this_minus_base": 10.0,
+    "lb90_base_minus_this": -480.0
+   }
+  },
+  "lb_sc1_minus_sc45": {
+   "seed7": -530,
+   "seed11": -480
+  },
+  "reverse_lb_sc45_minus_sc1": {
+   "seed7": -30,
+   "seed11": 10
+  },
+  "pass_rule": "PASS iff the lower bound of (sc1 - sc45) is <= 0 on seed 7 and seed 11. Both are below 0. The reverse bounds of (sc45 - sc1) are -30 and +10. Live improvement would require both reverse bounds above 0. Seed 11 is above 0 and seed 7 is not. The point gap of +240 is not a live improvement. The 00hkt reverse bounds were -160 and -230. The 16hkt reverse bounds were -30 and -40."
+ },
+ "g3": {
+  "result": "PASS",
+  "order": "v7 in career order, then sc45 newest-first",
+  "v7_rating": 2090,
+  "sc45_rating": 2470,
+  "point_below_v7": false,
+  "lb_v7_minus_sc45": {
+   "seed7": -740,
+   "seed11": -710
+  },
+  "rule_b_fires": false,
+  "seed7": {
+   "n": 97,
+   "mean_place": 2.4536082474226806,
+   "rating": 2470.0,
+   "ci90": [
+    2230.0,
+    2700.0
+   ],
+   "diff_point_minus_base": 380.0,
+   "lb90_this_minus_base": 30.0,
+   "lb90_base_minus_this": -740.0
+  },
+  "seed11": {
+   "n": 97,
+   "mean_place": 2.4536082474226806,
+   "rating": 2470.0,
+   "ci90": [
+    2260.0,
+    2700.0
+   ],
+   "diff_point_minus_base": 380.0,
+   "lb90_this_minus_base": 50.0,
+   "lb90_base_minus_this": -710.0
+  }
+ },
+ "window": {
+  "lo_inclusive": "2026-11-10T16:05:11.875757+00:00",
+  "first_id": "1671de76-a969-4a46-8c4a-73858b6e9075",
+  "first_id_created_at_matches_00hkt_next_start": true,
+  "hi_inclusive": "2026-11-11T00:05:04.987713+00:00",
+  "last_id": "0e68d22e-24c4-4da5-a8b1-79f6dee967ed",
+  "n": 97,
+  "ordinals": [
+   178,
+   274
+  ],
+  "ordinal_meaning": "Cumulative version-6 index. The locked first score covered ordinals 1-83. The 00hkt window was 84-177. This window is 178-274.",
+  "excludes_prior_scored_through": "a2f2f82c-3a63-4750-8240-83a222fb60a2",
+  "places": {
+   "1": 22,
+   "2": 28,
+   "3": 28,
+   "4": 19
+  },
+  "mean_place": 2.4536082474226806,
+  "longest_succeeded_gap_seconds": 334.273878,
+  "prior_file_sha_matched": 9,
+  "prior_file_sha_mismatch": []
+ },
+ "failed_not_in_gate": [],
+ "after_freeze_not_in_score": [
+  {
+   "ordinal": 275,
+   "id": "d3fa8d20-a527-4f8b-8714-d0bbca9a3a24",
+   "created_at": "2026-11-11T00:10:07.561242+00:00",
+   "created_at_hkt": "2026-11-11T08:10:07+08:00",
+   "place": 3,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "export_complete": true,
+   "training_file_sha256": "600fc954f74e09b5de719fa0b0ac7a0862ee779ea4e749483e985061ed9521bf",
+   "training_file_bytes": 304758,
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "first_death_tick": 273,
+   "skillCd": 71,
+   "death_commands": "turn go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 276,
+   "id": "7952d87f-8eed-4f0a-a89b-312d732f95e6",
+   "created_at": "2026-11-11T00:15:05.156945+00:00",
+   "created_at_hkt": "2026-11-11T08:15:05+08:00",
+   "place": 1,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "export_complete": true,
+   "training_file_sha256": "b0310d8680e877c12aaf567424dce7d972897244da6ed7af0c51110d87466161",
+   "training_file_bytes": 240252,
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "first_death_tick": 421,
+   "skillCd": 11,
+   "death_commands": "fire",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 277,
+   "id": "5de99264-ee0d-4d3e-9f43-c48411ae1cf2",
+   "created_at": "2026-11-11T00:20:08.854941+00:00",
+   "created_at_hkt": "2026-11-11T08:20:08+08:00",
+   "place": 2,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "export_complete": true,
+   "training_file_sha256": "c00643596470eacbedb56bc8a581588d83a2dc277a6645f840c2f2650fb32d99",
+   "training_file_bytes": 390278,
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "first_death_tick": 164,
+   "skillCd": 25,
+   "death_commands": "go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 278,
+   "id": "14c798bc-27d7-4cad-8676-eeaa14ecbe09",
+   "created_at": "2026-11-11T00:25:05.037093+00:00",
+   "created_at_hkt": "2026-11-11T08:25:05+08:00",
+   "place": 1,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "export_complete": true,
+   "training_file_sha256": "0275f07c45ca0bb10f3c798e861d885533b8bd3a02715e6288dcc69a7c986c46",
+   "training_file_bytes": 384926,
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "first_death_tick": 162,
+   "skillCd": 26,
+   "death_commands": "turn turn go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 279,
+   "id": "9fc7c281-5ab4-47a8-afbe-95b7a8cb8ce8",
+   "created_at": "2026-11-11T00:30:07.125279+00:00",
+   "created_at_hkt": "2026-11-11T08:30:07+08:00",
+   "place": 2,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "export_complete": true,
+   "training_file_sha256": "4df08d42a52b154cf01a01c509d70826327dd5aa49d8369d033b57f4f3cf91c1",
+   "training_file_bytes": 406775,
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "first_death_tick": 859,
+   "skillCd": 76,
+   "death_commands": "go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 280,
+   "id": "6b529cb9-ec2e-47e5-9f42-86861b5d5d7b",
+   "created_at": "2026-11-11T00:35:04.843775+00:00",
+   "created_at_hkt": "2026-11-11T08:35:04+08:00",
+   "place": 4,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "export_complete": true,
+   "training_file_sha256": "4cd07187cb83de8518399d7381d64c6f7f6de3b3f2cfb042862cd26fb0074be3",
+   "training_file_bytes": 360121,
+   "early_naked_center": false,
+   "starred_center_cooldown": false,
+   "first_death_tick": 568,
+   "skillCd": 82,
+   "death_commands": "go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 281,
+   "id": "6fdc4f99-8220-4dea-9e1f-4ab3c73875be",
+   "created_at": "2026-11-11T00:40:09.283818+00:00",
+   "created_at_hkt": "2026-11-11T08:40:09+08:00",
+   "place": 4,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "export_complete": true,
+   "training_file_sha256": "9be04e5ab3f0a502aab0104762407a84fb13c90dc798d303af3ad6a4b9185b4c",
+   "training_file_bytes": 228711,
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "first_death_tick": 222,
+   "skillCd": 58,
+   "death_commands": "turn turn go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 282,
+   "id": "fbed9578-10fd-4f44-80e9-bbeb6dd4c85d",
+   "created_at": "2026-11-11T00:45:04.980227+00:00",
+   "created_at_hkt": "2026-11-11T08:45:04+08:00",
+   "place": 2,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "export_complete": true,
+   "training_file_sha256": "9c3b68711f7d0146d316637b92197e65b80c1c44ffb547ea211ea5ec12183c2c",
+   "training_file_bytes": 354484,
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "first_death_tick": 277,
+   "skillCd": 78,
+   "death_commands": "turn go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 283,
+   "id": "bb75186a-ea86-4715-bb90-3474bdc7cd2e",
+   "created_at": "2026-11-11T00:50:09.781049+00:00",
+   "created_at_hkt": "2026-11-11T08:50:09+08:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "export_complete": true,
+   "training_file_sha256": "a362c5aeb85e4bfd3dceeb8a39e1911f11bfb9e3a31175eef78a4963dea9074b",
+   "training_file_bytes": 216528,
+   "early_naked_center": false,
+   "starred_center_cooldown": true,
+   "first_death_tick": 179,
+   "skillCd": 32,
+   "death_commands": "fire",
+   "in_bootstrap": false
+  }
+ ],
+ "next_test_window_start": {
+  "id": "d3fa8d20-a527-4f8b-8714-d0bbca9a3a24",
+  "created_at": "2026-11-11T00:10:07.561242+00:00"
+ },
+ "informational": {
+  "early_naked_center": 10,
+  "early_skillCd_0": 0,
+  "early_skillCd_min": 21,
+  "early_skillCd_max": 108,
+  "early_skillCd_sum": 590,
+  "starred_center_cooldown": 38,
+  "starred_skillCd_0": 0,
+  "contemporaneous_main_early_naked": 25,
+  "contemporaneous_main_n": 97,
+  "by_place": {
+   "1": {
+    "n": 22,
+    "mean_stars": 7.954545454545454,
+    "sum_stars": 175,
+    "mean_first_death_tick": 352.8636363636364,
+    "died": 22,
+    "early_naked": 1,
+    "mean_opponent_rating": 2397.021212121212,
+    "n_opponents": 66
+   },
+   "2": {
+    "n": 28,
+    "mean_stars": 6.107142857142857,
+    "sum_stars": 171,
+    "mean_first_death_tick": 397.81481481481484,
+    "died": 27,
+    "early_naked": 2,
+    "mean_opponent_rating": 2417.444285714286,
+    "n_opponents": 84
+   },
+   "3": {
+    "n": 28,
+    "mean_stars": 4.428571428571429,
+    "sum_stars": 124,
+    "mean_first_death_tick": 371.4642857142857,
+    "died": 28,
+    "early_naked": 1,
+    "mean_opponent_rating": 2417.7283333333335,
+    "n_opponents": 84
+   },
+   "4": {
+    "n": 19,
+    "mean_stars": 2.263157894736842,
+    "sum_stars": 43,
+    "mean_first_death_tick": 268.36842105263156,
+    "died": 19,
+    "early_naked": 6,
+    "mean_opponent_rating": 2411.825087719298,
+    "n_opponents": 57
+   }
+  },
+  "state_visits": {
+   "visits": 226,
+   "died_next": 14,
+   "skillCd0_visits": 21,
+   "skillCd0_died_next": 0,
+   "skillCd0_with_skill_command": 6,
+   "skillCd0_commands": {
+    "go": 3,
+    "skill fire": 1,
+    "skill go": 2,
+    "turn go": 2,
+    "skill turn turn go": 1,
+    "skill wait wait": 1,
+    "aim": 10,
+    "skill aim": 1
+   },
+   "died_commands": {
+    "aim fire": 4,
+    "go": 1,
+    "turn turn go": 3,
+    "aim": 2,
+    "fire": 2,
+    "turn go": 2
+   },
+   "lived_lined_le1": {
+    "0": 186,
+    "1": 24,
+    "2": 2
+   },
+   "died_lined_le1": {
+    "1": 7,
+    "0": 7
+   },
+   "lived_incoming": {
+    "false": 203,
+    "true": 9
+   },
+   "died_incoming": {
+    "false": 8,
+    "true": 6
+   }
+  },
+  "early_deaths": [
+   {
+    "id": "1671de76-a969-4a46-8c4a-73858b6e9075",
+    "ordinal": 178,
+    "place": 2,
+    "tick": 237,
+    "skillCd": 96,
+    "commands": "aim fire",
+    "chebyshev10": 4,
+    "nearest_rival": 1,
+    "lined_le1": 1,
+    "lined_le6": 1,
+    "incoming": false,
+    "stars": 0,
+    "hp": 1,
+    "shieldHp": 0
+   },
+   {
+    "id": "cb580957-aabc-4da8-950e-c527e4327380",
+    "ordinal": 187,
+    "place": 1,
+    "tick": 164,
+    "skillCd": 23,
+    "commands": "go",
+    "chebyshev10": 1,
+    "nearest_rival": 4,
+    "lined_le1": 0,
+    "lined_le6": 0,
+    "incoming": true,
+    "stars": 0,
+    "hp": 1,
+    "shieldHp": 0
+   },
+   {
+    "id": "b6a62121-2f74-4bba-b745-63fa420e62e4",
+    "ordinal": 188,
+    "place": 4,
+    "tick": 152,
+    "skillCd": 84,
+    "commands": "turn turn go",
+    "chebyshev10": 4,
+    "nearest_rival": 2,
+    "lined_le1": 0,
+    "lined_le6": 1,
+    "incoming": false,
+    "stars": 0,
+    "hp": 1,
+    "shieldHp": 0
+   },
+   {
+    "id": "dc2db655-db37-4357-bb47-ec8a36ca21a3",
+    "ordinal": 197,
+    "place": 4,
+    "tick": 135,
+    "skillCd": 108,
+    "commands": "aim",
+    "chebyshev10": 3,
+    "nearest_rival": 2,
+    "lined_le1": 0,
+    "lined_le6": 0,
+    "incoming": true,
+    "stars": 0,
+    "hp": 1,
+    "shieldHp": 0
+   },
+   {
+    "id": "6c3ab0d3-a123-48ca-b3c6-0bc5c05706cc",
+    "ordinal": 213,
+    "place": 3,
+    "tick": 170,
+    "skillCd": 25,
+    "commands": "aim fire",
+    "chebyshev10": 1,
+    "nearest_rival": 2,
+    "lined_le1": 0,
+    "lined_le6": 2,
+    "incoming": true,
+    "stars": 0,
+    "hp": 1,
+    "shieldHp": 0
+   },
+   {
+    "id": "2817c1fa-3fc2-4aaf-91b9-2d513803819a",
+    "ordinal": 233,
+    "place": 4,
+    "tick": 164,
+    "skillCd": 23,
+    "commands": "turn turn go",
+    "chebyshev10": 1,
+    "nearest_rival": 2,
+    "lined_le1": 0,
+    "lined_le6": 2,
+    "incoming": true,
+    "stars": 0,
+    "hp": 1,
+    "shieldHp": 0
+   },
+   {
+    "id": "934bfe88-8ecf-4979-81f5-75c0589c8b54",
+    "ordinal": 235,
+    "place": 2,
+    "tick": 221,
+    "skillCd": 21,
+    "commands": "fire",
+    "chebyshev10": 0,
+    "nearest_rival": 1,
+    "lined_le1": 1,
+    "lined_le6": 1,
+    "incoming": false,
+    "stars": 0,
+    "hp": 1,
+    "shieldHp": 0
+   },
+   {
+    "id": "c4fb48bd-bb9d-4e10-af07-b402b95fc5e1",
+    "ordinal": 236,
+    "place": 4,
+    "tick": 127,
+    "skillCd": 51,
+    "commands": "aim fire",
+    "chebyshev10": 1,
+    "nearest_rival": 1,
+    "lined_le1": 1,
+    "lined_le6": 1,
+    "incoming": false,
+    "stars": 0,
+    "hp": 1,
+    "shieldHp": 0
+   },
+   {
+    "id": "72c62f1b-034b-4d8a-b798-f9cc1ce46d1f",
+    "ordinal": 245,
+    "place": 4,
+    "tick": 231,
+    "skillCd": 83,
+    "commands": "turn go",
+    "chebyshev10": 3,
+    "nearest_rival": 1,
+    "lined_le1": 1,
+    "lined_le6": 2,
+    "incoming": false,
+    "stars": 0,
+    "hp": 1,
+    "shieldHp": 0
+   },
+   {
+    "id": "50be2821-c994-4f1e-b7e2-05a4b5512fb5",
+    "ordinal": 267,
+    "place": 4,
+    "tick": 116,
+    "skillCd": 76,
+    "commands": "fire",
+    "chebyshev10": 1,
+    "nearest_rival": 1,
+    "lined_le1": 1,
+    "lined_le6": 2,
+    "incoming": false,
+    "stars": 0,
+    "hp": 1,
+    "shieldHp": 0
+   }
+  ],
+  "never_died": [
+   "f1549bb8-7fc5-4637-9db0-45e3606a41b6"
+  ],
+  "note": "Informational only. Not used to promote. Not a live improvement."
+ },
+ "platform_test_close": {
+  "rank": 123,
+  "rating": 2438.93,
+  "games": 7661,
+  "x_request_id": "130aa5d166df4d719c7b922626efc689",
+  "fetched_at": "2026-11-11T00:53:02Z",
+  "not_the_bradley_terry_point": true,
+  "bradley_terry_point": 2470
+ }
+}
