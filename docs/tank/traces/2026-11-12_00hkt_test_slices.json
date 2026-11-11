@@ -1,0 +1,2089 @@
+{
+ "kind": "tank_test_v6_post_tip_continuation",
+ "cycle": "2026-11-12 00:00 HKT",
+ "gate_file_edited": false,
+ "gate_file": "docs/tank/release/sc45_main_candidate.json",
+ "gate_sha256": "b69a89ee1313aca7975f7a3e24fbe32a5f6fd5d4649336eef654145bce217746",
+ "new_locked_score": false,
+ "g2_scored": false,
+ "live_improvement": false,
+ "posted": false,
+ "same_bytes_as_main_v9": true,
+ "same_bytes_note": "A same-bytes TEST versus post-tip MAIN comparison is not a promotion gate and is not live-improvement evidence.",
+ "version": {
+  "number": 6,
+  "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+  "source_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+  "created_at": "2026-11-10T01:08:11.926767+00:00"
+ },
+ "prior_16hkt_pre_tip": "Already sliced in 2026-11-11_16hkt_test_slices.json. Not rescored.",
+ "continuation": {
+  "prior_snapshot_last_id": "6b62a392-50e0-4e3e-9c9b-eb5b863240c2",
+  "prior_snapshot_last_created_at": "2026-11-11T08:00:09.424070+00:00",
+  "first_id": "3fb22b0a-57dc-4b14-86a6-41eacb75b0ef",
+  "first_created_at": "2026-11-11T08:05:06.689481+00:00",
+  "last_id": "90c9b1cf-1e37-44aa-9db0-215f907b1d4b",
+  "last_created_at": "2026-11-11T16:05:06.624113+00:00",
+  "n": 97,
+  "places": {
+   "1": 22,
+   "2": 20,
+   "3": 31,
+   "4": 24
+  },
+  "mean_place": 2.5876288659793816,
+  "mean_place_fraction": "251/97",
+  "early_naked_first_deaths": 21,
+  "G0": "PASS",
+  "G2_scored": false,
+  "hash_speech_faults": "Every continuation export is source 15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9, speech sc45, version id 474ee6d6-fd60-4267-987b-f36498c3f5e0, decision faults 0, our outcome faults 0, no fallback or timeout."
+ },
+ "after_snapshot_G0": {
+  "n": 10,
+  "first_id": "0da5ae28-9e1a-4ef7-b0db-59360da82ee7",
+  "last_id": "8aad2fe4-3d05-46fe-beee-8688cb3fc8c9",
+  "last_created_at": "2026-11-11T16:55:07.604094+00:00",
+  "G0": "PASS",
+  "in_any_gate": false,
+  "early_naked_ids": [
+   "455fa032-adbf-4da4-9fbb-917c5585a1fd",
+   "4765d36c-39e5-4bf6-abbf-8e9ef9f83f2a"
+  ],
+  "note": "Hashed for the fault clause only. Not a G2 comparison against post-tip MAIN."
+ },
+ "jobs": [
+  {
+   "id": "3fb22b0a-57dc-4b14-86a6-41eacb75b0ef",
+   "created_at": "2026-11-11T08:05:06.689481+00:00",
+   "place": 1,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "ba1ad142d4ac66d10628ec6e47b22087868330d45c008a122289566efdeb9927",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "64c3d85d-65f4-4b19-89cf-b9a9494afeaf",
+   "created_at": "2026-11-11T08:10:11.346453+00:00",
+   "place": 4,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "5d4e4a315f048cf92cbcb4afa34f637690973c514c244486da237177eadef9d4",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "81ad56c7-b0e4-4ed6-87f5-739306e1cc95",
+   "created_at": "2026-11-11T08:15:05.339443+00:00",
+   "place": 1,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": true,
+   "training_file_sha256": "96d3747927599cf5ceda2bac5b79a6dac939c2472ff61bf3353fd83567258012",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "ec638086-6934-4067-9dd0-b4e43f737e39",
+   "created_at": "2026-11-11T08:20:10.880791+00:00",
+   "place": 2,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "b6831a0e2a0f8d5b5115da9183b79ba1a5f229c2bc27719006fdc605b9fce11c",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "e93e6366-2416-436a-b952-192c0c213af3",
+   "created_at": "2026-11-11T08:25:06.333202+00:00",
+   "place": 3,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "d6257c1fa70cc8bca72569c7a7933b97cc295275816c7fc694f32af58085c8fa",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "c16b8b71-66ea-4518-9d06-3c0f603a2da1",
+   "created_at": "2026-11-11T08:30:08.104025+00:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": true,
+   "training_file_sha256": "f0ba45a6df3410a5f3b78c10452f0fc6b6e9af12572b04992addffd672d60f64",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "5cb3394a-8127-4ad4-9999-9b003120600f",
+   "created_at": "2026-11-11T08:35:05.955913+00:00",
+   "place": 3,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "f88a0c0870ea5128bc76691487304884a2c692e5639858b01610de7117b4edf2",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "b3533199-345f-4e3d-8b7e-d1e7e5318877",
+   "created_at": "2026-11-11T08:40:07.829646+00:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": true,
+   "training_file_sha256": "45bf536711fa95592f4c7ddf524bbd37124cc6237982de918f1dc6532978ed13",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "366570f8-872e-4c27-9a2b-c048aa2e9502",
+   "created_at": "2026-11-11T08:45:05.856393+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "2a49fc017f0e763c20827f74dd54e71c024b391f206da4ef62a47fea3a0897e1",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "d49b56cd-5244-4ef0-9616-20a4fb6598c5",
+   "created_at": "2026-11-11T08:50:05.373728+00:00",
+   "place": 1,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "d347e21004d50b75bc04f18f05e6f0ebff95593bd0d07755333fe943661771e1",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "745d2004-086b-473b-b732-fae78d061f82",
+   "created_at": "2026-11-11T08:55:08.241051+00:00",
+   "place": 3,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": true,
+   "training_file_sha256": "0a28f25a1cf66d33fc5cafd925356d5484f79c04a53e2b993f6f30692f8d8f47",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "7339d2a5-3c46-47c3-b79f-71c3549907ca",
+   "created_at": "2026-11-11T09:00:08.062050+00:00",
+   "place": 4,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": true,
+   "training_file_sha256": "c1b8311764bbb637cc2dab26cc70273a0ee82db1ae6373f764198684d1eca848",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "12abe6b0-7f29-41d0-9a8f-d61a3a869b98",
+   "created_at": "2026-11-11T09:05:05.009381+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "acefe5b49221837916add48607d74dd17e969cc2a333e8715870fc279158043f",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "2547d87a-86e0-4695-bfaa-7dfbd64976e4",
+   "created_at": "2026-11-11T09:10:09.831117+00:00",
+   "place": 4,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": true,
+   "training_file_sha256": "8f56ba197be42d8a60a0c92f1a914cb1b409d9a7f280f5356fb47d6e9d8115c7",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "b22cd68e-f761-49c1-9fd9-f65014c05fc7",
+   "created_at": "2026-11-11T09:15:04.536105+00:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": true,
+   "training_file_sha256": "ee795a50d33ea76d714a0ad1f84c258d89e85eed02c996a2741c1497fdf4a050",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "9ae759ed-7e1a-4c2e-b554-834fc40c0189",
+   "created_at": "2026-11-11T09:20:08.861318+00:00",
+   "place": 1,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "3889beaf9fe86b735941ec402f9b79576e67f71565e7747ecd19a807bd073be7",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "8216dfef-1984-4bd5-a17a-ba9e62b10d85",
+   "created_at": "2026-11-11T09:25:04.429506+00:00",
+   "place": 3,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "1d84b552152d11ac8107f2f39f2a8c5b205f6aad4606021194b34de9acd22d92",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "de238971-0585-4b11-9dab-021ae5aa516b",
+   "created_at": "2026-11-11T09:30:09.984653+00:00",
+   "place": 2,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "d4abed82ebac4ed9ccf08309087637f20a9375e5a5bf5d71060f9b3d6e04f0b0",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "f80402e7-93df-4cee-b46c-7e27b7459922",
+   "created_at": "2026-11-11T09:35:06.573262+00:00",
+   "place": 4,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "540802002e1bdb888020f539f9137e868d49d9a50717421ab2e81149a0de7e63",
+   "shared_with_main": true,
+   "in_continuation": true
+  },
+  {
+   "id": "9902c0a7-dae5-4594-a92f-c3401e3e3962",
+   "created_at": "2026-11-11T09:40:08.162103+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "f634a15d07be0bc8d2d84d9a848fc955fb106ccbfdea7b24dada039e56dbe6c0",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "4f207117-6e1c-4f0e-aae8-023b484193b5",
+   "created_at": "2026-11-11T09:45:05.803073+00:00",
+   "place": 2,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "98d2ab50e1775cab5704bf812c6711757ad2fbbe70784ecd3a178c6203329ebd",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "36ac8ec0-e89d-4771-af5d-3530e083acbc",
+   "created_at": "2026-11-11T09:50:11.417412+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "1e92321f11c76b102b8b59452dcce5bb616c34259d51527739bee487cc15afd9",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "4cb80294-f818-412e-bd05-d6984b901373",
+   "created_at": "2026-11-11T09:55:07.340140+00:00",
+   "place": 2,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": true,
+   "training_file_sha256": "358ab3f4fb3e861a66cd6ad5e9e7345936deb50de927b1c3c6df9f05151bf901",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "6ea8e12e-ccb0-45d9-822d-d0571ebdb2c4",
+   "created_at": "2026-11-11T10:00:08.638109+00:00",
+   "place": 4,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "aafc00510f94fe1d36a2873a4ba936f48cff7a95a1763257bdcee71b6cf775f9",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "9436ee65-bb6c-4caf-877c-0350054cf7f0",
+   "created_at": "2026-11-11T10:05:05.929250+00:00",
+   "place": 2,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "987dfcf02b481565a27e4d2cbdcc58f9fa7db46a6fe39e4814a6d61fd2b4de1a",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "b011d99d-9d7d-409c-be5c-955aaa502013",
+   "created_at": "2026-11-11T10:10:09.251847+00:00",
+   "place": 1,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": true,
+   "training_file_sha256": "842a616f595ed85d1646fc9ce795e9253e93861ddaed0efa0749d4769859478e",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "89f6025d-9503-42c5-be78-99a7498d8ba9",
+   "created_at": "2026-11-11T10:15:04.375641+00:00",
+   "place": 2,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "09b5aca1d647903bf65900ed9086da8a81c28adb676f43eb365aa07ef0ae64b8",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "bb7ec90c-ece6-4d84-a4b5-7cd28939899e",
+   "created_at": "2026-11-11T10:20:09.188404+00:00",
+   "place": 2,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "8f8b8a0099d682aa87edbf8da3ef9aad0359bc3f359f81e5655956b296461a82",
+   "shared_with_main": true,
+   "in_continuation": true
+  },
+  {
+   "id": "7987dedc-0b1b-4525-841f-8590867ac9f1",
+   "created_at": "2026-11-11T10:25:07.652789+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "e188a5d886d9a3a4434421f7d11dba4382e34b2340f32a850d8d793ab32cf561",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "b33e5382-825c-4541-b2f8-3d06c126fb03",
+   "created_at": "2026-11-11T10:30:09.305597+00:00",
+   "place": 2,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "e1f93ad08eb251d55d94df744976932c565b304239e47096b9ccc0af77ca97ee",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "f320e0b8-60bf-4dd4-8577-64fb3bf6b240",
+   "created_at": "2026-11-11T10:35:05.880944+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": true,
+   "training_file_sha256": "2fff99d697aed76e2a0ba84dc7997dbcfd0680b010c6452957fe43fea37c824b",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "6079761e-796d-4c57-a397-300b783cf606",
+   "created_at": "2026-11-11T10:40:07.931819+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "452fdf7b788e5feaf3d8d490cc3e8dc9fa1ac1246183bce1888262c2791abee7",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "97dcfbdb-53c7-4841-be74-7276de89c6e6",
+   "created_at": "2026-11-11T10:45:04.268796+00:00",
+   "place": 3,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "a963ac2a84ea51ee513a8f59ae87ab90dcd7027cd7f03b32013dee67bbae42d6",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "ebe25d78-42ae-44af-85f1-56b08252f823",
+   "created_at": "2026-11-11T10:50:06.965716+00:00",
+   "place": 3,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "1a9201efb445660294a0d4fb12522c84ad7cfa66c34a23a36a79059726750d50",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "1aa9a703-42dc-4eb0-8891-0e62edd1c1cb",
+   "created_at": "2026-11-11T10:55:04.287374+00:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "f5ea7de47d93c2b50a28f9bd559a2f97f666a31300546abed7ea9af80e6c113a",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "5644975e-a357-40b2-86ba-7cecae4049ce",
+   "created_at": "2026-11-11T11:00:09.140112+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "4ec51575b25be7007934de79b0c2f024110e6c2c9a5e237236e4252fce8a4c19",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "a6bce247-1db5-41f1-8c6d-f2ed38003402",
+   "created_at": "2026-11-11T11:05:04.250677+00:00",
+   "place": 1,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "a239546171f7158cb9987aaf8bdeb94854f2bb5b387fc302cc572bc0c06ee1a4",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "c00b6140-6f4e-4df5-abea-09c34011d4bc",
+   "created_at": "2026-11-11T11:10:11.031227+00:00",
+   "place": 2,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "d890e8b4539c746d591541d8e6874ac682d691082ab9a406648d0eabeb3be304",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "1912a8af-2f69-49bd-9d72-09b829d5d19f",
+   "created_at": "2026-11-11T11:15:05.796811+00:00",
+   "place": 1,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "17d3ae95a4557e5de75828a7207d3a2c47e9d70195802c67d3de1e0a5a7daf4a",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "61eae4bd-a603-4d92-ac7a-69b3e0263df9",
+   "created_at": "2026-11-11T11:20:08.711513+00:00",
+   "place": 1,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "b2e1cf0d46f3b545bbc543977e2fe9180df24234fe94e042a44498e62ab674cb",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "7d662656-d212-43bd-92fd-9320789cfe4d",
+   "created_at": "2026-11-11T11:25:06.016194+00:00",
+   "place": 3,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "4f1dfb2c774d3a8c7eefe14b1f641f912a122ec8f7b331753a194874f5548e35",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "c331d6f4-1de7-4c13-a049-af3fdf90be76",
+   "created_at": "2026-11-11T11:30:09.046025+00:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "5ee87d29dc595af82cd3e3d4dd81e02792973d210fc9d6c545aeb06df388910a",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "7bf6262f-9363-430a-b547-5cbdc83265ed",
+   "created_at": "2026-11-11T11:35:05.700838+00:00",
+   "place": 4,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": true,
+   "training_file_sha256": "f6d25c4b994593edb3607ad9cb4e91220bc98d69b8c180996c62e8b739cfe29a",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "c8627ae0-f3ef-4818-9381-ecc6b39b592d",
+   "created_at": "2026-11-11T11:40:05.506925+00:00",
+   "place": 1,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "12b97f57558eabf06522fee5cb74f31f2f8dc1e4c49fd46aeed339c58c77f293",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "2a957b54-91a4-430b-934b-6b9651105681",
+   "created_at": "2026-11-11T11:45:04.469218+00:00",
+   "place": 1,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "986ff37c09e8cd0f37699673f489aaa555152b448a78a649f8ef417e876491d2",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "4c04c96e-c989-4406-888c-b86f7b024fee",
+   "created_at": "2026-11-11T11:50:08.092639+00:00",
+   "place": 2,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "ec64552375bd5306dc1b8cd4d147642f8b53751b1e1096d9e7dcbd91135d4558",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "92b01270-a3b5-4824-8a5e-8ca03929acdb",
+   "created_at": "2026-11-11T11:55:06.429843+00:00",
+   "place": 3,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "89718880b584043bdac4714c8ff3ab53b52f607676e84489de841582b79a30f3",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "9ac59ba7-2190-4084-aef0-53b8b31cd304",
+   "created_at": "2026-11-11T12:00:05.515381+00:00",
+   "place": 2,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "9b21e47267e537df302eb179989a916b4703576761ba73000b8729dd9c4d2d84",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "e01fd6f8-b8e8-47d4-aee3-2786fd68975c",
+   "created_at": "2026-11-11T12:05:06.560550+00:00",
+   "place": 1,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "25f30caf5273cb1c6544693bed91048f73213f95a5d54c77e15a25ca334cc367",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "a864aad0-6aa0-4f83-8633-21095d7c184a",
+   "created_at": "2026-11-11T12:10:08.578840+00:00",
+   "place": 3,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "db9dc385e2638b02beacdb65276c779130eba08c1c34f1401145273b16b650b8",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "c3f13616-a5d4-42d7-bc55-f9444a02d281",
+   "created_at": "2026-11-11T12:15:05.603574+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "e1263df21c8ed264879a823e45a706d79847f0e6d4754d74e4bed2e7e4254c46",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "3187f4de-1658-4ee5-b1eb-008a072a0582",
+   "created_at": "2026-11-11T12:20:08.065898+00:00",
+   "place": 4,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "a4b6243953ffc33fae2a58e1c40c1f01251e37b8e241cda427369b2757b77966",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "498d5e7b-90e9-4a00-83bd-e1f447220158",
+   "created_at": "2026-11-11T12:25:06.259340+00:00",
+   "place": 3,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "97d27a1f2e8a2d0651ce199dce3bd8387e2dc43e80cc1d73316445c91434ee16",
+   "shared_with_main": true,
+   "in_continuation": true
+  },
+  {
+   "id": "f92d9024-8d43-4c44-ad51-6e3799710c55",
+   "created_at": "2026-11-11T12:30:06.979349+00:00",
+   "place": 1,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "802dde1458643ac2fe33f161528f672024b7d335e3a92efd4c347650fbe3772d",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "3ef9e93e-35f2-4869-89f6-271295a4fc16",
+   "created_at": "2026-11-11T12:35:06.788858+00:00",
+   "place": 2,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "3f5745c2b4abe2012d03dd9ade070ef8ced20a369d8c3b3fad967a78e28ab937",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "432f9e35-a301-4000-84f6-d76ec108a7f8",
+   "created_at": "2026-11-11T12:40:10.288121+00:00",
+   "place": 3,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "fbd3067a1ac042fa6577f2fae67144b3806e5e5fe209de2a87b94f85d5ba3da6",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "6b70b1be-b2f0-4af8-bc00-6b7fe21043a0",
+   "created_at": "2026-11-11T12:45:06.429660+00:00",
+   "place": 3,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "d1dcb487ec073043f97d5bffa99f942d2c9b60bcf776483400b6b375b6fccc92",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "b3555a21-c3f5-4832-9ed2-e964586ad31e",
+   "created_at": "2026-11-11T12:50:11.290074+00:00",
+   "place": 1,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": true,
+   "training_file_sha256": "bc9f3fbf66045a686164cde4de153ab2bf5710351f418f1d7bc4f757dd5ccb94",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "82f4bf54-bcae-4549-8829-edc1c8ceddef",
+   "created_at": "2026-11-11T12:55:04.662709+00:00",
+   "place": 2,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "46412c64a3091a288ce5de593319afc9fbbc4e1a1d187df3738305bbf8ce9324",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "de032bde-9f04-40a5-affd-964b695fb820",
+   "created_at": "2026-11-11T13:00:11.250527+00:00",
+   "place": 2,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "67d3053faa94f0df4c2d30de542dbb82403817ee9cc57ac2a4956c480892612a",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "f44e234b-2daa-4004-903c-0f9aad972e14",
+   "created_at": "2026-11-11T13:05:05.534770+00:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": true,
+   "training_file_sha256": "2ce8f4b0d0be98ac33bc135b71d83d725536020cb84849efaf46f45359971739",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "1f3c93ab-59d5-4566-9479-b725475fb133",
+   "created_at": "2026-11-11T13:10:05.551459+00:00",
+   "place": 3,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "135f0e4537b1356553cebab460a2c0a236c61a5894186e50e74847174515d3e2",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "f0c9dac1-c741-4a1d-80f3-87be1fcabb7b",
+   "created_at": "2026-11-11T13:15:06.386455+00:00",
+   "place": 1,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "017f2413c87479b3bda9c285c88f443434930e0f83a8d0ccb6fa396883f4348b",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "69e68729-7dba-4f9d-bc43-9fb2d1e9f4bd",
+   "created_at": "2026-11-11T13:20:10.269813+00:00",
+   "place": 2,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "95a54180b29e1de654873a6104d7d060f2630f38e26375124341950d2c946980",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "891bf986-24ee-4b20-92ab-dfcd1c345e60",
+   "created_at": "2026-11-11T13:25:06.364268+00:00",
+   "place": 4,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "0423fe6b5264fd11b88badeeae89ec91bf61bc38db388de3ce2c5221675ed080",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "a1470f8f-fca1-4848-9c67-bee81bb70bc5",
+   "created_at": "2026-11-11T13:30:08.002213+00:00",
+   "place": 1,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "3f6bc1d2ec7aa9ab40790fe8c1636b19d9572603185a66d8c1e2ab35195a6dac",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "1dbcd211-81f8-4dcb-b4b1-2e6a5365224f",
+   "created_at": "2026-11-11T13:35:06.980738+00:00",
+   "place": 3,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "6caa40de8fd603a583079c05fd0482ca1c799ad017b4b355c84396a6f51c36ab",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "6b44667a-89b4-4bc4-882a-ad146780d8d7",
+   "created_at": "2026-11-11T13:40:09.912168+00:00",
+   "place": 1,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "14f944e264c75079700a9ae97debd9a9b996018cdc6c39c5a0423eb5c127ab02",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "9deec804-19d6-4601-9728-120f6c886b73",
+   "created_at": "2026-11-11T13:45:05.804151+00:00",
+   "place": 3,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": true,
+   "training_file_sha256": "da87a9b09a42365809a199a3da31597e94c961b2c735cb1df89d6694e7116799",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "5fdeec81-bd22-4b86-a955-356b41210f7a",
+   "created_at": "2026-11-11T13:50:09.443738+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "bd850c0570e147eb9d6d7fbecf6d0edb9d964c3a750e08365031ce43261ed95d",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "d24c51ca-ad63-441b-9924-056e37e0f7b6",
+   "created_at": "2026-11-11T13:55:06.475283+00:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": true,
+   "training_file_sha256": "92502466a2513d791c8e3dd70b461d5aa33fa10d8af726b3f5f2787949625d7e",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "fc757feb-b363-4ad1-b30e-7a7dd3e90004",
+   "created_at": "2026-11-11T14:00:05.851876+00:00",
+   "place": 3,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "95bb1a0037fb2b7fdfc3dba005523476eae838ce977ac4628ca3d128a20f00c1",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "fec766e2-9b05-4a2f-889c-bbfb9f114084",
+   "created_at": "2026-11-11T14:05:06.040162+00:00",
+   "place": 2,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "6a844680c0da04802981b1c64107e3a32bee6645b7359d785ccc4b0afc137cfc",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "fc77aa0f-e22a-45f0-baa4-4c1e9fe049ba",
+   "created_at": "2026-11-11T14:10:08.919806+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": true,
+   "training_file_sha256": "fe5fcf2db81d47bfce35b15d1e34b60249697942739522e1134ac45816e6c8e9",
+   "shared_with_main": true,
+   "in_continuation": true
+  },
+  {
+   "id": "7a7dfdce-0feb-42c0-8379-4f82a157b5f1",
+   "created_at": "2026-11-11T14:15:05.552155+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "3406230ac2ce0dc4933fd550a1c804b93de1980927f6dc9bae5b7e7beaf5cde5",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "1615fead-7e34-4f4e-ab9a-3447ccabcaaf",
+   "created_at": "2026-11-11T14:20:10.427618+00:00",
+   "place": 3,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "44c4ec5377c697fa65ade1151a640a2894191759af101469ecdfca4984822a62",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "5c6003ed-ac9e-4b30-9a68-7bffc407f0fe",
+   "created_at": "2026-11-11T14:25:05.695446+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": true,
+   "training_file_sha256": "46121ae9346874cca7242cfca2d0d4e1f9dc1deb62da19442e5eda36ecf18119",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "e14cbae1-d672-42d8-a028-855da950fac7",
+   "created_at": "2026-11-11T14:30:09.743112+00:00",
+   "place": 2,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "9a5f24adfdef818ff979bd0ac316fe2f051b246db62de841c51461e10d9e94c2",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "3836d798-55a2-4002-9b30-bdfdda59f1ef",
+   "created_at": "2026-11-11T14:35:05.916709+00:00",
+   "place": 2,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "fb9c20d8e46312bdbd805f9981b35ad5fd5dc1e34a967abc6f48b631f8dec855",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "0bb00f55-6230-458f-89d3-6e9f5016aada",
+   "created_at": "2026-11-11T14:40:08.992326+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "515356ed7f63d2c6761f34b599f229b3cfd8dc9222f483e4ccb16031751a110f",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "34fd724a-8297-4c1c-9678-ddde9e4f4aaa",
+   "created_at": "2026-11-11T14:45:04.463505+00:00",
+   "place": 1,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "0d911a85dd8a672cfb76a8e8dd2ecbe1c25c0e933e114c4038ef062d68c01176",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "4aae18f1-124c-473a-851e-8499ef77ed24",
+   "created_at": "2026-11-11T14:50:07.617788+00:00",
+   "place": 2,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": true,
+   "training_file_sha256": "4d163ee8c426f6629101d4366911d4b50a22050477ec651720af371388bbcadb",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "63ce6eb0-6eef-447b-93d8-92526e3bfe78",
+   "created_at": "2026-11-11T14:55:06.632932+00:00",
+   "place": 2,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": true,
+   "training_file_sha256": "a85acc602c4b6443bce937ebd9a49bede2cd858c83ea7497c01e7636fd2d1575",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "352abaa7-55f1-42ea-90f8-264a1923a410",
+   "created_at": "2026-11-11T15:00:10.223122+00:00",
+   "place": 4,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": true,
+   "training_file_sha256": "5702b49bc2c6c0d054a962f8d09a7b748a58b2a105891f8a17feec23eb0f911e",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "8c66ac7f-4353-444b-95a5-8daf1f6d5cb6",
+   "created_at": "2026-11-11T15:05:06.040099+00:00",
+   "place": 3,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "9bb3bff03daa2b54bf1e4e6ba42b89481d3d2789e6e9b17612e27aff7e8e7aa0",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "e0363689-09b1-418c-b318-da979d65ae27",
+   "created_at": "2026-11-11T15:10:08.688692+00:00",
+   "place": 1,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "fcf047418ba39e7bf5a4a13c3c2481e8f6b40a6c78edc1357f03921b65563a4d",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "3f0aa343-e51d-443c-915e-4db91ec9992c",
+   "created_at": "2026-11-11T15:15:05.753389+00:00",
+   "place": 3,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "ba126d839c49b1084cf66fbbbbd40be99bfb27d72bee664b4ceba4add675dca2",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "dde36051-b1d1-4c48-ae07-4deb30c9685f",
+   "created_at": "2026-11-11T15:20:10.615720+00:00",
+   "place": 3,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "0c124adf6196cf984194ff544839f0af2196494a80640f7430f6969cdc7a742c",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "9a679bc6-be2c-42cb-9c50-7ce38ccba859",
+   "created_at": "2026-11-11T15:25:06.115402+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "5cbf4687fc2670357e5ecb83ab9014497a4ceb721fc0ab92afe6ff77d7dfacaf",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "dcd11dd5-befc-49b4-83c8-8ca3b558605e",
+   "created_at": "2026-11-11T15:30:13.831839+00:00",
+   "place": 1,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": true,
+   "training_file_sha256": "7cf5507c6bfb2da8cd1586c2965c0d6defe5f4a37b74ef6ead5a8bab10967773",
+   "shared_with_main": true,
+   "in_continuation": true
+  },
+  {
+   "id": "0f21440c-2107-433f-bd39-d2474eff0f99",
+   "created_at": "2026-11-11T15:35:06.856171+00:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "24e42e531d65851b02b568becfb4bbb6924af655295f7d47386cfb07bf1c4a3a",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "462960c5-a2e5-4028-8747-a1d28e669145",
+   "created_at": "2026-11-11T15:40:10.358675+00:00",
+   "place": 1,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "d0e4ba54b656faac01be1c3f647302ec7ade06c31ca7d64f28c6dc28943c8608",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "bb19098a-0a15-45f4-9db3-24174f785aa0",
+   "created_at": "2026-11-11T15:45:05.979213+00:00",
+   "place": 3,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "4603a86ff09a9333ed7913b94400b93a5e4d96769080ed6f2aa1e92861786d5e",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "abcfd7f3-9989-4b44-84f9-f9323b55cf59",
+   "created_at": "2026-11-11T15:50:09.068214+00:00",
+   "place": 1,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "1d6d07aec9ccf0a8d8333145be5ec00ca236871e4c25638597950361f9de7b3d",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "7b2a4050-edbf-4c66-9cd8-b69b091a51c3",
+   "created_at": "2026-11-11T15:55:06.651028+00:00",
+   "place": 4,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "42a02339aec40cb9028cca0308a56424785ea306bb3e3eb7e1cd5076e7a69de5",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "1081860c-2d4b-482a-8ecb-8d3a8de6a710",
+   "created_at": "2026-11-11T16:00:07.048132+00:00",
+   "place": 3,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "8d5b8b000b0250c6df997f55659dabafb2ee03850a4ec5d26a5d46e002b6887d",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "90c9b1cf-1e37-44aa-9db0-215f907b1d4b",
+   "created_at": "2026-11-11T16:05:06.624113+00:00",
+   "place": 1,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "041a3890bf38f452295b2b9b29dd4967db964fd2e6abdee29617cd911ff259d8",
+   "shared_with_main": false,
+   "in_continuation": true
+  },
+  {
+   "id": "0da5ae28-9e1a-4ef7-b0db-59360da82ee7",
+   "created_at": "2026-11-11T16:10:12.665931+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "60b40c42f7462c1faf059c336c550bfb19924a6cb27b5590fc250dea9d288d43",
+   "shared_with_main": false,
+   "in_continuation": false
+  },
+  {
+   "id": "8cd0a092-2a33-4da1-8570-c0d655bcc693",
+   "created_at": "2026-11-11T16:15:07.737755+00:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "last_standing",
+   "early_naked_center": false,
+   "training_file_sha256": "19e33cf4ce71d70bf1e848185191961d39db119c827c7a7b486dc0cf368da422",
+   "shared_with_main": true,
+   "in_continuation": false
+  },
+  {
+   "id": "ce82f193-e74d-4774-9d94-bd9310bb063c",
+   "created_at": "2026-11-11T16:20:11.936591+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "082e604128d9da2bb9175747586f12ac6bee4dc75b536e1c07f632118f403a07",
+   "shared_with_main": false,
+   "in_continuation": false
+  },
+  {
+   "id": "ec263256-267e-4067-a45b-2ce9565a3249",
+   "created_at": "2026-11-11T16:25:04.636316+00:00",
+   "place": 1,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "ee64feaa194a7f34d2184ddb127c130a049219be039c42cc93071eefe6da6088",
+   "shared_with_main": false,
+   "in_continuation": false
+  },
+  {
+   "id": "ca5d3c03-af44-479a-a8e7-a59787cde6b3",
+   "created_at": "2026-11-11T16:30:09.085845+00:00",
+   "place": 2,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "e348dcdb5b221ee0eef180536265966f201284bdaff162d00ade6d48d9ae1bb6",
+   "shared_with_main": false,
+   "in_continuation": false
+  },
+  {
+   "id": "b1a54516-0228-45f8-8e57-e19aa231fc82",
+   "created_at": "2026-11-11T16:35:06.529898+00:00",
+   "place": 4,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "cf69a3a86880d1c256c645ceeb4223a4e1cf60c74d08b9e323e153ded214348d",
+   "shared_with_main": false,
+   "in_continuation": false
+  },
+  {
+   "id": "455fa032-adbf-4da4-9fbb-917c5585a1fd",
+   "created_at": "2026-11-11T16:40:08.870156+00:00",
+   "place": 3,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": true,
+   "training_file_sha256": "e3a5a80d3cac10f861c690b1907252f725c002a4f1f2bb7737af7f2d8a3868ef",
+   "shared_with_main": false,
+   "in_continuation": false
+  },
+  {
+   "id": "b56b78a2-527c-4df3-96a0-ba67e993b0f9",
+   "created_at": "2026-11-11T16:45:06.439441+00:00",
+   "place": 3,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "8ae80c7932ce0102d5bd7a2e004c6d3a902059d578a6875d82edfd8a2529fc58",
+   "shared_with_main": false,
+   "in_continuation": false
+  },
+  {
+   "id": "4765d36c-39e5-4bf6-abbf-8e9ef9f83f2a",
+   "created_at": "2026-11-11T16:50:13.445384+00:00",
+   "place": 3,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": true,
+   "training_file_sha256": "6c0ee229b2c8f5366b8783dc19648ad18df4c1c38759f6c9c2ed1c6409927a68",
+   "shared_with_main": false,
+   "in_continuation": false
+  },
+  {
+   "id": "8aad2fe4-3d05-46fe-beee-8688cb3fc8c9",
+   "created_at": "2026-11-11T16:55:07.604094+00:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "fallback_or_timeout": false,
+   "outcome_reason": "time_limit",
+   "early_naked_center": false,
+   "training_file_sha256": "7afbba04399d653d6a64908d6d5e3bc835e7b6425c721927ef6ec8b97d6a46ae",
+   "shared_with_main": false,
+   "in_continuation": false
+  }
+ ]
+}
