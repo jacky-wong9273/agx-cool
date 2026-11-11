@@ -1,0 +1,2759 @@
+{
+ "kind": "tank_test_v6_continuation_slices",
+ "cycle": "2026-11-11 16:00 HKT",
+ "gate_file_edited": false,
+ "gate_file": "docs/tank/release/sc45_main_candidate.json",
+ "gate_sha256": "b69a89ee1313aca7975f7a3e24fbe32a5f6fd5d4649336eef654145bce217746",
+ "new_locked_score": false,
+ "live_improvement": false,
+ "posted": false,
+ "same_bytes_as_main_v9": true,
+ "version": {
+  "number": 6,
+  "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+  "source_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9"
+ },
+ "pre_tip": {
+  "lo": "2026-11-11T00:10:07.561242+00:00",
+  "first_id": "d3fa8d20-a527-4f8b-8714-d0bbca9a3a24",
+  "last_id": "5893ae75-630b-474a-af90-18348fbb20f9",
+  "last_created_at": "2026-11-11T01:40:09.234322+00:00",
+  "n": 19,
+  "places": {
+   "1": 6,
+   "2": 5,
+   "3": 2,
+   "4": 6
+  },
+  "mean_place": 2.4210526315789473,
+  "early_naked": 2,
+  "G0": "PASS",
+  "G1": "NOT YET",
+  "G2": {
+   "order": "newest-first; sc1 drawn before test; scale is the MAIN career fit s=1175",
+   "contemporaneous_sc1_n": 19,
+   "sc1_rating": 2000,
+   "test_rating": 2560,
+   "lb90_sc1_minus_test": {
+    "seed7": -1430,
+    "seed11": -1540
+   },
+   "lb90_test_minus_sc1": {
+    "seed7": -220,
+    "seed11": -260
+   },
+   "block_condition_met": false,
+   "locked_score": false,
+   "note": "n is 19. This is not a new locked first-score of sc45_main_candidate.json."
+  },
+  "G3": {
+   "n": 19,
+   "v7_rating": 2120,
+   "test_rating": 2560,
+   "lb90_v7_minus_test": {
+    "seed7": -1110,
+    "seed11": -1150
+   },
+   "decision": "NOT YET",
+   "note": "Rule B's sample-size clause is n >= 50. The point is above v7 and the bound of (v7 - test) is below 0. The slice stays NOT YET."
+  }
+ },
+ "post_tip": {
+  "first_id": "9d9c654d-f490-45b3-b4a9-710971652539",
+  "first_created_at": "2026-11-11T01:45:04.857078+00:00",
+  "last_id": "6b62a392-50e0-4e3e-9c9b-eb5b863240c2",
+  "last_created_at": "2026-11-11T08:00:09.424070+00:00",
+  "n": 76,
+  "places": {
+   "1": 12,
+   "2": 20,
+   "3": 23,
+   "4": 21
+  },
+  "mean_place": 2.6973684210526314,
+  "early_naked": 13,
+  "G0": "PASS",
+  "G2_scored": false,
+  "note": "Same source hash as contemporaneous MAIN sc45 version 9. G2 against post-tip MAIN is not a promotion gate and is not live-improvement evidence."
+ },
+ "after_freeze_G0": "PASS on the hashed succeeded jobs. A queued job 12abe6b0-7f29-41d0-9a8f-d61a3a869b98 at 2026-11-11T09:05:05.009381Z was not a succeeded export.",
+ "jobs": [
+  {
+   "slice": "pre_tip",
+   "id": "d3fa8d20-a527-4f8b-8714-d0bbca9a3a24",
+   "created_at": "2026-11-11T00:10:07.561242+00:00",
+   "place": 3,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "600fc954f74e09b5de719fa0b0ac7a0862ee779ea4e749483e985061ed9521bf",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "7952d87f-8eed-4f0a-a89b-312d732f95e6",
+   "created_at": "2026-11-11T00:15:05.156945+00:00",
+   "place": 1,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "b0310d8680e877c12aaf567424dce7d972897244da6ed7af0c51110d87466161",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "5de99264-ee0d-4d3e-9f43-c48411ae1cf2",
+   "created_at": "2026-11-11T00:20:08.854941+00:00",
+   "place": 2,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "c00643596470eacbedb56bc8a581588d83a2dc277a6645f840c2f2650fb32d99",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "14c798bc-27d7-4cad-8676-eeaa14ecbe09",
+   "created_at": "2026-11-11T00:25:05.037093+00:00",
+   "place": 1,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "0275f07c45ca0bb10f3c798e861d885533b8bd3a02715e6288dcc69a7c986c46",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "9fc7c281-5ab4-47a8-afbe-95b7a8cb8ce8",
+   "created_at": "2026-11-11T00:30:07.125279+00:00",
+   "place": 2,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "4df08d42a52b154cf01a01c509d70826327dd5aa49d8369d033b57f4f3cf91c1",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "6b529cb9-ec2e-47e5-9f42-86861b5d5d7b",
+   "created_at": "2026-11-11T00:35:04.843775+00:00",
+   "place": 4,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "4cd07187cb83de8518399d7381d64c6f7f6de3b3f2cfb042862cd26fb0074be3",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "6fdc4f99-8220-4dea-9e1f-4ab3c73875be",
+   "created_at": "2026-11-11T00:40:09.283818+00:00",
+   "place": 4,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "9be04e5ab3f0a502aab0104762407a84fb13c90dc798d303af3ad6a4b9185b4c",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "fbed9578-10fd-4f44-80e9-bbeb6dd4c85d",
+   "created_at": "2026-11-11T00:45:04.980227+00:00",
+   "place": 2,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "9c3b68711f7d0146d316637b92197e65b80c1c44ffb547ea211ea5ec12183c2c",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "bb75186a-ea86-4715-bb90-3474bdc7cd2e",
+   "created_at": "2026-11-11T00:50:09.781049+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "a362c5aeb85e4bfd3dceeb8a39e1911f11bfb9e3a31175eef78a4963dea9074b",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "ad87122f-c28a-4f83-bc8e-e0b1c2fa85d6",
+   "created_at": "2026-11-11T00:55:05.408231+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "5a7b17d7e193cb3189c22798f3363228f1ca67d91f9669e2c50bc05f9dce22ca",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "da6b9c90-4077-4d77-a1fb-e95d4c89a162",
+   "created_at": "2026-11-11T01:00:08.797464+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    14,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "2966953da00983a5780ecfda3e1b246637c39b0b11c3b2e6f51b9e51e4452561",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "d1f63c53-44f1-4d5d-840c-5e02823f03f7",
+   "created_at": "2026-11-11T01:05:05.305928+00:00",
+   "place": 1,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "0d0a0956d6068dc91856625efa6d770129a3b47e0c2cd5d7fc9343dbef6f2a89",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "03d26ed3-427b-4fe4-ba3f-4b31fb3e24f4",
+   "created_at": "2026-11-11T01:10:07.236817+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "0c23b4a9b9f736e3d62be0d58d6f06c5a05004e4b4b9b9b3e7a2d75ba77637b6",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "104aadb4-ec1c-48e2-afc0-f0fcbb3cc8ed",
+   "created_at": "2026-11-11T01:15:05.407942+00:00",
+   "place": 2,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "ac946c459a08b6dc62ca4e77fa46c88210b0bd8ce4f0561b8a1652a8fe2c5d8c",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "88c9cdb2-7f8d-466c-92d3-e5e8c9ef195d",
+   "created_at": "2026-11-11T01:20:07.304882+00:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    3,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "de4021827abbb327eb582ac09edaeca2c98c05ec73515616115e8b118f041a1a",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "70252919-b667-4531-b3e9-b0176be5561a",
+   "created_at": "2026-11-11T01:25:05.276246+00:00",
+   "place": 2,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "6cef1ff6009901332443640111abf63be38360c1f95413cdddcef58c78c6634d",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "df5cdbd6-efe3-498f-ab49-8c2eab887514",
+   "created_at": "2026-11-11T01:30:09.184505+00:00",
+   "place": 1,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "587414a8983acca629131c6b3b6af126ae8ed8c5d7a2b0d456e8fc47702f6214",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "dd594731-a793-40db-8546-65134fd59a60",
+   "created_at": "2026-11-11T01:35:05.176051+00:00",
+   "place": 1,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "3e4712f65ad7b967173e336d2badf1f5e29567ad0932642dd78cc780429cb6b5",
+   "in_rate_window": true
+  },
+  {
+   "slice": "pre_tip",
+   "id": "5893ae75-630b-474a-af90-18348fbb20f9",
+   "created_at": "2026-11-11T01:40:09.234322+00:00",
+   "place": 1,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "5c1fd1812b0ac3b5222016a6af29fd21695d8e6d1a911169d1daf7d7c3b2468e",
+   "in_rate_window": true
+  },
+  {
+   "slice": "post_tip",
+   "id": "9d9c654d-f490-45b3-b4a9-710971652539",
+   "created_at": "2026-11-11T01:45:04.857078+00:00",
+   "place": 4,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "ca52681a04007561cbe1d0fa6fe5fe31a0c7d90b35031e9753e70515acc6bd3d",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "d04e2c59-01ec-44cb-b140-ecbc6679c2bd",
+   "created_at": "2026-11-11T01:50:07.843634+00:00",
+   "place": 2,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "4d48154edb4cd19586c70aec08951f852b1656c3d71cd0a6c9128aa71827dde2",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "df0d4a9a-3386-483f-8663-0ccfd2d8786b",
+   "created_at": "2026-11-11T01:55:05.167162+00:00",
+   "place": 3,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "8b6cf2578987a2daa3b7e9fb209c54869ab334ae224f0e889a8a47d314b476c1",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "9d4b0956-776a-458c-b487-a18a2bead948",
+   "created_at": "2026-11-11T02:00:08.189334+00:00",
+   "place": 2,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "b1845932b001c76185cf4ec4f664fdec5b50c1d731bd775b1adb5332e329ab57",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "4d36238b-d2ca-4e95-b191-74bb4d6a29e0",
+   "created_at": "2026-11-11T02:05:04.954096+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "a8bdaaeeae56b08637486eda05a6730fab87a4ed8c858418c0c0561e0f440201",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "1fcc1e6a-0f5d-4c93-ab0d-de8bb9614d8e",
+   "created_at": "2026-11-11T02:10:07.873803+00:00",
+   "place": 1,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "cffce0391bb5102bd7eb5d93197ae8f0de5b70ff6f9adc345f8cb8716c62bb0c",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "75e6beda-ed2e-48ea-9b14-375d3d4b9483",
+   "created_at": "2026-11-11T02:15:05.699642+00:00",
+   "place": 3,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "08a81cc93a5d8b0501928730bfcafd534c2b43ec04cdfaf53592503a65823a1a",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "d878d65b-5d06-4f6a-bd8f-57b4e27e6f76",
+   "created_at": "2026-11-11T02:20:07.454761+00:00",
+   "place": 1,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "34717cea3ba6a89a22bef2ed0bcbb7bcbb8e355c612b70219fbfb68ed614499b",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "6613f703-c64b-44fb-8387-274086b50e53",
+   "created_at": "2026-11-11T02:25:06.441942+00:00",
+   "place": 1,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "7d58ba51b9e70f502ae29d987e6f81f91336d148217d1405f0e6943fbcc58726",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "c08286a8-ec87-40ef-980d-e4e2ea412102",
+   "created_at": "2026-11-11T02:30:07.923985+00:00",
+   "place": 2,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "18242596f045e988b9221150bf791467a7637700047e6bdee17bfb01f8a64727",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "35c23810-aae1-4213-a40c-baf6c37fe138",
+   "created_at": "2026-11-11T02:35:06.810725+00:00",
+   "place": 1,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "9de128a9aefb09c45a506c05f8ed346d69a6bf57777038c552753761914a7c65",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "afda8368-785d-4eae-b03e-58f8713f3141",
+   "created_at": "2026-11-11T02:40:10.260631+00:00",
+   "place": 3,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "4af595af17bb310427aa1a07a25584e2471a64cc5994ee94f7f642583aae69b8",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "c1219057-958f-45ae-af1a-2a4cf3b99054",
+   "created_at": "2026-11-11T02:45:05.820754+00:00",
+   "place": 3,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "8cc9e86c43aaf8cff2c843b465d674a0fd68199b033053584bc4bacb630ec763",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "da840ed4-1fa1-4e1a-a37d-6592a44e8afc",
+   "created_at": "2026-11-11T02:50:10.882658+00:00",
+   "place": 3,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "3f1ce2864ac79a9772e4cd970b7c91fbe3363c02f47ab0dd8d909baf4285fb0b",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "b775c8cc-482d-46e0-a061-140e99701f25",
+   "created_at": "2026-11-11T02:55:05.446202+00:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "9a3960568be75a2f3182756326e1de3be3b89e7bfda2a14deece009ad76a8996",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "649dbfd9-8b3e-4cf6-9ae0-e8ac0e7c0b72",
+   "created_at": "2026-11-11T03:00:10.185274+00:00",
+   "place": 3,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "07690c78ce1876e2eab56931db2363f148bb4d8cfa8fd4789d4e3cfd17ca34fb",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "564c7475-f80b-471f-86c3-a97bc4d70adb",
+   "created_at": "2026-11-11T03:05:05.322168+00:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "1ac1377d13094382ce7cf83ffb64ad976054bb8f014c035cae26186a4682c9e0",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "e761d9a6-4a2c-4a7b-aa18-e8d4116a84c2",
+   "created_at": "2026-11-11T03:10:10.400895+00:00",
+   "place": 2,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "9bcf677b76261cbff74cd8d12d4da22283b2592735aa6984bdb87e419525e3d1",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "842e2634-395d-4223-9061-4fdfb7d50b32",
+   "created_at": "2026-11-11T03:15:05.688643+00:00",
+   "place": 1,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "4d866ca17a1f25956f1b606a5a35af7f98a38a496cacdb2fae46c216086be303",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "89d7c903-d5ba-4185-b344-ca8bc1a54369",
+   "created_at": "2026-11-11T03:20:09.376952+00:00",
+   "place": 3,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "67386fbe3aa6ae753ff363a322909d3fb2ab8eea45b03010531cce864aa57472",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "28792e6d-17fd-4160-9d44-0eb12c2deda1",
+   "created_at": "2026-11-11T03:25:05.367602+00:00",
+   "place": 3,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "f50d0d3ebf89fc2a89bbcaf062eb31dfd02a2b54caa06660d4962d2a01935fa9",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "6c55a312-70aa-409b-a44c-79a778df2f41",
+   "created_at": "2026-11-11T03:30:07.807574+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "a0c997805e21d14beca01f3eac79d77c55530a3b8c46953888490c62632d01f3",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "16cc9251-7b6e-44fb-9328-f94ffb6ff7d7",
+   "created_at": "2026-11-11T03:35:05.969835+00:00",
+   "place": 2,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "943e100af7a2c282796e8b3e90989c7bda879a759450dc7d824963bf7e6e5728",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "2706cfda-5a5c-41b8-8944-c518f6dc0b71",
+   "created_at": "2026-11-11T03:40:07.943510+00:00",
+   "place": 3,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "b6741f500daa907b641b7d7119e5f23e3e02aa21f690a872296ae5c7640e5a5c",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "0c3a8260-73bb-4f0c-bbe2-f88dbe2be408",
+   "created_at": "2026-11-11T03:45:06.427315+00:00",
+   "place": 4,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "d79e6d91df81198e67ddfce453acc33e8c1a4bed2ca22563073e4476b6c790eb",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "2650f3c7-7912-4155-a2b8-e3e1d9e78283",
+   "created_at": "2026-11-11T03:50:09.081154+00:00",
+   "place": 4,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "eb333d42abd5896eedf97f16aa7e81fb55917a93a51a67721f6f9090683c45a3",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "1f0fcbc8-512a-405e-b340-d501fc983647",
+   "created_at": "2026-11-11T03:55:05.929868+00:00",
+   "place": 2,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "303cdd3d2cec7e3f63b85b10ff70016dea2f2de9d39b60a2735177d5c14c99c9",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "c90c3b4b-bd2c-4fdb-bcc1-c3eda30e7e61",
+   "created_at": "2026-11-11T04:00:09.975822+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "2af5f8b65b9b868f954761e25c71eb8ac2884d0a1c73e95c5d08ca30b6b949ed",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "3794475a-a4c3-482d-b695-b70d1a3c622d",
+   "created_at": "2026-11-11T04:05:05.551617+00:00",
+   "place": 1,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "8a22677a06ee16e3a6334b1e4d2ef6f1777758097e0bb29a90fd814f24f8388e",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "573ffd87-f8ab-4ee3-8514-6949867c9ab6",
+   "created_at": "2026-11-11T04:10:08.500917+00:00",
+   "place": 2,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "d2e18668bd9bd41a0b058d07ff9149929c2da50bda861501df3e8106463b74ac",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "92319917-d5c7-4cbc-b18e-0b2b745fea63",
+   "created_at": "2026-11-11T04:15:05.426234+00:00",
+   "place": 1,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "10fd0aac75b43886b6d91c2a9237d29e09d5dfe16a9d0296b55293a4c933f63d",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "e7a1fc61-5b9e-40d6-b683-40bb57f27704",
+   "created_at": "2026-11-11T04:20:10.025407+00:00",
+   "place": 1,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "8d46e2c9490d438430188b018e8766451651120e28c798c6e913c9ae694f5a4c",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "63499158-0290-498a-a450-fff4cc8877fe",
+   "created_at": "2026-11-11T04:25:05.499470+00:00",
+   "place": 2,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "299ab3095d98542a4cd1643b7b4ea5347d8dc7f1f5b095cc6a28dff94730f110",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "8f6e8631-8f6e-4d6f-913b-adb99b8cb061",
+   "created_at": "2026-11-11T04:30:08.343304+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "c016293b295a45600dd86690e754e0a72c98f8c214ae1b381b74eea7c4434d6f",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "6c3ed756-8ca9-4360-aae9-2eb9c3fbaeca",
+   "created_at": "2026-11-11T04:35:05.455618+00:00",
+   "place": 4,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "2c743743062375f528c0567e29b19486d8b17b7c1b9c256dd8d80f681c2d4903",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "b0c65180-754c-4890-8d5a-abc547652c93",
+   "created_at": "2026-11-11T04:40:10.044821+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "bdea489b4dbd329776e28361478395c0509340dd7af0398bca64f748a3907602",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "77baa526-e034-4536-af7f-e064697a8ca0",
+   "created_at": "2026-11-11T04:45:05.301886+00:00",
+   "place": 1,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "bf4b891c75696e33df4908c108b149da65237e58807d4c58876555978675beeb",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "44dd9da5-be00-4751-a13b-edc89ebe1466",
+   "created_at": "2026-11-11T04:50:09.860155+00:00",
+   "place": 4,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "7bf7481ae11c012c0214410a2b1f4a397716b44761e787592959fbf04908d871",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "cd2bcd55-64be-4db2-9055-c63f63ef5088",
+   "created_at": "2026-11-11T04:55:05.947191+00:00",
+   "place": 2,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "33167b186bc70a428fd32295648329e61bf9e0dcf7d10d505c9f2a24c3d9ed2d",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "410a0d6a-e7b4-4669-ab89-28a8bf347d99",
+   "created_at": "2026-11-11T05:00:09.415865+00:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "73412a535ff6efaa9bb969b802922497254fe9d1cf713e964a5990b56fff82ca",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "61c89798-eb30-42eb-ba89-fef84bc92f44",
+   "created_at": "2026-11-11T05:05:06.246697+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "54d37a4674e8d31afc6c0518e39c3efd4786bf21c021bb4f3789fc8cc3e540f9",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "dbec37a5-23e0-4d35-b082-fe8666e3ba1f",
+   "created_at": "2026-11-11T05:10:07.792874+00:00",
+   "place": 2,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "55f8806a523f18edad24b25bc93a11c39e17abd71f83d28e828e8f3d5d877536",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "f9bb292e-37fe-4402-b18e-bf7e6ce33913",
+   "created_at": "2026-11-11T05:15:05.817566+00:00",
+   "place": 2,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "3f2faa30925790bc900963a74d558e49f68a59d848b896475c78521f718ec7a5",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "0bccd0ea-a3d6-46ea-811d-03cf2403c6c0",
+   "created_at": "2026-11-11T05:20:07.770157+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "b9f4e31278ab561c6c18525ab6ac6fbea98f39e34582fe3a16d79964463a6999",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "cc46f1a0-ce43-4ca9-b27d-1ee1e04b39a6",
+   "created_at": "2026-11-11T05:25:05.759046+00:00",
+   "place": 2,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "1faf3341a47ea62de5f234bd86630019a9184c051be9cde92bdbb37ef6b16f02",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "898a1afd-5557-4465-bac6-0239eca8b04f",
+   "created_at": "2026-11-11T05:30:09.062498+00:00",
+   "place": 4,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "160d93bceedc98ec39605d38b28c05b1de9b933dbffc8f3fb93877d99c40ee58",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "17a452d7-ab93-4651-bca8-0f08fa4e623a",
+   "created_at": "2026-11-11T05:35:05.796805+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "913cc65640a51c00d770d0252ee25c21b16e94435d14ffbe81868f49487d294d",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "b29e49b3-e557-4dde-bb78-0de5c9fadb74",
+   "created_at": "2026-11-11T05:40:10.132153+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "0b529e18d34ce9ffa584b8d5a8ebf831cd226f43629b5089093502c154920b74",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "481fb46e-6a7d-4be8-a743-de8e10347598",
+   "created_at": "2026-11-11T05:45:06.138332+00:00",
+   "place": 2,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "9a514d3ddcb8e8f40c79dae7d7534b8e254c4ac538903b59092db01382954630",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "4838bc6e-59fe-4dfb-b483-49811fa96021",
+   "created_at": "2026-11-11T05:50:08.784532+00:00",
+   "place": 1,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "c9024f5d219c51f188175c244c9dba4d7c6bcfb1242714d32a2ca049053f30e6",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "c0dc746f-7d45-4aa7-a912-85ae8858aa67",
+   "created_at": "2026-11-11T05:55:06.060326+00:00",
+   "place": 2,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "2637083948f7fdb8239e6dab5abcf52c9403bd51d8b2e0f2b988c5ef603a56f2",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "4704f82c-2a01-4fec-9794-68d82e2b8d7a",
+   "created_at": "2026-11-11T06:00:10.555102+00:00",
+   "place": 1,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "7e51a314c5af8d1f18b8e9379dc0e97fb861c7a5389432ace8f84e2de99cdd10",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "e9f3760d-7a47-4bb6-9cda-1db874fe25dc",
+   "created_at": "2026-11-11T06:05:06.574807+00:00",
+   "place": 2,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "9c8a0d5911d247fd7ebb2cfdb035d966ff220cf953eb1991f5e82001dde950d3",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "fd48bedd-57eb-4ad2-bb31-de29f183f9cf",
+   "created_at": "2026-11-11T06:10:08.738078+00:00",
+   "place": 4,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "4e9dd7d3a9bdfdcd6f6092ef0f29759a29eb8114e5e1cc118671aacf65ac9664",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "3c589d54-0d02-45e4-b0fa-9daefe4a22c5",
+   "created_at": "2026-11-11T06:15:06.473818+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "22cc7c098b0af33f372142e29e12e10f9f465feeaeb23ec797d56e18a33689f9",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "2900659b-992b-4e1c-a3ac-737256476160",
+   "created_at": "2026-11-11T06:20:08.481143+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "f257630c01d81950fe239fe34ef6f8c0eeddf56c34d7101a3fc9124f95323f04",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "a3973f23-152f-4140-876f-c76f3e13c7a3",
+   "created_at": "2026-11-11T06:25:07.743503+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "5deea039c277285467fcea67aea92dd6eb2788812c47d7a84358c98bc695c3b7",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "491b9091-1f59-4b63-ba3e-84bdfc54d788",
+   "created_at": "2026-11-11T06:30:09.675232+00:00",
+   "place": 2,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "8c6d1456f8dee91d146cc9b091fabad00546a2b1d3972213e4332cb1cd4070b0",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "8ae4f8df-aae7-43e2-8065-840e59796ead",
+   "created_at": "2026-11-11T06:35:08.926096+00:00",
+   "place": 3,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    7,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "1500a3077ea0f6ba79affcd342e430446ac20e3a49a68627b07989cffb7bebcd",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "de54312c-4a9e-4c29-8eb5-502a46c5efc6",
+   "created_at": "2026-11-11T06:40:07.362672+00:00",
+   "place": 3,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "4df93e7e116b9357526c12803f901f9a4c2958c11424ce1bbc2b17b1c889eed3",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "44a5b6c9-4bb7-428f-bf8a-dc1aea86a015",
+   "created_at": "2026-11-11T06:45:09.506753+00:00",
+   "place": 3,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "471eb8d6f7f3ebc01696bbc03b08f0705ba52c20be331115c6a3beb16a0cd05e",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "aa58d18a-01ad-4de5-aa09-5e4cf8742a77",
+   "created_at": "2026-11-11T06:50:18.799837+00:00",
+   "place": 4,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "7a382ffb5dfb4ea285c0f9bb589814a7afa072da67de3d4b099fdbd2ec50cd74",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "e9d2e331-5bea-454a-97e1-d645e36bb157",
+   "created_at": "2026-11-11T06:55:09.789263+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "1f0be669f8b54acffc82ebd84cbcf4ba33a9e808d39245a1fe9b71e618ebd81c",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "ef58f4f9-746b-40c6-8044-84bd8ef5b996",
+   "created_at": "2026-11-11T07:00:15.499819+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    58,
+    12,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "10d14a8643654a093b5c9c7bf16d3d05b56f69420b4b0bd967b7c59d7cb9be8d",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "360256c7-0ebe-47fd-9721-a5399346ccd3",
+   "created_at": "2026-11-11T07:05:06.875279+00:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "13a615b3dbe2992dee18075cea05566eac8e8ddfbbd50988d7e4e5e3e7761567",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "11b6b7c1-73b4-4967-af38-dc40eedecc3d",
+   "created_at": "2026-11-11T07:10:06.089612+00:00",
+   "place": 2,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "a0441eff9cdfccaba39f49ea5e5aca991b41d7cc3d316b95cee1b2508fc8ffe4",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "fd9b49f1-d879-4bd8-a508-6ce74bc35f22",
+   "created_at": "2026-11-11T07:15:07.889862+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "667bb7f388e14c954cbe090857bc3ec788eb39a2b46804cdee7446fd95ce2555",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "5ea50098-5304-4626-a8dd-e247e41455b6",
+   "created_at": "2026-11-11T07:20:05.833342+00:00",
+   "place": 3,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "e729317b82e63d0f0f6e341269b30ca9c7d56f27935ec262527167984923901f",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "0423275c-0825-4a82-b816-14315777d100",
+   "created_at": "2026-11-11T07:25:06.464221+00:00",
+   "place": 2,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "a4f64b63f5dd6d3114a15c2b8408b49f3fa5838d46c26942a3008c506c892ec7",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "f7c887e0-9fe4-4d29-9a1b-e9ab142ce1b4",
+   "created_at": "2026-11-11T07:30:08.691491+00:00",
+   "place": 1,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "80bf002fb47c21c3d2a45e09960d7d448de9ce87bc7916907e8ad3f5e3d4336c",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "a24b506e-63cc-495e-828f-0214699586f7",
+   "created_at": "2026-11-11T07:35:07.410475+00:00",
+   "place": 3,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "c4974d51bc987e0fd0608ea2cccf13d4b5228944ef51f79ffb395a799edb04b3",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "bef1a990-d5e9-4716-bbde-edac353bfcb9",
+   "created_at": "2026-11-11T07:40:08.841447+00:00",
+   "place": 3,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "80a3bc7900134128e78afa3d45af5ca91d9018231ed17fc3af827ad76123eb60",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "6161c993-6db4-415e-864c-a76daf4577ce",
+   "created_at": "2026-11-11T07:45:07.141014+00:00",
+   "place": 4,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "05adaf79f8c00d898c09902582d8e387d79b7c756abe9d2891e15d1234902749",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "cb49de37-39c7-4575-a443-e9f16d26dec3",
+   "created_at": "2026-11-11T07:50:08.554616+00:00",
+   "place": 2,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "8eacf729471c88d989e5e770aa17f8a385cfe371a019670eab018f791c769888",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "41b078f4-0c39-4fbe-a8b3-856af6260244",
+   "created_at": "2026-11-11T07:55:06.767914+00:00",
+   "place": 2,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "e4b8d74cc447bf8b0983c426565b8f7584914a140773a5a87460ae13e777a755",
+   "in_rate_window": false
+  },
+  {
+   "slice": "post_tip",
+   "id": "6b62a392-50e0-4e3e-9c9b-eb5b863240c2",
+   "created_at": "2026-11-11T08:00:09.424070+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "733840a50e5e6c009a77af753a75f3e8764715f13fb0e290d9f5338e2c0b01ae",
+   "in_rate_window": false
+  },
+  {
+   "slice": "after_freeze",
+   "id": "3fb22b0a-57dc-4b14-86a6-41eacb75b0ef",
+   "created_at": "2026-11-11T08:05:06.689481+00:00",
+   "place": 1,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "ba1ad142d4ac66d10628ec6e47b22087868330d45c008a122289566efdeb9927",
+   "in_rate_window": false
+  },
+  {
+   "slice": "after_freeze",
+   "id": "64c3d85d-65f4-4b19-89cf-b9a9494afeaf",
+   "created_at": "2026-11-11T08:10:11.346453+00:00",
+   "place": 4,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "5d4e4a315f048cf92cbcb4afa34f637690973c514c244486da237177eadef9d4",
+   "in_rate_window": false
+  },
+  {
+   "slice": "after_freeze",
+   "id": "81ad56c7-b0e4-4ed6-87f5-739306e1cc95",
+   "created_at": "2026-11-11T08:15:05.339443+00:00",
+   "place": 1,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "96d3747927599cf5ceda2bac5b79a6dac939c2472ff61bf3353fd83567258012",
+   "in_rate_window": false
+  },
+  {
+   "slice": "after_freeze",
+   "id": "ec638086-6934-4067-9dd0-b4e43f737e39",
+   "created_at": "2026-11-11T08:20:10.880791+00:00",
+   "place": 2,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "b6831a0e2a0f8d5b5115da9183b79ba1a5f229c2bc27719006fdc605b9fce11c",
+   "in_rate_window": false
+  },
+  {
+   "slice": "after_freeze",
+   "id": "e93e6366-2416-436a-b952-192c0c213af3",
+   "created_at": "2026-11-11T08:25:06.333202+00:00",
+   "place": 3,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "d6257c1fa70cc8bca72569c7a7933b97cc295275816c7fc694f32af58085c8fa",
+   "in_rate_window": false
+  },
+  {
+   "slice": "after_freeze",
+   "id": "c16b8b71-66ea-4518-9d06-3c0f603a2da1",
+   "created_at": "2026-11-11T08:30:08.104025+00:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "f0ba45a6df3410a5f3b78c10452f0fc6b6e9af12572b04992addffd672d60f64",
+   "in_rate_window": false
+  },
+  {
+   "slice": "after_freeze",
+   "id": "5cb3394a-8127-4ad4-9999-9b003120600f",
+   "created_at": "2026-11-11T08:35:05.955913+00:00",
+   "place": 3,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "f88a0c0870ea5128bc76691487304884a2c692e5639858b01610de7117b4edf2",
+   "in_rate_window": false
+  },
+  {
+   "slice": "after_freeze",
+   "id": "b3533199-345f-4e3d-8b7e-d1e7e5318877",
+   "created_at": "2026-11-11T08:40:07.829646+00:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": true,
+   "training_file_sha256": "45bf536711fa95592f4c7ddf524bbd37124cc6237982de918f1dc6532978ed13",
+   "in_rate_window": false
+  },
+  {
+   "slice": "after_freeze",
+   "id": "366570f8-872e-4c27-9a2b-c048aa2e9502",
+   "created_at": "2026-11-11T08:45:05.856393+00:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "2a49fc017f0e763c20827f74dd54e71c024b391f206da4ef62a47fea3a0897e1",
+   "in_rate_window": false
+  },
+  {
+   "slice": "after_freeze",
+   "id": "d49b56cd-5244-4ef0-9616-20a4fb6598c5",
+   "created_at": "2026-11-11T08:50:05.373728+00:00",
+   "place": 1,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": false,
+   "training_file_sha256": "d347e21004d50b75bc04f18f05e6f0ebff95593bd0d07755333fe943661771e1",
+   "in_rate_window": false
+  },
+  {
+   "slice": "after_freeze",
+   "id": "745d2004-086b-473b-b732-fae78d061f82",
+   "created_at": "2026-11-11T08:55:08.241051+00:00",
+   "place": 3,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "early_naked_center": null,
+   "training_file_sha256": "0a28f25a1cf66d33fc5cafd925356d5484f79c04a53e2b993f6f30692f8d8f47",
+   "in_rate_window": false,
+   "note": "Hashed after the test_rows snapshot. G0 fields are from the export. The early-naked flag was not recomputed for this row."
+  },
+  {
+   "slice": "after_freeze",
+   "id": "7339d2a5-3c46-47c3-b79f-71c3549907ca",
+   "created_at": "2026-11-11T09:00:08.062050+00:00",
+   "place": 4,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "version_id": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+   "speech": [
+    "sc45"
+   ],
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "early_naked_center": null,
+   "training_file_sha256": "c1b8311764bbb637cc2dab26cc70273a0ee82db1ae6373f764198684d1eca848",
+   "in_rate_window": false,
+   "note": "Hashed after the test_rows snapshot. G0 fields are from the export. The early-naked flag was not recomputed for this row."
+  }
+ ]
+}

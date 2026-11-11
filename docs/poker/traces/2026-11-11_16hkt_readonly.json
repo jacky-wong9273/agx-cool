@@ -1,0 +1,296 @@
+{
+ "kind": "poker_readonly_snapshot",
+ "cycle": "2026-11-11 16:00 HKT",
+ "mutation": false,
+ "tip": false,
+ "mbb_vpip_recomputed": false,
+ "v11_live": false,
+ "main_version": {
+  "number": 10,
+  "source_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "source_bytes": 1184992,
+  "created_at": "2026-10-26T08:08:42.275352+00:00",
+  "x_request_id": "b43ddc4941734b9b8e5a609ec483a41e",
+  "fetched_at": "2026-11-11T08:04:23.712385+00:00",
+  "matches_poker_runscript": true,
+  "code_hash_short": "9fb1d1cdee0b"
+ },
+ "main_v11": {
+  "http": 404,
+  "opening_x_request_id": "f91e8cacc08a4c6eaf800bc16c57368c",
+  "recheck_x_request_id": "d9889e30321f49099bb5ad1f523a7027",
+  "recheck_fetched_at": "2026-11-11T08:51:02.918418+00:00",
+  "message_en": "Not found.",
+  "live": false
+ },
+ "test_version": {
+  "number": 3,
+  "source_sha256": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+  "source_bytes": 895553,
+  "created_at": "2026-10-18T16:14:37.529573+00:00",
+  "x_request_id": "2692d586bf8743d096f2ed093bc9ed91",
+  "fetched_at": "2026-11-11T08:04:29.683207+00:00",
+  "code_hash_short": "799ebfe66d31"
+ },
+ "closing": {
+  "main": {
+   "rank": 242,
+   "rating": 1245.96,
+   "games": 4034,
+   "win_rate_percent": 28,
+   "x_request_id": "ab4ac5a3b80646ef901c3bb8a5963fad",
+   "fetched_at": "2026-11-11T08:37:52.455874+00:00"
+  },
+  "test": {
+   "rank": 251,
+   "rating": 1127.48,
+   "games": 3766,
+   "win_rate_percent": 3,
+   "x_request_id": "8f471d6909e84b0da5564e9d977d4956",
+   "fetched_at": "2026-11-11T08:37:53.543954+00:00"
+  },
+  "fifth": "梁文锋",
+  "fifth_rating": 2470.4,
+  "gap_main": 1224.44,
+  "board_fetched_at": "2026-11-11T08:37:40.589804+00:00",
+  "board_total": 275,
+  "board_first_page_x_request_id": "c3cf82edb6cc4cdbaf9804e7932470f5"
+ },
+ "opening": {
+  "main": {
+   "rank": 242,
+   "rating": 1239.84,
+   "games": 4031,
+   "fetched_at": "2026-11-11T08:03:23.433443+00:00"
+  },
+  "test": {
+   "rank": 250,
+   "rating": 1124.99,
+   "games": 3763
+  }
+ },
+ "queued_not_a_succeeded_export": [
+  {
+   "account": "main",
+   "id": "42562265-f51a-45be-9bf0-b147ee3bc800",
+   "created_at": "2026-11-11T09:10:01.801325+00:00",
+   "status": "queued"
+  },
+  {
+   "account": "test",
+   "id": "e6ad1c15-c86e-4795-85a2-a581965e1ea2",
+   "created_at": "2026-11-11T09:10:01.801325+00:00",
+   "status": "queued"
+  }
+ ],
+ "sample": [
+  {
+   "account": "main",
+   "id": "6432e4b1-6e4e-423b-bf68-86dfc2fecb75",
+   "created_at": "2026-11-11T09:00:01.712703+00:00",
+   "place": 6,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "fault_rows": 0,
+   "file_sha256": "c7d5c7b5ff869a498533ea7572704299ff11ae645b42bc66d43cef5d31dd8876",
+   "export_complete": true,
+   "schema": "agent-tournament.training-export.v2",
+   "x_page": "4f031ce1b5bc47d89793327a053b8192"
+  },
+  {
+   "account": "main",
+   "id": "fefd7448-385d-408f-aa60-1da063b7ee26",
+   "created_at": "2026-11-11T08:50:01.672040+00:00",
+   "place": 6,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "fault_rows": 0,
+   "file_sha256": "69ca136ce7e8282b2e50d4d1c2e29c1531c4afd905d942fe3d2833ddf814e011",
+   "export_complete": true,
+   "schema": "agent-tournament.training-export.v2",
+   "x_page": "4f031ce1b5bc47d89793327a053b8192"
+  },
+  {
+   "account": "main",
+   "id": "aa84c298-9e26-4363-b55f-8fd8647f8242",
+   "created_at": "2026-11-11T08:40:01.831807+00:00",
+   "place": 2,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "fault_rows": 0,
+   "file_sha256": "71cae38ea0b1eedbdf35e288c0d99e8681ebaf13a5e7519f890aecf8ce81d568",
+   "export_complete": true,
+   "schema": "agent-tournament.training-export.v2",
+   "x_page": "4f031ce1b5bc47d89793327a053b8192"
+  },
+  {
+   "account": "main",
+   "id": "49cb016f-3d8d-4872-b77b-b1a1f05e08d2",
+   "created_at": "2026-11-11T08:30:01.717927+00:00",
+   "place": 6,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "fault_rows": 0,
+   "file_sha256": "9c0ac206b49a700dd6b964c485097b3b3354ad85c2f2c9032e92674e7d628fb2",
+   "export_complete": true,
+   "schema": "agent-tournament.training-export.v2",
+   "x_page": "4f031ce1b5bc47d89793327a053b8192"
+  },
+  {
+   "account": "main",
+   "id": "2b85557d-2fef-4a69-9766-b31790d7262f",
+   "created_at": "2026-11-11T08:20:01.979115+00:00",
+   "place": 1,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "fault_rows": 0,
+   "file_sha256": "24f0367e1e22ad42521aa64b99ab9c8a3a2ffdc367c4b83d2e005b6e8e823945",
+   "export_complete": true,
+   "schema": "agent-tournament.training-export.v2",
+   "x_page": "4f031ce1b5bc47d89793327a053b8192"
+  },
+  {
+   "account": "main",
+   "id": "c37f8895-0221-4b37-a264-51c3c2456a50",
+   "created_at": "2026-11-11T08:10:01.999265+00:00",
+   "place": 2,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "fault_rows": 0,
+   "file_sha256": "290aab4ef01b26fbcbc1c6d8e691acb4aeb394060b977499389f247a800c5ef8",
+   "export_complete": true,
+   "schema": "agent-tournament.training-export.v2",
+   "x_page": "4f031ce1b5bc47d89793327a053b8192"
+  },
+  {
+   "account": "main",
+   "id": "da588015-f801-4680-8360-7a3d2db5cf57",
+   "created_at": "2026-11-11T08:00:01.854540+00:00",
+   "place": 1,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "fault_rows": 0,
+   "file_sha256": "0ec20e756773e3400b6dd98969ec9a6d1a41a066e957a020f72837328a096969",
+   "export_complete": true,
+   "schema": "agent-tournament.training-export.v2",
+   "x_page": "4f031ce1b5bc47d89793327a053b8192"
+  },
+  {
+   "account": "main",
+   "id": "97a65f3f-01b5-4227-8710-76f8f539bfba",
+   "created_at": "2026-11-11T07:50:01.837774+00:00",
+   "place": 1,
+   "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+   "fault_rows": 0,
+   "file_sha256": "8850fbf317659af8a4ee093f37bd601a8da05d109ab268471e0fe2e9fbb9d679",
+   "export_complete": true,
+   "schema": "agent-tournament.training-export.v2",
+   "x_page": "4f031ce1b5bc47d89793327a053b8192"
+  },
+  {
+   "account": "test",
+   "id": "bbb7aa13-a2ad-4bf4-9061-c157cd250da2",
+   "created_at": "2026-11-11T09:00:01.712703+00:00",
+   "place": 3,
+   "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+   "version_id": "a0b47e4f-f1d2-4e4e-8fab-b162dbaac57e",
+   "fault_rows": 0,
+   "file_sha256": "206f824ded975675e8a1e7ee79b45b683ba74f7a2b4cbc7d6046f7e2af9a65de",
+   "export_complete": true,
+   "schema": "agent-tournament.training-export.v2",
+   "x_page": "97da3ac58db6406fb17b2ffcec68cb65"
+  },
+  {
+   "account": "test",
+   "id": "4fe68fa3-e764-4d4f-b7ab-2dba0c63d9e5",
+   "created_at": "2026-11-11T08:50:01.672040+00:00",
+   "place": 4,
+   "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+   "version_id": "a0b47e4f-f1d2-4e4e-8fab-b162dbaac57e",
+   "fault_rows": 0,
+   "file_sha256": "af90311060c97713755785c895fde4738ee88aeda7ecec80dfde8b47e809f370",
+   "export_complete": true,
+   "schema": "agent-tournament.training-export.v2",
+   "x_page": "97da3ac58db6406fb17b2ffcec68cb65"
+  },
+  {
+   "account": "test",
+   "id": "aa84c298-9e26-4363-b55f-8fd8647f8242",
+   "created_at": "2026-11-11T08:40:01.831807+00:00",
+   "place": 5,
+   "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+   "version_id": "a0b47e4f-f1d2-4e4e-8fab-b162dbaac57e",
+   "fault_rows": 0,
+   "file_sha256": "94dfee2c50cd6bf269bb38ef68f3bb4291433cd89efb42dd6adca4b504744aba",
+   "export_complete": true,
+   "schema": "agent-tournament.training-export.v2",
+   "x_page": "97da3ac58db6406fb17b2ffcec68cb65"
+  },
+  {
+   "account": "test",
+   "id": "ad5eab2e-bed0-4190-8dcc-393f8bf06cd9",
+   "created_at": "2026-11-11T08:30:01.717927+00:00",
+   "place": 3,
+   "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+   "version_id": "a0b47e4f-f1d2-4e4e-8fab-b162dbaac57e",
+   "fault_rows": 0,
+   "file_sha256": "72b0b8e3d6a2c743d4db7dce44446854609127111217f7476522eab51acc5f31",
+   "export_complete": true,
+   "schema": "agent-tournament.training-export.v2",
+   "x_page": "97da3ac58db6406fb17b2ffcec68cb65"
+  },
+  {
+   "account": "test",
+   "id": "8c27f949-5be7-4535-abdb-03346ff8c283",
+   "created_at": "2026-11-11T08:20:01.979115+00:00",
+   "place": 3,
+   "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+   "version_id": "a0b47e4f-f1d2-4e4e-8fab-b162dbaac57e",
+   "fault_rows": 0,
+   "file_sha256": "1139d51338286fcb7d631620b1c377646118de6bfc3505bdd42d73c5cafaf7cc",
+   "export_complete": true,
+   "schema": "agent-tournament.training-export.v2",
+   "x_page": "97da3ac58db6406fb17b2ffcec68cb65"
+  },
+  {
+   "account": "test",
+   "id": "607e509a-1018-4246-9dbf-5027f5bdbea7",
+   "created_at": "2026-11-11T08:10:01.999265+00:00",
+   "place": 3,
+   "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+   "version_id": "a0b47e4f-f1d2-4e4e-8fab-b162dbaac57e",
+   "fault_rows": 0,
+   "file_sha256": "c234f96cf4f3fb94bd4b1b425b40d7e866e4ebc6eae6b62243627be3833fa136",
+   "export_complete": true,
+   "schema": "agent-tournament.training-export.v2",
+   "x_page": "97da3ac58db6406fb17b2ffcec68cb65"
+  },
+  {
+   "account": "test",
+   "id": "248ac74b-0bf6-437f-86ce-575eac43550e",
+   "created_at": "2026-11-11T08:00:01.854540+00:00",
+   "place": 5,
+   "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+   "version_id": "a0b47e4f-f1d2-4e4e-8fab-b162dbaac57e",
+   "fault_rows": 0,
+   "file_sha256": "b317f346b277f6815c32ee8db91f68b6300339f20a4d00dc34c26c51080a7e7e",
+   "export_complete": true,
+   "schema": "agent-tournament.training-export.v2",
+   "x_page": "97da3ac58db6406fb17b2ffcec68cb65"
+  },
+  {
+   "account": "test",
+   "id": "21950b6e-6993-4fa7-acb2-266332278c40",
+   "created_at": "2026-11-11T07:50:01.837774+00:00",
+   "place": 5,
+   "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+   "version_id": "a0b47e4f-f1d2-4e4e-8fab-b162dbaac57e",
+   "fault_rows": 0,
+   "file_sha256": "cf3cfd377bcb538237d0104e0c84e2aa0790e5139b67501331f520acc7962397",
+   "export_complete": true,
+   "schema": "agent-tournament.training-export.v2",
+   "x_page": "97da3ac58db6406fb17b2ffcec68cb65"
+  }
+ ]
+}

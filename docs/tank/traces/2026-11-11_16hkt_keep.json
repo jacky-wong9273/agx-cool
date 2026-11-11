@@ -1,0 +1,671 @@
+{
+ "kind": "tank_sc45_v9_first_window_keep",
+ "cycle": "2026-11-11 16:00 HKT",
+ "observed_close_hkt": "2026-11-11T16:37:52+08:00",
+ "last_hash_check_hkt": "2026-11-11T17:05:07+08:00",
+ "parent_main_at_start": "f0855408ad73dc032d2a6f0aaf3743c7322787aa",
+ "origin_main_after_the_rate": "f0855408ad73dc032d2a6f0aaf3743c7322787aa",
+ "origin_main_note": "Fetched after the bootstrap. origin/main was still f0855408ad73dc032d2a6f0aaf3743c7322787aa. This branch was not rebased.",
+ "rule_lock_commit": "210f71aec1e94a06f75c64d99e8a97faf253ff5f",
+ "rule_lock_file": "docs/tank/traces/2026-11-11_16hkt_rule_lock.json",
+ "decision": "KEEP",
+ "rule_s": "NOT YET",
+ "final_assessment_of_the_tip": false,
+ "decided": true,
+ "tip_change": false,
+ "submitted": false,
+ "posted": false,
+ "rollback_submitted": false,
+ "poker_mutation": false,
+ "weight_space": false,
+ "new_design_opened": false,
+ "sc51_opened": false,
+ "seed_registry_edited": false,
+ "stream_86000000_reserved_or_consumed_here": false,
+ "stream_85000000_reopened": false,
+ "runscripts_edited": false,
+ "gate_files_edited": false,
+ "live_improvement": false,
+ "why": "This is the first post-tip measurement of MAIN sc45 version 9. The fresh window from ce497e76 (2026-11-11T01:45:03.704816Z) through 3fc982a4 (2026-11-11T08:00:09.424070Z) has 76 hash-verified jobs. Every export source is 15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9, speech is sc45, version id is 03231d23-ffa2-44e5-bf8b-d2dca5f4105e, decision faults are 0, and our outcome faults are 0. Thirteen later succeeded jobs, through 129a6f8a at 2026-11-11T09:05:07.186687Z, hash the same way and sit outside the bootstrap. The isolated point rating is 2830 against refit v7 at 2120. The one-sided 90% lower bound of (v7 - fresh) is -1140 on seed 7 and -1120 on seed 11. n is at least 50, the point rating is above refit v7, and both bounds are below 0, so Rule B does not fire. KEEP. Rule S is NOT YET: n is 76, short of 100, about six hours after the tip. The informational bound of (sc1 reference - fresh) is -900 and -880. That bound is not a scored pass, and this cycle does not treat KEEP as a final assessment of the tip. No rollback trigger fired. Nothing was posted.",
+ "what": "Docs only. tank/runscript.js and poker/runscript.js were not edited. The locked sc45, sc43, and sc35 gate files were not edited. SEED_REGISTRY.json was not edited. MAIN and TEST were not tipped. No rollback was submitted. No dig was opened. Stream 86_000_000 was not reserved. Stream 85_000_000 was not reopened. Open pull requests were left open. sc51 stays parked. This window did not isolate one clean contrast.",
+ "rule": {
+  "locked_before_the_rate": true,
+  "lock_commit": "210f71aec1e94a06f75c64d99e8a97faf253ff5f",
+  "fired": false,
+  "rule_b": "does not fire",
+  "rule_s": "NOT YET",
+  "clauses": {
+   "hash_or_fault_or_fallback_or_timeout": false,
+   "n_at_least_50": true,
+   "point_below_refit_v7": false,
+   "v7_minus_fresh_lb_above_0_both_seeds": false,
+   "rule_s_n_at_least_100": false
+  },
+  "after_freeze_included_in_the_hash_clause": true,
+  "after_freeze_included_in_the_bootstrap": false
+ },
+ "fresh_window": {
+  "lo_inclusive": "2026-11-11T01:45:03.704816+00:00",
+  "first_id": "ce497e76-c342-44f6-bb82-b3a3fc6e3b4c",
+  "hi_inclusive": "2026-11-11T08:00:09.424070+00:00",
+  "last_id": "3fc982a4-b991-4b38-9bdb-fa2a0bd15ae8",
+  "n_succeeded_in_rate": 76,
+  "ordinals_in_rate": [
+   1,
+   76
+  ],
+  "ordinal_meaning": "First version-9 series. These ordinals do not continue the sc1 career. The sc1 career ends at ordinal 1394 on c3a35b49.",
+  "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+  "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+  "places": {
+   "1": 26,
+   "2": 19,
+   "3": 18,
+   "4": 13
+  },
+  "mean_place": 2.236842105263158,
+  "longest_succeeded_gap_seconds": 309.293084,
+  "gap_endpoints": [
+   "1ccea965-dd80-4e57-a414-725f1a12e13e",
+   "9f78f9ee-437e-4485-802d-131f4794ddf9"
+  ],
+  "gaps_over_360_seconds": [],
+  "outcome_reasons": {
+   "time_limit": 46,
+   "last_standing": 30
+  },
+  "missing_opponent_ratings": 0,
+  "our_outcome_fault_jobs": [],
+  "opponent_outcome_faults_our_seat_zero": [
+   {
+    "id": "d12d6906-5a6f-4828-85cb-af31f92a3120",
+    "place": 3,
+    "seat": 1,
+    "faults": [
+     0,
+     0,
+     0,
+     12
+    ]
+   }
+  ]
+ },
+ "residual_sc1": {
+  "lo_inclusive": "2026-11-11T00:10:07.561242+00:00",
+  "first_id": "5feb0e04-916d-4bfe-91e6-88866650e5db",
+  "hi_inclusive": "2026-11-11T01:40:06.761458+00:00",
+  "last_id": "c3a35b49-ad86-48e4-82ed-7134da97931c",
+  "n": 19,
+  "ordinals": [
+   1376,
+   1394
+  ],
+  "source_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+  "speech": [
+   "sc1"
+  ],
+  "places": {
+   "1": 4,
+   "2": 5,
+   "3": 3,
+   "4": 7
+  },
+  "mean_place": 2.6842105263157894,
+  "c3a35b49_stayed_version_8": true,
+  "prior_nine_file_sha_match": true,
+  "tail_1d20d234_file_sha256": "461514f475ecb8e52cc3e085cd76741d470ef19b8e6476b32319413d340c09f1",
+  "tail_1d20d234_matches_08hkt": true,
+  "note": "These 19 jobs complete the sc1 reference. They are not sc45 evidence.",
+  "opponent_outcome_faults_our_seat_zero": [
+   {
+    "id": "63c8f0d4-52ff-4843-b30d-db7010a2a55f",
+    "place": 2,
+    "seat": 1,
+    "faults": [
+     5,
+     0,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "rule_s_reference": {
+  "n": 200,
+  "first_id": "36cb4e24-65f9-424a-a525-e371324d3f3b",
+  "first_created_at": "2026-11-10T09:05:08.049513+00:00",
+  "last_id": "c3a35b49-ad86-48e4-82ed-7134da97931c",
+  "last_created_at": "2026-11-11T01:40:06.761458+00:00",
+  "mean_place": 2.515,
+  "rating": 2270,
+  "hash_note": "The 19 residual jobs were hash-verified this cycle. The preceding 181 sit inside the 00hkt and 08hkt hash-verified sc1 windows. The reference starts at 2026-11-10T09:05:08Z, inside the 00hkt window. This cycle re-downloaded 1d20d234 and the nine jobs the 08hkt cycle had hashed after its freeze. Those file sha256 values match."
+ },
+ "rate": {
+  "module": "tank.scripted.live",
+  "commit": "33e3171002a154a945d362228be1a3d98d2f07d5",
+  "live_py_diff": "empty",
+  "jobs": 1595,
+  "pairs": 9569,
+  "scale_s": 1175,
+  "board_fetched_at": "2026-11-11T08:37:27.216391+00:00",
+  "board_entries": 301,
+  "board_rated_names": 297,
+  "duplicate_names": [
+   "test1",
+   "baseline",
+   "test2",
+   "Kenny && DSH"
+  ],
+  "duplicate_note": "live.py keeps the later row. The fresh window faces none of those names.",
+  "bootstraps": 300,
+  "seeds": [
+   7,
+   11
+  ],
+  "draw_order": "v7 then fresh, created_at ascending",
+  "v7": {
+   "n": 50,
+   "mean_place": 2.38,
+   "rating": 2120,
+   "ci90_seed7": [
+    1690,
+    2620
+   ],
+   "ci90_seed11": [
+    1690,
+    2560
+   ]
+  },
+  "fresh": {
+   "n": 76,
+   "mean_place": 2.236842105263158,
+   "rating": 2830,
+   "ci90_seed7": [
+    2470,
+    3220
+   ],
+   "ci90_seed11": [
+    2530,
+    3200
+   ]
+  },
+  "point_fresh_minus_v7": 710,
+  "lb90_v7_minus_fresh": {
+   "seed7": -1140,
+   "seed11": -1120
+  },
+  "lb90_fresh_minus_v7": {
+   "seed7": 210,
+   "seed11": 290
+  },
+  "cli_seed7_matches": true,
+  "cli_note": "python3 -m tank.scripted.live rate --vs v7 reports the lower bound of (fresh - v7), which is +210. The decision bound is (v7 - fresh).",
+  "rule_s_block": {
+   "n": 200,
+   "rating": 2270,
+   "ci90_seed7": [
+    2080,
+    2490
+   ],
+   "ci90_seed11": [
+    2080,
+    2470
+   ],
+   "point_fresh_minus_sc1": 560,
+   "lb90_sc1_minus_fresh": {
+    "seed7": -900,
+    "seed11": -880
+   },
+   "lb90_fresh_minus_sc1": {
+    "seed7": 240,
+    "seed11": 280
+   },
+   "decision": "NOT YET",
+   "reason": "n is 76, short of 100. The bound is recorded and is not a scored pass."
+  },
+  "sensitivity": {
+   "s_1000": {
+    "v7": 2090,
+    "fresh": 2770,
+    "lb90_v7_minus_fresh": {
+     "seed7": -1040,
+     "seed11": -1030
+    }
+   },
+   "hold_2130": {
+    "lb90_2130_minus_fresh": {
+     "seed7": -1000,
+     "seed11": -960
+    },
+    "fraction_of_fresh_samples_at_or_above_2130": 1.0
+   },
+   "four_block": {
+    "v7": 2120,
+    "first50_sc1": 3480,
+    "first50_n": 50,
+    "first50_mean_place": 1.74,
+    "sc1_all": 2310,
+    "sc1_all_n": 1394,
+    "fresh": 2830,
+    "lb90_sc1_all_minus_v7": {
+     "seed7": -160,
+     "seed11": -180
+    },
+    "note": "Sensitivity only. The recorded first-50 gate stays v7 2120 versus sc1 3200. This board's first-50 rating does not replace it."
+   },
+   "duplicate_drop": {
+    "dropped_fresh": 0,
+    "dropped_v7": 6,
+    "v7_n": 44,
+    "v7_rating": 2060,
+    "fresh_rating": 2830,
+    "lb90_v7_minus_fresh": {
+     "seed7": -1330,
+     "seed11": -1210
+    }
+   }
+  }
+ },
+ "after_freeze_hashed_not_in_bootstrap": [
+  {
+   "ordinal": 77,
+   "id": "dae460f8-208d-4a23-a284-af9c445c9adb",
+   "created_at": "2026-11-11T08:05:06.689481+00:00",
+   "created_at_hkt": "2026-11-11T16:05:06.689481+08:00",
+   "place": 1,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "training_file_sha256": "aff538a358deacbcf26d3b5d86e6ab3f3488b6019da1f91ef0e6fbe1bdcd2a2e",
+   "training_file_bytes": 314245,
+   "early_naked_center": false,
+   "first_death_tick": 688,
+   "skillCd": 75,
+   "death_commands": "go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 78,
+   "id": "e9581452-6482-4d79-a596-35c0cf41a325",
+   "created_at": "2026-11-11T08:10:11.346453+00:00",
+   "created_at_hkt": "2026-11-11T16:10:11.346453+08:00",
+   "place": 3,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "training_file_sha256": "e22d98480a12b5859bc9b90521e15af0ba05ae8506a52af4140882887d17d8df",
+   "training_file_bytes": 230422,
+   "early_naked_center": true,
+   "first_death_tick": 210,
+   "skillCd": 29,
+   "death_commands": "turn turn go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 79,
+   "id": "63c27204-1b60-481a-9d35-40d0fcd03963",
+   "created_at": "2026-11-11T08:15:07.077925+00:00",
+   "created_at_hkt": "2026-11-11T16:15:07.077925+08:00",
+   "place": 2,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "training_file_sha256": "d9d0ddbc16684c8984f11ecdf2df64718faf4cf3a250d2f2c2daa80396062d83",
+   "training_file_bytes": 386261,
+   "early_naked_center": false,
+   "first_death_tick": 169,
+   "skillCd": 0,
+   "death_commands": "aim fire",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 80,
+   "id": "1526e765-fae1-4795-b885-0c2fe47aa470",
+   "created_at": "2026-11-11T08:20:10.880791+00:00",
+   "created_at_hkt": "2026-11-11T16:20:10.880791+08:00",
+   "place": 1,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "training_file_sha256": "4d10fb26d3bc1ad028ac129a80b716023ddd1cd09dc65a6f97444ddf6e8828e4",
+   "training_file_bytes": 349092,
+   "early_naked_center": false,
+   "first_death_tick": 226,
+   "skillCd": 81,
+   "death_commands": "turn turn go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 81,
+   "id": "7c0d78b2-5126-441f-a559-0e9a23dd6e33",
+   "created_at": "2026-11-11T08:25:06.333202+00:00",
+   "created_at_hkt": "2026-11-11T16:25:06.333202+08:00",
+   "place": 4,
+   "seat": 0,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "training_file_sha256": "45c72814073bc329aa910ea7147d51e08703df9924d495505c5aafa6dc3bc04b",
+   "training_file_bytes": 249828,
+   "early_naked_center": true,
+   "first_death_tick": 158,
+   "skillCd": 22,
+   "death_commands": "go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 82,
+   "id": "7108723c-db86-4459-b121-ee01e7a6e4d0",
+   "created_at": "2026-11-11T08:30:08.104025+00:00",
+   "created_at_hkt": "2026-11-11T16:30:08.104025+08:00",
+   "place": 2,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    9,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "training_file_sha256": "45ab181cd5a8318a900d09ff33bab46c795a620c20df4a6af35f453f7b0285f8",
+   "training_file_bytes": 449711,
+   "early_naked_center": false,
+   "first_death_tick": 365,
+   "skillCd": 95,
+   "death_commands": "turn go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 83,
+   "id": "92a69419-a345-4a2c-9f17-2577ffb00f10",
+   "created_at": "2026-11-11T08:35:05.955913+00:00",
+   "created_at_hkt": "2026-11-11T16:35:05.955913+08:00",
+   "place": 4,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "training_file_sha256": "16eb1f02881f99d17029628af06b87c653e34fda69e99a1d51e1a24ae1d769c6",
+   "training_file_bytes": 209817,
+   "early_naked_center": false,
+   "first_death_tick": 308,
+   "skillCd": 34,
+   "death_commands": "turn go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 84,
+   "id": "489ea3ec-1dbb-439a-b91e-430133c7ea4f",
+   "created_at": "2026-11-11T08:40:07.829646+00:00",
+   "created_at_hkt": "2026-11-11T16:40:07.829646+08:00",
+   "place": 3,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "training_file_sha256": "b24b86810ab10e24ecdec78df29762fa45ccc9d9afc9ef60a358b80e440af385",
+   "training_file_bytes": 392190,
+   "early_naked_center": false,
+   "first_death_tick": 514,
+   "skillCd": 6,
+   "death_commands": "go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 85,
+   "id": "502f60a2-1754-443d-b38a-f9fe1a7ac45c",
+   "created_at": "2026-11-11T08:45:05.856393+00:00",
+   "created_at_hkt": "2026-11-11T16:45:05.856393+08:00",
+   "place": 3,
+   "seat": 1,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "training_file_sha256": "4cd13d4ee5f5f17ade43c998e4df4fb45f6e4fe9e458f5da90aac154a4c30c1e",
+   "training_file_bytes": 281232,
+   "early_naked_center": false,
+   "first_death_tick": 139,
+   "skillCd": 101,
+   "death_commands": "go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 86,
+   "id": "7926e081-3e67-4fcf-9a55-f887ee6534fa",
+   "created_at": "2026-11-11T08:50:08.474812+00:00",
+   "created_at_hkt": "2026-11-11T16:50:08.474812+08:00",
+   "place": 2,
+   "seat": 3,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "training_file_sha256": "33360a72564000195e8ac1b7d94e6d4f9005de9e32aa1b3499de9837022426bb",
+   "training_file_bytes": 388767,
+   "early_naked_center": false,
+   "first_death_tick": 320,
+   "skillCd": 63,
+   "death_commands": "turn turn go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 87,
+   "id": "ba8698c4-49c6-4309-b63e-7f0c53c38491",
+   "created_at": "2026-11-11T08:55:08.241051+00:00",
+   "created_at_hkt": "2026-11-11T16:55:08.241051+08:00",
+   "place": 4,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "training_file_sha256": "18bb3fa82d55ee6ea28873edbab7c31fa7a26de431ec21706b91b91021f85717",
+   "training_file_bytes": 171019,
+   "early_naked_center": true,
+   "first_death_tick": 168,
+   "skillCd": 22,
+   "death_commands": "turn go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 88,
+   "id": "31417be2-7900-47dc-a2d9-a3bc2a932fbd",
+   "created_at": "2026-11-11T09:00:08.062050+00:00",
+   "created_at_hkt": "2026-11-11T17:00:08.062050+08:00",
+   "place": 3,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "last_standing",
+   "export_complete": true,
+   "training_file_sha256": "4d677b14fc9c8bc8668e4ef16b7f7b3f298619ea4303af97d50f1f46f8dc6cbd",
+   "training_file_bytes": 290653,
+   "early_naked_center": false,
+   "first_death_tick": 269,
+   "skillCd": 78,
+   "death_commands": "turn go",
+   "in_bootstrap": false
+  },
+  {
+   "ordinal": 89,
+   "id": "129a6f8a-3f84-42ae-acad-622a9329abd4",
+   "created_at": "2026-11-11T09:05:07.186687+00:00",
+   "created_at_hkt": "2026-11-11T17:05:07.186687+08:00",
+   "place": 3,
+   "seat": 2,
+   "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "speech": [
+    "sc45"
+   ],
+   "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+   "fault_rows": 0,
+   "our_outcome_faults": 0,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "outcome_reason": "time_limit",
+   "export_complete": true,
+   "training_file_sha256": "f714454e628b3382731236e377e27addb0ddb9c47375166552135e367e5a388f",
+   "training_file_bytes": 151524,
+   "early_naked_center": false,
+   "first_death_tick": 79,
+   "skillCd": 105,
+   "death_commands": "go",
+   "in_bootstrap": false
+  }
+ ],
+ "shared_match_ids": [
+  "fd9b49f1-d879-4bd8-a508-6ce74bc35f22",
+  "898a1afd-5557-4465-bac6-0239eca8b04f",
+  "f9bb292e-37fe-4402-b18e-bf7e6ce33913",
+  "6c55a312-70aa-409b-a44c-79a778df2f41",
+  "842e2634-395d-4223-9061-4fdfb7d50b32"
+ ],
+ "shared_match_note": "Five post-tip job ids are on both pages. Each block counts the job once. Post-tip both accounts run the same bytes, so a same-match seat difference is not a code contrast and is not a G2 gate.",
+ "next_path": "sc51 stays parked. No command, lined-at-1, nearest-rival, or incoming predicate separates the 15 skillCd>0 early-naked deaths from the 203 survivals on MAIN sc45 version 9. Incoming is tilted and mixed, and the same tilt appears on the 19-job residual sc1 slice, while the 08hkt sc1 window tilted the other way. repairSteps 8 is not the next measurement: place 4 picked up 17 repair kits on 13 matches and place 1 picked up 39 on 26. No dig is opened in this PR."
+}
