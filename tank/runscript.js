@@ -1,5 +1,12 @@
-// agx-cool tank sc1: tuned scripted controller (tank/scripted). TEST candidate; not a MAIN tip.
-// Values below were set by tank/scripted/tune.py (CMA-ES on simulated place). See docs/tank/DIG_sc1.md.
+// agx-cool tank sc45: dodge off. Offline dig candidate; not a MAIN or TEST tip.
+// Bytes are sc1 (sha256 ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf) plus two P edits.
+// P.speech is "sc45". P.dodge is 0. Every other P value is the sc1 value.
+// The dodge gate stays if (P.dodge && (P.dodgeShielded || !shieldUp) && dodge(me, game, avoid)) return.
+// dodge() still calls incoming(). With dodge 0 that gate does not return. That switch is the only lever.
+// turnAware stays 1. dodgeShielded stays 1. repairSteps stays 16. ammoSteps stays 999.
+// This file does not stack sc43 repairSteps 8 or sc35 ammoSteps 16, and it does not set turnAware 0.
+// No aim helper, no exitAimed, no banked suppress. The line-exit family stays open. closes_family is false.
+// See docs/tank/DIG_sc45.md.
 // sc: the official controller (tank/baselines/controller.js) with every threshold named in P.
 // At the defaults below it issues the same commands as controller.js on every call
 // (tank/scripted/tests checks this on recorded calls). The v5-v7 pieces are modules
@@ -8,14 +15,14 @@
 // @@P_BEGIN
 const P = {
   loadout: "shield",
-  speech: "sc1",
+  speech: "sc45",
   threatLook: 14,
   threatR: 0.449,
   skillOnThreat: 1,
   skillHp: 1,
   skillRivalD: 9.421,
   oneCast: 1,
-  dodge: 1,
+  dodge: 0,
   dodgeShielded: 1,
   fireRange: 8.353,
   fireCdMax: 2,
