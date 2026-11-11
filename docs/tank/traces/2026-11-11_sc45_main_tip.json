@@ -1,0 +1,317 @@
+{
+ "kind": "tank_main_tip",
+ "date": "2026-11-11",
+ "timezone": "Asia/Hong_Kong",
+ "account": "MAIN",
+ "key": "agx_cool_api_key",
+ "key_env": "AGX_COOL_API_KEY",
+ "test_key_used_for_post": false,
+ "tool": "./scripts/submit.sh tank",
+ "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+ "notes": "ship 3f6fb66: tank",
+ "file_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+ "file_bytes": 17631,
+ "why": "Jacky tip-go 2026-11-11 ~09:37 HKT Asia/Hong_Kong in the AGX Cool PA chat: tip the LIVE TEST sc45 bytes to MAIN. He called this tank v9. The platform version is whatever AGX returns. It returned 9. The 16hkt, 00hkt, and 08hkt windows were G0-G3 PASS and MAIN-eligible. The 08hkt reverse bounds of (sc45 - sc1) were -30 and +10. That is not live-improvement evidence. Jacky accepted that caveat and authorized the tip. This receipt claims no live MAIN improvement.",
+ "authority": {
+  "tip_go": "Jacky explicit tip-go 2026-11-11 ~09:37 HKT Asia/Hong_Kong",
+  "lock": "docs/tank/release/sc45_main_candidate.json",
+  "lock_edited": false,
+  "release_steps": "release_steps_pa_only",
+  "cut_sha": "0150db90b78df59891af1c72fff5a0ddbc0af4ac",
+  "cut_note": "origin/main at the fetch before this branch. PR #199 squash. The expected launch SHA matched.",
+  "copy_commit": "3f6fb66a1c37cb2563ce660575b12c7b6455889a",
+  "copy_commit_note": "Copies tank/scripted/candidates/sc45.js onto tank/runscript.js. The commit message does not claim a platform version.",
+  "offline": "Confirmatory PASS S+ versus sc1 on stream 80000000. Archive PR #188. TEST tip PR #190.",
+  "test_receipt": "docs/tank/traces/sc45_2026-11-10/tip.json",
+  "windows": [
+   {
+    "cycle": "2026-11-10 16hkt",
+    "result": "PASS",
+    "main_eligible": true,
+    "live_improvement": false,
+    "n": 83,
+    "g2_sc1_minus_sc45": [
+     -500,
+     -470
+    ],
+    "reverse_bounds": [
+     -30,
+     -40
+    ],
+    "evidence": "docs/tank/traces/2026-11-10_16hkt_test_gate.json"
+   },
+   {
+    "cycle": "2026-11-11 00hkt",
+    "result": "PASS",
+    "main_eligible": true,
+    "live_improvement": false,
+    "n": 94,
+    "g2_sc1_minus_sc45": [
+     -340,
+     -320
+    ],
+    "reverse_bounds": [
+     -160,
+     -230
+    ],
+    "evidence": "docs/tank/traces/2026-11-11_00hkt_test_gate.json"
+   },
+   {
+    "cycle": "2026-11-11 08hkt",
+    "result": "PASS",
+    "main_eligible": true,
+    "live_improvement": false,
+    "n": 97,
+    "g2_sc1_minus_sc45": [
+     -530,
+     -480
+    ],
+    "reverse_bounds_sc45_minus_sc1": [
+     -30,
+     10
+    ],
+    "note": "Seed 11 is above 0 and seed 7 is below 0. Jacky accepted this caveat and authorized the tip.",
+    "evidence": "docs/tank/traces/2026-11-11_08hkt_test_gate.json",
+    "archive_pr": 199,
+    "archive_sha": "0150db90b78df59891af1c72fff5a0ddbc0af4ac"
+   }
+  ]
+ },
+ "source": {
+  "candidate": "tank/scripted/candidates/sc45.js",
+  "sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+  "bytes": 17631,
+  "verified_on_cut_sha_before_copy": true,
+  "header_comment": "Line 1 still says 'Offline dig candidate; not a MAIN or TEST tip.' The bytes were copied unchanged so the MAIN source equals the TEST-evaluated source. That comment is not a platform version claim."
+ },
+ "replaced_runscript": {
+  "identity": "sc1, prior MAIN tank version 8",
+  "sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "bytes": 17027,
+  "confirmed_before_overwrite": true,
+  "created_at": "2026-11-06T05:01:05.564344+00:00",
+  "receipt": "docs/tank/traces/2026-11-06_sc1_ea180f6d482e_tip.json"
+ },
+ "behaviour": {
+  "loadout": "shield",
+  "speech": "sc45",
+  "dodge": 0,
+  "turnAware": 1,
+  "dodgeShielded": 1,
+  "repairSteps": 16,
+  "ammoSteps": 999,
+  "body_after_p_end": "byte-identical to sc1",
+  "summary": "sc1 with P.speech sc45 and P.dodge 0. The dodge gate stays if (P.dodge && (P.dodgeShielded || !shieldUp) && dodge(me, game, avoid)) return. dodge() still calls incoming(). With dodge 0 that gate does not return. That switch is the only lever."
+ },
+ "params": {
+  "loadout": "shield",
+  "speech": "sc45",
+  "threatLook": 14,
+  "threatR": 0.449,
+  "skillOnThreat": 1,
+  "skillHp": 1,
+  "skillRivalD": 9.421,
+  "oneCast": 1,
+  "dodge": 0,
+  "dodgeShielded": 1,
+  "fireRange": 8.353,
+  "fireCdMax": 2,
+  "fireAmmoMin": 1,
+  "skipGuarded": 0,
+  "skipShielded": 0,
+  "starSteps": 27,
+  "repairHp": 2,
+  "repairSteps": 16,
+  "ammoAt": 1,
+  "ammoSteps": 999,
+  "approachR": 0,
+  "approachCenterR": 4.44,
+  "approachHpMin": 2,
+  "holdR": 6,
+  "waitTicks": 2,
+  "stride": 1,
+  "skillLineR": 2,
+  "hitFloor": 0.581,
+  "earlyNoTrade": 21,
+  "starRace": 0,
+  "starRaceMargin": -1,
+  "repairFirstHp": 1,
+  "turnAware": 1,
+  "lineStep": 1,
+  "lowRetreatHp": 0,
+  "retreatR": 3.284,
+  "coverWait": 1,
+  "source_note": "Copied from the P block in sc45.js. Body after @@P_END is byte-identical to sc1.js."
+ },
+ "poker_untouched": {
+  "runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "bytes": 1184992,
+  "live_version": 10,
+  "live_code_hash_short": "9fb1d1cdee0b",
+  "live_code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "posted": false
+ },
+ "precheck": {
+  "main_me": {
+   "http": 200,
+   "x_request_id": "9daabe05b7714bdead103c3a83928824",
+   "earlier_x_request_id": "d115674f3f7949eb8b4608639b860b7d",
+   "tank_version": 8,
+   "tank_code_hash_short": "ea180f6d482e",
+   "tank_created_at": "2026-11-06T05:01:05.564344+00:00",
+   "poker_version": 10,
+   "poker_code_hash_short": "9fb1d1cdee0b"
+  },
+  "main_version_8": {
+   "http": 200,
+   "x_request_id": "9ea1f79a83c4460c80a969cc19ca63ab",
+   "source_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "source_bytes": 17027,
+   "notes": "ship dca7e2c: tank",
+   "created_at": "2026-11-06T05:01:05.564344+00:00"
+  },
+  "test_me": {
+   "http": 200,
+   "x_request_id": "b637464084ef44869b50827af1a03736",
+   "earlier_x_request_id": "9db60f59439b49efb874da124d68e0cc",
+   "key": "agx_cool_test_api_key",
+   "posted": false,
+   "tank_version": 6,
+   "tank_code_hash_short": "15409f8c0d5f",
+   "tank_created_at": "2026-11-10T01:08:11.926767+00:00",
+   "poker_version": 3,
+   "poker_code_hash_short": "799ebfe66d31"
+  },
+  "test_version_6": {
+   "http": 200,
+   "x_request_id": "c7e04d3ede8c490cbe2e870791c910c8",
+   "source_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "source_bytes": 17631,
+   "notes": "TEST sc45 15409f8c0d5f (tank/scripted)",
+   "created_at": "2026-11-10T01:08:11.926767+00:00"
+  }
+ },
+ "submission": {
+  "status": "live",
+  "script": "./scripts/submit.sh tank",
+  "key": "AGX_COOL_API_KEY from agx_cool_api_key",
+  "test_key_used": false,
+  "poker_posted": false,
+  "copy_commit": "3f6fb66a1c37cb2563ce660575b12c7b6455889a",
+  "notes": "ship 3f6fb66: tank",
+  "post": {
+   "http": 202,
+   "code": "admission_checking",
+   "request_id": "fa42c06a-53f9-5f61-9c12-a719853993dd",
+   "source_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "status_url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submission-check?source_sha256=15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "x_request_id": "a257001f1c0c474886e998897eb4562f",
+   "retry_after": 3
+  },
+  "status_poll": [
+   {
+    "http": 200,
+    "status": "passed",
+    "source_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "x_request_id": "b380780c40254deb8170fbdee39c6ece"
+   }
+  ],
+  "confirm": {
+   "http": 201,
+   "x_request_id": "e8b09e14aaf148f4bcf8f71833210e58",
+   "version": 9,
+   "code_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "code_hash_short": "15409f8c0d5f",
+   "created_at": "2026-11-11T01:42:29.949634+00:00",
+   "entry": {
+    "state": "active",
+    "effective": "next_round",
+    "auto_match": true
+   },
+   "request_id": "fa42c06a-53f9-5f61-9c12-a719853993dd",
+   "version_note": "The platform returned version 9. This tip did not assume the number."
+  },
+  "version_source_check": {
+   "http": 200,
+   "url": "/api/v1/me/competitions/4e549814-238e-529f-a048-6dc71fadd109/versions/9",
+   "x_request_id": "21e710e5aaec4a489b4d2198c466e206",
+   "source_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "source_bytes": 17631,
+   "equals_candidate_file": true,
+   "matches_tank_runscript_js": true,
+   "notes": "ship 3f6fb66: tank",
+   "code_hash_short": "15409f8c0d5f",
+   "created_at": "2026-11-11T01:42:29.949634+00:00"
+  },
+  "me_competitions_after": {
+   "http": 200,
+   "x_request_id": "7b47d99461414beea3bebcd8099c4fcd",
+   "tank_current_version": 9,
+   "tank_code_hash_short": "15409f8c0d5f",
+   "tank_code_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "tank_created_at": "2026-11-11T01:42:29.949634+00:00",
+   "poker_current_version": 10,
+   "poker_code_hash_short": "9fb1d1cdee0b",
+   "poker_code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+   "round_still_on_version_8": {
+    "job_id": "c3a35b49-ad86-48e4-82ed-7134da97931c",
+    "job_created_at": "2026-11-11T01:40:06.761458+00:00",
+    "state": "completed",
+    "version": 8,
+    "code_hash": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+    "why": "Assigned before confirm. entry.effective is next_round, so this round stayed version 8."
+   }
+  }
+ },
+ "test_unchanged_read": {
+  "key": "agx_cool_test_api_key",
+  "posted": false,
+  "me": {
+   "http": 200,
+   "x_request_id": "c145c2590305454cbe4ff4f810b802fb",
+   "tank_version": 6,
+   "tank_code_hash_short": "15409f8c0d5f",
+   "tank_code_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "tank_created_at": "2026-11-10T01:08:11.926767+00:00",
+   "poker_version": 3,
+   "poker_code_hash_short": "799ebfe66d31"
+  },
+  "version_6": {
+   "http": 200,
+   "x_request_id": "d2b69efe342843b6993ab5bb5fbf4009",
+   "source_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "source_bytes": 17631,
+   "notes": "TEST sc45 15409f8c0d5f (tank/scripted)",
+   "created_at": "2026-11-10T01:08:11.926767+00:00",
+   "equals_candidate_file": true
+  }
+ },
+ "prior_main_version_8_still_stored": {
+  "http": 200,
+  "x_request_id": "459d4c24dd14493e84f3a72c04d1bde0",
+  "source_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+  "source_bytes": 17027,
+  "created_at": "2026-11-06T05:01:05.564344+00:00",
+  "note": "Read after confirm. Version 8 remains the sc1 bytes. This tip did not submit a rollback."
+ },
+ "local_runscript_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+ "local_runscript_bytes": 17631,
+ "local_poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+ "rollback_not_submitted": {
+  "known_good": {
+   "name": "sc1",
+   "platform": "MAIN tank version 8",
+   "sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "bytes": 17027
+  },
+  "rules": {
+   "immediate_any_single_job": "MAIN export source sha256 not equal to 15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9, a decision fault, an outcome fault, or a fallback or timeout.",
+   "rule_b_unchanged": "Fresh MAIN window n >= 50, fresh point rating below refit v7, and one-sided 90% lower bound of (v7 - fresh) > 0 on isolated seeds 7 and 11.",
+   "rule_s_sc1_noninferiority": "Fresh sc45 MAIN window n >= 100, and one-sided 90% lower bound of (sc1 reference block - fresh) > 0 on isolated seeds 7 and 11. The sc1 reference block is the last 200 hash-verified sc1 version 8 MAIN jobs before 2026-11-11T01:42:29.949634+00:00, rated on the same frozen board and scale.",
+   "schedule": "Immediate triggers on every hash-verification pass. Rule B and Rule S at each scheduled 4-hourly cycle.",
+   "procedure": "Restore the known-good sc1 bytes, verify sha256 ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf, submit through scripts/submit.sh tank with the MAIN key, and record the version number the platform returns."
+  },
+  "source": "docs/tank/release/sc45_main_candidate.json rollback_after_main_release. That block was not edited. No rollback was submitted."
+ },
+ "live_improvement_claimed": false
+}
