@@ -6,8 +6,14 @@ conda activate base
 # Submit ONLY after Jacky's separate yes for W3, from the repo root:  sbatch poker/v11a/w3.sbatch
 # Needs python3 + numpy, and node >= 18 (the corpus phase plays v10 LIVE's exact JS bytes).
 # numpy on CPU: the GPU in the lock line is not used. Outputs stay outside the repo.
-# Optional env: V11A_INIT (registered weights/ file whose motif units stay frozen; default w1_draft.json,
-# or the W2-kept file once it is committed and registered), V11A_OUT, V11A_CORPUS_SEED.
+# The corpus copies the engine view at the decision (train_w3.snapshot_view). Run
+# `python3 train_w3.py check` first; recorder_snapshot.prefixes_frozen must be true.
+# Do not reuse a corpus built before that copy, and do not resmoke candidate
+# 6a119ecc93e6fcb05176630c9f291ceb1201b514daa0fde803b09221c887a1c1.
+# See docs/poker/REPORT_v11_A_W3_tightness.md. Same init and hyperparameters as that run:
+# V11A_INIT = w2_kept.json sha 091ca4c56e547a5e28f52aa0263e67271a9a17f5e9ff5ed8d368628efb578beb,
+# V11A_CORPUS_SEED = 31000.
+# Optional env: V11A_INIT, V11A_OUT, V11A_CORPUS_SEED.
 set -eo pipefail
 REPO="$SLURM_SUBMIT_DIR"
 cd "$REPO/poker/v11a"
