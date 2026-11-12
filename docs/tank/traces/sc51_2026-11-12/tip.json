@@ -1,0 +1,97 @@
+{
+ "account": "TEST",
+ "key": "agx_cool_test_api_key",
+ "main_key_used": false,
+ "tool": "python3 -m tank.scripted.post sc51 --post",
+ "tool_commit": "5bd71ff2887b5832cf0a07ed176b94077d39f741",
+ "tip_go_env": "60632ebb03a0",
+ "tip_go_meaning": "First 12 hex of the verified candidate sha256. File-identity lock inside tank.scripted.post. Authorization is the PA instruction to TEST-tip this confirmatory PASS after independent review APPROVE-FOR-MERGE on PR #205 at 66809aaa1f45511c0b80a3626952450caeaecae5 (comment https://github.com/jacky-wong9273/agx-cool/pull/205#issuecomment-6818853447). Cursor Approval SUCCESS on that SHA (check 131064024614). CLEAN versus then-main ef6f6df6. Squash-merged to main 5bd71ff2887b5832cf0a07ed176b94077d39f741. PASS S+ versus live sc45 on confirmatory_consumed 86_000_000: place delta -0.021319444444444443, upper bound -0.013936212552083767, strictly below 0. Kit-band lever non-null. Faults 0. Early-naked flag down. closes_family false. This is a TEST tip. It is not a live-improvement claim and not a MAIN tip.",
+ "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+ "notes": "TEST sc51 60632ebb03a0 (tank/scripted)",
+ "file_sha256": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+ "file_bytes": 17902,
+ "precheck": {
+  "http": 200,
+  "x_request_id": "6ed37eee1cbd46db81e718fc7dd7afe7",
+  "tank_version": 6,
+  "tank_code_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+  "poker_version": 3,
+  "poker_code_hash_short": "799ebfe66d31"
+ },
+ "post": {
+  "http": 202,
+  "code": "admission_checking",
+  "x_request_id": "6bea515a1c7d49cdbbcdf83ba408da9b",
+  "request_id": "848d7eb5-c720-58d8-a74a-5cbe6e5a61d5",
+  "source_sha256": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+  "status_url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submission-check?source_sha256=60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f"
+ },
+ "status_poll": [
+  {
+   "http": 200,
+   "status": "checking",
+   "x_request_id": "9a6b64a0395b4656b427c9e492cefef3"
+  },
+  {
+   "http": 200,
+   "status": "passed",
+   "x_request_id": "09681153485f48a4b40cfd05006acb8a"
+  }
+ ],
+ "confirm": {
+  "http": 201,
+  "x_request_id": "13a2aa04162f48dc8e4b705292e6e15f",
+  "version": 7,
+  "code_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+  "code_hash_short": "60632ebb03a0",
+  "created_at": "2026-11-12T08:45:18.286467+00:00",
+  "entry": {
+   "state": "active",
+   "effective": "next_round",
+   "auto_match": true
+  },
+  "request_id": "848d7eb5-c720-58d8-a74a-5cbe6e5a61d5"
+ },
+ "version_source_check": {
+  "http": 200,
+  "url": "/api/v1/me/competitions/4e549814-238e-529f-a048-6dc71fadd109/versions/7",
+  "x_request_id": "cf46701940ca4d9f983aaf41bc3a80d5",
+  "source_sha256": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+  "source_bytes": 17902,
+  "equals_candidate_file": true,
+  "notes": "TEST sc51 60632ebb03a0 (tank/scripted)"
+ },
+ "me_competitions_after": {
+  "http": 200,
+  "x_request_id": "c5d719be1c50431782de1da620f83ed4",
+  "tank_version": 7,
+  "tank_code_hash_short": "60632ebb03a0",
+  "tank_created_at": "2026-11-12T08:45:18.286467+00:00",
+  "poker_version": 3,
+  "poker_code_hash_short": "799ebfe66d31"
+ },
+ "main_unchanged_read": {
+  "http": 200,
+  "x_request_id": "5d31208e8adc4da2a9d46031cb06e0b7",
+  "tank_version": 9,
+  "tank_code_hash_short": "15409f8c0d5f",
+  "tank_created_at": "2026-11-11T01:42:29.949634+00:00",
+  "poker_version": 10,
+  "poker_code_hash_short": "9fb1d1cdee0b",
+  "posted": false
+ },
+ "local_runscript_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+ "local_poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+ "budget": {
+  "source": "docs/tank/traces/sc51_2026-11-12/budget.json",
+  "tool": "python3 -m tank.scripted.checks budget --module tank/scripted/candidates/sc51.js --matches 24 --seed-base 91000000",
+  "ok": true,
+  "platform_ok": true,
+  "throws": 0,
+  "calls": 7742,
+  "seat_s_max": 0.6040578479999931,
+  "seat_s_at_600_calls": 0.49629204788261244,
+  "mean_act_ms": 0.17055005773701717,
+  "max_act_ms": 2.3040480000000585
+ }
+}
