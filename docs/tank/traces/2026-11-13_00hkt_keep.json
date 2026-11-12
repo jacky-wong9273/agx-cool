@@ -1,0 +1,1464 @@
+{
+ "kind": "tank_sc45_v9_cycle_keep",
+ "cycle": "2026-11-13 00:00 HKT",
+ "observed_close_hkt": "2026-11-13T01:01:35.210340+08:00",
+ "last_hash_check_hkt": "2026-11-13T01:06:18.901565+08:00",
+ "last_hash_check_utc": "2026-11-12T17:06:18.901565+00:00",
+ "parent_main_at_start": "1dc5ab5ffaffd3417f40556e21b7320510ba0405",
+ "parent_main_after_the_rate": "1dc5ab5ffaffd3417f40556e21b7320510ba0405",
+ "parent_moved": false,
+ "rebased": false,
+ "parent_move_note": "origin/main was fetched again at the end of the rate and was still 1dc5ab5ffaffd3417f40556e21b7320510ba0405, the silent squash of PR #207. This branch was not rebased.",
+ "rule_lock_commit": "dd850b57f7abeb884e3a22eba3f2e9315c7a1db9",
+ "rule_lock_file": "docs/tank/traces/2026-11-13_00hkt_rule_lock.json",
+ "decision": "KEEP",
+ "rule_b": "does not fire",
+ "rule_s": "already scored at 00:00 HKT 2026-11-12 and does not fire; not reinvented",
+ "final_assessment_of_the_tip": false,
+ "decided": true,
+ "tip_change": false,
+ "submitted": false,
+ "posted": false,
+ "rollback_submitted": false,
+ "poker_mutation": false,
+ "weight_space": false,
+ "new_design_opened": false,
+ "sc52_invented": false,
+ "seed_registry_edited": false,
+ "stream_reserved_or_consumed_here": false,
+ "consumed_streams_not_reopened": [
+  "85_000_000",
+  "86_000_000",
+  "91_000_000",
+  "92_000_000"
+ ],
+ "runscripts_edited": false,
+ "gate_files_edited": false,
+ "new_locked_gate_file": false,
+ "live_improvement": false,
+ "test_v7_overall": "PASS",
+ "test_v7_main_eligible": true,
+ "test_v7_live_improvement": false,
+ "why": "This is the fifth post-tip measurement of MAIN sc45 version 9, and the first live score of TEST sc51 version 7. The rule was locked in docs/tank/traces/2026-11-13_00hkt_rule_lock.json, commit dd850b57f7abeb884e3a22eba3f2e9315c7a1db9, before this cycle's fresh-window training bodies were downloaded and before tank.scripted.live ran. The new MAIN window is 97 hash-verified jobs, 86fcf527-7754-4a51-b936-a760cb0d3b75 at 2026-11-12T08:05:06.128974Z through 43199d80-33db-42bd-90e9-b7cdb70a8824 at 2026-11-12T16:05:07.118531Z. It includes the 16 jobs the 16hkt cycle hashed after its freeze, ordinals 365-380, and those 16 file sha256 values match. The already-scored 97 from be8885ee through 3f893e16 were not put back into this bootstrap. Every export source is 15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9, speech is sc45, version id is 03231d23-ffa2-44e5-bf8b-d2dca5f4105e, decision faults are 0, and our outcome faults are 0. The isolated point rating is 2330 against refit v7 at 2130. The point is above refit v7. The one-sided 90% lower bound of (v7 - fresh) is -680 on seed 7 and -670 on seed 11. n is at least 50, the point is above refit v7, and both bounds are below 0, so Rule B does not fire. KEEP. Rule S was already scored at 00hkt 2026-11-12 on ce497e76 through dfa3f946, n = 173, and it does not fire. This cycle does not invent a new Rule S and does not treat this KEEP as a second final assessment. The first live TEST sc51 version 7 window is 88 jobs. G0 PASS, G1 PASS, G2 PASS, G3 PASS. Overall PASS and MAIN-eligible on the non-inferiority bar. The reverse bounds of (TEST - MAIN) are -400 and -320, so live_improvement is false. This cycle does not tip. A KEEP is not a live benefit. Offline S+ is not a live benefit.",
+ "what": "Docs only. tank/runscript.js and poker/runscript.js were not edited. The locked sc45, sc43, and sc35 gate files were not edited. No new locked MAIN-candidate gate file was written. SEED_REGISTRY.json was not edited. MAIN and TEST were not tipped. No rollback was submitted. No dig was opened. No confirmatory stream was reserved or consumed. sc52 was not invented. Open pull requests were left open, including poker C1p #208 and W3 snapshot #202. Closed levers stay closed. Poker stayed read-only. v11 is not live. The TEST gate is PASS and this PR stops for PA independent exact-tip review.",
+ "rule": {
+  "locked_before_the_rate": true,
+  "locked_before_fresh_window_training_download": true,
+  "lock_commit": "dd850b57f7abeb884e3a22eba3f2e9315c7a1db9",
+  "locked_at_utc": "2026-11-12T16:10:07Z",
+  "fired": false,
+  "rule_b": "does not fire",
+  "rule_s": "already scored at 00:00 HKT 2026-11-12; not reinvented; this KEEP is not a second final assessment",
+  "clauses": {
+   "hash_or_fault_or_fallback_or_timeout": false,
+   "n_at_least_50": true,
+   "point_below_refit_v7": false,
+   "v7_minus_fresh_lb_above_0_both_seeds": false,
+   "rule_s_reinvented": false
+  },
+  "after_freeze_included_in_the_hash_clause": true,
+  "after_freeze_included_in_the_bootstrap": false,
+  "point_note": "The isolated point 2330 is above refit v7 2130. Rule B requires the point to be below refit v7 and the one-sided 90% lower bound of (v7 - fresh) to be above 0 on both seeds. The bounds are -680 and -670, so Rule B does not fire."
+ },
+ "fresh_window": {
+  "lo_exclusive_anchor": "3f893e16-6b94-4880-a685-ab7e4401adb1",
+  "anchor_created_at": "2026-11-12T08:00:13.396527+00:00",
+  "first_id": "86fcf527-7754-4a51-b936-a760cb0d3b75",
+  "first_created_at": "2026-11-12T08:05:06.128974+00:00",
+  "hi_inclusive": "2026-11-12T16:05:07.118531+00:00",
+  "last_id": "43199d80-33db-42bd-90e9-b7cdb70a8824",
+  "n_succeeded_in_rate": 97,
+  "ordinals_in_rate": [
+   365,
+   461
+  ],
+  "ordinal_meaning": "sc45 version 9 series. Ordinals 1-76 are the first window. Ordinals 77-173 are the 00hkt bootstrap. Ordinals 174-267 are the 08hkt bootstrap. Ordinals 268-364 are the 16hkt bootstrap. Ordinals 365-380 are the 16hkt after-freeze tail, inside this bootstrap. Ordinals 381-461 are the jobs new to this cycle. Ordinals 462-473 were hashed after this snapshot and are outside the bootstrap.",
+  "includes_16hkt_after_freeze_16": true,
+  "prior_16_file_sha_match": true,
+  "tail_check_all_true": true,
+  "already_scored_97_excluded": "be8885ee-3838-4b2c-8a8c-105f9f95b510 through 3f893e16-6b94-4880-a685-ab7e4401adb1",
+  "pre_tip_jobs_inside_rule_b_outside_g2": 9,
+  "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+  "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+  "speech": [
+   "sc45"
+  ],
+  "places": {
+   "1": 22,
+   "2": 27,
+   "3": 25,
+   "4": 23
+  },
+  "mean_place": 2.5051546391752577,
+  "mean_place_fraction": "243/97",
+  "endings": {
+   "time_limit": 56,
+   "last_standing": 41
+  },
+  "longest_succeeded_gap_seconds": 310.148517,
+  "gap_endpoints": [
+   "d94d487f-f2e9-46f7-848f-5eabaff65590",
+   "b56603d3-05b0-4d0a-b0f0-099f43956f8f"
+  ],
+  "gap_over_360_seconds": false,
+  "seat_disagrees": 0,
+  "secret_hit": 0,
+  "decision_faults": 0,
+  "our_outcome_faults": 0,
+  "bad": [],
+  "snapshot_page_x_request_id": "c70710e651234da48d2970f3004cb9b8",
+  "snapshot_marked_at_utc": "2026-11-12T16:06:57.008028+00:00",
+  "snapshot_page_total": 8439
+ },
+ "rate": {
+  "module": "tank.scripted.live",
+  "module_commit": "33e3171002a154a945d362228be1a3d98d2f07d5",
+  "live_py_diff_vs_that_commit": "empty",
+  "replay_of_stored_16hkt": {
+   "7": {
+    "scale_s": 1350.0,
+    "v7": 2140.0,
+    "fresh": 2160.0,
+    "n_fresh": 97,
+    "lb_fresh_minus_v7": -390.0
+   },
+   "11": {
+    "scale_s": 1350.0,
+    "v7": 2140.0,
+    "fresh": 2160.0,
+    "n_fresh": 97,
+    "lb_fresh_minus_v7": -430.0
+   }
+  },
+  "replay_note": "Replaying the stored 16hkt board and 1,883 jobs returns s = 1350, v7 2140, fresh 2160, and the CLI lower bound of (fresh - v7) at -390 on seed 7 and -430 on seed 11, which matches the published 16hkt CLI note.",
+  "career_jobs": 1980,
+  "pairs": 11879,
+  "scale_s": 1350.0,
+  "board_frozen_at": "2026-11-12T16:38:37.796380+00:00",
+  "board_frozen_after_export_pull_and_before_bootstrap": true,
+  "bootstraps": 300,
+  "seeds": [
+   7,
+   11
+  ],
+  "draw_order": "v7 then the new window, created_at ascending",
+  "public_newest_1000_not_the_match_source": true,
+  "game5000_not_used": true,
+  "seed7": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2130.0,
+    "ci90": [
+     1670.0,
+     2640.0
+    ]
+   },
+   "fresh": {
+    "n": 97,
+    "mean_place": 2.5051546391752577,
+    "rating": 2330.0,
+    "ci90": [
+     2010.0,
+     2640.0
+    ]
+   },
+   "lb90_v7_minus_fresh": -680.0,
+   "lb90_fresh_minus_v7": -250.0
+  },
+  "seed11": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2130.0,
+    "ci90": [
+     1640.0,
+     2630.0
+    ]
+   },
+   "fresh": {
+    "n": 97,
+    "mean_place": 2.5051546391752577,
+    "rating": 2330.0,
+    "ci90": [
+     1980.0,
+     2650.0
+    ]
+   },
+   "lb90_v7_minus_fresh": -670.0,
+   "lb90_fresh_minus_v7": -290.0
+  },
+  "decision_bound": "(v7 - fresh)",
+  "cli_bound_is_fresh_minus_v7": true
+ },
+ "sensitivity": {
+  "not_the_decision": true,
+  "s_1000": {
+   "7": {
+    "v7": {
+     "n": 50,
+     "mean_place": 2.38,
+     "rating": 2070.0,
+     "ci90": [
+      1730.0,
+      2450.0
+     ]
+    },
+    "fresh": {
+     "n": 97,
+     "mean_place": 2.5051546391752577,
+     "rating": 2330.0,
+     "ci90": [
+      2090.0,
+      2560.0
+     ]
+    },
+    "lb90_v7_minus_fresh": -620.0,
+    "lb90_fresh_minus_v7": -70.0
+   },
+   "11": {
+    "v7": {
+     "n": 50,
+     "mean_place": 2.38,
+     "rating": 2070.0,
+     "ci90": [
+      1700.0,
+      2440.0
+     ]
+    },
+    "fresh": {
+     "n": 97,
+     "mean_place": 2.5051546391752577,
+     "rating": 2330.0,
+     "ci90": [
+      2070.0,
+      2560.0
+     ]
+    },
+    "lb90_v7_minus_fresh": -610.0,
+    "lb90_fresh_minus_v7": -100.0
+   }
+  },
+  "hold_2130": {
+   "7": {
+    "lb90_2130_minus_fresh": -470.0,
+    "at_or_above_2130": 258,
+    "n_samples": 300
+   },
+   "11": {
+    "lb90_2130_minus_fresh": -460.0,
+    "at_or_above_2130": 246,
+    "n_samples": 300
+   }
+  },
+  "four_block": {
+   "7": {
+    "v7": {
+     "n": 50,
+     "mean_place": 2.38,
+     "rating": 2130.0,
+     "ci90": [
+      1610.0,
+      2650.0
+     ]
+    },
+    "first50": {
+     "n": 50,
+     "mean_place": 1.74,
+     "rating": 3660.0,
+     "ci90": [
+      3170.0,
+      4230.0
+     ]
+    },
+    "sc1_all": {
+     "n": 1394,
+     "mean_place": 2.4985652797704447,
+     "rating": 2330.0,
+     "ci90": [
+      2240.0,
+      2420.0
+     ]
+    },
+    "fresh": {
+     "n": 97,
+     "mean_place": 2.5051546391752577,
+     "rating": 2330.0,
+     "ci90": [
+      1980.0,
+      2690.0
+     ]
+    },
+    "lb90_sc1_all_minus_v7": -200.0
+   },
+   "11": {
+    "v7": {
+     "n": 50,
+     "mean_place": 2.38,
+     "rating": 2130.0,
+     "ci90": [
+      1650.0,
+      2650.0
+     ]
+    },
+    "first50": {
+     "n": 50,
+     "mean_place": 1.74,
+     "rating": 3660.0,
+     "ci90": [
+      3130.0,
+      4300.0
+     ]
+    },
+    "sc1_all": {
+     "n": 1394,
+     "mean_place": 2.4985652797704447,
+     "rating": 2330.0,
+     "ci90": [
+      2240.0,
+      2400.0
+     ]
+    },
+    "fresh": {
+     "n": 97,
+     "mean_place": 2.5051546391752577,
+     "rating": 2330.0,
+     "ci90": [
+      2060.0,
+      2650.0
+     ]
+    },
+    "lb90_sc1_all_minus_v7": -180.0
+   }
+  },
+  "four_block_order": "v7, first 50 sc1, full sc1 career, then this window",
+  "duplicate_names": [
+   "baseline",
+   "test1",
+   "test2",
+   "Kenny && DSH"
+  ],
+  "duplicate_drop": {
+   "dropped_v7": 6,
+   "dropped_fresh": [],
+   "v7_n": 44,
+   "fresh_n": 97,
+   "7": {
+    "v7": {
+     "n": 44,
+     "mean_place": 2.4318181818181817,
+     "rating": 2060.0,
+     "ci90": [
+      1500.0,
+      2600.0
+     ]
+    },
+    "fresh": {
+     "n": 97,
+     "mean_place": 2.5051546391752577,
+     "rating": 2330.0,
+     "ci90": [
+      2020.0,
+      2670.0
+     ]
+    },
+    "lb90_v7_minus_fresh": -760.0,
+    "lb90_fresh_minus_v7": -270.0
+   },
+   "11": {
+    "v7": {
+     "n": 44,
+     "mean_place": 2.4318181818181817,
+     "rating": 2060.0,
+     "ci90": [
+      1530.0,
+      2630.0
+     ]
+    },
+    "fresh": {
+     "n": 97,
+     "mean_place": 2.5051546391752577,
+     "rating": 2330.0,
+     "ci90": [
+      1990.0,
+      2640.0
+     ]
+    },
+    "lb90_v7_minus_fresh": -760.0,
+    "lb90_fresh_minus_v7": -210.0
+   }
+  },
+  "duplicate_drop_note": "The decision keeps the v7 matches. This window faces none of the duplicate names, so dropped_fresh is 0.",
+  "preregistered_first_50_gate": "v7 2120 versus sc1 3200. Not replaced by this eight-hour subset."
+ },
+ "informational_cumulative": {
+  "label": "monitoring only",
+  "not_a_decision_statistic": true,
+  "does_not_reopen_rule_s": true,
+  "sc1_reference": "last 200 hash-verified sc1 version 8 MAIN jobs, 36cb4e24 through c3a35b49, mean place 2.515, membership rechecked and not replaced",
+  "reference_ok": true,
+  "prior_slice_n": 364,
+  "this_window_n": 97,
+  "cumulative_n": 461,
+  "series": "ce497e76 through 43199d80",
+  "composition": "prior 364 plus this 97. The 16-job tail is inside this window and is not added twice.",
+  "places": {
+   "1": 112,
+   "2": 108,
+   "3": 132,
+   "4": 109
+  },
+  "mean_place": 2.5162689804772236,
+  "mean_place_fraction": "1160/461",
+  "seeds": {
+   "7": {
+    "sc1": {
+     "n": 200,
+     "mean_place": 2.515,
+     "rating": 2300.0,
+     "ci90": [
+      2070.0,
+      2510.0
+     ]
+    },
+    "cumulative": {
+     "n": 461,
+     "mean_place": 2.5162689804772236,
+     "rating": 2350.0,
+     "ci90": [
+      2220.0,
+      2520.0
+     ]
+    },
+    "lb90_sc1_minus_cumulative": -260.0,
+    "lb90_cumulative_minus_sc1": -170.0
+   },
+   "11": {
+    "sc1": {
+     "n": 200,
+     "mean_place": 2.515,
+     "rating": 2300.0,
+     "ci90": [
+      2070.0,
+      2540.0
+     ]
+    },
+    "cumulative": {
+     "n": 461,
+     "mean_place": 2.5162689804772236,
+     "rating": 2350.0,
+     "ci90": [
+      2200.0,
+      2510.0
+     ]
+    },
+    "lb90_sc1_minus_cumulative": -240.0,
+    "lb90_cumulative_minus_sc1": -140.0
+   }
+  }
+ },
+ "test_v7_first_window": {
+  "file": "docs/tank/traces/2026-11-13_00hkt_test_gate.json",
+  "overall": "PASS",
+  "main_eligible": true,
+  "live_improvement": false,
+  "tip": false,
+  "n": 88,
+  "g0": "PASS",
+  "g1": "PASS",
+  "g2": "PASS",
+  "g3": "PASS",
+  "g2_points": "both 2270",
+  "g2_lb_main_minus_test": [
+   -360.0,
+   -390.0
+  ],
+  "g2_lb_test_minus_main": [
+   -400.0,
+   -320.0
+  ],
+  "g3_point": "TEST 2270 above refit v7 2130",
+  "g3_lb_v7_minus_test": [
+   -590.0,
+   -630.0
+  ],
+  "offline_s_plus_is_not_a_live_benefit": true,
+  "stop_for": "MAIN-eligible. Stop for PA independent exact-tip review. This cycle does not tip MAIN."
+ },
+ "opponent_only_faults_our_seat_0": [
+  {
+   "id": "2921be20-4d3f-4cec-8b2d-500cdd46f09c",
+   "seat": 0,
+   "place": 1,
+   "outcome_faults": [
+    0,
+    0,
+    51,
+    0
+   ]
+  },
+  {
+   "id": "c61dbb13-7e16-40fd-a334-8cee7e00b502",
+   "seat": 3,
+   "place": 1,
+   "outcome_faults": [
+    0,
+    0,
+    46,
+    0
+   ]
+  },
+  {
+   "id": "87ded46a-11b2-468c-ad6f-a0abcf171bd0",
+   "seat": 2,
+   "place": 2,
+   "outcome_faults": [
+    0,
+    27,
+    0,
+    0
+   ]
+  }
+ ],
+ "after_freeze_hashed_not_in_bootstrap": {
+  "main": [
+   {
+    "ordinal": 462,
+    "id": "e35c59bb-21a2-44d3-b8a4-380c164102fa",
+    "created_at": "2026-11-12T16:10:10.186634+00:00",
+    "created_at_hkt": "2026-11-13T00:10:10.186634+08:00",
+    "place": 3,
+    "seat": 3,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "speech": [
+     "sc45"
+    ],
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "last_standing",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": true,
+    "training_file_sha256": "1392727f3763060e67f938aee879a655ffa72aa713eef1950bb25ab8008ff907",
+    "training_file_bytes": 189431,
+    "training_x_request_id": "5454b5d414ac4c5cb7ac451777a35202",
+    "training_fetched_at": "2026-11-12T16:27:06.009530+00:00",
+    "in_bootstrap": false
+   },
+   {
+    "ordinal": 463,
+    "id": "0f755217-8220-41f1-8bb9-2267db5c9b62",
+    "created_at": "2026-11-12T16:15:08.953872+00:00",
+    "created_at_hkt": "2026-11-13T00:15:08.953872+08:00",
+    "place": 3,
+    "seat": 1,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "speech": [
+     "sc45"
+    ],
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "time_limit",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "63f00ac98b804368c07bea4ad5e1338bd3f032265d34115d17519a0f59a4bd91",
+    "training_file_bytes": 330302,
+    "training_x_request_id": "f5e48c477ebc4d8c97b4603142ec0b9b",
+    "training_fetched_at": "2026-11-12T16:27:05.840066+00:00",
+    "in_bootstrap": false
+   },
+   {
+    "ordinal": 464,
+    "id": "a0892785-3168-4b6b-9e3a-8b19feb96121",
+    "created_at": "2026-11-12T16:20:16.246491+00:00",
+    "created_at_hkt": "2026-11-13T00:20:16.246491+08:00",
+    "place": 1,
+    "seat": 0,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "speech": [
+     "sc45"
+    ],
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "time_limit",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "a1d87595003977999fc65281f55485d203a019d2f1b7bd29e02f343c37405a86",
+    "training_file_bytes": 390953,
+    "training_x_request_id": "0ba28a0e4a3c4b0daecabb5ebdf27f94",
+    "training_fetched_at": "2026-11-12T17:00:33.276297+00:00",
+    "in_bootstrap": false,
+    "training_request_note": "confirming fetch; body sha256 matches the first pull"
+   },
+   {
+    "ordinal": 465,
+    "id": "43bbef50-1f47-4ec9-a582-56e6d502a678",
+    "created_at": "2026-11-12T16:25:06.789181+00:00",
+    "created_at_hkt": "2026-11-13T00:25:06.789181+08:00",
+    "place": 3,
+    "seat": 2,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "speech": [
+     "sc45"
+    ],
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "last_standing",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "2df347c9dafaf0d4ece55541c805d79f69b570b3f0b2d6413227904c0ac99628",
+    "training_file_bytes": 167340,
+    "training_x_request_id": "87ffad817ed7463282ef8be06235a61f",
+    "training_fetched_at": "2026-11-12T17:00:44.851434+00:00",
+    "in_bootstrap": false,
+    "training_request_note": "confirming fetch; body sha256 matches the first pull"
+   },
+   {
+    "ordinal": 466,
+    "id": "dda0b78e-6397-478f-928a-c8475532b37e",
+    "created_at": "2026-11-12T16:30:11.081125+00:00",
+    "created_at_hkt": "2026-11-13T00:30:11.081125+08:00",
+    "place": 1,
+    "seat": 2,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "speech": [
+     "sc45"
+    ],
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "time_limit",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "995d35e88908110b1fc6c478414a956e5e8818f1a86641a48677c7e14d135dd5",
+    "training_file_bytes": 440959,
+    "training_x_request_id": "0a48170d0a3140759927509069521e2a",
+    "training_fetched_at": "2026-11-12T17:00:46.760132+00:00",
+    "in_bootstrap": false,
+    "training_request_note": "confirming fetch; body sha256 matches the first pull"
+   },
+   {
+    "ordinal": 467,
+    "id": "d02b1e9c-9876-4321-a490-874c26704a78",
+    "created_at": "2026-11-12T16:35:05.880397+00:00",
+    "created_at_hkt": "2026-11-13T00:35:05.880397+08:00",
+    "place": 4,
+    "seat": 3,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "speech": [
+     "sc45"
+    ],
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "time_limit",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "2e8b870fd8e8d95966edb2cfc9f585ae106590ceae1b13899f9a9cfd02d0a093",
+    "training_file_bytes": 219652,
+    "training_x_request_id": "5e735ae056214e57abaefddd98881a05",
+    "training_fetched_at": "2026-11-12T17:00:48.539234+00:00",
+    "in_bootstrap": false,
+    "training_request_note": "confirming fetch; body sha256 matches the first pull"
+   },
+   {
+    "ordinal": 468,
+    "id": "c7bebf6c-d242-4c99-a846-ecc2da51bdc3",
+    "created_at": "2026-11-12T16:40:28.000040+00:00",
+    "created_at_hkt": "2026-11-13T00:40:28.000040+08:00",
+    "place": 2,
+    "seat": 1,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "speech": [
+     "sc45"
+    ],
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "time_limit",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "f2973cd17cd60a2e64e3b1e439ff3a63ab366dea20d7cbcc0a3bb0c2d32e94f8",
+    "training_file_bytes": 415063,
+    "training_x_request_id": "983c617cb160424a96a5cd32e2eee6c7",
+    "training_fetched_at": "2026-11-12T16:54:55.432683+00:00",
+    "in_bootstrap": false
+   },
+   {
+    "ordinal": 469,
+    "id": "4ba9073e-e376-4655-bf3d-e34185bf031d",
+    "created_at": "2026-11-12T16:45:07.045480+00:00",
+    "created_at_hkt": "2026-11-13T00:45:07.045480+08:00",
+    "place": 2,
+    "seat": 3,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "speech": [
+     "sc45"
+    ],
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "last_standing",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "f00a18722837efc843d43c709e2af3a05106c3b38a24007c80edca0aeae265ec",
+    "training_file_bytes": 353774,
+    "training_x_request_id": "aa708398e74f4a5b84b3d89936e04d91",
+    "training_fetched_at": "2026-11-12T16:54:53.523021+00:00",
+    "in_bootstrap": false
+   },
+   {
+    "ordinal": 470,
+    "id": "0ddb97ed-59e6-4141-8cf0-482efe2abd2a",
+    "created_at": "2026-11-12T16:50:09.264566+00:00",
+    "created_at_hkt": "2026-11-13T00:50:09.264566+08:00",
+    "place": 1,
+    "seat": 0,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "speech": [
+     "sc45"
+    ],
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "last_standing",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "352ac634afee7dc31ca299b1de01e08d0a32a41bbfd44bffa21e972990f4596f",
+    "training_file_bytes": 407958,
+    "training_x_request_id": "8283d9d85bf448b88ef418bb4817a6ce",
+    "training_fetched_at": "2026-11-12T16:54:51.259056+00:00",
+    "in_bootstrap": false
+   },
+   {
+    "ordinal": 471,
+    "id": "1c1fb4e3-770a-4d1b-b437-5124db686c39",
+    "created_at": "2026-11-12T16:55:07.160950+00:00",
+    "created_at_hkt": "2026-11-13T00:55:07.160950+08:00",
+    "place": 2,
+    "seat": 2,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "speech": [
+     "sc45"
+    ],
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "last_standing",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": true,
+    "training_file_sha256": "113a47f81b4fd45aca12ea9e79a79e2e526915342883bceb885fd57152f9e08c",
+    "training_file_bytes": 326088,
+    "training_x_request_id": "e57a377b6b294b7d8bf24e48cc05d9f6",
+    "training_fetched_at": "2026-11-12T16:58:26.728273+00:00",
+    "in_bootstrap": false
+   },
+   {
+    "ordinal": 472,
+    "id": "7ceffe0d-9590-4a33-9615-034cb8b938fd",
+    "created_at": "2026-11-12T17:00:10.865844+00:00",
+    "created_at_hkt": "2026-11-13T01:00:10.865844+08:00",
+    "place": 4,
+    "seat": 1,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "speech": [
+     "sc45"
+    ],
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     8
+    ],
+    "outcome_reason": "time_limit",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "3fdb05ecb29c3b6913f8a51f318d894b4ecacc0895a78c71df69364f8555fd2a",
+    "training_file_bytes": 181656,
+    "training_x_request_id": "3b9a2c5b4a544c3099ba10c19f105baf",
+    "training_fetched_at": "2026-11-12T17:06:24.401426+00:00",
+    "in_bootstrap": false
+   },
+   {
+    "ordinal": 473,
+    "id": "f0bc7eca-b292-4e70-8442-41bf0a847bfd",
+    "created_at": "2026-11-12T17:05:06.382860+00:00",
+    "created_at_hkt": "2026-11-13T01:05:06.382860+08:00",
+    "place": 1,
+    "seat": 2,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "speech": [
+     "sc45"
+    ],
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "time_limit",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "5be31f89a2d33b02de1e2e098ac7747d4ad097dd3d38ae5909ab7899f324e47f",
+    "training_file_bytes": 411810,
+    "training_x_request_id": "9b133f47a8c14d77804d40e0e2abcd55",
+    "training_fetched_at": "2026-11-12T17:06:26.426621+00:00",
+    "in_bootstrap": false
+   }
+  ],
+  "main_n": 12,
+  "main_ordinals": [
+   462,
+   473
+  ],
+  "main_through": "f0bc7eca-b292-4e70-8442-41bf0a847bfd",
+  "test": [
+   {
+    "ordinal": null,
+    "id": "2cbb6bc2-7c7f-4c22-88e3-704328880bbe",
+    "created_at": "2026-11-12T16:10:10.186634+00:00",
+    "created_at_hkt": "2026-11-13T00:10:10.186634+08:00",
+    "place": 3,
+    "seat": 0,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "speech": [
+     "sc51"
+    ],
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "last_standing",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "02fdbef0727fae68e2c5c88103096286ea96ba376ed456ff6599e3e0d2dc54bf",
+    "training_file_bytes": 275365,
+    "training_x_request_id": "4ce59a0186ca4ac884cde92cacfef5ed",
+    "training_fetched_at": "2026-11-12T16:35:12.517914+00:00",
+    "in_bootstrap": false
+   },
+   {
+    "ordinal": null,
+    "id": "093c4302-71da-4480-b18b-cc64132b7dbe",
+    "created_at": "2026-11-12T16:15:08.953872+00:00",
+    "created_at_hkt": "2026-11-13T00:15:08.953872+08:00",
+    "place": 2,
+    "seat": 2,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "speech": [
+     "sc51"
+    ],
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "last_standing",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "c8099e3c2913e1e87add1e83fd39bce046cd2296bb1b91973b6a93653ef8e764",
+    "training_file_bytes": 420311,
+    "training_x_request_id": "576597e5291d4bc3bbb60d65977f63cc",
+    "training_fetched_at": "2026-11-12T16:35:10.917444+00:00",
+    "in_bootstrap": false
+   },
+   {
+    "ordinal": null,
+    "id": "20d9f545-ea42-42c4-aa0a-d1384c1d3129",
+    "created_at": "2026-11-12T16:20:16.246491+00:00",
+    "created_at_hkt": "2026-11-13T00:20:16.246491+08:00",
+    "place": 4,
+    "seat": 3,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "speech": [
+     "sc51"
+    ],
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "last_standing",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": true,
+    "training_file_sha256": "e01878d4113acc90756845eaa7229770b62cb0e0cbe750386cddb4e405b82202",
+    "training_file_bytes": 248345,
+    "training_x_request_id": "11870520ff2241919a036ca6b51e66fa",
+    "training_fetched_at": "2026-11-12T17:00:50.249935+00:00",
+    "in_bootstrap": false,
+    "training_request_note": "confirming fetch; body sha256 matches the first pull"
+   },
+   {
+    "ordinal": null,
+    "id": "76851f6a-32e6-46c1-89b4-454b5c2dfef4",
+    "created_at": "2026-11-12T16:25:06.789181+00:00",
+    "created_at_hkt": "2026-11-13T00:25:06.789181+08:00",
+    "place": 1,
+    "seat": 3,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "speech": [
+     "sc51"
+    ],
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "time_limit",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "38b0933bda62fb1853e3add2461bdcd784f18335929a65127c4b62c8af329f23",
+    "training_file_bytes": 416484,
+    "training_x_request_id": "5a012b6ffae64f0e954679c39f374f6d",
+    "training_fetched_at": "2026-11-12T17:00:52.335682+00:00",
+    "in_bootstrap": false,
+    "training_request_note": "confirming fetch; body sha256 matches the first pull"
+   },
+   {
+    "ordinal": null,
+    "id": "4aadee7e-e881-403f-b987-aabc62f708ed",
+    "created_at": "2026-11-12T16:30:07.723726+00:00",
+    "created_at_hkt": "2026-11-13T00:30:07.723726+08:00",
+    "place": 1,
+    "seat": 0,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "speech": [
+     "sc51"
+    ],
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "last_standing",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "80967c4b5a4f8d28a2cbc29aa24bfe60db8bd8af8bed2b1630659a9b390eb78a",
+    "training_file_bytes": 389799,
+    "training_x_request_id": "7b708005fee44dfe8ca5e41084877834",
+    "training_fetched_at": "2026-11-12T17:00:54.392715+00:00",
+    "in_bootstrap": false,
+    "training_request_note": "confirming fetch; body sha256 matches the first pull"
+   },
+   {
+    "ordinal": null,
+    "id": "34d325bf-3cf9-4d68-a647-1a5b7b67ebdb",
+    "created_at": "2026-11-12T16:35:04.276859+00:00",
+    "created_at_hkt": "2026-11-13T00:35:04.276859+08:00",
+    "place": 2,
+    "seat": 3,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "speech": [
+     "sc51"
+    ],
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "last_standing",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "1dce6fc6baad0d0df87d39182c1fa15b3487596d9d8a536c6f78424a1af0f55b",
+    "training_file_bytes": 288261,
+    "training_x_request_id": "e2b18c962d304921b9bf6fad4fa1f269",
+    "training_fetched_at": "2026-11-12T17:00:56.219352+00:00",
+    "in_bootstrap": false,
+    "training_request_note": "confirming fetch; body sha256 matches the first pull"
+   },
+   {
+    "ordinal": null,
+    "id": "79f686b6-c684-402f-a49b-2fcafc649bdd",
+    "created_at": "2026-11-12T16:40:28.000040+00:00",
+    "created_at_hkt": "2026-11-13T00:40:28.000040+08:00",
+    "place": 4,
+    "seat": 2,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "speech": [
+     "sc51"
+    ],
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "time_limit",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": true,
+    "training_file_sha256": "7a1c27c0a7afced3c14b3af73b1dd2b2e3fb36cac26e8b2147bdcada1f8bd8d6",
+    "training_file_bytes": 177946,
+    "training_x_request_id": "0132470f2496431eb7dbddb73a9c6ab9",
+    "training_fetched_at": "2026-11-12T16:55:32.882439+00:00",
+    "in_bootstrap": false
+   },
+   {
+    "ordinal": null,
+    "id": "fc2fa694-cfdb-4b68-ab60-7e1e963c870a",
+    "created_at": "2026-11-12T16:45:05.141832+00:00",
+    "created_at_hkt": "2026-11-13T00:45:05.141832+08:00",
+    "place": 1,
+    "seat": 0,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "speech": [
+     "sc51"
+    ],
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "time_limit",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "bedbbb06871d7a13e1ad464cc792148aa1ba1f30d14df86e776f57c9ed7a7262",
+    "training_file_bytes": 401494,
+    "training_x_request_id": "c28eef3dffda4f7b852b1fdd9effa33d",
+    "training_fetched_at": "2026-11-12T16:55:31.148081+00:00",
+    "in_bootstrap": false
+   },
+   {
+    "ordinal": null,
+    "id": "c8805b28-9fa2-41de-82b4-8473e68bb6a0",
+    "created_at": "2026-11-12T16:50:05.818664+00:00",
+    "created_at_hkt": "2026-11-13T00:50:05.818664+08:00",
+    "place": 1,
+    "seat": 3,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "speech": [
+     "sc51"
+    ],
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "time_limit",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "cd64c2664823ceb1ded4090b618c53904599eeca0ba32065edd0c0f43297b3cd",
+    "training_file_bytes": 331127,
+    "training_x_request_id": "6183c35edcfe43fbbcc80ccc4521bf9b",
+    "training_fetched_at": "2026-11-12T16:54:57.803707+00:00",
+    "in_bootstrap": false
+   },
+   {
+    "ordinal": null,
+    "id": "5d7846cf-a10d-4ebb-b833-25f3c07ec6f7",
+    "created_at": "2026-11-12T16:55:04.743444+00:00",
+    "created_at_hkt": "2026-11-13T00:55:04.743444+08:00",
+    "place": 1,
+    "seat": 3,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "speech": [
+     "sc51"
+    ],
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "last_standing",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": true,
+    "training_file_sha256": "a018078a63027157763a59d80e2a910f94cd575ebd6c15e545bb865bfcb5eb65",
+    "training_file_bytes": 400171,
+    "training_x_request_id": "e3dde83aa654492b901845736be0da4a",
+    "training_fetched_at": "2026-11-12T16:58:28.596973+00:00",
+    "in_bootstrap": false
+   },
+   {
+    "ordinal": null,
+    "id": "987aafcb-cd1c-4eac-ba8f-ed394456457b",
+    "created_at": "2026-11-12T17:00:10.865844+00:00",
+    "created_at_hkt": "2026-11-13T01:00:10.865844+08:00",
+    "place": 2,
+    "seat": 2,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "speech": [
+     "sc51"
+    ],
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "last_standing",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "99ce118d03b978c96137869d1d12921714b19d8e24b5f0cf8981b8de9b73333c",
+    "training_file_bytes": 183114,
+    "training_x_request_id": "93f91ff891154299b442ea4588e630c1",
+    "training_fetched_at": "2026-11-12T17:01:41.515678+00:00",
+    "in_bootstrap": false
+   },
+   {
+    "ordinal": null,
+    "id": "f0bc7eca-b292-4e70-8442-41bf0a847bfd",
+    "created_at": "2026-11-12T17:05:06.382860+00:00",
+    "created_at_hkt": "2026-11-13T01:05:06.382860+08:00",
+    "place": 3,
+    "seat": 0,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "speech": [
+     "sc51"
+    ],
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "fault_rows": 0,
+    "our_outcome_faults": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "outcome_reason": "time_limit",
+    "fallback_or_timeout": false,
+    "export_complete": true,
+    "early_naked_center": false,
+    "training_file_sha256": "ed58da0178ea76318159d018552bb8313ca54c31217a59716aacc29b5a1ada93",
+    "training_file_bytes": 384478,
+    "training_x_request_id": "d1f2bf1f13804201bf1e284b091b22aa",
+    "training_fetched_at": "2026-11-12T17:06:29.039017+00:00",
+    "in_bootstrap": false
+   }
+  ],
+  "test_n": 12,
+  "test_through": "f0bc7eca-b292-4e70-8442-41bf0a847bfd",
+  "all_clean": true,
+  "queued_main_seen_without_an_export": null,
+  "queued_note": "7ceffe0d was queued at 2026-11-12T17:01:35Z and had no export then. It later succeeded and is ordinal 472 in this tail. f0bc7eca succeeded before the last page read and is ordinal 473. Both are outside the bootstrap. The last page read is 2026-11-12T17:06:18.901565Z, x-request-id 6eb0903e5a484c5a95f809a106a0ebae, total 8451, newest f0bc7eca succeeded.",
+  "next_fresh_main_window_starts_after": {
+   "id": "43199d80-33db-42bd-90e9-b7cdb70a8824",
+   "created_at": "2026-11-12T16:05:07.118531+00:00"
+  },
+  "include_next_time": "Ordinals 462-473 through f0bc7eca-b292-4e70-8442-41bf0a847bfd. Do not put ordinals 365-461 back. Do not drop the tail.",
+  "opponent_only_on_the_tail": [
+   {
+    "id": "7ceffe0d-9590-4a33-9615-034cb8b938fd",
+    "seat": 1,
+    "place": 4,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     8
+    ],
+    "our_outcome_faults": 0,
+    "note": "Seat 3 has 8 faults. Our seat is 1 and is 0. Not an immediate trigger."
+   }
+  ]
+ },
+ "leaderboard": {
+  "tank": {
+   "entries": 304,
+   "fetched_at": "2026-11-12T16:38:37.796380+00:00",
+   "completed_at": "2026-11-12T16:38:47.336379+00:00",
+   "first_page": {
+    "offset": 0,
+    "http": 200,
+    "x_request_id": "b45fd9a52e3a4184a091473d3bb1a917",
+    "date": "Thu, 12 Nov 2026 16:38:37 GMT",
+    "fetched_at": "2026-11-12T16:38:37.796380+00:00",
+    "n": 30,
+    "total": 304,
+    "rating_system": "openskill",
+    "settlement": "per_match"
+   },
+   "rating_system": "openskill",
+   "own": {
+    "display_name": "jacky-wong9273",
+    "entry_id": "d05deaff-2e64-441d-99d7-b15961451d3d",
+    "is_mine": false,
+    "rank": 141,
+    "rating": 2350.03,
+    "win_rate_percent": 30
+   },
+   "test_row": {
+    "display_name": "testing-jw2",
+    "entry_id": "4baa4e70-a283-4950-b736-a8218e8ef7a8",
+    "is_mine": false,
+    "rank": 142,
+    "rating": 2339.63,
+    "win_rate_percent": 22
+   },
+   "fifth": {
+    "display_name": "Koko",
+    "entry_id": "f0f59d08-eb67-4873-bab2-087533248fcb",
+    "is_mine": false,
+    "rank": 5,
+    "rating": 3724.86,
+    "win_rate_percent": 38
+   },
+   "top5": [
+    {
+     "display_name": "duckduck",
+     "entry_id": "d0526f5f-dad5-4aa9-912f-512f3ba7b06a",
+     "is_mine": false,
+     "rank": 1,
+     "rating": 4034.93,
+     "win_rate_percent": 43
+    },
+    {
+     "display_name": "koma",
+     "entry_id": "dd1147e8-5a13-426d-ad3b-819638bfb23c",
+     "is_mine": false,
+     "rank": 2,
+     "rating": 3765.94,
+     "win_rate_percent": 24
+    },
+    {
+     "display_name": "绝地欧皇lsj",
+     "entry_id": "2c5b2aae-8e78-46bb-b5ff-d439a847dbb8",
+     "is_mine": false,
+     "rank": 3,
+     "rating": 3763.49,
+     "win_rate_percent": 34
+    },
+    {
+     "display_name": "爆你缸",
+     "entry_id": "6fa38331-7902-4343-8990-73891232f106",
+     "is_mine": false,
+     "rank": 4,
+     "rating": 3737.95,
+     "win_rate_percent": 32
+    },
+    {
+     "display_name": "Koko",
+     "entry_id": "f0f59d08-eb67-4873-bab2-087533248fcb",
+     "is_mine": false,
+     "rank": 5,
+     "rating": 3724.86,
+     "win_rate_percent": 38
+    }
+   ]
+  },
+  "gap_to_fifth_from_board_row": 1374.83,
+  "test_gap_to_fifth_from_board_row": 1385.23,
+  "platform_rating_is_not_the_bradley_terry_point": true
+ },
+ "closing_me": {
+  "main_tank": {
+   "rank": 138,
+   "rating": 2367.09,
+   "games": 8445,
+   "win_rate_percent": 30,
+   "version": 9,
+   "code_hash_short": "15409f8c0d5f",
+   "queue": {
+    "state": "idle",
+    "pending": 0
+   },
+   "x_request_id": "1e6af2666eaf4648a9b1f5998e0d7eef",
+   "fetched_at": "2026-11-12T16:52:50.134112+00:00"
+  },
+  "test_tank": {
+   "rank": 142,
+   "rating": 2344.3,
+   "games": 8141,
+   "win_rate_percent": 22,
+   "version": 7,
+   "code_hash_short": "60632ebb03a0",
+   "queue": {
+    "state": "idle",
+    "pending": 0
+   },
+   "x_request_id": "8045435b3bd3456583e388253bc2a609",
+   "fetched_at": "2026-11-12T16:52:53.239440+00:00"
+  },
+  "opening_main_tank": {
+   "rank": 142,
+   "rating": 2345.4,
+   "games": 8436,
+   "win_rate_percent": 30
+  },
+  "opening_test_tank": {
+   "rank": 144,
+   "rating": 2329.04,
+   "games": 8132,
+   "win_rate_percent": 22
+  },
+  "games_counters_are_not_n": true,
+  "v11": {
+   "main_tank": {
+    "http": 404,
+    "x_request_id": "a6dfd0750b5b4671a9f48508f24c50f4",
+    "fetched_at": "2026-11-12T16:52:54.257994+00:00",
+    "message": "比赛不存在",
+    "message_en": "Not found."
+   },
+   "main_poker": {
+    "http": 404,
+    "x_request_id": "57bac048f2f245d4bed74273588453ad",
+    "fetched_at": "2026-11-12T16:52:55.213483+00:00",
+    "message": "比赛不存在",
+    "message_en": "Not found."
+   },
+   "test_tank": {
+    "http": 404,
+    "x_request_id": "586e2f50896e425c94fa865636141dba",
+    "fetched_at": "2026-11-12T16:52:56.161550+00:00",
+    "message": "比赛不存在",
+    "message_en": "Not found."
+   },
+   "test_poker": {
+    "http": 404,
+    "x_request_id": "bb358865b8ed439a9647d2133fe34f36",
+    "fetched_at": "2026-11-12T16:52:57.454034+00:00",
+    "message": "比赛不存在",
+    "message_en": "Not found."
+   }
+  }
+ },
+ "learning_file": "docs/tank/traces/2026-11-13_00hkt_weak_rounds.md",
+ "gate_files_sha256_unchanged": {
+  "sc45_main_candidate.json": {
+   "sha256": "b69a89ee1313aca7975f7a3e24fbe32a5f6fd5d4649336eef654145bce217746",
+   "bytes": 11264
+  },
+  "sc43_main_candidate.json": {
+   "sha256": "872330e1ec047013556213b7bbe2991db4ea02a916ccbe8f9836455bdf6d5c32",
+   "bytes": 10240
+  },
+  "sc35_main_candidate.json": {
+   "sha256": "c696bd60cdc11b9fe0f71ed1a2a61216c57e323100454c945716716879d25be8",
+   "bytes": 9848
+  }
+ }
+}
