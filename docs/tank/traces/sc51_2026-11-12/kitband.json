@@ -1,0 +1,18 @@
+{
+ "cand_long_refuse": 1130142,
+ "ref_long_refuse": 0,
+ "cand_long_take": 0,
+ "ref_long_take": 227091,
+ "cand_short_take": 215631,
+ "ref_short_take": 420266,
+ "cand_mismatch": 0,
+ "ref_mismatch": 0,
+ "cand_long_refuse_rows": 16380,
+ "cand_short_take_rows": 15526,
+ "ref_long_take_rows": 16380,
+ "ref_long_refuse_rows": 0,
+ "ref_short_take_rows": 20071,
+ "band_match_rows": 5220,
+ "moved_rows": 16380,
+ "behaviour_matches": false
+}

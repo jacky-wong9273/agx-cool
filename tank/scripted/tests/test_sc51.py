@@ -197,9 +197,11 @@ class Sc51Bytes(unittest.TestCase):
         self.assertEqual(hashlib.sha256(budget).hexdigest(), BUDGET_SHA)
         self.assertTrue(json.loads(budget)["ok"])
         self.assertEqual(json.loads(budget)["seed_base"], 91_000_000)
+        with self.assertRaises(SystemExit):
+            check_stream(86_000_000, str(SC51), str(SC45), str(PREREG), False, seeds=5400)
         self.assertEqual(
-            check_stream(86_000_000, str(SC51), str(SC45), str(PREREG), False, seeds=5400),
-            "reserved_confirmatory",
+            check_stream(86_000_000, str(SC51), str(SC45), str(PREREG), True, seeds=5400),
+            "confirmatory_consumed",
         )
         with self.assertRaises(SystemExit):
             check_stream(86_000_000, str(SC51), str(SC45), None, False, seeds=5400)
