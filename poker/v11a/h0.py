@@ -21,6 +21,13 @@ in git. Definitions used here: abs5k = |hero chips| >= 5,000 (panel_eval
 BIG_MBB), huge10 = |hero chips| >= 10,000, allin_our = hero all-in at any
 point, war2 = two or more players all-in in the hand.
 
+C1p: the Plan A policy menu has seven classes. raise_x (RX) is cur + 2*span
+on both streets and has no SPR gate. C1 stays the six-class snap
+(extra_2x false); C1x is the seven-class snap. G1 bars are unchanged
+(VPIP and PFR in 15.8–34.2, PF-fold below 85, illegal 0, premium folds 0).
+A fitted 7-class file outside weights/ is loaded as planA_file:<path>
+(parse only, no manifest write, no pad). Fail G1, then do not start G2.
+
     python3 h0.py smoke --cand planA_js:w0_identity.json
     python3 h0.py panels --cand planA_js:w0_identity.json --deals 3000
     python3 h0.py calibrate
@@ -300,6 +307,13 @@ class Registry:
             src, meta = export_planA.build(name)
             export_planA.check(src)
             path = export_planA.write(src, os.path.join(export_planA.EXPORTS, "planA_%s.js" % meta["stage"]))
+            bot = B.planA_js_bot(self._bridge(), path, spec)
+        elif spec.startswith("planA_file:"):
+            import export_planA
+            src, meta = export_planA.build_external(spec[len("planA_file:"):])
+            export_planA.check(src)
+            path = export_planA.write(src, os.path.join(os.path.dirname(os.path.realpath(spec[len("planA_file:"):])),
+                                                        "planA_%s.js" % meta["stage"]))
             bot = B.planA_js_bot(self._bridge(), path, spec)
         elif spec.startswith("planA_py:"):
             bot = B.planA_py_bot(spec.split(":", 1)[1], spec)

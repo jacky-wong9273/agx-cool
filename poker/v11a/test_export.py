@@ -71,7 +71,7 @@ def build(name):
 
 
 def compare(views, export_path, weights_name):
-    w, meta = residual.load_weights(os.path.join(residual.WEIGHTS_DIR, weights_name))
+    w, meta = residual.load_fixture(os.path.join(residual.WEIGHTS_DIR, weights_name))
     pol = PlanA(w, meta)
     js = js_eval(export_path, views)
     mism, prov_mism, raw_mism = [], [], []

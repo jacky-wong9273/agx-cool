@@ -7,8 +7,9 @@ Plan A Python reference run in-process.
 
 Probe wrappers (PLAN_v11_A_hybrid.md §5.2):
 - C0: v10 LIVE plus the §3.2 premium floor (a fold inside the floor's scope becomes call).
-- C1: v10 LIVE snapped to the 6-class menu with the jam floor.
-- C1x: C1 with the probe-only 2x-pot bucket (the plan's C1').
+- C1: v10 LIVE snapped to the 6-class menu with the jam floor (extra_2x false).
+- C1x: C1 with the 2x-pot bucket (the plan's C1'). The Plan A policy menu
+  includes that bucket by default; this probe does not.
 - C2: Plan A W0 (H1-v7').  C3: H1-v7 unprojected.
 """
 import hashlib

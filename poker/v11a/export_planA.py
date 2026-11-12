@@ -37,19 +37,20 @@ def h1v7_bytes():
 def method_text(meta):
     lines = [
         "Plan A hybrid (poker v11a): rules own legality, pot/SPR, the premium floor, the jam floor and",
-        "the discrete size menu; H1-v7' (H1-v7 f8cb1d2 projected onto the allowed set) is the teacher,",
-        "prior and fallback; a 49-64-64-6 ReLU residual (7,750 params) adds clip(+-4) to 2*onehot(teacher).",
+        "the discrete size menu (7 classes, raise_x = cur + 2*span); H1-v7' (H1-v7 f8cb1d2 projected",
+        "onto the allowed set) is the teacher, prior and fallback; a 49-64-64-7 ReLU residual",
+        "(7,815 params) adds clip(+-4) to 2*onehot(teacher). No size head.",
         "Spec: docs/poker/PLAN_v11_A_hybrid.md. Stage: %s. Trained: %s." % (meta["stage"], meta["trained"]),
         "Weights: %s sha256 %s." % (meta["weights_file"], meta["weights_sha256"]),
         "Teacher bytes: H1-v7 sha256 %s, embedded byte-for-byte." % H1V7_SHA,
         "NOT A TIP. Offline-test candidate only; MAIN v10 stays live.",
     ]
+    if meta.get("padded_rx"):
+        lines.append("Source file is 6-class. The raise_x output row and bias are 0 (not a fitted seventh class).")
     return "\n".join(lines)
 
 
-def build(weights_name):
-    path = os.path.join(residual.WEIGHTS_DIR, weights_name)
-    w, meta_w = residual.load_weights(path)
+def _assemble(w, meta_w):
     meta = {
         "format": "v11a-planA-runscript-1",
         "stage": meta_w["stage"],
@@ -61,6 +62,8 @@ def build(weights_name):
         "kappa": residual.KAPPA,
         "clip": residual.CLIP,
         "jam_spr_max": 3.0,
+        "dims": list(residual.DIMS),
+        "padded_rx": bool(meta_w.get("padded_rx")),
         "plan": "docs/poker/PLAN_v11_A_hybrid.md",
     }
     wj = {k: w[k].tolist() for k in ("w1", "b1", "w2", "b2", "w3", "b3")}
@@ -71,6 +74,18 @@ def build(weights_name):
     src = src.replace("__META__", json.dumps(meta, sort_keys=True), 1)
     src = src.replace("__W__", json.dumps(wj, separators=(",", ":")), 1)
     return src, meta
+
+
+def build(weights_name):
+    path = os.path.join(residual.WEIGHTS_DIR, weights_name)
+    w, meta_w = residual.load_fixture(path)
+    return _assemble(w, meta_w)
+
+
+def build_external(path):
+    """7-class file outside weights/. Does not register it and does not pad a 6-class snapshot."""
+    w, meta_w = residual.parse_external(path)
+    return _assemble(w, meta_w)
 
 
 def embedded_h1v7(src):

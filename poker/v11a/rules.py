@@ -4,29 +4,37 @@ PLAN_v11_A_hybrid.md §3.1–§3.4 and §4.1. These functions decide which class
 the residual may choose from. The net never sees an illegal class, never
 emits a chip total, and cannot remove a floor.
 
-Classes (6): FOLD, CC (check or call), RS, RM, RL (sized raises), JAM.
+Classes (7), in order: FOLD, CC (check or call), RS, RM, RL, JAM, RX
+(raise_x, the 2x-pot bucket). JAM stays 5 and RX stays 6. Do not swap them.
 
-Size contract (§3.3, approved amendment):
-- Preflop buckets are multiples of the amount to match (`me.bet + toCall`,
-  the last raise-to): RS = 2.5x, RM = 3x, RL = pot-raise
+Size contract (§3.3, plus the C1' bucket as a policy class):
+- Preflop RS / RM / RL are unchanged: multiples of the amount to match
+  (`me.bet + toCall`, the last raise-to): RS = 2.5x, RM = 3x, RL = pot-raise
   (cur + pot + toCall). Unopened: 250 / 300 / 350. Facing an open to 300:
-  750 / 900 / 1,050. Preflop is not a pot-fraction menu.
-- Postflop buckets are pot fractions: cur + f * (pot + toCall), f = 1/3, 1/2, 1.
+  750 / 900 / 1,050. Preflop is not a pot-fraction menu for those three.
+- Postflop RS / RM / RL are unchanged: cur + f * (pot + toCall), f = 1/3, 1/2, 1.
+- RX, both streets: cur + 2 * span, where cur = int(me.bet) + int(toCall) and
+  span = int(pot) + int(toCall). There is no second size above 2x pot.
 - A bucket is clamped up to minRaiseTo. It is legal only when canRaise holds,
   `raise` or `bet` is in legal, and the clamped total is <= maxRaiseTo - 1.
   A bucket that would reach maxRaiseTo is illegal; it is not turned into a jam.
 - Buckets that land on the same chip total collapse into the smaller class.
-- `extra_2x` adds the 2x-pot bucket (RX) for probe C1' only (§3.3). The
-  policy and the residual stay at 6 classes.
+- RX uses that same R1 rule. It has no SPR gate. "Preflop raise above pot at
+  SPR > 3" is an attribution class, not a legality predicate. The jam floor
+  drops JAM only, and only when SPR_eff > 3.
+- `extra_2x` defaults on, so allowed() includes RX. Pass False for the
+  six-class C1 probe. A default-off allowed() would drop the lever.
 """
 import bootstrap  # noqa: F401
 from reward_xform import spr_of
 
 FOLD, CC, RS, RM, RL, JAM = range(6)
-NC = 6
-CLASS_NAMES = ("fold", "check_call", "raise_s", "raise_m", "raise_l", "jam")
-BUCKETS = (RS, RM, RL)
-RX = 6  # probe-only 2x bucket, never a policy class
+RX = 6  # raise_x. Not reordered with JAM.
+NC = 7
+CLASS_NAMES = ("fold", "check_call", "raise_s", "raise_m", "raise_l", "jam", "raise_x")
+assert CLASS_NAMES[JAM] == "jam" and CLASS_NAMES[RX] == "raise_x"
+assert (JAM, RX, NC) == (5, 6, 7) and len(CLASS_NAMES) == NC
+BUCKETS = (RS, RM, RL, RX)
 JAM_SPR_MAX = 3.0
 PREMIUM_ANY_PREFLOP = ("AA", "KK")
 PREMIUM_FIRST_PREFLOP = ("QQ", "AK")
@@ -133,8 +141,12 @@ def raise_kind(view):
     return None
 
 
-def raw_bucket_totals(view, extra_2x=False):
-    """Unclamped bucket totals for this street, as integers."""
+def raw_bucket_totals(view, extra_2x=True):
+    """Unclamped bucket totals for this street, as integers.
+
+    RX is cur + 2 * span on every street. RS / RM / RL are unchanged.
+    extra_2x=False keeps the six-class probe menu.
+    """
     me = view.get("me") or {}
     tc = int(view.get("toCall") or 0)
     cur = int(me.get("bet") or 0) + tc
@@ -149,7 +161,7 @@ def raw_bucket_totals(view, extra_2x=False):
     return raw
 
 
-def menu(view, extra_2x=False):
+def menu(view, extra_2x=True):
     """R1. Returns (totals, alias).
 
     totals: legal bucket class -> street-total chips.
@@ -173,10 +185,12 @@ def menu(view, extra_2x=False):
     return totals, alias
 
 
-def allowed(view, extra_2x=False):
+def allowed(view, extra_2x=True):
     """Allowed set A(view) = platform legal ∩ menu ∩ floors. Never empty.
 
     Returns (A, totals, alias, facts). `facts` records why a class is absent.
+    RX is in the menu by default and is removed only by the R1 size rules
+    (clamp, maxRaiseTo - 1, dedupe). The jam floor does not remove it.
     """
     legal = view.get("legal") or []
     tc = int(view.get("toCall") or 0)

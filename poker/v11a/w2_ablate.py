@@ -149,7 +149,7 @@ def check():
                 bot.act(v)
             out["sets"].append({"ids": list(ids), "l1": info["l1_units"], "l2": info["l2_units"]})
     full = build(ORDER)[0]
-    w1, _ = residual.load_weights(os.path.join(residual.WEIGHTS_DIR, "w1_draft.json"))
+    w1, _ = residual.load_fixture(os.path.join(residual.WEIGHTS_DIR, "w1_draft.json"))
     assert all((full[k] == w1[k]).all() for k in residual._KEYS), "full ORDER set != committed w1_draft.json"
     out["full_set_equals_w1_draft"] = True
     out["matches_played"] = 0
