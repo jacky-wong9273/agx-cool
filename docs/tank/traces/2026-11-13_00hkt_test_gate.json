@@ -1,0 +1,365 @@
+{
+ "kind": "tank_test_v7_first_window_score",
+ "cycle": "2026-11-13 00:00 HKT",
+ "gate_file": "docs/tank/release/sc45_main_candidate.json",
+ "gate_sha256": "b69a89ee1313aca7975f7a3e24fbe32a5f6fd5d4649336eef654145bce217746",
+ "gate_edited_after_lock": false,
+ "new_locked_gate_file": false,
+ "sc43_gate_sha256_unchanged": "872330e1ec047013556213b7bbe2991db4ea02a916ccbe8f9836455bdf6d5c32",
+ "sc35_gate_sha256_unchanged": "c696bd60cdc11b9fe0f71ed1a2a61216c57e323100454c945716716879d25be8",
+ "method_file": "docs/tank/traces/2026-11-10_16hkt_test_gate.json",
+ "comparison": "contemporaneous live MAIN is sc45 version 9; TEST is sc51 version 7. Not same-bytes TEST versus post-tip MAIN.",
+ "overall": "PASS",
+ "main_eligible": true,
+ "live_improvement": false,
+ "tip": false,
+ "offline_s_plus_is_not_a_live_benefit": true,
+ "stop_for": "MAIN-eligible. Stop for PA independent exact-tip review. This cycle does not tip MAIN. No new locked MAIN-candidate gate file was written.",
+ "window": {
+  "after_tip_created_at": "2026-11-12T08:45:18.286467+00:00",
+  "first_id": "79b35f78-cc67-4615-8910-ad6552fbc73d",
+  "first_created_at": "2026-11-12T08:50:08.601005+00:00",
+  "last_id": "2694fc67-27e6-4a40-9672-ce29fb04d7df",
+  "last_created_at": "2026-11-12T16:05:07.118531+00:00",
+  "n": 88,
+  "hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+  "speech": "sc51",
+  "platform_version": 7,
+  "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+  "distinct_from_main_hash": true,
+  "previously_unscored_seven_are_the_oldest_part": [
+   "79b35f78-cc67-4615-8910-ad6552fbc73d",
+   "ed6cc024-bf3b-44c9-865f-73875f6739d0",
+   "fb326b4a-e631-4b53-b4cc-4c9633d670e5",
+   "111312fb-2b9b-4834-b716-657715e68506",
+   "86fae9f9-1459-41bd-aeb1-2b2fe817d335",
+   "32fc72ec-b557-46b0-a581-965e3ac90e44",
+   "d9a52c35-9909-4080-8930-f114bb4b3694"
+  ],
+  "pre_tip_excluded_n": 12,
+  "pre_tip_newest_excluded": "cca8b2bf-c20e-45c6-9c55-68f1aecca731",
+  "leftover_sc45_in_the_post_tip_window": 0,
+  "places": {
+   "1": 19,
+   "2": 23,
+   "3": 27,
+   "4": 19
+  },
+  "mean_place": 2.522727272727273,
+  "mean_place_fraction": "222/88",
+  "endings": {
+   "time_limit": 48,
+   "last_standing": 40
+  },
+  "matches_file": "docs/tank/traces/2026-11-13_00hkt_test_matches.jsonl"
+ },
+ "g0": {
+  "verdict": "PASS",
+  "n": 88,
+  "hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+  "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+  "speech": "sc51",
+  "platform_version": 7,
+  "decision_faults": 0,
+  "our_outcome_faults": 0,
+  "export_complete": true,
+  "bad": []
+ },
+ "g1": {
+  "verdict": "PASS",
+  "n": 88,
+  "bar": 50,
+  "not_yet": false
+ },
+ "g2": {
+  "verdict": "PASS",
+  "pass_rule": "PASS iff the one-sided 90% lower bound of (MAIN_sc45 - TEST_sc51) is <= 0 on isolated seeds 7 and 11.",
+  "order": "newest-first in both blocks; MAIN sc45 drawn before TEST sc51",
+  "scale": "MAIN career scale s = 1350 from 1,980 MAIN jobs, not a TEST-inclusive refit",
+  "trim": "none; both blocks were already n = 88",
+  "contemporaneous_main": {
+   "n": 88,
+   "first": "dc3582db-8f65-4d8f-ab88-3cb1de184c61",
+   "last": "43199d80-33db-42bd-90e9-b7cdb70a8824",
+   "span": [
+    "2026-11-12T08:50:08.601005+00:00",
+    "2026-11-12T16:05:07.118531+00:00"
+   ],
+   "places": {
+    "1": 19,
+    "2": 25,
+    "3": 22,
+    "4": 22
+   },
+   "mean_place": 2.534090909090909,
+   "mean_place_fraction": "223/88",
+   "note": "The 9 MAIN jobs from 86fcf527 through 383e2382, 08:05 through 08:45:07, are inside Rule B and outside this contemporaneous block."
+  },
+  "test": {
+   "n": 88,
+   "first": "79b35f78-cc67-4615-8910-ad6552fbc73d",
+   "last": "2694fc67-27e6-4a40-9672-ce29fb04d7df",
+   "span": [
+    "2026-11-12T08:50:08.601005+00:00",
+    "2026-11-12T16:05:07.118531+00:00"
+   ]
+  },
+  "shared_job_ids_counted_once_per_block": [
+   "035e55dc-c9f9-41e9-89c3-3dc82c81b9bf",
+   "2921be20-4d3f-4cec-8b2d-500cdd46f09c",
+   "43a391e7-3874-4170-bdc3-66cf26cadbb2",
+   "57c32176-01dd-4735-bdb7-dd3b68e3d079",
+   "b195ce9c-b30b-4b3f-9538-38a9efce81a6",
+   "c8acbd56-6d75-412b-b258-6680334ab16a",
+   "c9e8f4fe-dcb5-47e8-a62a-0ae19e7db82d"
+  ],
+  "seed7": {
+   "main_sc45": {
+    "n": 88,
+    "mean_place": 2.534090909090909,
+    "rating": 2270.0,
+    "ci90": [
+     1930.0,
+     2670.0
+    ]
+   },
+   "test_sc51": {
+    "n": 88,
+    "mean_place": 2.522727272727273,
+    "rating": 2270.0,
+    "ci90": [
+     1960.0,
+     2590.0
+    ]
+   },
+   "lb90_main_minus_test": -360.0,
+   "lb90_test_minus_main": -400.0
+  },
+  "seed11": {
+   "main_sc45": {
+    "n": 88,
+    "mean_place": 2.534090909090909,
+    "rating": 2270.0,
+    "ci90": [
+     1920.0,
+     2590.0
+    ]
+   },
+   "test_sc51": {
+    "n": 88,
+    "mean_place": 2.522727272727273,
+    "rating": 2270.0,
+    "ci90": [
+     1920.0,
+     2590.0
+    ]
+   },
+   "lb90_main_minus_test": -390.0,
+   "lb90_test_minus_main": -320.0
+  },
+  "live_improvement_rule": "true only if the reverse lower bounds of (TEST_sc51 - MAIN_sc45) are above 0 on both seeds",
+  "live_improvement": false
+ },
+ "g3": {
+  "verdict": "PASS",
+  "concern": false,
+  "n": 88,
+  "structure": "same Rule B structure: point below refit v7 and the one-sided 90% lower bound of (v7 - TEST) above 0 on seeds 7 and 11 would be a G3 concern",
+  "scale": "the same MAIN career scale s = 1350",
+  "draw_order": "v7 then TEST, created_at ascending",
+  "seed7": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2130.0,
+    "ci90": [
+     1640.0,
+     2570.0
+    ]
+   },
+   "test": {
+    "n": 88,
+    "mean_place": 2.522727272727273,
+    "rating": 2270.0,
+    "ci90": [
+     1880.0,
+     2580.0
+    ]
+   },
+   "lb90_v7_minus_test": -590.0,
+   "lb90_test_minus_v7": -320.0
+  },
+  "seed11": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2130.0,
+    "ci90": [
+     1630.0,
+     2660.0
+    ]
+   },
+   "test": {
+    "n": 88,
+    "mean_place": 2.522727272727273,
+    "rating": 2270.0,
+    "ci90": [
+     1940.0,
+     2620.0
+    ]
+   },
+   "lb90_v7_minus_test": -630.0,
+   "lb90_test_minus_v7": -360.0
+  },
+  "why": "TEST point 2270 is above refit v7 2130. The lower bound of (v7 - TEST) is -590 on seed 7 and -630 on seed 11. Rule B does not fire on the TEST window."
+ },
+ "opponent_only_faults_our_seat_0": [
+  {
+   "id": "2921be20-4d3f-4cec-8b2d-500cdd46f09c",
+   "seat": 1,
+   "place": 2,
+   "outcome_faults": [
+    0,
+    0,
+    51,
+    0
+   ]
+  },
+  {
+   "id": "618155f2-6082-4dbb-b571-3fe76260bd8e",
+   "seat": 2,
+   "place": 2,
+   "outcome_faults": [
+    14,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "c0423bad-6b2f-4a4f-9014-a24860ea96c9",
+   "seat": 3,
+   "place": 2,
+   "outcome_faults": [
+    0,
+    10,
+    0,
+    0
+   ]
+  }
+ ],
+ "after_freeze_hashed_not_scored": {
+  "n": 12,
+  "through": "f0bc7eca-b292-4e70-8442-41bf0a847bfd",
+  "jobs": [
+   {
+    "id": "2cbb6bc2-7c7f-4c22-88e3-704328880bbe",
+    "created_at": "2026-11-12T16:10:10.186634+00:00",
+    "place": 3,
+    "sha256": "02fdbef0727fae68e2c5c88103096286ea96ba376ed456ff6599e3e0d2dc54bf",
+    "bytes": 275365,
+    "fault_rows": 0,
+    "early_naked_center": false
+   },
+   {
+    "id": "093c4302-71da-4480-b18b-cc64132b7dbe",
+    "created_at": "2026-11-12T16:15:08.953872+00:00",
+    "place": 2,
+    "sha256": "c8099e3c2913e1e87add1e83fd39bce046cd2296bb1b91973b6a93653ef8e764",
+    "bytes": 420311,
+    "fault_rows": 0,
+    "early_naked_center": false
+   },
+   {
+    "id": "20d9f545-ea42-42c4-aa0a-d1384c1d3129",
+    "created_at": "2026-11-12T16:20:16.246491+00:00",
+    "place": 4,
+    "sha256": "e01878d4113acc90756845eaa7229770b62cb0e0cbe750386cddb4e405b82202",
+    "bytes": 248345,
+    "fault_rows": 0,
+    "early_naked_center": true
+   },
+   {
+    "id": "76851f6a-32e6-46c1-89b4-454b5c2dfef4",
+    "created_at": "2026-11-12T16:25:06.789181+00:00",
+    "place": 1,
+    "sha256": "38b0933bda62fb1853e3add2461bdcd784f18335929a65127c4b62c8af329f23",
+    "bytes": 416484,
+    "fault_rows": 0,
+    "early_naked_center": false
+   },
+   {
+    "id": "4aadee7e-e881-403f-b987-aabc62f708ed",
+    "created_at": "2026-11-12T16:30:07.723726+00:00",
+    "place": 1,
+    "sha256": "80967c4b5a4f8d28a2cbc29aa24bfe60db8bd8af8bed2b1630659a9b390eb78a",
+    "bytes": 389799,
+    "fault_rows": 0,
+    "early_naked_center": false
+   },
+   {
+    "id": "34d325bf-3cf9-4d68-a647-1a5b7b67ebdb",
+    "created_at": "2026-11-12T16:35:04.276859+00:00",
+    "place": 2,
+    "sha256": "1dce6fc6baad0d0df87d39182c1fa15b3487596d9d8a536c6f78424a1af0f55b",
+    "bytes": 288261,
+    "fault_rows": 0,
+    "early_naked_center": false
+   },
+   {
+    "id": "79f686b6-c684-402f-a49b-2fcafc649bdd",
+    "created_at": "2026-11-12T16:40:28.000040+00:00",
+    "place": 4,
+    "sha256": "7a1c27c0a7afced3c14b3af73b1dd2b2e3fb36cac26e8b2147bdcada1f8bd8d6",
+    "bytes": 177946,
+    "fault_rows": 0,
+    "early_naked_center": true
+   },
+   {
+    "id": "fc2fa694-cfdb-4b68-ab60-7e1e963c870a",
+    "created_at": "2026-11-12T16:45:05.141832+00:00",
+    "place": 1,
+    "sha256": "bedbbb06871d7a13e1ad464cc792148aa1ba1f30d14df86e776f57c9ed7a7262",
+    "bytes": 401494,
+    "fault_rows": 0,
+    "early_naked_center": false
+   },
+   {
+    "id": "c8805b28-9fa2-41de-82b4-8473e68bb6a0",
+    "created_at": "2026-11-12T16:50:05.818664+00:00",
+    "place": 1,
+    "sha256": "cd64c2664823ceb1ded4090b618c53904599eeca0ba32065edd0c0f43297b3cd",
+    "bytes": 331127,
+    "fault_rows": 0,
+    "early_naked_center": false
+   },
+   {
+    "id": "5d7846cf-a10d-4ebb-b833-25f3c07ec6f7",
+    "created_at": "2026-11-12T16:55:04.743444+00:00",
+    "place": 1,
+    "sha256": "a018078a63027157763a59d80e2a910f94cd575ebd6c15e545bb865bfcb5eb65",
+    "bytes": 400171,
+    "fault_rows": 0,
+    "early_naked_center": true
+   },
+   {
+    "id": "987aafcb-cd1c-4eac-ba8f-ed394456457b",
+    "created_at": "2026-11-12T17:00:10.865844+00:00",
+    "place": 2,
+    "sha256": "99ce118d03b978c96137869d1d12921714b19d8e24b5f0cf8981b8de9b73333c",
+    "bytes": 183114,
+    "fault_rows": 0,
+    "early_naked_center": false
+   },
+   {
+    "id": "f0bc7eca-b292-4e70-8442-41bf0a847bfd",
+    "created_at": "2026-11-12T17:05:06.382860+00:00",
+    "place": 3,
+    "sha256": "ed58da0178ea76318159d018552bb8313ca54c31217a59716aacc29b5a1ada93",
+    "bytes": 384478,
+    "fault_rows": 0,
+    "early_naked_center": false
+   }
+  ]
+ }
+}
