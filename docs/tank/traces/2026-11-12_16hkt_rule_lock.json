@@ -1,0 +1,353 @@
+{
+  "kind": "tank_sc45_v9_cycle_rule_lock",
+  "cycle": "2026-11-12 16:00 HKT",
+  "locked_before_the_rate": true,
+  "locked_before_fresh_window_training_download": true,
+  "locked_at_utc": "2026-11-12T08:07:04Z",
+  "locked_by": "Grok 4.7 cloud agent bc-13a964aa-4347-5d3f-979a-52ae7fa68868, branch cursor/tank-16hkt-docs-8868",
+  "parent_main": "ef6f6df6427bfed78125a5acbe8337a7d830fdaa",
+  "parent_main_note": "origin/main at the start of this cycle, the squash of PR #204 (08hkt third sc45 v9 window KEEP, Rule B does not fire, no tip). git fetch origin main during this lock still resolved to ef6f6df6427bfed78125a5acbe8337a7d830fdaa. This lock is committed before tank.scripted.live rate is run and before this cycle's fresh-window training exports are downloaded. If origin/main moves during the rate, this branch is not rebased onto it.",
+  "text": "Keep MAIN sc45 version 9 unless a succeeded MAIN tank export in this new window, including jobs hashed after this snapshot for the hash and fault clause, has a decision fault, an outcome fault on our seat, a fallback or timeout, or a source hash other than 15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9. Rule B fires only if this new window has at least 50 hash-verified jobs, its isolated point rating is below refit v7, and the one-sided 90% lower bound of (v7 - fresh) is above 0 on isolated seeds 7 and 11. If n < 50, Rule B is NOT YET. The new window is succeeded rated MAIN jobs created after 5591bf38-64d6-4f95-bfca-0c64758dea93 (after 2026-11-11T23:55:05.421662Z) and at or before this snapshot, export source 15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9, speech sc45, platform version 9, decision faults 0 and our outcome faults 0 for bootstrap inclusion. It includes the already hash-verified 08hkt after-freeze tail, ordinals 268-276, from be8885ee-3838-4b2c-8a8c-105f9f95b510 through 5a780a8e-5faf-447a-a3b0-68dd0a4ae6a7 (2026-11-12T00:40:09.483922Z). Include that tail in this new window. Do not put the already-scored 08hkt bootstrap of 94 (5a9220f8-0f6f-498f-aec9-b8694772448f through 5591bf38-64d6-4f95-bfca-0c64758dea93) back into this bootstrap, and do not drop the tail. Recheck the tail file sha256 values against the 08hkt keep record. Rule S was already scored at 00hkt as the final assessment of the tip's non-inferiority rollback, on the cumulative series ce497e76-c342-44f6-bb82-b3a3fc6e3b4c through dfa3f946, n = 173, and it does not fire. This cycle does not invent a new Rule S and does not treat this cycle's KEEP as a second final tip assessment. An informational cumulative rating that adds later windows may be reported later, labeled monitoring only, using the same unchanged sc1 reference unless that list is shown to be defective. That informational number is not a decision statistic and does not reopen Rule S. The four-block call, the fixed s = 1000 call, and the frozen 2130 hold are sensitivity only. The preregistered first-50 gate stays v7 2120 versus sc1 3200. Do not replace it with this eight-hour subset or declare victory on fewer matches. live_improvement remains a scored claim only under the documented gates. A KEEP is not a live benefit. TEST continuation after the last job recorded in docs/tank/traces/2026-11-12_08hkt_test_slices.json (1cfe1b78-2d4f-4e42-abe3-46227013b4cf at 2026-11-12T00:40:09.483922Z) is G0 only: hash 15409f8c…, speech sc45, faults 0. Same-bytes TEST versus post-tip MAIN is not a promotion gate and not live-improvement evidence. Do not edit docs/tank/release/sc45_main_candidate.json, docs/tank/release/sc43_main_candidate.json, or docs/tank/release/sc35_main_candidate.json. Do not tip, post, submit, or roll back in this PR. The in-flight sc51 dig on cursor/tank-sc51-repair-steps-8f25 is not checked out, edited, restacked, or opened as a pull request here. This cycle does not open another dig, does not reserve or consume a confirmatory stream, and does not write that sc51 is parked. Closed levers stay closed.",
+  "fresh_window": {
+    "selection": "Succeeded rated MAIN jobs whose export source is 15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9, speech sc45, platform version 9, created after 2026-11-11T23:55:05.421662Z (after 5591bf38-64d6-4f95-bfca-0c64758dea93) and at or before the snapshot job. Decision faults 0 and our outcome faults 0 are required for inclusion in the bootstrap. Hash verification is after this lock. The page count below is not the verified n. The 9 jobs from be8885ee through 5a780a8e are inside this window. They stay outside the already-scored 08hkt bootstrap of 94.",
+    "prior_bootstrap_end_id": "5591bf38-64d6-4f95-bfca-0c64758dea93",
+    "prior_bootstrap_end_created_at": "2026-11-11T23:55:05.421662+00:00",
+    "prior_bootstrap_n_not_rescored": 94,
+    "prior_bootstrap_span_not_rescored": "5a9220f8-0f6f-498f-aec9-b8694772448f through 5591bf38-64d6-4f95-bfca-0c64758dea93",
+    "prior_rule_s_series_not_rescored": {
+      "n": 173,
+      "first_id": "ce497e76-c342-44f6-bb82-b3a3fc6e3b4c",
+      "last_id": "dfa3f946-e53a-460e-881b-c2701610c6a2",
+      "rule_s_already_scored": "does not fire",
+      "not_reinvented": true
+    },
+    "includes_08hkt_after_freeze_hashed": {
+      "n": 9,
+      "first_id": "be8885ee-3838-4b2c-8a8c-105f9f95b510",
+      "first_created_at": "2026-11-12T00:00:08.748015+00:00",
+      "last_id": "5a780a8e-5faf-447a-a3b0-68dd0a4ae6a7",
+      "last_created_at": "2026-11-12T00:40:09.483922+00:00",
+      "ordinals_already_assigned": [
+        268,
+        276
+      ],
+      "present_on_this_snapshot_in_order": true,
+      "created_at_matches_08hkt_keep": true,
+      "file_sha256_not_yet_reverified": true
+    },
+    "page_count_created_after_prior_bootstrap_through_snapshot": 97,
+    "earliest_succeeded_after_prior_bootstrap_on_the_snapshot": {
+      "id": "be8885ee-3838-4b2c-8a8c-105f9f95b510",
+      "created_at": "2026-11-12T00:00:08.748015+00:00",
+      "hash_not_yet_reverified": true
+    },
+    "newest_succeeded_on_the_snapshot": {
+      "id": "3f893e16-6b94-4880-a685-ab7e4401adb1",
+      "created_at": "2026-11-12T08:00:13.396527+00:00",
+      "hash_not_yet_verified": true
+    },
+    "hash_not_yet_verified": true
+  },
+  "rule_s_already_scored_at_00hkt": {
+    "scored": true,
+    "reinvented_this_cycle": false,
+    "this_keep_is_a_second_final_tip_assessment": false,
+    "decision_at_00hkt": "does not fire",
+    "series": "ce497e76 through dfa3f946, n = 173, the 16hkt 76 plus the 00hkt 97",
+    "sc1_reference": {
+      "n": 200,
+      "first_id": "36cb4e24-65f9-424a-a525-e371324d3f3b",
+      "first_created_at": "2026-11-10T09:05:08.049513+00:00",
+      "last_id": "c3a35b49-ad86-48e4-82ed-7134da97931c",
+      "last_created_at": "2026-11-11T01:40:06.761458+00:00",
+      "prior_rating_on_08hkt_board": 2310,
+      "prior_mean_place": 2.515,
+      "source": "docs/tank/traces/2026-11-12_08hkt_keep.json",
+      "reuse_unless_the_list_is_defective": true,
+      "not_redownloaded_before_this_lock": true
+    },
+    "informational_cumulative_including_this_window": "Monitoring only, if reported after the rate. Not a new Rule S. Not the decision statistic."
+  },
+  "rate_list_freeze": {
+    "marked_at_utc": "2026-11-12T08:03:32.719798+00:00",
+    "marked_at_hkt": "2026-11-12T16:03:32.719798+08:00",
+    "page_x_request_id": "d5669c4847ce45eea86efd8c5be522c2",
+    "page_date": "Thu, 12 Nov 2026 08:03:33 GMT",
+    "page_total": 8342,
+    "page_url": "/jobs?game_id=tank&competition_id=4e549814-238e-529f-a048-6dc71fadd109&mine=true&limit=100&offset=0",
+    "newest_succeeded_on_the_snapshot": "3f893e16-6b94-4880-a685-ab7e4401adb1",
+    "newest_succeeded_created_at": "2026-11-12T08:00:13.396527+00:00",
+    "oldest_on_the_snapshot_page": "0979d47b-18a7-4038-86f6-fbd7190bc019",
+    "oldest_created_at": "2026-11-11T23:45:05.098618+00:00",
+    "anchor_08hkt_end_on_the_page": {
+      "id": "5591bf38-64d6-4f95-bfca-0c64758dea93",
+      "created_at": "2026-11-11T23:55:05.421662+00:00",
+      "index_newest_first": 97
+    },
+    "jobs_on_the_page_at_or_before_the_anchor": 3,
+    "statuses_on_the_page": {
+      "succeeded": 100
+    },
+    "queued_on_the_page": [],
+    "modes_on_the_page": {
+      "ranked": 100
+    },
+    "rated_true_on_the_page": 100,
+    "tail_index_newest_first_oldest_to_newest": [
+      96,
+      88
+    ],
+    "tail_adjacent_to_the_anchor": true,
+    "next_fresh_window_starts_after": {
+      "id": "3f893e16-6b94-4880-a685-ab7e4401adb1",
+      "created_at": "2026-11-12T08:00:13.396527+00:00"
+    },
+    "rule": "Succeeded rated MAIN jobs that verify as source 15409f8c…, speech sc45, platform version 9, and were created after 5591bf38 and at or before this snapshot job are the bootstrap window. That window includes the 08hkt after-freeze tail, ordinals 268-276. The already-scored 94 are not put back into this bootstrap. Jobs that succeeded after the marker are hashed for the fault and hash clause and are not added to the bootstrap. The marker is this jobs-page snapshot, written before those later exports are downloaded and before any rating call. The public newest-1000 feed and game5000 version-rating history are not the match source."
+  },
+  "test_window_freeze": {
+    "gate_file": "docs/tank/release/sc45_main_candidate.json",
+    "gate_sha256": "b69a89ee1313aca7975f7a3e24fbe32a5f6fd5d4649336eef654145bce217746",
+    "sc43_gate_sha256": "872330e1ec047013556213b7bbe2991db4ea02a916ccbe8f9836455bdf6d5c32",
+    "sc35_gate_sha256": "c696bd60cdc11b9fe0f71ed1a2a61216c57e323100454c945716716879d25be8",
+    "gate_not_edited": true,
+    "which_score": "Not a new locked score of sc45_main_candidate.json. The 08hkt post-tip continuation and its after-snapshot tail stay as sliced. This cycle scores the post-tip TEST continuation after the last job recorded in docs/tank/traces/2026-11-12_08hkt_test_slices.json.",
+    "prior_test_file": "docs/tank/traces/2026-11-12_08hkt_test_slices.json",
+    "last_job_recorded": {
+      "id": "1cfe1b78-2d4f-4e42-abe3-46227013b4cf",
+      "created_at": "2026-11-12T00:40:09.483922+00:00",
+      "confirmed_on_this_page": true,
+      "index_newest_first": 88,
+      "in_08hkt_continuation": false,
+      "note": "Chronologically last job in the 08hkt test-slices file. It is the end of the nine-job after-snapshot G0 tail, not the end of the 94-job continuation. The continuation in that file ends at c476f44c-f79a-4dd5-b470-c9f51a9b3f83."
+    },
+    "already_recorded_not_in_this_continuation": {
+      "continuation_n": 94,
+      "continuation_first_id": "0da5ae28-9e1a-4ef7-b0db-59360da82ee7",
+      "continuation_last_id": "c476f44c-f79a-4dd5-b470-c9f51a9b3f83",
+      "after_snapshot_n": 9,
+      "after_snapshot_first_id": "06451cd3-9914-4a52-9068-0208e21431ff",
+      "after_snapshot_last_id": "1cfe1b78-2d4f-4e42-abe3-46227013b4cf",
+      "not_put_back_into_this_continuation": true
+    },
+    "continuation": {
+      "first_id_on_the_page": "2912112f-0e13-44f9-ba8d-40fea7811a5b",
+      "first_created_at": "2026-11-12T00:45:04.035558+00:00",
+      "page_count": 88,
+      "last_succeeded_on_the_snapshot": "2075ccf6-58d7-4596-b799-4be1cda05ee9",
+      "last_created_at": "2026-11-12T08:00:13.396527+00:00",
+      "hash_not_yet_verified": true,
+      "rule": "G0 only: hash 15409f8c…, speech sc45, faults 0. Do not treat a same-bytes G2 versus post-tip MAIN as a promotion gate or as live-improvement evidence."
+    },
+    "marked_at_utc": "2026-11-12T08:03:37.162370+00:00",
+    "page_x_request_id": "fc0eed0628b94fc990c73176a1acab51",
+    "page_date": "Thu, 12 Nov 2026 08:03:37 GMT",
+    "page_total": 8089,
+    "newest_succeeded_on_the_snapshot": "2075ccf6-58d7-4596-b799-4be1cda05ee9",
+    "newest_succeeded_created_at": "2026-11-12T08:00:13.396527+00:00",
+    "oldest_on_the_snapshot_page": "6c65ce2a-a04f-420c-886c-219c50fa255b",
+    "oldest_created_at": "2026-11-11T23:45:05.098618+00:00",
+    "succeeded_on_the_page": 100,
+    "queued_on_the_page": [],
+    "modes_on_the_page": {
+      "ranked": 100
+    },
+    "shared_job_ids_with_main_page": [
+      "1f475db3-04ae-4ec2-9ba6-21a14cb17b40",
+      "1ff4bb1e-1f09-4ae5-8a91-5d7ccf8ed793",
+      "508a899f-5f92-43ba-96f4-906205bc4beb",
+      "5ba80e6a-83c5-4f4b-a095-031f51583cb2",
+      "c2af6f0d-3c71-4f3b-9d19-4f19797173d4",
+      "cebd28be-d2c4-4863-aac3-c0093f70832d",
+      "cfcc34e9-1622-4af0-92c3-10ad8ff770e9",
+      "fd534bab-2827-4a86-80e0-b5c9a50ff2ed"
+    ],
+    "shared_inside_this_continuation": [
+      "1f475db3-04ae-4ec2-9ba6-21a14cb17b40",
+      "1ff4bb1e-1f09-4ae5-8a91-5d7ccf8ed793",
+      "508a899f-5f92-43ba-96f4-906205bc4beb",
+      "5ba80e6a-83c5-4f4b-a095-031f51583cb2",
+      "cebd28be-d2c4-4863-aac3-c0093f70832d",
+      "cfcc34e9-1622-4af0-92c3-10ad8ff770e9",
+      "fd534bab-2827-4a86-80e0-b5c9a50ff2ed"
+    ],
+    "shared_already_recorded_not_in_this_continuation": [
+      "c2af6f0d-3c71-4f3b-9d19-4f19797173d4"
+    ],
+    "rule": "Jobs that succeeded after this TEST snapshot are hashed and are not added to the G0 continuation. The gate text is not edited. Nothing is posted with the TEST key."
+  },
+  "arithmetic": {
+    "module": "tank.scripted.live from 33e3171002a154a945d362228be1a3d98d2f07d5",
+    "live_py_diff_vs_33e31710_before_the_rate": "empty",
+    "bootstraps": 300,
+    "isolated_seeds": [
+      7,
+      11
+    ],
+    "rule_b_draw_order": "v7 then new-window, jobs created_at ascending",
+    "informational_cumulative_draw_order": "sc1 reference then cumulative fresh, a separate call, labeled monitoring only, not a new Rule S",
+    "decision_statistic": "isolated two-block bootstrap for Rule B",
+    "sensitivity_only": [
+      "four-block call",
+      "fixed s = 1000",
+      "frozen 2130 hold"
+    ],
+    "board_freeze": "After the export pull and before the bootstrap. Not yet frozen in this file.",
+    "v7_block": "The same 50 jobs immediately before a43808fe-c163-434e-9aea-5317b17b9e72, from 2026-11-06T00:55:03.223805Z through 2026-11-06T05:00:03.028690Z, already in the 08hkt career file.",
+    "preregistered_first_sc1_assessment": "frozen last50-v7 versus first50-sc1, recorded as v7 2120 versus sc1 3200",
+    "public_newest_1000_not_the_match_source": true,
+    "game5000_not_the_match_source": true
+  },
+  "live_versions_read_before_the_lock": {
+    "get_me_http": 404,
+    "get_me_note": "GET /api/v1/me returned 404 on both keys. Standing below is the tank or poker item of GET /api/v1/me/competitions. It is an opening read, not a rate. Version source sha256 values are the hash of the version endpoint source body, compared with the local runscript, and the source body was not written down. The opening /me body field message was Not Found. A second 404 confirmed message_en Not found.",
+    "main_me_x_request_id": "5e7b901c2ff74225bb114bd5030836f3",
+    "main_me_fetched_at": "2026-11-12T08:02:10.044998+00:00",
+    "main_me_message": "Not Found",
+    "main_me_message_en": "Not found.",
+    "main_me_message_en_x_request_id": "ffc461d7e2a94305b54d408e9f905ba1",
+    "main_me_message_en_fetched_at": "2026-11-12T08:05:25.242475+00:00",
+    "main_competitions_x_request_id": "49e567a4d455489382e7e4569f22516c",
+    "main_competitions_fetched_at": "2026-11-12T08:02:11.428729+00:00",
+    "main_tank": {
+      "version": 9,
+      "code_hash_short": "15409f8c0d5f",
+      "source_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+      "source_bytes": 17631,
+      "created_at": "2026-11-11T01:42:29.949634+00:00",
+      "notes": "ship 3f6fb66: tank",
+      "x_request_id": "437bc330071042a9ac212f9dec31204c",
+      "fetched_at": "2026-11-12T08:02:17.456289+00:00",
+      "equals_tank_runscript": true,
+      "equals_sc45_js": true,
+      "version_id_expected": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+      "opening_rank": 142,
+      "opening_rating": 2340.69,
+      "opening_games": 8339,
+      "opening_win_rate_percent": 30,
+      "opening_provisional": false,
+      "queue_state": "idle",
+      "queue_pending": 0,
+      "games_note": "The competitions standing says 8339 games. The jobs page about a minute later says total 8342. Both are recorded. Neither is the fresh-window n. The jobs page of 100 rows had 100 succeeded and 0 queued."
+    },
+    "main_tank_v8_still_readable": {
+      "version": 8,
+      "source_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+      "source_bytes": 17027,
+      "created_at": "2026-11-06T05:01:05.564344+00:00",
+      "notes": "ship dca7e2c: tank",
+      "x_request_id": "f13530ea6589455799e648510dcf7ee9",
+      "fetched_at": "2026-11-12T08:02:19.015814+00:00",
+      "equals_sc1_js": true,
+      "live": false
+    },
+    "main_tank_v11": {
+      "http": 404,
+      "x_request_id": "2505223e221c4c7a90cc77ff0fc46e5c",
+      "fetched_at": "2026-11-12T08:02:20.638663+00:00",
+      "message_en": "Not found.",
+      "message_en_confirmed_x_request_id": "91cadf44ac1a4c07972f502d34c9c1ec",
+      "message_en_confirmed_fetched_at": "2026-11-12T08:03:41.587938+00:00",
+      "live": false
+    },
+    "test_tank": {
+      "version": 6,
+      "code_hash_short": "15409f8c0d5f",
+      "source_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+      "source_bytes": 17631,
+      "created_at": "2026-11-10T01:08:11.926767+00:00",
+      "notes": "TEST sc45 15409f8c0d5f (tank/scripted)",
+      "x_request_id": "1be336a1e88447fbb8fe217a0bd75c60",
+      "fetched_at": "2026-11-12T08:02:26.110082+00:00",
+      "equals_sc45_js": true,
+      "version_id_expected": "474ee6d6-fd60-4267-987b-f36498c3f5e0",
+      "competitions_x_request_id": "cf93208310f840739f960202a7deb52e",
+      "competitions_fetched_at": "2026-11-12T08:02:15.049667+00:00",
+      "opening_rank": 148,
+      "opening_rating": 2310.77,
+      "opening_games": 8035,
+      "opening_win_rate_percent": 22,
+      "opening_provisional": false,
+      "queue_state": "idle",
+      "queue_pending": 0,
+      "test_me_x_request_id": "afd7ad957501468780fcf7ee79a21326",
+      "test_me_http": 404,
+      "test_me_message": "Not Found",
+      "test_me_message_en": "Not found.",
+      "test_me_fetched_at": "2026-11-12T08:02:13.712593+00:00",
+      "test_me_message_en_x_request_id": "55f74bc4c9a244b3b18890cfcf263606",
+      "test_me_message_en_fetched_at": "2026-11-12T08:05:25.903710+00:00",
+      "games_note": "The competitions standing says 8035 games. The TEST jobs page says total 8089. Both are recorded. Neither is the continuation n."
+    },
+    "test_tank_v11": {
+      "http": 404,
+      "x_request_id": "1d869e674d124b77b1d9e4a745d0b629",
+      "fetched_at": "2026-11-12T08:02:27.394880+00:00",
+      "message_en": "Not found.",
+      "message_en_confirmed_x_request_id": "f305debcba8e47cd87aa29f9d8b408c9",
+      "message_en_confirmed_fetched_at": "2026-11-12T08:03:43.655972+00:00",
+      "live": false
+    },
+    "main_poker_v10_readonly": {
+      "version": 10,
+      "source_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+      "source_bytes": 1184992,
+      "created_at": "2026-10-26T08:08:42.275352+00:00",
+      "notes": "MAIN tip v10 net3_h505000_mbb+96 code_hash 9fb1d1cdee0b6443 Jacky OVERRIDE skip TEST",
+      "x_request_id": "5282ca1aa4654546a19a8eb81bf31b1a",
+      "fetched_at": "2026-11-12T08:02:22.390805+00:00",
+      "equals_poker_runscript": true,
+      "opening_rank": 251,
+      "opening_rating": 1239.44,
+      "opening_games": 4174,
+      "opening_win_rate_percent": 28,
+      "opening_provisional": false,
+      "queue_state": "running",
+      "queue_pending": 0,
+      "live": true
+    },
+    "main_poker_v11": {
+      "http": 404,
+      "x_request_id": "ac8b983d46614eeab47f04fd6fed75c4",
+      "fetched_at": "2026-11-12T08:02:25.037730+00:00",
+      "message_en": "Not found.",
+      "message_en_confirmed_x_request_id": "f4d2f2d2e8de4e27838fc35e754a5144",
+      "message_en_confirmed_fetched_at": "2026-11-12T08:03:42.619858+00:00",
+      "live": false
+    },
+    "test_poker_v3_readonly": {
+      "version": 3,
+      "source_sha256": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+      "source_bytes": 895553,
+      "created_at": "2026-10-18T16:14:37.529573+00:00",
+      "notes": "ship b86af91: poker",
+      "x_request_id": "cd6c212ac5ff4a648035028c0f48e7bd",
+      "fetched_at": "2026-11-12T08:02:29.420074+00:00",
+      "opening_rank": 260,
+      "opening_rating": 1097.14,
+      "opening_games": 3906,
+      "opening_win_rate_percent": 3,
+      "opening_provisional": false,
+      "queue_state": "running",
+      "queue_pending": 0
+    },
+    "test_poker_v11": {
+      "http": 404,
+      "x_request_id": "2b59fdcb85fd4d8ab86980153dac60a3",
+      "fetched_at": "2026-11-12T08:02:31.828156+00:00",
+      "message_en": "Not found.",
+      "message_en_confirmed_x_request_id": "96570a19c0e143b7ad59faa4f47f8ecf",
+      "message_en_confirmed_fetched_at": "2026-11-12T08:03:44.758971+00:00",
+      "live": false
+    }
+  },
+  "not_a_tip": true,
+  "no_dig": true,
+  "sc51_in_flight_not_touched": true,
+  "sc51_not_parked_by_this_cycle": true,
+  "sc51_branch_not_checked_out": "cursor/tank-sc51-repair-steps-8f25",
+  "seed_registry_not_edited": true,
+  "stream_not_reserved": true,
+  "runscripts_not_edited": true,
+  "open_prs_not_merged": true,
+  "posted": false
+}
