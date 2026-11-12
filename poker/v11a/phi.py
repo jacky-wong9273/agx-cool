@@ -11,7 +11,7 @@ Mirrored 1:1 by `phi_` in act_template.js (test_export.py checks parity).
 | 24-29 | position one-hot BTN SB BB UTG HJ CO |
 | 30-33 | toCall/(pot+toCall), min(SPR_eff,20)/20, log2(1+pot/100)/8, min(toCall/pot,3)/3 |
 | 34-41 | preflop raises {0,1,2,3+}, min(raises this street,4)/4, hero was last aggressor, live players/6, players behind still in /5 |
-| 42-47 | teacher class one-hot |
+| 42-47 | teacher class one-hot, six wide (t_fold..t_jam). No t_rx slot. |
 | 48 | u = H1-v7 mix_unit (FNV-1a over hole cards, pot, street) |
 """
 import math
@@ -21,9 +21,13 @@ import numpy as np
 import bootstrap  # noqa: F401
 import h1v7
 from features import made, preflop_score
-from rules import NC, card_rank, card_suit, is_me, pf_raises, spr_eff, street_raises
+from rules import card_rank, card_suit, is_me, pf_raises, spr_eff, street_raises
 
 D = 49
+# Not NC. NC is 7; a guard of `k_teacher < NC` writes f[48] when k_teacher is
+# RX (6), and the mix_unit assignment then overwrites that write. The teacher
+# one-hot stays t_fold..t_jam. RX has no feature.
+TEACHER_ONEHOT = 6
 POSN = ("BTN", "SB", "BB", "UTG", "HJ", "CO")
 STREETS = ("preflop", "flop", "turn", "river")
 ORDER_PRE = ("UTG", "HJ", "CO", "BTN", "SB", "BB")
@@ -112,7 +116,7 @@ def phi(view, k_teacher):
     f[39] = float(last_aggressor_is_me(view))
     f[40] = sum(1 for p in view.get("players") or [] if p.get("state") != "folded") / 6.0
     f[41] = players_behind(view) / 5.0
-    if 0 <= int(k_teacher) < NC:
+    if 0 <= int(k_teacher) < TEACHER_ONEHOT:
         f[42 + int(k_teacher)] = 1.0
     f[48] = h1v7.mix_unit(view)
     return f

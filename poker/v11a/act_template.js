@@ -11,8 +11,11 @@ return {act: act, handParts: handParts, isPremium: isPremium, isOpenBand: isOpen
 })();
 const META_ = __META__;
 const W_ = __W__;
-const FOLD_ = 0, CC_ = 1, RS_ = 2, RM_ = 3, RL_ = 4, JAM_ = 5, NC_ = 6, RX_ = 6;
-const CLASS_NAMES_ = ['fold', 'check_call', 'raise_s', 'raise_m', 'raise_l', 'jam'];
+const FOLD_ = 0, CC_ = 1, RS_ = 2, RM_ = 3, RL_ = 4, JAM_ = 5, RX_ = 6, NC_ = 7;
+const CLASS_NAMES_ = ['fold', 'check_call', 'raise_s', 'raise_m', 'raise_l', 'jam', 'raise_x'];
+if (JAM_ !== 5 || RX_ !== 6 || NC_ !== 7 || CLASS_NAMES_[RX_] !== 'raise_x' || CLASS_NAMES_.length !== NC_) {
+  throw new Error('menu order');
+}
 const KAPPA_ = 2.0, CLIP_ = 4.0, JAM_SPR_MAX_ = 3.0;
 const RANKS_ = '23456789TJQKA', R_ = '23456789TJQKA';
 const POSN_ = ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'];
@@ -87,6 +90,7 @@ function raiseKind_(v) {
   return null;
 }
 function rawBuckets_(v, extra2x) {
+  if (extra2x === undefined) extra2x = true;
   const me = v.me || {}, tc = int_(v.toCall), cur = int_(me.bet) + tc, pot = int_(v.pot), span = pot + tc;
   const raw = [];
   if ((v.street || 'preflop') === 'preflop') raw.push([RS_, Math.floor(5 * cur / 2)], [RM_, 3 * cur], [RL_, cur + span]);
@@ -95,6 +99,7 @@ function rawBuckets_(v, extra2x) {
   return raw;
 }
 function menu_(v, extra2x) {
+  if (extra2x === undefined) extra2x = true;
   const totals = {}, alias = {};
   if (!v.canRaise || raiseKind_(v) === null) return {totals: totals, alias: alias};
   const lo = int_(v.minRaiseTo), hi = int_(v.maxRaiseTo) - 1, seen = {};
@@ -108,7 +113,7 @@ function menu_(v, extra2x) {
   return {totals: totals, alias: alias};
 }
 function allowed_(v) {
-  const L = v.legal || [], tc = int_(v.toCall), m = menu_(v, false), A = new Set([CC_]);
+  const L = v.legal || [], tc = int_(v.toCall), m = menu_(v, true), A = new Set([CC_]);
   if (tc > 0 && L.includes('fold')) A.add(FOLD_);
   for (const k of Object.keys(m.totals)) A.add(Number(k));
   if (L.includes('allin')) A.add(JAM_);
@@ -273,7 +278,8 @@ function phi_(v, kT) {
   for (const p of (v.players || [])) if (p.state !== 'folded') live++;
   f[40] = live / 6.0;
   f[41] = behind_(v) / 5.0;
-  if (kT >= 0 && kT < NC_) f[42 + kT] = 1;
+  // Teacher one-hot is 6 wide (42-47). Not kT < NC_: RX_ would write f[48] and mixUnit would overwrite it.
+  if (kT >= 0 && kT < 6) f[42 + kT] = 1;
   f[48] = H1V7_.mixUnit(v);
   return f;
 }

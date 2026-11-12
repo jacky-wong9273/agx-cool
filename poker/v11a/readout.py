@@ -106,7 +106,7 @@ def main(argv=None):
     import train_w3
     fa = {}
     for name in ("w0_identity.json", "w1_draft.json"):
-        w, meta = residual.load_weights(os.path.join(residual.WEIGHTS_DIR, name))
+        w, meta = residual.load_fixture(os.path.join(residual.WEIGHTS_DIR, name))
         fa[meta["stage"]] = {"weights_sha256": meta["sha256"], **train_w3.field_agreement(w)}
     fa["note"] = ("Untrained builds vs v10 LIVE's recorded MAIN decisions, v10 actions projected onto A(view) "
                   "(premium fold -> check/call, jam above SPR 3 -> nearest bucket). Eval only; no fit.")

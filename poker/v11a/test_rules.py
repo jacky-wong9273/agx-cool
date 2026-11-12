@@ -21,7 +21,7 @@ import teacher
 from h0 import to_engine
 from policy import PlanA
 from poker import ALLIN, CHECK_CALL, FOLD, RAISE
-from rules import CC, FOLD as K_FOLD, JAM, RL, RM, RS
+from rules import CC, FOLD as K_FOLD, JAM, RL, RM, RS, RX
 
 PINS = {
     "poker/runscript.js": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
@@ -101,7 +101,7 @@ def export_check_views():
 def test_u1_export_check_set():
     views = export_check_views()
     assert len(views) == 718, len(views)
-    pols = [PlanA(), PlanA(*residual.load_weights(os.path.join(residual.WEIGHTS_DIR, "w1_draft.json")))]
+    pols = [PlanA(), PlanA(*residual.load_fixture(os.path.join(residual.WEIGHTS_DIR, "w1_draft.json")))]
     viol = []
     for v in views:
         for p in pols:
@@ -114,7 +114,7 @@ def test_u1_export_check_set():
 
 
 def test_u1_u3_u4_fuzz(n=20000):
-    pols = [PlanA(), PlanA(*residual.load_weights(os.path.join(residual.WEIGHTS_DIR, "w1_draft.json")))]
+    pols = [PlanA(), PlanA(*residual.load_fixture(os.path.join(residual.WEIGHTS_DIR, "w1_draft.json")))]
     views = fuzz_views(n)
     viol = []
     for v in views:
@@ -178,7 +178,7 @@ def facing_spots(seat):
 
 def test_u2_premium_grid():
     """AA/KK/QQ x 6 + AK x 16 (+4 reversed order) x 6 positions x 7 facing levels x {first, after our open}."""
-    pols = [PlanA(), PlanA(*residual.load_weights(os.path.join(residual.WEIGHTS_DIR, "w1_draft.json")))]
+    pols = [PlanA(), PlanA(*residual.load_fixture(os.path.join(residual.WEIGHTS_DIR, "w1_draft.json")))]
     n = 0
     folds = []
     for cards in premium_combos():
@@ -235,31 +235,39 @@ def test_u2_named_spots():
 
 
 def test_size_contract():
-    # Preflop multiples of cur = me.bet + toCall: unopened 250/300/350, facing an open to 300: 750/900/1050.
+    # Preflop multiples of cur = me.bet + toCall stay 250/300/350. RX is cur + 2*span = 600.
     v = base_view(seat=3, pot=150, to_call=100, min_to=200)
-    assert rules.menu(v)[0] == {RS: 250, RM: 300, RL: 350}, rules.menu(v)
+    assert rules.menu(v)[0] == {RS: 250, RM: 300, RL: 350, RX: 600}, rules.menu(v)
+    six = rules.menu(v, extra_2x=False)[0]
+    assert six == {RS: 250, RM: 300, RL: 350} and RX not in six
     v = base_view(seat=3, pot=450, to_call=300, min_to=500, actions=[{"seat": 0, "street": "preflop", "type": "raise", "to": 300}])
-    assert rules.menu(v)[0] == {RS: 750, RM: 900, RL: 1050}, rules.menu(v)
-    # Preflop pot fraction (to - cur) / (pot + toCall): RL exactly 1.0, RM 0.8 for unopened.
+    assert rules.menu(v)[0] == {RS: 750, RM: 900, RL: 1050, RX: 1800}, rules.menu(v)
+    # Preflop pot fraction (to - cur) / (pot + toCall): RL exactly 1.0, RX exactly 2.0, RM 0.8 unopened.
     tot = rules.menu(base_view(seat=3, pot=150, to_call=100, min_to=200))[0]
-    assert (tot[RL] - 100) / 250 == 1.0 and (tot[RM] - 100) / 250 == 0.8
-    # Postflop pot fractions cur + f * (pot + toCall).
+    assert (tot[RL] - 100) / 250 == 1.0 and (tot[RX] - 100) / 250 == 2.0 and (tot[RM] - 100) / 250 == 0.8
+    # Postflop pot fractions cur + f * (pot + toCall). RX uses the same cur + 2*span on this street.
     v = base_view(seat=3, street="flop", pot=600, to_call=0, min_to=100, max_to=9700, stack=9700, board=("2s", "7d", "Kc"))
-    assert rules.menu(v)[0] == {RS: 200, RM: 300, RL: 600}, rules.menu(v)
+    assert rules.menu(v)[0] == {RS: 200, RM: 300, RL: 600, RX: 1200}, rules.menu(v)
     v = base_view(seat=3, street="turn", pot=1000, to_call=200, bet=0, min_to=400, max_to=9000, stack=9000,
                   board=("2s", "7d", "Kc", "9h"))
-    assert rules.menu(v)[0] == {RS: 600, RM: 800, RL: 1400}, rules.menu(v)
+    assert rules.menu(v)[0] == {RS: 600, RM: 800, RL: 1400, RX: 2600}, rules.menu(v)
     # minRaiseTo clamp and dedupe: limped flop, pot 200. RS = 66 clamps to the 100 min bet = RM.
     v = base_view(seat=3, street="flop", pot=200, to_call=0, min_to=100, max_to=9900, stack=9900,
                   board=("2s", "7d", "Kc"), legal=["check", "bet", "allin"])
     tot, alias = rules.menu(v)
-    assert tot == {RS: 100, RL: 200} and alias == {RM: RS}, (tot, alias)
+    assert tot == {RS: 100, RL: 200, RX: 400} and alias == {RM: RS}, (tot, alias)
+    # Every raw total clamps to the min bet, so RX collapses into the smaller class. It does not become a jam.
+    v = base_view(seat=3, street="flop", pot=10, to_call=0, min_to=100, max_to=5000, stack=5000,
+                  board=("2s", "7d", "Kc"), legal=["check", "bet", "allin"])
+    tot, alias = rules.menu(v)
+    assert tot == {RS: 100} and alias[RX] == RS and alias[RL] == RS and alias[RM] == RS, (tot, alias)
     # Preflop clamp: facing an open to 300 with min-raise 950 lifts RS (750) and RM (900) to 950; RM collapses.
     v = base_view(seat=3, pot=450, to_call=300, min_to=950,
                   actions=[{"seat": 0, "street": "preflop", "type": "raise", "to": 300}])
     tot, alias = rules.menu(v)
-    assert tot == {RS: 950, RL: 1050} and alias == {RM: RS}, (tot, alias)
+    assert tot == {RS: 950, RL: 1050, RX: 1800} and alias == {RM: RS}, (tot, alias)
     # A bucket that would reach maxRaiseTo is illegal (not a jam). maxRaiseTo - 1 is still legal.
+    # RX = 600, so a cap of 351 leaves RS/RM/RL and drops RX.
     v = base_view(seat=3, pot=150, to_call=100, min_to=200, max_to=351, stack=351)
     assert rules.menu(v)[0] == {RS: 250, RM: 300, RL: 350}
     v = base_view(seat=3, pot=150, to_call=100, min_to=200, max_to=350, stack=350)
@@ -269,10 +277,19 @@ def test_size_contract():
     v = base_view(seat=3, pot=150, to_call=100, min_to=200, max_to=200, stack=200, can_raise=False,
                   legal=["fold", "call", "allin"])
     assert rules.menu(v) == ({}, {})
-    # Probe-only 2x bucket.
-    v = base_view(seat=3, pot=150, to_call=100, min_to=200)
-    assert rules.menu(v, extra_2x=True)[0][rules.RX] == 600
-    return {"ok": 11}
+    # RX above the cap is absent, and the jam floor does not turn that total into an all-in.
+    v = base_view(seat=3, pot=150, to_call=100, min_to=200, max_to=500, stack=10000)
+    A, totals, _, facts = rules.allowed(v)
+    assert RX not in A and JAM not in A and RL in A and facts["jam_floor"] and 600 not in totals.values()
+    # |log| tie between RL and RX keeps the smaller class.
+    import math
+    to = math.sqrt(350 * 600)
+    A = {RS, RM, RL, RX}
+    totals = {RS: 250, RM: 300, RL: 350, RX: 600}
+    assert teacher.nearest_bucket(to, A, totals) == RL
+    assert teacher.nearest_bucket(600, A, totals) == RX
+    assert teacher.nearest_bucket(350, A, totals) == RL
+    return {"ok": 14}
 
 
 def test_spr_boundary():
@@ -281,13 +298,13 @@ def test_spr_boundary():
                              "state": ("in" if s in (3, 4) else "folded"), "position": POS6[s]} for s in range(6)]
     v = base_view(seat=3, street="flop", pot=1000, to_call=0, stack=3000, min_to=100, max_to=3000,
                   board=("2s", "7d", "Kc"), players=pl(3000, 5000), legal=["check", "bet", "allin"])
-    assert rules.spr_eff(v) == 3.0 and JAM in rules.allowed(v)[0]
+    assert rules.spr_eff(v) == 3.0 and JAM in rules.allowed(v)[0] and RX in rules.allowed(v)[0]
     v = base_view(seat=3, street="flop", pot=1000, to_call=0, stack=3001, min_to=100, max_to=3001,
                   board=("2s", "7d", "Kc"), players=pl(3001, 5000), legal=["check", "bet", "allin"])
-    assert rules.spr_eff(v) > 3.0 and JAM not in rules.allowed(v)[0]
+    assert rules.spr_eff(v) > 3.0 and JAM not in rules.allowed(v)[0] and RX in rules.allowed(v)[0]
     v = base_view(seat=3, street="flop", pot=1000, to_call=0, stack=9000, min_to=100, max_to=9000,
                   board=("2s", "7d", "Kc"), players=pl(9000, 2500), legal=["check", "bet", "allin"])
-    assert rules.spr_eff(v) == 2.5 and JAM in rules.allowed(v)[0]
+    assert rules.spr_eff(v) == 2.5 and JAM in rules.allowed(v)[0] and RX in rules.allowed(v)[0]
     return {"ok": 3}
 
 
@@ -356,18 +373,39 @@ def test_r6_failsafe():
     return {"ok": 6}
 
 
+def test_phi_teacher_guard():
+    """k_teacher == RX must not write feature 48. The one-hot stays six wide."""
+    import h1v7
+    from phi import D, TEACHER_ONEHOT, phi
+    assert D == 49 and TEACHER_ONEHOT == 6 and TEACHER_ONEHOT < rules.NC
+    v = base_view(seat=3, cards=("Jh", "Td"))
+    u = h1v7.mix_unit(v)
+    x6 = phi(v, RX)
+    assert x6.shape == (49,) and float(x6[42:48].sum()) == 0.0 and float(x6[48]) == u
+    x5 = phi(v, JAM)
+    assert float(x5[47]) == 1.0 and float(x5[48]) == u and float(x5[42:47].sum()) == 0.0
+    return {"teacher_slots": TEACHER_ONEHOT, "u_kept": True}
+
+
 def test_u5_budget():
-    assert residual.N_PARAMS == 7750 <= 10000
-    assert residual.DIMS[0] == 49 <= 64
+    assert residual.N_PARAMS == 7815 <= 10000
+    assert residual.DIMS == (49, 64, 64, 7)
     for name in ("w0_identity.json", "w1_draft.json"):
-        w, _ = residual.load_weights(os.path.join(residual.WEIGHTS_DIR, name))
-        assert residual.count_params(w) == 7750
+        path = os.path.join(residual.WEIGHTS_DIR, name)
+        try:
+            residual.load_weights(path)
+            raise AssertionError("6-class fixture parsed as 7-class dims")
+        except residual.WeightRefused:
+            pass
+        w, meta = residual.load_fixture(path)
+        assert residual.count_params(w) == 7815 and meta["padded_rx"] is True and meta["trained"] is False
+        assert w["w3"].shape == (7, 64) and not w["w3"][6].any() and w["b3"][6] == 0.0
     v = base_view(seat=3, cards=("Jh", "Td"))
     p = PlanA()
     s = json.dumps(v, sort_keys=True)
     outs = {json.dumps(p.decide(copy.deepcopy(v))[0]) for _ in range(5)}
     assert len(outs) == 1 and json.dumps(v, sort_keys=True) == s, "act must be pure and not mutate the view"
-    return {"params": residual.N_PARAMS, "features": residual.DIMS[0]}
+    return {"params": residual.N_PARAMS, "features": residual.DIMS[0], "outputs": residual.DIMS[-1]}
 
 
 def test_u6_identity(n=20000):
@@ -408,10 +446,43 @@ def test_u9_loader():
         pass
     finally:
         os.remove(stray)
+    refused_dims = 0
     for name in ("w0_identity.json", "w1_draft.json"):
-        _, meta = residual.load_weights(os.path.join(residual.WEIGHTS_DIR, name))
-        assert meta["trained"] is False
-    return {"refused": 3, "accepted": 2}
+        path = os.path.join(residual.WEIGHTS_DIR, name)
+        with open(path) as fh:
+            doc = json.load(fh)
+        try:
+            residual.parse(doc)
+            raise AssertionError("parse accepted 6-class %s" % name)
+        except residual.WeightRefused:
+            refused_dims += 1
+        try:
+            residual.load_weights(path)
+            raise AssertionError("load_weights accepted 6-class %s" % name)
+        except residual.WeightRefused:
+            refused_dims += 1
+        w, meta = residual.load_fixture(path)
+        assert meta["trained"] is False and meta["padded_rx"] is True and residual.count_params(w) == 7815
+    fd, ext = tempfile.mkstemp(suffix=".json")
+    os.close(fd)
+    try:
+        with open(ext, "w") as fh:
+            fh.write(residual.dump(residual.zeros(), "ext", False, "7-class outside weights/"))
+        w, meta = residual.parse_external(ext)
+        assert residual.count_params(w) == 7815 and meta["padded_rx"] is False
+        try:
+            residual.load_weights(ext)
+            raise AssertionError("load_weights accepted a file outside weights/")
+        except residual.WeightRefused:
+            pass
+    finally:
+        os.remove(ext)
+    try:
+        residual.load_w3_snapshot(ext, "0" * 64)
+        raise AssertionError("snapshot loader accepted a non-pinned sha")
+    except residual.WeightRefused:
+        pass
+    return {"refused": 3 + refused_dims, "fixture_padded": 2, "external_parsed": 1}
 
 
 def test_pinned_deps():
@@ -422,9 +493,9 @@ def test_pinned_deps():
     return {"pinned": len(PINS)}
 
 
-TESTS = [test_size_contract, test_spr_boundary, test_teacher_projection, test_r6_failsafe, test_u2_named_spots,
-         test_u2_premium_grid, test_u5_budget, test_u9_loader, test_pinned_deps, test_u6_identity,
-         test_u1_export_check_set, test_u1_u3_u4_fuzz]
+TESTS = [test_size_contract, test_spr_boundary, test_teacher_projection, test_phi_teacher_guard,
+         test_r6_failsafe, test_u2_named_spots, test_u2_premium_grid, test_u5_budget, test_u9_loader,
+         test_pinned_deps, test_u6_identity, test_u1_export_check_set, test_u1_u3_u4_fuzz]
 
 
 def main(argv):

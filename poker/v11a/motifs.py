@@ -29,7 +29,7 @@ import numpy as np
 
 import bootstrap
 import residual
-from phi import D, NAMES
+from phi import NAMES
 from rules import CC, NC, RL, RM, RS
 
 IDX = {n: i for i, n in enumerate(NAMES)}
@@ -211,7 +211,8 @@ def write_weights():
 
 
 if __name__ == "__main__":
-    r = write_weights()
-    print(json.dumps({k: (os.path.relpath(v, bootstrap.REPO) if isinstance(v, str) else v) for k, v in r.items()},
-                     indent=1))
-    assert D == 49 and NC == 6
+    raise SystemExit(
+        "refused: C1p does not rewrite weights/w0_identity.json or w1_draft.json "
+        "and does not register a 7-class file. D stays 49; NC is %d; the committed "
+        "fixtures stay 6-class on disk and are zero-padded at load." % NC
+    )

@@ -74,5 +74,5 @@ class PlanA:
 
 def load(name):
     """PlanA from weights/<name> (sha-checked)."""
-    w, meta = residual.load_weights(os.path.join(residual.WEIGHTS_DIR, name))
+    w, meta = residual.load_fixture(os.path.join(residual.WEIGHTS_DIR, name))
     return PlanA(w, meta, name=meta["stage"])

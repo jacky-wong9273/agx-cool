@@ -11,11 +11,20 @@ Phases
   corpus  seat v10 LIVE (exact bytes, sha-checked through the node bridge) as hero
           in the MAIN panels and record every hero (view, action). The view is
           copied at the decision. Label = v10's action projected onto A(view):
-          a premium fold becomes check/call, a near-jam snaps to R_L, a jam
-          above SPR 3 becomes R_L (no jam class).
-  fit     cross-entropy over A(view) on s = kappa*onehot(k_T) + clip(Delta(phi), +-4).
-          Units compiled from --init motifs (W1, or the W2-kept set) stay frozen.
+          a premium fold becomes check/call, a raise/bet snaps to the nearest
+          of the seven buckets by |log| chip ratio (ties to the smaller class),
+          and a jam above SPR 3 snaps the same way (no jam class). RX is in
+          A(view) by default. A 6-class allowed() would drop the lever.
+  fit     stock init from a registered 7-class file. Cross-entropy over A(view)
+          on s = kappa*onehot(k_T) + clip(Delta(phi), +-4). Units compiled from
+          --init motifs stay frozen. This path re-samples unfrozen L1/L2 from
+          init_scale and reads frozen counts from top-level "units". Do not use
+          it to pad the 6-class W3 snapshot (that file would freeze 0 units).
           Refuses to start without --approved-w3 (the separate yes).
+  refit   C1p. Load the snapshot-fixed W3 by path and sha256, pad the seventh
+          output to 0, keep the learned hidden units, freeze the W2 set
+          (23 L1 + 5 L2), and fit with the same Adam hyperparameters. Imitation
+          only. Refuses the leaked candidate and the leaked corpus.
   report  agreement with v10 per street on the held-out split, plus agreement on the
           recorded MAIN v10 field decisions in the committed evidence (eval only).
 
@@ -25,8 +34,12 @@ registers their sha256 (residual.register); TEST v3 is refused as a label source
 
     python3 train_w3.py check
     python3 train_w3.py corpus --deals 3000 --seed 31000 --out OUT
-    python3 train_w3.py fit --approved-w3 --init w1_draft.json --corpus OUT/corpus.npz --out OUT
+    python3 train_w3.py refit --approved-w3 --w3-snapshot SNAPSHOT --w3-sha SHA --corpus OUT/corpus.npz --out OUT
     python3 train_w3.py report --weights OUT/w3_candidate.json --corpus OUT/corpus.npz --out OUT
+
+C1p does not run the fit here. OUT must not be weights/ and must not be
+$HOME/v11a_out/w3_snapshot. Do not reuse corpus content
+8098688aeca37029958ffeaecafc5b2931edbd20bca21ea6a9dd90ea920b4b01.
 """
 import argparse
 import copy
@@ -44,7 +57,9 @@ import residual
 import rules
 import teacher
 from phi import phi, D
-from rules import CC, FOLD, JAM, NC, CLASS_NAMES
+from rules import CC, FOLD, JAM, NC, RL, RX, CLASS_NAMES
+
+LEAKED_CORPUS_SHA256 = "8098688aeca37029958ffeaecafc5b2931edbd20bca21ea6a9dd90ea920b4b01"
 
 LABEL_SOURCE = "v10"
 STREETS = ("preflop", "flop", "turn", "river")
@@ -155,8 +170,10 @@ def phase_check():
     for what, vv, act, want in (
         ("AA facing 100: fold -> check_call (premium floor)", base_view(), {"type": "fold"}, CC),
         ("72o facing 100: fold -> fold", base_view(cards=("7c", "2d")), {"type": "fold"}, FOLD),
-        ("AA facing 100, SPR > 3: allin -> raise_l", base_view(), {"type": "allin"}, RL),
-        ("72o facing 100: raise to 9999 -> raise_l", base_view(cards=("7c", "2d")), {"type": "raise", "to": 9999}, RL),
+        ("AA facing 100, SPR > 3: allin -> raise_x (nearest to maxRaiseTo)", base_view(), {"type": "allin"}, RX),
+        ("72o facing 100: raise to 9999 -> raise_x", base_view(cards=("7c", "2d")), {"type": "raise", "to": 9999}, RX),
+        ("72o facing 100: raise to 350 -> raise_l", base_view(cards=("7c", "2d")), {"type": "raise", "to": 350}, RL),
+        ("72o facing 100: raise to 600 -> raise_x", base_view(cards=("7c", "2d")), {"type": "raise", "to": 600}, RX),
         ("72o facing 100: call -> check_call", base_view(cards=("7c", "2d")), {"type": "call"}, CC),
     ):
         k = label(vv, act)[0]
@@ -210,7 +227,94 @@ def phase_check():
     out["frozen_grad_zero"] = True
     out["optimizer_steps"] = 0
     out["recorder_snapshot"] = test_recorder_snapshots_decision_time_view()
+    out["c1p"] = _check_c1p_pad()
     return out
+
+
+def _synthetic_legacy():
+    """A 6-class document with a sentinel in an unfrozen hidden unit. Not a real candidate."""
+    rng = np.random.default_rng(11)
+    w = {k: rng.normal(0, 0.2, residual.LEGACY_SHAPES[k]) for k in residual._KEYS}
+    w["w1"][30, 4] = 1.2345
+    w["w2"][9, 3] = -0.75
+    w["w3"][4, 8] = 0.5
+    w["b3"][4] = -0.125
+    doc = {"format": residual.FORMAT, "dims": list(residual.LEGACY_DIMS), "n_params": residual.LEGACY_PARAMS,
+           "stage": "W3_candidate", "trained": True, "notes": "synthetic",
+           "units": {"l1_units": 0, "l2_units": 0}}
+    for k in residual._KEYS:
+        doc[k] = w[k].tolist()
+    return doc, w
+
+
+def _check_c1p_pad():
+    """Pad keeps hidden units, writes a 0 RX row, and does not freeze 0 units."""
+    import inspect
+    import tempfile
+
+    from test_rules import base_view
+
+    doc, w = _synthetic_legacy()
+    n1, n2 = residual.frozen_counts_for_pad(doc)
+    assert (n1, n2) == residual.W2_FROZEN == (23, 5)
+    got = residual.pad_six_to_seven(doc)
+    assert got["w1"][30, 4] == 1.2345 and got["w2"][9, 3] == -0.75
+    assert np.array_equal(got["w1"], w["w1"]) and np.array_equal(got["w2"], w["w2"])
+    assert np.array_equal(got["w3"][:6], w["w3"]) and np.array_equal(got["b3"][:6], w["b3"])
+    assert got["w3"].shape == (7, 64) and np.all(got["w3"][6] == 0.0) and got["b3"][6] == 0.0
+    assert residual.count_params(got) == 7815
+    bad = dict(doc)
+    bad["fit"] = {"frozen_units": {"l1": 0, "l2": 0}}
+    try:
+        residual.frozen_counts_for_pad(bad)
+        raise AssertionError("pad accepted a freeze-0 record")
+    except residual.WeightRefused:
+        pass
+    ok = dict(doc)
+    ok["fit"] = {"frozen_units": {"l1": 23, "l2": 5}}
+    assert residual.frozen_counts_for_pad(ok) == (23, 5)
+    # The weight matrix occupies "w3", so a metadata dict stored there is not the frozen source.
+    assert not isinstance(doc["w3"], dict)
+    fr = frozen_masks(n1, n2)
+    assert fr["w1"][:23].all() and not fr["w1"][23:].any()
+    assert fr["w2"][:5].all() and not fr["w2"][5:].any()
+    assert fr["w3"][:, :5].all() and not fr["w3"][:, 5:].any()
+    src = inspect.getsource(phase_refit)
+    assert ".normal(" not in src
+    sig = inspect.signature(phase_refit)
+    assert sig.parameters["epochs"].default == 40
+    assert sig.parameters["batch"].default == 1024
+    assert sig.parameters["lr"].default == 1e-3
+    assert sig.parameters["wd"].default == 1e-4
+    assert sig.parameters["patience"].default == 5
+    assert sig.parameters["seed"].default == 0
+    try:
+        residual.load_w3_snapshot(os.path.join(tempfile.gettempdir(), "no-such-w3.json"), "0" * 64)
+        raise AssertionError("loader accepted a sha other than the snapshot")
+    except residual.WeightRefused:
+        pass
+    fd, path = tempfile.mkstemp(suffix=".json")
+    os.close(fd)
+    try:
+        with open(path, "w") as fh:
+            fh.write(residual.dump(residual.zeros(), "x", False, "not the snapshot"))
+        try:
+            residual.load_w3_snapshot(path, residual.W3_SNAPSHOT_SHA256)
+            raise AssertionError("loader accepted a file that is not the snapshot")
+        except residual.WeightRefused:
+            pass
+        try:
+            residual.load_w3_snapshot(path, residual.LEAKED_W3_SHA256)
+            raise AssertionError("loader accepted the leaked candidate sha")
+        except residual.WeightRefused:
+            pass
+    finally:
+        os.remove(path)
+    v = base_view()
+    A, totals, _, facts = rules.allowed(v)
+    assert RX in A and totals[RX] == 600 and JAM not in A and facts["jam_floor"]
+    return {"hidden_kept": True, "rx_row_zero": True, "frozen_l1": n1, "frozen_l2": n2,
+            "ignored_top_level_units": True, "loader_pinned_sha": True}
 
 
 def snapshot_view(view):
@@ -332,18 +436,32 @@ def phase_corpus(deals, seed, out, holdout=0.1, keep_views=False):
             "split": np.array(SPL, dtype=np.int64), "panel": np.array(PAN, dtype=np.int64)}
     path = os.path.join(out, "corpus.npz")
     np.savez_compressed(path, **arrs)
-    h = hashlib.sha256()
-    for k in sorted(arrs):
-        h.update(k.encode())
-        h.update(np.ascontiguousarray(arrs[k]).tobytes())
+    got_sha = content_sha256(arrs)
+    if got_sha == LEAKED_CORPUS_SHA256:
+        raise SystemExit("refused: corpus content sha256 %s is the leaked pre-snapshot corpus" % got_sha)
     meta = {"label_source": {"bot": LABEL_SOURCE, "sha256": v10.sha256}, "panels": per_panel, "seed": seed,
             "deals_per_panel": deals, "holdout_fraction": holdout, "rows": len(Y),
             "label_counts": {CLASS_NAMES[c]: int(np.sum(arrs["Y"] == c)) for c in range(NC)},
             "teacher_agreement": float(np.mean(arrs["KT"] == arrs["Y"])) if len(Y) else None,
-            "content_sha256": h.hexdigest(), "seconds": round(time.time() - t0, 1)}
+            "content_sha256": got_sha, "seconds": round(time.time() - t0, 1)}
     with open(os.path.join(out, "corpus_meta.json"), "w") as fh:
         json.dump(meta, fh, indent=2)
     return meta
+
+
+def content_sha256(arrs):
+    h = hashlib.sha256()
+    for k in sorted(arrs):
+        h.update(k.encode())
+        h.update(np.ascontiguousarray(arrs[k]).tobytes())
+    return h.hexdigest()
+
+
+def _refuse_leaked_corpus(C):
+    got = content_sha256(C)
+    if got == LEAKED_CORPUS_SHA256:
+        raise SystemExit("refused: corpus content sha256 %s is the leaked pre-snapshot corpus" % got)
+    return got
 
 
 def _load_corpus(path):
@@ -374,8 +492,10 @@ def agreement(w, C, sel):
 
 
 def phase_fit(init_name, corpus, out, epochs=40, batch=1024, lr=1e-3, wd=1e-4, seed=0, patience=5, init_scale=0.1):
+    """Stock init. Re-samples unfrozen hidden units. Not the C1p pad path."""
     w0, meta0, n1, n2 = _init(init_name)
     C = _load_corpus(corpus)
+    _refuse_leaked_corpus(C)
     tr, ho = np.flatnonzero(C["split"] == 0), np.flatnonzero(C["split"] == 1)
     rng = np.random.default_rng(seed)
     fr = frozen_masks(n1, n2)
@@ -428,6 +548,69 @@ def phase_fit(init_name, corpus, out, epochs=40, batch=1024, lr=1e-3, wd=1e-4, s
     return report
 
 
+def phase_refit(snapshot, expected_sha, corpus, out, epochs=40, batch=1024, lr=1e-3, wd=1e-4, seed=0, patience=5):
+    """Imitation refit of the padded snapshot. Does not redraw hidden units."""
+    w0, meta0 = residual.load_w3_snapshot(snapshot, expected_sha)
+    n1, n2 = int(meta0["frozen_l1"]), int(meta0["frozen_l2"])
+    if (n1, n2) != residual.W2_FROZEN:
+        raise SystemExit("refused: frozen set %s/%s is not the W2 set 23/5" % (n1, n2))
+    C = _load_corpus(corpus)
+    _refuse_leaked_corpus(C)
+    if not (np.all(w0["w3"][RX] == 0.0) and float(w0["b3"][RX]) == 0.0):
+        raise SystemExit("refused: RX pad is not 0")
+    tr, ho = np.flatnonzero(C["split"] == 0), np.flatnonzero(C["split"] == 1)
+    rng = np.random.default_rng(seed)  # batch order only; init_scale is not applied
+    fr = frozen_masks(n1, n2)
+    w = {k: v.copy() for k, v in w0.items()}
+    init = {k: v.copy() for k, v in w.items()}
+    m = {k: np.zeros_like(v) for k, v in w.items()}
+    vel = {k: np.zeros_like(x) for k, x in w.items()}
+    b1, b2, t = 0.9, 0.999, 0
+    best, best_w, bad, hist = np.inf, None, 0, []
+    for ep in range(epochs):
+        perm = rng.permutation(tr)
+        for i in range(0, len(perm), batch):
+            j = perm[i:i + batch]
+            _, g, _ = loss_grad(w, C["X"][j], C["M"][j], C["KT"][j], C["Y"][j], fr, wd, init)
+            t += 1
+            for k in residual._KEYS:
+                m[k] = b1 * m[k] + (1 - b1) * g[k]
+                vel[k] = b2 * vel[k] + (1 - b2) * g[k] ** 2
+                step = lr * (m[k] / (1 - b1 ** t)) / (np.sqrt(vel[k] / (1 - b2 ** t)) + 1e-8)
+                step[fr[k]] = 0.0
+                w[k] -= step
+        hl = loss_grad(w, C["X"][ho], C["M"][ho], C["KT"][ho], C["Y"][ho])[0]
+        hist.append({"epoch": ep, "holdout_ce": hl})
+        if hl < best - 1e-5:
+            best, best_w, bad = hl, {k: x.copy() for k, x in w.items()}, 0
+        else:
+            bad += 1
+            if bad >= patience:
+                break
+    w = best_w
+    for k in residual._KEYS:
+        assert np.array_equal(w[k][fr[k]], w0[k][fr[k]]), k
+    hp = {"epochs": epochs, "batch": batch, "lr": lr, "weight_decay": wd, "seed": seed, "patience": patience,
+          "init_scale": None, "resample_hidden": False, "optimizer": "adam(0.9,0.999,1e-8)"}
+    report = {"init": meta0, "frozen_units": {"l1": n1, "l2": n2}, "hyper": hp, "history": hist,
+              "holdout": agreement(w, C, ho), "train": agreement(w, C, tr)}
+    txt = residual.dump(w, "W3_candidate", True,
+                        "C1p supervised refit to v10 LIVE greedy labels projected onto the 7-class menu. "
+                        "raise_x started at 0. Hidden units kept from the snapshot-fixed W3. Frozen masks "
+                        "are the W2 set (23 L1 + 5 L2). Candidate only: not registered, not a tip.",
+                        extra={"fit": {"label_source": LABEL_SOURCE, "corpus": os.path.basename(corpus),
+                                       "init_sha256": meta0["sha256"], "frozen_units": {"l1": n1, "l2": n2},
+                                       "hyper": hp, "pad": "rx row and bias 0; hidden units kept",
+                                       "menu": list(CLASS_NAMES)}})
+    path = os.path.join(out, "w3_candidate.json")
+    with open(path, "w") as fh:
+        fh.write(txt)
+    report["weights"] = {"path": path, "sha256": residual.sha256_file(path)}
+    with open(os.path.join(out, "w3_fit_report.json"), "w") as fh:
+        json.dump(report, fh, indent=2)
+    return report
+
+
 def field_agreement(w):
     """Agreement with v10 LIVE's recorded MAIN decisions (labels projected onto A(view)); eval only."""
     import evidence
@@ -447,6 +630,7 @@ def phase_report(weights_path, corpus, out):
     with open(weights_path) as fh:
         w = residual.parse(json.load(fh))
     C = _load_corpus(corpus)
+    _refuse_leaked_corpus(C)
     res = {"weights_sha256": residual.sha256_file(weights_path),
            "holdout": agreement(w, C, np.flatnonzero(C["split"] == 1))}
     res["field_main_v10"] = field_agreement(w)
@@ -460,9 +644,18 @@ def phase_report(weights_path, corpus, out):
     return res
 
 
+def _refuse_out(out):
+    real = os.path.realpath(out)
+    if real.startswith(os.path.realpath(residual.WEIGHTS_DIR)):
+        raise SystemExit("refused: --out must not be weights/ (registration is a reviewed step)")
+    snap = os.path.realpath(os.path.expanduser("~/v11a_out/w3_snapshot"))
+    if real == snap or real.startswith(snap + os.sep):
+        raise SystemExit("refused: --out must not be $HOME/v11a_out/w3_snapshot")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("phase", choices=("check", "corpus", "fit", "report"))
+    ap.add_argument("phase", choices=("check", "corpus", "fit", "refit", "report"))
     ap.add_argument("--out", default=None)
     ap.add_argument("--deals", type=int, default=3000)
     ap.add_argument("--seed", type=int, default=31000, help="corpus seed base; keep disjoint from G2 seeds")
@@ -470,28 +663,40 @@ def main(argv=None):
     ap.add_argument("--init", default="w1_draft.json", help="registered weights/ file; its motif units stay frozen")
     ap.add_argument("--corpus", default=None)
     ap.add_argument("--weights", default=None)
+    ap.add_argument("--w3-snapshot", default=None, help="path to snapshot-fixed w3_candidate.json (refit only)")
+    ap.add_argument("--w3-sha", default=residual.W3_SNAPSHOT_SHA256)
     ap.add_argument("--epochs", type=int, default=40)
+    ap.add_argument("--batch", type=int, default=1024)
+    ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--weight-decay", type=float, default=1e-4)
+    ap.add_argument("--patience", type=int, default=5)
     ap.add_argument("--fit-seed", type=int, default=0)
-    ap.add_argument("--approved-w3", action="store_true", help="required for fit: Jacky's separate yes for W3")
+    ap.add_argument("--approved-w3", action="store_true", help="required for fit and refit: Jacky's separate yes")
     a = ap.parse_args(argv)
     if a.phase == "check":
         res = phase_check()
     else:
         if not a.out:
             raise SystemExit("--out is required")
-        if os.path.realpath(a.out).startswith(os.path.realpath(residual.WEIGHTS_DIR)):
-            raise SystemExit("refused: --out must not be weights/ (registration is a reviewed step)")
+        _refuse_out(a.out)
         os.makedirs(a.out, exist_ok=True)
+        corpus = a.corpus or os.path.join(a.out, "corpus.npz")
         if a.phase == "corpus":
             res = phase_corpus(a.deals, a.seed, a.out, keep_views=a.keep_views)
         elif a.phase == "fit":
             if not a.approved_w3:
                 raise SystemExit("refused: W3 is training and needs Jacky's separate yes (--approved-w3)")
-            res = phase_fit(a.init, a.corpus or os.path.join(a.out, "corpus.npz"), a.out, epochs=a.epochs,
-                            seed=a.fit_seed)
+            res = phase_fit(a.init, corpus, a.out, epochs=a.epochs, batch=a.batch, lr=a.lr,
+                            wd=a.weight_decay, seed=a.fit_seed, patience=a.patience)
+        elif a.phase == "refit":
+            if not a.approved_w3:
+                raise SystemExit("refused: C1p refit is training and needs Jacky's separate yes (--approved-w3)")
+            if not a.w3_snapshot:
+                raise SystemExit("--w3-snapshot is required")
+            res = phase_refit(a.w3_snapshot, a.w3_sha, corpus, a.out, epochs=a.epochs, batch=a.batch,
+                              lr=a.lr, wd=a.weight_decay, seed=a.fit_seed, patience=a.patience)
         else:
-            res = phase_report(a.weights or os.path.join(a.out, "w3_candidate.json"),
-                               a.corpus or os.path.join(a.out, "corpus.npz"), a.out)
+            res = phase_report(a.weights or os.path.join(a.out, "w3_candidate.json"), corpus, a.out)
     print(json.dumps(res, indent=2, default=str))
     return res
 

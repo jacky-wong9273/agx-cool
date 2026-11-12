@@ -8,7 +8,7 @@
 | allin | preflop premium facing a raise, SPR_eff > 3 | RL, else RM, else CC |
 | allin | postflop, SPR_eff > 3 | RL, else CC |
 | allin | anything else not allowed | CC |
-| raise / bet to X | any | the allowed bucket nearest X by chip ratio, else CC |
+| raise / bet to X | any | the allowed bucket nearest X by |log| chip ratio, ties to the smaller class (RX included when it is in the menu), else CC |
 | fold | premium inside the floor's scope | CC |
 | check / call / fold | otherwise | same class |
 
