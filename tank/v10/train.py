@@ -1,0 +1,308 @@
+"""Train tank v10: league self-play on tank.sim, PPO on one device.
+
+    python3 -m tank.v10.train --config tank/v10/config.smoke.json --run /tmp/v10_smoke
+    python3 -m tank.v10.train --config tank/v10/config.json --run runs/v10_main            # RTX 4080
+    python3 -m tank.v10.train --config tank/v10/config.json --run runs/v10_main --resume
+
+Files in the run directory: ``train.log`` (first line names the version; one line per 100
+rounds, a round being one match), ``log.jsonl`` (one object per iteration), ``run.json``
+(what was run, and how many decisions the weights have been trained on), ``ckpt.pt`` and
+``weights/*.bin``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import platform
+import random
+import shutil
+import time
+
+import numpy as np
+import torch
+
+from . import VERSION, ppo, splits
+from .league import League
+from .model import Actor, Critic, count
+from .rollout import Pool, concat
+from .spec import AGENT_JS, HERE, REPO, load
+from .state import utility
+
+
+def file_sha(path: str) -> str:
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+SIM_FILES = ("arena.py", "host.js", "jshost.py", "mapgen.py", "match.py", "packet.py", "rules.py")
+
+
+def sim_sha() -> str:
+    """Hash of the simulator files a match depends on (not of its analysis tools and tests)."""
+    h = hashlib.sha256()
+    d = os.path.join(REPO, "tank", "sim")
+    for name in SIM_FILES:
+        h.update(name.encode())
+        with open(os.path.join(d, name), "rb") as f:
+            h.update(f.read())
+    return h.hexdigest()
+
+
+def host_info(device: torch.device) -> dict:
+    info = {"python": platform.python_version(), "torch": torch.__version__, "machine": platform.machine(),
+            "cpus": os.cpu_count(), "device": str(device), "cuda": torch.cuda.is_available()}  # fmt: skip
+    if device.type == "cuda":
+        info["gpu"] = torch.cuda.get_device_name(device)
+        info["gpu_memory_gb"] = round(torch.cuda.get_device_properties(device).total_memory / 2**30, 1)
+    return info
+
+
+def pick_device(name: str) -> torch.device:
+    if name == "auto":
+        name = "cuda" if torch.cuda.is_available() else "cpu"
+    return torch.device(name)
+
+
+def load_config(path: str) -> dict:
+    with open(path) as f:
+        return json.load(f)
+
+
+class Trainer:
+    def __init__(self, cfg: dict, run_dir: str, device: torch.device, workers: int | None = None, resume: bool = False):
+        self.cfg, self.run_dir, self.device = cfg, run_dir, device
+        self.spec = load()
+        os.makedirs(os.path.join(run_dir, "weights"), exist_ok=True)
+        seed = cfg["seed"]
+        torch.manual_seed(seed)
+        self.np_rng = np.random.default_rng(seed)
+        self.rng = random.Random(seed)
+        self.actor = Actor(self.spec, seed=seed).to(device)
+        self.critic = Critic(cfg["match"]["map_size"], **cfg["critic"]).to(device)
+        p = cfg["ppo"]
+        self.opt_a = torch.optim.Adam(self.actor.parameters(), lr=p["lr_actor"], eps=1e-5)
+        self.opt_c = torch.optim.Adam(self.critic.parameters(), lr=p["lr_critic"], eps=1e-5)
+        self.scaler = torch.amp.GradScaler("cuda") if p.get("amp") and device.type == "cuda" else None
+        self.league = League(cfg["league"])
+        self.iteration = 0
+        self.decisions = 0
+        self.matches = 0
+        self.seconds = 0.0
+        self.logged_round = 0
+        self.window: list[dict] = []
+        if resume:
+            self.load()
+        nw = cfg["rollout"]["workers"] if workers is None else workers
+        self.pool = Pool(nw, cfg["match"])
+        self.workers = nw
+        self.meta = {
+            "version": VERSION, "config": cfg, "host": host_info(device), "workers": nw,
+            "agent_js_sha256": file_sha(AGENT_JS), "sim_sha256": sim_sha(),
+            "split_lock_sha256": file_sha(splits.LOCK), "actor_parameters": count(self.actor),
+            "critic_parameters": count(self.critic), "initialization": "random (seed %d); no weights from any earlier model" % seed,
+        }  # fmt: skip
+        if not resume or not os.path.exists(os.path.join(run_dir, "train.log")):
+            with open(os.path.join(run_dir, "train.log"), "w") as f:
+                f.write(f"{VERSION} run={os.path.basename(os.path.abspath(run_dir))} seed={seed} device={device} "
+                        f"workers={nw} agent_js={self.meta['agent_js_sha256'][:12]} sim={self.meta['sim_sha256'][:12]}\n")  # fmt: skip
+
+    # ---- persistence
+    def weights_path(self, name: str) -> str:
+        return os.path.join(self.run_dir, "weights", name + ".bin")
+
+    def save(self) -> None:
+        tmp = os.path.join(self.run_dir, "ckpt.pt.tmp")
+        torch.save({
+            "version": VERSION, "iteration": self.iteration, "decisions": self.decisions, "matches": self.matches,
+            "seconds": self.seconds, "logged_round": self.logged_round,
+            "actor": self.actor.state_dict(), "critic": self.critic.state_dict(),
+            "opt_a": self.opt_a.state_dict(), "opt_c": self.opt_c.state_dict(), "league": self.league.state(),
+            "rng": self.rng.getstate(), "np_rng": self.np_rng.bit_generator.state, "torch_rng": torch.get_rng_state(),
+        }, tmp)  # fmt: skip
+        os.replace(tmp, os.path.join(self.run_dir, "ckpt.pt"))
+        self.actor.blob().tofile(self.weights_path("latest"))
+        with open(os.path.join(self.run_dir, "run.json"), "w") as f:
+            json.dump({**self.meta, "iteration": self.iteration, "trained_decisions": self.decisions,
+                       "matches": self.matches, "train_seconds": round(self.seconds, 1),
+                       "latest_weights_sha256": file_sha(self.weights_path("latest"))}, f, indent=1)  # fmt: skip
+            f.write("\n")
+
+    def load(self) -> None:
+        ck = torch.load(os.path.join(self.run_dir, "ckpt.pt"), map_location=self.device, weights_only=False)
+        self.actor.load_state_dict(ck["actor"])
+        self.critic.load_state_dict(ck["critic"])
+        self.opt_a.load_state_dict(ck["opt_a"])
+        self.opt_c.load_state_dict(ck["opt_c"])
+        self.league.load_state(ck["league"])
+        self.iteration, self.decisions, self.matches = ck["iteration"], ck["decisions"], ck["matches"]
+        self.seconds, self.logged_round = ck["seconds"], ck["logged_round"]
+        self.rng.setstate(ck["rng"])
+        self.np_rng.bit_generator.state = ck["np_rng"]
+        torch.set_rng_state(ck["torch_rng"])
+
+    # ---- one iteration
+    def collect(self, current: str) -> tuple[dict, list[dict], dict]:
+        """Play league tables until the iteration has enough decisions. Whole matches only."""
+        cfg = self.cfg
+        target = cfg["rollout"]["decisions_per_iteration"]
+        stream = cfg.get("seed_stream", "train")
+        size = splits.STREAMS[stream][1]
+        tables: dict[int, list[dict]] = {}
+        results: list[dict] = []
+        rows = 0
+
+        def task() -> dict:
+            kind, seats = self.league.table(self.rng, current)
+            seed = splits.seed(stream, (cfg["seed"] * 2_500_000 + self.matches + len(tables)) % size)
+            tables[seed] = seats
+            # rules the official material cannot settle are drawn per match (docs/tank/SIM_SPEC.md, CHOICE)
+            variants = {k: self.rng.choice(v) for k, v in sorted(cfg.get("variants", {}).items())}
+            return {"seed": seed, "seats": seats, "tag": kind, "variants": variants or None}
+
+        batch = max(1, 4 * self.workers)
+        while rows < target:
+            for out in self.pool.run([task() for _ in range(batch)]):
+                rows += out.get("rows", 0)
+                results.append(out)
+        results.sort(key=lambda r: r["seed"])  # the same matches give the same batch whatever the finishing order
+        parts = [p for r in results for p in r.pop("data", [])]
+        return concat(parts), results, tables
+
+    def summarize(self, summaries: list[dict], tables: dict) -> dict:
+        kinds: dict[str, list[float]] = {}
+        anchors: dict[str, list[int]] = {}
+        loadouts: dict[str, list[float]] = {}
+        rejected: dict[str, int] = {}
+        errors = faults = 0
+        kills = stars = deaths = seats_n = 0
+        ticks = 0
+        for s in summaries:
+            seats = tables[s["seed"]]
+            self.league.record(seats, s["placement"])
+            ticks += s["ticks"]
+            errors += len(s["errors"])
+            for k, v in s["rejected"].items():
+                rejected[k] = rejected.get(k, 0) + v
+            names = sorted({x["name"] for x in seats if x["kind"] == "js"})
+            for seat, x in enumerate(seats):
+                if not x.get("learn"):
+                    continue
+                u = utility(s["placement"], seat)
+                kinds.setdefault(s["tag"], []).append(u)
+                loadouts.setdefault(x["loadout"], []).append(u)
+                faults += s["faults"][seat]
+                kills += s["kills"][seat]
+                stars += s["stars"][seat]
+                deaths += s["deaths"][seat]
+                seats_n += 1
+                for a in names:
+                    anchors.setdefault(a, []).append(1 + s["placement"][seat])
+        mean = lambda v: round(sum(v) / len(v), 4)  # noqa: E731
+        return {
+            "iteration_matches": len(summaries), "ticks": ticks, "learner_seats": seats_n, "errors": errors, "learner_faults": faults,
+            "utility_by_table": {k: [mean(v), len(v)] for k, v in sorted(kinds.items())},
+            "place_with_anchor": {k: [mean(v), len(v)] for k, v in sorted(anchors.items())},
+            "utility_by_loadout": {k: [mean(v), len(v)] for k, v in sorted(loadouts.items())},
+            "per_seat": {"kills": round(kills / max(seats_n, 1), 3), "stars": round(stars / max(seats_n, 1), 3),
+                         "deaths": round(deaths / max(seats_n, 1), 3)},
+            "rejected": dict(sorted(rejected.items())),
+        }  # fmt: skip
+
+    def step(self) -> dict:
+        cfg = self.cfg
+        t0 = time.time()
+        current = self.weights_path(f"current_{self.iteration:06d}")
+        self.actor.blob().tofile(current)
+        data, summaries, tables = self.collect(current)
+        t1 = time.time()
+        p = cfg["ppo"]
+        e0, e1 = p["entropy"]
+        frac = min(1.0, self.iteration / max(1, p.get("entropy_decay_iterations", 1)))
+        ent = e0 + (e1 - e0) * frac
+        stats = ppo.update(self.actor, self.critic, self.opt_a, self.opt_c, data, p, self.device, self.np_rng, ent, self.scaler)
+        t2 = time.time()
+        summary = self.summarize(summaries, tables)
+        self.matches += len(summaries)
+        self.decisions += stats["rows"]
+        self.iteration += 1
+        self.seconds += t2 - t0
+        lg = cfg["league"]
+        if self.iteration % lg.get("snapshot_every", 10) == 0:
+            key = f"snap_{self.iteration:06d}"
+            shutil.copyfile(current, self.weights_path(key))
+            for old in self.league.add_snapshot(key, self.weights_path(key), self.iteration):
+                if os.path.exists(old):
+                    os.remove(old)
+        os.remove(current)
+        row = {
+            "iteration": self.iteration, "decisions": self.decisions, "matches": self.matches,
+            "rollout_s": round(t1 - t0, 2), "learn_s": round(t2 - t1, 2),
+            "decisions_per_s": round(stats["rows"] / max(t2 - t0, 1e-9), 1),
+            "rollout_decisions_per_s": round(stats["rows"] / max(t1 - t0, 1e-9), 1),
+            "entropy_coef": round(ent, 5), "snapshots": len(self.league.snapshots), **summary,
+            **{k: (float(f"{v:.6g}") if isinstance(v, float) else v) for k, v in stats.items()},
+        }  # fmt: skip
+        with open(os.path.join(self.run_dir, "log.jsonl"), "a") as f:
+            f.write(json.dumps(row) + "\n")
+        self.window.append(row)
+        if self.matches - self.logged_round >= 100:
+            self.logged_round = self.matches - self.matches % 100
+            w = self.window
+            self.window = []
+            line = (f"round {self.logged_round} iteration {self.iteration} decisions {self.decisions} "
+                    f"dps {sum(r['decisions_per_s'] for r in w) / len(w):.0f} kl {w[-1]['kl']:.4f} ent {w[-1]['ent']:.3f} "
+                    f"value_explained {w[-1]['value_explained']:.3f} utility_by_table {json.dumps(w[-1]['utility_by_table'])} "
+                    f"place_with_anchor {json.dumps(w[-1]['place_with_anchor'])}")  # fmt: skip
+            with open(os.path.join(self.run_dir, "train.log"), "a") as f:
+                f.write(line + "\n")
+        return row
+
+    def close(self) -> None:
+        self.pool.close()
+
+
+def run(cfg: dict, run_dir: str, device: torch.device, workers: int | None = None, resume: bool = False,
+        iterations: int | None = None, quiet: bool = False) -> dict:  # fmt: skip
+    tr = Trainer(cfg, run_dir, device, workers, resume)
+    lim = cfg["run"]
+    total = lim["iterations"] if iterations is None else iterations
+    row = {}
+    try:
+        while tr.iteration < total:
+            if tr.decisions >= lim.get("max_decisions", float("inf")) or tr.seconds >= 3600 * lim.get("max_hours", float("inf")):
+                break
+            row = tr.step()
+            if not quiet:
+                print(json.dumps({k: row[k] for k in ("iteration", "decisions", "matches", "decisions_per_s", "kl", "ent",
+                                                      "value_explained", "utility_by_table", "logp_js_torch_max_abs")}), flush=True)  # fmt: skip
+            if tr.iteration % lim.get("checkpoint_every", 10) == 0:
+                tr.save()
+        tr.save()
+    finally:
+        tr.close()
+    return {"iteration": tr.iteration, "decisions": tr.decisions, "matches": tr.matches, "seconds": round(tr.seconds, 1), "last": row}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", default=os.path.join(HERE, "config.json"))
+    ap.add_argument("--run", required=True, help="run directory")
+    ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--device", default=None)
+    ap.add_argument("--workers", type=int, default=None)
+    ap.add_argument("--iterations", type=int, default=None)
+    args = ap.parse_args()
+    cfg = load_config(args.config)
+    bad = splits.check()
+    if bad:
+        raise SystemExit(f"SPLIT_LOCK.json does not match the working tree: {bad}")
+    device = pick_device(args.device or cfg.get("device", "auto"))
+    out = run(cfg, args.run, device, args.workers, args.resume, args.iterations)
+    print(json.dumps(out))
+
+
+if __name__ == "__main__":
+    main()
