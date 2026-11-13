@@ -324,6 +324,26 @@ class Skills(unittest.TestCase):
         tick(a, {0: [FIRE]}, 4)
         self.assertEqual((a.grid[5][7], a.grid[5][8], a.brick_hp.get((8, 5)), a.shells), (".", "b", 1, []))
 
+    def test_pierce_shell_at_a_steel_and_brick_corner_is_a_steel_contact_and_keeps_its_charge(self):
+        """No official match shows this (ledger: shell.pierce_at_mixed_corner). The rule for a plain shell is
+        applied: the corner is a steel contact, the brick is spared, and the penetration is not spent."""
+        for steel, brick in (((6, 5), (5, 4)), ((5, 4), (6, 5))):
+            g = blank()
+            g[steel[1]][steel[0]] = "s"
+            g[brick[1]][brick[0]] = "b"
+            a, t = self.use("pierce", g=g, a_turret=1)
+            tick(a, {0: [FIRE]})
+            self.assertEqual(a.brick_hp, {})
+            self.assertEqual(a.grid[brick[1]][brick[0]], "b")
+            self.assertEqual(a.cover["shell.mixed_corner.pierce_shell"], 1)
+            self.assertEqual(a.cover["shell.pierce_through.corner"], 0)
+            self.assertEqual([(e["x"], e["y"], e["dir"]) for e in events(a, "ricochet")], [(6.0, 5.0, 5)])
+            # the alternative reading is a switch: the shell goes through the brick and spends its charge
+            a, t = self.use("pierce", g=g, a_turret=1, variants={"pierce_mixed_corner": "destructible"})
+            tick(a, {0: [FIRE]})
+            self.assertEqual((a.grid[brick[1]][brick[0]], a.cover["shell.pierce_through.corner"]), (".", 1))
+            self.assertEqual(events(a, "ricochet"), [])
+
     def test_pierce_arms_only_the_next_shell(self):
         a, t = self.use("pierce")
         tick(a, {0: [FIRE]}, 6)

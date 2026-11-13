@@ -1,6 +1,7 @@
 {
- "about": "Stage 1 learning probe from random initialization: at most 5e7 decisions. Gate: mean place below 2.3 against three controller bots on 200 dev seeds (python3 -m tank.v10.evaluate --pool controller). Smaller iterations than the main run so that the gate can be read early.",
+ "about": "Stage 1 learning probe from random initialization: at most 5e7 decisions. Gate stage1_learning: mean place below 2.3 against three controller bots on 200 dev seeds (python3 -m tank.v10.evaluate --gate stage1_learning). Starts only with a passing preflight.json that names the stage1_capacity gate (python3 -m tank.v10.probe). Smaller iterations than the main run so that the gate can be read early.",
  "version": "tank-v10.0",
+ "stage": "probe",
  "seed": 2,
  "device": "auto",
  "seed_stream": "train",
@@ -11,6 +12,6 @@
          "clip": 0.2, "kl_target": 0.01, "entropy": [0.01, 0.002], "entropy_decay_iterations": 760, "lambda": 0.98,
          "max_grad_norm": 1.0, "aux_place": 0.1, "aux_points": 0.1, "potential": true, "amp": false},
  "critic": {"channels": 32, "blocks": 4, "hidden": 128},
- "variants": {"shell_cell": ["floor", "back", "front"], "respawn_order": ["xy", "yx", "insertion"]},
+ "variants": {"crate_tries": [64, 7], "pierce_mixed_corner": ["steel", "destructible"]},
  "run": {"iterations": 763, "max_decisions": 50000000, "max_hours": 6, "checkpoint_every": 10}
 }

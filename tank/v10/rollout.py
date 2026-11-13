@@ -7,6 +7,9 @@ the simulator knows (the critic's full state, the score potential, the final pla
 Seat specs (plain dicts, so they cross process boundaries):
     {"kind": "v10", "weights": <path to float32 blob>, "loadout": str, "learn": bool, "mode": "sample"|"argmax"}
     {"kind": "js", "file": <path>, "name": str}
+    {"kind": "shadow", "file": <path>, "name": str}    a scripted strategy plays; the v10 front end watches it and
+                                                       writes, for every call, its features, its options and the
+                                                       options the strategy's packet corresponds to (out["labels"])
 """
 
 from __future__ import annotations
@@ -24,7 +27,36 @@ from .state import ITEMS, VEC, Encoder, potential, utility
 
 SPEC = SP.load()
 REC = SPEC["rec"]
+LAB = SPEC["labelCols"]
 MAX_SHARED = 64
+
+# Appended to agent.js and the watched strategy, in one context. The strategy's act() is the
+# last declaration and wins; the front end is used through TankV10 only and has no weights to run.
+SHADOW_SHIM = """
+;var __shadow = TankV10.create(new Float32Array(TankV10.SPEC.params), { trace: true, maxTicks: __SHADOW_TICKS });
+var __shadow_act = act, __shadow_errors = 0;
+act = function (o) {
+  var p = __shadow_act(o);
+  try { __shadow.label(o, p); } catch (e) { __shadow_errors++; }
+  return p;
+};
+function v10_take() { return __shadow.take(); }
+function v10_take_labels() { return __shadow.takeLabels(); }
+function v10_shadow_errors() { return __shadow_errors; }
+"""
+_SOURCES: dict[str, str] = {}
+
+
+def shadow_source(file: str, max_ticks: int = 1200) -> str:
+    """agent.js, then the strategy, then the shim that makes the front end watch the strategy."""
+    key = f"{os.path.abspath(file)}:{max_ticks}"
+    if key not in _SOURCES:
+        with open(SP.AGENT_JS) as f:
+            front = f.read()
+        with open(file) as f:
+            bot = f.read()
+        _SOURCES[key] = front + "\n;\n" + bot + "\n" + SHADOW_SHIM.replace("__SHADOW_TICKS", str(int(max_ticks)))
+    return _SOURCES[key]
 
 
 class Runner:
@@ -57,6 +89,10 @@ class Runner:
         if spec["kind"] == "js":
             slot = f"js{seat}"
             self.host.load(slot, file=spec["file"], seed=slot_seed)
+            return slot
+        if spec["kind"] == "shadow":
+            slot = f"sh{seat}"
+            self.host.load(slot, source=shadow_source(spec["file"], self.match["max_ticks"]), seed=slot_seed)
             return slot
         slot = f"v{seat}"
         key = self._weights(spec["weights"])
@@ -134,6 +170,17 @@ class Runner:
             out["js_ms"] = [round(x, 3) for x in ms]
             out["js_ms_max"] = [round(x, 3) for x in worst]
             out["seconds"] = dict(zip(("observations", "host_round_trips", "critic_state", "engine_tick"), (round(x, 4) for x in seg)))
+        shadows = [s for s in range(4) if seats[s]["kind"] == "shadow" and collect]
+        if shadows:
+            out["labels"] = []
+            for s in shadows:
+                rec = np.frombuffer(host.call(slots[s], "v10_take"), dtype="<f4").reshape(-1, REC)
+                lab = np.frombuffer(host.call(slots[s], "v10_take_labels"), dtype="<f4").reshape(-1, LAB)
+                bad = host.call(slots[s], "v10_shadow_errors")
+                if len(rec) != len(lab) or bad or arena.tanks[s].left:
+                    out["label_errors"] = out.get("label_errors", 0) + 1
+                    continue  # the front end threw or the strategy left: not a clean record of its play
+                out["labels"].append({"seat": s, "name": seats[s].get("name"), "skill": arena.tanks[s].skill, "rec": rec, "lab": lab})
         if not any(learn):
             return out
         n = arena.n

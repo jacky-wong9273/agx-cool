@@ -4,6 +4,10 @@ Shares follow the design: tables of the current policy only, current against pas
 snapshots, current against scripted anchors, and one current seat farming three anchors
 of one kind. Past snapshots are drawn with a preference for the ones the learner does
 worst against. Held-out opponents can never be drawn here.
+
+``clones`` (share 0 unless set) seats sparring clones from ``clone_dirs``: one or two
+current seats, the rest clones and anchors. A clone is checked when the league is built
+(``clones.check_clone``); one fitted with another agent.js is refused.
 """
 
 from __future__ import annotations
@@ -15,6 +19,7 @@ from . import splits
 from .spec import REPO, load
 
 SKILLS = load()["skills"]
+KINDS = ("self", "past", "anchors", "farm", "clones")
 
 
 class League:
@@ -26,7 +31,16 @@ class League:
             raise ValueError(f"not training anchors: {bad}")
         self.anchors = {n: os.path.join(REPO, splits.ANCHORS[n]) for n in names}
         self.snapshots: list[dict] = []  # {"key", "path", "iteration", "u", "n"}
-        self.kinds = [k for k in ("self", "past", "anchors", "farm") if cfg.get(k, 0) > 0]
+        self.clones: list[dict] = []
+        if cfg.get("clones", 0) > 0:
+            from . import clones
+
+            if not cfg.get("clone_dirs"):
+                raise ValueError("league.clones > 0 needs league.clone_dirs")
+            self.clones = [clones.seat(d) for d in cfg["clone_dirs"]]
+        self.kinds = [k for k in KINDS if cfg.get(k, 0) > 0]
+        if not self.kinds:
+            raise ValueError(f"league: no table kind has a share (one of {KINDS})")
         self.weights = [cfg[k] for k in self.kinds]
 
     # ---- state
@@ -78,6 +92,15 @@ class League:
             for _ in range(4 - n):
                 a = rng.choice(sorted(self.anchors))
                 seats.append({"kind": "js", "file": self.anchors[a], "name": a})
+        elif kind == "clones":
+            n = rng.choice((1, 2))
+            seats = [me() for _ in range(n)] + [dict(rng.choice(self.clones))]
+            while len(seats) < 4:
+                if self.anchors and rng.random() < 0.5:
+                    a = rng.choice(sorted(self.anchors))
+                    seats.append({"kind": "js", "file": self.anchors[a], "name": a})
+                else:
+                    seats.append(dict(rng.choice(self.clones)))
         else:
             a = rng.choice(sorted(self.anchors))
             seats = [me()] + [{"kind": "js", "file": self.anchors[a], "name": a} for _ in range(3)]

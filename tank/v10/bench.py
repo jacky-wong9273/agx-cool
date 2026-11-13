@@ -22,7 +22,7 @@ import time
 import numpy as np
 import torch
 
-from . import VERSION, ppo, splits
+from . import VERSION, guard, ppo, splits
 from .model import Actor, Critic, count
 from .rollout import Pool, Runner, concat
 from .spec import HERE, load
@@ -139,6 +139,7 @@ def main() -> None:
     report = {
         "kind": "tank v10 host benchmark", "version": VERSION, "quick": quick, "host": host_info(device),
         "target_host": device.type == "cuda" and "4080" in torch.cuda.get_device_name(device),
+        "agent_js_sha256": guard.hashes(cfg)["agent_js_sha256"], "sim_sha256": guard.hashes(cfg)["sim_sha256"],
         "weights": "random initialization", "config": os.path.basename(args.config), "critic": cfg["critic"],
         "critic_parameters": count(Critic(cfg["match"]["map_size"], **cfg["critic"])), "actor_parameters": spec["params"],
     }  # fmt: skip
@@ -158,6 +159,9 @@ def main() -> None:
     # one iteration, as configured but with fewer decisions when quick
     it_cfg = json.loads(json.dumps(cfg))
     it_cfg["seed_stream"] = "smoke"
+    it_cfg["stage"] = "smoke"  # one iteration on smoke seeds: a measurement, not training
+    it_cfg["run"] = {"iterations": 1, "checkpoint_every": 1}
+    it_cfg["league"].pop("clones", None)
     it_cfg["rollout"]["workers"] = min(cores, it_cfg["rollout"]["workers"]) if not quick else min(cores, 4)
     if quick:
         it_cfg["rollout"]["decisions_per_iteration"] = 6_000

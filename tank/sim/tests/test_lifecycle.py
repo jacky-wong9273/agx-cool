@@ -189,6 +189,26 @@ class DeathAndRespawn(unittest.TestCase):
         self.assertTrue(t.alive)
         self.assertEqual((t.cx, t.cy), min([(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]))
 
+    def test_the_official_respawn_beside_an_occupied_spawn(self):
+        """Job 3e8cea45 (2026-10-15, seed 1743806205): seat 3 came back on (1, 2) while seat 2 stood on its spawn (2, 2).
+
+        All four neighbours were free, so the cell is the first of the layer in the engine's
+        order: sorted by (x, y) it is (1, 2); by (y, x), or in the order north, east, south,
+        west in which the layer is built, it would be (2, 1). tank.sim.exports.respawns reads
+        the case from the export itself; this test keeps it without the corpus.
+        """
+        for order, want in (("xy", (1, 2)), ("yx", (2, 1)), ("insertion", (2, 1))):
+            a = Arena(1743806205, variants={"respawn_order": order})
+            me, rival = a.tanks[3], a.tanks[2]
+            self.assertEqual(me.spawn, (2, 2))
+            me.alive = False
+            put(a, 2, 2, 2)
+            for s in (0, 1):
+                a.tanks[s].alive = False
+            self.assertTrue(rival.alive)
+            self.assertEqual(a._respawn_cell(me.spawn), want, order)
+        self.assertEqual(Arena(1).v["respawn_order"], "xy")
+
     def test_respawn_waits_when_no_cell_is_free(self):
         g = blank()
         sx, sy = spawn_cells(17)[1]
@@ -262,6 +282,16 @@ class EndAndRanking(unittest.TestCase):
         t3.damage = 5
         self.assertEqual(a.ranks(), [0, 1, 2, 2], "identical keys share a rank")
         self.assertEqual(a.result()["scores"], [1.0, 2 / 3, 1 / 3, 1 / 3])
+
+    def test_a_shared_first_rank_names_the_lowest_seat_as_winner(self):
+        """``winner`` on a shared first rank is not published and no official match has one (ledger:
+        result.winner_on_shared_first). ``ranks`` and ``scores`` carry the tie; nothing in v10 reads ``winner``."""
+        a = arena()
+        a.tanks[0].hp = 2  # seats 1, 2 and 3 are identical on every key
+        res = a.result()
+        self.assertEqual(res["ranks"], [3, 0, 0, 0])
+        self.assertEqual(res["winner"], 1)
+        self.assertEqual(res["scores"], [0.0, 1.0, 1.0, 1.0])
 
     def test_lives_outrank_hit_points_and_later_elimination_is_better(self):
         a = arena(lives=2)
@@ -345,6 +375,30 @@ class Supplies(unittest.TestCase):
         tick(a, {0: [GO]}, 3)
         self.assertEqual((t.stars, t.points()), (1, 2 + 6))
         self.assertEqual([e[1] for e in t.inbox if e[0] == "pickup"], ["ammo", "repair", "star"])
+
+    def test_the_crate_redraw_limit_is_a_variant(self):
+        """The official limit is not published; official matches needed up to 7 draws (ledger: supply.crate_tries)."""
+
+        class Stream:
+            def __init__(self, bad):
+                self.left = bad
+
+            def randint(self, lo, hi):
+                self.left -= 1
+                return 1 if self.left >= 0 else 3  # (1, 1) is a spawn-corner cell of the 17 field: never eligible
+
+        for tries, bad_draws, placed in ((64, 14, True), (7, 12, True), (7, 14, False), (64, 200, False)):
+            a = arena(variants={"crate_tries": tries})
+            for t in a.tanks:
+                park(a, t.seat)
+            a.spawns = set(a.spawns) | {(1, 1)}
+            sup = SeededSupply(0)
+            sup.rng = Stream(bad_draws)
+            got = sup.crates(a, "ammo")
+            self.assertEqual(got is not None, placed, (tries, bad_draws))
+            self.assertEqual(a.cover["crate.draws.exhausted"], 0 if placed else 1)
+            if placed:
+                self.assertEqual(sorted(got), sorted(orbit((3, 3), 17)))
 
     def test_repair_crate_stops_at_full_health(self):
         a = arena()

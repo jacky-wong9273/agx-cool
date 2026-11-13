@@ -59,34 +59,44 @@ class Actor(nn.Module):
                 p.copy_(torch.from_numpy(np.asarray(blob[o : o + size], dtype=np.float32).copy()).reshape(p.shape))
                 o += size
 
-    def forward(self, rec: torch.Tensor) -> dict:
-        """``rec``: [B, REC] trace records. Returns log-probability and entropy of the recorded actions."""
+    def _trunk(self, rec: torch.Tensor):
+        """Shared part of the forward pass: trunk output, hull option embeddings and hull log-probabilities."""
         sp, L = self.spec, self.layout
         B = rec.shape[0]
-        F, HM, TM = sp["optF"], sp["hullMax"], sp["turMax"]
+        F, HM = sp["optF"], sp["hullMax"]
         idx = rec[:, L.active].long()
         pad = idx < 0
         emb = self.E[idx.clamp(min=0)]
         emb = emb.masked_fill(pad.unsqueeze(-1), 0.0).sum(1)
         h0 = torch.relu(self.b0 + emb + rec[:, L.dense] @ self.Wd.t())
         h1 = torch.relu(h0 @ self.W1.t() + self.b1)
-
         n_h = rec[:, L.n_hull].long()
-        n_t = rec[:, L.n_tur].long()
-        tail = rec[:, L.tail :]
-        a_h, a_t = tail[:, 0].long(), tail[:, 1].long()
-        rows = torch.arange(B, device=rec.device)
-
         hf = rec[:, L.hull].reshape(B, HM, F)
         gh = torch.relu((h1 @ self.Wh.t() + self.bh).unsqueeze(1) + hf @ self.Woh.t())
         sh = (gh @ self.wh).masked_fill(torch.arange(HM, device=rec.device).unsqueeze(0) >= n_h.unsqueeze(1), NEG)
-        lh = torch.log_softmax(sh, dim=1)
+        return h1, gh, torch.log_softmax(sh, dim=1)
 
+    def _turret(self, rec: torch.Tensor, h1: torch.Tensor, gh: torch.Tensor, a_h: torch.Tensor) -> torch.Tensor:
+        """Turret log-probabilities given the hull option that was taken."""
+        sp, L = self.spec, self.layout
+        B = rec.shape[0]
+        F, TM = sp["optF"], sp["turMax"]
+        n_t = rec[:, L.n_tur].long()
         tf = rec[:, L.tur].reshape(B, TM, F)
-        ct = h1 @ self.Wt.t() + self.bt + gh[rows, a_h]
+        ct = h1 @ self.Wt.t() + self.bt + gh[torch.arange(B, device=rec.device), a_h]
         gt = torch.relu(ct.unsqueeze(1) + tf @ self.Wot.t())
         st = (gt @ self.wt).masked_fill(torch.arange(TM, device=rec.device).unsqueeze(0) >= n_t.unsqueeze(1), NEG)
-        lt = torch.log_softmax(st, dim=1)
+        return torch.log_softmax(st, dim=1)
+
+    def forward(self, rec: torch.Tensor) -> dict:
+        """``rec``: [B, REC] trace records. Returns log-probability and entropy of the recorded actions."""
+        L = self.layout
+        B = rec.shape[0]
+        tail = rec[:, L.tail :]
+        a_h, a_t = tail[:, 0].long(), tail[:, 1].long()
+        rows = torch.arange(B, device=rec.device)
+        h1, gh, lh = self._trunk(rec)
+        lt = self._turret(rec, h1, gh, a_h)
 
         u = h1 @ self.Wu.t() + self.bu
         legal = tail[:, [2, 4]]
@@ -101,6 +111,37 @@ class Actor(nn.Module):
             "entropy": ent_h + ent_t + ent_u.sum(1),
             "entropy_parts": torch.stack([ent_h, ent_t, ent_u[:, 0], ent_u[:, 1]], dim=1),
         }
+
+    def imitate(self, rec: torch.Tensor, lab: torch.Tensor) -> dict:
+        """Likelihood of another strategy's decisions (rows from ``label`` in agent.js).
+
+        ``lab``: [B, 3] hull option mask, turret option mask, flags. Several options can say the
+        same thing, so the likelihood of a decision is the probability mass on its mask. The
+        turret is scored given the masked hull option this actor rates highest, which is the one
+        it would take itself in argmax mode. ``agree_*`` say whether the actor's own argmax is
+        inside the mask.
+        """
+        sp, L = self.spec, self.layout
+        tail = rec[:, L.tail :]
+        hm = (lab[:, 0].long().unsqueeze(1) >> torch.arange(sp["hullMax"], device=rec.device)) & 1 > 0
+        tm = (lab[:, 1].long().unsqueeze(1) >> torch.arange(sp["turMax"], device=rec.device)) & 1 > 0
+        rows = torch.arange(rec.shape[0], device=rec.device)
+        h1, gh, lh = self._trunk(rec)
+        a_h = lh.masked_fill(~hm, NEG).argmax(1)
+        lt = self._turret(rec, h1, gh, a_h)
+        u = h1 @ self.Wu.t() + self.bu
+        legal = tail[:, [2, 4]]
+        chosen = tail[:, [3, 5]]
+        lu = legal * (chosen * Fn.logsigmoid(u) + (1 - chosen) * Fn.logsigmoid(-u))
+        ll_h = torch.logsumexp(lh.masked_fill(~hm, NEG), dim=1)
+        ll_t = torch.logsumexp(lt.masked_fill(~tm, NEG), dim=1)
+        ok_h = hm[rows, lh.argmax(1)]
+        # the turret the actor would choose after its own hull choice, as in play
+        ok_t = tm[rows, self._turret(rec, h1, gh, lh.argmax(1)).argmax(1)]
+        ok_u = ((u > 0).float() == chosen) | (legal == 0)
+        return {"ll": ll_h + ll_t + lu.sum(1), "ll_parts": torch.stack([ll_h, ll_t, lu[:, 0], lu[:, 1]], dim=1),
+                "agree_hull": ok_h, "agree_turret": ok_t, "agree_skill": ok_u[:, 0], "agree_bomb": ok_u[:, 1],
+                "agree_all": ok_h & ok_t & ok_u[:, 0] & ok_u[:, 1]}  # fmt: skip
 
 
 class Block(nn.Module):

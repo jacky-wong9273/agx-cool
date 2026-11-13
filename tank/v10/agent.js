@@ -16,6 +16,7 @@ var TankV10 = (function () {
   var ROWS = ROW_CAT + 46;
   var DENSE = 80, F = 26, G = 24, HMAX = 12, TMAX = 12, H = 64, MAXA = 128;
   var REC = 2 + MAXA + DENSE + 1 + HMAX * F + 1 + TMAX * F + 7;
+  var LAB = 3;  // per labelled decision: hull option bit mask, turret option bit mask, flags
   var SKILLS = ["shield", "boost", "cloak", "repair", "pierce"];
   var LABELS = ["star", "ammo", "repair", "rival", "away", "safe", "dodge"];
   var LAYOUT = [
@@ -30,7 +31,8 @@ var TankV10 = (function () {
 
   var SPEC = {
     version: "tank-v10.0", rows: ROWS, dense: DENSE, optF: F, optG: G, hullMax: HMAX, turMax: TMAX, hidden: H,
-    maxActive: MAXA, rec: REC, layout: LAYOUT, params: NPARAM, skills: SKILLS, labels: LABELS, window: WIN
+    maxActive: MAXA, rec: REC, layout: LAYOUT, params: NPARAM, skills: SKILLS, labels: LABELS, window: WIN,
+    labelCols: LAB, labelFlags: { hull: 1, aim: 2, beyond: 4, unavailable: 8, turnOnly: 16, fireDropped: 32, fireUnavailable: 64 }
   };
 
   var HDX = [0, 1, 0, -1], HDY = [-1, 0, 1, 0];
@@ -101,6 +103,7 @@ var TankV10 = (function () {
     this.mx = 0; this.my = 0; this.mc = 0; this.hull = 0; this.tur = 0; this.moving = 0; this.frac = 0; this.tick = 0;
     this.star = -1; this.starD = -1; this.race = 0; this.nVis = 0; this.nAmmo = 0; this.nRep = 0; this.nForeign = 0;
     this.rec = opts.trace ? new Float32Array(REC * 256) : null; this.nRec = 0;
+    this.lab = opts.trace ? new Float32Array(LAB * 256) : null; this.nLab = 0;
   }
 
   function initSeat(S, o) {
@@ -289,6 +292,8 @@ var TankV10 = (function () {
         var ax = r.x, ay = r.y;
         for (;;) {
           ax += TDX[d]; ay += TDY[d];
+          // the border is steel on every official map; the bounds keep a context that never saw a map from looping
+          if (ax < 0 || ay < 0 || ax >= n || ay >= n) break;
           c = ay * n + ax;
           if (grid[c] >= 4) break;
           aimable[c]++;
@@ -597,6 +602,53 @@ var TankV10 = (function () {
     return packet;
   }
 
+  // The options that another strategy's packet corresponds to, for fitting this actor to
+  // recorded decisions (probe.py, clones.py). Same front end as decide(); no network pass.
+  // One step is read from the packet: the first move with the turns before it, the first aim
+  // and fire, skill, bomb. Every option that says the same thing is in the mask (a route label
+  // repeats a plain step). Flags mark what the option list cannot say: 1 the move is not on
+  // offer, 2 the aim direction is not on offer, 4 commands beyond one step, 8 skill or bomb sent
+  // while unavailable, 16 turns without a move, 32 aim kept but its fire dropped, 64 fire sent
+  // with no shot available.
+  function label(S, o, packet) {
+    if (!S.ready) initSeat(S, o);
+    if (o.map) loadMap(S, o.map);
+    var me = o.me, cmds = (packet && packet.commands) || [], i, c;
+    // the loadout is named in the first packet; until the engine reports it, the features use that name
+    if (o.first && packet && SKILLS.indexOf(packet.loadout) >= 0) S.loadout = packet.loadout;
+    observe(S, o);
+    hullOptions(S);
+    turretOptions(S, me);
+    var dir = S.hull, go = -1, turned = 0, aim = -1, fire = 0, skill = 0, bomb = 0, flags = 0;
+    for (i = 0; i < cmds.length; i++) {
+      c = cmds[i];
+      if (!c) continue;
+      if (c.type === "turn") { if (go < 0) { dir = (dir + (c.side === "left" ? 3 : 1)) & 3; turned = 1; } else flags |= 4; }
+      else if (c.type === "go") { if (go < 0) go = dir; else flags |= 4; }
+      else if (c.type === "aim") { if (aim < 0 && !fire) aim = (c.dir - 2 * S.k) & 7; else flags |= 4; }
+      else if (c.type === "fire") { if (!fire) fire = 1; else flags |= 4; }
+      else if (c.type === "skill") skill = 1;
+      else if (c.type === "bomb") bomb = 1;
+    }
+    var hMask = 0, tMask = 0, aH = 0, aT = 0;
+    if (go >= 0) for (i = S.nH - 1; i >= 0; i--) if (S.hDir[i] === go) { hMask |= 1 << i; aH = i; }
+    if (hMask === 0) { if (go >= 0) flags |= 1; else if (turned) flags |= 16; hMask = 1; }
+    var kind = aim >= 0 && aim !== S.tur ? (fire ? 3 : 2) : fire;
+    for (i = S.nT - 1; i >= 0; i--) if (S.tKind[i] === kind && (kind < 2 || S.tDir[i] === aim)) { tMask |= 1 << i; aT = i; }
+    if (tMask === 0 && kind === 3) {
+      for (i = 0; i < S.nT; i++) if (S.tKind[i] === 2 && S.tDir[i] === aim) { tMask = 1 << i; aT = i; flags |= 32; break; }
+    }
+    if (tMask === 0) { flags |= kind === 1 ? 64 : 2; tMask = 1; }
+    var skillLegal = me.skillCd === 0 ? 1 : 0, bombLegal = !me.bombActive && me.bombCd === 0 ? 1 : 0;
+    if ((skill && !skillLegal) || (bomb && !bombLegal)) flags |= 8;
+    S.logp = 0;
+    record(S, aH, aT, skillLegal, skill && skillLegal ? 1 : 0, bombLegal, bomb && bombLegal ? 1 : 0);
+    if ((S.nLab + 1) * LAB > S.lab.length) { var bigger = new Float32Array(S.lab.length * 2); bigger.set(S.lab); S.lab = bigger; }
+    S.lab[S.nLab * LAB] = hMask; S.lab[S.nLab * LAB + 1] = tMask; S.lab[S.nLab * LAB + 2] = flags;
+    S.nLab++;
+    return flags;
+  }
+
   function create(weights, opts) {
     opts = opts || {};
     var W = typeof weights === "string" ? decode(weights) : weights;
@@ -624,7 +676,14 @@ var TankV10 = (function () {
       return out;
     }
 
-    return { act: act, take: take, stats: stats, debug: debug };
+    function takeLabels() {
+      var out = S.lab === null ? new Float32Array(0) : S.lab.slice(0, S.nLab * LAB);
+      S.nLab = 0;
+      return out;
+    }
+
+    return { act: act, take: take, stats: stats, debug: debug, takeLabels: takeLabels,
+             label: function (o, packet) { if (S.rec === null) throw new Error("tank v10: label() needs opts.trace"); return label(S, o, packet); } };
   }
 
   return { SPEC: SPEC, create: create, decode: decode };
@@ -645,4 +704,6 @@ function act(o) {
 function v10_take() { return __v10 === null ? new Float32Array(0) : __v10.take(); }
 function v10_info() { return __v10 === null ? null : { stats: __v10.stats, debug: __v10.debug }; }
 function v10_spec() { return TankV10.SPEC; }
+function v10_label(o, packet) { if (__v10 === null) v10_reset(null); return __v10.label(o, packet); }
+function v10_take_labels() { return __v10 === null ? new Float32Array(0) : __v10.takeLabels(); }
 if (typeof module !== "undefined" && module.exports) module.exports = TankV10;

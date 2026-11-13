@@ -22,6 +22,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 from collections import Counter
 
 from . import rules as R
@@ -34,10 +35,15 @@ TANK_FIELDS = (
     "deaths", "stars", "visible_to_enemy",
 ) + TANK_OPTIONAL  # fmt: skip
 IGNORED_EVENTS = ("speech",)
+JOB = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
+def _open(path: str):
+    return gzip.open(path) if path.endswith(".gz") else open(path, "rb")
 
 
 def load_replay(path: str) -> dict:
-    with gzip.open(path) as f:
+    with _open(path) as f:
         d = json.load(f)
     s = d["streams"]
     rp = s["public_static"][0]["replay"]
@@ -48,12 +54,13 @@ def load_replay(path: str) -> dict:
     for e in s["public_events"]:
         events.setdefault(e["frame"], []).append(e["event"])
     return {"static": rp, "frames": frames, "events": events, "result": d["descriptor"].get("result"),
-            "job": d["descriptor"]["job_id"], "sim": d["descriptor"].get("simulation_version")}  # fmt: skip
+            "job": d["descriptor"]["job_id"], "sim": d["descriptor"].get("simulation_version"),
+            "rules": d["descriptor"].get("rules_version")}  # fmt: skip
 
 
 def load_export(path: str) -> dict:
     meta, rows, outcome = None, [], None
-    with gzip.open(path) as f:
+    with _open(path) as f:
         for line in f:
             r = json.loads(line)
             if "observation" in r:
@@ -143,6 +150,31 @@ def infer_commands(prev: dict, cur: dict, events: list, seat: int) -> list[dict]
     return out
 
 
+def slot_faults(a: Arena, t, cmds: list[dict], cover: Counter | None) -> list[str]:
+    """Would the queue rules (S2.3) let one seat execute these commands in a single tick?
+
+    A replayed seat bypasses the queue, so the queue rules are checked against what the official
+    engine let it do: one crew command per tick, one hull command per tick, none while moving,
+    and one extra turn while boost is active when the queue is scanned (before this tick's skills).
+    """
+    hull = [c["type"] for c in cmds if c["type"] in R.HULL_COMMANDS]
+    crew = [c["type"] for c in cmds if c["type"] in R.CREW_COMMANDS]
+    boost = "boost" in t.effects
+    if cover is not None and hull:
+        started = any(c["type"] == "skill" for c in cmds) and t.skill == "boost" and not boost
+        state = "boost" if boost else "boost_starts_this_tick" if started else "plain"
+        cover[f"frames.hull.{state}.{'+'.join(sorted(hull))}"] += 1
+    bad = []
+    allowed = 1 + (boost and a.v["boost_free_turn"] and "turn" in hull)
+    if len(hull) > allowed:
+        bad.append("slots.hull")
+    if hull and t.moving:
+        bad.append("slots.hull_while_moving")
+    if len(crew) > 1:
+        bad.append("slots.crew")
+    return bad
+
+
 def norm_tank(t: dict) -> dict:
     out = {k: t[k] for k in TANK_FIELDS if k in t}
     for k in TANK_OPTIONAL:
@@ -184,6 +216,30 @@ def vis_case(a: Arena, viewer, target) -> str:
             return f"grass.adjacent.{los}"
         return f"grass.distant.{'revealed' if target.reveal > 0 else 'concealed'}.{los}"
     return f"open.{los}"
+
+
+def identity(replay: dict, export: dict) -> list[str]:
+    """Does this export belong to this replay, and to one seat? Read from the contents of both files, not their names."""
+    bad = []
+    meta = export.get("meta") or {}
+    rows = export.get("rows") or []
+    if meta.get("job_id") != replay["job"]:
+        bad.append(f"export of job {meta.get('job_id')}, replay of job {replay['job']}")
+    if meta.get("rules_version") != replay["rules"]:
+        bad.append(f"export rules {meta.get('rules_version')}, replay rules {replay['rules']}")
+    seats = {r.get("seat") for r in rows}
+    if len(seats) != 1:
+        return bad + [f"rows of seats {sorted(seats, key=str)}"]
+    seat = rows[0]["seat"]
+    if [p.get("seat") for p in meta.get("participants") or []].count(seat) != 1:
+        bad.append(f"the metadata names no participant for seat {seat}")
+    if any(r["observation"]["me"]["seat"] != seat for r in rows):
+        bad.append("an observation is of another seat")
+    out, res = export.get("outcome") or {}, replay.get("result") or {}
+    for k in ("ranks", "steps"):
+        if k in out and k in res and out[k] != res[k]:
+            bad.append(f"the export's outcome {k} is not the replay's")
+    return bad
 
 
 def check_replay(replay: dict, export: dict | None, supply_mode: str = "oracle", detail: int = 3,
@@ -254,10 +310,11 @@ def check_replay(replay: dict, export: dict | None, supply_mode: str = "oracle",
                 packets[own] = row["action"]
         ev = events.get(tick, [])
         forced = {s: infer_commands(frames[tick - 1], frames[tick], ev, s) for s in a.external}
+        slots = [k for s, cmds in forced.items() for k in slot_faults(a, a.tanks[s], cmds, cover)]
         a.finish(packets, forced)
         # state
         got, want = a.frame(), frames[tick]
-        bad = []
+        bad = slots
         for s in range(4):
             g, w = norm_tank(got["tanks"][s]), norm_tank(want["tanks"][s])
             if g != w:
@@ -314,8 +371,11 @@ def check_replay(replay: dict, export: dict | None, supply_mode: str = "oracle",
         rep["result"]["standings_diff"] = [[g, w] for g, w in zip(res["standings"], sm["standings"]) if g != w][:2]
     if own is not None:
         steps = [r["step"] for r in export["rows"]]
+        who = identity(replay, export)
         rep["own_seat"] = {
             "seat": own,
+            "identity_ok": not who,
+            "identity_problems": who,
             "calls_official": len(steps),
             "calls_sim": len(calls_sim),
             "call_ticks_equal": steps == calls_sim,
@@ -337,10 +397,19 @@ def check_replay(replay: dict, export: dict | None, supply_mode: str = "oracle",
 
 
 def corpus_files(corpus: str) -> list[tuple[str, str | None]]:
+    """Replays under ``corpus`` (or ``corpus/replay``), each with the export of the same job if one exists.
+
+    Files are paired by the job id in their names; ``identity`` then checks the pairing and the
+    seat against the contents of both files, and a pair that fails it is not counted as equal.
+    """
     out = []
-    for rp in sorted(glob.glob(os.path.join(corpus, "*_replay.json.gz"))):
-        ex = rp.replace("_replay.json.gz", "_training.jsonl.gz")
-        out.append((rp, ex if os.path.exists(ex) else None))
+    exports = {}
+    for d in (corpus, os.path.join(corpus, "training")):
+        for ex in glob.glob(os.path.join(d, "*_training.jsonl*")):
+            exports[JOB.search(os.path.basename(ex)).group(0)] = ex
+    for d in (corpus, os.path.join(corpus, "replay")):
+        for rp in sorted(glob.glob(os.path.join(d, "*_replay.json*"))):
+            out.append((rp, exports.get(JOB.search(os.path.basename(rp)).group(0))))
     return out
 
 
@@ -360,10 +429,11 @@ def totals(reps: list[dict]) -> dict:
         if "own_seat" in r:
             o = r["own_seat"]
             tot["exports"] += 1
+            tot["export_identity_ok"] += o["identity_ok"]
             tot["export_call_ticks_exact"] += o["call_ticks_equal"]
             tot["obs_rows"] += o["observations"].get("rows", 0)
             tot["obs_rows_diff"] += o["observations"].get("rows_diff", 0)
-            tot["exports_obs_exact"] += o["observations"].get("rows_diff", 0) == 0 and o["call_ticks_equal"]
+            tot["exports_obs_exact"] += o["observations"].get("rows_diff", 0) == 0 and o["call_ticks_equal"] and o["identity_ok"]
         if "map_from_seed" in r:
             tot["seeded"] += 1
             tot["map_from_seed_exact"] += r["map_from_seed"]["equal"]
@@ -384,14 +454,15 @@ def load_corpus(corpus: str) -> tuple[list, dict]:
     return data, files
 
 
-def run(corpus: str, supply_mode: str = "seeded", detail: int = 3) -> dict:
+def run(corpus: str, supply_mode: str = "seeded", detail: int = 3, cover: Counter | None = None) -> dict:
     """Full differential. ``seeded``: map-independent state from the seed where the seed is known."""
     data, files = load_corpus(corpus)
-    cover: Counter = Counter()
+    cover = Counter() if cover is None else cover
     reps = []
     for name, replay, export in data:
         r = check_replay(replay, export, supply_mode, detail, cover=cover)
         r["file"] = name
+        r["simulation_version"], r["rules_version"] = replay["sim"], replay["rules"]
         reps.append(r)
     return {
         "supply_mode": supply_mode,
@@ -402,9 +473,53 @@ def run(corpus: str, supply_mode: str = "seeded", detail: int = 3) -> dict:
     }
 
 
-def knockouts(corpus: str) -> dict:
-    """Re-run the corpus with each alternative reading of an open behaviour."""
-    data, _ = load_corpus(corpus)
+def brief(r: dict) -> dict:
+    """One replay's row in the all-sets report."""
+    o = r.get("own_seat", {})
+    return {
+        "job": r["job"], "seed": r["seed"], "ticks": r["state"]["ticks_checked"],
+        "ticks_diff": r["state"]["counts"].get("ticks_diff", 0), "result_equal": all(v for k, v in r["result"].items() if k != "standings_diff"),
+        "export_seat": o.get("seat"), "call_ticks_equal": o.get("call_ticks_equal"),
+        "obs": o.get("observations", {}).get("rows"), "obs_diff": o.get("observations", {}).get("rows_diff", 0) if o else None,
+        "map_attempt": r.get("map_from_seed", {}).get("attempt"), "simulation_version": r["simulation_version"], "rules_version": r["rules_version"],
+    }  # fmt: skip
+
+
+def run_sets(dirs: dict[str, str], supply_mode: str = "seeded") -> dict:
+    """The differential over several sets (``corpus.SETS``), reported per set, per role and in total."""
+    from . import corpus as C
+
+    sets, files = {}, {}
+    by_role: dict[str, Counter] = {}
+    cover_role: dict[str, Counter] = {}
+    total: Counter = Counter()
+    for name, d in dirs.items():
+        s = C.BY_NAME[name]
+        if d is None:
+            sets[name] = {"date": s.date, "role": s.role, "missing": f"git fetch origin {s.fetch}"}
+            continue
+        rep = run(d, supply_mode, 0, cover_role.setdefault(s.role, Counter()))
+        sets[name] = {"date": s.date, "role": s.role, "commit": s.commit, "totals": rep["totals"], "replays": [brief(r) for r in rep["replays"]]}
+        files[name] = rep["files_sha256"]
+        for k, v in rep["totals"].items():
+            total[k] += v
+            by_role.setdefault(s.role, Counter())[k] += v
+    return {
+        "supply_mode": supply_mode,
+        "totals": dict(total),
+        "by_role": {k: dict(v) for k, v in by_role.items()},
+        "sets": sets,
+        "coverage": dict(sorted(sum(cover_role.values(), Counter()).items())),
+        "coverage_by_role": {k: dict(sorted(v.items())) for k, v in cover_role.items()},
+        "files_sha256": files,
+    }
+
+
+def knockouts(corpus: str | list[str]) -> dict:
+    """Re-run the replays with each alternative reading of an open behaviour."""
+    data = []
+    for d in [corpus] if isinstance(corpus, str) else corpus:
+        data += load_corpus(d)[0]
     keep = ("ticks_diff", "replays_state_exact", "replays_result_exact", "obs_rows_diff", "exports_obs_exact",
             "export_call_ticks_exact")  # fmt: skip
     out = {}
@@ -420,24 +535,52 @@ def knockouts(corpus: str) -> dict:
             "obs_rows": base.get("obs_rows", 0), "defaults": {k: v[0] for k, v in VARIANTS.items()}, "runs": out}  # fmt: skip
 
 
+def write(rep: dict, path: str) -> None:
+    """JSON with one line per replay row, so the file stays small and diffs stay readable."""
+    def rows(v, depth):
+        if depth >= 3 or not isinstance(v, (dict, list)):
+            return json.dumps(v, sort_keys=True)
+        pad = " " * (depth + 1)
+        if isinstance(v, list):
+            return "[\n" + ",\n".join(pad + rows(x, 3) for x in v) + "\n" + " " * depth + "]" if v else "[]"
+        return "{\n" + ",\n".join(f"{pad}{json.dumps(k)}: {rows(x, depth + 1)}" for k, x in sorted(v.items())) + "\n" + " " * depth + "}"
+
+    with open(path, "w") as f:
+        f.write(rows(rep, 0) + "\n")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--corpus", required=True)
+    ap.add_argument("--corpus", help="one directory of replays and exports")
+    ap.add_argument("--sets", help="directory written by tank.sim.corpus: every set, reported separately")
     ap.add_argument("--out")
     ap.add_argument("--supply", default="seeded", choices=("oracle", "seeded"))
     ap.add_argument("--detail", type=int, default=3)
     ap.add_argument("--knockouts", action="store_true")
     args = ap.parse_args()
+    if not args.corpus and not args.sets:
+        ap.error("give --corpus or --sets")
+    dirs = None
+    if args.sets:
+        from . import corpus as C
+
+        dirs = {s.name: (os.path.join(args.sets, s.name) if os.path.isdir(os.path.join(args.sets, s.name)) else None) for s in C.SETS}
     if args.knockouts:
-        rep = knockouts(args.corpus)
+        rep = knockouts([d for d in dirs.values() if d] if dirs else args.corpus)
         show = {k: v.get("distinguished_by_corpus") for k, v in rep["runs"].items() if k != "default"}
+    elif dirs:
+        rep = run_sets(dirs, args.supply)
+        show = {"totals": rep["totals"], "by_role": rep["by_role"]}
     else:
         rep = run(args.corpus, args.supply, args.detail)
         show = rep["totals"]
     if args.out:
-        with open(args.out, "w") as f:
-            json.dump(rep, f, indent=1, sort_keys=True)
-            f.write("\n")
+        if dirs and not args.knockouts:
+            write(rep, args.out)
+        else:
+            with open(args.out, "w") as f:
+                json.dump(rep, f, indent=1, sort_keys=True)
+                f.write("\n")
     print(json.dumps(show, sort_keys=True))
 
 

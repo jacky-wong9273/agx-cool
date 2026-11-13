@@ -88,5 +88,15 @@
   "safe",
   "dodge"
  ],
- "window": 9
+ "window": 9,
+ "labelCols": 3,
+ "labelFlags": {
+  "hull": 1,
+  "aim": 2,
+  "beyond": 4,
+  "unavailable": 8,
+  "turnOnly": 16,
+  "fireDropped": 32,
+  "fireUnavailable": 64
+ }
 }

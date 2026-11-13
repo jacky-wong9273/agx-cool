@@ -1,0 +1,58 @@
+{
+ "kind": "tank v10 follow-up smoke and safeguard checks",
+ "host": "review VM, 4 vCPU, no GPU, Python 3.12.3, torch 2.15.0+cpu, Node v22.23.4",
+ "weights": "not committed; files stayed under /tmp",
+ "iteration_3": {
+  "decisions": 5034,
+  "matches": 25,
+  "errors": 0,
+  "learner_faults": 0,
+  "weights_sha256": "80168e0edfcb8777040d6d5c3ee543b51d5e8b1b16f7d93be56b4636043bea48",
+  "where": "snap_000004.bin in smoke_a, smoke_b and smoke_c: the actor that starts iteration 4, identical in the three runs"
+ },
+ "iteration_5": {
+  "decisions": 8356,
+  "matches": 36,
+  "errors": 0,
+  "learner_faults": 0,
+  "resumed_from_3_sha256": "93d2259923b187d8a09a653d0e16d9b8139eb8ce3d3e70e2098b490e255beb06",
+  "uninterrupted_sha256": "93d2259923b187d8a09a653d0e16d9b8139eb8ce3d3e70e2098b490e255beb06",
+  "equal": true
+ },
+ "refusals": {
+  "fresh_into_used_dir": {
+   "exit": 1,
+   "text": "refused: /tmp/w/fin/smoke_b holds a checkpoint: pass --resume to continue it, or use a new run directory"
+  },
+  "resume_changed_config": {
+   "exit": 1,
+   "text": "refused: resume with a difference: config (['ppo'] 038c3df95105 -> 13a0f57c4622). Restore it, or pass --accept-change \"reason\" to continue; the reason is written into run.json."
+  },
+  "probe_without_preflight": {
+   "exit": 1,
+   "text": "refused: stage probe needs a passing preflight in the run directory: python3 -m tank.v10.preflight --config <config> --run /tmp/w/fin/probe_no_preflight"
+  },
+  "main_without_preflight": {
+   "exit": 1,
+   "text": "refused: stage main needs a passing preflight in the run directory: python3 -m tank.v10.preflight --config <config> --run /tmp/w/fin/main_no_preflight"
+  }
+ },
+ "accept_change": {
+  "exit": 0,
+  "continued_to_iteration": 4,
+  "weights_sha256": "8cbec37c78864137a83b642e28ca04061e81f78c2de2ca64fd193ccf30315bcc",
+  "matches_unchanged_run_at_iteration_4": true,
+  "note": "The reason string is stored as given. On the continued iteration clipfrac was 0, so the weights match the unchanged run's snap_000005.bin."
+ },
+ "evaluate": {
+  "exit": 0,
+  "n_seeds": 8,
+  "matches_per_arm": 32,
+  "errors": {
+   "cand": 0,
+   "ref": 0
+  },
+  "gate_passed": false,
+  "gate_note": "the run is stage smoke, the gate is read on a probe run; the gate is read on the first 200 or more dev seeds against pool controller"
+ }
+}

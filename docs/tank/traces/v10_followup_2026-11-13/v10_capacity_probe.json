@@ -1,0 +1,470 @@
+{
+ "kind": "tank v10 stage 1 capacity and representation probe",
+ "version": "tank-v10.0",
+ "smoke": false,
+ "teacher": "sc45",
+ "teacher_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+ "host": {
+  "hostname": "cursor",
+  "python": "3.12.3",
+  "torch": "2.15.0+cpu",
+  "machine": "x86_64",
+  "cpus": 4,
+  "torch_threads": 1,
+  "device": "cpu",
+  "cuda": false
+ },
+ "workers": 3,
+ "agent_js_sha256": "84e8f8fcd3812ed19d36b395df6e80677f256123ee8349732f6db7566f983a62",
+ "sim_sha256": "0eee3c6f63aa11058b41a49bca674da87d2859e49676ee12543c7791e3f841a2",
+ "seeds": {
+  "stream": "train",
+  "fit_first": 9900000,
+  "fit_matches": 600,
+  "held_first": 9950000,
+  "held_matches": 100,
+  "play_split": "dev",
+  "play_seeds": 200
+ },
+ "recorded": {
+  "fit": {
+   "errors": 0,
+   "label_errors": 0,
+   "matches": 600,
+   "seats": 1812,
+   "skill:shield": 1812
+  },
+  "held_out": {
+   "errors": 0,
+   "label_errors": 0,
+   "matches": 100,
+   "seats": 306,
+   "skill:shield": 306
+  }
+ },
+ "coverage": {
+  "fit": {
+   "decisions": 724696,
+   "one_step_exact": 0.9169,
+   "hull_and_turret_on_offer": 0.9281,
+   "flag_hull": 0.0,
+   "flag_aim": 0.0494,
+   "flag_beyond": 0.0,
+   "flag_unavailable": 0.0,
+   "flag_turnOnly": 0.0,
+   "flag_fireDropped": 0.0112,
+   "flag_fireUnavailable": 0.0225
+  },
+  "held_out": {
+   "decisions": 121720,
+   "one_step_exact": 0.9228,
+   "hull_and_turret_on_offer": 0.9338,
+   "flag_hull": 0.0,
+   "flag_aim": 0.0439,
+   "flag_beyond": 0.0,
+   "flag_unavailable": 0.0,
+   "flag_turnOnly": 0.0,
+   "flag_fireDropped": 0.011,
+   "flag_fireUnavailable": 0.0223
+  }
+ },
+ "fit": {
+  "initialization": "random (seed 0)",
+  "epochs_run": 30,
+  "epochs_asked": 30,
+  "steps": 21240,
+  "batch": 1024,
+  "lr_max": 0.002,
+  "train_rows": 724696,
+  "seconds": 760.4,
+  "device": "cpu",
+  "held_out_before": {
+   "rows": 121720,
+   "nll": 4.2598,
+   "agree_hull": 0.1525,
+   "agree_turret": 0.0382,
+   "agree_skill": 0.9853,
+   "agree_bomb": 1.0,
+   "agree_all": 0.0067,
+   "agree_all_where_on_offer": 0.0071
+  },
+  "held_out_after": {
+   "rows": 121720,
+   "nll": 0.2888,
+   "agree_hull": 0.938,
+   "agree_turret": 0.9723,
+   "agree_skill": 0.9996,
+   "agree_bomb": 1.0,
+   "agree_all": 0.9201,
+   "agree_all_where_on_offer": 0.9196
+  },
+  "train_after": {
+   "rows": 50000,
+   "nll": 0.1367,
+   "agree_hull": 0.959,
+   "agree_turret": 0.9889,
+   "agree_skill": 0.9998,
+   "agree_bomb": 1.0,
+   "agree_all": 0.9506,
+   "agree_all_where_on_offer": 0.9494
+  },
+  "curve": [
+   {
+    "epoch": 1,
+    "train_nll": 3.3328,
+    "held_nll": 2.0257,
+    "held_agree_all": 0.407,
+    "seconds": 25.3
+   },
+   {
+    "epoch": 2,
+    "train_nll": 1.4484,
+    "held_nll": 1.0188,
+    "held_agree_all": 0.5922,
+    "seconds": 50.7
+   },
+   {
+    "epoch": 3,
+    "train_nll": 0.6968,
+    "held_nll": 0.4796,
+    "held_agree_all": 0.8615,
+    "seconds": 76.7
+   },
+   {
+    "epoch": 4,
+    "train_nll": 0.3987,
+    "held_nll": 0.3551,
+    "held_agree_all": 0.8853,
+    "seconds": 101.7
+   },
+   {
+    "epoch": 5,
+    "train_nll": 0.3141,
+    "held_nll": 0.3068,
+    "held_agree_all": 0.8976,
+    "seconds": 127.5
+   },
+   {
+    "epoch": 6,
+    "train_nll": 0.2765,
+    "held_nll": 0.2959,
+    "held_agree_all": 0.9061,
+    "seconds": 153.8
+   },
+   {
+    "epoch": 7,
+    "train_nll": 0.255,
+    "held_nll": 0.291,
+    "held_agree_all": 0.907,
+    "seconds": 179.1
+   },
+   {
+    "epoch": 8,
+    "train_nll": 0.2405,
+    "held_nll": 0.2826,
+    "held_agree_all": 0.9079,
+    "seconds": 204.5
+   },
+   {
+    "epoch": 9,
+    "train_nll": 0.2288,
+    "held_nll": 0.2828,
+    "held_agree_all": 0.9101,
+    "seconds": 230.5
+   },
+   {
+    "epoch": 10,
+    "train_nll": 0.2189,
+    "held_nll": 0.2803,
+    "held_agree_all": 0.9124,
+    "seconds": 255.4
+   },
+   {
+    "epoch": 11,
+    "train_nll": 0.2103,
+    "held_nll": 0.2745,
+    "held_agree_all": 0.9147,
+    "seconds": 280.5
+   },
+   {
+    "epoch": 12,
+    "train_nll": 0.2034,
+    "held_nll": 0.2693,
+    "held_agree_all": 0.9176,
+    "seconds": 306.1
+   },
+   {
+    "epoch": 13,
+    "train_nll": 0.1971,
+    "held_nll": 0.273,
+    "held_agree_all": 0.916,
+    "seconds": 331.4
+   },
+   {
+    "epoch": 14,
+    "train_nll": 0.1894,
+    "held_nll": 0.2744,
+    "held_agree_all": 0.9164,
+    "seconds": 357.7
+   },
+   {
+    "epoch": 15,
+    "train_nll": 0.1839,
+    "held_nll": 0.2749,
+    "held_agree_all": 0.9159,
+    "seconds": 383.1
+   },
+   {
+    "epoch": 16,
+    "train_nll": 0.1791,
+    "held_nll": 0.2806,
+    "held_agree_all": 0.9192,
+    "seconds": 408.3
+   },
+   {
+    "epoch": 17,
+    "train_nll": 0.1737,
+    "held_nll": 0.2792,
+    "held_agree_all": 0.9186,
+    "seconds": 433.4
+   },
+   {
+    "epoch": 18,
+    "train_nll": 0.1684,
+    "held_nll": 0.279,
+    "held_agree_all": 0.9187,
+    "seconds": 458.6
+   },
+   {
+    "epoch": 19,
+    "train_nll": 0.1641,
+    "held_nll": 0.2826,
+    "held_agree_all": 0.9203,
+    "seconds": 483.7
+   },
+   {
+    "epoch": 20,
+    "train_nll": 0.16,
+    "held_nll": 0.279,
+    "held_agree_all": 0.9196,
+    "seconds": 508.8
+   },
+   {
+    "epoch": 21,
+    "train_nll": 0.1561,
+    "held_nll": 0.2846,
+    "held_agree_all": 0.9185,
+    "seconds": 533.7
+   },
+   {
+    "epoch": 22,
+    "train_nll": 0.1528,
+    "held_nll": 0.284,
+    "held_agree_all": 0.9197,
+    "seconds": 558.7
+   },
+   {
+    "epoch": 23,
+    "train_nll": 0.1495,
+    "held_nll": 0.2857,
+    "held_agree_all": 0.92,
+    "seconds": 583.9
+   },
+   {
+    "epoch": 24,
+    "train_nll": 0.1468,
+    "held_nll": 0.2871,
+    "held_agree_all": 0.9193,
+    "seconds": 609.2
+   },
+   {
+    "epoch": 25,
+    "train_nll": 0.1443,
+    "held_nll": 0.2861,
+    "held_agree_all": 0.9195,
+    "seconds": 634.5
+   },
+   {
+    "epoch": 26,
+    "train_nll": 0.1425,
+    "held_nll": 0.2877,
+    "held_agree_all": 0.9193,
+    "seconds": 659.6
+   },
+   {
+    "epoch": 27,
+    "train_nll": 0.141,
+    "held_nll": 0.2892,
+    "held_agree_all": 0.9202,
+    "seconds": 684.9
+   },
+   {
+    "epoch": 28,
+    "train_nll": 0.1398,
+    "held_nll": 0.2888,
+    "held_agree_all": 0.92,
+    "seconds": 710.0
+   },
+   {
+    "epoch": 29,
+    "train_nll": 0.139,
+    "held_nll": 0.2886,
+    "held_agree_all": 0.9202,
+    "seconds": 735.1
+   },
+   {
+    "epoch": 30,
+    "train_nll": 0.1386,
+    "held_nll": 0.2888,
+    "held_agree_all": 0.9201,
+    "seconds": 760.4
+   }
+  ]
+ },
+ "loadout_played": "shield",
+ "play_pool": "anchors",
+ "play": {
+  "n_seeds": 200,
+  "matches_per_arm": 800,
+  "delta": 0.05625,
+  "se": 0.04184191579129028,
+  "sd": 0.5917340478771569,
+  "ub": 0.1250799514766725,
+  "lb": -0.012579951476672506,
+  "place": {
+   "cand": 1.82625,
+   "ref": 1.77
+  },
+  "win_rate": {
+   "cand": 0.461875,
+   "ref": 0.475
+  },
+  "mean_points": {
+   "cand": 25.55875,
+   "ref": 26.3475
+  },
+  "errors": {
+   "cand": 0,
+   "ref": 0
+  },
+  "faults": {
+   "cand": 0,
+   "ref": 0
+  },
+  "forfeits": {
+   "cand": 0,
+   "ref": 0
+  },
+  "place_by_opponent_present": {
+   "cand": {
+    "controller": [
+     1.7708,
+     192
+    ],
+    "hunter": [
+     1.5573,
+     192
+    ],
+    "rusher": [
+     1.6814,
+     204
+    ],
+    "sc1": [
+     2.0598,
+     184
+    ],
+    "sc35": [
+     2.0909,
+     220
+    ],
+    "sc45": [
+     2.1014,
+     148
+    ],
+    "sc51": [
+     2.1458,
+     240
+    ],
+    "sniper": [
+     1.5539,
+     204
+    ],
+    "v5": [
+     1.7689,
+     212
+    ],
+    "v6": [
+     1.6812,
+     160
+    ],
+    "v7": [
+     1.7639,
+     216
+    ]
+   },
+   "ref": {
+    "controller": [
+     1.75,
+     192
+    ],
+    "hunter": [
+     1.4688,
+     192
+    ],
+    "rusher": [
+     1.6422,
+     204
+    ],
+    "sc1": [
+     1.9402,
+     184
+    ],
+    "sc35": [
+     1.8818,
+     220
+    ],
+    "sc45": [
+     2.0608,
+     148
+    ],
+    "sc51": [
+     2.0375,
+     240
+    ],
+    "sniper": [
+     1.6029,
+     204
+    ],
+    "v5": [
+     1.7358,
+     212
+    ],
+    "v6": [
+     1.7188,
+     160
+    ],
+    "v7": [
+     1.6852,
+     216
+    ]
+   }
+  },
+  "seconds": 142.6
+ },
+ "gate": {
+  "name": "stage1_capacity",
+  "rule": "fitted actor minus sc45, mean place on the dev split, at most +0.15",
+  "delta": 0.05625,
+  "se": 0.04184191579129028,
+  "ub": 0.1250799514766725,
+  "within_limit": true,
+  "passed": true,
+  "note": ""
+ },
+ "weights": {
+  "file": "probe_actor.bin",
+  "sha256": "8166415522963e34b65a348a426d80cd03616373223ad9279ea4addba5ebeac5",
+  "use": "diagnostic only: not an initialisation, not for submission, not committed"
+ },
+ "seconds": 1039.2
+}

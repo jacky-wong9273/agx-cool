@@ -1,8 +1,12 @@
 """Train tank v10: league self-play on tank.sim, PPO on one device.
 
     python3 -m tank.v10.train --config tank/v10/config.smoke.json --run /tmp/v10_smoke
+    python3 -m tank.v10.preflight --config tank/v10/config.json --run runs/v10_main --bench bench.json --gate ...
     python3 -m tank.v10.train --config tank/v10/config.json --run runs/v10_main            # RTX 4080
     python3 -m tank.v10.train --config tank/v10/config.json --run runs/v10_main --resume
+
+A config names its stage. ``smoke`` runs anywhere and is capped; ``probe`` and ``main`` start
+only with a passing ``preflight.json`` in the run directory (``guard.py``, ``preflight.py``).
 
 Files in the run directory: ``train.log`` (first line names the version; one line per 100
 rounds, a round being one match), ``log.jsonl`` (one object per iteration), ``run.json``
@@ -24,7 +28,9 @@ import time
 import numpy as np
 import torch
 
-from . import VERSION, ppo, splits
+from tank.sim import stamp
+
+from . import VERSION, guard, ppo, splits
 from .league import League
 from .model import Actor, Critic, count
 from .rollout import Pool, concat
@@ -37,23 +43,15 @@ def file_sha(path: str) -> str:
         return hashlib.sha256(f.read()).hexdigest()
 
 
-SIM_FILES = ("arena.py", "host.js", "jshost.py", "mapgen.py", "match.py", "packet.py", "rules.py")
-
-
 def sim_sha() -> str:
     """Hash of the simulator files a match depends on (not of its analysis tools and tests)."""
-    h = hashlib.sha256()
-    d = os.path.join(REPO, "tank", "sim")
-    for name in SIM_FILES:
-        h.update(name.encode())
-        with open(os.path.join(d, name), "rb") as f:
-            h.update(f.read())
-    return h.hexdigest()
+    return stamp.engine_sha()
 
 
 def host_info(device: torch.device) -> dict:
-    info = {"python": platform.python_version(), "torch": torch.__version__, "machine": platform.machine(),
-            "cpus": os.cpu_count(), "device": str(device), "cuda": torch.cuda.is_available()}  # fmt: skip
+    info = {"hostname": platform.node(), "python": platform.python_version(), "torch": torch.__version__, "machine": platform.machine(),
+            "cpus": os.cpu_count(), "torch_threads": torch.get_num_threads(), "device": str(device),
+            "cuda": torch.cuda.is_available()}  # fmt: skip
     if device.type == "cuda":
         info["gpu"] = torch.cuda.get_device_name(device)
         info["gpu_memory_gb"] = round(torch.cuda.get_device_properties(device).total_memory / 2**30, 1)
@@ -72,9 +70,23 @@ def load_config(path: str) -> dict:
 
 
 class Trainer:
-    def __init__(self, cfg: dict, run_dir: str, device: torch.device, workers: int | None = None, resume: bool = False):
+    def __init__(self, cfg: dict, run_dir: str, device: torch.device, workers: int | None = None, resume: bool = False,
+                 accept_change: str | None = None):  # fmt: skip
         self.cfg, self.run_dir, self.device = cfg, run_dir, device
         self.spec = load()
+        nw = cfg["rollout"]["workers"] if workers is None else workers
+        # refuse before anything is written or started
+        admitted = guard.admit(cfg, run_dir, device.type)
+        if cfg.get("torch_threads"):
+            # with several threads the CPU update differs in the last bits from run to run; one thread makes it repeat exactly
+            torch.set_num_threads(cfg["torch_threads"])
+        changes: list[dict] = []
+        if resume:
+            new = guard.check_resume(cfg, run_dir, nw, accept_change)
+            with open(os.path.join(run_dir, "run.json")) as f:
+                changes = json.load(f).get("changes", []) + new
+        elif os.path.exists(os.path.join(run_dir, "ckpt.pt")):
+            raise guard.Refused(f"{run_dir} holds a checkpoint: pass --resume to continue it, or use a new run directory")
         os.makedirs(os.path.join(run_dir, "weights"), exist_ok=True)
         seed = cfg["seed"]
         torch.manual_seed(seed)
@@ -95,13 +107,11 @@ class Trainer:
         self.window: list[dict] = []
         if resume:
             self.load()
-        nw = cfg["rollout"]["workers"] if workers is None else workers
         self.pool = Pool(nw, cfg["match"])
         self.workers = nw
         self.meta = {
-            "version": VERSION, "config": cfg, "host": host_info(device), "workers": nw,
-            "agent_js_sha256": file_sha(AGENT_JS), "sim_sha256": sim_sha(),
-            "split_lock_sha256": file_sha(splits.LOCK), "actor_parameters": count(self.actor),
+            "version": VERSION, "stage": cfg["stage"], "config": cfg, "host": host_info(device), "workers": nw,
+            **guard.hashes(cfg), "admitted": admitted, "changes": changes, "actor_parameters": count(self.actor),
             "critic_parameters": count(self.critic), "initialization": "random (seed %d); no weights from any earlier model" % seed,
         }  # fmt: skip
         if not resume or not os.path.exists(os.path.join(run_dir, "train.log")):
@@ -124,11 +134,13 @@ class Trainer:
         }, tmp)  # fmt: skip
         os.replace(tmp, os.path.join(self.run_dir, "ckpt.pt"))
         self.actor.blob().tofile(self.weights_path("latest"))
-        with open(os.path.join(self.run_dir, "run.json"), "w") as f:
+        tmp = os.path.join(self.run_dir, "run.json.tmp")
+        with open(tmp, "w") as f:
             json.dump({**self.meta, "iteration": self.iteration, "trained_decisions": self.decisions,
                        "matches": self.matches, "train_seconds": round(self.seconds, 1),
                        "latest_weights_sha256": file_sha(self.weights_path("latest"))}, f, indent=1)  # fmt: skip
             f.write("\n")
+        os.replace(tmp, os.path.join(self.run_dir, "run.json"))
 
     def load(self) -> None:
         ck = torch.load(os.path.join(self.run_dir, "ckpt.pt"), map_location=self.device, weights_only=False)
@@ -142,6 +154,14 @@ class Trainer:
         self.rng.setstate(ck["rng"])
         self.np_rng.bit_generator.state = ck["np_rng"]
         torch.set_rng_state(ck["torch_rng"])
+        # iterations after the checkpoint are played again: their log lines go, so that the log has each iteration once
+        log = os.path.join(self.run_dir, "log.jsonl")
+        if os.path.exists(log):
+            with open(log) as f:
+                rows = [ln for ln in f if ln.strip() and json.loads(ln)["iteration"] <= self.iteration]
+            with open(log + ".tmp", "w") as f:
+                f.writelines(rows)
+            os.replace(log + ".tmp", log)
 
     # ---- one iteration
     def collect(self, current: str) -> tuple[dict, list[dict], dict]:
@@ -156,7 +176,7 @@ class Trainer:
 
         def task() -> dict:
             kind, seats = self.league.table(self.rng, current)
-            seed = splits.seed(stream, (cfg["seed"] * 2_500_000 + self.matches + len(tables)) % size)
+            seed = splits.seed(stream, guard.match_index(stream, cfg["seed"], self.matches + len(tables), size))
             tables[seed] = seats
             # rules the official material cannot settle are drawn per match (docs/tank/SIM_SPEC.md, CHOICE)
             variants = {k: self.rng.choice(v) for k, v in sorted(cfg.get("variants", {}).items())}
@@ -186,7 +206,7 @@ class Trainer:
             errors += len(s["errors"])
             for k, v in s["rejected"].items():
                 rejected[k] = rejected.get(k, 0) + v
-            names = sorted({x["name"] for x in seats if x["kind"] == "js"})
+            names = sorted({x["name"] for x in seats if x["kind"] == "js" or x["name"].startswith("clone:")})
             for seat, x in enumerate(seats):
                 if not x.get("learn"):
                     continue
@@ -265,14 +285,16 @@ class Trainer:
 
 
 def run(cfg: dict, run_dir: str, device: torch.device, workers: int | None = None, resume: bool = False,
-        iterations: int | None = None, quiet: bool = False) -> dict:  # fmt: skip
-    tr = Trainer(cfg, run_dir, device, workers, resume)
+        iterations: int | None = None, quiet: bool = False, accept_change: str | None = None) -> dict:  # fmt: skip
+    """Train. Raises ``guard.Refused`` when the config, the preflight or the resumed state does not allow it."""
+    tr = Trainer(cfg, run_dir, device, workers, resume, accept_change)
     lim = cfg["run"]
     total = lim["iterations"] if iterations is None else iterations
+    cap = guard.decision_cap(cfg)
     row = {}
     try:
         while tr.iteration < total:
-            if tr.decisions >= lim.get("max_decisions", float("inf")) or tr.seconds >= 3600 * lim.get("max_hours", float("inf")):
+            if tr.decisions >= cap or tr.seconds >= 3600 * lim.get("max_hours", float("inf")):
                 break
             row = tr.step()
             if not quiet:
@@ -294,13 +316,15 @@ def main() -> None:
     ap.add_argument("--device", default=None)
     ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--iterations", type=int, default=None)
+    ap.add_argument("--accept-change", metavar="REASON",
+                    help="resume although the config, simulator, split lock or worker count differ; the reason goes into run.json")
     args = ap.parse_args()
     cfg = load_config(args.config)
-    bad = splits.check()
-    if bad:
-        raise SystemExit(f"SPLIT_LOCK.json does not match the working tree: {bad}")
     device = pick_device(args.device or cfg.get("device", "auto"))
-    out = run(cfg, args.run, device, args.workers, args.resume, args.iterations)
+    try:
+        out = run(cfg, args.run, device, args.workers, args.resume, args.iterations, accept_change=args.accept_change)
+    except guard.Refused as e:
+        raise SystemExit(f"refused: {e}")
     print(json.dumps(out))
 
 

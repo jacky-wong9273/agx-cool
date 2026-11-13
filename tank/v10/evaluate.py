@@ -10,6 +10,11 @@ reference; negative is better. SE is clustered by seed; UB = Delta + 1.645 SE.
 
 A player is ``v10:<weights.bin>[:loadout[:sample|argmax]]`` or ``js:<file>``.
 The test split needs ``--prereg FILE`` and a block number; validation needs ``--allow-validation``.
+
+``--gate stage1_learning --run <probe run>`` reads the Stage 1 learning gate: the latest
+weights of a ``probe`` run, on the first 200 or more dev seeds against three controller bots,
+must reach a mean place below 2.3 (2.5 is what an equal player gets). The report then carries
+a ``gate`` block that ``preflight.py`` accepts for the main run.
 """
 
 from __future__ import annotations
@@ -26,7 +31,38 @@ from tank.sim.arena import VARIANTS
 from . import VERSION, splits
 from .rollout import Pool
 from .spec import REPO
+from .spec import AGENT_JS
 from .train import file_sha, sim_sha
+
+LEARNING_GATE = {"name": "stage1_learning", "place": 2.3, "seeds": 200, "split": "dev", "pool": "controller"}
+
+
+def learning_gate(args, cand: dict, res: dict) -> dict:
+    """The Stage 1 learning gate of a probe run; ``passed`` only for the conditions the gate names."""
+    g = LEARNING_GATE
+    why = []
+    run = {}
+    try:
+        with open(os.path.join(args.run or "", "run.json")) as f:
+            meta = json.load(f)
+        run = {"stage": meta.get("stage"), "trained_decisions": meta.get("trained_decisions"), "seed": meta.get("config", {}).get("seed"),
+               "latest_weights_sha256": meta.get("latest_weights_sha256")}  # fmt: skip
+        if cand.get("kind") != "v10" or meta.get("latest_weights_sha256") != file_sha(cand["weights"]):
+            why.append("the candidate is not the latest weights of --run")
+        if meta.get("stage") != "probe":
+            why.append(f"the run is stage {meta.get('stage')}, the gate is read on a probe run")
+    except (OSError, ValueError):
+        why.append("--run with a run.json is needed")
+    if args.split != g["split"] or args.first != 0 or res["n_seeds"] < g["seeds"] or args.pool != g["pool"]:
+        why.append(f"the gate is read on the first {g['seeds']} or more {g['split']} seeds against pool {g['pool']}")
+    if args.variant:
+        why.append("the gate is read under the default rules")
+    if res["errors"]["cand"] or res["forfeits"]["cand"]:
+        why.append("the candidate threw or forfeited")
+    place = res["place"]["cand"]
+    return {"name": g["name"], "rule": f"mean place of the probe run's latest weights below {g['place']} on the first {g['seeds']} dev seeds "
+                                       "against three controller bots", "place": place, "limit": g["place"], "seeds": res["n_seeds"], "run": run,
+            "within_limit": bool(place < g["place"]), "passed": bool(place < g["place"]) and not why, "note": "; ".join(why)}  # fmt: skip
 
 POOLS = {
     "anchors": sorted(splits.ANCHORS),
@@ -126,6 +162,8 @@ def main() -> None:
     ap.add_argument("--block", type=int, help="test block number (2,000 seeds each); required for the test split")
     ap.add_argument("--variant", action="append", default=[], metavar="KEY=VALUE",
                     help="play under an alternative of a rule the official material cannot settle (tank.sim.arena.VARIANTS)")
+    ap.add_argument("--gate", choices=[LEARNING_GATE["name"]], help="also read this gate (needs --run)")
+    ap.add_argument("--run", help="run directory of the candidate, for --gate")
     ap.add_argument("--out")
     args = ap.parse_args()
     variants = {}
@@ -154,10 +192,12 @@ def main() -> None:
         "kind": "tank v10 paired evaluation", "version": VERSION, "split": args.split, "first": first, "pool": args.pool,
         "candidate": args.candidate, "reference": args.reference,
         "sha256": {k: file_sha(p["weights"] if p["kind"] == "v10" else p["file"]) for k, p in (("candidate", cand), ("reference", ref))},
-        "sim_sha256": sim_sha(), "prereg": args.prereg, "block": args.block, "variants": variants,
+        "sim_sha256": sim_sha(), "agent_js_sha256": file_sha(AGENT_JS), "prereg": args.prereg, "block": args.block, "variants": variants,
         "reading": "delta = candidate - reference mean place; negative is better; offline place against this pool only",
         **res,
     }  # fmt: skip
+    if args.gate:
+        report["gate"] = learning_gate(args, cand, res)
     text = json.dumps(report, indent=1)
     if args.out:
         with open(args.out, "w") as f:
