@@ -4,3 +4,5 @@ node_modules/
 .env.*
 *.log
 /tmp/
+poker/gui_mock1/replays/
+poker/gui_mock1/*.jsonl
