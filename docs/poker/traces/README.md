@@ -29,3 +29,5 @@
 Daily consolidate previously used `data/poker/` on `dev`. That path is retired for new runs.
 
 `2026-11-10_08hkt_readonly.json` is the 08:46 HKT read-only snapshot for MAIN v10. It hash-checks one completed export and does not recompute the mbb window. It is not a match dump.
+
+`2026-11-14_caiduo_rich.md` is a measurement of poker rank-2 `財多身子弱` (`1793c2a2-0309-4ada-b684-63f7b36033f2`) against a 90% exact-action bar. The bar fails at 3950/7838 on the expanded holdout and 912/1813 on the original four. It does not add a tip. The 54 training files are not in git.
