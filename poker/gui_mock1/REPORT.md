@@ -41,7 +41,7 @@ Holdout HU flop labels: **55/72** bets sit in the 0.60–0.85 pot bucket, median
 | Turn | 0.683 | 0.717 | 82 |
 | River | 0.571 | 0.625 | 35 |
 
-Floors: overall ≥ 0.80, preflop ≥ 0.85, flop ≥ 0.75. Turn is 0.683, which is not 0.60. River is report-only (n=35). Train resubstitution, not the pass gate: overall 0.915, preflop 0.958, flop 0.813, turn 0.702, river 0.679.
+Floors: overall ≥ 0.80, preflop ≥ 0.85, flop ≥ 0.75, turn ≥ 0.60. Turn is 0.683 (56/82). River is report-only (n=35). Train resubstitution, not the pass gate: overall 0.915, preflop 0.958, flop 0.813, turn 0.702, river 0.679.
 
 ## Size calibration (holdout)
 
@@ -62,4 +62,4 @@ Not shipped. Tables-only clears the locked cells and the action-class floors. No
 
 ## Verdict
 
-**Fidelity PASS.** Tip still needs an explicit Jacky tip-go. This branch does not merge to `main` and does not edit live MAIN `poker/runscript.js`.
+**Fidelity PASS**, including the corrected turn floor of ≥ 0.60 (holdout turn agreement 0.683). Tip still needs an explicit Jacky tip-go. This branch does not merge to `main` and does not edit live MAIN `poker/runscript.js`.
