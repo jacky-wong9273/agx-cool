@@ -1,0 +1,13 @@
+{
+ "matches": 12,
+ "ticks": 8989,
+ "wall_s": 3.63,
+ "s_per_match_one_process": 0.303,
+ "ticks_per_s": 2474,
+ "table_kinds": {
+  "ctrl": 1,
+  "field": 2,
+  "tier": 9
+ },
+ "note": "four JS bots per match through the node bridge; this 4-vCPU cloud VM; sources 990000000-990000011 are not in docs/tank/SEED_REGISTRY.json and no outcome is read from them"
+}

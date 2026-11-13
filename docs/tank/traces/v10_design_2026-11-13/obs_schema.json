@@ -1,0 +1,108 @@
+{
+ "official_observations": 1084,
+ "sim_observations": 18767,
+ "top_key_presence_fraction": {
+  "_map": {
+   "official": 0.0,
+   "sim": 1.0
+  },
+  "board": {
+   "official": 1.0,
+   "sim": 1.0
+  },
+  "bombs": {
+   "official": 1.0,
+   "sim": 1.0
+  },
+  "center": {
+   "official": 1.0,
+   "sim": 1.0
+  },
+  "events": {
+   "official": 1.0,
+   "sim": 1.0
+  },
+  "first": {
+   "official": 1.0,
+   "sim": 1.0
+  },
+  "map": {
+   "official": 0.0637,
+   "sim": 0.0017
+  },
+  "me": {
+   "official": 1.0,
+   "sim": 1.0
+  },
+  "pickups": {
+   "official": 1.0,
+   "sim": 1.0
+  },
+  "rivals": {
+   "official": 1.0,
+   "sim": 1.0
+  },
+  "shells": {
+   "official": 1.0,
+   "sim": 1.0
+  },
+  "size": {
+   "official": 1.0,
+   "sim": 1.0
+  },
+  "tick": {
+   "official": 1.0,
+   "sim": 1.0
+  }
+ },
+ "top": {
+  "only_in_official": [],
+  "only_in_sim": [
+   "_map"
+  ],
+  "common": 12
+ },
+ "me": {
+  "only_in_official": [],
+  "only_in_sim": [],
+  "common": 23
+ },
+ "rival": {
+  "only_in_official": [],
+  "only_in_sim": [],
+  "common": 9
+ },
+ "top_level_value_types": {
+  "_map": {
+   "official": [],
+   "sim": [
+    "list"
+   ]
+  }
+ },
+ "coordinate_decimal_places_hist": {
+  "official": {
+   "1": 3262,
+   "4": 870
+  },
+  "sim": {
+   "1": 39022,
+   "15": 3671,
+   "16": 945
+  }
+ },
+ "official_top_keys_first_packet": [
+  "board",
+  "bombs",
+  "center",
+  "events",
+  "first",
+  "map",
+  "me",
+  "pickups",
+  "rivals",
+  "shells",
+  "size",
+  "tick"
+ ]
+}

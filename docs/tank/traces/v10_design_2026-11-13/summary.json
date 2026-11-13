@@ -1,0 +1,189 @@
+{
+ "kind": "tank_v10_design_and_simulator_soft_review",
+ "date": "2026-11-13",
+ "status": "proposal; untrained; unimplemented",
+ "trained": false,
+ "implemented": false,
+ "submitted": false,
+ "tip_change": false,
+ "model_md_changed": false,
+ "seed_registry_edited": false,
+ "streams_reserved_or_consumed": false,
+ "engine_files_edited": false,
+ "documents": [
+  "docs/tank/V10_DESIGN.md",
+  "docs/tank/V10_SIM_REVIEW.md"
+ ],
+ "inspected": {
+  "main": "bf7f57c370a27b06306fcccabb8b688919493db5",
+  "engine_path": "tank/scripted/engine/",
+  "engine_upstream": "train/tank-v8.12@561ba1df2f5361c3a72d31e7d39b1da27ef4a3e5:tank/v8/",
+  "sim_py_sha256": "277912cafd8e57299409611b0b3dabeb5ee4d639e24eafc2a68270cd9dacedc1",
+  "arena_py_sha256": "145f3d633f09995cb08a5112769f13e7ad289b3164e3a7a7cda97eb37b2200de",
+  "platform_maps_sha256": "786b0716a88e52789146295acee88a8bded9fb0c800504c5f81820042dae91b2",
+  "frozen_json_hashes_rechecked": true,
+  "trainer": "train/tank-v8.12@561ba1df2f5361c3a72d31e7d39b1da27ef4a3e5:tank/v8/train.py (documentation and targeted greps; not read line by line)",
+  "brief_zip_sha256": "0091c25f343bc7bb9ee0216482ead5b54213bffc0f9fdb62d1f42c0ee077f698",
+  "official_rules_source": "documentation excerpt in the brief, WebFetch 2026-11-13 HKT, possibly cached",
+  "official_engine_revision": "unavailable",
+  "official_exports_used": "docs/tank/traces/2026-11-06_20hkt_weak/*_training.jsonl (4 own-seat files, sc1, shield)",
+  "official_decisions": 1084,
+  "platform_check_and_replay_check_rerun": false,
+  "why_not_rerun": "their replay and training corpus is not on main"
+ },
+ "demonstrated_mismatches": {
+  "D1_rival_cell_while_moving": {
+   "official": {
+    "('orig', 'near=orig')": 185,
+    "('dest', 'near=dest')": 180
+   },
+   "sim": [
+    11,
+    10
+   ],
+   "sim_origin_cell": [
+    10,
+    10
+   ]
+  },
+  "D2_event_payloads": {
+   "official_hit_taken_fields": {
+    "('a_other_seat_or_-1', 'b=1')": 51,
+    "('a_is_own_seat', 'b=1')": 3
+   },
+   "official_died_values": {
+    "-1": 1,
+    "0": 2,
+    "1": 2,
+    "2": 1,
+    "3": 2
+   },
+   "sim": [
+    [
+     "hit_taken",
+     1,
+     0
+    ],
+    [
+     "died",
+     2
+    ]
+   ]
+  },
+  "D3_star_phase": {
+   "official": {
+    "obs_at_tick_mult50": 28,
+    "no_star_at_mult50_then_new_star_within_2_ticks": 23,
+    "new_star_first_seen_at_mult50": 0
+   },
+   "sim_star_in_obs_tick50": true
+  },
+  "D4_crates": {
+   "official_phase": {
+    "obs_at_spawn_tick": 6,
+    "no_crate_at_spawn_tick_then_new_crates_within_2_ticks": 4,
+    "new_crates_first_seen_at_spawn_tick": 0
+   },
+   "rule_agreement": {
+    "n_waves": 19,
+    "official_rule_matches_observed": 19,
+    "sim_rule_matches_observed": 16
+   },
+   "sim_same_orbit_every_wave": true
+  },
+  "D5_shell_list": {
+   "official_sorted": [
+    67,
+    67
+   ],
+   "sim": {
+    "sim_len": 15,
+    "official_cap": 12,
+    "sim_sorted_by_distance": false
+   }
+  },
+  "D6_coordinate_rounding": {
+   "official": {
+    "1": 3262,
+    "4": 870
+   },
+   "sim": {
+    "1": 39022,
+    "15": 3671,
+    "16": 945
+   }
+  },
+  "D7_extra_key": {
+   "only_in_official": [],
+   "only_in_sim": [
+    "_map"
+   ],
+   "common": 12
+  }
+ },
+ "text_discrepancies_sim_behaviour_shown_official_not_trace_verified": {
+  "S1_boost_double_turn": true,
+  "S5_respawn_spawn_occupied": true,
+  "S6a_bomb_tank_leaving_cross": true,
+  "S6b_bomb_on_last_spawn_guard_tick": true,
+  "S6c_pickup_and_lethal_bomb_same_tick": true,
+  "S7_two_attackers_joint_kill": true,
+  "S10_bomb_cd_while_dead": true
+ },
+ "text_discrepancy_by_code_reading_only": [
+  "skill commands are not resolved before other seats turret commands"
+ ],
+ "unverified": [
+  "platform QuickJS CPU factor 3.2 (two matches of one file)",
+  "cloak, pierce, repair, boost duration semantics",
+  "exact map and supply random streams",
+  "events for absorbed hits",
+  "fault paths",
+  "live matchmaking"
+ ],
+ "map_seed_reproduction": {
+  "exact_hits": 0
+ },
+ "population_gap": {
+  "sc45_offline_pool_mean_place": 1.3798611111111112,
+  "source_offline": "docs/tank/traces/sc45_2026-11-09/verdict.json",
+  "sc45_live_mean_place_96_matches": 2.4583333333333335,
+  "source_live": "docs/tank/traces/2026-11-13_08hkt_keep.json"
+ },
+ "measurements_this_vm_not_rtx4080": {
+  "raw_engine_ticks_per_s_one_core": 15273,
+  "observation_share_of_wall": 0.358,
+  "harness_s_per_match_four_js_bots": 0.303,
+  "harness_ticks_per_s": 2474,
+  "quickjs_h64": {
+   "multiply_adds": 26192,
+   "net_ms_per_call": 0.6802,
+   "bfs_ms": 0.0902,
+   "projected_seat_s_net_only": 1.959
+  },
+  "quickjs_h96": {
+   "multiply_adds": 43904,
+   "net_ms_per_call": 1.4423,
+   "projected_seat_s_net_only": 4.154
+  }
+ },
+ "proposal_decisions": {
+  "method": "PPO league self-play from random initialization",
+  "actor": "option-scoring network, sparse embedding-sum input, 64 hidden, about 86k parameters, at most 40k multiply-adds per call, no recurrence",
+  "critic": "training-only, full simulator state, residual 4x32 initial",
+  "objective": "pairwise place utility; potential on the official score only",
+  "front_end": "one JavaScript implementation for training (Node) and deployment (QuickJS)",
+  "prerequisite": "simulator fixes for demonstrated mismatches; rule flags and randomization for unverified text discrepancies"
+ },
+ "files_sha256": {
+  "harness_speed.json": "f490192c22eca03d54ba0f7654800ed79549c17859b5f6a13170558fbd7e39b7",
+  "mapgen_probe.json": "8c2c9cc90c88eaae2896fdaaab988271335eda8f7cbf85c20d664950dbf891e8",
+  "obs_schema.json": "429ec764109f886b18d2a95df5deac0827071297f805d69a633372edad49d762",
+  "official_format.json": "8ae5affa59e619249e9063298b6223d99223b018b73486a1493c2a0ca81a1203",
+  "official_maps.json": "69c1b4c24ff19fdbe4d1542163b36375c8fabf113b1b5ac4321ee9e3330245e5",
+  "official_timing.json": "fe3dbf4658dd77d40a46cffa6cdc9f89ea86b96ba84dd3293a66ccddcfda9cb8",
+  "quickjs_cost_h64.json": "716aebb4e640df1b7ea7694bd801aadf039fb5916919fd7a9e606cb7830ff1a8",
+  "quickjs_cost_h96.json": "15690e2bbee2997e7ffd4e0330042e4cb2e3fb315688609b2b0b54de688d8409",
+  "sim_smoke.json": "57b09757f020314339860c39fe247f203b3364e77475941f8651b7a4c1b9cd65"
+ }
+}
