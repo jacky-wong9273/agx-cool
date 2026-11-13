@@ -151,6 +151,26 @@ class Fields(unittest.TestCase):
         self.assertNotIn([14.5, 14.5, 0, 0], got, "the cap also drops the seat's own far shell")
         self.assertEqual(a.cover["obs.shells_over_cap"], 1)
 
+    def test_shells_at_equal_distance_from_a_moving_tank_follow_double_precision(self):
+        """Official order, 9 cases of 9 (sim_exports.json, shell_order).
+
+        One of them: seat a third of a cell into a move east from (14, 4); shells on (18, 3) and
+        (12, 1) are both 130/9 away. From 14.5 + 1/3 in doubles the first comes out
+        14.44444444444444 and the second 14.444444444444446, and the official list has them in
+        that order. An id tie-break, or distances from the rounded 14.8333, would not.
+        """
+        a = pair()
+        t = put(a, 0, 14, 4, hull=1)
+        t.moving, t.tx, t.ty, t.progress, t.total = True, 15, 4, 1, 3
+        for x2, y2 in ((25, 3), (37, 7)):  # the farther-in-doubles shell is created first and has the lower id
+            sh = Shell()
+            sh.id, sh.owner, sh.x, sh.y, sh.px, sh.py, sh.dir = a._id(), 0, x2, y2, x2, y2, 0
+            sh.kind, sh.damage, sh.pierce, sh.bounces, sh.dead = "std", 1, 0, 0, False
+            a.shells.append(sh)
+        o = a.observation(0)
+        self.assertEqual((o["me"]["x"], o["me"]["y"]), (14.8333, 4.5))
+        self.assertEqual([s[:2] for s in o["shells"]], [[18.5, 3.5], [12.5, 1.5]])
+
     def test_equal_distance_shells_are_ordered_by_id(self):
         a = pair()
         for x2, y2 in ((15, 11), (7, 11), (11, 15), (11, 7)):

@@ -44,6 +44,9 @@ VARIANTS = {
     "reveal_extra": (2, 1, 0),
     # diagonal shell meeting a corner made of one steel and one destructible cell
     "mixed_corner": ("steel", "destructible"),
+    # the same corner met by a pierce shell: steel contact that keeps the charge / the shell goes through
+    # the destructible cell. Neither the text nor any official match decides it.
+    "pierce_mixed_corner": ("steel", "destructible"),
     # a shield whose points are spent ends at once / keeps its timer
     "spent_shield_ends": (True, False),
     # brick damage that leaves the tile a brick re-sends ``map``
@@ -54,11 +57,11 @@ VARIANTS = {
     "fire_cd_runs_while_dead": (True, False),
     # reason when both no ammunition and a running cooldown apply
     "fire_reject_first": ("no_ammo", "fire_cooldown"),
-    # cell used to decide whether a rival shell is visible, for a shell on a cell boundary:
-    # the cell that holds the point (floor), the cell it leaves, the cell it enters
-    "shell_cell": ("floor", "back", "front"),
-    # order inside one BFS layer of the respawn search
+    # order inside one BFS layer of the respawn search: sorted (x, y) is the official text and
+    # the one official respawn away from the spawn cell (tests/test_exports.py); the others are refuted
     "respawn_order": ("xy", "yx", "insertion"),
+    # redraws before a crate group is given up: not published; official matches needed up to 7
+    "crate_tries": (64, 7),
     # a supply is collected only by a stationary tank / also by a moving tank's nearest cell
     "pickup_needs_stationary": (True, False),
     # rival.cell is the nearest cell (official text) / the destination (what the legacy engine did)
@@ -125,11 +128,9 @@ class SeededSupply:
     * crates: draw ``x = randint(1, c-1)`` then ``y = randint(1, c-1)`` (``c`` the centre
       index) and take the orbit of ``(x, y)``; draw again while the orbit is not eligible.
 
-    The official retry limit is not known: the corpus never needed more than 6 draws.
-    ``CRATE_TRIES`` is a CHOICE that only matters on a field with almost no free ground.
+    The official retry limit is not known: 242 official crate groups needed at most 7 draws.
+    The limit is the variant ``crate_tries``; it only matters on a field with little free ground.
     """
-
-    CRATE_TRIES = 64
 
     def __init__(self, seed: int):
         self.rng = random.Random(f"tank-v3:{seed}")
@@ -140,7 +141,7 @@ class SeededSupply:
     def crates(self, arena: "Arena", kind: str) -> list[tuple[int, int]] | None:
         n = arena.n
         c = n // 2
-        for k in range(self.CRATE_TRIES):
+        for k in range(arena.v["crate_tries"]):
             x = self.rng.randint(1, c - 1)
             y = self.rng.randint(1, c - 1)
             orb = orbit((x, y), n)
@@ -418,16 +419,11 @@ class Arena:
     def shell_cell(self, sh: Shell) -> tuple[int, int]:
         """Cell whose visibility decides whether a rival shell is reported.
 
-        A shell sits on cell centres and on cell boundaries. On a boundary the text does not
-        say which cell counts (variant ``shell_cell``); the corpus has no observation that tells.
+        Every half-step moves a shell by its direction vector and a reflection only changes
+        the direction, so after the two half-steps of a tick each coordinate is odd again: a
+        shell is on a cell centre whenever observations are frozen, and the cell is not in doubt.
         """
-        mode = self.v["shell_cell"]
-        if mode == "floor":
-            return (sh.x // 2, sh.y // 2)
-        dx, dy = _TURRET[sh.dir]
-        if mode == "front":
-            return ((2 * sh.x + dx) // 4, (2 * sh.y + dy) // 4)
-        return ((2 * sh.x - dx) // 4, (2 * sh.y - dy) // 4)
+        return (sh.x // 2, sh.y // 2)
 
     # --------------------------------------------------------------------- tick
 
@@ -763,7 +759,9 @@ class Arena:
             else:
                 continue
             tiles = [grid[c[1]][c[0]] for c in contact]
-            if tiles in (["s", "b"], ["s", "m"], ["b", "s"], ["m", "s"]) and self.v["mixed_corner"] == "destructible":
+            if tiles in (["s", "b"], ["s", "m"], ["b", "s"], ["m", "s"]) and (
+                self.v["mixed_corner"] == "destructible" or (sh.pierce and self.v["pierce_mixed_corner"] == "destructible")
+            ):
                 contact = [c for c, tile in zip(contact, tiles) if tile != "s"]
                 tiles = [tile for tile in tiles if tile != "s"]
             if "s" not in tiles:
@@ -784,6 +782,8 @@ class Arena:
             # and the destructible cell takes no damage.
             if where == "corner" and tiles != ["s", "s"]:
                 cover["shell.mixed_corner." + "".join(tiles)] += 1
+                if sh.pierce:
+                    cover["shell.mixed_corner.pierce_shell"] += 1  # text-only case: the charge is kept
             if not diagonal:
                 sh.dead = True
                 cover["shell.stopped_by_steel.straight"] += 1

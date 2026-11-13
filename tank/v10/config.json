@@ -1,6 +1,7 @@
 {
- "about": "Main run for one RTX 4080. Every value is an initial setting from docs/tank/V10_DESIGN.md, to be tuned on the dev split only. Set rollout.workers and critic size from bench.json first (docs/tank/V10_IMPLEMENTATION.md, 'Benchmark').",
+ "about": "Main run for one RTX 4080. Every value is an initial setting from docs/tank/V10_DESIGN.md, to be tuned on the dev split only. Set rollout.workers and critic size from bench.json first (docs/tank/V10_IMPLEMENTATION.md, 'Benchmark'). Starts only with a passing preflight.json (python3 -m tank.v10.preflight) that names both Stage 1 gates.",
  "version": "tank-v10.0",
+ "stage": "main",
  "seed": 1,
  "device": "auto",
  "seed_stream": "train",
@@ -11,6 +12,6 @@
          "clip": 0.2, "kl_target": 0.01, "entropy": [0.01, 0.002], "entropy_decay_iterations": 4000, "lambda": 0.98,
          "max_grad_norm": 1.0, "aux_place": 0.1, "aux_points": 0.1, "potential": true, "amp": false},
  "critic": {"channels": 32, "blocks": 4, "hidden": 128},
- "variants": {"shell_cell": ["floor", "back", "front"], "respawn_order": ["xy", "yx", "insertion"]},
+ "variants": {"crate_tries": [64, 7], "pierce_mixed_corner": ["steel", "destructible"]},
  "run": {"iterations": 7630, "max_decisions": 2000000000, "max_hours": 48, "checkpoint_every": 10}
 }

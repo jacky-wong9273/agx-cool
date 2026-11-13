@@ -13,7 +13,8 @@ Checks (all recorded; ``gates_passed`` is true only if every one ran and passed)
   * the exported file under QuickJS (pip ``quickjs``, platform heap and stack limits) gives
     the same packets as under Node;
   * QuickJS time per call, projected to a 600-call seat at the planning factor 4.8;
-  * malformed observations never throw and always return a packet the engine accepts.
+  * malformed observations never throw and always return a packet the engine accepts;
+  * a context that starts in the middle of a match (no map yet, rivals in view) answers in time.
 
 The planning factor is an assumption (local QuickJS to platform x3.2, times 1.5 for load);
 the platform timing has not been measured for v10.
@@ -28,6 +29,7 @@ import json
 import os
 import random
 import statistics
+import subprocess
 import time
 
 import numpy as np
@@ -213,6 +215,58 @@ def check_faults(source: str, runs: list[dict]) -> dict:
     return {"cases": cases, "throws": throws, "illegal_packets": illegal, "passed": cases > 0 and throws == 0 and illegal == 0}
 
 
+COLD_DRIVER = """
+const vm = require("vm"), fs = require("fs");
+const src = fs.readFileSync(process.argv[2], "utf8"), limit = Number(process.argv[3]), cases = JSON.parse(fs.readFileSync(0, "utf8"));
+const out = [];
+for (const text of cases) {
+  const ctx = vm.createContext({ __obs: text });
+  try { out.push({ packet: JSON.parse(vm.runInContext(src + "\\n;JSON.stringify(act(JSON.parse(__obs)))", ctx, { timeout: limit })) }); }
+  catch (e) { out.push({ error: String(e && e.message || e) }); }
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def check_cold(source: str, runs: list[dict], tmp: str, limit_ms: int = 2000) -> dict:
+    """A context that starts in the middle of a match (no map, rivals in view) must answer, not loop or throw.
+
+    The platform keeps one context per match, so this should never happen there; the check is here
+    because an endless loop would cost the seat every later call. Each case has two seconds.
+    """
+    rng = random.Random(2)
+    picks = []
+    for r in runs[:3]:
+        late = [o for o in r["obs"][1:] if "map" not in o]
+        seen = [o for o in late if o["rivals"]]
+        picks += rng.sample(seen, min(6, len(seen))) + rng.sample(late, min(4, len(late)))
+    path, driver = os.path.join(tmp, "cold_source.js"), os.path.join(tmp, "cold_driver.js")
+    with open(path, "w") as f:
+        f.write(source)
+    with open(driver, "w") as f:
+        f.write(COLD_DRIVER)
+    try:
+        p = subprocess.run(["node", driver, path, str(limit_ms)], input=json.dumps([json.dumps(o) for o in picks]), capture_output=True,
+                           text=True, timeout=30 + 3 * len(picks))  # fmt: skip
+        results = json.loads(p.stdout)
+    except (subprocess.TimeoutExpired, ValueError) as e:
+        return {"cases": len(picks), "passed": False, "why": str(e)[:200]}
+    finally:
+        for x in (path, driver):
+            os.remove(x)
+    throws = [r["error"][:80] for r in results if "error" in r]
+    illegal = 0
+    for r in results:
+        if "packet" in r:
+            try:
+                parse_packet(r["packet"], first=False)
+            except PacketFault:
+                illegal += 1
+    return {"cases": len(picks), "with_rivals_in_view": sum(1 for o in picks if o["rivals"]),
+            "timeouts_or_throws": len(throws), "illegal_packets": illegal, "errors": sorted(set(throws))[:3],
+            "passed": len(picks) > 0 and not throws and illegal == 0}  # fmt: skip
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--weights", required=True)
@@ -227,15 +281,17 @@ def main() -> None:
     if any(out_abs == os.path.join(REPO, f) for f in FORBIDDEN):
         raise SystemExit("refusing to write a live runscript")
     weights = np.fromfile(args.weights, dtype="<f4")
-    trained, smoke = None, False
+    trained, smoke, stage = None, False, None
     if args.run:
         with open(os.path.join(args.run, "run.json")) as f:
             meta = json.load(f)
         if meta["latest_weights_sha256"] == hashlib.sha256(weights.tobytes()).hexdigest():
             trained = meta["trained_decisions"]
-            smoke = meta["config"].get("seed_stream") == "smoke"
+            smoke = meta.get("stage", "smoke") == "smoke" or meta["config"].get("seed_stream") == "smoke"
+            stage = meta.get("stage")
     note = ("UNTRAINED OR UNKNOWN TRAINING STATE: do not submit." if not trained
             else f"SMOKE RUN of {trained} decisions on smoke seeds: not a model, do not submit." if smoke
+            else f"STAGE 1 PROBE RUN of {trained} decisions: a learning probe, not a candidate; do not submit." if stage == "probe"
             else f"trained on {trained} decisions (run.json).")  # fmt: skip
     opts = {"mode": args.mode, "loadout": args.loadout}
     if args.mode == "sample":
@@ -251,7 +307,7 @@ def main() -> None:
     report = {
         "kind": "tank v10 export check", "version": VERSION, "file": os.path.basename(out_abs), "bytes": size,
         "sha256": hashlib.sha256(source.encode()).hexdigest(), "weights_sha256": hashlib.sha256(weights.tobytes()).hexdigest(),
-        "trained_decisions": trained, "smoke_run": smoke, "opts": opts, "limits": LIMITS,
+        "trained_decisions": trained, "smoke_run": smoke, "stage": stage, "opts": opts, "limits": LIMITS,
         "equality_checked_with": "the exported file itself" if args.mode == "argmax" else "the same weights and code with mode argmax",
         "recorded": {"matches": len(runs), "observations": sum(len(r["obs"]) for r in runs),
                      "packet_faults": sum(r["faults"] for r in runs), "exceptions_caught_by_agent": sum(r["caught"] for r in runs),
@@ -260,11 +316,13 @@ def main() -> None:
         "training_front_end": check_training_front_end(weights, det_opts, runs, os.path.dirname(out_abs)),
         "quickjs": check_quickjs(det, runs),
         "fault_injection": check_faults(source, runs),
+        "cold_start": check_cold(source, runs, os.path.dirname(out_abs)),
     }  # fmt: skip
     q = report["quickjs"]
     rec = report["recorded"]
     report["gates_passed"] = bool(
         report["size"]["passed"] and report["training_front_end"]["passed"] and report["fault_injection"]["passed"]
+        and report["cold_start"]["passed"]
         and q.get("ran") and all(q["passed"].values())
         and rec["packet_faults"] == 0 and rec["exceptions_caught_by_agent"] == 0 and rec["forfeits"] == 0
     )  # fmt: skip

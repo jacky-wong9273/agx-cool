@@ -17,10 +17,20 @@ package.
 | `parity.py` | differential against official replays and exports; knockout runs |
 | `conformance.py` | the two example strategies of section 11 |
 | `corpus.py` | reads the official corpus out of this repository's history |
-| `exports.py` | later official own-seat exports without replays: map, spawn, format, solo replay of the seat's own mechanics |
-| `tests/` | 153 tests; `python3 -m tank.sim.tests.run` |
+| `exports.py` | official own-seat exports: map, spawn, format, solo replay of the seat's own mechanics; respawn cells, shell order, strategy files against their recorded packets |
+| `ledger.json` | every rule with its status (confirmed, data, text, choice, unreachable, external), evidence and tests |
+| `validate.py` | runs every check against official material; `--stamp` writes `VALIDATED.json` |
+| `stamp.py`, `VALIDATED.json` | hash of the engine files and what was reproduced with exactly that engine; the v10 preflight requires it |
+| `tests/` | 169 tests; `python3 -m tank.sim.tests.run` |
 
-What is confirmed, what is a choice and what is unresolved: `docs/tank/SIM_SPEC.md`.
+What is confirmed, what is a choice and what is unresolved: `docs/tank/SIM_SPEC.md` and `ledger.json`.
+
+After any edit to `arena.py`, `host.js`, `jshost.py`, `mapgen.py`, `match.py`, `packet.py` or `rules.py`, two tests fail
+and the v10 preflight refuses until the engine is validated again:
+
+```
+python3 -m tank.sim.validate --out docs/tank/traces/<folder> --fetch --stamp
+```
 
 ```
 python3 -m tank.sim.tests.run --out sim_tests.json

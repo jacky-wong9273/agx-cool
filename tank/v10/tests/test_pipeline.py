@@ -12,8 +12,9 @@ import unittest
 import numpy as np
 import torch
 
+from tank.sim import stamp
 from tank.sim.arena import VARIANTS
-from tank.v10 import VERSION, evaluate, splits
+from tank.v10 import VERSION, evaluate, guard, probe, splits
 from tank.v10.league import League
 from tank.v10.spec import HERE, REPO
 from tank.v10.train import load_config, run
@@ -55,9 +56,28 @@ class Splits(unittest.TestCase):
             self.assertIn(base, reg, k)
             self.assertEqual((reg[base]["status"], reg[base]["seeds"]), (status, n), k)
             mine.add(base)
+        spans = [(b, b + n) for b, n, _, _ in splits.STREAMS.values()]
         for base in set(reg) - mine:
             self.assertIsNone(splits.split_of(base), base)
-            self.assertLess(base, min(mine))
+            last = base + reg[base].get("seeds", 1) - 1
+            self.assertIsNone(splits.split_of(last), base)
+            self.assertFalse(any(base <= b <= last for b, _ in spans), base)
+            if "seeds" not in reg[base]:  # the earlier lines of work registered a base without a length
+                self.assertLess(base, min(mine))
+        for seed, _files in stamp.REFERENCE:
+            self.assertIsNone(splits.split_of(seed))
+
+    def test_train_runs_share_no_match_and_leave_the_probe_range_alone(self):
+        size = splits.STREAMS["train"][1]
+        self.assertEqual(guard.TRAIN_SPAN * len(guard.TRAIN_SEEDS), size)
+        self.assertLessEqual(max(guard.TRAIN_SEEDS) * guard.TRAIN_SPAN + guard.TRAIN_USABLE, min(probe.FIT_FIRST, probe.HELD_FIRST))
+        for n in (0, 1, guard.TRAIN_USABLE - 1, guard.TRAIN_USABLE, 7_000_000, 123_456_789):
+            got = [guard.match_index("train", s, n, size) for s in guard.TRAIN_SEEDS]
+            for s, i in zip(guard.TRAIN_SEEDS, got):
+                self.assertTrue(s * guard.TRAIN_SPAN <= i < s * guard.TRAIN_SPAN + guard.TRAIN_USABLE, (s, n, i))
+        self.assertEqual(guard.match_index("train", 2, 5, size), 2 * guard.TRAIN_SPAN + 5)
+        small = splits.STREAMS["smoke"][1]
+        self.assertEqual(guard.match_index("smoke", 1, 7, small), (guard.TRAIN_SPAN + 7) % small)
 
     def test_official_replay_seeds_are_outside_every_stream(self):
         with open(os.path.join(REPO, "tank", "sim", "tests", "fixtures", "official_maps.json")) as f:
@@ -159,11 +179,12 @@ class Configs(unittest.TestCase):
             self.assertEqual(cfg["seed_stream"], stream)
             League(cfg["league"])
             self.assertAlmostEqual(sum(cfg["league"][k] for k in ("self", "past", "anchors", "farm")), 1.0)
+            self.assertEqual(cfg["league"].get("clones", 0), 0)  # no clone exists; the share is opt-in
             self.assertEqual(cfg["match"], {"map_size": 21, "max_ticks": 1200, "lives": 3} if stream == "train" else cfg["match"])
             for key in ("epochs", "minibatch", "lr_actor", "lr_critic", "clip", "kl_target", "entropy", "lambda", "max_grad_norm"):
                 self.assertIn(key, cfg["ppo"], (name, key))
             # only rules that the official material cannot settle are randomized, over their known alternatives
-            self.assertLessEqual(set(cfg.get("variants", {})), {"shell_cell", "respawn_order"})
+            self.assertLessEqual(set(cfg.get("variants", {})), {"crate_tries", "pierce_mixed_corner"})
             for key, values in cfg.get("variants", {}).items():
                 self.assertEqual(sorted(map(str, values)), sorted(map(str, VARIANTS[key])), (name, key))
         probe = load_config(os.path.join(HERE, "config.probe.json"))
@@ -188,7 +209,7 @@ class Training(unittest.TestCase):
         cfg["rollout"]["decisions_per_iteration"] = 500
         cfg["match"]["max_ticks"] = 300
         cfg["ppo"]["minibatch"] = 128
-        cfg["variants"] = {"shell_cell": ["floor", "back", "front"], "respawn_order": ["xy", "yx", "insertion"]}
+        cfg["variants"] = {"crate_tries": [64, 7], "pierce_mixed_corner": ["steel", "destructible"]}
         cls.cfg = cfg
         cls.dir = os.path.join(cls.tmp.name, "a")
         cls.res = run(cfg, cls.dir, torch.device("cpu"), workers=0, iterations=2, quiet=True)
@@ -274,7 +295,7 @@ class Training(unittest.TestCase):
                 "--reference", "js:tank/baselines/controller.js", "--seeds", "1"]  # fmt: skip
         for extra, text in ((["--split", "test"], "--prereg"), (["--split", "validation"], "--allow-validation"),
                             (["--split", "dev", "--pool", "holdout"], "held-out"),
-                            (["--split", "smoke", "--variant", "shell_cell=sideways"], "one of"),
+                            (["--split", "smoke", "--variant", "crate_tries=3"], "one of"),
                             (["--split", "smoke", "--variant", "gravity=off"], "unknown variant")):  # fmt: skip
             p = subprocess.run(base + extra, cwd=REPO, capture_output=True, text=True)
             self.assertNotEqual(p.returncode, 0, extra)

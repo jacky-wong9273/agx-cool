@@ -6,6 +6,7 @@ import os
 import random
 import tempfile
 import unittest
+from collections import Counter
 
 from tank.sim import corpus, parity
 from tank.sim import rules as R
@@ -103,6 +104,8 @@ class Invariants(unittest.TestCase):
                 cells[c] = t.seat
         for sh in a.shells:
             self.assertTrue(0 <= sh.x <= 2 * n and 0 <= sh.y <= 2 * n and sh.bounces <= R.MAX_BOUNCES)
+            # between ticks a shell is on a cell centre, so the cell that decides its visibility is never in doubt
+            self.assertEqual((sh.x % 2, sh.y % 2), (1, 1), f"tick {a.tick}: shell off a cell centre")
         self.assertLessEqual(sum(1 for p in a.pickups if p[1] == "star"), 1)
         self.assertLessEqual(sum(1 for p in a.pickups if p[1] != "star"), R.MAX_CRATES)
         self.assertLessEqual(len({b[1] for b in a.bombs}), len(a.bombs))
@@ -112,6 +115,7 @@ class Invariants(unittest.TestCase):
 
     def test_random_play_keeps_every_invariant(self):
         ended = set()
+        cover = Counter()
         for seed in range(12):
             m = run_random(seed, check=self.check, map_size=(17, 21, 25)[seed % 3], lives=1 + seed % 5,
                            max_ticks=300 if seed % 4 == 3 else 1200)
@@ -122,7 +126,15 @@ class Invariants(unittest.TestCase):
             for st in res["standings"]:
                 self.assertEqual(st["points"], 3 * st["kills"] + 2 * st["stars"] + 2 * st["lives"])
             self.assertEqual(sum(t.kills for t in m.arena.tanks), sum(len(e["killers"]) for _, e in m.arena.log if e["type"] == "kill"))
+            cover.update(m.arena.cover)
         self.assertEqual(ended, {"last_standing", "time_limit"})
+        # Two clauses of the text that cannot fire on an official field. Shells move in lockstep and
+        # share coordinate parity, so two that approach each other meet on one point and never swap.
+        # The border is steel and steel is never destroyed, so a move off the field is blocked_terrain.
+        self.assertGreater(sum(v for k, v in cover.items() if k.startswith("shell.clash.same_point")), 0)
+        self.assertEqual(cover["shell.clash.swapped"], 0)
+        self.assertGreater(cover["rejected.go.blocked_terrain"], 0)
+        self.assertEqual(cover["rejected.go.out_of_bounds"], 0)
 
     def test_malformed_packets_never_break_the_engine(self):
         for seed in range(4):
@@ -235,7 +247,7 @@ class JavaScriptHost(unittest.TestCase):
 
 
 class OfficialCorpus(unittest.TestCase):
-    """The full differential against the official replays; skipped when the commit that holds them is absent."""
+    """The full differential against the official replays the engine was built on; skipped when their commit is absent."""
 
     @classmethod
     def setUpClass(cls):
@@ -248,7 +260,8 @@ class OfficialCorpus(unittest.TestCase):
 
     def test_every_tick_and_every_observation_matches(self):
         if self.dir is None:
-            self.skipTest(f"corpus commit {corpus.COMMIT[:8]} not in this clone; git fetch origin {corpus.BRANCH}")
+            c = corpus.CONSTRUCTION
+            self.skipTest(f"corpus commit {c.commit[:8]} not in this clone; git fetch origin {c.fetch}")
         rep = parity.run(self.dir, "seeded", detail=1)
         t = rep["totals"]
         self.assertEqual((t["replays"], t["exports"], t["seeded"]), (30, 26, 26))
@@ -256,11 +269,118 @@ class OfficialCorpus(unittest.TestCase):
         self.assertEqual(t["replays_state_exact"], 30)
         self.assertEqual(t["replays_result_exact"], 30)
         self.assertEqual((t["obs_rows"], t["obs_rows_diff"]), (5973, 0))
-        self.assertEqual((t["exports_obs_exact"], t["export_call_ticks_exact"]), (26, 26))
+        self.assertEqual((t["exports_obs_exact"], t["export_call_ticks_exact"], t["export_identity_ok"]), (26, 26, 26))
         self.assertEqual((t["map_from_seed_exact"], t["spawn_rule_ok"]), (26, 26))
         self.assertEqual((t["supply_star_ok"], t["supply_crate_ok"]), (414, 84))
         self.assertNotIn("supply_star_diff", t)
         self.assertNotIn("supply_crate_diff", t)
+
+
+class OfficialHeldOut(unittest.TestCase):
+    """Official replays that played no part in building the engine (2026-10-14 to 2026-11-09)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.dirs = {s.name: corpus.extract(cls.tmp.name, s) for s in corpus.SETS if s.role == "held_out"}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_every_tick_and_every_observation_matches(self):
+        have = {k: v for k, v in self.dirs.items() if v}
+        if not have:
+            need = ", ".join(sorted({s.fetch for s in corpus.SETS if s.role == "held_out"}))
+            self.skipTest(f"no held-out commit is in this clone; git fetch origin {need}")
+        rep = parity.run_sets(have, "seeded")
+        t = rep["by_role"]["held_out"]
+        self.assertEqual(t["ticks_diff"], 0)
+        self.assertEqual(t["replays_state_exact"], t["replays"])
+        self.assertEqual(t["replays_result_exact"], t["replays"])
+        self.assertEqual(t["obs_rows_diff"], 0)
+        self.assertEqual((t["exports_obs_exact"], t["export_call_ticks_exact"], t["export_identity_ok"]), (t["exports"],) * 3)
+        self.assertEqual((t["map_from_seed_exact"], t["spawn_rule_ok"]), (t["seeded"], t["seeded"]))
+        self.assertNotIn("supply_star_diff", t)
+        self.assertNotIn("supply_crate_diff", t)
+        if len(have) == len(self.dirs):
+            self.assertEqual((t["replays"], t["ticks"], t["exports"], t["obs_rows"]), (44, 47166, 44, 12694))
+            self.assertEqual((t["supply_star_ok"], t["supply_crate_ok"]), (737, 158))
+            # behaviour the construction set never showed
+            self.assertEqual(rep["coverage_by_role"]["held_out"].get("bomb.hits_moving_tank.start_cell_only"), 8)
+
+
+class Identity(unittest.TestCase):
+    """parity.identity: an export is compared with a replay only as the seat and the job its own contents name."""
+
+    def pair(self):
+        replay = {"job": "job-a", "rules": "rsi-tank-3.1", "result": {"ranks": [0, 1, 2, 3], "steps": 900}}
+        rows = [{"seat": 2, "step": t, "observation": {"me": {"seat": 2}}} for t in (1, 3, 5)]
+        export = {"meta": {"job_id": "job-a", "rules_version": "rsi-tank-3.1", "participants": [{"seat": 2, "agent_id": "x"}]},
+                  "rows": rows, "outcome": {"ranks": [0, 1, 2, 3], "steps": 900}}  # fmt: skip
+        return replay, export
+
+    def test_a_matching_pair_has_no_problem(self):
+        self.assertEqual(parity.identity(*self.pair()), [])
+
+    def test_another_job_another_seat_or_another_result_is_reported(self):
+        replay, export = self.pair()
+        export["meta"]["job_id"] = "job-b"
+        self.assertIn("export of job job-b", parity.identity(replay, export)[0])
+        replay, export = self.pair()
+        export["rows"][1]["observation"]["me"]["seat"] = 1
+        self.assertEqual(parity.identity(replay, export), ["an observation is of another seat"])
+        replay, export = self.pair()
+        export["rows"][2]["seat"] = 0
+        self.assertIn("rows of seats", parity.identity(replay, export)[0])
+        replay, export = self.pair()
+        export["meta"]["participants"] = [{"seat": 0, "agent_id": "x"}]
+        self.assertEqual(parity.identity(replay, export), ["the metadata names no participant for seat 2"])
+        replay, export = self.pair()
+        export["outcome"]["ranks"] = [3, 2, 1, 0]
+        self.assertEqual(parity.identity(replay, export), ["the export's outcome ranks is not the replay's"])
+        replay, export = self.pair()
+        export["meta"]["rules_version"] = "rsi-tank-3.2"
+        self.assertIn("rules", parity.identity(replay, export)[0])
+
+
+class SlotCheck(unittest.TestCase):
+    """parity.slot_faults: the commands a frame shows a tank executing must fit the slots of one tick."""
+
+    def tank(self, **kw):
+        a = Arena(3)
+        t = a.tanks[0]
+        t.skill = "boost"
+        for k, v in kw.items():
+            setattr(t, k, v)
+        return a, t
+
+    def test_one_hull_and_one_crew_command_per_tick(self):
+        a, t = self.tank()
+        go, turn, fire, aim = ({"type": k} for k in ("go", "turn", "fire", "aim"))
+        self.assertEqual(parity.slot_faults(a, t, [go, fire], None), [])
+        self.assertEqual(parity.slot_faults(a, t, [turn, go], None), ["slots.hull"])
+        self.assertEqual(parity.slot_faults(a, t, [aim, fire], None), ["slots.crew"])
+        t.moving = True
+        self.assertEqual(parity.slot_faults(a, t, [fire], None), [])
+        self.assertEqual(parity.slot_faults(a, t, [go], None), ["slots.hull_while_moving"])
+
+    def test_boost_gives_one_free_turn_and_only_while_it_is_active(self):
+        go, turn, skill = ({"type": k} for k in ("go", "turn", "skill"))
+        a, t = self.tank(effects={"boost": 5})
+        cover = Counter()
+        self.assertEqual(parity.slot_faults(a, t, [turn, go], cover), [])
+        self.assertEqual(parity.slot_faults(a, t, [turn, turn], cover), [])
+        self.assertEqual(parity.slot_faults(a, t, [turn, turn, go], cover), ["slots.hull"])
+        self.assertEqual(parity.slot_faults(a, t, [go, go], cover), ["slots.hull"])
+        self.assertEqual(cover["frames.hull.boost.go+turn"], 1)
+        a.v["boost_free_turn"] = False
+        self.assertEqual(parity.slot_faults(a, t, [turn, go], None), ["slots.hull"])
+        # the tick in which boost starts: slots were assigned before the skill took effect
+        a, t = self.tank()
+        self.assertEqual(parity.slot_faults(a, t, [skill, turn, go], cover), ["slots.hull"])
+        self.assertEqual(parity.slot_faults(a, t, [skill, go], cover), [])
+        self.assertEqual(cover["frames.hull.boost_starts_this_tick.go"], 1)
 
 
 if __name__ == "__main__":

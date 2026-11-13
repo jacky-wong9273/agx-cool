@@ -1,9 +1,9 @@
-"""Checks against official own-seat exports that have no public replay.
+"""Checks against official own-seat exports.
 
-The replay corpus (``tank.sim.parity``) is one day of matches, 2026-10-16. This repository's
-history also holds later policy-input exports of single seats (2026-11-06 to 2026-11-09,
-``rules_version`` rsi-tank-3.1). One seat's inputs cannot reproduce a match, because the other
-three seats' packets are unknown, but they do pin down three things:
+``tank.sim.parity`` replays whole matches. This repository's history also holds policy-input
+exports of single seats without a public replay (2026-10-14 to 2026-11-09, ``rules_version``
+rsi-tank-3.1). One seat's inputs cannot reproduce a match, because the other three seats'
+packets are unknown, but they do pin down these things:
 
 * the map and the spawn, from the seed alone;
 * the observation format (schema, rounding, list order, cell conventions, event tuples);
@@ -11,7 +11,12 @@ three seats' packets are unknown, but they do pin down three things:
   the real parser and queue on the real map with the three rivals parked out of play. At every
   recorded call the simulator must be due at the same tick with the same own state (position,
   cell, hull, turret, ammunition, reload, cooldowns, skill, effects), the same rejection events,
-  and the seat's own shells at the same half-cell with the same direction.
+  and the seat's own shells at the same half-cell with the same direction;
+* the respawn cell (``respawns``): every recorded respawn against the search of section 13, with
+  the cells the recording shows as occupied. This covers every export, with or without a replay;
+* the strategy host (``policies``): where the export names a ``source_hash`` that is the hash of
+  a strategy file in this repository, that file is given the recorded observations and must
+  return the recorded packets, under Node and under QuickJS.
 
 What a solo replay cannot know is what the other three seats did. Where the recording itself
 shows that something outside the seat's control happened (a hit taken, a death, a respawn, a
@@ -22,34 +27,45 @@ A shell that only the solo world still has is removed and counted: officially it
 rival or on a rival's shell, which is not something this check can confirm, so it tests where a
 shell is while it exists and not when it ends.
 
-    python3 -m tank.sim.exports --out sim_exports.json
+    python3 -m tank.sim.exports --out sim_exports.json [--mutations] [--respawns] [--policies]
 """
 
 from __future__ import annotations
 
 import argparse
+import glob
+import gzip
 import hashlib
 import json
+import os
+import re
 import subprocess
 from collections import Counter
+from fractions import Fraction
 
+from . import corpus
 from . import rules as R
-from .arena import Arena
+from .arena import VARIANTS, Arena
 from .corpus import ROOT
 from .mapgen import generate, spawn_cells
 
-# (date of the matches, commit that holds the files, directory, branch to fetch if the commit is absent)
+# (date of the matches, commit that holds the files, directory, branch to fetch if the commit is
+# absent, file-name pattern). Sets that also have replays are listed in corpus.SETS.
 SOURCES = (
-    ("2026-11-06", "9d895dda54fe6283c7f3dd769c32af2b09a54d8d", "docs/tank/traces/2026-11-06_20hkt_weak", "main"),
-    ("2026-11-07", "6380c17a6715b57dc4be6f184ea66461e94f5365", "docs/tank/traces/2026-11-07_22hkt_v9/raw", "cursor/tank-sc4-terrain-dig-8bfc"),
-    ("2026-11-08", "3295901dcff329136bff81926465a2cb41e6ff20", "docs/tank/traces/2026-11-08_sc4_maps/raw", "cursor/tank-sc4-terrain-dig-8bfc"),
-    ("2026-11-09", "8e112339e05e0f6a4c3b419c7ed213ad89f07a35", "docs/tank/traces/sc40_2026-11-09/live/training", "main"),
+    ("2026-10-14", "100f1fbe0e091ef39cb12b9eb200a2f31bd3232b", "docs/tank/traces", "cursor/tank-h1-v2-more-traces-b03c", r"/2026-10-14_[0-9a-f]{8}-"),
+    ("2026-10-14", "2b7a47403dff3e6059a4126febd8132c286ac048", "docs/tank/traces", "cursor/tank-h1-v2-trace-d2e4", r"/2026-10-14_[0-9a-f]{8}-"),
+    ("2026-10-15", "58f50031a65566fc1381aec6416d2dacd43908c8", "docs/tank/traces", "cursor/overnight-2026-10-15-traces-5911", r"/2026-10-15_overnight_"),
+    ("2026-11-06", "9d895dda54fe6283c7f3dd769c32af2b09a54d8d", "docs/tank/traces/2026-11-06_20hkt_weak", "main", ""),
+    ("2026-11-07", "6380c17a6715b57dc4be6f184ea66461e94f5365", "docs/tank/traces/2026-11-07_22hkt_v9/raw", "cursor/tank-sc4-terrain-dig-8bfc", ""),
+    ("2026-11-08", "3295901dcff329136bff81926465a2cb41e6ff20", "docs/tank/traces/2026-11-08_sc4_maps/raw", "cursor/tank-sc4-terrain-dig-8bfc", ""),
+    ("2026-11-09", "8e112339e05e0f6a4c3b419c7ed213ad89f07a35", "docs/tank/traces/sc40_2026-11-09/live/training", "main", ""),
 )  # fmt: skip
 
 OWN = ("x", "y", "cell", "moving", "hull", "turret", "ammo", "fireCd", "reload", "skill", "skillCd", "effects",
        "shieldHp", "pierce")  # fmt: skip
 OWN_BOMB = ("bombCd", "bombActive")
 OUTSIDE = ("hit_taken", "died", "respawn", "pickup")
+JOB = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 
 
 class NoSupply:
@@ -66,12 +82,12 @@ def git(*args: str) -> bytes:
     return subprocess.run(["git", "-C", ROOT, *args], capture_output=True, check=True).stdout
 
 
-def load(commit: str, path: str) -> list[tuple[str, bytes]]:
+def load(commit: str, path: str, pattern: str = "") -> list[tuple[str, bytes]]:
     try:
         names = git("ls-tree", "-r", "--name-only", commit, "--", path).decode().split()
     except subprocess.CalledProcessError:
         return []
-    return [(n, git("show", f"{commit}:{n}")) for n in names if n.endswith("_training.jsonl")]
+    return [(n, git("show", f"{commit}:{n}")) for n in names if n.endswith("_training.jsonl") and re.search(pattern, n)]
 
 
 def parse(blob: bytes) -> tuple[dict | None, list[dict]]:
@@ -90,6 +106,62 @@ def decimals(v: float) -> int:
     return len(s.split(".")[1]) if "." in s and "e" not in s else 0
 
 
+def own_pos(me: dict) -> tuple[float, float]:
+    """The seat's position before rounding, built the way ``Tank.pos`` builds it.
+
+    The shell list is sorted by squared distance from this value in double precision. With a
+    tank a third of a cell into a move, two shells at exactly equal distance come out a few
+    units in the last place apart, and the official order follows that (``shell_order``).
+    """
+    cx, cy = me["cell"]
+    if not me["moving"]:
+        return cx + 0.5, cy + 0.5
+    dx, dy = R.HULL[me["hull"]]
+    sx, sy = cx - dx, cy - dy  # own cell is the destination
+    for p, total in ((1, 3), (2, 3), (1, 2)):
+        x, y = sx + 0.5 + dx * (p / total), sy + 0.5 + dy * (p / total)
+        if round(x, 4) == me["x"] and round(y, 4) == me["y"]:
+            return x, y
+    return me["x"], me["y"]
+
+
+def shell_order() -> dict:
+    """How the official shell list is ordered when two shells are at exactly the same distance.
+
+    Positions are thirds or halves of a cell and shells sit on cell centres, so equality is
+    decided in exact arithmetic. Three keys are tried on every such pair: the engine's
+    (double precision, unrounded position), the same from the rounded position of the
+    observation, and plain equality (the pair would then be in id order, which an export does
+    not show).
+    """
+    tot: Counter = Counter()
+    for _date, _name, blob in every_export():
+        meta, rows = parse(blob)
+        for r in rows:
+            o = r["observation"]
+            me, sh = o["me"], o["shells"]
+            tot["observations"] += 1
+            if len(sh) < 2:
+                continue
+            tot["observations_with_two_or_more_shells"] += 1
+            x, y = own_pos(me)
+            ex, ey = Fraction(round(x * 6), 6), Fraction(round(y * 6), 6)
+            exact = [(Fraction(s[0]) - ex) ** 2 + (Fraction(s[1]) - ey) ** 2 for s in sh]
+            unrounded = [(s[0] - x) ** 2 + (s[1] - y) ** 2 for s in sh]
+            rounded = [(s[0] - me["x"]) ** 2 + (s[1] - me["y"]) ** 2 for s in sh]
+            for i in range(len(sh) - 1):
+                tot["adjacent_pairs"] += 1
+                tot["pairs_out_of_order.exact"] += exact[i + 1] < exact[i]
+                tot["pairs_out_of_order.double_unrounded"] += unrounded[i + 1] < unrounded[i]
+                if exact[i] != exact[i + 1]:
+                    continue
+                tot["exact_ties"] += 1
+                tot["exact_ties.own_tank_moving"] += bool(me["moving"])
+                for name, d in (("double_unrounded", unrounded), ("double_rounded", rounded)):
+                    tot[f"exact_ties.{name}." + ("agrees" if d[i] < d[i + 1] else "equal" if d[i] == d[i + 1] else "contradicts")] += 1
+    return {"kind": "order of the official shell list at exactly equal distances", "totals": dict(sorted(tot.items()))}
+
+
 def format_faults(o: dict) -> list[str]:
     """Format rules recovered from the 2026-10-16 corpus, tested on one observation."""
     bad = []
@@ -99,8 +171,9 @@ def format_faults(o: dict) -> list[str]:
     nums = [me["x"], me["y"]] + [v for r in o["rivals"] for v in (r["x"], r["y"])] + [v for s in o["shells"] for v in s[:2]]
     if any(decimals(v) > 4 for v in nums):
         bad.append("decimals")
-    d = [(s[0] - me["x"]) ** 2 + (s[1] - me["y"]) ** 2 for s in o["shells"]]
-    if any(b < a - 1e-9 for a, b in zip(d, d[1:])) or len(d) > R.OBS_SHELLS:
+    x, y = own_pos(me)
+    d = [(s[0] - x) ** 2 + (s[1] - y) ** 2 for s in o["shells"]]
+    if any(b < a for a, b in zip(d, d[1:])) or len(d) > R.OBS_SHELLS:
         bad.append("shell_order")
     if len(o["events"]) > R.OBS_EVENTS:
         bad.append("event_count")
@@ -242,6 +315,11 @@ def solo(meta: dict, rows: list[dict]) -> dict:
                 if len(theirs) > untracked and (synced or late):
                     diff.append("own_shells")
                 untracked = len(theirs)
+            # two causes only the recording shows, each tied to the fields it can explain
+            if diff and set(diff) <= {"effects", "shieldHp"} and any(e[0] == "hit_dealt" for e in ev):
+                outside.append("own_shell_flew_on")  # officially it ended on a rival; the solo copy came back off a wall
+            if diff == ["own_shells"] and "map" in o:
+                outside.append("terrain_changed_by_others")  # the solo shell ended on a tile a rival's shot had just changed
             state["rivals"] = o["rivals"]
             if synced or late:
                 c["compared"] += 1
@@ -326,40 +404,221 @@ def brief(r: dict) -> dict:
     return out
 
 
-def run() -> dict:
+def sources(later_only: bool = False):
+    """Every export-only file, once per job: ``(date, name, blob)``."""
+    seen = set()
+    for date, commit, path, _branch, pattern in SOURCES:
+        if later_only and date < "2026-11":
+            continue
+        for name, blob in load(commit, path, pattern):
+            job = JOB.search(name).group(0)
+            if job not in seen:
+                seen.add(job)
+                yield date, name, blob
+
+
+def every_export():
+    """Every official export this clone can reach, once per job: the replay sets, then the export-only sets."""
+    seen = set()
+    for st in corpus.SETS:
+        if not corpus.available(st):
+            continue
+        for name in corpus.files(st):
+            if "_training.jsonl" in name:
+                blob = git("show", f"{st.commit}:{name}")
+                seen.add(JOB.search(name).group(0))
+                yield st.date, name, gzip.decompress(blob) if name.endswith(".gz") else blob
+    for date, commit, path, _branch, pattern in SOURCES:
+        for name, blob in load(commit, path, pattern):
+            job = JOB.search(name).group(0)
+            if job not in seen:
+                seen.add(job)
+                yield date, name, blob
+
+
+def replay_jobs() -> set[str]:
+    """Jobs whose replay is in a replay set of ``corpus.SETS``."""
+    out = set()
+    for st in corpus.SETS:
+        if corpus.available(st):
+            out.update(JOB.search(n).group(0) for n in corpus.files(st) if "_training.jsonl" not in n and JOB.search(n))
+    return out
+
+
+def run(later_only: bool = False) -> dict:
+    """Solo replay, map, spawn and format checks over the export-only directories. The replay is not used here.
+
+    Some of these exports also have a replay in a held-out replay set and are checked in full by ``parity``; the totals say how many.
+    ``later_only`` keeps the four sets of November 2026 (the faster subset the tests mutate).
+    """
+    paired = replay_jobs()
     report = {
-        "kind": "tank.sim against official own-seat exports without replays",
+        "kind": "tank.sim against official own-seat exports, the seat alone (no replay used)",
         "export_columns": {"sha256": "first 16 hex digits", "solo": ["rows equal", "rows that differ with outside evidence", "rows unexplained"]},
         "sources": [],
         "exports": [],
     }
+    for date, commit, path, branch, pattern in SOURCES:
+        if not (later_only and date < "2026-11"):
+            report["sources"].append({"date": date, "commit": commit, "path": path, "fetch": branch,
+                                      "files": len(load(commit, path, pattern))})  # fmt: skip
     tot: Counter = Counter()
-    for date, commit, path, branch in SOURCES:
-        files = load(commit, path)
-        report["sources"].append({"date": date, "commit": commit, "path": path, "fetch": branch, "files": len(files)})
-        for name, blob in files:
-            r = check(name, blob)
-            r["date"] = date
-            report["exports"].append(brief(r))
-            if "skipped" in r:
-                tot["skipped"] += 1
-                continue
-            tot["exports"] += 1
-            tot["observations"] += r["rows"]
-            tot["map_from_seed"] += r["map_from_seed"]
-            tot["spawn_rule"] += r["spawn_rule"]
-            tot["first_call_tick_1"] += r["first_call_tick"] == 1
-            tot["min_call_gap_at_least_2"] += r["min_call_gap"] is None or r["min_call_gap"] >= R.DECISION_GAP
-            tot["exports_without_format_fault"] += not r["format_faults"]
-            for k, v in r["format_faults"].items():
-                tot["format_fault:" + k] += v
-            for k, v in r["solo"]["counts"].items():
-                tot["solo." + k] += v
-            tot["skill:" + str(r["skill"])] += 1
-            tot[f"map_attempt:{r['map_attempt']}"] += 1
-            tot["rules_version:" + str(r["rules_version"])] += 1
+    for date, name, blob in sources(later_only):
+        r = check(name, blob)
+        r["date"] = date
+        report["exports"].append(brief(r))
+        if "skipped" in r:
+            tot["skipped"] += 1
+            continue
+        tot["exports"] += 1
+        tot["observations"] += r["rows"]
+        tot["exports_with_a_replay_elsewhere" if JOB.search(name).group(0) in paired else "exports_with_no_replay"] += 1
+        tot["map_from_seed"] += r["map_from_seed"]
+        tot["spawn_rule"] += r["spawn_rule"]
+        tot["first_call_tick_1"] += r["first_call_tick"] == 1
+        tot["min_call_gap_at_least_2"] += r["min_call_gap"] is None or r["min_call_gap"] >= R.DECISION_GAP
+        tot["exports_without_format_fault"] += not r["format_faults"]
+        for k, v in r["format_faults"].items():
+            tot["format_fault:" + k] += v
+        for k, v in r["solo"]["counts"].items():
+            tot["solo." + k] += v
+        tot["skill:" + str(r["skill"])] += 1
+        tot[f"map_attempt:{r['map_attempt']}"] += 1
+        tot["rules_version:" + str(r["rules_version"])] += 1
+        tot["date:" + date] += 1
     report["totals"] = dict(sorted(tot.items()))
     return report
+
+
+def respawn_case(seed: int, seat: int, o: dict, grid: list[str]) -> dict:
+    """One recorded respawn against the search, with the cells the observation shows as taken.
+
+    The observation is frozen one tick after the respawn and lists only the rivals the seat
+    sees, so ``blocked`` is what is known, not everything: ``hidden_possible`` says whether an
+    unseen tank could stand on a cell that an alternative order would have chosen instead.
+    """
+    n = o["size"]
+    a = Arena(seed, n, rows=grid, record=False)
+    me = a.tanks[seat]
+    me.alive = False
+    for t in a.tanks:
+        if t.seat != seat:
+            t.alive = False
+    for r in o["rivals"]:
+        t = a.tanks[r["seat"]]
+        t.alive = True
+        # a moving rival holds the two cells its centre lies between
+        lo = (int(r["x"] - 0.5), int(r["y"] - 0.5))
+        hi = (int(r["x"] - 0.5 + 0.999), int(r["y"] - 0.5 + 0.999))
+        (t.cx, t.cy), (t.tx, t.ty), t.moving = lo, hi, lo != hi
+    got = tuple(o["me"]["cell"])
+    picks = {}
+    for order in VARIANTS["respawn_order"]:
+        a.v["respawn_order"] = order
+        picks[order] = a._respawn_cell(me.spawn)
+    unseen = 3 - len(o["rivals"])
+    return {"seed": seed, "seat": seat, "step": o["tick"], "spawn": list(me.spawn), "respawn": list(got),
+            "seen_rivals": [[r["seat"], r["cell"], bool(r.get("moving"))] for r in o["rivals"]], "unseen_rivals": unseen,
+            "picks": {k: list(v) if v else None for k, v in picks.items()},
+            "agrees": sorted(k for k, v in picks.items() if v == got)}  # fmt: skip
+
+
+def respawns() -> dict:
+    """Every respawn in every export: on the spawn cell, or which search order explains the cell."""
+    tot: Counter = Counter()
+    cases = []
+    for date, name, blob in every_export():
+        meta, rows = parse(blob)
+        if not meta or not rows or meta.get("seed") is None:
+            continue
+        tot["exports"] += 1
+        seat = rows[0]["seat"]
+        grid = None
+        for r in rows:
+            o = r["observation"]
+            grid = o.get("map", grid)
+            for e in o["events"]:
+                if e[0] != "respawn":
+                    continue
+                tot["respawns"] += 1
+                case = respawn_case(meta["seed"], seat, o, grid)
+                if tuple(o["me"]["cell"]) != (e[1], e[2]):
+                    tot["event_cell_differs_from_me.cell"] += 1
+                if case["respawn"] == case["spawn"]:
+                    tot["on_spawn_cell"] += 1
+                    continue
+                tot["off_spawn_cell"] += 1
+                case.update({"date": date, "job": JOB.search(name).group(0), "rules_version": meta.get("rules_version")})
+                cases.append(case)
+                for k in VARIANTS["respawn_order"]:
+                    tot[f"off_spawn.{'agrees' if k in case['agrees'] else 'differs'}.{k}"] += 1
+    return {"kind": "official respawn cells against the respawn search", "totals": dict(sorted(tot.items())), "off_spawn": cases}
+
+
+def strategy_files() -> dict[str, str]:
+    """sha256 of every strategy file under tank/ -> path, for matching an export's ``source_hash``."""
+    out = {}
+    for f in sorted(glob.glob(os.path.join(ROOT, "tank", "**", "*.js"), recursive=True)):
+        with open(f, "rb") as fh:
+            out.setdefault(hashlib.sha256(fh.read()).hexdigest(), os.path.relpath(f, ROOT))
+    return out
+
+
+def policies(quickjs_too: bool = True) -> dict:
+    """Recorded observations into the strategy file that the export names; packets must equal the recording.
+
+    This is the platform's QuickJS against this repository's two JavaScript engines on real
+    inputs. It says nothing about strategies that draw from ``Math.random``: a file that does
+    would not reproduce, and none of the matched files does.
+    """
+    from .jshost import JsHost
+
+    try:
+        import quickjs
+    except ImportError:
+        quickjs = None
+    known = strategy_files()
+    tot: Counter = Counter()
+    per: dict[str, Counter] = {}
+    with JsHost() as host:
+        for date, name, blob in every_export():
+            meta, rows = parse(blob)
+            if not meta or not rows:
+                continue
+            tot["exports"] += 1
+            who = {p["seat"]: p for p in meta.get("participants", [])}.get(rows[0]["seat"], {})
+            path = known.get(who.get("source_hash"))
+            if path is None:
+                tot["exports_without_a_matching_file"] += 1
+                continue
+            c = per.setdefault(path, Counter())
+            c["exports"] += 1
+            c["rows"] += len(rows)
+            host.load("p", file=os.path.join(ROOT, path), seed=meta.get("seed"))
+            same = sum(host.act("p", r["observation"]).get("packet") == r["action"] for r in rows)
+            c["node_equal"] += same
+            c["node_exports_equal"] += same == len(rows)
+            if quickjs_too and quickjs is not None:
+                ctx = quickjs.Context()
+                ctx.set_memory_limit(R.BUDGET["heap_bytes"])
+                ctx.set_max_stack_size(R.BUDGET["stack_bytes"])
+                with open(os.path.join(ROOT, path)) as fh:
+                    ctx.eval(fh.read())
+                ctx.eval("function __call(s) { return JSON.stringify(act(JSON.parse(s))); }")
+                call = ctx.get("__call")
+                same = 0
+                for r in rows:
+                    try:
+                        same += json.loads(call(json.dumps(r["observation"], separators=(",", ":")))) == r["action"]
+                    except Exception:
+                        c["quickjs_throws"] += 1
+                c["quickjs_equal"] += same
+                c["quickjs_exports_equal"] += same == len(rows)
+    for c in per.values():
+        for k, v in c.items():
+            tot["exports_with_a_matching_file" if k == "exports" else k] += v
+    return {"kind": "official packets reproduced by the strategy file named in the export", "quickjs": quickjs is not None and quickjs_too,
+            "totals": dict(sorted(tot.items())), "files": {k: dict(sorted(v.items())) for k, v in sorted(per.items())}}  # fmt: skip
 
 
 MUTATIONS = (("MOVE_TICKS", 4), ("RELOAD_TICKS", 13), ("FIRE_COOLDOWN", 6), ("DECISION_GAP", 3), ("MAX_BOUNCES", 1),
@@ -373,7 +632,7 @@ def mutations() -> dict:
         old = getattr(R, name)
         setattr(R, name, value)
         try:
-            t = run()["totals"]
+            t = run(later_only=True)["totals"]
         finally:
             setattr(R, name, old)
         out[f"{name}={value}"] = {"default": old, "unexplained": t.get("solo.unexplained", 0), "equal": t["solo.equal"]}
@@ -383,12 +642,24 @@ def mutations() -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out")
-    ap.add_argument("--mutations", action="store_true", help="also change one constant at a time and re-run")
+    ap.add_argument("--mutations", action="store_true", help="also change one constant at a time and re-run (November sets)")
+    ap.add_argument("--respawns", action="store_true", help="also check every recorded respawn cell")
+    ap.add_argument("--policies", action="store_true", help="also re-run the strategy files the exports name")
+    ap.add_argument("--shell-order", action="store_true", help="also report how equal-distance shells are ordered")
     args = ap.parse_args()
     rep = run()
     if args.mutations:
         rep["mutations"] = mutations()
         print(json.dumps(rep["mutations"]))
+    if args.respawns:
+        rep["respawns"] = respawns()
+        print(json.dumps(rep["respawns"]["totals"]))
+    if args.policies:
+        rep["policies"] = policies()
+        print(json.dumps(rep["policies"]["totals"]))
+    if args.shell_order:
+        rep["shell_order"] = shell_order()
+        print(json.dumps(rep["shell_order"]["totals"]))
     if args.out:
         rows = rep.pop("exports")
         text = json.dumps(rep, indent=1)[:-2] + ',\n "exports": [\n  ' + ",\n  ".join(json.dumps(r) for r in rows) + "\n ]\n}\n"
