@@ -1,0 +1,224 @@
+"""Play matches on ``tank.sim`` with agent.js seats and collect training rows.
+
+No torch here: rollout processes only simulate. The policy forward pass, the sampling and
+the feature rows all come from agent.js through ``tank/sim/host.js``; Python adds what only
+the simulator knows (the critic's full state, the score potential, the final place).
+
+Seat specs (plain dicts, so they cross process boundaries):
+    {"kind": "v10", "weights": <path to float32 blob>, "loadout": str, "learn": bool, "mode": "sample"|"argmax"}
+    {"kind": "js", "file": <path>, "name": str}
+"""
+
+from __future__ import annotations
+
+import os
+import time
+
+import numpy as np
+
+from tank.sim.arena import Arena
+from tank.sim.jshost import JsHost
+
+from . import spec as SP
+from .state import ITEMS, VEC, Encoder, potential, utility
+
+SPEC = SP.load()
+REC = SPEC["rec"]
+MAX_SHARED = 64
+
+
+class Runner:
+    """One Node host with four persistent agent.js contexts (compiled code stays warm)."""
+
+    def __init__(self, match: dict | None = None):
+        self.match = {"map_size": 21, "max_ticks": 1200, "lives": 3, **(match or {})}
+        self.host = JsHost()
+        self.shared: list[str] = []
+        self.bound: dict[int, str] = {}
+        self.loaded = [False] * 4
+
+    def close(self) -> None:
+        self.host.close()
+
+    def _weights(self, path: str) -> str:
+        key = os.path.abspath(path)
+        if key not in self.shared:
+            n = self.host.put(key, key)
+            if n != SPEC["params"]:
+                raise ValueError(f"{path}: {n} weights, expected {SPEC['params']}")
+            self.shared.append(key)
+            while len(self.shared) > MAX_SHARED:
+                old = self.shared.pop(0)
+                if old not in self.bound.values():
+                    self.host.forget(old)
+        return key
+
+    def _seat(self, seat: int, spec: dict, seed: int, slot_seed: int) -> str:
+        if spec["kind"] == "js":
+            slot = f"js{seat}"
+            self.host.load(slot, file=spec["file"], seed=slot_seed)
+            return slot
+        slot = f"v{seat}"
+        key = self._weights(spec["weights"])
+        if not self.loaded[seat]:
+            self.host.load(slot, file=SP.AGENT_JS, shared={"V10_WEIGHTS": key})
+            self.loaded[seat] = True
+        elif self.bound.get(seat) != key:
+            self.host.rpc({"op": "bind", "slot": slot, "shared": {"V10_WEIGHTS": key}})
+        self.bound[seat] = key
+        opts = {"mode": spec.get("mode", "sample"), "loadout": spec.get("loadout", "shield"), "seed": slot_seed,
+                "trace": bool(spec.get("learn")), "strict": True, "maxTicks": self.match["max_ticks"]}  # fmt: skip
+        if "temperature" in spec:
+            opts["temperature"] = spec["temperature"]
+        self.host.call(slot, "v10_reset", opts)
+        return slot
+
+    def play(self, seed: int, seats: list[dict], collect: bool = True, variants: dict | None = None,
+             times: bool = False) -> dict:  # fmt: skip
+        """One match. Returns the result summary and, for seats with ``learn``, the training rows."""
+        m = self.match
+        arena = Arena(seed, m["map_size"], m["max_ticks"], m["lives"], record=False, variants=variants)
+        slots = [self._seat(s, seats[s], seed, (seed * 4 + s) & 0x7FFFFFFF) for s in range(4)]
+        learn = [bool(seats[s].get("learn")) and seats[s]["kind"] == "v10" and collect for s in range(4)]
+        enc = Encoder(arena) if any(learn) else None
+        rows = {s: [] for s in range(4) if learn[s]}
+        errors = []
+        ms = [0.0] * 4
+        worst = [0.0] * 4
+        host = self.host
+        done = False
+        clock = time.perf_counter if times else (lambda: 0.0)
+        seg = [0.0, 0.0, 0.0, 0.0]  # observations, host round trips, critic state, engine tick
+        while not done:
+            c0 = clock()
+            due = arena.begin()
+            c1 = clock()
+            seg[0] += c1 - c0
+            packets = {}
+            ops, who = [], []
+            for seat in sorted(due):
+                if arena.tanks[seat].left:
+                    packets[seat] = None
+                else:
+                    ops.append({"op": "act", "slot": slots[seat], "obs": due[seat]})
+                    who.append(seat)
+            if ops:
+                replies = host.multi(ops)
+                c2 = clock()
+                seg[1] += c2 - c1
+                for seat, r in zip(who, replies):
+                    if "packet" in r:
+                        packets[seat] = r["packet"]
+                        if times:
+                            ms[seat] += r["ms"]
+                            worst[seat] = max(worst[seat], r["ms"])
+                        if learn[seat]:
+                            rows[seat].append((arena.tick, potential([t.points() for t in arena.tanks], seat), enc.encode(seat)))
+                    else:
+                        errors.append([arena.tick, seat, r.get("error") or r.get("host_error")])
+                        arena.forfeit(seat)
+                        packets[seat] = None
+                seg[2] += clock() - c2
+            c3 = clock()
+            done = arena.finish(packets)
+            seg[3] += clock() - c3
+        res = arena.result()
+        out = {
+            "seed": seed, "reason": res["reason"], "ticks": res["ticks"], "ranks": res["ranks"], "placement": res["placement"],
+            "points": res["points"], "calls": res["calls"], "faults": res["faults"], "left": res["left"], "errors": errors,
+            "kills": [st["kills"] for st in res["standings"]], "stars": [st["stars"] for st in res["standings"]],
+            "deaths": [st["deaths"] for st in res["standings"]],
+            "rejected": {k[len("rejected."):]: v for k, v in arena.cover.items() if k.startswith("rejected.")},
+        }  # fmt: skip
+        if times:
+            out["js_ms"] = [round(x, 3) for x in ms]
+            out["js_ms_max"] = [round(x, 3) for x in worst]
+            out["seconds"] = dict(zip(("observations", "host_round_trips", "critic_state", "engine_tick"), (round(x, 4) for x in seg)))
+        if not any(learn):
+            return out
+        n = arena.n
+        parts = []
+        for seat, rr in rows.items():
+            rec = np.frombuffer(host.call(slots[seat], "v10_take"), dtype="<f4").reshape(-1, REC)
+            if arena.tanks[seat].left:
+                continue  # a seat that threw is not training data
+            if len(rec) != len(rr) or (len(rr) and not np.array_equal(rec[:, 0], np.array([r[0] for r in rr], dtype=np.float32))):
+                raise RuntimeError(f"seed {seed} seat {seat}: {len(rec)} trace records for {len(rr)} calls")
+            k = len(rr)
+            part = {
+                "rec": rec,
+                "tick": rec[:, 0].astype(np.int32),
+                "phi": np.array([r[1] for r in rr], dtype=np.float32),
+                "grid": np.stack([r[2][0] for r in rr]) if k else np.zeros((0, n * n), np.uint8),
+                "cells": np.stack([r[2][1] for r in rr]) if k else np.zeros((0, ITEMS), np.int16),
+                "planes": np.stack([r[2][2] for r in rr]) if k else np.zeros((0, ITEMS), np.uint8),
+                "vals": np.stack([r[2][3] for r in rr]) if k else np.zeros((0, ITEMS), np.float32),
+                "vec": np.stack([r[2][4] for r in rr]) if k else np.zeros((0, VEC), np.float32),
+                "own": np.array([r[2][5] for r in rr], dtype=np.int16),
+                "u": np.full(k, utility(res["placement"], seat), np.float32),
+                "place": np.full(k, res["placement"][seat], np.int8),
+                "points": np.full(k, res["points"][seat], np.float32),
+                "end": np.full(k, res["ticks"], np.int32),
+            }
+            parts.append(part)
+        out["rows"] = sum(len(p["tick"]) for p in parts)
+        out["data"] = parts
+        return out
+
+
+def concat(parts: list[dict]) -> dict:
+    """Stack per-seat trajectories; ``traj`` numbers them."""
+    keys = [k for k in parts[0]] if parts else []
+    data = {k: np.concatenate([p[k] for p in parts]) for k in keys}
+    data["traj"] = np.concatenate([np.full(len(p["tick"]), i, np.int32) for i, p in enumerate(parts)]) if parts else np.zeros(0, np.int32)
+    return data
+
+
+_RUNNER: Runner | None = None
+
+
+def _init(match: dict) -> None:
+    global _RUNNER
+    _RUNNER = Runner(match)
+
+
+def _play(task: dict) -> dict:
+    """Pool entry: ``task`` is {"seed", "seats", "tag", ...}."""
+    out = _RUNNER.play(task["seed"], task["seats"], collect=task.get("collect", True), variants=task.get("variants"),
+                       times=task.get("times", False))  # fmt: skip
+    out["tag"] = task.get("tag")
+    return out
+
+
+class Pool:
+    """Matches in ``workers`` processes; ``workers == 0`` runs them in this process (deterministic order)."""
+
+    def __init__(self, workers: int, match: dict | None = None):
+        self.workers = workers
+        self.match = match or {}
+        if workers > 0:
+            import multiprocessing as mp
+
+            self.pool = mp.get_context("spawn").Pool(workers, initializer=_init, initargs=(self.match,))
+            self.local = None
+        else:
+            self.pool = None
+            self.local = Runner(self.match)
+
+    def run(self, tasks):
+        """Yield results as they finish (in order when local)."""
+        if self.pool is None:
+            for t in tasks:
+                out = self.local.play(t["seed"], t["seats"], collect=t.get("collect", True), variants=t.get("variants"),
+                                      times=t.get("times", False))  # fmt: skip
+                out["tag"] = t.get("tag")
+                yield out
+        else:
+            yield from self.pool.imap_unordered(_play, tasks, chunksize=1)
+
+    def close(self) -> None:
+        if self.pool is not None:
+            self.pool.terminate()
+            self.pool.join()
+        if self.local is not None:
+            self.local.close()

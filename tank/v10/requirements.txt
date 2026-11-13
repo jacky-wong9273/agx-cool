@@ -1,0 +1,4 @@
+# tank/v10 trainer. tank/sim itself needs only the Python standard library and Node >= 20.
+numpy>=1.26,<3
+torch>=2.3          # CPU build for tests and smoke runs; a CUDA build on the training host
+quickjs==1.19.4     # optional: export.py uses it for the QuickJS equality and time checks

@@ -1,0 +1,222 @@
+{
+ "kind": "tank v10 smoke training (plumbing check, not learning evidence)",
+ "command": "python3 -m tank.v10.train --config tank/v10/config.smoke.json --run /tmp/w/smoke2",
+ "host": {
+  "python": "3.12.3",
+  "torch": "2.15.0+cpu",
+  "machine": "x86_64",
+  "cpus": 4,
+  "device": "cpu",
+  "cuda": false
+ },
+ "config": {
+  "about": "CPU smoke run: checks that the whole loop executes. Far too small to learn anything.",
+  "version": "tank-v10.0",
+  "seed": 1,
+  "device": "cpu",
+  "seed_stream": "smoke",
+  "match": {
+   "map_size": 21,
+   "max_ticks": 300,
+   "lives": 3
+  },
+  "rollout": {
+   "workers": 0,
+   "decisions_per_iteration": 1500
+  },
+  "league": {
+   "self": 0.5,
+   "past": 0.25,
+   "anchors": 0.2,
+   "farm": 0.05,
+   "snapshot_every": 1,
+   "max_snapshots": 4,
+   "anchor_names": [
+    "controller",
+    "rusher",
+    "sniper",
+    "sc45"
+   ]
+  },
+  "ppo": {
+   "epochs": 2,
+   "minibatch": 512,
+   "lr_actor": 0.0003,
+   "lr_critic": 0.0003,
+   "clip": 0.2,
+   "kl_target": 0.01,
+   "entropy": [
+    0.01,
+    0.002
+   ],
+   "entropy_decay_iterations": 100,
+   "lambda": 0.98,
+   "max_grad_norm": 1.0,
+   "aux_place": 0.1,
+   "aux_points": 0.1,
+   "potential": true,
+   "amp": false
+  },
+  "critic": {
+   "channels": 8,
+   "blocks": 1,
+   "hidden": 32
+  },
+  "run": {
+   "iterations": 3,
+   "checkpoint_every": 1
+  }
+ },
+ "agent_js_sha256": "e61904e1af2bf6028a97368ad5e532d9891d6aec3793e9079d8eb78b4e34dbb0",
+ "sim_sha256": "f210da7b1f216690a51de49f64bc4682a61dec712dabdc9c3907133c6053c8fe",
+ "sim_sha256_scope": "every .py and .js of tank/sim as it stood during the run, before tank/sim/exports.py was added",
+ "sim_engine_sha256": "282985012d1ce51491a2d13f9ee9e02cb68bb639bf2dc387f9073a3eefe659cd",
+ "sim_engine_sha256_scope": "what train.py records now: arena.py, host.js, jshost.py, mapgen.py, match.py, packet.py, rules.py; none of these files changed after the run",
+ "split_lock_sha256": "844fcbfc607c2984dd00083db0be7d81ccb339427b4109d740a2438aaecfc5e6",
+ "initialization": "random (seed 1); no weights from any earlier model",
+ "iterations": 3,
+ "trained_decisions": 5034,
+ "matches": 25,
+ "train_seconds": 3.3,
+ "train_log_first_line": "tank-v10.0 run=smoke2 seed=1 device=cpu workers=0 agent_js=e61904e1af2b sim=f210da7b1f21",
+ "rows": [
+  {
+   "iteration": 1,
+   "decisions": 1561,
+   "matches": 7,
+   "iteration_matches": 7,
+   "rollout_s": 0.72,
+   "learn_s": 0.37,
+   "decisions_per_s": 1433.1,
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 9.53674e-07,
+   "kl": 7.3256e-05,
+   "ent": 4.32026,
+   "value_explained": 0.150552,
+   "rejected": {
+    "fire.fire_cooldown": 23,
+    "go.blocked_tank": 10
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.619,
+     7
+    ],
+    "self": [
+     0.0,
+     12
+    ]
+   }
+  },
+  {
+   "iteration": 2,
+   "decisions": 3382,
+   "matches": 16,
+   "iteration_matches": 9,
+   "rollout_s": 0.76,
+   "learn_s": 0.39,
+   "decisions_per_s": 1580.7,
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 9.53674e-07,
+   "kl": 5.41136e-05,
+   "ent": 4.39282,
+   "value_explained": 0.294091,
+   "rejected": {
+    "fire.fire_cooldown": 15,
+    "go.blocked_tank": 25,
+    "go.blocked_terrain": 3
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.7778,
+     3
+    ],
+    "farm": [
+     -0.3333,
+     1
+    ],
+    "past": [
+     -0.3333,
+     2
+    ],
+    "self": [
+     0.0,
+     16
+    ]
+   }
+  },
+  {
+   "iteration": 3,
+   "decisions": 5034,
+   "matches": 25,
+   "iteration_matches": 9,
+   "rollout_s": 0.64,
+   "learn_s": 0.38,
+   "decisions_per_s": 1613.4,
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 9.53674e-07,
+   "kl": 7.42427e-06,
+   "ent": 4.31732,
+   "value_explained": 0.205725,
+   "rejected": {
+    "fire.fire_cooldown": 21,
+    "go.blocked_tank": 14,
+    "go.blocked_terrain": 4
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.7778,
+     3
+    ],
+    "farm": [
+     -1.0,
+     1
+    ],
+    "past": [
+     0.0476,
+     7
+    ],
+    "self": [
+     0.0,
+     8
+    ]
+   }
+  }
+ ],
+ "evaluation_smoke": {
+  "split": "smoke",
+  "first": 500,
+  "pool": "controller",
+  "candidate": "v10:/tmp/w/smoke2/weights/latest.bin:boost",
+  "reference": "js:tank/baselines/controller.js",
+  "reading": "delta = candidate - reference mean place; negative is better; offline place against this pool only",
+  "n_seeds": 6,
+  "matches_per_arm": 24,
+  "delta": 1.5,
+  "se": 0.0,
+  "place": {
+   "cand": 4.0,
+   "ref": 2.5
+  },
+  "win_rate": {
+   "cand": 0.0,
+   "ref": 0.25
+  },
+  "errors": {
+   "cand": 0,
+   "ref": 0
+  },
+  "faults": {
+   "cand": 0,
+   "ref": 0
+  },
+  "forfeits": {
+   "cand": 0,
+   "ref": 0
+  }
+ },
+ "reading": "Three iterations on one CPU. It shows that rollouts, the update, checkpoints, logs and the evaluator run end to end with zero learner faults. The policy is untrained: it places last against controller."
+}
