@@ -1,0 +1,185 @@
+{
+ "kind": "tank_test_v7_second_window_score",
+ "cycle": "2026-11-13 08:00 HKT",
+ "gate_file": "docs/tank/release/sc45_main_candidate.json",
+ "gate_sha256": "b69a89ee1313aca7975f7a3e24fbe32a5f6fd5d4649336eef654145bce217746",
+ "gate_edited_after_lock": false,
+ "new_locked_gate_file": false,
+ "sc43_gate_sha256_unchanged": "872330e1ec047013556213b7bbe2991db4ea02a916ccbe8f9836455bdf6d5c32",
+ "sc35_gate_sha256_unchanged": "c696bd60cdc11b9fe0f71ed1a2a61216c57e323100454c945716716879d25be8",
+ "comparison": "contemporaneous live MAIN is sc45 version 9; TEST is sc51 version 7. Not same-bytes TEST versus post-tip MAIN.",
+ "overall": "PASS",
+ "main_eligible": true,
+ "live_improvement": false,
+ "tip": false,
+ "offline_s_plus_is_not_a_live_benefit": true,
+ "stop_for": "MAIN-eligible. Stop for PA independent exact-tip review. This cycle does not tip MAIN. No new locked MAIN-candidate gate file was written.",
+ "window": {
+  "after_prior_scored_window": "2694fc67-27e6-4a40-9672-ce29fb04d7df",
+  "prior_scored_window_n": 88,
+  "prior_scored_first_id": "79b35f78-cc67-4615-8910-ad6552fbc73d",
+  "prior_scored_last_created_at": "2026-11-12T16:05:07.118531+00:00",
+  "prior_88_not_put_back": true,
+  "first_id": "2cbb6bc2-7c7f-4c22-88e3-704328880bbe",
+  "first_created_at": "2026-11-12T16:10:10.186634+00:00",
+  "last_id": "f1e6c09f-0ecf-4d80-8bdc-430b812805e0",
+  "last_created_at": "2026-11-13T00:05:05.542889+00:00",
+  "n": 96,
+  "includes_00hkt_hashed_tail_12_through": "f0bc7eca-b292-4e70-8442-41bf0a847bfd",
+  "tail_file_sha_match": true,
+  "hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+  "speech": "sc51",
+  "platform_version": 7,
+  "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+  "repairSteps": 8,
+  "dodge": 0,
+  "distinct_from_main_hash": true,
+  "places": {
+   "1": 28,
+   "2": 24,
+   "3": 20,
+   "4": 24
+  },
+  "mean_place": 2.4166666666666665,
+  "mean_place_fraction": "232/96",
+  "endings": {
+   "last_standing": 48,
+   "time_limit": 48
+  },
+  "matches_file": "docs/tank/traces/2026-11-13_08hkt_test_matches.jsonl",
+  "matches_sha256": "87c4f92ed4312361215eec814ecacbb4cf4e2553932b27ffc026887bd77c8ba1"
+ },
+ "g0": {
+  "verdict": "PASS",
+  "n": 96,
+  "hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+  "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+  "speech": "sc51",
+  "platform_version": 7,
+  "decision_faults": 0,
+  "our_outcome_faults": 0,
+  "export_complete": true,
+  "bad": []
+ },
+ "g1": {
+  "verdict": "PASS",
+  "n": 96,
+  "bar": 50,
+  "not_yet": false
+ },
+ "g2": {
+  "verdict": "PASS",
+  "pass_rule": "PASS iff the one-sided 90% lower bound of (MAIN_sc45 - TEST_sc51) is <= 0 on isolated seeds 7 and 11.",
+  "order": "newest-first in both blocks; MAIN sc45 drawn before TEST sc51",
+  "scale": "MAIN career scale s = 1300 from 2,076 MAIN jobs, not a TEST-inclusive refit",
+  "trim": "none; both blocks were already n = 96",
+  "shared_job_ids_once_per_block": 9,
+  "seed7": {
+   "main": {
+    "n": 96,
+    "mean_place": 2.4583333333333335,
+    "rating": 2420.0,
+    "ci90": [
+     2080.0,
+     2750.0
+    ]
+   },
+   "test": {
+    "n": 96,
+    "mean_place": 2.4166666666666665,
+    "rating": 2500.0,
+    "ci90": [
+     2160.0,
+     2830.0
+    ]
+   },
+   "lb90_main_minus_test": -410.0,
+   "lb90_test_minus_main": -260.0
+  },
+  "seed11": {
+   "main": {
+    "n": 96,
+    "mean_place": 2.4583333333333335,
+    "rating": 2420.0,
+    "ci90": [
+     2120.0,
+     2740.0
+    ]
+   },
+   "test": {
+    "n": 96,
+    "mean_place": 2.4166666666666665,
+    "rating": 2500.0,
+    "ci90": [
+     2170.0,
+     2830.0
+    ]
+   },
+   "lb90_main_minus_test": -400.0,
+   "lb90_test_minus_main": -330.0
+  },
+  "live_improvement_rule": "true only if the reverse lower bound of (TEST - MAIN) is > 0 on both seeds",
+  "live_improvement": false
+ },
+ "g3": {
+  "verdict": "PASS",
+  "concern_rule": "concern if the TEST point is below refit v7 AND the lower bound of (v7 - TEST) is > 0 on both seeds",
+  "concern": false,
+  "seed7": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1630.0,
+     2600.0
+    ]
+   },
+   "test": {
+    "n": 96,
+    "mean_place": 2.4166666666666665,
+    "rating": 2500.0,
+    "ci90": [
+     2180.0,
+     2850.0
+    ]
+   },
+   "lb90_v7_minus_test": -890.0,
+   "lb90_test_minus_v7": -60.0
+  },
+  "seed11": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1610.0,
+     2600.0
+    ]
+   },
+   "test": {
+    "n": 96,
+    "mean_place": 2.4166666666666665,
+    "rating": 2500.0,
+    "ci90": [
+     2190.0,
+     2840.0
+    ]
+   },
+   "lb90_v7_minus_test": -860.0,
+   "lb90_test_minus_v7": -90.0
+  },
+  "rule_b_on_test_does_not_fire": true
+ },
+ "first_window_for_context": {
+  "n": 88,
+  "points_both": 2270,
+  "reverse_lb_test_minus_main": [
+   -400,
+   -320
+  ],
+  "overall": "PASS",
+  "live_improvement": false,
+  "not_mixed_into_this_bootstrap": true
+ }
+}
