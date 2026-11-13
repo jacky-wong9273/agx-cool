@@ -1,0 +1,92 @@
+{
+  "id": "ec0432a4-80ff-407a-90c2-ef925e7b107c",
+  "game_id": "tank",
+  "participants": [
+    {
+      "seat": 0,
+      "team": 0,
+      "role": 0,
+      "display_name": "test_ay",
+      "is_mine": false
+    },
+    {
+      "seat": 1,
+      "team": 1,
+      "role": 0,
+      "display_name": "JasonC",
+      "is_mine": false
+    },
+    {
+      "seat": 2,
+      "team": 2,
+      "role": 0,
+      "display_name": "testing-jw2",
+      "is_mine": true
+    },
+    {
+      "seat": 3,
+      "team": 3,
+      "role": 0,
+      "display_name": "\u70ae\u7070",
+      "is_mine": false
+    }
+  ],
+  "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+  "mode": "ranked",
+  "status": "succeeded",
+  "trigger": "tournament",
+  "rated": true,
+  "replay_state": "available",
+  "replay_availability": "available",
+  "created_at": "2026-10-18T04:40:00.774201+00:00",
+  "started_at": "2026-10-18T04:40:34.514548+00:00",
+  "finished_at": "2026-10-18T04:40:40.565963+00:00",
+  "error": null,
+  "result": {
+    "calls": [
+      600,
+      411,
+      261,
+      600
+    ],
+    "ranks": [
+      1,
+      0,
+      1,
+      1
+    ],
+    "steps": 1200,
+    "teams": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "config": {
+      "lives": 3,
+      "map_size": 21,
+      "max_ticks": 1200
+    },
+    "faults": [
+      0,
+      0,
+      0,
+      599
+    ],
+    "reason": "time_limit",
+    "scores": [
+      0.6666666666666666,
+      1.0,
+      0.6666666666666666,
+      0.6666666666666666
+    ],
+    "winner": 1,
+    "runner_version": "rsi-quickjs-2"
+  },
+  "training_seats": [
+    0,
+    1,
+    2,
+    3
+  ]
+}

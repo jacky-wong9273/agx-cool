@@ -1,0 +1,115 @@
+{
+  "id": "b9ea13e9-c331-4149-a3f4-ec362c6fd605",
+  "game_id": "tank",
+  "participants": [
+    {
+      "seat": 0,
+      "team": 0,
+      "role": 0,
+      "display_name": "psycho_trex",
+      "is_mine": false
+    },
+    {
+      "seat": 1,
+      "team": 1,
+      "role": 0,
+      "display_name": "testing-jw2",
+      "is_mine": true
+    },
+    {
+      "seat": 2,
+      "team": 2,
+      "role": 0,
+      "display_name": "JasonC",
+      "is_mine": false
+    },
+    {
+      "seat": 3,
+      "team": 3,
+      "role": 0,
+      "display_name": "\u4e2b\u591f\u6f6e\u7684",
+      "is_mine": false
+    }
+  ],
+  "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+  "mode": "ranked",
+  "status": "succeeded",
+  "trigger": "tournament",
+  "rated": true,
+  "replay_state": "available",
+  "replay_availability": "available",
+  "created_at": "2026-10-18T04:45:00.719975+00:00",
+  "started_at": "2026-10-18T04:45:11.046059+00:00",
+  "finished_at": "2026-10-18T04:45:26.113750+00:00",
+  "error": null,
+  "result": {
+    "calls": [
+      555,
+      195,
+      523,
+      305
+    ],
+    "ranks": [
+      2,
+      3,
+      0,
+      1
+    ],
+    "steps": 1200,
+    "teams": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "config": {
+      "lives": 3,
+      "map_size": 21,
+      "max_ticks": 1200
+    },
+    "faults": [
+      326,
+      0,
+      365,
+      0
+    ],
+    "reason": "time_limit",
+    "scores": [
+      0.3333333333333333,
+      0.0,
+      1.0,
+      0.6666666666666666
+    ],
+    "winner": 2,
+    "forfeits": [
+      {
+        "hand": null,
+        "seat": 0,
+        "tick": 550,
+        "reason": "budget_exhausted",
+        "category": "timeout_budget"
+      },
+      {
+        "hand": null,
+        "seat": 2,
+        "tick": 441,
+        "reason": "runtime_error",
+        "category": "code_error"
+      }
+    ],
+    "rated_ranks": [
+      4,
+      3,
+      4,
+      1
+    ],
+    "runner_version": "rsi-quickjs-2",
+    "protected_seats": []
+  },
+  "training_seats": [
+    0,
+    1,
+    2,
+    3
+  ]
+}
