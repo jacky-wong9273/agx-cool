@@ -5,7 +5,7 @@ import unittest
 from tank.sim import rules as R
 from tank.sim.arena import Arena, SeededSupply, Shell
 from tank.sim.mapgen import orbit, spawn_cells, star_sites
-from tank.sim.tests.util import GO, SKILL, arena, blank, events, park, put, tick
+from tank.sim.tests.util import BOMB, FIRE, GO, SKILL, arena, blank, events, park, put, tick
 
 
 def shell_at(a, target, shooter, damage=1):
@@ -38,6 +38,30 @@ class Damage(unittest.TestCase):
         self.assertEqual((t.hp, t.shield_hp), (3, 2), "guard absorbs first; the shield is untouched")
         self.assertEqual([e["absorbed"] for e in events(a, "shield_block")], [3])
         self.assertEqual((a.tanks[0].damage, a.tanks[2].damage), (2, 1), "damage is counted before absorption")
+
+    def test_a_guard_on_its_last_tick_still_absorbs_shell_and_bomb(self):
+        # S13: damage is applied before the timers of the tick run down.
+        a = arena()
+        t = a.tanks[1]
+        t.effects["spawn_guard"] = 1
+        strike(a, (1, 0, 1))
+        self.assertEqual((t.hp, "spawn_guard" in t.effects), (3, False))
+        strike(a, (1, 0, 1))
+        self.assertEqual(t.hp, 2)
+        a = arena()
+        put(a, 0, 5, 5)
+        put(a, 1, 5, 4)
+        tick(a, {0: [BOMB]}, 19)
+        a.tanks[0].effects["spawn_guard"] = a.tanks[1].effects["spawn_guard"] = 1
+        tick(a)
+        self.assertEqual(len(events(a, "explosion")), 1)
+        self.assertEqual([a.tanks[0].hp, a.tanks[1].hp], [3, 3])
+
+    def test_skills_of_every_seat_resolve_before_any_crew_command(self):
+        # S2.4. Seat 3's skill is logged ahead of seat 0's shot although seat 0 is processed first.
+        a = arena()
+        tick(a, {0: [FIRE], 3: [SKILL]})
+        self.assertEqual([e["type"] for e in events(a) if e["type"] in ("skill", "shot")], ["skill", "shot"])
 
     def test_shield_absorbs_two_points_then_ends(self):
         a = arena()
