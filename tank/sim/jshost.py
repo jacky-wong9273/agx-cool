@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import subprocess
@@ -34,14 +35,30 @@ class JsHost:
             raise HostError(out["host_error"])
         return out
 
-    def load(self, slot: str, file: str | None = None, source: str | None = None, seed: int | None = None,
-             globals: dict | None = None) -> dict:  # fmt: skip
+    @staticmethod
+    def load_msg(slot: str, file: str | None = None, source: str | None = None, seed: int | None = None,
+                 globals: dict | None = None, shared: dict | None = None) -> dict:  # fmt: skip
         msg = {"op": "load", "slot": slot, "seed": seed, "globals": globals}
+        if shared:
+            msg["shared"] = shared
         if source is not None:
             msg["source"] = source
         else:
             msg["file"] = os.path.abspath(file)
-        return self.rpc(msg)
+        return msg
+
+    def load(self, slot: str, **kw) -> dict:
+        return self.rpc(self.load_msg(slot, **kw))
+
+    def put(self, key: str, file: str) -> int:
+        """Keep a float32 file in the host; ``shared={"NAME": key}`` in ``load`` binds it to a context."""
+        return self.rpc({"op": "put", "key": key, "file": os.path.abspath(file)})["length"]
+
+    def forget(self, key: str) -> None:
+        self.rpc({"op": "forget", "key": key})
+
+    def multi(self, ops: list[dict]) -> list[dict]:
+        return self.rpc({"op": "multi", "ops": ops})["results"]
 
     def act(self, slot: str, obs: dict) -> dict:
         return self.rpc({"op": "act", "slot": slot, "obs": obs})
@@ -50,7 +67,9 @@ class JsHost:
         return self.rpc({"op": "batch", "calls": [{"slot": s, "obs": o} for s, o in calls]})["results"]
 
     def call(self, slot: str, fn: str, *args):
-        return self.rpc({"op": "call", "slot": slot, "fn": fn, "args": list(args)})["result"]
+        """Call a global function of the slot. A typed-array result comes back as bytes."""
+        r = self.rpc({"op": "call", "slot": slot, "fn": fn, "args": list(args)})
+        return base64.b64decode(r["b64"]) if "b64" in r else r["result"]
 
     def drop(self, slot: str) -> None:
         self.rpc({"op": "drop", "slot": slot})
@@ -83,11 +102,11 @@ class JsPolicy:
     """One loaded strategy. ``act`` returns the packet; ``last_ms`` is the time the call took."""
 
     def __init__(self, host: JsHost, slot: str, file: str | None = None, source: str | None = None,
-                 seed: int | None = None, globals: dict | None = None):  # fmt: skip
+                 seed: int | None = None, globals: dict | None = None, shared: dict | None = None):  # fmt: skip
         self.host = host
         self.slot = slot
         self.last_ms = 0.0
-        host.load(slot, file=file, source=source, seed=seed, globals=globals)
+        host.load(slot, file=file, source=source, seed=seed, globals=globals, shared=shared)
 
     def act(self, obs: dict):
         r = self.host.act(self.slot, obs)

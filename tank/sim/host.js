@@ -3,8 +3,14 @@
 //   {op:"load", slot, file|source, seed?, globals?}  run the source in a fresh context
 //   {op:"act", slot, obs}                            -> {packet} | {error}, with ms
 //   {op:"batch", calls:[{slot, obs}, ...]}           -> {results:[...]}
-//   {op:"call", slot, fn, args}                      -> {result}   any global function of the slot
+//   {op:"call", slot, fn, args}                      -> {result}   any global function of the slot;
+//                                                       a typed array comes back as {b64, ctor}
+//   {op:"put", key, file}                            keep a float32 file in the host (shared, read-only use)
+//   {op:"bind", slot, shared:{name: key}}            bind `put` arrays to globals of an existing context
+//   {op:"multi", ops:[...]}                          -> {results:[...]}  several requests, one round trip
 //   {op:"drop", slot} / {op:"exit"}
+//
+// `shared: {name: key}` in a load request binds a `put` array to a global of the new context.
 //
 // Every slot is its own vm context, so module state never crosses seats or matches (the
 // official text: "Four independent contexts retain their own state"). Observations are
@@ -17,6 +23,8 @@ const vm = require("vm");
 const readline = require("readline");
 
 const sources = {};
+const scripts = {};
+const shared = {};
 const slots = {};
 
 function mulberry32(a) {
@@ -43,7 +51,13 @@ function load(m) {
     const parse = vm.runInContext("JSON.parse", ctx);
     for (const k of Object.keys(m.globals)) ctx[k] = parse(JSON.stringify(m.globals[k]));
   }
-  new vm.Script(src, { filename: m.file || "source.js" }).runInContext(ctx);
+  if (m.shared) for (const name of Object.keys(m.shared)) ctx[name] = shared[m.shared[name]];
+  let script = m.file !== undefined && m.source === undefined ? scripts[m.file] : undefined;
+  if (!script) {
+    script = new vm.Script(src, { filename: m.file || "source.js" });
+    if (m.file !== undefined && m.source === undefined) scripts[m.file] = script;
+  }
+  script.runInContext(ctx);
   const s = {
     ctx,
     parse: vm.runInContext("JSON.parse", ctx),
@@ -89,8 +103,24 @@ function handle(m) {
       const fn = vm.runInContext(m.fn, s.ctx);
       const args = (m.args || []).map((a) => s.parse(JSON.stringify(a)));
       const r = fn.apply(null, args);
+      if (ArrayBuffer.isView(r)) return { b64: Buffer.from(r.buffer, r.byteOffset, r.byteLength).toString("base64"), ctor: r.constructor.name };
       return { result: r === undefined ? null : r };
     }
+    case "put": {
+      const buf = fs.readFileSync(m.file);
+      shared[m.key] = new Float32Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+      return { ok: true, length: shared[m.key].length };
+    }
+    case "bind": {
+      const ctx = slots[m.slot].ctx;
+      for (const name of Object.keys(m.shared)) ctx[name] = shared[m.shared[name]];
+      return { ok: true };
+    }
+    case "forget":
+      delete shared[m.key];
+      return { ok: true };
+    case "multi":
+      return { results: m.ops.map((x) => { try { return handle(x); } catch (e) { return { host_error: String((e && e.stack) || e) }; } }) };
     case "drop":
       delete slots[m.slot];
       return { ok: true };
