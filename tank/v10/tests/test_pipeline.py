@@ -243,11 +243,16 @@ class Training(unittest.TestCase):
         # stopping and resuming gives the run that never stopped
         self.assertEqual(sha(os.path.join(d, "weights", "latest.bin")), sha(os.path.join(self.dir, "weights", "latest.bin")))
 
-    def test_worker_processes_play_the_same_matches(self):
-        d = os.path.join(self.tmp.name, "d")
-        res = run(self.cfg, d, torch.device("cpu"), workers=2, iterations=1, quiet=True)
-        self.assertEqual(res["iteration"], 1)
-        self.assertEqual(res["last"]["errors"], 0)
+    def test_a_run_with_worker_processes_is_reproducible(self):
+        # results are ordered by seed, not by finishing order; the batch size, and so the set of
+        # matches, depends on the worker count, so only runs with the same count are compared
+        shas = []
+        for name in ("d", "e"):
+            d = os.path.join(self.tmp.name, name)
+            res = run(self.cfg, d, torch.device("cpu"), workers=2, iterations=1, quiet=True)
+            self.assertEqual((res["iteration"], res["last"]["errors"]), (1, 0))
+            shas.append(sha(os.path.join(d, "weights", "latest.bin")))
+        self.assertEqual(shas[0], shas[1])
 
     def test_paired_evaluation_is_seat_balanced_and_reads_untrained_as_untrained(self):
         latest = os.path.join(self.dir, "weights", "latest.bin")
