@@ -1,0 +1,118 @@
+{
+  "account": "MAIN",
+  "key_env": "agx_cool_api_key",
+  "test_key_used": false,
+  "tank_posted": false,
+  "competition_id": "b70f410e-2e0b-5136-8883-2e81f340cb7e",
+  "rules_version": "rsi-poker-4.1",
+  "speech_name": "GUI-MOCK-1",
+  "frozen_head": "faea8d788e3422dd6b4318ba472dc7ca0f22d38a",
+  "authorization": "Jacky GO 13:03 HKT, reaffirmed 13:08 HKT, 2026-11-13. Unchanged policy. No merge.",
+  "build": {
+    "method": "exact byte concatenation of poker/gui_mock1/tables.js then poker/gui_mock1/bot.js",
+    "tables_bytes": 199291,
+    "bot_bytes": 16538,
+    "inserted_bytes": 0,
+    "packaging_difference": "one platform file instead of two source files; no bytes added, removed, or reordered",
+    "external_requires": false,
+    "source_cap_bytes": 4194304
+  },
+  "candidate": {
+    "path": "poker/runscript.js",
+    "sha256": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+    "bytes": 215829,
+    "syntax_check": "node --check passed",
+    "test_policy": "passed on the reviewed split files and on the bundle",
+    "act_json_equal_decisions": "6470/6470",
+    "holdout_eval_equal_to_reviewed": true
+  },
+  "rollback": {
+    "version": 10,
+    "code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "bytes": 1184992,
+    "created_at": "2026-10-26T08:08:42.275352+00:00",
+    "request_id": "c8759a6f-2b67-5591-b7c4-f80c01071563",
+    "notes": "MAIN tip v10 net3_h505000_mbb+96 code_hash 9fb1d1cdee0b6443 Jacky OVERRIDE skip TEST",
+    "source_read_x_request_id": "ccbe6fda689641aba7b7c4b7a2003842",
+    "auto_rollback": false
+  },
+  "precheck": {
+    "me_x_request_id": "b3a5991466f747f6aa850152ca6bff0a",
+    "live_version": 10,
+    "live_code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "versions_x_request_id": "794b6916571d46edba84c29d32d97e3c",
+    "version_numbers": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1],
+    "gui_mock_already_present": false,
+    "submission_check_before_post": {
+      "http": 200,
+      "x_request_id": "5f4ad2a3f366424e8c1d23f5e41fc2b5",
+      "status": "unknown"
+    }
+  },
+  "notes": "MAIN tip GUI-MOCK-1 faea8d788e3422dd6b4318ba472dc7ca0f22d38a Jacky GO 2026-11-13 unchanged policy",
+  "post": {
+    "http": 202,
+    "x_request_id": "3941e7db391f441c8518eb56e2b9a505",
+    "idempotency_key": "feda7ad0-4dce-42ce-abe4-3da96c0be9da",
+    "code": "admission_checking",
+    "code_field_bytes": 18,
+    "status": "checking",
+    "message_en": "The competition strategy is being checked.",
+    "request_id": "54032a7d-033a-5f33-b569-4794dd771868",
+    "source_sha256": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+    "status_url": "/api/v1/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/submission-check?source_sha256=94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8"
+  },
+  "status_polls": [
+    {"http": 200, "x_request_id": "5b693e7ef21a470ca140418cd07e634d", "status": "checking"},
+    {"http": 200, "x_request_id": "21d8b18793ba4094b1b449526524e6f8", "status": "checking"},
+    {"http": 200, "x_request_id": "88fee1a46842416ebdfdadff2d952c01", "status": "passed"}
+  ],
+  "confirm": {
+    "http": 201,
+    "x_request_id": "ea4c3f956f1b4f1eb1bca6a01502a7a7",
+    "idempotency_key": "b85b8d63-f11c-489d-bf92-bb47d2c6d88f",
+    "version": {
+      "number": 11,
+      "code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+      "code_hash_short": "94f279a8c5f8",
+      "created_at": "2026-11-13T05:15:22.159709+00:00"
+    },
+    "entry": {"state": "active", "auto_match": true, "effective": "next_round", "role": null},
+    "as_of": "2026-11-13T05:15:22.211314+00:00",
+    "target_round_start_at": "2026-11-13T05:20:00+00:00",
+    "request_id": "54032a7d-033a-5f33-b569-4794dd771868"
+  },
+  "readback": {
+    "version_source": {
+      "http": 200,
+      "x_request_id": "8e4c570341894192a1560053bbc05379",
+      "number": 11,
+      "code_hash_short": "94f279a8c5f8",
+      "source_sha256": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+      "source_bytes": 215829,
+      "equals_local_runscript": true,
+      "created_at": "2026-11-13T05:15:22.159709+00:00"
+    },
+    "me_competitions": {
+      "http": 200,
+      "x_request_id": "7c3780db79a84ab9936a265d83c2d489",
+      "current_version": {
+        "number": 11,
+        "code_hash_short": "94f279a8c5f8",
+        "created_at": "2026-11-13T05:15:22.159709+00:00"
+      },
+      "assigned_round_still_version_10": true,
+      "assigned_round_code_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+      "next_round_start_at": "2026-11-13T05:20:00+00:00",
+      "tank_current_version": 9,
+      "tank_code_hash_short": "15409f8c0d5f"
+    },
+    "versions_list_x_request_id": "c060dd970b2c48ea83c57e640931728c"
+  },
+  "state": {
+    "built": true,
+    "submitted": true,
+    "live_current_version": 11,
+    "merged": false
+  }
+}

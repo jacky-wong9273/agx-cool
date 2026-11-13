@@ -1,0 +1,113 @@
+{
+  "policy": "GUI-MOCK-1",
+  "frozen_head": "faea8d788e3422dd6b4318ba472dc7ca0f22d38a",
+  "bundle_sha256": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+  "bundle_bytes": 215829,
+  "build": "exact concatenation of poker/gui_mock1/tables.js then poker/gui_mock1/bot.js; no inserted bytes",
+  "equivalence": {
+    "decisions": 6470,
+    "act_json_equal": 6470,
+    "reviewed_eval_equals_bundle_eval": true,
+    "faults": 0
+  },
+  "holdout": {
+    "split": "holdout",
+    "seen": 1283,
+    "parity": {
+      "n": 1283,
+      "hand": 1283,
+      "group": 1283,
+      "made": 1283,
+      "spot": 1283
+    },
+    "faults": 0,
+    "illegal": 0,
+    "agreement": {
+      "overall": 0.8620420888542478,
+      "expected": 0.8647873464121342,
+      "hit": 1106,
+      "n": 1283,
+      "byStreet": {
+        "preflop": {
+          "agreement": 0.8932419196865817,
+          "expected": 0.8895592728341128,
+          "hit": 912,
+          "n": 1021
+        },
+        "flop": {
+          "agreement": 0.8137931034482758,
+          "expected": 0.8318238621755244,
+          "hit": 118,
+          "n": 145
+        },
+        "turn": {
+          "agreement": 0.6829268292682927,
+          "expected": 0.717119499741451,
+          "hit": 56,
+          "n": 82
+        },
+        "river": {
+          "agreement": 0.5714285714285714,
+          "expected": 0.6246825396825396,
+          "hit": 20,
+          "n": 35
+        }
+      }
+    },
+    "locked": {
+      "limp": 0,
+      "openN": 469,
+      "openSizeOk": 118,
+      "openRaise": 118,
+      "sbCall": 0,
+      "sbN": 116,
+      "huFlopBetRate": 1,
+      "huFlopBet": 72,
+      "huFlopN": 72,
+      "huFlopSizeOk": 72,
+      "mwFlopCheckRate": 1,
+      "mwFlopCheck": 15,
+      "mwFlopN": 15,
+      "bbCallShare": 0.5909090909090909,
+      "bbCall": 65,
+      "bbFold": 42,
+      "bbRaise": 3,
+      "bbN": 110,
+      "bbCallGtFold": true
+    },
+    "size": {
+      "openMatch": 0.9322033898305084,
+      "openN": 118,
+      "threeMatch": 0.5416666666666666,
+      "threeN": 24,
+      "threeMeanAbs": 100.5,
+      "huFlopTurnSnap": 0.9454545454545454,
+      "huBetN": 110,
+      "labelInBucket": 75,
+      "raiseMeanAbs": 164.64088397790056,
+      "raiseN": 181
+    }
+  },
+  "baseline": {
+    "n": 1283,
+    "hit": 1106,
+    "preflop": [
+      912,
+      1021
+    ],
+    "flop": [
+      118,
+      145
+    ],
+    "turn": [
+      56,
+      82
+    ],
+    "river": [
+      20,
+      35
+    ],
+    "faults": 0,
+    "illegal": 0
+  }
+}
