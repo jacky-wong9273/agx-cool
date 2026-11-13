@@ -4,7 +4,7 @@
 
 The protocol file is the holdout, the feature ladder, and the 90% full-action bar. It was written before the new training downloads and before the fit. `score` reads discovery jobs only while fitting, then scores the holdout once.
 
-This directory is not a submission. It does not edit `poker/runscript.js`. Do not concatenate it into the live template unless a score file records a pass against that bar.
+The scored result fails that bar: expanded holdout 3950/7838 exact requested actions, original four 912/1813, legality faults 0 on both. This directory is not a bot and it is not a submission. Do not concatenate it into `poker/runscript.js`.
 
 ```bash
 python3 poker/caiduo_rich/measure.py selftest
