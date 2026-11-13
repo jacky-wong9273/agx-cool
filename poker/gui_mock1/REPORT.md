@@ -1,6 +1,6 @@
 # GUI-MOCK-1 fidelity
 
-Speech/name: **GUI-MOCK-1**. Tables and locked rules. No imitator. Not a tip. `poker/runscript.js` is unchanged.
+Speech/name: **GUI-MOCK-1**. Tables and locked rules. No imitator. The policy below is the reviewed head `faea8d788e3422dd6b4318ba472dc7ca0f22d38a`. After Jacky's GO it was concatenated, without a table change, into `poker/runscript.js` and posted to MAIN as version 11.
 
 Package: gui entry `263275f8-5dc2-4e76-a573-e4a9383c68f0`, competition `b70f410e-2e0b-5136-8883-2e81f340cb7e`. 20 official public replays.
 
@@ -62,4 +62,4 @@ Not shipped. Tables-only clears the locked cells and the action-class floors. No
 
 ## Verdict
 
-**Fidelity PASS**, including the corrected turn floor of ≥ 0.60 (holdout turn agreement 0.683). Tip still needs an explicit Jacky tip-go. This branch does not merge to `main` and does not edit live MAIN `poker/runscript.js`.
+**Fidelity PASS**, including the corrected turn floor of ≥ 0.60 (holdout turn agreement 0.683). The same unchanged policy was bundled and is LIVE as MAIN version 11 (`94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8`, 215,829 bytes). This branch does not merge to `main`. Rollback remains version 10. Receipt: `docs/poker/traces/2026-11-13_gui_mock1_submission.json`.

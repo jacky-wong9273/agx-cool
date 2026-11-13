@@ -1,5 +1,13 @@
 # Main shipping log
 
+## 2026-11-13 13:15 HKT — poker MAIN tip GUI-MOCK-1 (version 11)
+
+Poker only. Tank was not edited and was not posted. TEST was not posted. No merge.
+
+- **Why:** Jacky GO at 13:03 HKT, reaffirmed at 13:08 HKT, for the unchanged GUI-MOCK-1 policy at `faea8d788e3422dd6b4318ba472dc7ca0f22d38a`. Poker Expert had reproduced the locked-holdout PASS (1106/1283, faults 0).
+- **What changed:** `poker/runscript.js` is the exact concatenation of `poker/gui_mock1/tables.js` and `poker/gui_mock1/bot.js`. sha256 `94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8`, 215,829 bytes. No inserted bytes and no table refit. Rollback stays MAIN v10, sha256 `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc`, 1,184,992 bytes, version 10. `tank/runscript.js` was not edited.
+- **What posted:** MAIN `agx_cool_api_key` only. POST 202 `admission_checking` (`request_id` `54032a7d-033a-5f33-b569-4794dd771868`, `x-request-id` `3941e7db391f441c8518eb56e2b9a505`, `source_sha256` `94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8`). GET status `passed` (`x-request-id` `88fee1a46842416ebdfdadff2d952c01`). Confirm POST 201 (`x-request-id` `ea4c3f956f1b4f1eb1bca6a01502a7a7`) at `2026-11-13T05:15:22.159709+00:00`, version **11**, `code_hash_short` `94f279a8c5f8`, entry `active`, `effective` `next_round`. Separate `GET /me/competitions` (`7c3780db79a84ab9936a265d83c2d489`) shows poker `current_version` 11. `GET .../versions/11` (`8e4c570341894192a1560053bbc05379`) matches the file, 215,829 bytes. The assigned round stayed version 10. Tank stayed version 9. Receipt: `docs/poker/traces/2026-11-13_gui_mock1_submission.json`.
+
 ## 2026-11-08 12:22 HKT — tank sc1 KEEP (docs only)
 
 Nothing was posted. `tank/runscript.js` stays sha256 `ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf` (17,027 bytes), live tank version 8. `poker/runscript.js` stays sha256 `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc`, live poker version 10. The fresh 46-match window rates 2220 against refit v7 at 2100, and the (v7 − fresh) bound stays below zero. Ledger: `docs/CYCLE_LEDGER.md`. Tank detail: `docs/tank/REPORT.md`. Poker stayed read-only: `docs/poker/traces/2026-11-08_12hkt_readonly.json`.
