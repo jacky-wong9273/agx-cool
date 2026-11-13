@@ -1,0 +1,404 @@
+{
+  "assessment": "no",
+  "question": "Is poker rank-2 財多身子弱 a more useful or easier closed-rule mock target than duckduck because of a ~40% win rate?",
+  "identity": {
+    "display_name": "財多身子弱",
+    "sampled_competition": "poker",
+    "competition_id": "b70f410e-2e0b-5136-8883-2e81f340cb7e",
+    "game_id": "poker",
+    "rules_version": "rsi-poker-4.1",
+    "entry_id": "1793c2a2-0309-4ada-b684-63f7b36033f2",
+    "rank": 2,
+    "rating": 2564.62,
+    "win_rate_percent": 40,
+    "is_mine": false,
+    "leaderboard_request": {
+      "url": "https://agx.cool/api/v1/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/leaderboard?limit=10&offset=0",
+      "x_request_id": "fbd995e429864a4b818e2ba6ae0708d9",
+      "date": "Fri, 13 Nov 2026 10:24:15 GMT",
+      "fetched_at_hkt": "2026-11-13T18:24:15.958235+08:00",
+      "rating_system": "openskill",
+      "settlement": "per_match",
+      "total": 284,
+      "item_keys": [
+        "display_name",
+        "entry_id",
+        "is_mine",
+        "rank",
+        "rating",
+        "win_rate_percent"
+      ]
+    },
+    "same_name_tank_row_not_sampled": {
+      "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+      "entry_id": "d2a6f4d7-7ef0-48cc-8cb2-c652d1d5aad5",
+      "rank": 1,
+      "rating": 4021.55,
+      "win_rate_percent": 29,
+      "x_request_id": "6cb0754a407e4e9baa780b235cb19e20",
+      "date": "Fri, 13 Nov 2026 10:24:13 GMT",
+      "fetched_at_hkt": "2026-11-13T18:24:14.863117+08:00",
+      "total": 305
+    },
+    "exact_name_rows": {
+      "poker": 1,
+      "tank": 1
+    },
+    "near_name_rows": {
+      "poker": 0,
+      "tank": 0
+    },
+    "job_list_has_entry_id": false
+  },
+  "win_rate": {
+    "official_field": "win_rate_percent",
+    "official_integer": 40,
+    "definition": "First-place finishes divided by counted matches; ties for first split the win. Integer percents use half-up, so a displayed 40 is an unrounded percent in [39.5, 40.5).",
+    "definition_sources": [
+      "https://agx.cool/ site UI string uiux.tankScoring / the shared win-rate paragraph in assets/index-CHX6XWHh.js",
+      "https://agx.cool/agent-guide.en.md"
+    ],
+    "games_field_present": false,
+    "wins_numerator_present": false,
+    "denominator_present": false,
+    "time_window_present": false,
+    "recent_public_head": {
+      "k": 84,
+      "n": 200,
+      "p": 0.42,
+      "low": 0.3537348235017175,
+      "high": 0.48928053744521394,
+      "mean_place": 2.75,
+      "place_counts": {
+        "3": 17,
+        "1": 84,
+        "2": 32,
+        "4": 17,
+        "6": 33,
+        "5": 17
+      },
+      "finished_span_utc": [
+        "2026-11-12T01:13:20.584916+00:00",
+        "2026-11-13T10:22:53.854504+00:00"
+      ],
+      "search_total_field": 4416,
+      "pages": 2,
+      "note": "Newest 200 exact-name succeeded rated public matches. This is not the leaderboard denominator. 84/200 = 0.42 would display as 42 under half-up."
+    }
+  },
+  "sample": {
+    "seats": 16,
+    "discovery_jobs": 12,
+    "holdout_jobs": 4,
+    "split": "job id UTF-8 order, indices 0,4,8,12 holdout, locked before training download",
+    "place_counts": {
+      "3": 4,
+      "2": 2,
+      "1": 4,
+      "5": 2,
+      "6": 2,
+      "4": 2
+    },
+    "finished_span_utc": [
+      "2026-11-13T04:52:55.694600+00:00",
+      "2026-11-13T10:22:53.854504+00:00"
+    ],
+    "participants_per_job": 6,
+    "hands_per_export": 240,
+    "selected": [
+      {
+        "job_id": "030bee54-25ce-4eaa-82e6-2d1215bccef6",
+        "seat": 4,
+        "place": 3,
+        "split": "holdout",
+        "split_index": 0,
+        "finished_at": "2026-11-13T09:43:18.871250+00:00",
+        "created_at": "2026-11-13T09:40:15.775803+00:00",
+        "n_participants": 6,
+        "replay_state": "available"
+      },
+      {
+        "job_id": "19893030-539e-4465-ad03-6f5b880ab76e",
+        "seat": 3,
+        "place": 2,
+        "split": "discovery",
+        "split_index": 1,
+        "finished_at": "2026-11-13T07:33:37.256242+00:00",
+        "created_at": "2026-11-13T07:30:12.115882+00:00",
+        "n_participants": 6,
+        "replay_state": "available"
+      },
+      {
+        "job_id": "2015c9b1-4b64-47f0-a7ea-6ddd51e4b102",
+        "seat": 5,
+        "place": 1,
+        "split": "discovery",
+        "split_index": 2,
+        "finished_at": "2026-11-13T09:03:14.537594+00:00",
+        "created_at": "2026-11-13T09:00:13.242313+00:00",
+        "n_participants": 6,
+        "replay_state": "available"
+      },
+      {
+        "job_id": "3c9ba46d-b37d-465a-af45-cafc41fef5e2",
+        "seat": 3,
+        "place": 5,
+        "split": "discovery",
+        "split_index": 3,
+        "finished_at": "2026-11-13T07:13:06.024291+00:00",
+        "created_at": "2026-11-13T07:10:12.565475+00:00",
+        "n_participants": 6,
+        "replay_state": "available"
+      },
+      {
+        "job_id": "437cfc0a-a1df-48f6-9cac-da5224ce5c9e",
+        "seat": 4,
+        "place": 1,
+        "split": "holdout",
+        "split_index": 4,
+        "finished_at": "2026-11-13T10:12:38.279208+00:00",
+        "created_at": "2026-11-13T10:10:13.662107+00:00",
+        "n_participants": 6,
+        "replay_state": "available"
+      },
+      {
+        "job_id": "45e15fc5-c2a2-4d86-ab1b-c8f47b6bec5b",
+        "seat": 2,
+        "place": 6,
+        "split": "discovery",
+        "split_index": 5,
+        "finished_at": "2026-11-13T09:13:20.237676+00:00",
+        "created_at": "2026-11-13T09:10:15.801632+00:00",
+        "n_participants": 6,
+        "replay_state": "available"
+      },
+      {
+        "job_id": "4abc0005-6432-4487-8b4a-ac7cd8688866",
+        "seat": 4,
+        "place": 5,
+        "split": "discovery",
+        "split_index": 6,
+        "finished_at": "2026-11-13T06:43:09.721608+00:00",
+        "created_at": "2026-11-13T06:40:15.699422+00:00",
+        "n_participants": 6,
+        "replay_state": "available"
+      },
+      {
+        "job_id": "5ecfcfc5-d2a6-4a19-8e0d-008238e09fcd",
+        "seat": 0,
+        "place": 3,
+        "split": "discovery",
+        "split_index": 7,
+        "finished_at": "2026-11-13T09:33:02.200454+00:00",
+        "created_at": "2026-11-13T09:30:15.341825+00:00",
+        "n_participants": 6,
+        "replay_state": "available"
+      },
+      {
+        "job_id": "63b30272-66da-46fd-986d-25d28f335a97",
+        "seat": 5,
+        "place": 3,
+        "split": "holdout",
+        "split_index": 8,
+        "finished_at": "2026-11-13T10:22:53.854504+00:00",
+        "created_at": "2026-11-13T10:20:13.895178+00:00",
+        "n_participants": 6,
+        "replay_state": "available"
+      },
+      {
+        "job_id": "6c010872-0ac5-416d-a972-183d6e883291",
+        "seat": 0,
+        "place": 1,
+        "split": "discovery",
+        "split_index": 9,
+        "finished_at": "2026-11-13T09:23:15.860727+00:00",
+        "created_at": "2026-11-13T09:20:12.522076+00:00",
+        "n_participants": 6,
+        "replay_state": "available"
+      },
+      {
+        "job_id": "76c07dc7-1cf6-4704-8abb-a052082d0ba0",
+        "seat": 3,
+        "place": 4,
+        "split": "discovery",
+        "split_index": 10,
+        "finished_at": "2026-11-13T04:52:55.694600+00:00",
+        "created_at": "2026-11-13T04:50:10.275624+00:00",
+        "n_participants": 6,
+        "replay_state": "available"
+      },
+      {
+        "job_id": "7f3f97a1-b946-4f94-8c12-5d2aad5b548c",
+        "seat": 3,
+        "place": 3,
+        "split": "discovery",
+        "split_index": 11,
+        "finished_at": "2026-11-13T08:43:21.339759+00:00",
+        "created_at": "2026-11-13T08:40:13.217978+00:00",
+        "n_participants": 6,
+        "replay_state": "available"
+      },
+      {
+        "job_id": "8008d0e0-739a-4ccd-8225-674d768bdad5",
+        "seat": 0,
+        "place": 2,
+        "split": "holdout",
+        "split_index": 12,
+        "finished_at": "2026-11-13T10:03:09.028053+00:00",
+        "created_at": "2026-11-13T10:00:13.647125+00:00",
+        "n_participants": 6,
+        "replay_state": "available"
+      },
+      {
+        "job_id": "991e36eb-266a-4991-96db-be35a499f400",
+        "seat": 0,
+        "place": 4,
+        "split": "discovery",
+        "split_index": 13,
+        "finished_at": "2026-11-13T09:53:03.133699+00:00",
+        "created_at": "2026-11-13T09:50:11.971734+00:00",
+        "n_participants": 6,
+        "replay_state": "available"
+      },
+      {
+        "job_id": "e0163033-6eed-4096-ace7-c9253c13f051",
+        "seat": 4,
+        "place": 1,
+        "split": "discovery",
+        "split_index": 14,
+        "finished_at": "2026-11-13T08:53:17.885115+00:00",
+        "created_at": "2026-11-13T08:50:12.672812+00:00",
+        "n_participants": 6,
+        "replay_state": "available"
+      },
+      {
+        "job_id": "e7f9341f-92cd-4104-91d0-859380cb27d1",
+        "seat": 3,
+        "place": 6,
+        "split": "discovery",
+        "split_index": 15,
+        "finished_at": "2026-11-13T07:43:26.517177+00:00",
+        "created_at": "2026-11-13T07:40:12.853231+00:00",
+        "n_participants": 6,
+        "replay_state": "available"
+      }
+    ]
+  },
+  "schema_checks": {
+    "schema": "agent-tournament.training-export.v3",
+    "observation_semantics": "recorded_policy_input",
+    "hash_preimage": "sha256 of decision-row bytes between metadata and outcome, newline-terminated; length equals trailer.raw_bytes. The integration guide does not spell this preimage; 16/16 files match the trailer.",
+    "discovery": {
+      "jobs": 12,
+      "hash_ok": 12,
+      "seat_chain_ok": 12,
+      "schema_v3": 12,
+      "rules_4_1": 12,
+      "semantics": 12,
+      "meta_complete_false": 12,
+      "trailer_complete_true": 12,
+      "name_inside": 0,
+      "faults": 0,
+      "decisions": 5743,
+      "player_eq": 5743,
+      "chair_eq": 977,
+      "own_cards_2": 5743,
+      "opp_cards": 0,
+      "mismatch": 182,
+      "allin_req": 182,
+      "allin_applied_raise": 182
+    },
+    "holdout": {
+      "jobs": 4,
+      "hash_ok": 4,
+      "seat_chain_ok": 4,
+      "schema_v3": 4,
+      "rules_4_1": 4,
+      "semantics": 4,
+      "meta_complete_false": 4,
+      "trailer_complete_true": 4,
+      "name_inside": 0,
+      "faults": 0,
+      "decisions": 1813,
+      "player_eq": 1813,
+      "chair_eq": 286,
+      "own_cards_2": 1813,
+      "opp_cards": 0,
+      "mismatch": 48,
+      "allin_req": 48,
+      "allin_applied_raise": 48
+    }
+  },
+  "rules_scored_once_on_holdout": {
+    "features": [
+      "street",
+      "facing=(toCall>0)",
+      "me.position"
+    ],
+    "type_global_predict": "raise",
+    "discovery_rates": {
+      "type_global_hit": 0.45794880724360093,
+      "type_cell_hit": 0.5533693191711649,
+      "full_cell_hit": 0.3360612920076615,
+      "in_type_closed": 0.033432004179000524,
+      "in_full_closed": 0.0,
+      "mismatch": 0.03169075396134424
+    },
+    "holdout_rates": {
+      "type_global_hit": 0.4578047435190292,
+      "type_cell_hit": 0.5675675675675675,
+      "full_cell_hit": 0.3612796469939327,
+      "in_type_closed": 0.024269167126309985,
+      "in_full_closed": 0.0,
+      "mismatch": 0.026475455046883617
+    },
+    "discovery_counts": {
+      "type_global": "2630/5743",
+      "type_cell": "3178/5743",
+      "full_cell": "1930/5743",
+      "type_closed_coverage": "192/5743",
+      "full_closed_coverage": "0/5743"
+    },
+    "holdout_counts": {
+      "type_global": "830/1813",
+      "type_cell": "1029/1813",
+      "full_cell": "655/1813",
+      "type_closed_coverage": "44/1813",
+      "full_closed_coverage": "0/1813"
+    },
+    "type_closed_cells_discovery": [
+      {
+        "street": "flop",
+        "facing": "open",
+        "position": "UTG",
+        "n": 86,
+        "type": "raise"
+      },
+      {
+        "street": "turn",
+        "facing": "open",
+        "position": "CO",
+        "n": 50,
+        "type": "raise"
+      },
+      {
+        "street": "flop",
+        "facing": "open",
+        "position": "BTN",
+        "n": 56,
+        "type": "raise"
+      }
+    ],
+    "full_closed_cells_n_at_least_8": 0,
+    "holdout_lift_of_type_cell_over_always_raise": "199/1813"
+  },
+  "limits": [
+    "No entry_id on jobs or in the export. Linkage is exact display name on the public job plus the requested seat.",
+    "Exports relabel display names to Participant 1-6 and seating_id williams-private-relabel-v1.",
+    "observation.me.player matches the export seat; observation.me.seat is the current chair and usually differs.",
+    "No player source hash or version id on the public job or in the projection. rules_version is the game rules.",
+    "Unauthenticated training.jsonl returned 404. Authenticated GET returned the public projection, with no source and no opponent hole cards.",
+    "Public job detail training_seats was an empty list.",
+    "Closed-cell rate is not a learned-policy ceiling."
+  ]
+}

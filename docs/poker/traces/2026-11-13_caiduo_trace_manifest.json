@@ -1,0 +1,92 @@
+{
+  "why": "Hash check for the 16 official public training projections used in the poker rank-2 feasibility note. Raw files stay out of git.",
+  "zip": {
+    "path": "/opt/cursor/artifacts/caiduo_sample.zip",
+    "bytes": 637117,
+    "sha256": "84fb054822b5ccf6ef8c8c8e3d74873ec5789f54457a0638142a24b8f295395c"
+  },
+  "training_files": [
+    {
+      "path": "training/030bee54-25ce-4eaa-82e6-2d1215bccef6_seat4.jsonl",
+      "bytes": 788729,
+      "sha256": "ca3017bab950b6e006c4ead0aef0104c43187f5dd45606bdf24389de86ede955"
+    },
+    {
+      "path": "training/19893030-539e-4465-ad03-6f5b880ab76e_seat3.jsonl",
+      "bytes": 897969,
+      "sha256": "69c675f4354fcbe49217c51eb0727e6e7a4a88bf8d403003a40a829e57a8f9cc"
+    },
+    {
+      "path": "training/2015c9b1-4b64-47f0-a7ea-6ddd51e4b102_seat5.jsonl",
+      "bytes": 799743,
+      "sha256": "3b5587fa8e2d577c6afa6687754be0bb0610772e50b449ccd8b79fe32e73132a"
+    },
+    {
+      "path": "training/3c9ba46d-b37d-465a-af45-cafc41fef5e2_seat3.jsonl",
+      "bytes": 950405,
+      "sha256": "48fe804a51303c707c93bc689d835591d771777b8a4aea4e8f2eab1dc1c9d72a"
+    },
+    {
+      "path": "training/437cfc0a-a1df-48f6-9cac-da5224ce5c9e_seat4.jsonl",
+      "bytes": 838816,
+      "sha256": "fa66d1f0a660ca64b2a05ae5fbe0ccf04f55d741f2fb8be00f8c126245805863"
+    },
+    {
+      "path": "training/45e15fc5-c2a2-4d86-ab1b-c8f47b6bec5b_seat2.jsonl",
+      "bytes": 861349,
+      "sha256": "b711ec04abbafe3b5746d843712f35656eaa98f3c787cdfbd2763a21408ccb4e"
+    },
+    {
+      "path": "training/4abc0005-6432-4487-8b4a-ac7cd8688866_seat4.jsonl",
+      "bytes": 801022,
+      "sha256": "6acadd51342678796861088775f59f4167157355be4fc1c7a97df2c8fe661561"
+    },
+    {
+      "path": "training/5ecfcfc5-d2a6-4a19-8e0d-008238e09fcd_seat0.jsonl",
+      "bytes": 662858,
+      "sha256": "3ecf6c387115935295e1412cec91715dda2cdcf111a306860d83fec1878e6ecb"
+    },
+    {
+      "path": "training/63b30272-66da-46fd-986d-25d28f335a97_seat5.jsonl",
+      "bytes": 743109,
+      "sha256": "6f983f60f38e757259fe98b78aa8c89461e7acc91825ef6eeecaead08dbd37bf"
+    },
+    {
+      "path": "training/6c010872-0ac5-416d-a972-183d6e883291_seat0.jsonl",
+      "bytes": 880384,
+      "sha256": "bf4d9e52a72295218d97e263b97ff8a940dfba939982dcfa891cf5ff662c364b"
+    },
+    {
+      "path": "training/76c07dc7-1cf6-4704-8abb-a052082d0ba0_seat3.jsonl",
+      "bytes": 801559,
+      "sha256": "7dac23ee4ff384052d07ee7077bb48a262c6cac1447dcd6bcf3dff5c71c1726a"
+    },
+    {
+      "path": "training/7f3f97a1-b946-4f94-8c12-5d2aad5b548c_seat3.jsonl",
+      "bytes": 670174,
+      "sha256": "7d40c8a91ffecaed60ad8824b9405860ac2421f11f2a03cd5cf9a96ce749fc39"
+    },
+    {
+      "path": "training/8008d0e0-739a-4ccd-8225-674d768bdad5_seat0.jsonl",
+      "bytes": 771433,
+      "sha256": "d84d053c25612389390e783084bc3577a10676f2f2f2fe8cb06160c4ace0e01d"
+    },
+    {
+      "path": "training/991e36eb-266a-4991-96db-be35a499f400_seat0.jsonl",
+      "bytes": 1012202,
+      "sha256": "bb6eb9ad119c26dcf89f1ea4749650867223b0891ced49f57e43860bcc7ec99a"
+    },
+    {
+      "path": "training/e0163033-6eed-4096-ace7-c9253c13f051_seat4.jsonl",
+      "bytes": 864891,
+      "sha256": "12bcc0ca909d113eb1bbfbd19c8bcea267e8aaf07915e4ee308cc24007f225ff"
+    },
+    {
+      "path": "training/e7f9341f-92cd-4104-91d0-859380cb27d1_seat3.jsonl",
+      "bytes": 977550,
+      "sha256": "720ac4a630e16ac5fde6a93e95a54125136e0b07a9a3dfffd5fb33fe24b99d22"
+    }
+  ],
+  "assessment_md_sha256": "3811654cbbad494924cf69373f181d218bfdd5c4fba1cb0b3276574f0626e27a",
+  "assessment_json_sha256": "3b3d7c0cda06da3e7c16f2f401037c5567462aeea3bd68a54f09abf2db3aade2"
+}

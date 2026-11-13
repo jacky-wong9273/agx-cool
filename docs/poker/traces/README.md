@@ -29,3 +29,5 @@
 Daily consolidate previously used `data/poker/` on `dev`. That path is retired for new runs.
 
 `2026-11-10_08hkt_readonly.json` is the 08:46 HKT read-only snapshot for MAIN v10. It hash-checks one completed export and does not recompute the mbb window. It is not a match dump.
+
+`2026-11-13_caiduo_mock_feasibility.md` is a docs-only feasibility note for the poker rank-2 entry `1793c2a2-0309-4ada-b684-63f7b36033f2` (`財多身子弱`, `win_rate_percent` 40 at 18:24 HKT). It scores a predeclared 12/4 job split and does not add a tip. The 16 training files are not in git; `2026-11-13_caiduo_trace_manifest.json` records their sha256 values.
