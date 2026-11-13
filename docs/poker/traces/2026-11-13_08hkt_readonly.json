@@ -1,0 +1,338 @@
+{
+ "kind": "poker_readonly",
+ "cycle": "2026-11-13 08:00 HKT",
+ "posted": false,
+ "v11_live": false,
+ "w3_reverified": false,
+ "mbb_vpip_recomputed": false,
+ "autonomy": "gated until an initial v11 is verifiably live on MAIN with matching version and code hash. A draft or TEST-only v11 is not activation.",
+ "main_version": {
+  "number": 10,
+  "sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "bytes": 1184992,
+  "equals_runscript": true,
+  "created_at": "2026-10-26T08:08:42.275352+00:00",
+  "opening_x_request_id": "c83a8a842a8340fd9bb9539a9ffe00dd",
+  "opening_fetched_at": "2026-11-13T00:11:01.347491+00:00",
+  "version_id_on_the_sample": "89f7b5cd-ba58-4dba-bb46-ac89de26d070"
+ },
+ "test_version": {
+  "number": 3,
+  "sha256": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+  "bytes": 895553,
+  "created_at": "2026-10-18T16:14:37.529573+00:00",
+  "opening_x_request_id": "49ce77e6ed27482291201739d601baf6",
+  "opening_fetched_at": "2026-11-13T00:11:09.062162+00:00",
+  "version_id_on_the_sample": "a0b47e4f-f1d2-4e4e-8fab-b162dbaac57e"
+ },
+ "v11": {
+  "main_poker": {
+   "http": 404,
+   "x_request_id": "b5f129c3c2d74566983f61bc160ec3f6",
+   "fetched_at": "2026-11-13T00:11:02.637570+00:00"
+  },
+  "test_poker": {
+   "http": 404,
+   "x_request_id": "9604daae3d9c49cfa9a659474779d461",
+   "fetched_at": "2026-11-13T00:11:10.283625+00:00"
+  },
+  "main_tank": {
+   "http": 404,
+   "x_request_id": "f5b527ef606547909b33e6f554d5892e",
+   "fetched_at": "2026-11-13T00:09:47.839590+00:00"
+  },
+  "test_tank": {
+   "http": 404,
+   "x_request_id": "98ef631d121742d09089178d7eac1984",
+   "fetched_at": "2026-11-13T00:11:06.611879+00:00"
+  }
+ },
+ "opening_me": {
+  "rank": 250,
+  "rating": 1226.66,
+  "games": 4271,
+  "win_rate_percent": 28,
+  "queue": {
+   "state": "idle",
+   "pending": 0
+  },
+  "x_request_id": "0f8c8b5c13e04ffd8ccbf309d03fe13c",
+  "fetched_at": "2026-11-13T00:08:49.346028+00:00"
+ },
+ "closing_me": {
+  "rank": 253,
+  "rating": 1203.47,
+  "games": 4276,
+  "win_rate_percent": 28,
+  "version": 10,
+  "code_hash_short": "9fb1d1cdee0b",
+  "queue": {
+   "state": "queued",
+   "pending": 1
+  },
+  "queue_note": "The competitions payload returned queue state queued and pending 1. The assigned job is the platform's next round. This cycle did not submit a poker job.",
+  "round_match_job_id": "99415092-3cc4-479b-a634-6b56ae84c292",
+  "round_match_created_at": "2026-11-13T01:00:02.037662+00:00",
+  "x_request_id": "8bf991ced89f47d5bdd2564e78252dd0",
+  "fetched_at": "2026-11-13T01:00:37.515023+00:00"
+ },
+ "opening_test": {
+  "rank": 258,
+  "rating": 1094.3,
+  "games": 4003,
+  "win_rate_percent": 3,
+  "version": 3,
+  "x_request_id": "ffe6b8169a7242169df5a869f24f626f",
+  "fetched_at": "2026-11-13T00:08:54.679730+00:00"
+ },
+ "closing_test": {
+  "rank": 262,
+  "rating": 1092.32,
+  "games": 4008,
+  "win_rate_percent": 3,
+  "version": 3,
+  "queue": {
+   "state": "queued",
+   "pending": 1
+  },
+  "x_request_id": "cb44b0b9abba4b79a341e47b75198c7d",
+  "fetched_at": "2026-11-13T01:00:38.643509+00:00"
+ },
+ "board": {
+  "fetched_at": "2026-11-13T00:58:24.391972+00:00",
+  "completed_at": "2026-11-13T00:58:34.542686+00:00",
+  "first_page_x_request_id": "73426ba0ccd142f4bcfda9e46f3ded88",
+  "total": 284,
+  "rating_system": "openskill",
+  "settlement": "per_match",
+  "own": {
+   "display_name": "jacky-wong9273",
+   "entry_id": "f92cec8b-0753-4df0-81db-eeace0504d94",
+   "rank": 253,
+   "rating": 1203.47,
+   "win_rate_percent": 28
+  },
+  "test_row": {
+   "display_name": "testing-jw2",
+   "entry_id": "5cd91fb5-33ef-467c-9879-5bdf42edc1aa",
+   "rank": 262,
+   "rating": 1092.32,
+   "win_rate_percent": 3
+  },
+  "top5": [
+   {
+    "display_name": "duckduck",
+    "rank": 1,
+    "rating": 2577.93
+   },
+   {
+    "display_name": "gui",
+    "rank": 2,
+    "rating": 2570.95
+   },
+   {
+    "display_name": "財多身子弱",
+    "rank": 3,
+    "rating": 2465.68
+   },
+   {
+    "display_name": "ha2333ley",
+    "rank": 4,
+    "rating": 2462.23
+   },
+   {
+    "display_name": "廣州市第十六中學",
+    "rank": 5,
+    "rating": 2459.41
+   }
+  ],
+  "fifth": {
+   "display_name": "廣州市第十六中學",
+   "rank": 5,
+   "rating": 2459.41
+  },
+  "gap_own_to_fifth": 1255.94
+ },
+ "main_sample": {
+  "page": {
+   "http": 200,
+   "x_request_id": "7971c71770a94b978b434d261a4bf713",
+   "fetched_at": "2026-11-13T00:58:36.310715+00:00",
+   "total": 4277
+  },
+  "jobs": [
+   {
+    "id": "5a9c7275-7f52-400b-9053-452697388f6c",
+    "created_at": "2026-11-13T00:50:03.285595+00:00",
+    "status": "succeeded",
+    "place": 1,
+    "http": 200,
+    "sha256": "a4cfbd2a718cc17ab1bd40f004f1bb0ea86098fd5ccef704374254a7e34ca849",
+    "bytes": 579486,
+    "x_request_id": "ff65a1cc75be428aafd03adad86781a1",
+    "fetched_at": "2026-11-13T00:58:38.178526+00:00",
+    "seat": 4,
+    "schema": "agent-tournament.training-export.v2",
+    "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+    "fault_rows": 0,
+    "n_decisions": 319,
+    "export_complete": true,
+    "outcome_reason": null,
+    "outcome_faults": null,
+    "speech": [],
+    "replay_url": "https://agx.cool/replay/5a9c7275-7f52-400b-9053-452697388f6c",
+    "source_url": "/api/v1/jobs/5a9c7275-7f52-400b-9053-452697388f6c/training.jsonl"
+   },
+   {
+    "id": "5da418b2-4128-4e66-866b-0376d96231bd",
+    "created_at": "2026-11-13T00:40:03.841464+00:00",
+    "status": "succeeded",
+    "place": 2,
+    "http": 200,
+    "sha256": "74c91d8dd404dde8266408c3edfd9ea5755d038f819c276e8695e5b261ec20f2",
+    "bytes": 729485,
+    "x_request_id": "750674c471484576afadc56faf6c0c89",
+    "fetched_at": "2026-11-13T00:58:40.860490+00:00",
+    "seat": 5,
+    "schema": "agent-tournament.training-export.v2",
+    "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+    "fault_rows": 0,
+    "n_decisions": 377,
+    "export_complete": true,
+    "outcome_reason": null,
+    "outcome_faults": null,
+    "speech": [],
+    "replay_url": "https://agx.cool/replay/5da418b2-4128-4e66-866b-0376d96231bd",
+    "source_url": "/api/v1/jobs/5da418b2-4128-4e66-866b-0376d96231bd/training.jsonl"
+   },
+   {
+    "id": "9dc82f08-2192-4fb2-9898-9234edcb7b42",
+    "created_at": "2026-11-13T00:30:03.375893+00:00",
+    "status": "succeeded",
+    "place": 5,
+    "http": 200,
+    "sha256": "2a47f114cf4edc745d2c17a496dc676b915b9b7aa66983e98125802bf0a533ff",
+    "bytes": 760523,
+    "x_request_id": "48439c05e6a24e65847b05c4cf749a57",
+    "fetched_at": "2026-11-13T00:58:43.721292+00:00",
+    "seat": 2,
+    "schema": "agent-tournament.training-export.v2",
+    "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+    "fault_rows": 0,
+    "n_decisions": 409,
+    "export_complete": true,
+    "outcome_reason": null,
+    "outcome_faults": null,
+    "speech": [],
+    "replay_url": "https://agx.cool/replay/9dc82f08-2192-4fb2-9898-9234edcb7b42",
+    "source_url": "/api/v1/jobs/9dc82f08-2192-4fb2-9898-9234edcb7b42/training.jsonl"
+   },
+   {
+    "id": "6069c34b-b65b-470f-b3d7-d86723d26cce",
+    "created_at": "2026-11-13T00:20:03.336270+00:00",
+    "status": "succeeded",
+    "place": 6,
+    "http": 200,
+    "sha256": "5cd5215d90a918feb4a41bafa70f60a0fae04bc6e296f2dd97702d1ec8df9393",
+    "bytes": 394046,
+    "x_request_id": "a36b6bbbb2b5457d81687a1cff41905f",
+    "fetched_at": "2026-11-13T00:58:45.954008+00:00",
+    "seat": 1,
+    "schema": "agent-tournament.training-export.v2",
+    "source_hash": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "version_id": "89f7b5cd-ba58-4dba-bb46-ac89de26d070",
+    "fault_rows": 0,
+    "n_decisions": 252,
+    "export_complete": true,
+    "outcome_reason": null,
+    "outcome_faults": null,
+    "speech": [],
+    "replay_url": "https://agx.cool/replay/6069c34b-b65b-470f-b3d7-d86723d26cce",
+    "source_url": "/api/v1/jobs/6069c34b-b65b-470f-b3d7-d86723d26cce/training.jsonl"
+   }
+  ]
+ },
+ "test_sample": {
+  "page": {
+   "http": 200,
+   "x_request_id": "192c8b6e6de348ed8713e6c50009c811",
+   "fetched_at": "2026-11-13T00:58:47.830619+00:00",
+   "total": 4009
+  },
+  "jobs": [
+   {
+    "id": "456c5b14-c1ee-4a53-a1a3-1fbbeb8e6dc2",
+    "created_at": "2026-11-13T00:50:03.285595+00:00",
+    "status": "succeeded",
+    "place": 3,
+    "http": 200,
+    "sha256": "72eef29f7c2ca8bfa84d8491b5bc3f75a62eae8bac6497789897ddf4e98f33b9",
+    "bytes": 438910,
+    "x_request_id": "407205c920c6401fb245c5d0b4adc568",
+    "fetched_at": "2026-11-13T00:59:07.264605+00:00",
+    "seat": 5,
+    "schema": "agent-tournament.training-export.v2",
+    "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+    "version_id": "a0b47e4f-f1d2-4e4e-8fab-b162dbaac57e",
+    "fault_rows": 0,
+    "n_decisions": 273,
+    "export_complete": true,
+    "outcome_reason": null,
+    "outcome_faults": null,
+    "speech": [],
+    "replay_url": "https://agx.cool/replay/456c5b14-c1ee-4a53-a1a3-1fbbeb8e6dc2",
+    "source_url": "/api/v1/jobs/456c5b14-c1ee-4a53-a1a3-1fbbeb8e6dc2/training.jsonl"
+   },
+   {
+    "id": "af922d77-ec2c-486f-9275-2517cca95bea",
+    "created_at": "2026-11-13T00:40:03.841464+00:00",
+    "status": "succeeded",
+    "place": 4,
+    "http": 200,
+    "sha256": "84764198d36b3ef357f2972d17ed30421e78b800e2e53f01b6ffbdeeb840155a",
+    "bytes": 413457,
+    "x_request_id": "32928a5339fe4bfc876df2c1f232fa13",
+    "fetched_at": "2026-11-13T00:59:09.326285+00:00",
+    "seat": 1,
+    "schema": "agent-tournament.training-export.v2",
+    "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+    "version_id": "a0b47e4f-f1d2-4e4e-8fab-b162dbaac57e",
+    "fault_rows": 0,
+    "n_decisions": 262,
+    "export_complete": true,
+    "outcome_reason": null,
+    "outcome_faults": null,
+    "speech": [],
+    "replay_url": "https://agx.cool/replay/af922d77-ec2c-486f-9275-2517cca95bea",
+    "source_url": "/api/v1/jobs/af922d77-ec2c-486f-9275-2517cca95bea/training.jsonl"
+   },
+   {
+    "id": "a8c72f07-1432-4b7d-8f7e-8457e0575dfd",
+    "created_at": "2026-11-13T00:30:03.375893+00:00",
+    "status": "succeeded",
+    "place": 2,
+    "http": 200,
+    "sha256": "d86fd629f939d1bfccc92f932969005dfbbceb9f92a2a907979752e060d5f962",
+    "bytes": 466052,
+    "x_request_id": "98ec93aa7254454eb90f2148153f9c21",
+    "fetched_at": "2026-11-13T00:59:11.393766+00:00",
+    "seat": 2,
+    "schema": "agent-tournament.training-export.v2",
+    "source_hash": "799ebfe66d317495881ebbad9913ed82741c9694e50700c5b775be631d1d1c3e",
+    "version_id": "a0b47e4f-f1d2-4e4e-8fab-b162dbaac57e",
+    "fault_rows": 0,
+    "n_decisions": 294,
+    "export_complete": true,
+    "outcome_reason": null,
+    "outcome_faults": null,
+    "speech": [],
+    "replay_url": "https://agx.cool/replay/a8c72f07-1432-4b7d-8f7e-8457e0575dfd",
+    "source_url": "/api/v1/jobs/a8c72f07-1432-4b7d-8f7e-8457e0575dfd/training.jsonl"
+   }
+  ]
+ },
+ "sample_note": "Newest succeeded jobs, mine=true. Source hashes match the live version hashes. Decision fault rows are 0. Schema is agent-tournament.training-export.v2. mbb and VPIP were not recomputed. Training bodies stayed off git."
+}

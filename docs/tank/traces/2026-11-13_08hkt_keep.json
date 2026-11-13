@@ -1,0 +1,1270 @@
+{
+ "kind": "tank_sc45_v9_cycle_keep",
+ "cycle": "2026-11-13 08:00 HKT",
+ "observed_close_utc": "2026-11-13T01:00:37.515023+00:00",
+ "parent_main_at_start": "7e0389b0bf5f7a94c20bd7e8d34b0a04d14c144a",
+ "parent_main_after_the_rate": "7e0389b0bf5f7a94c20bd7e8d34b0a04d14c144a",
+ "parent_moved": false,
+ "rebased": false,
+ "parent_move_note": "origin/main was fetched immediately before the docs commit and was still 7e0389b0bf5f7a94c20bd7e8d34b0a04d14c144a, the silent squash of PR #209. This branch was not rebased.",
+ "rule_lock_commit": "e598fca419d04bab7960ca018b0603c56c3eb726",
+ "rule_lock_file": "docs/tank/traces/2026-11-13_08hkt_rule_lock.json",
+ "decision": "KEEP",
+ "rule_b": "does not fire",
+ "rule_s": "already scored at 00:00 HKT 2026-11-12 and does not fire; not reinvented",
+ "final_assessment_of_the_tip": false,
+ "decided": true,
+ "tip_change": false,
+ "submitted": false,
+ "posted": false,
+ "rollback_submitted": false,
+ "poker_mutation": false,
+ "weight_space": false,
+ "new_design_opened": false,
+ "sc52_invented": false,
+ "seed_registry_edited": false,
+ "stream_reserved_or_consumed_here": false,
+ "consumed_streams_not_reopened": [
+  "85_000_000",
+  "86_000_000",
+  "91_000_000",
+  "92_000_000"
+ ],
+ "runscripts_edited": false,
+ "gate_files_edited": false,
+ "new_locked_gate_file": false,
+ "live_improvement": false,
+ "test_v7_overall": "PASS",
+ "test_v7_main_eligible": true,
+ "test_v7_live_improvement": false,
+ "second_test_window_scorable": true,
+ "why": "This is the sixth post-tip measurement of MAIN sc45 version 9, and the second official live score of TEST sc51 version 7. The rule was locked in docs/tank/traces/2026-11-13_08hkt_rule_lock.json, commit e598fca419d04bab7960ca018b0603c56c3eb726, before this cycle's fresh-window training bodies were downloaded and before tank.scripted.live ran. The new MAIN window is 96 hash-verified jobs, ordinals 462-557, e35c59bb-21a2-44d3-b8a4-380c164102fa at 2026-11-12T16:10:10.186634Z through a57c51b1-b1c2-479b-8c14-e5fdff84244f at 2026-11-13T00:05:05.542889Z. It includes the 12 jobs the 00hkt cycle hashed after its freeze, ordinals 462-473, through f0bc7eca. Those 12 file sha256 values match on the MAIN account. Ordinals 365-461 and the already-scored 97 from be8885ee through 3f893e16 were not put back. Every export source is 15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9, speech is sc45, version id is 03231d23-ffa2-44e5-bf8b-d2dca5f4105e, decision faults are 0, and our outcome faults are 0. The isolated point rating is 2420 against refit v7 at 2120. The point is above refit v7. The one-sided 90% lower bound of (v7 - fresh) is -730 on seed 7 and -770 on seed 11. n is at least 50, the point is above refit v7, and both bounds are below 0, so Rule B does not fire. KEEP. Rule S was already scored at 00hkt 2026-11-12 on ce497e76 through dfa3f946, n = 173, and it does not fire. This cycle does not invent a new Rule S and does not treat this KEEP as a second final assessment. The second live TEST sc51 version 7 window is 96 jobs. G0 PASS, G1 PASS, G2 PASS, G3 PASS. Overall PASS and MAIN-eligible. The reverse bounds of (TEST - MAIN) are -260 and -330, so live_improvement is false. This cycle does not tip. A KEEP is not a live benefit. Offline S+ on consumed stream 86_000_000 is not a live benefit.",
+ "what": "Docs only. tank/runscript.js and poker/runscript.js were not edited. The locked sc45, sc43, and sc35 gate files were not edited. No new locked MAIN-candidate gate file was written. SEED_REGISTRY.json was not edited. MAIN and TEST were not tipped. No rollback was submitted. No dig was opened. No confirmatory stream was reserved or consumed. sc52 was not invented. Open pull requests were left open, including poker C1p #208 and W3 snapshot #202. Closed levers stay closed. Poker stayed read-only. v11 is not live. The second TEST window is PASS and MAIN-eligible with live_improvement false, and this PR stops for PA independent exact-tip review.",
+ "rule": {
+  "locked_before_the_rate": true,
+  "locked_before_fresh_window_training_download": true,
+  "lock_commit": "e598fca419d04bab7960ca018b0603c56c3eb726",
+  "locked_at_utc": "2026-11-13T00:15:43Z",
+  "fired": false,
+  "rule_b": "does not fire",
+  "rule_s": "already scored at 00:00 HKT 2026-11-12; not reinvented; this KEEP is not a second final assessment",
+  "clauses": {
+   "hash_or_fault_or_fallback_or_timeout": false,
+   "n_at_least_50": true,
+   "point_below_refit_v7": false,
+   "v7_minus_fresh_lb_above_0_both_seeds": false,
+   "rule_s_reinvented": false
+  },
+  "after_freeze_included_in_the_hash_clause": true,
+  "after_freeze_included_in_the_bootstrap": false,
+  "point_note": "The isolated point 2420 is above refit v7 2120. Rule B requires the point to be below refit v7 and the one-sided 90% lower bound of (v7 - fresh) to be above 0 on both seeds. The bounds are -730 and -770, so Rule B does not fire."
+ },
+ "fresh_window": {
+  "lo_exclusive_anchor": "43199d80-33db-42bd-90e9-b7cdb70a8824",
+  "anchor_created_at": "2026-11-12T16:05:07.118531+00:00",
+  "first_id": "e35c59bb-21a2-44d3-b8a4-380c164102fa",
+  "first_created_at": "2026-11-12T16:10:10.186634+00:00",
+  "hi_inclusive": "2026-11-13T00:05:05.542889+00:00",
+  "last_id": "a57c51b1-b1c2-479b-8c14-e5fdff84244f",
+  "n_succeeded_in_rate": 96,
+  "ordinals_in_rate": [
+   462,
+   557
+  ],
+  "ordinal_meaning": "sc45 version 9 series. Ordinals 462-473 are the 00hkt after-freeze tail, inside this bootstrap. Ordinals 474-557 are the jobs new to this cycle. The already-scored ordinals 365-461 stay out.",
+  "includes_00hkt_after_freeze_12": true,
+  "prior_12_file_sha_match": true,
+  "tail_check_all_true": true,
+  "already_scored_97_excluded": "be8885ee-3838-4b2c-8a8c-105f9f95b510 through 3f893e16-6b94-4880-a685-ab7e4401adb1",
+  "ordinals_365_through_461_excluded": true,
+  "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+  "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+  "speech": [
+   "sc45"
+  ],
+  "repairSteps": 16,
+  "dodge": 0,
+  "places": {
+   "1": 24,
+   "2": 26,
+   "3": 24,
+   "4": 22
+  },
+  "mean_place": 2.4583333333333335,
+  "mean_place_fraction": "236/96",
+  "endings": {
+   "last_standing": 44,
+   "time_limit": 52
+  },
+  "longest_succeeded_gap_seconds": 322.119643,
+  "gap_endpoints": [
+   "d02b1e9c-9876-4321-a490-874c26704a78",
+   "c7bebf6c-d242-4c99-a846-ecc2da51bdc3"
+  ],
+  "gap_over_360_seconds": false,
+  "seat_disagrees": 0,
+  "secret_hit": 0,
+  "decision_faults": 0,
+  "our_outcome_faults": 0,
+  "bad": [],
+  "snapshot_page_x_request_id": "5366fdcb0ba742488ef814855d305078",
+  "snapshot_marked_at_utc": "2026-11-13T00:11:14.149802+00:00",
+  "snapshot_page_total": 8536,
+  "matches_file": "docs/tank/traces/2026-11-13_08hkt_sc45_matches.jsonl",
+  "matches_sha256": "090838878c7442afabbae22e6f7bfad9d346c8c8bffe14fc3a6c4ebd5cfce7f5"
+ },
+ "rate": {
+  "module": "tank.scripted.live",
+  "module_commit": "33e3171002a154a945d362228be1a3d98d2f07d5",
+  "live_py_sha256": "722b57e5e4e644de57ab637b98dd9a42fd760f4ec41a841c9d4f7023dfc11268",
+  "live_py_diff_vs_that_commit": "empty",
+  "wrapper_matched_live_rate_on_the_forward_bound": true,
+  "replay_of_stored_00hkt": {
+   "career_jobs": 1980,
+   "pairs": 11879,
+   "scale_s": 1350.0,
+   "v7": 2130.0,
+   "fresh": 2330.0,
+   "n_fresh": 97,
+   "n_v7": 50,
+   "mean_place_v7": 2.38,
+   "7": {
+    "lb90_fresh_minus_v7": -250.0,
+    "lb90_v7_minus_fresh": -680.0
+   },
+   "11": {
+    "lb90_fresh_minus_v7": -290.0,
+    "lb90_v7_minus_fresh": -670.0
+   }
+  },
+  "replay_note": "Replaying the stored 00hkt board and 1,980 jobs returns s = 1350, v7 2130, fresh 2330, and the CLI lower bound of (fresh - v7) at -250 on seed 7 and -290 on seed 11, which matches the published 00hkt CLI note. The reverse bounds are -680 and -670.",
+  "career_jobs": 2076,
+  "pairs": 12455,
+  "scale_s": 1300.0,
+  "v7_block": {
+   "n": 50,
+   "display_name": "jacky-wong9273",
+   "lo_inclusive": "b2f7cad3",
+   "lo_created_at": "2026-11-06T00:55:03.223805Z",
+   "last_id": "6d317fa3",
+   "last_created_at": "2026-11-06T05:00:03.028690Z",
+   "hi_exclusive_id": "a43808fe-c163-434e-9aea-5317b17b9e72",
+   "hi_exclusive_created_at": "2026-11-06T05:05:03.030117Z",
+   "bound": "lo <= created_at < hi, datetime compare"
+  },
+  "board_frozen_at": "2026-11-13T00:41:36.677790+00:00",
+  "board_completed_at": "2026-11-13T00:41:48.910959+00:00",
+  "board_first_page_x_request_id": "04fd44036dfe424a9cd408b48718d911",
+  "board_frozen_after_export_pull_and_before_bootstrap": true,
+  "board_total": 304,
+  "bootstraps": 300,
+  "seeds": [
+   7,
+   11
+  ],
+  "draw_order": "v7 then the new window, created_at ascending",
+  "public_newest_1000_not_the_match_source": true,
+  "game5000_not_used": true,
+  "seed7": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1630.0,
+     2600.0
+    ]
+   },
+   "fresh": {
+    "n": 96,
+    "mean_place": 2.4583333333333335,
+    "rating": 2420.0,
+    "ci90": [
+     2070.0,
+     2720.0
+    ]
+   },
+   "lb90_v7_minus_fresh": -730.0,
+   "lb90_fresh_minus_v7": -160.0
+  },
+  "seed11": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1610.0,
+     2600.0
+    ]
+   },
+   "fresh": {
+    "n": 96,
+    "mean_place": 2.4583333333333335,
+    "rating": 2420.0,
+    "ci90": [
+     2090.0,
+     2740.0
+    ]
+   },
+   "lb90_v7_minus_fresh": -770.0,
+   "lb90_fresh_minus_v7": -150.0
+  },
+  "decision_bound": "(v7 - fresh)",
+  "cli_bound_is_fresh_minus_v7": true,
+  "rate_jobs_file": "docs/tank/traces/2026-11-13_08hkt_rate_jobs.json",
+  "rate_jobs_sha256": "b7d0f0120b9fa8cc6fb61014cefdb91f6a9734735d8daad250c380f1da8761eb",
+  "rate_jobs_n": 2076,
+  "board_file": "docs/tank/traces/2026-11-13_08hkt_board.json",
+  "board_sha256": "162589a84487061781fa450e8a369d9ae7c561b46f3c5eb6e7be46b2afc4477a"
+ },
+ "sensitivity": {
+  "not_the_decision": true,
+  "s_1000": {
+   "7": {
+    "v7": {
+     "n": 50,
+     "mean_place": 2.38,
+     "rating": 2070.0,
+     "ci90": [
+      1680.0,
+      2450.0
+     ]
+    },
+    "fresh": {
+     "n": 96,
+     "mean_place": 2.4583333333333335,
+     "rating": 2410.0,
+     "ci90": [
+      2140.0,
+      2640.0
+     ]
+    },
+    "lb90_v7_minus_fresh": -660.0,
+    "lb90_fresh_minus_v7": -20.0
+   },
+   "11": {
+    "v7": {
+     "n": 50,
+     "mean_place": 2.38,
+     "rating": 2070.0,
+     "ci90": [
+      1670.0,
+      2450.0
+     ]
+    },
+    "fresh": {
+     "n": 96,
+     "mean_place": 2.4583333333333335,
+     "rating": 2410.0,
+     "ci90": [
+      2150.0,
+      2650.0
+     ]
+    },
+    "lb90_v7_minus_fresh": -700.0,
+    "lb90_fresh_minus_v7": -10.0
+   }
+  },
+  "hold_2130": {
+   "7": {
+    "lb90_2130_minus_fresh": -530.0,
+    "at_or_above_2130": 280,
+    "n_samples": 300,
+    "fresh_rating": 2420.0
+   },
+   "11": {
+    "lb90_2130_minus_fresh": -550.0,
+    "at_or_above_2130": 283,
+    "n_samples": 300,
+    "fresh_rating": 2420.0
+   }
+  },
+  "hold_note": "The 2130 hold and the s = 1000 bounds are not the decision statistic.",
+  "four_block": {
+   "7": {
+    "v7": {
+     "n": 50,
+     "mean_place": 2.38,
+     "rating": 2120.0,
+     "ci90": [
+      1660.0,
+      2620.0
+     ]
+    },
+    "first50": {
+     "n": 50,
+     "mean_place": 1.74,
+     "rating": 3600.0,
+     "ci90": [
+      3070.0,
+      4140.0
+     ]
+    },
+    "sc1_all": {
+     "n": 1394,
+     "mean_place": 2.4985652797704447,
+     "rating": 2320.0,
+     "ci90": [
+      2250.0,
+      2410.0
+     ]
+    },
+    "fresh": {
+     "n": 96,
+     "mean_place": 2.4583333333333335,
+     "rating": 2420.0,
+     "ci90": [
+      2130.0,
+      2810.0
+     ]
+    },
+    "lb90_sc1_all_minus_v7": -170.0
+   },
+   "11": {
+    "v7": {
+     "n": 50,
+     "mean_place": 2.38,
+     "rating": 2120.0,
+     "ci90": [
+      1550.0,
+      2620.0
+     ]
+    },
+    "first50": {
+     "n": 50,
+     "mean_place": 1.74,
+     "rating": 3600.0,
+     "ci90": [
+      3150.0,
+      4170.0
+     ]
+    },
+    "sc1_all": {
+     "n": 1394,
+     "mean_place": 2.4985652797704447,
+     "rating": 2320.0,
+     "ci90": [
+      2240.0,
+      2390.0
+     ]
+    },
+    "fresh": {
+     "n": 96,
+     "mean_place": 2.4583333333333335,
+     "rating": 2420.0,
+     "ci90": [
+      2100.0,
+      2770.0
+     ]
+    },
+    "lb90_sc1_all_minus_v7": -170.0
+   }
+  },
+  "four_block_note": "Full sc1 career is a43808fe through c3a35b49, n = 1394, mean place 2.4985652797704447. This board's first 50 of that span have mean place 1.74 and rate 3600. The recorded first-50 gate stays v7 2120 versus sc1 3200. An eight-hour subset does not replace it.",
+  "duplicate_name_drop": {
+   "7": {
+    "v7": {
+     "n": 44,
+     "mean_place": 2.4318181818181817,
+     "rating": 2060.0,
+     "ci90": [
+      1510.0,
+      2580.0
+     ]
+    },
+    "fresh": {
+     "n": 95,
+     "mean_place": 2.463157894736842,
+     "rating": 2420.0,
+     "ci90": [
+      2090.0,
+      2750.0
+     ]
+    },
+    "lb90_v7_minus_fresh": -850.0,
+    "lb90_fresh_minus_v7": -170.0
+   },
+   "11": {
+    "v7": {
+     "n": 44,
+     "mean_place": 2.4318181818181817,
+     "rating": 2060.0,
+     "ci90": [
+      1510.0,
+      2610.0
+     ]
+    },
+    "fresh": {
+     "n": 95,
+     "mean_place": 2.463157894736842,
+     "rating": 2420.0,
+     "ci90": [
+      2050.0,
+      2700.0
+     ]
+    },
+    "lb90_v7_minus_fresh": -830.0,
+    "lb90_fresh_minus_v7": -180.0
+   }
+  },
+  "duplicate_names": [
+   "test1",
+   "test2",
+   "Kenny && DSH",
+   "baseline"
+  ],
+  "duplicate_ratings": {
+   "test1": [
+    2962.49,
+    1476.29
+   ],
+   "test2": [
+    2125.65,
+    1422.22
+   ],
+   "Kenny && DSH": [
+    1855.36,
+    1000.0
+   ],
+   "baseline": [
+    3005.23,
+    211.31
+   ]
+  },
+  "duplicate_dropped_v7": 6,
+  "duplicate_dropped_fresh": 1,
+  "duplicate_fresh_job": {
+   "id": "1ec4f248-7c7b-45ea-8706-51b0d96ac704",
+   "place": 2,
+   "opponent_display_name": "test2"
+  },
+  "duplicate_note": "Last-write-wins on duplicate display names is the decision. Dropping the duplicate-name matches is sensitivity only. The decision keeps the matches. Bounds stay below 0."
+ },
+ "informational_cumulative": {
+  "label": "monitoring only",
+  "not_rule_s": true,
+  "not_a_second_final_assessment": true,
+  "sc1_reference": {
+   "n": 200,
+   "first_id": "36cb4e24",
+   "first_created_at": "2026-11-10T09:05:08.049513Z",
+   "last_id": "c3a35b49",
+   "last_created_at": "2026-11-11T01:40:06.761458Z",
+   "mean_place": 2.515,
+   "membership_replaced": false
+  },
+  "prior_cumulative_through_43199d80_n": 461,
+  "n": 557,
+  "added_once": 96,
+  "tail_not_added_twice": true,
+  "first_id": "ce497e76",
+  "last_id": "a57c51b1-b1c2-479b-8c14-e5fdff84244f",
+  "places": {
+   "1": 136,
+   "2": 134,
+   "3": 156,
+   "4": 131
+  },
+  "mean_place": 2.5062836624775584,
+  "seed7": {
+   "sc1": {
+    "n": 200,
+    "mean_place": 2.515,
+    "rating": 2300.0,
+    "ci90": [
+     2060.0,
+     2540.0
+    ]
+   },
+   "cumulative": {
+    "n": 557,
+    "mean_place": 2.5062836624775584,
+    "rating": 2370.0,
+    "ci90": [
+     2240.0,
+     2480.0
+    ]
+   },
+   "lb90_sc1_minus_cumulative": -250.0,
+   "lb90_cumulative_minus_sc1": -140.0
+  },
+  "seed11": {
+   "sc1": {
+    "n": 200,
+    "mean_place": 2.515,
+    "rating": 2300.0,
+    "ci90": [
+     2070.0,
+     2520.0
+    ]
+   },
+   "cumulative": {
+    "n": 557,
+    "mean_place": 2.5062836624775584,
+    "rating": 2370.0,
+    "ci90": [
+     2230.0,
+     2510.0
+    ]
+   },
+   "lb90_sc1_minus_cumulative": -270.0,
+   "lb90_cumulative_minus_sc1": -150.0
+  }
+ },
+ "g2": {
+  "order": "newest-first; MAIN sc45 drawn before TEST sc51",
+  "scale": "MAIN career s = 1300 from 2,076 jobs; TEST jobs were not passed to fit_scale",
+  "trim": "none",
+  "shared_ids_once_per_block": 9,
+  "seed7": {
+   "main": {
+    "n": 96,
+    "mean_place": 2.4583333333333335,
+    "rating": 2420.0,
+    "ci90": [
+     2080.0,
+     2750.0
+    ]
+   },
+   "test": {
+    "n": 96,
+    "mean_place": 2.4166666666666665,
+    "rating": 2500.0,
+    "ci90": [
+     2160.0,
+     2830.0
+    ]
+   },
+   "lb90_main_minus_test": -410.0,
+   "lb90_test_minus_main": -260.0
+  },
+  "seed11": {
+   "main": {
+    "n": 96,
+    "mean_place": 2.4583333333333335,
+    "rating": 2420.0,
+    "ci90": [
+     2120.0,
+     2740.0
+    ]
+   },
+   "test": {
+    "n": 96,
+    "mean_place": 2.4166666666666665,
+    "rating": 2500.0,
+    "ci90": [
+     2170.0,
+     2830.0
+    ]
+   },
+   "lb90_main_minus_test": -400.0,
+   "lb90_test_minus_main": -330.0
+  },
+  "verdict": "PASS",
+  "live_improvement": false
+ },
+ "g3": {
+  "seed7": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1630.0,
+     2600.0
+    ]
+   },
+   "test": {
+    "n": 96,
+    "mean_place": 2.4166666666666665,
+    "rating": 2500.0,
+    "ci90": [
+     2180.0,
+     2850.0
+    ]
+   },
+   "lb90_v7_minus_test": -890.0,
+   "lb90_test_minus_v7": -60.0
+  },
+  "seed11": {
+   "v7": {
+    "n": 50,
+    "mean_place": 2.38,
+    "rating": 2120.0,
+    "ci90": [
+     1610.0,
+     2600.0
+    ]
+   },
+   "test": {
+    "n": 96,
+    "mean_place": 2.4166666666666665,
+    "rating": 2500.0,
+    "ci90": [
+     2190.0,
+     2840.0
+    ]
+   },
+   "lb90_v7_minus_test": -860.0,
+   "lb90_test_minus_v7": -90.0
+  },
+  "verdict": "PASS",
+  "concern": false
+ },
+ "learning": {
+  "early_naked_main": "18/96",
+  "early_naked_test": "19/96",
+  "skillCd_zero_on_those_deaths": 0,
+  "ready_cast_visits_main": 17,
+  "ready_cast_visits_test": 23,
+  "ready_cast_deaths": 0,
+  "clean_split": false,
+  "repair_main": 183,
+  "repair_test": 112,
+  "stars_main": 474,
+  "stars_test": 583,
+  "paired_n": 9,
+  "paired_repair_main_test": [
+   9,
+   13
+  ],
+  "paired_stars_main_test": [
+   42,
+   58
+  ],
+  "paired_place_sum_main_test": [
+   26,
+   22
+  ],
+  "kit_visible_hp2_main_test": [
+   4526,
+   6682
+  ],
+  "hypothesis": "repairSteps 8 may refuse some kit routes that 16 still takes. The equal-n repair total still goes that way (183 against 112) and TEST sees more kits at hp <= 2. The nine shared matches go the other way on repair, stars, and place. Seats differ on every shared match. n = 9 is small. No new lever.",
+  "place4_still_undercollects": true,
+  "repairSteps_8_to_4": "stays closed",
+  "offline_s_plus_not_a_live_benefit": true,
+  "detail": "docs/tank/traces/2026-11-13_08hkt_weak_rounds.md"
+ },
+ "opponent_only_faults_inside_windows": [
+  {
+   "acct": "main",
+   "id": "7ceffe0d-9590-4a33-9615-034cb8b938fd",
+   "seat": 1,
+   "place": 4,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    8
+   ]
+  },
+  {
+   "acct": "main",
+   "id": "2c9e83ea-b2b7-4523-95f0-109541c609b5",
+   "seat": 2,
+   "place": 1,
+   "outcome_faults": [
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "acct": "main",
+   "id": "bbf2e65e-939e-4c4b-aac5-e9ba6cdad63f",
+   "seat": 2,
+   "place": 2,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    54
+   ]
+  },
+  {
+   "acct": "main",
+   "id": "c480db62-1cd3-4bda-adfb-2c22b7d6705f",
+   "seat": 3,
+   "place": 2,
+   "outcome_faults": [
+    6,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "acct": "main",
+   "id": "eba8ea42-234a-4c94-9d34-19d767583963",
+   "seat": 1,
+   "place": 4,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    49
+   ]
+  },
+  {
+   "acct": "main",
+   "id": "c27d0344-d3a7-4ef1-aac5-685677007f1a",
+   "seat": 2,
+   "place": 2,
+   "outcome_faults": [
+    0,
+    5,
+    0,
+    0
+   ]
+  },
+  {
+   "acct": "test",
+   "id": "eba8ea42-234a-4c94-9d34-19d767583963",
+   "seat": 0,
+   "place": 2,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    49
+   ]
+  }
+ ],
+ "after_freeze_hash_clause": {
+  "in_bootstrap": false,
+  "in_career": false,
+  "main_page": {
+   "meta": {
+    "http": 200,
+    "x_request_id": "fbe8a3f94f9146a788824164864ffc8a",
+    "date": "Fri, 13 Nov 2026 00:38:33 GMT",
+    "fetched_at": "2026-11-13T00:38:37.117749+00:00",
+    "bytes": 83644
+   },
+   "total": 8541,
+   "n": 100,
+   "newest": "153d614f-0c6a-4cd4-8302-5b7c86cc3a51",
+   "newest_status": "succeeded",
+   "newest_created": "2026-11-13T00:35:05.469039+00:00"
+  },
+  "test_page": {
+   "meta": {
+    "http": 200,
+    "x_request_id": "0a550dc7c8e145a285cc35dd36ef54ff",
+    "date": "Fri, 13 Nov 2026 00:38:37 GMT",
+    "fetched_at": "2026-11-13T00:38:44.913360+00:00",
+    "bytes": 83242
+   },
+   "total": 8288,
+   "n": 100,
+   "newest": "153d614f-0c6a-4cd4-8302-5b7c86cc3a51",
+   "newest_status": "succeeded",
+   "newest_created": "2026-11-13T00:35:05.469039+00:00"
+  },
+  "items": [
+   {
+    "id": "153d614f-0c6a-4cd4-8302-5b7c86cc3a51",
+    "created_at": "2026-11-13T00:35:05.469039+00:00",
+    "status": "succeeded",
+    "acct": "main",
+    "sha256": "735b7359496a7cff7fccbcc0fc50a5f90dcaa224c152266d7639dea8d817f18e",
+    "bytes": 308572,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "seat": 0,
+    "speech": [
+     "sc45"
+    ],
+    "fault_rows": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "reason": "time_limit",
+    "place": 4,
+    "x_request_id": "b1de35d9eb7c4ef2a7eaa07767acbdbb",
+    "fetched_at": "2026-11-13T00:38:46.600320+00:00"
+   },
+   {
+    "id": "182ae3fd-ff37-4276-b0d3-45aa255bdcf5",
+    "created_at": "2026-11-13T00:30:10.581742+00:00",
+    "status": "succeeded",
+    "acct": "main",
+    "sha256": "adadb8e416fbd93ad174845080e0dc4f64c11d6e461f01133020391172b93bc0",
+    "bytes": 311195,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "seat": 1,
+    "speech": [
+     "sc45"
+    ],
+    "fault_rows": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "reason": "last_standing",
+    "place": 1,
+    "x_request_id": "623925440087454d818cbc42a94ca27d",
+    "fetched_at": "2026-11-13T00:38:48.842213+00:00"
+   },
+   {
+    "id": "995a7dca-d273-43ac-b83e-200a138557d4",
+    "created_at": "2026-11-13T00:25:05.588232+00:00",
+    "status": "succeeded",
+    "acct": "main",
+    "sha256": "8b24835b4ebcb91adeb83b53c530c5873944c7fb0dc4a9fb9ca5f9ae7dd0a948",
+    "bytes": 359648,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "seat": 3,
+    "speech": [
+     "sc45"
+    ],
+    "fault_rows": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "reason": "time_limit",
+    "place": 4,
+    "x_request_id": "1cc68deb0b284dbf8a81924c4157eed0",
+    "fetched_at": "2026-11-13T00:38:51.306367+00:00"
+   },
+   {
+    "id": "17ee6660-e28f-4d59-8fde-e3f160037cd8",
+    "created_at": "2026-11-13T00:20:09.924252+00:00",
+    "status": "succeeded",
+    "acct": "main",
+    "sha256": "669c8a86086ce7feaeaef455c0debe44ec19f33071167d8320cf5dba484931e1",
+    "bytes": 223381,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "seat": 1,
+    "speech": [
+     "sc45"
+    ],
+    "fault_rows": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "reason": "last_standing",
+    "place": 4,
+    "x_request_id": "21521d7f68724ccbb6dd6cf609903754",
+    "fetched_at": "2026-11-13T00:38:53.418105+00:00"
+   },
+   {
+    "id": "35d1485e-108c-49cd-bfcf-e4ba39301f1a",
+    "created_at": "2026-11-13T00:15:06.059220+00:00",
+    "status": "succeeded",
+    "acct": "main",
+    "sha256": "721d950ad4b1d187c4288734584aebebe3931192bfad6a9363e86d41b4cd8203",
+    "bytes": 278402,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "seat": 3,
+    "speech": [
+     "sc45"
+    ],
+    "fault_rows": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "reason": "time_limit",
+    "place": 3,
+    "x_request_id": "137fd74218cb42999eab1ec20fe58df2",
+    "fetched_at": "2026-11-13T00:38:55.673961+00:00"
+   },
+   {
+    "id": "bd6dea95-be44-47db-b2c9-e23c921a07b7",
+    "created_at": "2026-11-13T00:10:10.654163+00:00",
+    "status": "succeeded",
+    "acct": "main",
+    "sha256": "6470dd46aae30f3fbdb1d8b21f53bc62e6d1f945cac8d07eb04e18468a0a4e6a",
+    "bytes": 244597,
+    "source_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+    "seat": 3,
+    "speech": [
+     "sc45"
+    ],
+    "fault_rows": 0,
+    "outcome_faults": [
+     0,
+     20,
+     0,
+     0
+    ],
+    "reason": "time_limit",
+    "place": 3,
+    "x_request_id": "85c410ed1e7b4afdbb558e7fd0251da1",
+    "fetched_at": "2026-11-13T00:38:57.513524+00:00"
+   },
+   {
+    "id": "153d614f-0c6a-4cd4-8302-5b7c86cc3a51",
+    "created_at": "2026-11-13T00:35:05.469039+00:00",
+    "status": "succeeded",
+    "acct": "test",
+    "sha256": "40d16f4f1a916d759be4f464647196751fa7fcc941bfa4b3cde5d55c5895d828",
+    "bytes": 264881,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "seat": 1,
+    "speech": [
+     "sc51"
+    ],
+    "fault_rows": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "reason": "time_limit",
+    "place": 3,
+    "x_request_id": "5c2900240e874021b59913454fda04f5",
+    "fetched_at": "2026-11-13T00:38:59.858738+00:00"
+   },
+   {
+    "id": "9bb0898f-058b-46f6-a544-cecf1d0212f3",
+    "created_at": "2026-11-13T00:30:10.581742+00:00",
+    "status": "succeeded",
+    "acct": "test",
+    "sha256": "7ce025bfcd5d70d66f7ff6a62df62b0cd9a21058302f80fa59e687f154d3c6d5",
+    "bytes": 407989,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "seat": 3,
+    "speech": [
+     "sc51"
+    ],
+    "fault_rows": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "reason": "time_limit",
+    "place": 4,
+    "x_request_id": "f06c966d9c6f4fa0a4d1c90a86662e0d",
+    "fetched_at": "2026-11-13T00:39:02.409731+00:00"
+   },
+   {
+    "id": "80001c1a-a30c-4023-8d2d-86c31a5dd39d",
+    "created_at": "2026-11-13T00:25:04.287416+00:00",
+    "status": "succeeded",
+    "acct": "test",
+    "sha256": "5bfe8bcc467e023a8745e7d8ee0b97727b6a574c05b1eb418750b22e55257e32",
+    "bytes": 272660,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "seat": 3,
+    "speech": [
+     "sc51"
+    ],
+    "fault_rows": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "reason": "last_standing",
+    "place": 1,
+    "x_request_id": "2a2636d81b0c4933b5ff24d84a579c47",
+    "fetched_at": "2026-11-13T00:39:04.524583+00:00"
+   },
+   {
+    "id": "17ee6660-e28f-4d59-8fde-e3f160037cd8",
+    "created_at": "2026-11-13T00:20:09.924252+00:00",
+    "status": "succeeded",
+    "acct": "test",
+    "sha256": "b25240f4289829c4e95e59a8a101802a577b1745258a2785f1d801efee9e424a",
+    "bytes": 257035,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "seat": 2,
+    "speech": [
+     "sc51"
+    ],
+    "fault_rows": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "reason": "last_standing",
+    "place": 1,
+    "x_request_id": "888691f4ba934b2e8f2057a127097420",
+    "fetched_at": "2026-11-13T00:39:06.441042+00:00"
+   },
+   {
+    "id": "30fe7c78-9dea-4932-99ac-28f7811b4984",
+    "created_at": "2026-11-13T00:15:06.059220+00:00",
+    "status": "succeeded",
+    "acct": "test",
+    "sha256": "74141cb8fc3a143fa0b5453db1f6a1f2406930946487ea224b51dd60e11da642",
+    "bytes": 139639,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "seat": 3,
+    "speech": [
+     "sc51"
+    ],
+    "fault_rows": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "reason": "time_limit",
+    "place": 4,
+    "x_request_id": "1cad8dd8172748ce9fb37e224fa98001",
+    "fetched_at": "2026-11-13T00:39:08.343562+00:00"
+   },
+   {
+    "id": "2d4aec8f-460b-4db5-bc15-6a37f1e08194",
+    "created_at": "2026-11-13T00:10:10.654163+00:00",
+    "status": "succeeded",
+    "acct": "test",
+    "sha256": "5c0141bd1b72eec7849d7974c8ac3a7faecd423c26ca5b0a605a887310e1dee0",
+    "bytes": 341124,
+    "source_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+    "seat": 3,
+    "speech": [
+     "sc51"
+    ],
+    "fault_rows": 0,
+    "outcome_faults": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "reason": "last_standing",
+    "place": 3,
+    "x_request_id": "c958baad6db045a9bf88b8528fe03d7b",
+    "fetched_at": "2026-11-13T00:39:11.201645+00:00"
+   }
+  ],
+  "our_seat_faults": 0,
+  "later_settled_not_hashed": {
+   "note": "Finish times come from the closing competitions score trail. created_at was not collected. These jobs are outside this bootstrap and outside the hash clause.",
+   "main_tank": [
+    {
+     "t": "2026-11-13T00:41:37.433491+00:00",
+     "rating": 2371.22,
+     "job_id": "eb448cd7-3190-42ac-a1a5-8aff33c1c4a2"
+    },
+    {
+     "t": "2026-11-13T00:45:50.761390+00:00",
+     "rating": 2376.54,
+     "job_id": "e06ef27c-ed95-4b1c-9e14-4b24d6156960"
+    },
+    {
+     "t": "2026-11-13T00:50:39.527463+00:00",
+     "rating": 2383.53,
+     "job_id": "3b24cb65-7b2e-487a-a2c8-0ec0caedc715"
+    },
+    {
+     "t": "2026-11-13T00:55:37.045786+00:00",
+     "rating": 2391.14,
+     "job_id": "5553ee65-a50b-491e-b7df-3139c41b6988"
+    }
+   ],
+   "test_tank": [
+    {
+     "t": "2026-11-13T00:41:14.147789+00:00",
+     "rating": 2341.25,
+     "job_id": "f785435d-f9bf-4711-bfe7-4319d4b4d6bb"
+    },
+    {
+     "t": "2026-11-13T00:45:23.368509+00:00",
+     "rating": 2327.93,
+     "job_id": "96d752fb-e7f9-47b7-8852-3ea13b81a647"
+    },
+    {
+     "t": "2026-11-13T00:51:41.072708+00:00",
+     "rating": 2325.48,
+     "job_id": "0da7c6cf-1507-4bf0-9eea-938125f2dd18"
+    },
+    {
+     "t": "2026-11-13T00:55:40.498485+00:00",
+     "rating": 2313.29,
+     "job_id": "d11b7f3b-d049-40e9-976a-dac8fc5f271d"
+    }
+   ]
+  }
+ },
+ "leaderboard": {
+  "opening_main_tank": {
+   "rank": 136,
+   "rating": 2391.73,
+   "games": 8532,
+   "win_rate_percent": 30,
+   "version": 9,
+   "x_request_id": "0f8c8b5c13e04ffd8ccbf309d03fe13c",
+   "fetched_at": "2026-11-13T00:08:49.346028+00:00"
+  },
+  "closing_main_tank": {
+   "rank": 136,
+   "rating": 2391.14,
+   "games": 8542,
+   "win_rate_percent": 30,
+   "version": 9,
+   "code_hash_short": "15409f8c0d5f",
+   "queue": {
+    "state": "queued",
+    "pending": 1
+   },
+   "round_match_job_id": "fba6a359-b0f8-4040-ad49-a0e77957f886",
+   "round_match_state": "queued",
+   "x_request_id": "8bf991ced89f47d5bdd2564e78252dd0",
+   "fetched_at": "2026-11-13T01:00:37.515023+00:00"
+  },
+  "opening_test_tank": {
+   "rank": 141,
+   "rating": 2361.06,
+   "games": 8228,
+   "win_rate_percent": 22,
+   "version": 7,
+   "x_request_id": "ffe6b8169a7242169df5a869f24f626f",
+   "fetched_at": "2026-11-13T00:08:54.679730+00:00"
+  },
+  "closing_test_tank": {
+   "rank": 143,
+   "rating": 2313.29,
+   "games": 8238,
+   "win_rate_percent": 22,
+   "version": 7,
+   "code_hash_short": "60632ebb03a0",
+   "queue": {
+    "state": "running",
+    "pending": 0
+   },
+   "round_match_job_id": "dc9e4171-418c-4cc2-8cf5-668838103bb2",
+   "round_match_state": "running",
+   "x_request_id": "cb44b0b9abba4b79a341e47b75198c7d",
+   "fetched_at": "2026-11-13T01:00:38.643509+00:00"
+  },
+  "frozen_board": {
+   "fetched_at": "2026-11-13T00:41:36.677790+00:00",
+   "total": 304,
+   "own": {
+    "display_name": "jacky-wong9273",
+    "entry_id": "d05deaff-2e64-441d-99d7-b15961451d3d",
+    "is_mine": false,
+    "rank": 140,
+    "rating": 2371.22,
+    "win_rate_percent": 29
+   },
+   "test_row": {
+    "display_name": "testing-jw2",
+    "entry_id": "4baa4e70-a283-4950-b736-a8218e8ef7a8",
+    "is_mine": false,
+    "rank": 143,
+    "rating": 2341.25,
+    "win_rate_percent": 22
+   },
+   "top5": [
+    {
+     "display_name": "duckduck",
+     "rank": 1,
+     "rating": 4002.21
+    },
+    {
+     "display_name": "財多身子弱",
+     "rank": 2,
+     "rating": 3828.14
+    },
+    {
+     "display_name": "根本打不过啊",
+     "rank": 3,
+     "rating": 3720.73
+    },
+    {
+     "display_name": "Penumbra",
+     "rank": 4,
+     "rating": 3708.07
+    },
+    {
+     "display_name": "chickenchicken",
+     "rank": 5,
+     "rating": 3699.49
+    }
+   ],
+   "fifth": {
+    "display_name": "chickenchicken",
+    "rating": 3699.49
+   },
+   "gap_own_to_fifth": 1328.27,
+   "gap_test_to_fifth": 1358.24
+  },
+  "prior_00hkt_close_main": {
+   "rank": 138,
+   "rating": 2367.09
+  },
+  "me_404": true,
+  "bradley_terry_is_not_the_platform_rating": true,
+  "games_counters_are_not_window_n": true
+ },
+ "live_versions": {
+  "main_tank": {
+   "number": 9,
+   "sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "bytes": 17631,
+   "repairSteps": 16,
+   "dodge": 0,
+   "version_id": "03231d23-ffa2-44e5-bf8b-d2dca5f4105e",
+   "created_at": "2026-11-11T01:42:29.949634+00:00",
+   "request_id": "fa42c06a-53f9-5f61-9c12-a719853993dd",
+   "source_matches": "tank/runscript.js",
+   "x_request_id": "9f0426659afb4d9dbff6ad8f0bc21977",
+   "fetched_at": "2026-11-13T00:09:45.177809+00:00"
+  },
+  "test_tank": {
+   "number": 7,
+   "sha256": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+   "bytes": 17902,
+   "repairSteps": 8,
+   "dodge": 0,
+   "version_id": "415d50b9-dde1-468d-b414-11d582251ccd",
+   "created_at": "2026-11-12T08:45:18.286467+00:00",
+   "request_id": "848d7eb5-c720-58d8-a74a-5cbe6e5a61d5",
+   "source_matches": "tank/scripted/candidates/sc51.js",
+   "x_request_id": "3743cebc075645e38f47ce799a6a825b",
+   "fetched_at": "2026-11-13T00:11:03.837519+00:00"
+  },
+  "v11_http": 404,
+  "v11": {
+   "main_tank": "f5b527ef606547909b33e6f554d5892e",
+   "main_poker": "b5f129c3c2d74566983f61bc160ec3f6",
+   "test_tank": "98ef631d121742d09089178d7eac1984",
+   "test_poker": "9604daae3d9c49cfa9a659474779d461"
+  }
+ },
+ "gate_sha256_unchanged": {
+  "sc45_main_candidate.json": "b69a89ee1313aca7975f7a3e24fbe32a5f6fd5d4649336eef654145bce217746",
+  "sc43_main_candidate.json": "872330e1ec047013556213b7bbe2991db4ea02a916ccbe8f9836455bdf6d5c32",
+  "sc35_main_candidate.json": "c696bd60cdc11b9fe0f71ed1a2a61216c57e323100454c945716716879d25be8"
+ },
+ "next_path": "Two official TEST windows are now both G0-G3 PASS and MAIN-eligible, and both have live_improvement false. The first was n = 88, points tied at 2270, reverse bounds -400 and -320. This second window is n = 96, points 2420 against 2500, reverse bounds -260 and -330. The point edge toward TEST is 80 and is not separated from zero. The first window's paired kit cut was 20 against 7. This window's paired cut is 9 against 13, the other direction, on n = 9 with different seats. The Expert/AD question is whether two non-inferior windows, with that unseparated point edge and a kit contrast that changed direction on the paired matches, are enough for PA to discuss a MAIN promote, or whether a third official window is required before that discussion. This PR does not tip, does not ask for tip-go, does not open a DESIGN, does not invent sc52, and does not reserve a stream. Closed levers stay closed, including repairSteps 8 to 4, because place 4 still under-collects kits. Stop for PA independent exact-tip review."
+}
