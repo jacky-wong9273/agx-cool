@@ -1,0 +1,1197 @@
+{
+  "sealed_before_new_training_download": true,
+  "sealed_before_fit": true,
+  "sealed_at_hkt": "2026-11-14T02:09:23.528697+08:00",
+  "target": {
+    "display_name": "財多身子弱",
+    "competition_id": "b70f410e-2e0b-5136-8883-2e81f340cb7e",
+    "game_id": "poker",
+    "rules_version": "rsi-poker-4.1",
+    "entry_id": "1793c2a2-0309-4ada-b684-63f7b36033f2",
+    "rank": 2,
+    "rating": 2576.61,
+    "win_rate_percent": 40,
+    "is_mine": false,
+    "leaderboard_top10": {
+      "url": "https://agx.cool/api/v1/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/leaderboard?limit=10&offset=0",
+      "http": 200,
+      "x_request_id": "706111b61ca142fdb0a82531f03c073d",
+      "date": "Fri, 13 Nov 2026 18:03:48 GMT",
+      "fetched_at_hkt": "2026-11-14T02:03:49.033930+08:00",
+      "total": 284,
+      "rating_system": "openskill",
+      "settlement": "per_match",
+      "item_keys": [
+        "display_name",
+        "entry_id",
+        "is_mine",
+        "rank",
+        "rating",
+        "win_rate_percent"
+      ],
+      "top": [
+        {
+          "rank": 1,
+          "display_name": "duckduck",
+          "entry_id": "348c573c-f678-4610-847d-c33f53bc334a",
+          "rating": 2587.68,
+          "win_rate_percent": 29,
+          "is_mine": false
+        },
+        {
+          "rank": 2,
+          "display_name": "財多身子弱",
+          "entry_id": "1793c2a2-0309-4ada-b684-63f7b36033f2",
+          "rating": 2576.61,
+          "win_rate_percent": 40,
+          "is_mine": false
+        },
+        {
+          "rank": 3,
+          "display_name": "gui",
+          "entry_id": "263275f8-5dc2-4e76-a573-e4a9383c68f0",
+          "rating": 2515.4,
+          "win_rate_percent": 25,
+          "is_mine": false
+        },
+        {
+          "rank": 4,
+          "display_name": "faker",
+          "entry_id": "92c85f67-4d4f-4079-96a8-6d067a71039b",
+          "rating": 2465.41,
+          "win_rate_percent": 21,
+          "is_mine": false
+        },
+        {
+          "rank": 5,
+          "display_name": "廣州市第十六中學",
+          "entry_id": "fa3e7b6e-d570-4733-b53d-e75b62aa2c67",
+          "rating": 2456.81,
+          "win_rate_percent": 16,
+          "is_mine": false
+        },
+        {
+          "rank": 6,
+          "display_name": "梁文锋",
+          "entry_id": "c33e021a-43c4-4058-b4ef-ff524e403656",
+          "rating": 2453.91,
+          "win_rate_percent": 14,
+          "is_mine": false
+        },
+        {
+          "rank": 7,
+          "display_name": "ha2333ley",
+          "entry_id": "c1e10f42-979e-4ed7-b2c0-17259d443813",
+          "rating": 2450.16,
+          "win_rate_percent": 29,
+          "is_mine": false
+        },
+        {
+          "rank": 8,
+          "display_name": "bot",
+          "entry_id": "42d4fdd1-2aad-4e59-9745-d73425b8c76a",
+          "rating": 2447.94,
+          "win_rate_percent": 17,
+          "is_mine": false
+        },
+        {
+          "rank": 9,
+          "display_name": "Miao",
+          "entry_id": "f1c2add8-e4d4-4a42-b41b-c242539ed080",
+          "rating": 2445.59,
+          "win_rate_percent": 19,
+          "is_mine": false
+        },
+        {
+          "rank": 10,
+          "display_name": "gogogo",
+          "entry_id": "71bba7ba-91f0-458a-9795-095867cd5c47",
+          "rating": 2433.05,
+          "win_rate_percent": 33,
+          "is_mine": false
+        }
+      ]
+    },
+    "full_board_scan": {
+      "pages": [
+        {
+          "offset": 0,
+          "http": 200,
+          "x_request_id": "068c268469ad4bdf89bd1bc5346d43ee",
+          "date": "Fri, 13 Nov 2026 18:03:43 GMT",
+          "fetched_at_hkt": "2026-11-14T02:03:45.148824+08:00",
+          "n": 100
+        },
+        {
+          "offset": 100,
+          "http": 200,
+          "x_request_id": "3fd6691a03c642689465b363ac971161",
+          "date": "Fri, 13 Nov 2026 18:03:45 GMT",
+          "fetched_at_hkt": "2026-11-14T02:03:46.474261+08:00",
+          "n": 100
+        },
+        {
+          "offset": 200,
+          "http": 200,
+          "x_request_id": "8a1aec43aeee41b083f8fb4b13fd7073",
+          "date": "Fri, 13 Nov 2026 18:03:47 GMT",
+          "fetched_at_hkt": "2026-11-14T02:03:47.610522+08:00",
+          "n": 84
+        }
+      ],
+      "total": 284,
+      "exact_name_rows": 1,
+      "near_name_rows": 0,
+      "near_name_substrings": [
+        "財多",
+        "财多",
+        "身子"
+      ]
+    },
+    "same_name_tank_row_not_the_target": {
+      "url": "https://agx.cool/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/leaderboard?limit=10&offset=0",
+      "http": 200,
+      "x_request_id": "b7de3e42a84a4690ba5cc11d2640f83a",
+      "date": "Fri, 13 Nov 2026 18:03:49 GMT",
+      "fetched_at_hkt": "2026-11-14T02:03:49.851573+08:00",
+      "total": 309,
+      "row": {
+        "rank": 6,
+        "display_name": "財多身子弱",
+        "entry_id": "d2a6f4d7-7ef0-48cc-8cb2-c652d1d5aad5",
+        "rating": 3720.58,
+        "win_rate_percent": 29,
+        "is_mine": false
+      }
+    },
+    "unauthenticated_training_probe": {
+      "url": "https://agx.cool/api/v1/jobs/19893030-539e-4465-ad03-6f5b880ab76e/training.jsonl?seat=3",
+      "http": 404,
+      "x_request_id": "2197ddba81754359ab5c3b10c6ecf0a0",
+      "date": "Fri, 13 Nov 2026 18:02:07 GMT",
+      "message": "任务不存在或无权访问"
+    },
+    "no_player_version_id": "GET /jobs/19893030-539e-4465-ad03-6f5b880ab76e at x-request-id 5e5c848da0ff4806af10212e5a58d8f1, Date Fri, 13 Nov 2026 18:02:19 GMT, has participants, result, and training_seats 0-5, and no source hash or player version id. The source may have changed inside the sampled window."
+  },
+  "pool": {
+    "endpoint": "GET /api/v1/matches",
+    "pages": [
+      {
+        "page": 0,
+        "offset": 0,
+        "http": 200,
+        "x_request_id": "39eaf38dc5934b2a8dcd9c05b4047c3a",
+        "date": "Fri, 13 Nov 2026 18:03:50 GMT",
+        "fetched_at_hkt": "2026-11-14T02:04:00.079583+08:00",
+        "n": 100,
+        "total": 4462
+      },
+      {
+        "page": 1,
+        "offset": 100,
+        "http": 200,
+        "x_request_id": "57a505cd4cd549bd8c914b22207433f7",
+        "date": "Fri, 13 Nov 2026 18:04:00 GMT",
+        "fetched_at_hkt": "2026-11-14T02:04:12.699413+08:00",
+        "n": 100,
+        "total": 4462
+      },
+      {
+        "page": 2,
+        "offset": 200,
+        "http": 200,
+        "x_request_id": "48e41085620947efa94c4545b5c45d32",
+        "date": "Fri, 13 Nov 2026 18:04:13 GMT",
+        "fetched_at_hkt": "2026-11-14T02:04:23.564542+08:00",
+        "n": 100,
+        "total": 4462
+      },
+      {
+        "page": 3,
+        "offset": 300,
+        "http": 200,
+        "x_request_id": "4d04e978814746c285d7af7743ed6dd6",
+        "date": "Fri, 13 Nov 2026 18:04:24 GMT",
+        "fetched_at_hkt": "2026-11-14T02:04:32.516804+08:00",
+        "n": 100,
+        "total": 4462
+      }
+    ],
+    "kept": 400,
+    "keep": "succeeded, rated, replay_state available, game_id poker, competition_id b70f410e-2e0b-5136-8883-2e81f340cb7e, exactly one participant display_name equal to the target, six participants",
+    "selection": "From those 400 kept jobs, take the 8 newest by finished_at of each place 1 through 6. Ties break by job id ascending using a stable sort (job id ascending, then finished_at descending). Union the original 16 locked jobs. Place is result.ranks[seat]+1 where seat is the exact-name participant.",
+    "holdout_rule": "Sort the union by job id UTF-8 ascending. Holdout is the union of sorted indices i where i%4==0 and the original four locked holdout job ids. The remainder is discovery. No decision-level split.",
+    "original_comparison": "The original four holdout jobs stay inside this holdout and are also scored on their own. Their ids are original_holdout4. The PR 214 16-seat map is not refit."
+  },
+  "original_holdout4": [
+    "030bee54-25ce-4eaa-82e6-2d1215bccef6",
+    "437cfc0a-a1df-48f6-9cac-da5224ce5c9e",
+    "63b30272-66da-46fd-986d-25d28f335a97",
+    "8008d0e0-739a-4ccd-8225-674d768bdad5"
+  ],
+  "counts": {
+    "jobs": 54,
+    "holdout": 17,
+    "discovery": 37,
+    "original_16_inside": 16,
+    "new_jobs": 38
+  },
+  "jobs": [
+    {
+      "job_id": "030bee54-25ce-4eaa-82e6-2d1215bccef6",
+      "seat": 4,
+      "place": 3,
+      "finished_at": "2026-11-13T09:43:18.871250+00:00",
+      "created_at": "2026-11-13T09:40:15.775803+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 0,
+      "in_h1_index_mod_4_eq_0": true,
+      "in_original_16": true,
+      "in_original_holdout4": true,
+      "split": "holdout"
+    },
+    {
+      "job_id": "0a60a789-43ae-47c1-ab4e-820705ab1312",
+      "seat": 4,
+      "place": 6,
+      "finished_at": "2026-11-13T11:52:44.399683+00:00",
+      "created_at": "2026-11-13T11:50:14.765830+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 1,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+      "seat": 2,
+      "place": 6,
+      "finished_at": "2026-11-13T12:03:20.047936+00:00",
+      "created_at": "2026-11-13T12:00:14.466185+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 2,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "10e16408-e0db-40a9-acb9-ea70924e638c",
+      "seat": 4,
+      "place": 1,
+      "finished_at": "2026-11-13T17:12:45.227000+00:00",
+      "created_at": "2026-11-13T17:10:11.846811+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 3,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "1453741f-d77e-4372-b372-6fb01d5b5762",
+      "seat": 5,
+      "place": 4,
+      "finished_at": "2026-11-13T16:33:28.120510+00:00",
+      "created_at": "2026-11-13T16:30:15.071962+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 4,
+      "in_h1_index_mod_4_eq_0": true,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "holdout"
+    },
+    {
+      "job_id": "15f2e3f5-39ed-4654-8847-b32da586e1a0",
+      "seat": 0,
+      "place": 1,
+      "finished_at": "2026-11-13T17:43:13.740296+00:00",
+      "created_at": "2026-11-13T17:40:11.371109+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 5,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "16286025-cccc-4cb2-a3d9-374db5abc847",
+      "seat": 0,
+      "place": 4,
+      "finished_at": "2026-11-13T04:23:19.686425+00:00",
+      "created_at": "2026-11-13T04:20:12.101651+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 6,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "19893030-539e-4465-ad03-6f5b880ab76e",
+      "seat": 3,
+      "place": 2,
+      "finished_at": "2026-11-13T07:33:37.256242+00:00",
+      "created_at": "2026-11-13T07:30:12.115882+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 7,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": true,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "1e52eecf-3f73-4ecf-a0dc-9648617c916e",
+      "seat": 0,
+      "place": 4,
+      "finished_at": "2026-11-13T15:22:44.871593+00:00",
+      "created_at": "2026-11-13T15:20:13.673658+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 8,
+      "in_h1_index_mod_4_eq_0": true,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "holdout"
+    },
+    {
+      "job_id": "2015c9b1-4b64-47f0-a7ea-6ddd51e4b102",
+      "seat": 5,
+      "place": 1,
+      "finished_at": "2026-11-13T09:03:14.537594+00:00",
+      "created_at": "2026-11-13T09:00:13.242313+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 9,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": true,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "20d786f1-d635-48cc-96bb-324e791a32fe",
+      "seat": 2,
+      "place": 5,
+      "finished_at": "2026-11-13T11:33:21.006052+00:00",
+      "created_at": "2026-11-13T11:30:12.666551+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 10,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "27b3a754-829c-4bd2-ad98-a012920aa021",
+      "seat": 1,
+      "place": 6,
+      "finished_at": "2026-11-13T10:53:27.349828+00:00",
+      "created_at": "2026-11-13T10:50:15.895325+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 11,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "30a84b13-a5ec-4cb9-a771-9bfff157bb6a",
+      "seat": 0,
+      "place": 1,
+      "finished_at": "2026-11-13T16:53:09.436660+00:00",
+      "created_at": "2026-11-13T16:50:13.164542+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 12,
+      "in_h1_index_mod_4_eq_0": true,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "holdout"
+    },
+    {
+      "job_id": "30eb76d6-988c-423d-913e-acae0ff382d9",
+      "seat": 2,
+      "place": 2,
+      "finished_at": "2026-11-13T12:23:19.262415+00:00",
+      "created_at": "2026-11-13T12:20:15.062833+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 13,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "34382b10-80a5-48d0-820d-02f40e56236f",
+      "seat": 2,
+      "place": 3,
+      "finished_at": "2026-11-13T08:22:48.828203+00:00",
+      "created_at": "2026-11-13T08:20:16.641964+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 14,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "3b124432-df70-4833-a12a-5d8479bb42a6",
+      "seat": 3,
+      "place": 4,
+      "finished_at": "2026-11-13T03:53:15.139720+00:00",
+      "created_at": "2026-11-13T03:50:11.648126+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 15,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "3c9ba46d-b37d-465a-af45-cafc41fef5e2",
+      "seat": 3,
+      "place": 5,
+      "finished_at": "2026-11-13T07:13:06.024291+00:00",
+      "created_at": "2026-11-13T07:10:12.565475+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 16,
+      "in_h1_index_mod_4_eq_0": true,
+      "in_original_16": true,
+      "in_original_holdout4": false,
+      "split": "holdout"
+    },
+    {
+      "job_id": "3dfff227-ec19-4c47-8a8a-ec3d8284b576",
+      "seat": 3,
+      "place": 5,
+      "finished_at": "2026-11-13T00:03:18.591137+00:00",
+      "created_at": "2026-11-13T00:00:12.432675+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 17,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "437cfc0a-a1df-48f6-9cac-da5224ce5c9e",
+      "seat": 4,
+      "place": 1,
+      "finished_at": "2026-11-13T10:12:38.279208+00:00",
+      "created_at": "2026-11-13T10:10:13.662107+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 18,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": true,
+      "in_original_holdout4": true,
+      "split": "holdout"
+    },
+    {
+      "job_id": "45e15fc5-c2a2-4d86-ab1b-c8f47b6bec5b",
+      "seat": 2,
+      "place": 6,
+      "finished_at": "2026-11-13T09:13:20.237676+00:00",
+      "created_at": "2026-11-13T09:10:15.801632+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 19,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": true,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "4abc0005-6432-4487-8b4a-ac7cd8688866",
+      "seat": 4,
+      "place": 5,
+      "finished_at": "2026-11-13T06:43:09.721608+00:00",
+      "created_at": "2026-11-13T06:40:15.699422+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 20,
+      "in_h1_index_mod_4_eq_0": true,
+      "in_original_16": true,
+      "in_original_holdout4": false,
+      "split": "holdout"
+    },
+    {
+      "job_id": "4d7c5db9-1455-488e-a9bb-3bc056c603e7",
+      "seat": 1,
+      "place": 4,
+      "finished_at": "2026-11-13T13:43:15.205831+00:00",
+      "created_at": "2026-11-13T13:40:11.539812+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 21,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "58f84e98-9793-4aad-ac22-54356e888043",
+      "seat": 4,
+      "place": 6,
+      "finished_at": "2026-11-13T14:22:40.789093+00:00",
+      "created_at": "2026-11-13T14:20:12.393938+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 22,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "5e0d210e-d007-48b4-a019-17030777e15a",
+      "seat": 3,
+      "place": 5,
+      "finished_at": "2026-11-13T05:13:16.416934+00:00",
+      "created_at": "2026-11-13T05:10:12.267118+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 23,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "5ecfcfc5-d2a6-4a19-8e0d-008238e09fcd",
+      "seat": 0,
+      "place": 3,
+      "finished_at": "2026-11-13T09:33:02.200454+00:00",
+      "created_at": "2026-11-13T09:30:15.341825+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 24,
+      "in_h1_index_mod_4_eq_0": true,
+      "in_original_16": true,
+      "in_original_holdout4": false,
+      "split": "holdout"
+    },
+    {
+      "job_id": "63b30272-66da-46fd-986d-25d28f335a97",
+      "seat": 5,
+      "place": 3,
+      "finished_at": "2026-11-13T10:22:53.854504+00:00",
+      "created_at": "2026-11-13T10:20:13.895178+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 25,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": true,
+      "in_original_holdout4": true,
+      "split": "holdout"
+    },
+    {
+      "job_id": "6a3174db-47f9-4f50-afb8-b3c57058d5e3",
+      "seat": 5,
+      "place": 1,
+      "finished_at": "2026-11-13T16:23:19.014680+00:00",
+      "created_at": "2026-11-13T16:20:17.124286+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 26,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "6c010872-0ac5-416d-a972-183d6e883291",
+      "seat": 0,
+      "place": 1,
+      "finished_at": "2026-11-13T09:23:15.860727+00:00",
+      "created_at": "2026-11-13T09:20:12.522076+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 27,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": true,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "6d3bf12b-6414-4242-8694-109c672e20b7",
+      "seat": 5,
+      "place": 2,
+      "finished_at": "2026-11-13T17:53:23.809547+00:00",
+      "created_at": "2026-11-13T17:50:11.303622+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 28,
+      "in_h1_index_mod_4_eq_0": true,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "holdout"
+    },
+    {
+      "job_id": "7568b408-0109-449b-bb87-b9aa8f1ab5a2",
+      "seat": 4,
+      "place": 1,
+      "finished_at": "2026-11-13T17:23:34.793866+00:00",
+      "created_at": "2026-11-13T17:20:12.929701+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 29,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "76c07dc7-1cf6-4704-8abb-a052082d0ba0",
+      "seat": 3,
+      "place": 4,
+      "finished_at": "2026-11-13T04:52:55.694600+00:00",
+      "created_at": "2026-11-13T04:50:10.275624+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 30,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": true,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "78df400c-da7e-42f0-9137-fce5ec361cc0",
+      "seat": 0,
+      "place": 2,
+      "finished_at": "2026-11-13T07:23:17.871974+00:00",
+      "created_at": "2026-11-13T07:20:13.657417+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 31,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "7f3f97a1-b946-4f94-8c12-5d2aad5b548c",
+      "seat": 3,
+      "place": 3,
+      "finished_at": "2026-11-13T08:43:21.339759+00:00",
+      "created_at": "2026-11-13T08:40:13.217978+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 32,
+      "in_h1_index_mod_4_eq_0": true,
+      "in_original_16": true,
+      "in_original_holdout4": false,
+      "split": "holdout"
+    },
+    {
+      "job_id": "8008d0e0-739a-4ccd-8225-674d768bdad5",
+      "seat": 0,
+      "place": 2,
+      "finished_at": "2026-11-13T10:03:09.028053+00:00",
+      "created_at": "2026-11-13T10:00:13.647125+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 33,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": true,
+      "in_original_holdout4": true,
+      "split": "holdout"
+    },
+    {
+      "job_id": "831967e1-a4b3-40c9-ad30-56a0b65a4556",
+      "seat": 3,
+      "place": 5,
+      "finished_at": "2026-11-13T01:23:11.707325+00:00",
+      "created_at": "2026-11-13T01:20:12.292552+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 34,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "8da5c4b1-2543-4f52-a259-09f59ec378f0",
+      "seat": 0,
+      "place": 3,
+      "finished_at": "2026-11-13T07:03:31.185214+00:00",
+      "created_at": "2026-11-13T07:00:19.498743+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 35,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "8f805268-24fd-43c5-944a-82eaf0af635c",
+      "seat": 3,
+      "place": 3,
+      "finished_at": "2026-11-13T06:23:18.440045+00:00",
+      "created_at": "2026-11-13T06:20:11.279918+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 36,
+      "in_h1_index_mod_4_eq_0": true,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "holdout"
+    },
+    {
+      "job_id": "971e8164-c7bf-41f0-b660-34f6379d22b0",
+      "seat": 3,
+      "place": 5,
+      "finished_at": "2026-11-13T11:22:36.415655+00:00",
+      "created_at": "2026-11-13T11:20:13.332255+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 37,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "991e36eb-266a-4991-96db-be35a499f400",
+      "seat": 0,
+      "place": 4,
+      "finished_at": "2026-11-13T09:53:03.133699+00:00",
+      "created_at": "2026-11-13T09:50:11.971734+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 38,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": true,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "a6c6f448-8e5c-4b89-a5a7-aa88a2e29731",
+      "seat": 3,
+      "place": 6,
+      "finished_at": "2026-11-13T16:43:16.088072+00:00",
+      "created_at": "2026-11-13T16:40:13.051452+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 39,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "afa87eac-fb6b-4bac-9b02-13f0bd65b645",
+      "seat": 1,
+      "place": 2,
+      "finished_at": "2026-11-13T12:42:33.902818+00:00",
+      "created_at": "2026-11-13T12:40:13.551670+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 40,
+      "in_h1_index_mod_4_eq_0": true,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "holdout"
+    },
+    {
+      "job_id": "aff942ee-5438-44c9-8253-448a26231a2d",
+      "seat": 1,
+      "place": 2,
+      "finished_at": "2026-11-13T16:13:33.228139+00:00",
+      "created_at": "2026-11-13T16:10:14.110386+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 41,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "b6921b4d-3f2f-40d2-913b-0c5c6d2e04b5",
+      "seat": 5,
+      "place": 1,
+      "finished_at": "2026-11-13T15:33:26.649742+00:00",
+      "created_at": "2026-11-13T15:30:14.156457+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 42,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "b7153c96-339f-498e-b9d7-1dc7e56a1507",
+      "seat": 1,
+      "place": 3,
+      "finished_at": "2026-11-13T18:03:19.176703+00:00",
+      "created_at": "2026-11-13T18:00:15.767770+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 43,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "b8aceef1-beca-473b-acdd-6808dad8c834",
+      "seat": 2,
+      "place": 1,
+      "finished_at": "2026-11-13T16:02:56.807311+00:00",
+      "created_at": "2026-11-13T16:00:14.722505+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 44,
+      "in_h1_index_mod_4_eq_0": true,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "holdout"
+    },
+    {
+      "job_id": "c79fbea3-a1ff-40f9-989a-480eb60258e1",
+      "seat": 0,
+      "place": 2,
+      "finished_at": "2026-11-13T17:02:14.381546+00:00",
+      "created_at": "2026-11-13T17:00:12.920750+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 45,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "cf3171fa-9a4e-49ad-bc11-87fea3a36995",
+      "seat": 3,
+      "place": 5,
+      "finished_at": "2026-11-13T13:53:29.563698+00:00",
+      "created_at": "2026-11-13T13:50:12.117559+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 46,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "d57bfaef-f75a-4f73-a0d6-55cadf547ba6",
+      "seat": 2,
+      "place": 4,
+      "finished_at": "2026-11-12T22:43:14.939321+00:00",
+      "created_at": "2026-11-12T22:40:11.105678+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 47,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "e0163033-6eed-4096-ace7-c9253c13f051",
+      "seat": 4,
+      "place": 1,
+      "finished_at": "2026-11-13T08:53:17.885115+00:00",
+      "created_at": "2026-11-13T08:50:12.672812+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 48,
+      "in_h1_index_mod_4_eq_0": true,
+      "in_original_16": true,
+      "in_original_holdout4": false,
+      "split": "holdout"
+    },
+    {
+      "job_id": "e6c7e4a3-bc99-4f02-98a8-cbab7d966ce4",
+      "seat": 4,
+      "place": 1,
+      "finished_at": "2026-11-13T15:43:19.458425+00:00",
+      "created_at": "2026-11-13T15:40:10.068301+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 49,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "e7f9341f-92cd-4104-91d0-859380cb27d1",
+      "seat": 3,
+      "place": 6,
+      "finished_at": "2026-11-13T07:43:26.517177+00:00",
+      "created_at": "2026-11-13T07:40:12.853231+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 50,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": true,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "ea5fd2e0-27d7-4e58-a6a3-2debb14aa267",
+      "seat": 4,
+      "place": 6,
+      "finished_at": "2026-11-13T17:32:58.012682+00:00",
+      "created_at": "2026-11-13T17:30:13.497007+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 51,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    },
+    {
+      "job_id": "f197ecc9-72f6-4be1-95f6-1a38287eba3c",
+      "seat": 5,
+      "place": 6,
+      "finished_at": "2026-11-13T15:53:35.918614+00:00",
+      "created_at": "2026-11-13T15:50:12.999096+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 52,
+      "in_h1_index_mod_4_eq_0": true,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "holdout"
+    },
+    {
+      "job_id": "fc0a4cbc-7a08-45a3-8ff7-05240dfafa72",
+      "seat": 3,
+      "place": 6,
+      "finished_at": "2026-11-13T13:23:22.950794+00:00",
+      "created_at": "2026-11-13T13:20:13.579643+00:00",
+      "n_participants": 6,
+      "replay_state": "available",
+      "sorted_index": 53,
+      "in_h1_index_mod_4_eq_0": false,
+      "in_original_16": false,
+      "in_original_holdout4": false,
+      "split": "discovery"
+    }
+  ],
+  "feature_set": {
+    "source": "Legal recorded_policy_input fields only. The export seat is observation.me.player. It must equal metadata.seat and the decision seat. observation.me.seat is the chair and is not a feature.",
+    "chosen_on": "Leave-one-job-out on the original 12 discovery jobs only, before this file was written and before any new export was parsed. That LOO exact full-action rate was 2467/5743 using this ladder. It is not the bar. The four locked holdout jobs were not used to choose features.",
+    "hand169": "Ranks 23456789TJQKA. Higher rank first. A pair is two rank characters. Otherwise three characters, with s when the suits match and o otherwise.",
+    "hand_group": {
+      "pair_premium": "pair, rank index >= 8 (TT+)",
+      "pair_mid": "pair, rank index 5, 6, or 7 (77-99)",
+      "pair_low": "pair, rank index <= 4 (22-66)",
+      "suited_ace_broadway": "Axs with kicker index >= 8 (AT-AK suited)",
+      "offsuit_ace_broadway": "Axo with kicker index >= 8 (AT-AK offsuit)",
+      "suited_ace_other": "other Axs",
+      "offsuit_ace_other": "other Axo",
+      "suited_broadway": "suited, both indices >= 8, not an ace",
+      "offsuit_broadway": "offsuit, both indices >= 8, not an ace",
+      "suited_connector": "suited, rank gap 1, lower index >= 4",
+      "suited_other": "other suited",
+      "offsuit_connector": "offsuit, rank gap 1, lower index >= 6",
+      "trash": "everything else"
+    },
+    "raises": "Count of bet, raise, and allin actions on this street, capped at 3.",
+    "facing": "True when toCall > 0.",
+    "active": "Count of players whose state is not folded. Bin 2 if the count is <= 2, 3 if it is 3, otherwise 4.",
+    "spr": "me.stack/pot. na if pot<=0, s2 if <2, s5 if <5, s12 if <12, else sD.",
+    "odds": "open if toCall<=0. Otherwise toCall/(pot+toCall): o20 if <0.20, o33 if <0.33, o45 if <0.45, else oH.",
+    "cat": "Best five-card category of me.cards plus board. pre when fewer than 5 cards. Otherwise air, pair, two, trips, straight, flush, full, quads, straight_flush. A wheel is a straight. The category is the max over 5-card combinations.",
+    "fd": "fd when the board has length 3 or 4, some suit has count 4 on hole plus board, at least one hole card is that suit, and cat is not flush or straight_flush. Otherwise none.",
+    "levels": [
+      {
+        "name": "L1",
+        "min_n": 3,
+        "keys": [
+          "street",
+          "pos",
+          "h169",
+          "raises",
+          "facing",
+          "active",
+          "spr",
+          "odds",
+          "cat",
+          "fd"
+        ]
+      },
+      {
+        "name": "L2",
+        "min_n": 3,
+        "keys": [
+          "street",
+          "pos",
+          "h169",
+          "raises",
+          "facing"
+        ]
+      },
+      {
+        "name": "L3",
+        "min_n": 5,
+        "keys": [
+          "street",
+          "pos",
+          "group",
+          "raises",
+          "facing",
+          "cat",
+          "fd"
+        ]
+      },
+      {
+        "name": "L4",
+        "min_n": 1,
+        "keys": [
+          "street",
+          "pos",
+          "raises",
+          "facing"
+        ]
+      },
+      {
+        "name": "L5",
+        "min_n": 1,
+        "keys": [
+          "street",
+          "facing"
+        ]
+      },
+      {
+        "name": "L6",
+        "min_n": 1,
+        "keys": []
+      }
+    ],
+    "target_label": "Requested action, normalized to (type,) with to omitted, except raise and bet keep integer to. Applied action is not the fit label.",
+    "tie_break": "Highest count. Ties break to the smaller (type rank, to). Type rank is fold, check, call, raise, bet, allin. A missing to sorts as -1.",
+    "legality": "The type must be in observation.legal. A raise or bet also needs canRaise and minRaiseTo <= to < maxRaiseTo. Skip a level when its cell count is below min_n or the modal action is illegal on this view. If every level is skipped, emit check when toCall is 0 and check is legal, else fold if legal, else call if legal, else allin if legal, else check. That last check is a legality fault.",
+    "not_used": [
+      "recent",
+      "opponent source",
+      "weights",
+      "me.seat as the player id",
+      "a neural net"
+    ]
+  },
+  "bar": {
+    "exact_full_requested_min": 0.9,
+    "legality_faults_max": 0,
+    "both_sets_required": true,
+    "sets": [
+      "expanded holdout listed in jobs",
+      "original_holdout4 scored with the same frozen policy"
+    ],
+    "type_only_is_not_enough": true,
+    "will_not_be_lowered": true,
+    "text": "Pass only if the expanded holdout matches the requested action object on at least 90% of decisions and has 0 legality faults, and the original four holdout jobs meet the same two conditions. A miss is a measurement, not a mock, and this run does not tip."
+  },
+  "locked_16_sha256": [
+    {
+      "job_id": "030bee54-25ce-4eaa-82e6-2d1215bccef6",
+      "sha256": "ca3017bab950b6e006c4ead0aef0104c43187f5dd45606bdf24389de86ede955",
+      "bytes": 788729
+    },
+    {
+      "job_id": "19893030-539e-4465-ad03-6f5b880ab76e",
+      "sha256": "69c675f4354fcbe49217c51eb0727e6e7a4a88bf8d403003a40a829e57a8f9cc",
+      "bytes": 897969
+    },
+    {
+      "job_id": "2015c9b1-4b64-47f0-a7ea-6ddd51e4b102",
+      "sha256": "3b5587fa8e2d577c6afa6687754be0bb0610772e50b449ccd8b79fe32e73132a",
+      "bytes": 799743
+    },
+    {
+      "job_id": "3c9ba46d-b37d-465a-af45-cafc41fef5e2",
+      "sha256": "48fe804a51303c707c93bc689d835591d771777b8a4aea4e8f2eab1dc1c9d72a",
+      "bytes": 950405
+    },
+    {
+      "job_id": "437cfc0a-a1df-48f6-9cac-da5224ce5c9e",
+      "sha256": "fa66d1f0a660ca64b2a05ae5fbe0ccf04f55d741f2fb8be00f8c126245805863",
+      "bytes": 838816
+    },
+    {
+      "job_id": "45e15fc5-c2a2-4d86-ab1b-c8f47b6bec5b",
+      "sha256": "b711ec04abbafe3b5746d843712f35656eaa98f3c787cdfbd2763a21408ccb4e",
+      "bytes": 861349
+    },
+    {
+      "job_id": "4abc0005-6432-4487-8b4a-ac7cd8688866",
+      "sha256": "6acadd51342678796861088775f59f4167157355be4fc1c7a97df2c8fe661561",
+      "bytes": 801022
+    },
+    {
+      "job_id": "5ecfcfc5-d2a6-4a19-8e0d-008238e09fcd",
+      "sha256": "3ecf6c387115935295e1412cec91715dda2cdcf111a306860d83fec1878e6ecb",
+      "bytes": 662858
+    },
+    {
+      "job_id": "63b30272-66da-46fd-986d-25d28f335a97",
+      "sha256": "6f983f60f38e757259fe98b78aa8c89461e7acc91825ef6eeecaead08dbd37bf",
+      "bytes": 743109
+    },
+    {
+      "job_id": "6c010872-0ac5-416d-a972-183d6e883291",
+      "sha256": "bf4d9e52a72295218d97e263b97ff8a940dfba939982dcfa891cf5ff662c364b",
+      "bytes": 880384
+    },
+    {
+      "job_id": "76c07dc7-1cf6-4704-8abb-a052082d0ba0",
+      "sha256": "7dac23ee4ff384052d07ee7077bb48a262c6cac1447dcd6bcf3dff5c71c1726a",
+      "bytes": 801559
+    },
+    {
+      "job_id": "7f3f97a1-b946-4f94-8c12-5d2aad5b548c",
+      "sha256": "7d40c8a91ffecaed60ad8824b9405860ac2421f11f2a03cd5cf9a96ce749fc39",
+      "bytes": 670174
+    },
+    {
+      "job_id": "8008d0e0-739a-4ccd-8225-674d768bdad5",
+      "sha256": "d84d053c25612389390e783084bc3577a10676f2f2f2fe8cb06160c4ace0e01d",
+      "bytes": 771433
+    },
+    {
+      "job_id": "991e36eb-266a-4991-96db-be35a499f400",
+      "sha256": "bb6eb9ad119c26dcf89f1ea4749650867223b0891ced49f57e43860bcc7ec99a",
+      "bytes": 1012202
+    },
+    {
+      "job_id": "e0163033-6eed-4096-ace7-c9253c13f051",
+      "sha256": "12bcc0ca909d113eb1bbfbd19c8bcea267e8aaf07915e4ee308cc24007f225ff",
+      "bytes": 864891
+    },
+    {
+      "job_id": "e7f9341f-92cd-4104-91d0-859380cb27d1",
+      "sha256": "720ac4a630e16ac5fde6a93e95a54125136e0b07a9a3dfffd5fb33fe24b99d22",
+      "bytes": 977550
+    }
+  ],
+  "zip_sha256": "84fb054822b5ccf6ef8c8c8e3d74873ec5789f54457a0638142a24b8f295395c",
+  "zip_bytes": 637117,
+  "live_main_not_touched": "poker/runscript.js is not edited. Live poker MAIN stays GUI-MOCK-1 v11.",
+  "no_tip_in_this_run": true
+}
