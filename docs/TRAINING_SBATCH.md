@@ -80,7 +80,7 @@ bash tank/v8/run.sh --full
 
 ## Tank v10
 
-Same locked rules as above. Partition stays `batch`. The two conda lines stay `. $HOME/anaconda3/etc/profile.d/conda.sh` and `conda activate base`. Time and `--cpus-per-task` are the numbers for these jobs: 16 CPUs, 10 hours for the learning probe, 48 hours for the main run.
+Same locked rules as above. Partition stays `batch`. The two conda lines stay `. $HOME/anaconda3/etc/profile.d/conda.sh` and `conda activate base`. Time and `--cpus-per-task` are the numbers for these jobs: 4 CPUs (what this farm accepts), 10 hours for the learning probe, 48 hours for the main run.
 
 `~/tank` is the repo root. Each script `cd`s to `$HOME/tank`. Submit from that directory so Slurm can open the log files:
 

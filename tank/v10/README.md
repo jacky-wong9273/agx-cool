@@ -34,9 +34,9 @@ checkpoint. The header, the partition `batch`, and the two conda lines are the l
 gpu2gate1 form (`docs/TRAINING_SBATCH.md`). Run one of these two jobs at a time in a tree:
 they share `runs/bench.json` and the gate files.
 
-`probe.sbatch` asks for 16 CPUs and 10 hours (the Stage 1b cap is 6 hours; the rest is bench,
-the capacity probe, preflight and the learning evaluation). `train.sbatch` asks for 16 CPUs
-and 48 hours, the same wall as the Stage 2 cap. A run that reaches the cap is resumed by
+`probe.sbatch` asks for 4 CPUs and 10 hours (the Stage 1b cap is 6 hours; the rest is bench,
+the capacity probe, preflight and the learning evaluation). `train.sbatch` asks for 4 CPUs
+and 48 hours, the same wall as the Stage 2 cap. This farm accepts `--cpus-per-task=4`. A run that reaches the cap is resumed by
 submitting `train.sbatch` again; the validation evaluate and the export then run once training
 has returned. `EVAL=0 sbatch tank/v10/train.sbatch` skips those two.
 
@@ -132,7 +132,9 @@ python3 -m tank.v10.bench --out runs/bench.json
 ```
 
 2. `rollout.workers` becomes the process count with the best `decisions_per_s` among counts
-   the job's 16 CPUs can run (an equal rate takes the smaller count). The result is a
+   the job's 4 CPUs can run (an equal rate takes the smaller count). The bench may record
+   higher counts when the host reports them; the count written here stays within
+   `SLURM_CPUS_PER_TASK`. The result is a
    run-local copy, `runs/probe1/config.json`, plus `runs/probe1/workers.json` (the row, and
    `learner_share` when the bench has it). The shipped critic is copied as it is. A preflight
    is bound to the config it was given, so this copy is the config that preflight and train
@@ -140,7 +142,7 @@ python3 -m tank.v10.bench --out runs/bench.json
 
 ```bash
 python3 -m tank.v10.job apply-workers --bench runs/bench.json \
-    --config tank/v10/config.probe.json --out runs/probe1/config.json --cpus 16
+    --config tank/v10/config.probe.json --out runs/probe1/config.json --cpus 4
 ```
 
 3. Stage 1a on this host. The probe plays sc45 with the front end watching, fits the actor
@@ -195,7 +197,7 @@ the first Python command in the script.
 python3 -m tank.v10.job require-gate --file runs/probe1/gate_learning.json --name stage1_learning
 python3 -m tank.v10.job require-gate --file runs/capacity/probe.json --name stage1_capacity
 python3 -m tank.v10.job apply-workers --bench runs/bench.json \
-    --config tank/v10/config.json --out runs/main1/config.json --cpus 16
+    --config tank/v10/config.json --out runs/main1/config.json --cpus 4
 python3 -m tank.v10.preflight --config runs/main1/config.json --run runs/main1 \
     --bench runs/bench.json --gate runs/capacity/probe.json --gate runs/probe1/gate_learning.json
 python3 -m tank.v10.train --config runs/main1/config.json --run runs/main1

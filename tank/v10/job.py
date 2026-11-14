@@ -4,7 +4,7 @@ The scripts under ``tank/v10/*.sbatch`` call this. It does not train, probe, ben
 evaluate, export, or submit.
 
     python3 -m tank.v10.job apply-workers --bench runs/bench.json \\
-        --config tank/v10/config.probe.json --out runs/probe1/config.json --cpus 16
+        --config tank/v10/config.probe.json --out runs/probe1/config.json --cpus 4
     python3 -m tank.v10.job require-gate --file runs/capacity/probe.json --name stage1_capacity
 """
 

@@ -23,8 +23,9 @@
 #   4. validation evaluate and export when EVAL=1 (the default). EVAL=0 skips
 #      both. The export path is under the run directory.
 #
-# Tell the system the resources you need.
-#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=16 --time=48:00:00 --mail-type=ALL
+# Tell the system the resources you need. This farm accepts --cpus-per-task=4.
+# rollout.workers stays within SLURM_CPUS_PER_TASK.
+#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL
 #SBATCH --job-name=tank-v10-main
 #SBATCH --output=runs/slurm/%x-%j.out
 #SBATCH --error=runs/slurm/%x-%j.err

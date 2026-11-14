@@ -47,28 +47,29 @@ def bench(rows, **extra) -> dict:
 
 class Workers(unittest.TestCase):
     def test_the_best_rate_is_chosen_and_a_tie_takes_fewer_processes(self):
-        picked = job.choose_workers(bench([(1, 100), (4, 500.0), (8, 500), (16, 200)]), 16)
-        self.assertEqual(picked["workers"], 4)
+        picked = job.choose_workers(bench([(1, 100), (2, 500.0), (4, 500), (8, 900)]), 4)
+        self.assertEqual(picked["workers"], 2)
         self.assertEqual(picked["decisions_per_s"], 500.0)
-        self.assertEqual([row["processes"] for row in picked["considered"]], [1, 4, 8, 16])
+        self.assertEqual([row["processes"] for row in picked["considered"]], [1, 2, 4])
 
     def test_the_allocation_limits_the_count(self):
-        report = bench([(1, 100), (4, 400), (8, 900), (16, 2000), (0, 99999)])
-        picked = job.choose_workers(report, 8)
-        self.assertEqual(picked["workers"], 8)
-        self.assertEqual(picked["cap"], 8)
+        report = bench([(1, 100), (2, 250), (4, 400), (8, 900), (16, 2000), (0, 99999)])
+        picked = job.choose_workers(report, 4)
+        self.assertEqual(picked["workers"], 4)
+        self.assertEqual(picked["cap"], 4)
+        self.assertEqual([row["processes"] for row in picked["considered"]], [1, 2, 4])
         with self.assertRaises(job.JobError):
             job.choose_workers(report, 0)
         with self.assertRaises(job.JobError):
-            job.choose_workers(bench([(16, 2000)]), 8)
+            job.choose_workers(bench([(8, 2000), (16, 3000)]), 4)
 
     def test_a_bench_that_is_quick_or_empty_is_refused(self):
         with self.assertRaises(job.JobError):
-            job.choose_workers(bench([(4, 10)], quick=True), 16)
+            job.choose_workers(bench([(4, 10)], quick=True), 4)
         with self.assertRaises(job.JobError):
-            job.choose_workers({"kind": "tank v10 host benchmark", "rollout": []}, 16)
+            job.choose_workers({"kind": "tank v10 host benchmark", "rollout": []}, 4)
         with self.assertRaises(job.JobError):
-            job.choose_workers({"kind": "other", "rollout": [{"processes": 4, "decisions_per_s": 10}]}, 16)
+            job.choose_workers({"kind": "other", "rollout": [{"processes": 4, "decisions_per_s": 10}]}, 4)
 
     def test_apply_workers_copies_a_run_local_config_and_leaves_the_shipped_file(self):
         src = os.path.join(job.HERE, "config.probe.json")
@@ -78,14 +79,14 @@ class Workers(unittest.TestCase):
             bench_path = os.path.join(tmp, "bench.json")
             out = os.path.join(tmp, "probe1", "config.json")
             with open(bench_path, "w") as f:
-                json.dump(bench([(4, 100), (8, 900), (12, 250)], iteration={"learner_share": 0.8}, critic={"channels": 8}), f)
-            note = job.apply_workers(bench_path, src, out, 16)
+                json.dump(bench([(1, 50), (4, 100), (8, 900), (12, 250)], iteration={"learner_share": 0.8}, critic={"channels": 8}), f)
+            note = job.apply_workers(bench_path, src, out, 4)
             with open(out) as f:
                 written = json.load(f)
             with open(src) as f:
                 shipped = json.load(f)
             self.assertEqual(shipped["rollout"]["workers"], 12)
-            self.assertEqual(written["rollout"]["workers"], 8)
+            self.assertEqual(written["rollout"]["workers"], 4)
             self.assertEqual(written["stage"], "probe")
             self.assertEqual(written["run"]["max_decisions"], 50_000_000)
             self.assertEqual(written["run"]["max_hours"], 6)
@@ -95,7 +96,7 @@ class Workers(unittest.TestCase):
             self.assertIn("critic_note", note)
             with open(note["workers_file"]) as f:
                 stored = json.load(f)
-            self.assertEqual(stored["workers"], 8)
+            self.assertEqual(stored["workers"], 4)
             self.assertEqual(stored["bench_sha256"], note["bench_sha256"])
         with open(src, "rb") as f:
             self.assertEqual(f.read(), before)
@@ -109,7 +110,7 @@ class Workers(unittest.TestCase):
             with open(target, "rb") as f:
                 before = f.read()
             with self.assertRaises(job.JobError):
-                job.apply_workers(bench_path, os.path.join(job.HERE, "config.json"), target, 16)
+                job.apply_workers(bench_path, os.path.join(job.HERE, "config.json"), target, 4)
             with open(target, "rb") as f:
                 self.assertEqual(f.read(), before)
 
@@ -161,7 +162,7 @@ class Sbatch(unittest.TestCase):
             text = self.text(name)
             lines = text.splitlines()
             self.assertIn(
-                f"#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=16 --time={limit} --mail-type=ALL",
+                f"#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time={limit} --mail-type=ALL",
                 lines,
             )
             self.assertIn("#SBATCH --output=runs/slurm/%x-%j.out", lines)

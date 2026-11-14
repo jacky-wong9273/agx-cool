@@ -25,8 +25,9 @@
 #
 # Tell the system the resources you need. 10 hours covers the 6 hour train
 # cap plus bench, the capacity probe, preflight and the learning evaluation.
-# 16 CPUs are the allocation the bench's worker sweep is capped at.
-#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=16 --time=10:00:00 --mail-type=ALL
+# This farm accepts --cpus-per-task=4. rollout.workers stays within
+# SLURM_CPUS_PER_TASK.
+#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=10:00:00 --mail-type=ALL
 #SBATCH --job-name=tank-v10-probe
 #SBATCH --output=runs/slurm/%x-%j.out
 #SBATCH --error=runs/slurm/%x-%j.err

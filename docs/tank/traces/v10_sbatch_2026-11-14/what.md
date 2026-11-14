@@ -6,8 +6,8 @@ Base: `train/tank-v10` at `0edd34936ed59b7628e5bd900d6007c6a12f591e`. The locked
 
 | Path | Role |
 |---|---|
-| `tank/v10/probe.sbatch` | Stage 0 through the Stage 1 learning gate. 16 CPUs, 10 hours, partition `batch`, job name `tank-v10-probe`. |
-| `tank/v10/train.sbatch` | Stage 2. 16 CPUs, 48 hours, job name `tank-v10-main`. Exits before preflight when `stage1_learning` is missing or failed. |
+| `tank/v10/probe.sbatch` | Stage 0 through the Stage 1 learning gate. 4 CPUs, 10 hours, partition `batch`, job name `tank-v10-probe`. |
+| `tank/v10/train.sbatch` | Stage 2. 4 CPUs, 48 hours, job name `tank-v10-main`. Exits before preflight when `stage1_learning` is missing or failed. |
 | `tank/v10/job.py` | `apply-workers` writes the run-local config. `require-gate` is the stop. |
 | `tank/v10/tests/test_job.py` | Worker choice, gate failure, and the locked header and command order. |
 | `tank/v10/README.md` | The submit lines, then the commands each sbatch runs. |
@@ -17,7 +17,7 @@ Base: `train/tank-v10` at `0edd34936ed59b7628e5bd900d6007c6a12f591e`. The locked
 ## Header, in both scripts
 
 ```bash
-#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=16 --time=<10:00:00 or 48:00:00> --mail-type=ALL
+#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=<10:00:00 or 48:00:00> --mail-type=ALL
 #SBATCH --job-name=<tank-v10-probe or tank-v10-main>
 #SBATCH --output=runs/slurm/%x-%j.out
 #SBATCH --error=runs/slurm/%x-%j.err
