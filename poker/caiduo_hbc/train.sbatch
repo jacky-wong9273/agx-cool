@@ -1,38 +1,46 @@
 #!/bin/bash
-# Hierarchical BC fit for 財多身子弱. NOT a tip. Does not post and does not
-# touch poker/runscript.js. Does not checkout train/tank-v10.
+# 財多身子弱 hierarchical BC. NOT a tip. Does not post and does not edit poker/runscript.js.
 #
-# The gradient ceiling inside the trainer is 30 minutes. Two hours covers the
-# replay download plus that ceiling. This file does not set exclusive mode.
+# This file is a real script in this folder, not a symlink.
+# Site format is locked (Jacky 2026-11-02, gpu2gate1). Do not change the
+# partition or the conda lines. Copied from docs/TRAINING_SBATCH.md and
+# tank/v8/train.sbatch on train/tank-v8.12 at 561ba1df2f5361c3a72d31e7d39b1da27ef4a3e5.
 #
-# REQUIRED EDITS before the first submit (a wrong partition is intentionally not filled in):
-#   1. Replace EDIT_PARTITION with the GPU partition on the RTX 4080 node.
-#      Not a login or desktop partition. Not IT-191. Not Jacky-Desktop.
-#   2. Uncomment --account and set it if the site requires an account. Delete the line if it does not.
-#   3. Confirm the GPU request. --gres=gpu:1 is typical. Some sites want --gpus=1 or
-#      --gres=gpu:rtx4080:1 instead. Keep the form your scheduler accepts.
+# Submit from the poker tree so Slurm can open the log path:
+#   cd ~/poker && mkdir -p runs/slurm && sbatch poker/caiduo_hbc/train.sbatch
 #
-# Submit from the repository root, after the venv exists and the three
-# variables below are exported (sbatch --export=ALL forwards them):
-#   export VENV="$HOME/venv/caiduo-hbc"
-#   export CAIDUO_DATA="$HOME/caiduo-hbc/data"
-#   export CAIDUO_RUN="$HOME/caiduo-hbc/runs/first-fit"
-#   mkdir -p poker/caiduo_hbc/slurm
-#   sbatch --export=ALL poker/caiduo_hbc/train.sbatch
+# The job fetches the 54 sealed training.jsonl files, runs G0, then the fit.
+# The fit reads nvidia-smi and exits if a process command contains tank.v10,
+# poker/v10/train, or poker.v10. It does not kill that process. It caps this
+# process at 0.25 of the card, trains, scores G1 and G2, and scores G3 once
+# only after G2 passes. The gradient ceiling is 30 minutes. Checkpoints go to
+# $HOME/caiduo-hbc, outside this git tree.
 #
+# Tell the system the resources you need. Time and cpus can change. The
+# partition and the conda lines cannot.
+#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=02:00:00 --mail-type=ALL
 #SBATCH --job-name=caiduo-hbc
-#SBATCH --partition=EDIT_PARTITION
-##SBATCH --account=EDIT_ACCOUNT
-#SBATCH --gres=gpu:1
-#SBATCH --cpus-per-task=4
-#SBATCH --mem=16G
-#SBATCH --time=02:00:00
-#SBATCH --output=poker/caiduo_hbc/slurm/%x-%j.out
-#SBATCH --error=poker/caiduo_hbc/slurm/%x-%j.err
+#SBATCH --output=runs/slurm/%x-%j.out
+#SBATCH --error=runs/slurm/%x-%j.err
 
-echo "======== caiduo-hbc ========"
 set -euo pipefail
-if [[ -n "${SLURM_SUBMIT_DIR:-}" ]]; then
-  cd "${SLURM_SUBMIT_DIR}"
-fi
-bash poker/caiduo_hbc/run_fit.sh
+
+# If you use Anaconda, initialize it
+. $HOME/anaconda3/etc/profile.d/conda.sh
+conda activate base
+
+# His v10 reference was: cd poker/poker/v10
+# This trainer is ~/poker/poker/caiduo_hbc. Submit cwd is ~/poker.
+cd "$HOME/poker"
+cd poker/caiduo_hbc
+export PYTHONPATH="$HOME/poker${PYTHONPATH:+:$PYTHONPATH}"
+
+python -c "import torch, numpy" || pip install -r requirements.txt
+
+DATA="${CAIDUO_DATA:-$HOME/caiduo-hbc/data}"
+RUN="${CAIDUO_RUN:-$HOME/caiduo-hbc/runs/first-fit}"
+mkdir -p "$DATA" "$RUN"
+
+python -m poker.caiduo_hbc fetch --data-dir "$DATA"
+python -m poker.caiduo_hbc g0 --data-dir "$DATA"
+python -m poker.caiduo_hbc fit --data-dir "$DATA" --run-dir "$RUN"

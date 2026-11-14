@@ -34,19 +34,29 @@ def assert_not_tank_branch() -> None:
         raise RecipeError("refusing to run on train/tank-v10")
 
 
+def conda_or_venv(prefix: str, base_prefix: str, conda_prefix: str) -> bool:
+    """Anaconda base has prefix == base_prefix. A virtualenv does not.
+
+    The GPU node activates conda base. Either one is an isolated runtime.
+    """
+    return bool(conda_prefix) or prefix != base_prefix
+
+
 def assert_virtualenv() -> None:
-    if sys.prefix == sys.base_prefix:
-        raise RecipeError("refusing to run outside a virtualenv")
+    conda = os.environ.get("CONDA_PREFIX", "")
+    if not conda_or_venv(sys.prefix, sys.base_prefix, conda):
+        raise RecipeError("refusing to run outside conda base or a virtualenv")
     blob = " ".join(
         [
             str(Path(sys.prefix).resolve()),
             os.environ.get("VIRTUAL_ENV", ""),
+            conda,
             str(Path.cwd().resolve()),
         ]
     )
     for needle in ("train/tank-v10", "tank/v10"):
         if needle in blob:
-            raise RecipeError(f"virtualenv or cwd is inside {needle}")
+            raise RecipeError(f"runtime or cwd is inside {needle}")
 
 
 def assert_isolated_dir(path: Path, what: str) -> Path:

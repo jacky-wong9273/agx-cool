@@ -10,15 +10,13 @@ PR #217 sealed the paradigm and stopped before a trainer. The note says "No trai
 
 `poker/caiduo_hbc` is that trainer. It does not edit `poker/runscript.js`, does not call `scripts/submit.sh`, and does not checkout `train/tank-v10`.
 
-The host commands are in `poker/caiduo_hbc/README.md`. In order: checkout this implementation branch, create `$HOME/venv/caiduo-hbc`, install `poker/caiduo_hbc/requirements.txt`, then
+The host submit is one line, from the poker tree on the GPU node:
 
 ```bash
-python -m poker.caiduo_hbc fetch --data-dir "$CAIDUO_DATA"
-python -m poker.caiduo_hbc g0 --data-dir "$CAIDUO_DATA"
-python -m poker.caiduo_hbc fit --data-dir "$CAIDUO_DATA" --run-dir "$CAIDUO_RUN"
+cd ~/poker && mkdir -p runs/slurm && sbatch poker/caiduo_hbc/train.sbatch
 ```
 
-`poker/caiduo_hbc/run_fit.sh` runs those three. `poker/caiduo_hbc/train.sbatch` calls that script. The partition line is `EDIT_PARTITION`, the same unfilled convention as `poker/v10/train.sbatch`. No account and no cluster path are invented. The job is one GPU, not exclusive, with a two-hour scheduler ceiling around the trainer's 30-minute gradient ceiling.
+`poker/caiduo_hbc/train.sbatch` is a real file, not a symlink. It copies the locked gpu2gate1 header from `docs/TRAINING_SBATCH.md` on `train/tank-v8.12` at `561ba1df2f5361c3a72d31e7d39b1da27ef4a3e5`: partition `batch`, then `. $HOME/anaconda3/etc/profile.d/conda.sh` and `conda activate base`. Time is two hours so the 54-file fetch, G0, and the replay check fit around the 30-minute gradient ceiling. Inside the job it cds to `poker/caiduo_hbc` the way the v10 reference cds to `poker/poker/v10`, installs `torch` and `numpy` only if they are missing, fetches and hash-checks the 54 files, runs G0, then the fit. The fit does the nvidia-smi yield, the 0.25 memory cap, training, G1, G2, and G3 once after G2. Anaconda `base` is the runtime. The tank tree is still refused.
 
 Data and checkpoints are outside the git checkout, outside `tank/`, and outside `poker/v10/runs/`. The 54 files stay out of git. A finished run keeps `last.pt` and `best.pt` in the run directory and deletes the optimizer state.
 

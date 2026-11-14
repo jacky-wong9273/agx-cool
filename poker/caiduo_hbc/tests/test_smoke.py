@@ -31,6 +31,8 @@ from poker.caiduo_hbc.model import (
 from poker.caiduo_hbc.preflight import (
     assert_gpu_free,
     assert_isolated_dir,
+    assert_virtualenv,
+    conda_or_venv,
     gpu_conflict,
     redact,
     repo_root,
@@ -753,20 +755,48 @@ class EntrypointTests(unittest.TestCase):
         root = repo_root() / "poker" / "caiduo_hbc"
         script = (root / "run_fit.sh").read_text()
         sbatch = (root / "train.sbatch").read_text()
+        readme = (root / "README.md").read_text()
         fit_src = (root / "fit.py").read_text()
-        self.assertIn("python -m poker.caiduo_hbc fetch", script)
-        self.assertIn("python -m poker.caiduo_hbc g0", script)
-        self.assertIn("python -m poker.caiduo_hbc fit", script)
-        self.assertNotRegex(script, r"git\s+checkout")
-        self.assertNotIn("submit.sh", script)
-        self.assertIn("bash poker/caiduo_hbc/run_fit.sh", sbatch)
-        self.assertIn("EDIT_PARTITION", sbatch)
-        self.assertIn("EDIT_ACCOUNT", sbatch)
-        self.assertIn("--time=02:00:00", sbatch)
+        for text in (script, sbatch):
+            self.assertIn("python -m poker.caiduo_hbc fetch", text)
+            self.assertIn("python -m poker.caiduo_hbc g0", text)
+            self.assertIn("python -m poker.caiduo_hbc fit", text)
+            self.assertNotRegex(text, r"git\s+checkout")
+            self.assertNotIn("submit.sh", text)
+        self.assertIn(
+            "#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=02:00:00 --mail-type=ALL",
+            sbatch,
+        )
+        self.assertIn(". $HOME/anaconda3/etc/profile.d/conda.sh\nconda activate base\n", sbatch)
+        self.assertIn("#SBATCH --job-name=caiduo-hbc", sbatch)
+        self.assertIn("#SBATCH --output=runs/slurm/%x-%j.out", sbatch)
+        self.assertIn("#SBATCH --error=runs/slurm/%x-%j.err", sbatch)
+        self.assertIn('cd "$HOME/poker"\ncd poker/caiduo_hbc', sbatch)
+        self.assertNotIn("EDIT_PARTITION", sbatch)
+        self.assertNotIn("module load", sbatch)
         self.assertNotIn("--exclusive", sbatch)
+        self.assertFalse((root / "train.sbatch").is_symlink())
         self.assertNotIn("--seed", fit_src)
         self.assertNotIn("--epochs", fit_src)
-        self.assertTrue((root / "run_fit.sh").stat().st_mode & 0o111)
+        self.assertIn(
+            "cd ~/poker && mkdir -p runs/slurm && sbatch poker/caiduo_hbc/train.sbatch",
+            readme,
+        )
+        self.assertNotIn("EDIT_PARTITION", readme)
+        self.assertTrue((root / "train.sbatch").stat().st_mode & 0o111)
+        self.assertTrue(conda_or_venv("/opt/anaconda3", "/opt/anaconda3", "/opt/anaconda3"))
+        self.assertFalse(conda_or_venv("/usr", "/usr", ""))
+        self.assertTrue(conda_or_venv("/tmp/venv", "/usr", ""))
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "train" / "tank-v10"
+            bad.mkdir(parents=True)
+            cwd = os.getcwd()
+            os.chdir(bad)
+            try:
+                with self.assertRaises(RecipeError):
+                    assert_virtualenv()
+            finally:
+                os.chdir(cwd)
 
 
 if __name__ == "__main__":
