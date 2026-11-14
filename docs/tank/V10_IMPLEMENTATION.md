@@ -24,8 +24,8 @@
 | Benchmark | `tank/v10/bench.py` | The measurement to make on the RTX 4080 before any stage. |
 | Splits | `tank/v10/splits.py`, `SPLIT_LOCK.json`, `docs/tank/SEED_REGISTRY.json` | Five streams, anchors and held-out opponents with hashes. |
 | Configs | `tank/v10/config.smoke.json`, `config.probe.json`, `config.json` | CPU smoke, Stage 1b learning probe, main run. |
-| Submit | `tank/v10/probe.sbatch`, `train.sbatch`, `job.py` | Locked gpu2gate1 sbatch. `probe.sbatch` runs bench through the learning gate. `train.sbatch` is Stage 2 and starts only when that gate passed. |
-| Tests | `tank/sim/tests/` (169), `tank/v10/tests/` (82) | Standard library `unittest`. |
+| Submit | `tank/v10/probe.sbatch`, `train.sbatch`, `job.py`, `deps.sh` | Locked gpu2gate1 sbatch. After conda base, `deps.sh` installs missing numpy, quickjs 1.19.4, the cu124 torch wheel and Node 20+. `probe.sbatch` runs bench through the learning gate. `train.sbatch` is Stage 2 and starts only when that gate passed. |
+| Tests | `tank/sim/tests/` (169), `tank/v10/tests/` (92) | Standard library `unittest`. |
 
 The GPU-node submit, and the commands those sbatch scripts run, are in `tank/v10/README.md`.
 
@@ -123,7 +123,7 @@ Official limits (tank text section 9 and the API reference, `docs/tank/official/
 
 1. **Jacky's reading of the official text change** (top of this file). If simulator-trained entries or other seats' exports are no longer intended, the plan changes before any GPU hour is spent.
 2. Approval to use the RTX 4080 host. None was used here.
-3. On that host, `tank/v10/README.md` is the submit path: `sbatch tank/v10/probe.sbatch`, then, after the learning gate passes, `sbatch tank/v10/train.sbatch`. The first job runs the benchmark, writes `rollout.workers` from the best rate into a run-local config (a preflight is bound to the config it was given), runs `python3 -m tank.v10.probe` on that host, preflights, trains Stage 1b within the 5e7 / 6 hour cap, and writes the learning gate. The review VM file `traces/v10_followup_2026-11-13/v10_capacity_probe.json` stays that VM's measurement. The sbatch passes the probe it just ran.
+3. On that host, `tank/v10/README.md` is the submit path: `sbatch tank/v10/probe.sbatch`, then, after the learning gate passes, `sbatch tank/v10/train.sbatch`. Each job sources `tank/v10/deps.sh` after `conda activate base` and installs numpy, quickjs 1.19.4, the cu124 torch wheel and Node 20+ into that base when they are missing or wrong. The first job then runs the benchmark, writes `rollout.workers` from the best rate into a run-local config (a preflight is bound to the config it was given), runs `python3 -m tank.v10.probe` on that host, preflights, trains Stage 1b within the 5e7 / 6 hour cap, and writes the learning gate. The review VM file `traces/v10_followup_2026-11-13/v10_capacity_probe.json` stays that VM's measurement. The sbatch passes the probe it just ran.
 4. A missed capacity gate or learning gate ends `probe.sbatch`. That job does not submit Stage 2.
 5. `train.sbatch` preflights with both gates and trains Stage 2 (2e9 decisions or 48 hours, and `--resume` when a checkpoint is already there). It returns before preflight when the learning gate is missing or failed.
 6. The critic stays at the shipped size. `workers.json` in the run directory records the bench row the job chose.

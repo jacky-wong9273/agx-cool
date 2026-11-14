@@ -21,3 +21,11 @@ Two real files, so the probe job has no switch that starts Stage 2.
 `tank/v10/train.sbatch` is the second submit. Its first Python command is the learning-gate check. Then the capacity gate, a run-local copy of `config.json`, preflight with both gates, and the main train (2e9 decisions or 48 hours, `--resume` when a checkpoint is already there). Validation evaluate and export run after training unless `EVAL=0`. The export path is `runs/main1/tank_v10_export.js`.
 
 The worker count is the best `decisions_per_s` at or under the job's `--cpus-per-task`. On this farm that value is 4; a request for 16 is not accepted. An equal rate takes the smaller count. The shipped critic is copied unchanged; `workers.json` records `learner_share` when the bench has it. A run that already has a checkpoint keeps the config it started with, so a resume does not move `rollout.workers` under it.
+
+## Revision: the first submit had no torch
+
+Jacky submitted `tank/v10/probe.sbatch`. It reached `import torch` and exited with `ModuleNotFoundError: No module named 'torch'`. Anaconda base on that host has Python and does not already have the trainer.
+
+The install belongs in the job, after the two conda lines and `cd "$HOME/tank"`, so the host command stays the same `sbatch` line. `tank/v10/deps.sh` is sourced by both jobs. It installs numpy, quickjs==1.19.4 and the cu124 torch wheel only when the package is missing or the wrong build, and Node 20.20.2 when `node` is missing or older than 20. It re-checks torch, CUDA, numpy, quickjs and `node --version` in a new interpreter. If CUDA torch still cannot be imported, the job stops before bench, probe or train.
+
+The main job reads the learning gate and the capacity gate before that install, so a missing gate returns before the download. The partition, the 4 CPU request and the two conda lines are unchanged.

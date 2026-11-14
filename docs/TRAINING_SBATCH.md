@@ -90,3 +90,5 @@ cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/train.sbatch
 ```
 
 `tank/v10/probe.sbatch` runs Stage 0 through the Stage 1 learning gate inside the job. `tank/v10/train.sbatch` runs Stage 2 and returns before training when the learning gate is missing or failed. Both are real files under `tank/v10/`.
+
+After `conda activate base` and `cd "$HOME/tank"`, both scripts source `tank/v10/deps.sh`. That installs numpy, quickjs==1.19.4, the cu124 torch wheel and Node 20 or newer into base when they are missing or wrong, then re-checks them. The host submit line stays the two commands above. The main job reads the learning gate before the install.

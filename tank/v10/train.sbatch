@@ -14,7 +14,11 @@
 # before preflight and before train. This script does not run the bench or
 # the capacity probe; those are the probe job, on this host.
 #
-# After the gates:
+# Once both gates are present and passed, tank/v10/deps.sh installs numpy,
+# quickjs==1.19.4, a cu124 CUDA torch and Node 20+ into conda base when they
+# are missing or wrong, then re-checks them.
+#
+# Then:
 #   1. rollout.workers from runs/bench.json into a run-local copy of config.json.
 #      A checkpoint already in the main run keeps the config it started with.
 #   2. preflight with the capacity gate and the learning gate
@@ -61,8 +65,8 @@ if [[ ! -f "$BENCH" ]]; then
 fi
 
 nvidia-smi -L || true
-python3 -c 'import torch; print("torch", torch.__version__, "cuda", torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else "")'
-node --version
+# Install into this conda base only what is missing or wrong, then re-check.
+. tank/v10/deps.sh
 
 if [[ -f "$MAIN/ckpt.pt" && -f "$MAIN/config.json" ]]; then
   echo "checkpoint in $MAIN: keeping its run-local config and workers"

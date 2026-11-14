@@ -7,8 +7,9 @@ import os
 import stat
 import tempfile
 import unittest
+from pathlib import Path
 
-from tank.v10 import guard, job
+from tank.v10 import deps, guard, job
 
 
 def logical_lines(text: str) -> list[str]:
@@ -250,6 +251,279 @@ class Sbatch(unittest.TestCase):
             readme = f.read()
         self.assertIn("cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/probe.sbatch", readme)
         self.assertIn("cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/train.sbatch", readme)
+
+    def test_both_jobs_install_and_recheck_before_bench_or_train(self):
+        probe = self.text("probe.sbatch")
+        main = self.text("train.sbatch")
+        shell = self.text("deps.sh")
+        for text in (probe, main, shell):
+            self.assertNotIn("module load", text)
+            self.assertNotIn("venv", text)
+            self.assertNotIn("EDIT_PARTITION", text)
+        for text in (probe, main):
+            self.assertNotIn("import torch", text)
+            self.assertEqual(text.count("\n. tank/v10/deps.sh\n"), 1)
+            conda = text.index("conda activate base")
+            cd = text.index('cd "$HOME/tank"')
+            deps_at = text.index("\n. tank/v10/deps.sh\n")
+            self.assertLess(conda, cd)
+            self.assertLess(cd, deps_at)
+        self.assertLess(probe.index("\n. tank/v10/deps.sh\n"), probe.index("python3 -m tank.v10.bench"))
+        self.assertLess(probe.index("\n. tank/v10/deps.sh\n"), probe.index("python3 -m tank.v10.probe "))
+        learn = main.index('require-gate --file "$PROBE/gate_learning.json" --name stage1_learning')
+        capacity = main.index('require-gate --file "$CAPACITY/probe.json" --name stage1_capacity')
+        deps_at = main.index("\n. tank/v10/deps.sh\n")
+        self.assertLess(learn, deps_at)
+        self.assertLess(capacity, deps_at)
+        self.assertLess(deps_at, main.index("python3 -m tank.v10.train"))
+        self.assertIn("python3 -m tank.v10.deps --path-file runs/deps.path", shell)
+        self.assertIn(". runs/deps.path", shell)
+        self.assertIn("\nnode --version\n", shell)
+
+
+def good_status() -> dict:
+    return {
+        "numpy": {"ok": True, "version": "1.26.4", "why": ""},
+        "quickjs": {"ok": True, "version": "1.19.4", "why": ""},
+        "torch": {
+            "ok": True,
+            "imported": True,
+            "version": "2.6.0+cu124",
+            "cuda_build": True,
+            "cuda": "12.4",
+            "version_ok": True,
+            "available": True,
+            "gpu": "NVIDIA GeForce RTX 4080",
+            "why": "",
+        },
+        "node": {"ok": True, "version": "v20.20.2", "why": ""},
+    }
+
+
+def _refuse(*args, **kwargs):
+    raise AssertionError(args)
+
+
+class Deps(unittest.TestCase):
+    def test_version_rules_match_the_readme_pins(self):
+        self.assertTrue(deps.judge_numpy({"installed": True, "version": "1.26.4"})["ok"])
+        self.assertTrue(deps.judge_numpy({"installed": True, "version": "2.2.0"})["ok"])
+        self.assertFalse(deps.judge_numpy({"installed": True, "version": "1.25.2"})["ok"])
+        self.assertFalse(deps.judge_numpy({"installed": True, "version": "3.0.0"})["ok"])
+        missing = deps.judge_numpy({"installed": False, "version": None, "error": "ModuleNotFoundError"})
+        self.assertIn("not installed", missing["why"])
+        self.assertTrue(deps.judge_quickjs({"installed": True, "version": "1.19.4"})["ok"])
+        self.assertFalse(deps.judge_quickjs({"installed": True, "version": "1.19.2"})["ok"])
+        cpu = deps.judge_torch({
+            "installed": True, "version": "2.6.0+cpu", "cuda": None, "available": False, "gpu": "",
+        })
+        self.assertFalse(cpu["ok"])
+        self.assertTrue(cpu["imported"])
+        self.assertFalse(cpu["cuda_build"])
+        cuda = deps.judge_torch({
+            "installed": True, "version": "2.6.0+cu124", "cuda": "12.4", "available": True, "gpu": "RTX 4080",
+        })
+        self.assertTrue(cuda["ok"])
+        nod = deps.judge_torch({
+            "installed": True, "version": "2.6.0+cu124", "cuda": "12.4", "available": False, "gpu": "",
+        })
+        self.assertFalse(nod["ok"])
+        self.assertTrue(nod["cuda_build"] and nod["version_ok"])
+        gone = deps.judge_torch({
+            "installed": False, "version": None, "cuda": None, "available": False, "gpu": "",
+            "error": "ModuleNotFoundError: No module named 'torch'",
+        })
+        self.assertIn("No module named 'torch'", gone["why"])
+        self.assertFalse(gone["imported"])
+
+    def test_pip_installs_only_what_is_missing_or_the_wrong_build(self):
+        self.assertEqual(deps.TORCH_INDEX, "https://download.pytorch.org/whl/cu124")
+        status = good_status()
+        status["numpy"] = deps.judge_numpy({"installed": False, "version": None, "error": "missing"})
+        status["quickjs"] = deps.judge_quickjs({"installed": True, "version": "1.19.2"})
+        status["torch"] = deps.judge_torch({
+            "installed": True, "version": "2.6.0+cpu", "cuda": None, "available": False, "gpu": "",
+        })
+        cmds = deps.pip_commands("python3", status)
+        self.assertEqual(
+            [cmd[-1] if deps.TORCH_INDEX not in cmd else cmd[cmd.index("--index-url") + 1] for cmd in cmds],
+            ["numpy>=1.26,<3", "quickjs==1.19.4", deps.TORCH_INDEX],
+        )
+        self.assertNotIn(deps.TORCH_INDEX, cmds[0])
+        self.assertNotIn(deps.TORCH_INDEX, cmds[1])
+        self.assertIn("--force-reinstall", cmds[2])
+        self.assertEqual(cmds[2][cmds[2].index("--index-url") + 1], deps.TORCH_INDEX)
+
+        missing = good_status()
+        missing["torch"] = deps.judge_torch({
+            "installed": False, "version": None, "cuda": None, "available": False, "gpu": "",
+            "error": "ModuleNotFoundError: No module named 'torch'",
+        })
+        torch_cmd = deps.pip_commands("python3", missing)[0]
+        self.assertEqual(
+            torch_cmd,
+            ["python3", "-m", "pip", "install", "--upgrade", "torch", "--index-url", deps.TORCH_INDEX],
+        )
+
+        old = good_status()
+        old["torch"] = deps.judge_torch({
+            "installed": True, "version": "1.13.1+cu117", "cuda": "11.7", "available": True, "gpu": "old",
+        })
+        old_cmd = deps.pip_commands("python3", old)[0]
+        self.assertIn("--force-reinstall", old_cmd)
+        self.assertIn(deps.TORCH_INDEX, old_cmd)
+
+        blind = good_status()
+        blind["torch"] = deps.judge_torch({
+            "installed": True, "version": "2.6.0+cu124", "cuda": "12.4", "available": False, "gpu": "",
+        })
+        self.assertEqual(deps.pip_commands("python3", blind), [])
+
+    def test_run_job_does_not_install_when_the_stack_is_already_good(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "deps.path"
+            path.write_text('export PATH="/stale:$PATH"\n')
+            seen = []
+
+            def status_fn(extra):
+                seen.append(extra)
+                return good_status()
+
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                deps.run_job(status_fn, _refuse, _refuse, path, "python3")
+            self.assertEqual(seen, [None, None])
+            self.assertFalse(path.exists())
+            text = out.getvalue()
+            self.assertIn("re-checking torch, cuda, numpy, quickjs, node", text)
+            self.assertIn("numpy 1.26.4", text)
+            self.assertIn("quickjs 1.19.4", text)
+            self.assertIn("cuda_available True", text)
+            self.assertIn("node v20.20.2", text)
+            self.assertNotIn("installing ", text)
+
+    def test_run_job_installs_torch_then_stops_when_it_still_cannot_be_imported(self):
+        missing = good_status()
+        missing["torch"] = deps.judge_torch({
+            "installed": False, "version": None, "cuda": None, "available": False, "gpu": "",
+            "error": "ModuleNotFoundError: No module named 'torch'",
+        })
+        calls = []
+
+        def status_fn(extra):
+            self.assertIsNone(extra)
+            return missing
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            with self.assertRaises(SystemExit) as raised:
+                deps.run_job(status_fn, calls.append, _refuse, None, "python3")
+        self.assertIn(deps.CUDA_STILL_MISSING, str(raised.exception.code))
+        self.assertIn("No module named 'torch'", str(raised.exception.code))
+        self.assertEqual(len(calls), 1)
+        self.assertIn(deps.TORCH_INDEX, calls[0])
+        self.assertNotIn("--force-reinstall", calls[0])
+        text = out.getvalue()
+        self.assertLess(text.index("installing "), text.index("re-checking torch, cuda, numpy, quickjs, node"))
+
+    def test_a_cuda_build_with_no_device_is_not_reinstalled(self):
+        blind = good_status()
+        blind["torch"] = deps.judge_torch({
+            "installed": True, "version": "2.6.0+cu124", "cuda": "12.4", "available": False, "gpu": "",
+        })
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            with self.assertRaises(SystemExit) as raised:
+                deps.run_job(lambda extra: blind, _refuse, _refuse, None, "python3")
+        code = str(raised.exception.code)
+        self.assertIn(deps.CUDA_STILL_MISSING, code)
+        self.assertIn("cuda_available=False", code)
+        self.assertIn("2.6.0+cu124", code)
+        self.assertNotIn("installing ", out.getvalue())
+        self.assertIn("re-checking torch, cuda, numpy, quickjs, node", out.getvalue())
+
+    def test_run_job_exports_node_when_it_had_to_install_one(self):
+        first = good_status()
+        first["node"] = {"ok": False, "version": None, "why": "node is not installed"}
+        calls = {"n": 0}
+
+        def status_fn(extra):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                self.assertIsNone(extra)
+                return first
+            self.assertEqual(extra, "/opt/node/bin")
+            return good_status()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "deps.path"
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                result = deps.run_job(status_fn, _refuse, lambda: Path("/opt/node/bin"), path, "python3")
+            self.assertTrue(result["node"]["ok"])
+            self.assertEqual(path.read_text(), 'export PATH="/opt/node/bin:${PATH:-}"\n')
+            self.assertEqual(calls["n"], 2)
+            self.assertIn("deps ok:", out.getvalue())
+
+    def test_node_install_reuses_a_v20_prefix_and_refuses_a_bad_checksum(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            binary = root / deps.NODE_DIST / "bin" / "node"
+            binary.parent.mkdir(parents=True)
+            binary.write_text("#!/bin/sh\necho v20.20.2\n")
+            binary.chmod(0o755)
+            fetched = []
+            with contextlib.redirect_stdout(io.StringIO()):
+                got = deps.install_node(root, fetch=lambda url: fetched.append(url), machine="x86_64")
+            self.assertEqual(got, binary.parent)
+            self.assertEqual(fetched, [])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            def fetch(url):
+                self.assertEqual(url, deps.NODE_URL)
+                return b"not-the-tarball"
+
+            with self.assertRaises(SystemExit) as raised:
+                deps.install_node(Path(tmp), fetch=fetch, machine="x86_64")
+            self.assertIn("sha256", str(raised.exception.code))
+            self.assertIn(deps.NODE_SHA256, str(raised.exception.code))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit) as raised:
+                deps.install_node(Path(tmp), fetch=_refuse, machine="aarch64")
+            self.assertIn("aarch64", str(raised.exception.code))
+            self.assertIn("x86_64", str(raised.exception.code))
+
+    def test_node_report_accepts_v20_and_rejects_v18(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp) / "node"
+            binary.write_text("#!/bin/sh\necho v20.20.2\n")
+            binary.chmod(0o755)
+            report = deps.node_report(tmp)
+            self.assertTrue(report["ok"])
+            self.assertEqual(report["version"], "v20.20.2")
+            binary.write_text("#!/bin/sh\necho v18.19.1\n")
+            report = deps.node_report(tmp)
+            self.assertFalse(report["ok"])
+            self.assertIn("older than 20", report["why"])
+
+    def test_live_python_status_reports_the_active_interpreter(self):
+        report = deps.python_status()
+        numpy = report["numpy"]
+        self.assertEqual(
+            numpy["ok"],
+            bool(numpy["version"])
+            and deps._version_at_least(numpy["version"], 1, 26)
+            and deps._version_below_major(numpy["version"], 3),
+        )
+        torch = report["torch"]
+        self.assertEqual(
+            torch["ok"],
+            bool(torch["imported"] and torch["cuda_build"] and torch["available"] and torch["version_ok"]),
+        )
+        if not torch["imported"]:
+            self.assertIn("not installed", torch["why"])
+        self.assertEqual(report["quickjs"]["ok"], report["quickjs"]["version"] == deps.QUICKJS_VERSION)
 
 
 if __name__ == "__main__":

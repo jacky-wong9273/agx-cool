@@ -57,11 +57,12 @@ has returned. `EVAL=0 sbatch tank/v10/train.sbatch` skips those two.
 | `export.py` | single-file export and its checks; never writes a runscript |
 | `bench.py` | host benchmark (`bench.json`) |
 | `job.py` | run-local `rollout.workers` from the bench's best rate, and the gate check a job exits on |
+| `deps.sh`, `deps.py` | install numpy, quickjs 1.19.4, the cu124 torch wheel and Node 20+ into conda base when missing or wrong; both sbatch files source `deps.sh` |
 | `probe.sbatch` | Stage 0 through the Stage 1 learning gate, one Slurm job |
 | `train.sbatch` | Stage 2, a second submit, after that gate has passed |
 | `splits.py`, `SPLIT_LOCK.json` | seed streams, anchors, held-out opponents |
 | `config.smoke.json`, `config.probe.json`, `config.json` | stage `smoke`, `probe`, `main` |
-| `tests/` | 82 tests |
+| `tests/` | 92 tests |
 
 ## What stops a run that should not start
 
@@ -89,16 +90,21 @@ Stage `smoke` needs no preflight, plays smoke seeds only and stops at 400,000 de
 
 ## What the job activates
 
-Both sbatch files run these two lines, then `cd "$HOME/tank"`:
+Both sbatch files run these two lines, then `cd "$HOME/tank"`, then `. tank/v10/deps.sh`:
 
 ```bash
 . $HOME/anaconda3/etc/profile.d/conda.sh
 conda activate base
 ```
 
-That base environment is where the job finds Python 3.10 or later, Node 20 or later, numpy,
-a CUDA build of torch, and `quickjs==1.19.4` (`tank/v10/requirements.txt`). The scripts leave
-the shipped `config.probe.json` and `config.json` untouched.
+`deps.sh` checks that base environment and installs only what is missing or the wrong build:
+
+- numpy >= 1.26 and < 3
+- `quickjs==1.19.4`
+- torch from the cu124 wheel index `https://download.pytorch.org/whl/cu124`, when torch is missing, older than 2.3, or not a CUDA build
+- Node 20.20.2 (linux-x86_64) under `$HOME/.local/share/agx-tank-v10`, when `node` is missing or older than 20
+
+A new interpreter then imports torch, numpy and quickjs, checks that CUDA is available, and the shell reads `node --version`. The job stops before bench, probe or train when CUDA torch still cannot be imported after that install. A CUDA build that is new enough and has no visible device is left in place, and that same re-check stops the job. `tank/v10/requirements.txt` is the CPU list for tests and smoke runs. The shipped `config.probe.json` and `config.json` stay as they are.
 
 ## Checks (CPU, minutes)
 
@@ -122,6 +128,8 @@ python3 -m tank.sim.validate --out /tmp/sim_validation --fetch
 
 The commands in this section are the body of that job, in order. Nothing here has been run on the target host. No GPU figure in this repository is a measurement.
 Paths default to the ones shown; `BENCH`, `CAPACITY` and `PROBE` override them.
+
+Before those steps the job sources `tank/v10/deps.sh`. That is the install and the re-check: numpy, `quickjs==1.19.4`, the cu124 torch wheel, and Node 20 or newer, each only when it is missing or wrong. The bench starts after that check passes.
 
 1. Stage 0 bench, about 10 minutes, no training. It records rollout decisions per second for
    1, 2, 4, … processes up to the CPUs visible on the host, where rollout time goes, critic
@@ -191,7 +199,9 @@ python3 -m tank.v10.job require-gate --file runs/probe1/gate_learning.json --nam
 
 The commands in this section are the body of that job. Stage 2 starts only when both gate
 files are present and passed, and `runs/bench.json` is present. The learning-gate check is
-the first Python command in the script.
+the first Python command in the script. `tank/v10/deps.sh` runs after those two gate checks
+and the bench-file check, and before `apply-workers`. The install starts once both gates
+are present and passed.
 
 ```bash
 python3 -m tank.v10.job require-gate --file runs/probe1/gate_learning.json --name stage1_learning

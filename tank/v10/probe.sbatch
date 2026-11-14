@@ -14,6 +14,9 @@
 #
 # Steps, in order. set -e stops on a failed command. A missed gate exits 1
 # after its file has been written:
+#   0. deps.sh: numpy, quickjs==1.19.4, a cu124 CUDA torch, and Node 20+ in
+#      conda base. Each is installed only when it is missing or wrong, then
+#      torch, CUDA, numpy, quickjs and node are re-checked.
 #   1. bench to runs/bench.json (about 10 minutes, no training)
 #   2. rollout.workers from that bench's best rate, written to a run-local
 #      copy of config.probe.json. The shipped config is not edited.
@@ -52,8 +55,8 @@ CPUS="${SLURM_CPUS_PER_TASK}"
 python3 -c 'from tank.v10 import VERSION; print("======== VERSION %s probe ========" % VERSION)'
 echo "bench=$BENCH capacity=$CAPACITY probe=$PROBE cpus=$CPUS host=$(hostname) date=$(date -Is) job=${SLURM_JOB_ID:-local}"
 nvidia-smi -L || true
-python3 -c 'import torch; print("torch", torch.__version__, "cuda", torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else "")'
-node --version
+# Install into this conda base only what is missing or wrong, then re-check.
+. tank/v10/deps.sh
 
 python3 -m tank.v10.bench --out "$BENCH"
 
