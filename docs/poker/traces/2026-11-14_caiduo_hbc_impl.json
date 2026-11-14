@@ -1,0 +1,36 @@
+{
+  "paradigm_id": "caiduo-hbc-line-v1",
+  "implementation": "poker/caiduo_hbc",
+  "cites": {
+    "protocol": "docs/poker/traces/2026-11-14_caiduo_hbc_line.json",
+    "protocol_sha256": "1c22184fadb49eedf06930a9300d7e2a03d026ea49da6e80cac4260094eb8f70",
+    "model_note": "docs/poker/CAIDUO_HBC_LINE.md",
+    "model_note_sha256": "52f456a4bf880ff1d7dfd087f9662be886af7884fdb72968459b65e2db487b3f",
+    "trace": "docs/poker/traces/2026-11-14_caiduo_hbc_line.md",
+    "trace_sha256": "c9e18f1fd89080eadc2637cea2bf37cfdc4f2c80be8a6d3fdc9c34011d09af1e",
+    "pr_217_head": "da32831c8261617b629d35131667b7b592b22df9"
+  },
+  "fit_run": false,
+  "g3_scored": false,
+  "local_g0_outside_git": {
+    "pass": true,
+    "rows": "13658/3877/7838",
+    "original4_rows": 1813,
+    "recent_flag": false,
+    "holdout_decisions_parsed": 0,
+    "files_committed": false
+  },
+  "local_replay_one_train_job": {
+    "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+    "seat": 2,
+    "decisions": 487,
+    "matched": true
+  },
+  "no_tip": true,
+  "no_gpu_started": true,
+  "no_weights_in_git": true,
+  "no_runscript_edit": true,
+  "does_not_change_split": true,
+  "recent_on_official_export": "Dropped unless a train or inner object is an action token. The flag is chosen before the first gradient and is not chosen from the holdout. Flag off is the 77415-parameter net.",
+  "opponent_order": "player ids (me.player + k) % 6 for k = 1..5. Not array indexes from me.player. me.seat is not a feature."
+}
