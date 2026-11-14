@@ -1,0 +1,92 @@
+# GPU-node sbatch format (locked, Jacky 2026-11-02)
+
+**Status:** locked by Jacky, own words, 2026-11-02 ~12:50 HKT. PA does not submit training. Jacky runs these on his GPU node (`gpu2gate1`).
+
+`#SBATCH --partition=EDIT_PARTITION`, plus a `module load` / venv setup, **failed on that node**. Do not ship that pattern again. Do not invent another partition, another conda env, or a venv fallback.
+
+## The format
+
+```bash
+#!/bin/bash
+#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL
+. $HOME/anaconda3/etc/profile.d/conda.sh
+conda activate base
+# then cd to his tree and run
+```
+
+- Partition is **`batch`**. Never `EDIT_PARTITION`. Never leave the partition for someone to fill in.
+- Always his Anaconda init and **`conda activate base`**. Do not replace those two lines with `module load` or a venv unless he asks.
+- His comment on the reference scripts says the numbers (time, cpus) can be adjusted to the job. The partition and the conda lines cannot.
+- Slurm opens `#SBATCH --output` in the directory you submit from, before the script's `cd`. `mkdir -p runs/slurm` there first.
+
+## Trees
+
+| Game | On the GPU node | What runs |
+| --- | --- | --- |
+| Poker | `~/poker/poker/v11` | `python -u train.py ...` (his v10 reference was `cd poker/poker/v10`) |
+| Tank | `~/tank` is the repo root. The trainer is `~/tank/tank/v8/run.sh` | his reference is `cd tank` then `bash tank/v8/run.sh --full`. The extra top `tank/` folder is his, so he can tell the trees apart |
+
+## Submit (he runs these)
+
+```bash
+cd ~/poker/poker/v11 && mkdir -p runs/slurm && sbatch pilot_m7.sbatch
+cd ~/tank && mkdir -p runs/slurm && sbatch tank/v8/pilot.sbatch
+```
+
+Scripts that follow this format: `poker/v11/pilot_m7.sbatch`, `poker/v11/train.sbatch`, `tank/v8/pilot.sbatch`, `tank/v8/train.sbatch`, `tank/v8/gate.sbatch`.
+
+## His two reference scripts
+
+These are the files he sent (plain bash). New sbatch files copy this shape.
+
+Poker:
+
+```bash
+#!/bin/bash
+
+# Tell the system the resources you need. Adjust the numbers according to your need, e.g.
+# -p batch - use partition/queue named batch
+# --time=48:00:00 - set a time limit of 48 hours
+#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL
+
+#If you use Anaconda, initialize it
+. $HOME/anaconda3/etc/profile.d/conda.sh
+conda activate base
+
+# cd your your desired directory and execute your program, e.g.
+cd poker/poker/v10
+pip install -r requirements.txt
+python train.py --hands 20000000 --seats 6 --device cuda --out runs/full_4080_v10_rnnfold
+```
+
+Tank:
+
+```bash
+#!/bin/bash
+
+# Tell the system the resources you need. Adjust the numbers according to your need, e.g.
+# -p batch - use partition/queue named batch
+# --time=48:00:00 - set a time limit of 48 hours
+#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL
+
+#If you use Anaconda, initialize it
+. $HOME/anaconda3/etc/profile.d/conda.sh
+conda activate base
+
+# cd your your desired directory and execute your program, e.g.
+cd tank
+bash tank/v8/run.sh --full
+```
+
+## Tank v10
+
+Same locked rules as above. Partition stays `batch`. The two conda lines stay `. $HOME/anaconda3/etc/profile.d/conda.sh` and `conda activate base`. Time and `--cpus-per-task` are the numbers for these jobs: 16 CPUs, 10 hours for the learning probe, 48 hours for the main run.
+
+`~/tank` is the repo root. Each script `cd`s to `$HOME/tank`. Submit from that directory so Slurm can open the log files:
+
+```bash
+cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/probe.sbatch
+cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/train.sbatch
+```
+
+`tank/v10/probe.sbatch` runs Stage 0 through the Stage 1 learning gate inside the job. `tank/v10/train.sbatch` runs Stage 2 and returns before training when the learning gate is missing or failed. Both are real files under `tank/v10/`.
