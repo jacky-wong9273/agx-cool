@@ -1,2 +1,5 @@
+# CPU tests may import whatever torch is already installed.
+# The GPU sbatch installs a cu124 wheel through poker/caiduo_hbc/deps.py
+# when the active interpreter has no CUDA torch.
 torch>=2.2
 numpy>=1.26

@@ -9,12 +9,19 @@
 # Submit from the poker tree so Slurm can open the log path:
 #   cd ~/poker && mkdir -p runs/slurm && sbatch poker/caiduo_hbc/train.sbatch
 #
-# The job fetches the 54 sealed training.jsonl files, runs G0, then the fit.
+# After conda base, deps.sh installs numpy and a cu124 torch when they are
+# missing or torch is not a CUDA build, then re-checks. A failed re-check
+# exits before fetch. This follows tank/v10/deps.py on PR #218
+# (486e22fa6ca09f76c5bf4f24d4073483a1eea04e) after conda base had no torch.
+# Node and quickjs are not installed.
+#
+# The job then fetches the 54 sealed training.jsonl files, runs G0, and fits.
 # The fit reads nvidia-smi and exits if a process command contains tank.v10,
 # poker/v10/train, or poker.v10. It does not kill that process. It caps this
 # process at 0.25 of the card, trains, scores G1 and G2, and scores G3 once
-# only after G2 passes. The gradient ceiling is 30 minutes. Checkpoints go to
-# $HOME/caiduo-hbc, outside this git tree.
+# only after G2 passes. The gradient ceiling is 30 minutes. The cu124 install
+# stays inside the two-hour job. Checkpoints go to $HOME/caiduo-hbc, outside
+# this git tree. Submit when the 4080 is not already running tank.
 #
 # Tell the system the resources you need. Time and cpus can change. The
 # partition and the conda lines cannot.
@@ -35,7 +42,13 @@ cd "$HOME/poker"
 cd poker/caiduo_hbc
 export PYTHONPATH="$HOME/poker${PYTHONPATH:+:$PYTHONPATH}"
 
-python -c "import torch, numpy" || pip install -r requirements.txt
+if [[ -z "${agx_cool_api_key:-}" ]]; then
+  echo "agx_cool_api_key is not set in the job environment" >&2
+  exit 1
+fi
+
+# Install into this conda base only what is missing or the wrong build, then re-check.
+. "$HOME/poker/poker/caiduo_hbc/deps.sh"
 
 DATA="${CAIDUO_DATA:-$HOME/caiduo-hbc/data}"
 RUN="${CAIDUO_RUN:-$HOME/caiduo-hbc/runs/first-fit}"

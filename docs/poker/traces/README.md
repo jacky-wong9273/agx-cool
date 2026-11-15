@@ -33,3 +33,5 @@ Daily consolidate previously used `data/poker/` on `dev`. That path is retired f
 `2026-11-14_caiduo_hbc_line.md` seals a behavior-cloning paradigm for poker rank-2 財多身子弱 (`1793c2a2-0309-4ada-b684-63f7b36033f2`). It cites unmerged PR 216 and does not fit a model, add a tip, or change `poker/runscript.js`. The 54 training files are not in git.
 
 `2026-11-14_caiduo_hbc_impl.md` is the trainer for that paradigm. It does not change the sealed split, does not start a GPU job, and does not tip.
+
+`2026-11-15_caiduo_hbc_deps.md` records the conda-base CUDA torch install inside that same sbatch. It does not start a GPU job and does not tip.

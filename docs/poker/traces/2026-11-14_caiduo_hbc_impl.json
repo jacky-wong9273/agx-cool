@@ -30,6 +30,7 @@
   "sbatch_partition": "batch",
   "sbatch_runtime": "conda activate base",
   "sbatch_convention": "561ba1df2f5361c3a72d31e7d39b1da27ef4a3e5 docs/TRAINING_SBATCH.md",
+  "sbatch_deps": "poker/caiduo_hbc/deps.sh after conda activate base; numpy and cu124 torch; re-check import torch and torch.cuda.is_available; follows tank/v10/deps.py at 486e22fa6ca09f76c5bf4f24d4073483a1eea04e without Node or quickjs",
   "no_tip": true,
   "no_gpu_started": true,
   "no_weights_in_git": true,
