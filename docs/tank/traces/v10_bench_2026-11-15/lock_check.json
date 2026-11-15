@@ -1,0 +1,111 @@
+{
+ "lock": "tank/v10/SPLIT_LOCK.json",
+ "consistent": true,
+ "differs": [],
+ "files": [
+  {
+   "group": "anchors",
+   "name": "controller",
+   "file": "tank/baselines/controller.js",
+   "lock_sha256": "ffe7ac80c0cddbc457698ac39ac65212f892dcbc2866daa6fa6e60f9bd3ee255",
+   "tree_sha256": "ffe7ac80c0cddbc457698ac39ac65212f892dcbc2866daa6fa6e60f9bd3ee255",
+   "match": true
+  },
+  {
+   "group": "anchors",
+   "name": "hunter",
+   "file": "tank/scripted/bots/hunter.js",
+   "lock_sha256": "540c209e61756a33a0661e2ca559331bbbdeef5c336a9dea2f9630abb1fbf7b3",
+   "tree_sha256": "540c209e61756a33a0661e2ca559331bbbdeef5c336a9dea2f9630abb1fbf7b3",
+   "match": true
+  },
+  {
+   "group": "anchors",
+   "name": "rusher",
+   "file": "tank/baselines/rusher.js",
+   "lock_sha256": "83d9db2562ef579ccbb84e9e813e4fe55cdc906c89ee702a36dfa42e5f1e0843",
+   "tree_sha256": "83d9db2562ef579ccbb84e9e813e4fe55cdc906c89ee702a36dfa42e5f1e0843",
+   "match": true
+  },
+  {
+   "group": "anchors",
+   "name": "sc1",
+   "file": "tank/scripted/candidates/sc1.js",
+   "lock_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "tree_sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf",
+   "match": true
+  },
+  {
+   "group": "anchors",
+   "name": "sc35",
+   "file": "tank/scripted/candidates/sc35.js",
+   "lock_sha256": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+   "tree_sha256": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5",
+   "match": true
+  },
+  {
+   "group": "anchors",
+   "name": "sc45",
+   "file": "tank/scripted/candidates/sc45.js",
+   "lock_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "tree_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+   "match": true
+  },
+  {
+   "group": "anchors",
+   "name": "sc51",
+   "file": "tank/scripted/candidates/sc51.js",
+   "lock_sha256": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+   "tree_sha256": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+   "match": true
+  },
+  {
+   "group": "anchors",
+   "name": "sniper",
+   "file": "tank/baselines/sniper.js",
+   "lock_sha256": "5d9be8650d6c38806b11ee0dda426552bf0a6775ea719af8d0a98ee71c779e4c",
+   "tree_sha256": "5d9be8650d6c38806b11ee0dda426552bf0a6775ea719af8d0a98ee71c779e4c",
+   "match": true
+  },
+  {
+   "group": "anchors",
+   "name": "v5",
+   "file": "tank/scripted/bots/v5.js",
+   "lock_sha256": "20c1914c63ead5647cc2fddb1b4077055036f2e8e5d3aec9ee81e45dee365257",
+   "tree_sha256": "20c1914c63ead5647cc2fddb1b4077055036f2e8e5d3aec9ee81e45dee365257",
+   "match": true
+  },
+  {
+   "group": "anchors",
+   "name": "v6",
+   "file": "tank/scripted/bots/v6.js",
+   "lock_sha256": "5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d",
+   "tree_sha256": "5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d",
+   "match": true
+  },
+  {
+   "group": "anchors",
+   "name": "v7",
+   "file": "tank/scripted/bots/v7.js",
+   "lock_sha256": "f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719",
+   "tree_sha256": "f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719",
+   "match": true
+  },
+  {
+   "group": "holdout_opponents",
+   "name": "ambusher",
+   "file": "tank/baselines/ambusher.js",
+   "lock_sha256": "992d025eb26b25757c36a25ffc78ed5d977b515e46e0e7978748dc32ed3aec63",
+   "tree_sha256": "992d025eb26b25757c36a25ffc78ed5d977b515e46e0e7978748dc32ed3aec63",
+   "match": true
+  },
+  {
+   "group": "holdout_opponents",
+   "name": "edge",
+   "file": "tank/scripted/bots/edge.js",
+   "lock_sha256": "5438510d19637c2c8c6d881648d675964e7cbcec7d8a52d643775e5154c5d9db",
+   "tree_sha256": "5438510d19637c2c8c6d881648d675964e7cbcec7d8a52d643775e5154c5d9db",
+   "match": true
+  }
+ ]
+}

@@ -8,6 +8,38 @@ code, weights or rewards of v5–v8 and nothing of `tank/scripted/engine/`.
 No GPU has run this code. Design: `docs/tank/V10_DESIGN.md`. What was built, how it differs
 from the design and what was measured: `docs/tank/V10_IMPLEMENTATION.md`.
 
+## Submit
+
+On the GPU node the repo root is `~/tank`. Slurm opens `runs/slurm/%x-%j.out` and `.err` in
+the directory you submit from, before the script `cd`s, so create that directory there:
+
+```bash
+git fetch origin train/tank-v10 && git checkout train/tank-v10
+cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/probe.sbatch
+```
+
+`probe.sbatch` is one job. It `cd`s to `$HOME/tank` and runs Stage 0 through the Stage 1
+learning gate, in the order below, and stops when a command fails or a gate does not pass.
+It does not start Stage 2.
+
+When `runs/probe1/gate_learning.json` records a passing `stage1_learning` gate:
+
+```bash
+cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/train.sbatch
+```
+
+`train.sbatch` reads that gate, and the capacity gate, before preflight or training. A missing
+file or a gate that did not pass ends the job there. Submitting it again resumes a Stage 2
+checkpoint. The header, the partition `batch`, and the two conda lines are the locked
+gpu2gate1 form (`docs/TRAINING_SBATCH.md`). Run one of these two jobs at a time in a tree:
+they share `runs/bench.json` and the gate files.
+
+`probe.sbatch` asks for 4 CPUs and 10 hours (the Stage 1b cap is 6 hours; the rest is bench,
+the capacity probe, preflight and the learning evaluation). `train.sbatch` asks for 4 CPUs
+and 48 hours, the same wall as the Stage 2 cap. This farm accepts `--cpus-per-task=4`. A run that reaches the cap is resumed by
+submitting `train.sbatch` again; the validation evaluate and the export then run once training
+has returned. `EVAL=0 sbatch tank/v10/train.sbatch` skips those two.
+
 | File | What it is |
 |---|---|
 | `agent.js` | the front end, used unchanged in training (Node) and deployment (QuickJS): observation → belief → options → network → commands; also the label mode that reads another strategy's packets as options |
@@ -23,10 +55,14 @@ from the design and what was measured: `docs/tank/V10_IMPLEMENTATION.md`.
 | `clones.py` | sparring clones from official exports: manifest, lock, fit, check |
 | `evaluate.py` | paired, seat-rotated place comparison with split guards; reads the Stage 1 learning gate |
 | `export.py` | single-file export and its checks; never writes a runscript |
-| `bench.py` | host benchmark (`bench.json`) |
+| `bench.py`, `mem.py` | host benchmark (`bench.json`); which critic minibatch fits the free GPU memory |
+| `job.py` | run-local `rollout.workers` from the bench's best rate, and the gate check a job exits on |
+| `deps.sh`, `deps.py` | install numpy, quickjs 1.19.4, the cu124 torch wheel and Node 20+ into conda base when missing or wrong; both sbatch files source `deps.sh` |
+| `probe.sbatch` | Stage 0 through the Stage 1 learning gate, one Slurm job |
+| `train.sbatch` | Stage 2, a second submit, after that gate has passed |
 | `splits.py`, `SPLIT_LOCK.json` | seed streams, anchors, held-out opponents |
 | `config.smoke.json`, `config.probe.json`, `config.json` | stage `smoke`, `probe`, `main` |
-| `tests/` | 72 tests |
+| `tests/` | 97 tests |
 
 ## What stops a run that should not start
 
@@ -36,12 +72,17 @@ A config names its `stage`. `train.py` refuses, before it writes anything, when
   not the official 21 / 1200 / 3 outside smoke, a held-out opponent among the anchors, a sampled
   rule switch that official material has settled, a stage over its cap, a clone fitted with
   another `agent.js`;
-- `SPLIT_LOCK.json` does not match the working tree;
+- `SPLIT_LOCK.json` does not match the working tree (the message names each file and both hashes);
 - the stage is `probe` or `main` and the run directory has no `preflight.json` that passed on
   this host for exactly this config, `agent.js`, `spec.json`, engine and split lock;
 - a run is resumed with another `agent.js` (never allowed), or with another config, engine,
   split lock or worker count without `--accept-change "reason"` (the reason is written into
   `run.json`).
+
+On CUDA it also refuses before the first training step when another process already holds most of
+the GPU, or when the configured minibatch does not fit in the free memory with headroom. The message
+for a busy card includes the `nvidia-smi` text. A step that then runs out of memory frees the cache
+and stops the run.
 
 `preflight.py` in turn fails when the engine files are not the ones `tank.sim.validate` stamped
 (`tank/sim/VALIDATED.json`), when the four reference matches do not play out identically on
@@ -52,110 +93,154 @@ be waived with a recorded reason (`--waive environment=...`); the others cannot.
 
 Stage `smoke` needs no preflight, plays smoke seeds only and stops at 400,000 decisions.
 
-## Setup on the training host (one RTX 4080)
+## What the job activates
 
-```
-git fetch origin train/tank-v10 && git checkout train/tank-v10
-python3 -m venv .venv && . .venv/bin/activate
-pip install numpy quickjs==1.19.4
-pip install torch --index-url https://download.pytorch.org/whl/cu124    # the CUDA build that matches the host's driver
-node --version                                                           # 20 or newer
-python3 -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+Both sbatch files run these two lines, then `cd "$HOME/tank"`, then `. tank/v10/deps.sh`:
+
+```bash
+. $HOME/anaconda3/etc/profile.d/conda.sh
+conda activate base
 ```
 
-Optional, for the tests and the validation that read official files out of git history
-(without it those tests are skipped and say so):
+`deps.sh` checks that base environment and installs only what is missing or the wrong build:
 
-```
-python3 -m tank.sim.validate --out /tmp/sim_validation --fetch     # about 5 minutes on 4 cores; no --stamp
-```
+- numpy >= 1.26 and < 3
+- `quickjs==1.19.4`
+- torch from the cu124 wheel index `https://download.pytorch.org/whl/cu124`, when torch is missing, older than 2.3, or not a CUDA build
+- Node 20.20.2 (linux-x86_64) under `$HOME/.local/share/agx-tank-v10`, when `node` is missing or older than 20
+
+A new interpreter then imports torch, numpy and quickjs, checks that CUDA is available, and the shell reads `node --version`. The job stops before bench, probe or train when CUDA torch still cannot be imported after that install. A CUDA build that is new enough and has no visible device is left in place, and that same re-check stops the job. `tank/v10/requirements.txt` is the CPU list for tests and smoke runs. The shipped `config.probe.json` and `config.json` stay as they are.
 
 ## Checks (CPU, minutes)
 
-```
+These are local checks. They are separate from the GPU submit above.
+
+```bash
 python3 -m tank.sim.tests.run --out runs/sim_tests.json
 python3 -m tank.sim.tests.run --suite tank/v10/tests --out runs/v10_tests.json
 python3 -m tank.v10.splits --check
 python3 -m tank.v10.train --config tank/v10/config.smoke.json --run runs/smoke
 ```
 
-## Stage 0: benchmark
+Optional, for the tests and the validation that read official files out of git history
+(without it those tests are skipped and say so):
 
-Nothing below has been run on the target host. No GPU figure in this repository is a measurement.
-
-```
-python3 -m tank.v10.bench --out runs/bench.json            # about 10 minutes, no training
-```
-
-It records rollout decisions per second for 1, 2, 4, … processes, where rollout time goes,
-critic samples per second at minibatch 4,096 / 16,384 / 65,536 with and without mixed
-precision, peak GPU memory, and one whole iteration split into rollout and learner. Then,
-**before** any preflight (a preflight is bound to the config's hash):
-
-1. set `rollout.workers` in `config.probe.json` and `config.json` to the process count with
-   the best total rate (usually the number of physical cores minus one or two for the learner);
-2. choose the largest critic for which `iteration.learner_share` is at most 0.5; if even the
-   default (4 blocks × 32 channels) exceeds it, lower `critic.blocks`, or turn `ppo.amp` on if
-   the benchmark shows it helps and the losses stay finite in a smoke run;
-3. commit `bench.json` under `docs/tank/traces/` with the host description.
-
-## Stage 1a: capacity gate (CPU only)
-
-Can the 84k-parameter actor, through this front end, play like sc45 at all? The probe plays
-sc45 on the simulator with the front end watching, fits the actor from random initialization
-to sc45's decisions, and plays the fitted actor against sc45 on 200 dev seeds. Gate
-`stage1_capacity`: fitted actor minus sc45, mean place, at most +0.15.
-
-```
-python3 -m tank.v10.probe --run runs/capacity --workers 12
+```bash
+python3 -m tank.sim.validate --out /tmp/sim_validation --fetch
 ```
 
-The fitted weights are a diagnostic. They are never an initialisation of the learner.
+## What `probe.sbatch` runs
 
-The review VM's result is committed (`docs/tank/traces/v10_followup_2026-11-13/v10_capacity_probe.json`:
-difference +0.056, one-sided upper bound +0.125, passed). A preflight accepts a gate file
-measured with the same `agent.js` and engine files, so that file can be given to `--gate` as
-it is; running the probe again on the training host is cheap and also exercises the host.
+The commands in this section are the body of that job, in order. Nothing here has been run on the target host. No GPU figure in this repository is a measurement.
+Paths default to the ones shown; `BENCH`, `CAPACITY` and `PROBE` override them.
 
-## Stage 1b: learning probe from random initialization (at most 5e7 decisions)
+Before those steps the job sources `tank/v10/deps.sh`. That is the install and the re-check: numpy, `quickjs==1.19.4`, the cu124 torch wheel, and Node 20 or newer, each only when it is missing or wrong. The bench starts after that check passes.
 
+1. Stage 0 bench, about 10 minutes, no training. It records rollout decisions per second for
+   1, 2, 4, … processes up to the CPUs visible on the host, where rollout time goes, critic
+   samples per second, peak GPU memory, and one iteration split into rollout and learner.
+   A critic minibatch that does not fit in the free GPU memory with headroom is recorded
+   `ran: false` and is not given a samples per second. On an empty 16 GiB 4080 the shipped
+   critic is measured at 4,096 and 16,384 rows; 65,536 rows is skipped. The model and the
+   caching allocator are released after each size. The training minibatch stays 16,384.
+
+```bash
+python3 -m tank.v10.bench --out runs/bench.json
 ```
-python3 -m tank.v10.preflight --config tank/v10/config.probe.json --run runs/probe1 \
+
+2. `rollout.workers` becomes the process count with the best `decisions_per_s` among counts
+   the job's 4 CPUs can run (an equal rate takes the smaller count). The bench may record
+   higher counts when the host reports them; the count written here stays within
+   `SLURM_CPUS_PER_TASK`. The result is a
+   run-local copy, `runs/probe1/config.json`, plus `runs/probe1/workers.json` (the row, and
+   `learner_share` when the bench has it). The shipped critic is copied as it is. A preflight
+   is bound to the config it was given, so this copy is the config that preflight and train
+   both load. A probe run that already has `ckpt.pt` keeps its copy.
+
+```bash
+python3 -m tank.v10.job apply-workers --bench runs/bench.json \
+    --config tank/v10/config.probe.json --out runs/probe1/config.json --cpus 4
+```
+
+3. Stage 1a on this host. The probe plays sc45 with the front end watching, fits the actor
+   from random initialization, and plays the fitted actor against sc45 on 200 dev seeds.
+   Gate `stage1_capacity`: fitted actor minus sc45, mean place, at most +0.15. The fitted
+   weights are a diagnostic and are never an initialisation of the learner. The review VM's
+   file `docs/tank/traces/v10_followup_2026-11-13/v10_capacity_probe.json` (difference +0.056,
+   upper bound +0.125, passed) is that VM's measurement. This job runs the probe here and
+   passes `runs/capacity/probe.json` to preflight. A gate that did not pass stops the job
+   before preflight and before training.
+
+```bash
+python3 -m tank.v10.probe --run runs/capacity --workers "$WORKERS"
+python3 -m tank.v10.job require-gate --file runs/capacity/probe.json --name stage1_capacity
+```
+
+4. Preflight of the run-local probe config with that bench and that gate.
+
+```bash
+python3 -m tank.v10.preflight --config runs/probe1/config.json --run runs/probe1 \
     --bench runs/bench.json --gate runs/capacity/probe.json
-python3 -m tank.v10.train --config tank/v10/config.probe.json --run runs/probe1
+```
+
+5. Stage 1b, the learning probe from random initialization. `config.probe.json` caps it at
+   5e7 decisions and 6 hours. When `runs/probe1/ckpt.pt` is already there, the same command
+   is `--resume`.
+
+```bash
+python3 -m tank.v10.train --config runs/probe1/config.json --run runs/probe1
+```
+
+6. Stage 1 learning evaluate. The gate file is written either way. Gate `stage1_learning`:
+   mean place below 2.3 against three `controller` bots (2.5 is what an equal player gets).
+   A miss stops the job (`docs/tank/V10_DESIGN.md` section 9). Submitting `probe.sbatch`
+   again rewrites the bench, the capacity gate and this learning gate.
+
+```bash
 python3 -m tank.v10.evaluate --candidate v10:runs/probe1/weights/latest.bin:shield \
     --reference js:tank/baselines/controller.js --split dev --seeds 200 --pool controller \
-    --workers 8 --gate stage1_learning --run runs/probe1 --out runs/probe1/gate_learning.json
+    --workers "$WORKERS" --gate stage1_learning --run runs/probe1 \
+    --out runs/probe1/gate_learning.json
+python3 -m tank.v10.job require-gate --file runs/probe1/gate_learning.json --name stage1_learning
 ```
 
-Gate `stage1_learning`: mean place below 2.3 against three `controller` bots (2.5 is what an
-equal player gets). A missed gate stops the line (`docs/tank/V10_DESIGN.md` section 9).
+## What `train.sbatch` runs
 
-## Stage 2: main run (at most 2e9 decisions or 48 hours; resumable)
+The commands in this section are the body of that job. Stage 2 starts only when both gate
+files are present and passed, and `runs/bench.json` is present. The learning-gate check is
+the first Python command in the script. `tank/v10/deps.sh` runs after those two gate checks
+and the bench-file check, and before `apply-workers`. The install starts once both gates
+are present and passed.
 
-```
-python3 -m tank.v10.preflight --config tank/v10/config.json --run runs/main1 \
+```bash
+python3 -m tank.v10.job require-gate --file runs/probe1/gate_learning.json --name stage1_learning
+python3 -m tank.v10.job require-gate --file runs/capacity/probe.json --name stage1_capacity
+python3 -m tank.v10.job apply-workers --bench runs/bench.json \
+    --config tank/v10/config.json --out runs/main1/config.json --cpus 4
+python3 -m tank.v10.preflight --config runs/main1/config.json --run runs/main1 \
     --bench runs/bench.json --gate runs/capacity/probe.json --gate runs/probe1/gate_learning.json
-python3 -m tank.v10.train --config tank/v10/config.json --run runs/main1
-python3 -m tank.v10.train --config tank/v10/config.json --run runs/main1 --resume
+python3 -m tank.v10.train --config runs/main1/config.json --run runs/main1
+```
 
-# checkpoint and loadout choice (validation), then one preregistered test block
+`config.json` caps the run at 2e9 decisions or 48 hours. A later submit with a checkpoint
+passes `--resume` and keeps that run's `config.json`. `BENCH`, `CAPACITY`, `PROBE` and `MAIN`
+override the paths.
+
+With `EVAL=1` (the default) the job then does the validation reading and the export. The
+export is a file under the run directory. A test-split reading needs its own preregistration
+and is left for that file; this job does not write one.
+
+```bash
 python3 -m tank.v10.evaluate --candidate v10:runs/main1/weights/latest.bin:boost:argmax \
-    --reference js:tank/scripted/candidates/sc45.js --split validation --allow-validation --seeds 1200 \
-    --pool calibration --workers 8 --out runs/main1/val_boost.json
-python3 -m tank.v10.evaluate ... --split test --prereg docs/tank/eval/<file>.json --block 0
-
-# spread over the two rule switches no official material decides
-python3 -m tank.v10.evaluate ... --variant pierce_mixed_corner=destructible --variant crate_tries=7
-
-# export and its checks; the result is a file, not a submission
+    --reference js:tank/scripted/candidates/sc45.js --split validation --allow-validation \
+    --seeds 1200 --pool calibration --workers "$WORKERS" --out runs/main1/val_boost.json
 python3 -m tank.v10.export --weights runs/main1/weights/latest.bin --run runs/main1 \
     --loadout boost --out runs/main1/tank_v10_export.js
 ```
 
 A player is `v10:<weights>[:loadout[:mode]]` or `js:<file>`. The mode is `sample` unless
-`argmax` is given; `export.py` writes `argmax` unless `--mode sample` is given. Evaluate the
-mode that will be exported.
+`argmax` is given; `export.py` writes `argmax` unless `--mode sample` is given. The validation
+command above is the mode the export writes.
 
 `train.log` starts with the version and gets one line per 100 matches; `log.jsonl` has one
 row per iteration (each iteration once, also after a resume); `run.json` records the stage,
@@ -164,8 +249,10 @@ config, hashes, host, the preflight that admitted the run, accepted changes and
 
 ## How long (estimates, labelled)
 
-No stage has run on a GPU. `preflight.py` prints the estimate that counts: the decisions of the
-stage divided by the rate `bench.json` measured on that host (`checks.bench.estimate`).
+No stage has run on a GPU. `probe.sbatch` asks Slurm for 10 hours and `train.sbatch` for 48.
+Inside those walls the configs still stop Stage 1b at 6 hours and Stage 2 at 48 hours; the
+jobs do not raise those caps. `preflight.py` prints the estimate that counts: the decisions of
+the stage divided by the rate `bench.json` measured on that host (`checks.bench.estimate`).
 
 What is known is from the review VM (4 virtual CPUs, no GPU, `docs/tank/traces/v10_followup_2026-11-13/`):
 rollouts with random weights run at 3,515 / 5,258 / 7,561 decisions per second on 1 / 2 / 4
@@ -192,6 +279,8 @@ as "a public projection without source or account identity". Whether to use such
 Jacky's decision, and their format has not been seen here (`clones.parse` reads the player
 from the metadata and would reject a file without one).
 
+These steps sit outside `probe.sbatch` and `train.sbatch`.
+
 ```
 python3 -m tank.v10.clones manifest --dir exports/ --created-at created.json --out runs/clones/manifest.json
 python3 -m tank.v10.clones lock --manifest runs/clones/manifest.json --name rival_a --agent-id <uuid> [--top1]
@@ -208,7 +297,8 @@ creation time, so `--created-at` takes it from the platform's job list.
 
 ## Not here
 
-- No trained weights, no GPU measurement, no platform timing, no submission.
+- No trained weights, no GPU measurement, no platform timing, no submission. No Slurm job
+  was started by the change that added these scripts.
 - No clone of any rival (no rival export exists in the repository).
 - Not built: larger clone networks on the GPU, turn-aware routes, the full exploit counters,
   a held-out v10 agent from an independent training seed, a distillation fallback. Each is

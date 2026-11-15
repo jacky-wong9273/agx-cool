@@ -49,9 +49,11 @@ def evaluate(actor, critic, data: dict, device, potential: bool, chunk: int = 81
     for s in range(0, n, chunk):
         idx = slice(s, min(n, s + chunk))
         rec = torch.from_numpy(data["rec"][idx]).to(device)
-        logp[idx] = actor(rec)["logp"].float().cpu().numpy()
+        out = actor(rec)
+        logp[idx] = out["logp"].float().cpu().numpy()
         v, _, _ = critic(*to_device(data, CRITIC_KEYS, idx, device))
         U[idx] = v.float().cpu().numpy() + (data["phi"][idx] if potential else 0.0)
+        del rec, out, v
     return logp, U
 
 
@@ -96,7 +98,8 @@ def update(actor, critic, opt_a, opt_c, data: dict, cfg: dict, device, rng: np.r
             ti = torch.from_numpy(idx)
             # ---- critic
             with torch.autocast(device.type, enabled=amp):
-                v, place, points = critic(*to_device(data, CRITIC_KEYS, idx, device))
+                batch = to_device(data, CRITIC_KEYS, idx, device)
+                v, place, points = critic(*batch)
             v = v.float() + (t_phi[ti].to(device) if potential else 0.0)
             loss_v = Fn.smooth_l1_loss(v, t_ret[ti].to(device), beta=0.5)
             loss_place = Fn.cross_entropy(place.float(), t_place[ti].to(device))
@@ -117,6 +120,7 @@ def update(actor, critic, opt_a, opt_c, data: dict, cfg: dict, device, rng: np.r
             sums["aux_place"] += loss_place.item()
             sums["aux_points"] += loss_points.item()
             steps += 1
+            del batch, v, place, points, loss_v, loss_place, loss_points, loss_c
             # ---- actor
             if stop_actor:
                 continue
@@ -137,6 +141,7 @@ def update(actor, critic, opt_a, opt_c, data: dict, cfg: dict, device, rng: np.r
             sums["ent"] += ent.item()
             sums["kl"] += kl
             actor_steps += 1
+            del out, a, old, ratio, loss_pi, ent
             if kl > 1.5 * kl_target:
                 stop_actor = True  # the critic keeps training on the remaining minibatches
     for k in ("v", "aux_place", "aux_points"):

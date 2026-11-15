@@ -1,0 +1,101 @@
+{
+ "kind": "tank v10 critic memory estimate",
+ "measured_on": "CPU, torch 2.15.0+cpu, this checkout. No CUDA device. Not a 4080 timing.",
+ "method": "TorchDispatchMode live-tensor bytes during forward, backward and one Adam step of the shipped critic at batch 32, then linear in batch and in channels*blocks*n*n.",
+ "critic": {
+  "channels": 32,
+  "blocks": 4,
+  "hidden": 128,
+  "map": 21
+ },
+ "bytes_per_row_fp32": 742430,
+ "bytes_per_row_amp": 388946,
+ "headroom_bytes": 2147483648,
+ "card_bytes": 16718168064,
+ "card_note": "16718168064 bytes reported by the allocator on Jacky's device 0, an RTX 4080 (16 GiB).",
+ "recipe_unchanged": {
+  "config.json minibatch": 16384,
+  "config.probe.json minibatch": 8192,
+  "critic": {
+   "channels": 32,
+   "blocks": 4,
+   "hidden": 128
+  },
+  "amp": false,
+  "why": "16384 fp32 with 2 GiB headroom is 14311456768 bytes, under 16718168064. 8192 is under that. 65536 is not, with or without autocast, so the bench skips it. The learning recipe is unchanged."
+ },
+ "rows": [
+  {
+   "minibatch": 4096,
+   "amp": false,
+   "estimated_live_bytes": 3040993280,
+   "with_headroom_bytes": 5188476928,
+   "fits_empty_4080": true,
+   "bench": "attempted"
+  },
+  {
+   "minibatch": 4096,
+   "amp": true,
+   "estimated_live_bytes": 1593122816,
+   "with_headroom_bytes": 3740606464,
+   "fits_empty_4080": true,
+   "bench": "attempted"
+  },
+  {
+   "minibatch": 8192,
+   "amp": false,
+   "estimated_live_bytes": 6081986560,
+   "with_headroom_bytes": 8229470208,
+   "fits_empty_4080": true,
+   "bench": "not a bench size; this is the probe minibatch"
+  },
+  {
+   "minibatch": 8192,
+   "amp": true,
+   "estimated_live_bytes": 3186245632,
+   "with_headroom_bytes": 5333729280,
+   "fits_empty_4080": true,
+   "bench": "not a bench size; this is the probe minibatch"
+  },
+  {
+   "minibatch": 16384,
+   "amp": false,
+   "estimated_live_bytes": 12163973120,
+   "with_headroom_bytes": 14311456768,
+   "fits_empty_4080": true,
+   "bench": "attempted"
+  },
+  {
+   "minibatch": 16384,
+   "amp": true,
+   "estimated_live_bytes": 6372491264,
+   "with_headroom_bytes": 8519974912,
+   "fits_empty_4080": true,
+   "bench": "attempted"
+  },
+  {
+   "minibatch": 65536,
+   "amp": false,
+   "estimated_live_bytes": 48655892480,
+   "with_headroom_bytes": 50803376128,
+   "fits_empty_4080": false,
+   "bench": "skipped, ran false, no samples_per_s"
+  },
+  {
+   "minibatch": 65536,
+   "amp": true,
+   "estimated_live_bytes": 25489965056,
+   "with_headroom_bytes": 27637448704,
+   "fits_empty_4080": false,
+   "bench": "skipped, ran false, no samples_per_s"
+  }
+ ],
+ "attempts_jacky_saw_bytes": [
+  1851785216,
+  8625586176,
+  3699376128,
+  3701473280,
+  1849688064
+ ],
+ "attempts_note": "Those allocations were requested while free memory had already fallen from about 1.53 GiB to about 86-101 MiB. Earlier critic sizes were still held."
+}

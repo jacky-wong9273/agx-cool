@@ -7,6 +7,9 @@
 
 A config names its stage. ``smoke`` runs anywhere and is capped; ``probe`` and ``main`` start
 only with a passing ``preflight.json`` in the run directory (``guard.py``, ``preflight.py``).
+On CUDA the run also stops, before it allocates the step, when another process already holds
+most of the GPU or the configured minibatch does not fit in the free memory with headroom.
+A step that then runs out of memory frees the cache and stops the run.
 
 Files in the run directory: ``train.log`` (first line names the version; one line per 100
 rounds, a round being one match), ``log.jsonl`` (one object per iteration), ``run.json``
@@ -16,13 +19,19 @@ rounds, a round being one match), ``log.jsonl`` (one object per iteration), ``ru
 
 from __future__ import annotations
 
+import os
+
+# Before the CUDA context exists. expandable_segments returns freed blocks to later sizes.
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
 import argparse
+import gc
 import hashlib
 import json
-import os
 import platform
 import random
 import shutil
+import subprocess
 import time
 
 import numpy as np
@@ -30,7 +39,7 @@ import torch
 
 from tank.sim import stamp
 
-from . import VERSION, guard, ppo, splits
+from . import VERSION, guard, mem, ppo, splits
 from .league import League
 from .model import Actor, Critic, count
 from .rollout import Pool, concat
@@ -64,6 +73,72 @@ def pick_device(name: str) -> torch.device:
     return torch.device(name)
 
 
+def release_cuda(device: torch.device) -> None:
+    """Drop unreachable tensors and give the caching allocator's blocks back to the driver."""
+    gc.collect()
+    if getattr(device, "type", None) != "cuda":
+        return
+    try:
+        torch.cuda.synchronize(device)
+    except RuntimeError:
+        pass
+    try:
+        torch.cuda.empty_cache()
+    except RuntimeError:
+        pass
+
+
+def _family_pids() -> set[int]:
+    pids = {os.getpid()}
+    try:
+        proc = subprocess.run(
+            ["ps", "-o", "pid=", "--ppid", str(os.getpid())],
+            capture_output=True, text=True, timeout=10,
+        )
+        for tok in (proc.stdout or "").split():
+            pids.add(int(tok))
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        pass
+    return pids
+
+
+def _smi(args: list[str]) -> str:
+    try:
+        proc = subprocess.run(args, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return f"{args[0]} failed: {exc}"
+    return ((proc.stdout or "") + (proc.stderr or "")).strip()
+
+
+def gpu_busy(device: torch.device) -> str | None:
+    """When another process already holds most of this GPU, the nvidia-smi text. Else None."""
+    if getattr(device, "type", None) != "cuda":
+        return None
+    free, total = torch.cuda.mem_get_info(device)
+    apps = mem.parse_compute_apps(_smi([
+        "nvidia-smi", "--query-compute-apps=pid,process_name,used_gpu_memory",
+        "--format=csv,noheader,nounits",
+    ]))
+    return mem.busy_message(int(total), int(free), apps, _family_pids(), _smi(["nvidia-smi"]))
+
+
+def require_minibatch(device: torch.device, cfg: dict) -> None:
+    """Refuse to start a step the free memory cannot hold, before any allocation of that size."""
+    if getattr(device, "type", None) != "cuda":
+        return
+    release_cuda(device)
+    free, total = torch.cuda.mem_get_info(device)
+    critic, match, ppo_cfg = cfg["critic"], cfg["match"], cfg["ppo"]
+    amp = bool(ppo_cfg.get("amp"))
+    batch = int(ppo_cfg["minibatch"])
+    if mem.fits(int(free), batch, critic["channels"], critic["blocks"], match["map_size"], amp):
+        return
+    need = mem.step_bytes(batch, critic["channels"], critic["blocks"], match["map_size"], amp)
+    raise guard.Refused(
+        f"minibatch {batch} needs about {need} bytes with headroom and {int(free)} of {int(total)} bytes are free"
+    )
+
+
 def load_config(path: str) -> dict:
     with open(path) as f:
         return json.load(f)
@@ -77,6 +152,9 @@ class Trainer:
         nw = cfg["rollout"]["workers"] if workers is None else workers
         # refuse before anything is written or started
         admitted = guard.admit(cfg, run_dir, device.type)
+        busy = gpu_busy(device)
+        if busy:
+            raise guard.Refused(busy)
         if cfg.get("torch_threads"):
             # with several threads the CPU update differs in the last bits from run to run; one thread makes it repeat exactly
             torch.set_num_threads(cfg["torch_threads"])
@@ -98,6 +176,7 @@ class Trainer:
         self.opt_a = torch.optim.Adam(self.actor.parameters(), lr=p["lr_actor"], eps=1e-5)
         self.opt_c = torch.optim.Adam(self.critic.parameters(), lr=p["lr_critic"], eps=1e-5)
         self.scaler = torch.amp.GradScaler("cuda") if p.get("amp") and device.type == "cuda" else None
+        require_minibatch(device, cfg)
         self.league = League(cfg["league"])
         self.iteration = 0
         self.decisions = 0
@@ -242,7 +321,17 @@ class Trainer:
         e0, e1 = p["entropy"]
         frac = min(1.0, self.iteration / max(1, p.get("entropy_decay_iterations", 1)))
         ent = e0 + (e1 - e0) * frac
-        stats = ppo.update(self.actor, self.critic, self.opt_a, self.opt_c, data, p, self.device, self.np_rng, ent, self.scaler)
+        try:
+            stats = ppo.update(self.actor, self.critic, self.opt_a, self.opt_c, data, p, self.device, self.np_rng, ent, self.scaler)
+        except RuntimeError as exc:
+            text = str(exc)
+            oom = self.device.type == "cuda" and "out of memory" in text.lower()
+            line = (text.splitlines() or [text])[0][:300]
+            if not oom:
+                raise
+            del exc
+            release_cuda(self.device)
+            raise guard.Refused(f"training minibatch ran out of GPU memory: {line}") from None
         t2 = time.time()
         summary = self.summarize(summaries, tables)
         self.matches += len(summaries)
