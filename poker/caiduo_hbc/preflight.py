@@ -2,7 +2,9 @@
 
 A busy 4080 is left alone. This module does not kill a process and does not
 set exclusive mode. Checkpoint and data directories stay outside the git
-checkout, outside `tank/`, and outside `poker/v10/runs/`.
+checkout, outside `tank/`, and outside `poker/v10/runs/`. The sealed
+projections are read from `poker/caiduo_hbc/data` and copied out. The job
+does not write its log or replay cache back into that directory.
 """
 
 from __future__ import annotations
@@ -63,7 +65,13 @@ def assert_isolated_dir(path: Path, what: str) -> Path:
     resolved = path.expanduser().resolve()
     root = repo_root().resolve()
     if resolved == root or root in resolved.parents:
-        raise RecipeError(f"{what} must be outside the git checkout: {resolved}")
+        extra = ""
+        if what == "data dir":
+            extra = (
+                " The sealed files are read from poker/caiduo_hbc/data and copied"
+                " into a directory outside the checkout."
+            )
+        raise RecipeError(f"{what} must be outside the git checkout: {resolved}.{extra}")
     parts = resolved.parts
     if "tank" in parts:
         raise RecipeError(f"{what} must not be under tank/: {resolved}")

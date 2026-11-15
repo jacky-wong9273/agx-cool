@@ -3,6 +3,10 @@
 Train and inner scoring are separate processes. Each receives only that
 split's manifest. G3 runs once, and only after G0, G1, and G2 pass on the
 frozen best checkpoint. Nothing here posts a tip or edits poker/runscript.js.
+
+`run_g0` copies `poker/caiduo_hbc/data` into the data directory when the
+sealed sha256 values match. A miss stops the fit before any gradient. The
+fit does not fetch those files.
 """
 
 from __future__ import annotations
@@ -223,6 +227,8 @@ def run_fit(data_dir: Path, run_dir: Path, protocol_path: Path | None = None) ->
             "One seed only. Use a new directory."
         )
     doc = load_protocol(protocol_path)
+    # Copies the vendored sealed files into data_dir, then hashes them.
+    # A missing file or a sha256 mismatch aborts. This does not fetch.
     report = run_g0(data_dir, protocol_path)
     (run_dir / "g0.json").write_text(json.dumps(report, indent=2) + "\n")
     print(

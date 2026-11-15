@@ -11,16 +11,15 @@ check is skipped. Holdout replays are not requested.
 from __future__ import annotations
 
 import json
-import urllib.request
+import os
 from collections import defaultdict
 from pathlib import Path
 
 from poker.caiduo_hbc.errors import RecipeError
 from poker.caiduo_hbc.fetch import _get, api_key
-from poker.caiduo_hbc.preflight import redact
 from poker.caiduo_hbc.protocol import file_for
 from poker.caiduo_hbc.schema import inspect_edges, is_int, load_decision_lines
-from poker.caiduo_hbc.sealed import API_BASE, REPLAY_SCHEMA
+from poker.caiduo_hbc.sealed import API_BASE, KEY_ENV, REPLAY_SCHEMA
 
 
 def replay_url(job_id: str) -> str:
@@ -135,7 +134,12 @@ def load_replay(cache: Path, job_id: str) -> dict:
     url = replay_url(job_id)
     try:
         _status, _request_id, body = _get(url, key=None, timeout=180)
-    except RecipeError:
+    except RecipeError as exc:
+        if not os.environ.get(KEY_ENV, ""):
+            raise RecipeError(
+                f"{job_id} public replay GET failed ({exc}); "
+                f"{KEY_ENV} is unset, so the fit is not retrying with an account key"
+            ) from exc
         _status, _request_id, body = _get(url, key=api_key(), timeout=180)
     try:
         doc = json.loads(body)

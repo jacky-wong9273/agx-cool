@@ -2,6 +2,10 @@
 
 Holdout files are hashed. Their decision lines are not parsed. A failure aborts
 before any gradient. The account key is not written into the report.
+
+`run_g0` first copies `poker/caiduo_hbc/data` into the data directory when
+every sealed sha256 matches. A missing file or a bad hash stops here. It
+does not fetch.
 """
 
 from __future__ import annotations
@@ -11,6 +15,7 @@ from collections import Counter
 from pathlib import Path
 
 from poker.caiduo_hbc.errors import RecipeError
+from poker.caiduo_hbc.fetch import stage_sealed
 from poker.caiduo_hbc.protocol import file_for, load_protocol
 from poker.caiduo_hbc.schema import any_recent_kept, inspect_edges, parse_examples
 from poker.caiduo_hbc.sealed import (
@@ -103,6 +108,7 @@ def execute_g0(data_dir: Path, jobs: list[dict]) -> dict:
 
 def run_g0(data_dir: Path, protocol_path: Path | None = None) -> dict:
     doc = load_protocol(protocol_path)
+    stage_sealed(data_dir, doc, refresh=False)
     report = execute_g0(data_dir, doc["jobs"])
     report["paradigm_id"] = doc["paradigm_id"]
     report["manifest_sha256"] = doc["_sha256"]

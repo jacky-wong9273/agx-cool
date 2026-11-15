@@ -1,18 +1,16 @@
 #!/bin/bash
 # Same steps as train.sbatch, for a shell that is already conda base.
-# It checks the account key, sources deps.sh, then fetches, runs G0, and fits.
-# The GPU-node submit is train.sbatch. This file does not activate an
-# environment and it does not post a tip.
+# The 54 sealed files are in poker/caiduo_hbc/data. fetch copies the ones
+# whose sha256 matches into $DATA. A missing file or a bad hash exits.
+# A missing account key is not an error. Do not print agx_cool_api_key.
+# This script does not pass fetch --refresh. It sources deps.sh, then
+# fetches, runs G0, and fits. The GPU-node submit is train.sbatch. This
+# file does not activate an environment and it does not post a tip.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
-
-if [[ -z "${agx_cool_api_key:-}" ]]; then
-  echo "agx_cool_api_key is not set in the job environment" >&2
-  exit 1
-fi
 
 . "$ROOT/poker/caiduo_hbc/deps.sh"
 

@@ -15,13 +15,22 @@
 # (486e22fa6ca09f76c5bf4f24d4073483a1eea04e) after conda base had no torch.
 # Node and quickjs are not installed.
 #
-# The job then fetches the 54 sealed training.jsonl files, runs G0, and fits.
-# The fit reads nvidia-smi and exits if a process command contains tank.v10,
-# poker/v10/train, or poker.v10. It does not kill that process. It caps this
-# process at 0.25 of the card, trains, scores G1 and G2, and scores G3 once
-# only after G2 passes. The gradient ceiling is 30 minutes. The cu124 install
-# stays inside the two-hour job. Checkpoints go to $HOME/caiduo-hbc, outside
-# this git tree. Submit when the 4080 is not already running tank.
+# The 54 sealed training projections are in this tree at
+# poker/caiduo_hbc/data, named {job_id}_seat{seat}.jsonl. fetch copies the
+# files whose sha256 matches the sealed manifest into $DATA. The job writes
+# fetch_log.json and replays/ under $DATA, so the default data directory
+# stays $HOME/caiduo-hbc/data, outside the checkout. A missing file or a
+# hash mismatch exits with that fact. A missing account key is not an error.
+# Do not print agx_cool_api_key. This script does not pass fetch --refresh,
+# so it does not contact the API.
+#
+# The job then runs G0 and fits. The fit reads nvidia-smi and exits if a
+# process command contains tank.v10, poker/v10/train, or poker.v10. It does
+# not kill that process. It caps this process at 0.25 of the card, trains,
+# scores G1 and G2, and scores G3 once only after G2 passes. The gradient
+# ceiling is 30 minutes. The cu124 install stays inside the two-hour job.
+# Checkpoints go to $HOME/caiduo-hbc, outside this git tree. Do not share
+# the 4080 with tank. Submit when the card is not already running tank.
 #
 # Tell the system the resources you need. Time and cpus can change. The
 # partition and the conda lines cannot.
@@ -41,11 +50,6 @@ conda activate base
 cd "$HOME/poker"
 cd poker/caiduo_hbc
 export PYTHONPATH="$HOME/poker${PYTHONPATH:+:$PYTHONPATH}"
-
-if [[ -z "${agx_cool_api_key:-}" ]]; then
-  echo "agx_cool_api_key is not set in the job environment" >&2
-  exit 1
-fi
 
 # Install into this conda base only what is missing or the wrong build, then re-check.
 . "$HOME/poker/poker/caiduo_hbc/deps.sh"
