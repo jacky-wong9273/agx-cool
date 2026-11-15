@@ -21,11 +21,11 @@
 | Sparring clones | `tank/v10/clones.py` | Manifest, lock, split, fit, check and league seat for a clone of one player's official exports. Exercised on own exports only. |
 | Evaluation | `tank/v10/evaluate.py` | Paired, seat-rotated place comparison; split guards; rule-variant runs; reads gate `stage1_learning`. |
 | Export | `tank/v10/export.py` | One file with weights embedded, and its checks (Node, QuickJS under the platform's heap and stack limits, malformed observations, cold start). It refuses to write `tank/runscript.js` or `poker/runscript.js`. |
-| Benchmark | `tank/v10/bench.py` | The measurement to make on the RTX 4080 before any stage. |
+| Benchmark | `tank/v10/bench.py`, `mem.py` | The measurement to make on the RTX 4080 before any stage. Each critic size is freed. A size that does not fit an empty 16 GiB card with headroom (65,536 rows of the shipped critic) is `ran: false` and has no speed. 4,096 and 16,384 are attempted. The minibatch stays 16,384. |
 | Splits | `tank/v10/splits.py`, `SPLIT_LOCK.json`, `docs/tank/SEED_REGISTRY.json` | Five streams, anchors and held-out opponents with hashes. |
 | Configs | `tank/v10/config.smoke.json`, `config.probe.json`, `config.json` | CPU smoke, Stage 1b learning probe, main run. |
 | Submit | `tank/v10/probe.sbatch`, `train.sbatch`, `job.py`, `deps.sh` | Locked gpu2gate1 sbatch. After conda base, `deps.sh` installs missing numpy, quickjs 1.19.4, the cu124 torch wheel and Node 20+. `probe.sbatch` runs bench through the learning gate. `train.sbatch` is Stage 2 and starts only when that gate passed. |
-| Tests | `tank/sim/tests/` (169), `tank/v10/tests/` (92) | Standard library `unittest`. |
+| Tests | `tank/sim/tests/` (169), `tank/v10/tests/` (97) | Standard library `unittest`. |
 
 The GPU-node submit, and the commands those sbatch scripts run, are in `tank/v10/README.md`.
 
@@ -109,7 +109,7 @@ A config names its stage. `train.py` calls `guard.admit` before it writes or sta
 | Resume with another `agent.js` | refused, always |
 | Resume with another config, engine, split lock or worker count | refused unless `--accept-change "reason"`; the reason goes into `run.json` |
 
-`preflight.py` checks, in this order: the config; the split lock; the simulator (engine files have the stamped hash, the last validation passed, the four reference matches play out identically on this host); the front end (`spec.json` matches `agent.js`, JavaScript and torch agree on log-probabilities within 2e-4 on fresh matches, label mode works); the export (Node, QuickJS, malformed observations, cold start, projected budgets); the environment (CUDA device, enough CPUs for the workers); the benchmark (a full `bench.json` from this host for this `agent.js` and engine, with the time estimate for the stage); the gates (`stage1_capacity` for a probe; that and `stage1_learning` for the main run). Environment, benchmark and gates can be waived with a recorded reason. The others cannot.
+`preflight.py` checks, in this order: the config; the split lock; the simulator (engine files have the stamped hash, the last validation passed, the four reference matches play out identically on this host); the front end (`spec.json` matches `agent.js`, JavaScript and torch agree on log-probabilities within 2e-4 on fresh matches, label mode works); the export (Node, QuickJS, malformed observations, cold start, projected budgets); the environment (CUDA device, enough CPUs for the workers); the benchmark (a full `bench.json` from this host for this `agent.js` and engine, with the time estimate for the stage); the gates (`stage1_capacity` for a probe; that and `stage1_learning` for the main run). A split-lock mismatch names each file and both hashes, and the report is written before the simulator, the front end or the GPU is started. Environment, benchmark and gates can be waived with a recorded reason. The others cannot.
 
 The gates are read, not asserted: `stage1_capacity` from a `probe.json` with at least 200 dev seeds that is not a smoke run; `stage1_learning` from an evaluation of the latest weights of a probe-stage run on the first 200 or more dev seeds against three `controller` bots under default rules, mean place below 2.3.
 
@@ -126,7 +126,7 @@ Official limits (tank text section 9 and the API reference, `docs/tank/official/
 3. On that host, `tank/v10/README.md` is the submit path: `sbatch tank/v10/probe.sbatch`, then, after the learning gate passes, `sbatch tank/v10/train.sbatch`. Each job sources `tank/v10/deps.sh` after `conda activate base` and installs numpy, quickjs 1.19.4, the cu124 torch wheel and Node 20+ into that base when they are missing or wrong. The first job then runs the benchmark, writes `rollout.workers` from the best rate into a run-local config (a preflight is bound to the config it was given), runs `python3 -m tank.v10.probe` on that host, preflights, trains Stage 1b within the 5e7 / 6 hour cap, and writes the learning gate. The review VM file `traces/v10_followup_2026-11-13/v10_capacity_probe.json` stays that VM's measurement. The sbatch passes the probe it just ran.
 4. A missed capacity gate or learning gate ends `probe.sbatch`. That job does not submit Stage 2.
 5. `train.sbatch` preflights with both gates and trains Stage 2 (2e9 decisions or 48 hours, and `--resume` when a checkpoint is already there). It returns before preflight when the learning gate is missing or failed.
-6. The critic stays at the shipped size. `workers.json` in the run directory records the bench row the job chose.
+6. The critic stays at the shipped size (channels 32, blocks 4, hidden 128). The probe minibatch stays 8,192 and the main minibatch stays 16,384. The bench frees each critic size and records 65,536 rows as not run on a 16 GiB card, with no speed. `workers.json` in the run directory records the bench row the job chose.
 7. Separate approval for any TEST-slot timing probe and for any submission. Neither sbatch posts or writes a runscript.
 
 ## 8. Unresolved

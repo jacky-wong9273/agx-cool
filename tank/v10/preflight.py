@@ -13,7 +13,8 @@ Checks:
   config        ``guard.check_config``: stage, seed stream, official match settings, league
                 shares, anchors (never a held-out opponent), clones, sampled rule switches
                 (only those the official material leaves open), stage caps
-  split_lock    ``SPLIT_LOCK.json`` matches the working tree
+  split_lock    ``SPLIT_LOCK.json`` matches the working tree. A mismatch names each file
+                and both hashes, and the report is written before the simulator starts
   simulator     the engine files have the hash that ``tank.sim.validate`` stamped as passing,
                 and the reference matches play out here exactly as on the validating machine
   front_end     spec.json is what agent.js reports; log-probabilities computed in JavaScript
@@ -31,10 +32,14 @@ into ``run.json``. The other checks cannot be waived: they say the run would be 
 
 from __future__ import annotations
 
+import os
+
+# Before the CUDA context exists. See train.py.
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
 import argparse
 import datetime
 import json
-import os
 import platform
 import shutil
 import tempfile
@@ -225,7 +230,10 @@ def run(cfg: dict, run_dir: str, device: torch.device, bench: str | None = None,
     bad = guard.check_config(cfg)
     checks["config"] = {"passed": not bad, "problems": bad}
     lock = splits.check()
-    checks["split_lock"] = {"passed": not lock, "problems": [f"SPLIT_LOCK.json differs from the working tree: {lock}"] if lock else []}
+    checks["split_lock"] = {"passed": not lock, "problems": list(lock)}
+    if lock:
+        # The file hashes are the failure. Do not start the simulator, the front end or the GPU.
+        return _write(cfg, run_dir, device, checks, waive)
     checks["simulator"] = check_simulator()
     tmp = tempfile.mkdtemp(prefix="v10preflight_")
     try:
@@ -238,6 +246,10 @@ def run(cfg: dict, run_dir: str, device: torch.device, bench: str | None = None,
         checks["environment"] = check_environment(cfg, device)
         checks["bench"] = check_bench(cfg, bench, device)
         checks["gates"] = check_gates(cfg, gates or [])
+    return _write(cfg, run_dir, device, checks, waive)
+
+
+def _write(cfg: dict, run_dir: str, device: torch.device, checks: dict, waive: dict) -> dict:
     problems = [f"{name}: {p}" for name, c in checks.items() if not c["passed"] and name not in waive for p in c["problems"]]
     report = {
         "kind": "tank v10 preflight", "version": VERSION, "stage": cfg.get("stage"),

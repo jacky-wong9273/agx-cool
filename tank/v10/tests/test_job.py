@@ -1,6 +1,7 @@
 """The sbatch helpers and the locked header. No GPU and no Slurm."""
 
 import contextlib
+import copy
 import io
 import json
 import os
@@ -9,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tank.v10 import deps, guard, job
+from tank.v10 import deps, guard, job, mem, splits
 
 
 def logical_lines(text: str) -> list[str]:
@@ -524,6 +525,93 @@ class Deps(unittest.TestCase):
         if not torch["imported"]:
             self.assertIn("not installed", torch["why"])
         self.assertEqual(report["quickjs"]["ok"], report["quickjs"]["version"] == deps.QUICKJS_VERSION)
+
+
+CARD_4080 = 16_718_168_064  # bytes Jacky's device 0 reported (a 16 GiB RTX 4080)
+
+
+class LockAndMemory(unittest.TestCase):
+    def test_the_committed_lock_matches_every_anchor_and_both_holdouts(self):
+        self.assertEqual(splits.check(), [])
+        self.assertIsNone(splits.refusal())
+        rows = splits.files()
+        self.assertTrue(all(row["match"] and row["lock_sha256"] == row["tree_sha256"] for row in rows))
+        self.assertEqual(
+            sorted(row["name"] for row in rows if row["group"] == "holdout_opponents"),
+            ["ambusher", "edge"],
+        )
+        self.assertEqual(
+            sorted(row["name"] for row in rows if row["group"] == "anchors"),
+            sorted(splits.ANCHORS),
+        )
+
+    def test_a_mismatch_names_the_file_and_both_hashes(self):
+        lock = copy.deepcopy(splits.load())
+        now = splits.build()
+        fake_sc45 = "0" * 64
+        fake_edge = "1" * 64
+        lock["anchors"]["sc45"]["sha256"] = fake_sc45
+        lock["holdout_opponents"]["edge"]["sha256"] = fake_edge
+        text = "\n".join(splits.differences(lock, now))
+        self.assertIn("anchors.sc45 tank/scripted/candidates/sc45.js", text)
+        self.assertIn(fake_sc45, text)
+        self.assertIn(now["anchors"]["sc45"]["sha256"], text)
+        self.assertIn("holdout_opponents.edge tank/scripted/bots/edge.js", text)
+        self.assertIn(fake_edge, text)
+        self.assertIn(now["holdout_opponents"]["edge"]["sha256"], text)
+        now["holdout_opponents"]["ambusher"]["sha256"] = "unreadable: missing"
+        unread = "\n".join(splits.differences(lock, now))
+        self.assertIn("holdout_opponents.ambusher tank/baselines/ambusher.js", unread)
+        self.assertIn("unreadable: missing", unread)
+        self.assertIn(lock["holdout_opponents"]["ambusher"]["sha256"], unread)
+        # the comparison above used copies; the committed lock still matches this tree
+        self.assertEqual(splits.check(), [])
+
+    def test_16384_fits_one_empty_4080_and_65536_is_not_given_a_speed(self):
+        self.assertTrue(mem.fits(CARD_4080, 4096, 32, 4, 21, False))
+        self.assertTrue(mem.fits(CARD_4080, 8192, 32, 4, 21, False))
+        self.assertTrue(mem.fits(CARD_4080, 16384, 32, 4, 21, False))
+        self.assertFalse(mem.fits(CARD_4080, 65536, 32, 4, 21, False))
+        self.assertFalse(mem.fits(CARD_4080, 65536, 32, 4, 21, True))
+        self.assertLess(mem.step_bytes(16384, 32, 4, 21, False), CARD_4080)
+        self.assertGreater(mem.step_bytes(65536, 32, 4, 21, False), CARD_4080)
+        self.assertGreater(mem.step_bytes(65536, 32, 4, 21, True), CARD_4080)
+        for amp in (False, True):
+            skipped = mem.skip_row(CARD_4080, CARD_4080, 65536, 32, 4, 21, amp)
+            self.assertFalse(skipped["ran"])
+            self.assertNotIn("samples_per_s", skipped)
+            self.assertIn("skipped", skipped["why"])
+            self.assertIsNone(mem.skip_row(CARD_4080, CARD_4080, 16384, 32, 4, 21, amp))
+            self.assertIsNone(mem.skip_row(CARD_4080, CARD_4080, 8192, 32, 4, 21, False))
+        failed = mem.oom_row(16384, False, "CUDA out of memory. Tried to allocate 2.00 GiB")
+        self.assertFalse(failed["ran"])
+        self.assertNotIn("samples_per_s", failed)
+        self.assertIn("out of memory", failed["why"])
+
+    def test_another_process_holding_most_of_the_card_is_named(self):
+        apps = mem.parse_compute_apps("12345, python, 12000\n")
+        self.assertEqual(apps, [{"pid": 12345, "name": "python", "bytes": 12000 * 1024 * 1024}])
+        smi = "NVIDIA-SMI fixture\n"
+        taken = mem.busy_message(CARD_4080, CARD_4080 // 10, apps, {os.getpid()}, smi)
+        self.assertIn("this GPU is not free enough to bench or train.", taken)
+        self.assertIn("pid=12345", taken)
+        self.assertIn("NVIDIA-SMI fixture", taken)
+        self.assertIsNone(mem.busy_message(CARD_4080, CARD_4080 // 10, apps, {12345}, smi))
+        unlisted = mem.busy_message(CARD_4080, 100 * 1024 * 1024, [], {os.getpid()}, smi)
+        self.assertIn("not listed by nvidia-smi", unlisted)
+        self.assertIsNone(mem.busy_message(CARD_4080, CARD_4080 - 200 * 1024 * 1024, [], {os.getpid()}, smi))
+
+    def test_the_shipped_minibatch_and_critic_are_unchanged(self):
+        with open(os.path.join(job.HERE, "config.json")) as f:
+            cfg = json.load(f)
+        with open(os.path.join(job.HERE, "config.probe.json")) as f:
+            probe = json.load(f)
+        self.assertEqual(cfg["ppo"]["minibatch"], 16384)
+        self.assertEqual(probe["ppo"]["minibatch"], 8192)
+        self.assertEqual(cfg["critic"], {"channels": 32, "blocks": 4, "hidden": 128})
+        self.assertEqual(probe["critic"], cfg["critic"])
+        self.assertFalse(cfg["ppo"]["amp"])
+        self.assertFalse(probe["ppo"]["amp"])
 
 
 if __name__ == "__main__":

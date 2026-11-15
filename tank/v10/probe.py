@@ -22,9 +22,13 @@ held-out matches: 9,950,000 onward); play uses dev seeds. ``--smoke`` uses smoke
 
 from __future__ import annotations
 
+import os
+
+# Before the CUDA context exists. See train.py.
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
 import argparse
 import json
-import os
 import random
 import time
 from collections import Counter
@@ -151,8 +155,9 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--smoke", action="store_true", help="smoke seeds, small defaults; never passes the gate")
     args = ap.parse_args()
-    if splits.check():
-        raise SystemExit("SPLIT_LOCK.json does not match the working tree")
+    mismatch = splits.refusal()
+    if mismatch:
+        raise SystemExit(mismatch)
     if args.smoke:
         args.matches, args.held_matches = min(args.matches, 24), min(args.held_matches, 6)
         args.epochs, args.play_seeds = min(args.epochs, 8), min(args.play_seeds, 12)

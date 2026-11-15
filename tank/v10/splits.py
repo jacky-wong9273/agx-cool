@@ -50,8 +50,12 @@ HOLDOUT = {
 
 
 def sha256(path: str) -> str:
-    with open(os.path.join(REPO, path), "rb") as f:
-        return hashlib.sha256(f.read()).hexdigest()
+    full = os.path.join(REPO, path)
+    try:
+        with open(full, "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest()
+    except OSError as exc:
+        return f"unreadable: {exc}"
 
 
 def seed(split: str, index: int) -> int:
@@ -98,14 +102,57 @@ def load() -> dict:
         return json.load(f)
 
 
+def files(lock: dict | None = None, now: dict | None = None) -> list[dict]:
+    """Every anchor and holdout file, with the lock hash and the working-tree hash."""
+    if lock is None:
+        lock = load()
+    if now is None:
+        now = build()
+    rows = []
+    for group in ("anchors", "holdout_opponents"):
+        locked = lock.get(group) or {}
+        current = now.get(group) or {}
+        for name in sorted(set(locked) | set(current)):
+            a, b = locked.get(name), current.get(name)
+            rows.append({
+                "group": group,
+                "name": name,
+                "file": (b or a or {}).get("file") if isinstance(b or a, dict) else None,
+                "lock_sha256": a.get("sha256") if isinstance(a, dict) else None,
+                "tree_sha256": b.get("sha256") if isinstance(b, dict) else None,
+                "match": a == b,
+            })
+    return rows
+
+
+def differences(lock: dict | None = None, now: dict | None = None) -> list[str]:
+    """One line per difference. Each file line names the path and both hashes."""
+    if lock is None:
+        lock = load()
+    if now is None:
+        now = build()
+    bad = []
+    for key in ("streams", "test_block", "seed_is"):
+        if lock.get(key) != now.get(key):
+            bad.append(f"{key}: lock {lock.get(key)!r} tree {now.get(key)!r}")
+    for row in files(lock, now):
+        if not row["match"]:
+            bad.append(
+                f"{row['group']}.{row['name']} {row['file']}: lock {row['lock_sha256']} tree {row['tree_sha256']}"
+            )
+    return bad
+
+
 def check() -> list[str]:
     """Differences between the lock and the working tree (empty when consistent)."""
-    lock, now = load(), build()
-    bad = []
-    for key in ("streams", "test_block", "anchors", "holdout_opponents", "seed_is"):
-        if lock[key] != now[key]:
-            bad.append(key)
-    return bad
+    return differences()
+
+
+def refusal() -> str | None:
+    bad = check()
+    if not bad:
+        return None
+    return "SPLIT_LOCK.json does not match the working tree:\n" + "\n".join(bad)
 
 
 def main() -> None:
@@ -120,7 +167,12 @@ def main() -> None:
             json.dump(build(), f, indent=1)
             f.write("\n")
     bad = check()
-    print(json.dumps({"lock": os.path.relpath(LOCK, REPO), "consistent": not bad, "differs": bad}))
+    print(json.dumps({
+        "lock": os.path.relpath(LOCK, REPO),
+        "consistent": not bad,
+        "differs": bad,
+        "files": files(),
+    }, indent=1))
     raise SystemExit(1 if bad else 0)
 
 

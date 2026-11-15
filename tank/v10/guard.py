@@ -164,8 +164,9 @@ def admit(cfg: dict, run_dir: str, device_type: str) -> dict:
     bad = check_config(cfg)
     if bad:
         raise Refused("config: " + "; ".join(bad))
-    if splits.check():
-        raise Refused(f"SPLIT_LOCK.json does not match the working tree: {splits.check()}")
+    mismatch = splits.refusal()
+    if mismatch:
+        raise Refused(mismatch)
     stage = cfg["stage"]
     if stage == "smoke":
         return {"stage": stage, "preflight": None, "note": "smoke stage: no preflight, capped, never a model"}

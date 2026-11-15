@@ -55,14 +55,14 @@ has returned. `EVAL=0 sbatch tank/v10/train.sbatch` skips those two.
 | `clones.py` | sparring clones from official exports: manifest, lock, fit, check |
 | `evaluate.py` | paired, seat-rotated place comparison with split guards; reads the Stage 1 learning gate |
 | `export.py` | single-file export and its checks; never writes a runscript |
-| `bench.py` | host benchmark (`bench.json`) |
+| `bench.py`, `mem.py` | host benchmark (`bench.json`); which critic minibatch fits the free GPU memory |
 | `job.py` | run-local `rollout.workers` from the bench's best rate, and the gate check a job exits on |
 | `deps.sh`, `deps.py` | install numpy, quickjs 1.19.4, the cu124 torch wheel and Node 20+ into conda base when missing or wrong; both sbatch files source `deps.sh` |
 | `probe.sbatch` | Stage 0 through the Stage 1 learning gate, one Slurm job |
 | `train.sbatch` | Stage 2, a second submit, after that gate has passed |
 | `splits.py`, `SPLIT_LOCK.json` | seed streams, anchors, held-out opponents |
 | `config.smoke.json`, `config.probe.json`, `config.json` | stage `smoke`, `probe`, `main` |
-| `tests/` | 92 tests |
+| `tests/` | 97 tests |
 
 ## What stops a run that should not start
 
@@ -72,12 +72,17 @@ A config names its `stage`. `train.py` refuses, before it writes anything, when
   not the official 21 / 1200 / 3 outside smoke, a held-out opponent among the anchors, a sampled
   rule switch that official material has settled, a stage over its cap, a clone fitted with
   another `agent.js`;
-- `SPLIT_LOCK.json` does not match the working tree;
+- `SPLIT_LOCK.json` does not match the working tree (the message names each file and both hashes);
 - the stage is `probe` or `main` and the run directory has no `preflight.json` that passed on
   this host for exactly this config, `agent.js`, `spec.json`, engine and split lock;
 - a run is resumed with another `agent.js` (never allowed), or with another config, engine,
   split lock or worker count without `--accept-change "reason"` (the reason is written into
   `run.json`).
+
+On CUDA it also refuses before the first training step when another process already holds most of
+the GPU, or when the configured minibatch does not fit in the free memory with headroom. The message
+for a busy card includes the `nvidia-smi` text. A step that then runs out of memory frees the cache
+and stops the run.
 
 `preflight.py` in turn fails when the engine files are not the ones `tank.sim.validate` stamped
 (`tank/sim/VALIDATED.json`), when the four reference matches do not play out identically on
@@ -134,6 +139,10 @@ Before those steps the job sources `tank/v10/deps.sh`. That is the install and t
 1. Stage 0 bench, about 10 minutes, no training. It records rollout decisions per second for
    1, 2, 4, … processes up to the CPUs visible on the host, where rollout time goes, critic
    samples per second, peak GPU memory, and one iteration split into rollout and learner.
+   A critic minibatch that does not fit in the free GPU memory with headroom is recorded
+   `ran: false` and is not given a samples per second. On an empty 16 GiB 4080 the shipped
+   critic is measured at 4,096 and 16,384 rows; 65,536 rows is skipped. The model and the
+   caching allocator are released after each size. The training minibatch stays 16,384.
 
 ```bash
 python3 -m tank.v10.bench --out runs/bench.json

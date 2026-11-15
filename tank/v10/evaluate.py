@@ -173,8 +173,9 @@ def main() -> None:
         if value not in options:
             raise SystemExit(f"--variant {item}: choose {key}= one of {sorted(options)}" if options else f"unknown variant {key}")
         variants[key] = options[value]
-    if splits.check():
-        raise SystemExit("SPLIT_LOCK.json does not match the working tree")
+    mismatch = splits.refusal()
+    if mismatch:
+        raise SystemExit(mismatch)
     first, seeds = args.first, args.seeds
     if args.split == "validation" and not args.allow_validation:
         raise SystemExit("validation is for checkpoint choice only: pass --allow-validation")
