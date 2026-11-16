@@ -1,0 +1,28 @@
+{
+ "kind": "tank v10 cold-start regression",
+ "what": "Mid-match observations (no map field) given to a fresh context under Node vm with a 2,000 ms limit, random weights.",
+ "merged_agent_js": {
+  "commit": "df0f9f807e9f2f09170c15d1834827cfa44d06f5",
+  "result": {
+   "cases": 20,
+   "with_rivals_in_view": 13,
+   "timeouts_or_throws": 13,
+   "illegal_packets": 0,
+   "errors": [
+    "Script execution timed out after 2000ms"
+   ],
+   "passed": false
+  }
+ },
+ "fixed_agent_js": {
+  "sha256": "84e8f8fcd3812ed19d36b395df6e80677f256123ee8349732f6db7566f983a62",
+  "result": {
+   "cases": 20,
+   "with_rivals_in_view": 13,
+   "timeouts_or_throws": 0,
+   "illegal_packets": 0,
+   "errors": [],
+   "passed": true
+  }
+ }
+}

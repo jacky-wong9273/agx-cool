@@ -1,0 +1,1580 @@
+{
+ "kind": "tank v10 bounded CPU learning-signal check (smoke seeds; not a strength measurement, not a model)",
+ "command": "python3 -m tank.v10.train --config <config below> --run /tmp/w/sig/run",
+ "host": {
+  "python": "3.12.3",
+  "torch": "2.15.0+cpu",
+  "machine": "x86_64",
+  "cpus": 4,
+  "device": "cpu",
+  "cuda": false
+ },
+ "workers": 3,
+ "config": {
+  "about": "Bounded CPU check that the loop produces a learning signal at all (about ten minutes on a 4-vCPU review VM). Smoke seeds only; not a strength measurement.",
+  "version": "tank-v10.0",
+  "seed": 3,
+  "device": "cpu",
+  "seed_stream": "smoke",
+  "match": {
+   "map_size": 21,
+   "max_ticks": 1200,
+   "lives": 3
+  },
+  "rollout": {
+   "workers": 3,
+   "decisions_per_iteration": 16384
+  },
+  "league": {
+   "self": 0.5,
+   "past": 0.25,
+   "anchors": 0.2,
+   "farm": 0.05,
+   "snapshot_every": 5,
+   "max_snapshots": 20
+  },
+  "ppo": {
+   "epochs": 3,
+   "minibatch": 2048,
+   "lr_actor": 0.0003,
+   "lr_critic": 0.0003,
+   "lr_min": 1e-05,
+   "lr_max": 0.001,
+   "clip": 0.2,
+   "kl_target": 0.01,
+   "entropy": [
+    0.01,
+    0.002
+   ],
+   "entropy_decay_iterations": 4000,
+   "lambda": 0.98,
+   "max_grad_norm": 1.0,
+   "aux_place": 0.1,
+   "aux_points": 0.1,
+   "potential": true,
+   "amp": false
+  },
+  "critic": {
+   "channels": 16,
+   "blocks": 2,
+   "hidden": 64
+  },
+  "run": {
+   "iterations": 70,
+   "max_decisions": 1200000,
+   "max_hours": 0.2,
+   "checkpoint_every": 5
+  }
+ },
+ "agent_js_sha256": "e61904e1af2bf6028a97368ad5e532d9891d6aec3793e9079d8eb78b4e34dbb0",
+ "sim_sha256": "f210da7b1f216690a51de49f64bc4682a61dec712dabdc9c3907133c6053c8fe",
+ "sim_sha256_scope": "every .py and .js of tank/sim as it stood during the run, before tank/sim/exports.py was added",
+ "sim_engine_sha256": "282985012d1ce51491a2d13f9ee9e02cb68bb639bf2dc387f9073a3eefe659cd",
+ "sim_engine_sha256_scope": "what train.py records now: arena.py, host.js, jshost.py, mapgen.py, match.py, packet.py, rules.py; none of these files changed after the run",
+ "initialization": "random (seed 3); no weights from any earlier model",
+ "iterations": 37,
+ "trained_decisions": 721660,
+ "matches": 1320,
+ "train_seconds": 737.1,
+ "latest_weights_sha256": "a554e01caee1516b1a9ed57ab4fdd8d7de3e58c25ea2dc5df514cd0e368a6221",
+ "actor_parameters": 84226,
+ "critic_parameters": 26294,
+ "rows": [
+  {
+   "iteration": 1,
+   "decisions": 20443,
+   "rollout_s": 4.64,
+   "learn_s": 16.99,
+   "decisions_per_s": 945.2,
+   "rollout_decisions_per_s": 4405.8,
+   "kl": 0.000146221,
+   "ent": 4.51978,
+   "lr_actor": 0.00033,
+   "value_explained": 0.331553,
+   "potential_explained": 0.331553,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 0.661,
+    "stars": 0.441,
+    "deaths": 2.746
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.7576,
+     11
+    ],
+    "farm": [
+     -1.0,
+     3
+    ],
+    "self": [
+     0.0,
+     104
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 9.53674e-07
+  },
+  {
+   "iteration": 2,
+   "decisions": 43943,
+   "rollout_s": 3.06,
+   "learn_s": 20.77,
+   "decisions_per_s": 985.8,
+   "rollout_decisions_per_s": 7671.4,
+   "kl": 0.000431877,
+   "ent": 4.51452,
+   "lr_actor": 0.000363,
+   "value_explained": 0.302543,
+   "potential_explained": 0.302314,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 0.563,
+    "stars": 0.595,
+    "deaths": 2.659
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.6667,
+     8
+    ],
+    "farm": [
+     -1.0,
+     2
+    ],
+    "self": [
+     0.0,
+     116
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 9.53674e-07
+  },
+  {
+   "iteration": 3,
+   "decisions": 64473,
+   "rollout_s": 3.54,
+   "learn_s": 18.9,
+   "decisions_per_s": 914.8,
+   "rollout_decisions_per_s": 5798.6,
+   "kl": 0.000406227,
+   "ent": 4.49706,
+   "lr_actor": 0.0003993,
+   "value_explained": 0.350483,
+   "potential_explained": 0.348944,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 0.626,
+    "stars": 0.626,
+    "deaths": 2.713
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.8222,
+     15
+    ],
+    "self": [
+     0.0,
+     100
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 9.53674e-07
+  },
+  {
+   "iteration": 4,
+   "decisions": 81829,
+   "rollout_s": 2.15,
+   "learn_s": 14.85,
+   "decisions_per_s": 1021.2,
+   "rollout_decisions_per_s": 8083.7,
+   "kl": 0.00106882,
+   "ent": 4.51546,
+   "lr_actor": 0.00043923,
+   "value_explained": 0.362118,
+   "potential_explained": 0.357722,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 0.716,
+    "stars": 0.784,
+    "deaths": 2.693
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.6667,
+     8
+    ],
+    "self": [
+     0.0,
+     80
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 9.53674e-07
+  },
+  {
+   "iteration": 5,
+   "decisions": 98719,
+   "rollout_s": 1.86,
+   "learn_s": 15.08,
+   "decisions_per_s": 997.4,
+   "rollout_decisions_per_s": 9090.9,
+   "kl": 0.0001927,
+   "ent": 4.52166,
+   "lr_actor": 0.000483153,
+   "value_explained": 0.179776,
+   "potential_explained": 0.176002,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 0.876,
+    "stars": 0.708,
+    "deaths": 2.685
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.7333,
+     5
+    ],
+    "self": [
+     0.0,
+     84
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 9.53674e-07
+  },
+  {
+   "iteration": 6,
+   "decisions": 118216,
+   "rollout_s": 3.06,
+   "learn_s": 17.0,
+   "decisions_per_s": 972.0,
+   "rollout_decisions_per_s": 6368.7,
+   "kl": 0.00100827,
+   "ent": 4.50556,
+   "lr_actor": 0.000531468,
+   "value_explained": 0.424901,
+   "potential_explained": 0.416526,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 0.821,
+    "stars": 0.674,
+    "deaths": 2.705
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.7333,
+     10
+    ],
+    "farm": [
+     -1.0,
+     2
+    ],
+    "past": [
+     0.0222,
+     15
+    ],
+    "self": [
+     0.0,
+     68
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 9.53674e-07
+  },
+  {
+   "iteration": 7,
+   "decisions": 139622,
+   "rollout_s": 2.97,
+   "learn_s": 18.63,
+   "decisions_per_s": 991.0,
+   "rollout_decisions_per_s": 7215.7,
+   "kl": 0.00114692,
+   "ent": 4.52523,
+   "lr_actor": 0.000584615,
+   "value_explained": 0.358568,
+   "potential_explained": 0.346019,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.059,
+    "stars": 1.049,
+    "deaths": 2.716
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.75,
+     8
+    ],
+    "farm": [
+     -1.0,
+     1
+    ],
+    "past": [
+     0.1282,
+     13
+    ],
+    "self": [
+     0.0,
+     80
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 9.53674e-07
+  },
+  {
+   "iteration": 8,
+   "decisions": 157919,
+   "rollout_s": 3.1,
+   "learn_s": 15.07,
+   "decisions_per_s": 1006.9,
+   "rollout_decisions_per_s": 5899.9,
+   "kl": 0.00204837,
+   "ent": 4.49585,
+   "lr_actor": 0.000643077,
+   "value_explained": 0.472985,
+   "potential_explained": 0.461043,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.1,
+    "stars": 1.122,
+    "deaths": 2.711
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.7436,
+     13
+    ],
+    "farm": [
+     -1.0,
+     2
+    ],
+    "past": [
+     0.0526,
+     19
+    ],
+    "self": [
+     0.0,
+     56
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 9.53674e-07
+  },
+  {
+   "iteration": 9,
+   "decisions": 179127,
+   "rollout_s": 3.32,
+   "learn_s": 18.54,
+   "decisions_per_s": 970.0,
+   "rollout_decisions_per_s": 6387.5,
+   "kl": 0.00199074,
+   "ent": 4.47688,
+   "lr_actor": 0.000707384,
+   "value_explained": 0.431869,
+   "potential_explained": 0.422113,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 0.98,
+    "stars": 1.677,
+    "deaths": 2.657
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.7037,
+     9
+    ],
+    "farm": [
+     -0.6667,
+     2
+    ],
+    "past": [
+     0.6667,
+     12
+    ],
+    "self": [
+     0.0,
+     76
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 9.53674e-07
+  },
+  {
+   "iteration": 10,
+   "decisions": 198949,
+   "rollout_s": 2.93,
+   "learn_s": 16.88,
+   "decisions_per_s": 1000.3,
+   "rollout_decisions_per_s": 6753.9,
+   "kl": 0.00111053,
+   "ent": 4.4716,
+   "lr_actor": 0.000778123,
+   "value_explained": 0.306125,
+   "potential_explained": 0.297863,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.043,
+    "stars": 2.355,
+    "deaths": 2.591
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.697,
+     11
+    ],
+    "past": [
+     0.3333,
+     26
+    ],
+    "self": [
+     0.0,
+     56
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 9.53674e-07
+  },
+  {
+   "iteration": 11,
+   "decisions": 216809,
+   "rollout_s": 3.27,
+   "learn_s": 15.5,
+   "decisions_per_s": 951.2,
+   "rollout_decisions_per_s": 5454.7,
+   "kl": 0.00129507,
+   "ent": 4.44683,
+   "lr_actor": 0.000855935,
+   "value_explained": 0.366156,
+   "potential_explained": 0.331484,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.076,
+    "stars": 2.228,
+    "deaths": 2.696
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.7222,
+     12
+    ],
+    "farm": [
+     -1.0,
+     2
+    ],
+    "past": [
+     0.1481,
+     18
+    ],
+    "self": [
+     0.0,
+     60
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 9.53674e-07
+  },
+  {
+   "iteration": 12,
+   "decisions": 235319,
+   "rollout_s": 2.74,
+   "learn_s": 16.72,
+   "decisions_per_s": 951.2,
+   "rollout_decisions_per_s": 6760.3,
+   "kl": 0.00341449,
+   "ent": 4.40614,
+   "lr_actor": 0.000941529,
+   "value_explained": 0.45128,
+   "potential_explained": 0.430429,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.25,
+    "stars": 2.625,
+    "deaths": 2.729
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.5833,
+     8
+    ],
+    "farm": [
+     -1.0,
+     2
+    ],
+    "past": [
+     0.3333,
+     18
+    ],
+    "self": [
+     0.0,
+     68
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 9.53674e-07
+  },
+  {
+   "iteration": 13,
+   "decisions": 253920,
+   "rollout_s": 3.45,
+   "learn_s": 16.72,
+   "decisions_per_s": 922.1,
+   "rollout_decisions_per_s": 5386.1,
+   "kl": 0.00202329,
+   "ent": 4.39045,
+   "lr_actor": 0.001,
+   "value_explained": 0.380754,
+   "potential_explained": 0.362201,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.247,
+    "stars": 2.892,
+    "deaths": 2.763
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.6296,
+     18
+    ],
+    "past": [
+     0.3333,
+     11
+    ],
+    "self": [
+     0.0,
+     64
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.90735e-06
+  },
+  {
+   "iteration": 14,
+   "decisions": 272355,
+   "rollout_s": 3.23,
+   "learn_s": 16.63,
+   "decisions_per_s": 928.2,
+   "rollout_decisions_per_s": 5715.4,
+   "kl": 0.00233955,
+   "ent": 4.3513,
+   "lr_actor": 0.001,
+   "value_explained": 0.434764,
+   "potential_explained": 0.390221,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.323,
+    "stars": 3.204,
+    "deaths": 2.731
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.6863,
+     17
+    ],
+    "farm": [
+     -1.0,
+     1
+    ],
+    "past": [
+     0.7576,
+     11
+    ],
+    "self": [
+     0.0,
+     64
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 9.53674e-07
+  },
+  {
+   "iteration": 15,
+   "decisions": 294774,
+   "rollout_s": 3.11,
+   "learn_s": 18.67,
+   "decisions_per_s": 1029.8,
+   "rollout_decisions_per_s": 7220.2,
+   "kl": 0.00141607,
+   "ent": 4.36312,
+   "lr_actor": 0.001,
+   "value_explained": 0.379368,
+   "potential_explained": 0.356108,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.543,
+    "stars": 3.99,
+    "deaths": 2.629
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.75,
+     8
+    ],
+    "past": [
+     0.6471,
+     17
+    ],
+    "self": [
+     0.0,
+     80
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.90735e-06
+  },
+  {
+   "iteration": 16,
+   "decisions": 311320,
+   "rollout_s": 3.31,
+   "learn_s": 14.82,
+   "decisions_per_s": 912.6,
+   "rollout_decisions_per_s": 5004.7,
+   "kl": 0.00292971,
+   "ent": 4.30111,
+   "lr_actor": 0.001,
+   "value_explained": 0.516422,
+   "potential_explained": 0.468085,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.341,
+    "stars": 3.057,
+    "deaths": 2.761
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.7647,
+     17
+    ],
+    "farm": [
+     -0.8333,
+     4
+    ],
+    "past": [
+     0.3333,
+     11
+    ],
+    "self": [
+     0.0,
+     56
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.43051e-06
+  },
+  {
+   "iteration": 17,
+   "decisions": 329161,
+   "rollout_s": 2.86,
+   "learn_s": 14.84,
+   "decisions_per_s": 1008.3,
+   "rollout_decisions_per_s": 6248.0,
+   "kl": 0.00278565,
+   "ent": 4.29454,
+   "lr_actor": 0.001,
+   "value_explained": 0.424166,
+   "potential_explained": 0.378348,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.333,
+    "stars": 3.538,
+    "deaths": 2.72
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.8182,
+     11
+    ],
+    "farm": [
+     -1.0,
+     2
+    ],
+    "past": [
+     0.3889,
+     12
+    ],
+    "self": [
+     0.0,
+     68
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.43051e-06
+  },
+  {
+   "iteration": 18,
+   "decisions": 348280,
+   "rollout_s": 3.22,
+   "learn_s": 16.69,
+   "decisions_per_s": 960.5,
+   "rollout_decisions_per_s": 5944.5,
+   "kl": 0.00347486,
+   "ent": 4.29736,
+   "lr_actor": 0.001,
+   "value_explained": 0.468426,
+   "potential_explained": 0.434982,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.44,
+    "stars": 4.055,
+    "deaths": 2.747
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.7778,
+     12
+    ],
+    "farm": [
+     -0.6667,
+     2
+    ],
+    "past": [
+     0.5556,
+     21
+    ],
+    "self": [
+     0.0,
+     56
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.43051e-06
+  },
+  {
+   "iteration": 19,
+   "decisions": 370420,
+   "rollout_s": 3.19,
+   "learn_s": 18.31,
+   "decisions_per_s": 1029.7,
+   "rollout_decisions_per_s": 6931.7,
+   "kl": 0.00251451,
+   "ent": 4.26519,
+   "lr_actor": 0.001,
+   "value_explained": 0.306445,
+   "potential_explained": 0.222846,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.571,
+    "stars": 3.762,
+    "deaths": 2.705
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.5758,
+     11
+    ],
+    "farm": [
+     -1.0,
+     2
+    ],
+    "past": [
+     0.3333,
+     12
+    ],
+    "self": [
+     0.0,
+     80
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.90735e-06
+  },
+  {
+   "iteration": 20,
+   "decisions": 390570,
+   "rollout_s": 3.63,
+   "learn_s": 16.46,
+   "decisions_per_s": 1003.2,
+   "rollout_decisions_per_s": 5554.8,
+   "kl": 0.00387353,
+   "ent": 4.23812,
+   "lr_actor": 0.001,
+   "value_explained": 0.3446,
+   "potential_explained": 0.276282,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.621,
+    "stars": 3.553,
+    "deaths": 2.728
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.6667,
+     16
+    ],
+    "farm": [
+     -0.3333,
+     2
+    ],
+    "past": [
+     0.6296,
+     9
+    ],
+    "self": [
+     0.0,
+     76
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.43051e-06
+  },
+  {
+   "iteration": 21,
+   "decisions": 411532,
+   "rollout_s": 3.07,
+   "learn_s": 18.28,
+   "decisions_per_s": 981.6,
+   "rollout_decisions_per_s": 6822.3,
+   "kl": 0.00283465,
+   "ent": 4.20878,
+   "lr_actor": 0.001,
+   "value_explained": 0.372189,
+   "potential_explained": 0.277396,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.69,
+    "stars": 4.11,
+    "deaths": 2.67
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.7143,
+     7
+    ],
+    "farm": [
+     -1.0,
+     1
+    ],
+    "past": [
+     0.375,
+     16
+    ],
+    "self": [
+     0.0,
+     76
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.90735e-06
+  },
+  {
+   "iteration": 22,
+   "decisions": 429870,
+   "rollout_s": 3.32,
+   "learn_s": 14.84,
+   "decisions_per_s": 1009.8,
+   "rollout_decisions_per_s": 5526.9,
+   "kl": 0.00298573,
+   "ent": 4.18107,
+   "lr_actor": 0.001,
+   "value_explained": 0.357054,
+   "potential_explained": 0.347473,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.698,
+    "stars": 3.594,
+    "deaths": 2.656
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.5,
+     12
+    ],
+    "farm": [
+     -0.3333,
+     2
+    ],
+    "past": [
+     0.6,
+     10
+    ],
+    "self": [
+     0.0,
+     72
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.90735e-06
+  },
+  {
+   "iteration": 23,
+   "decisions": 448725,
+   "rollout_s": 3.62,
+   "learn_s": 16.76,
+   "decisions_per_s": 924.8,
+   "rollout_decisions_per_s": 5202.9,
+   "kl": 0.00272878,
+   "ent": 4.1975,
+   "lr_actor": 0.001,
+   "value_explained": 0.44483,
+   "potential_explained": 0.403379,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.729,
+    "stars": 3.594,
+    "deaths": 2.708
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.75,
+     16
+    ],
+    "farm": [
+     -0.6667,
+     2
+    ],
+    "past": [
+     0.4762,
+     14
+    ],
+    "self": [
+     0.0,
+     64
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.90735e-06
+  },
+  {
+   "iteration": 24,
+   "decisions": 470185,
+   "rollout_s": 2.87,
+   "learn_s": 17.99,
+   "decisions_per_s": 1028.7,
+   "rollout_decisions_per_s": 7483.4,
+   "kl": 0.00272838,
+   "ent": 4.13727,
+   "lr_actor": 0.001,
+   "value_explained": 0.269465,
+   "potential_explained": 0.267149,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.905,
+    "stars": 4.0,
+    "deaths": 2.733
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.5,
+     4
+    ],
+    "farm": [
+     -0.6667,
+     2
+    ],
+    "past": [
+     0.2889,
+     15
+    ],
+    "self": [
+     0.0,
+     84
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.90735e-06
+  },
+  {
+   "iteration": 25,
+   "decisions": 489309,
+   "rollout_s": 2.58,
+   "learn_s": 16.86,
+   "decisions_per_s": 983.8,
+   "rollout_decisions_per_s": 7403.0,
+   "kl": 0.00343502,
+   "ent": 4.12029,
+   "lr_actor": 0.001,
+   "value_explained": 0.273335,
+   "potential_explained": 0.260313,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 2.009,
+    "stars": 3.236,
+    "deaths": 2.682
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.7333,
+     5
+    ],
+    "farm": [
+     -1.0,
+     1
+    ],
+    "past": [
+     0.3889,
+     12
+    ],
+    "self": [
+     0.0,
+     92
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.90735e-06
+  },
+  {
+   "iteration": 26,
+   "decisions": 511657,
+   "rollout_s": 2.84,
+   "learn_s": 18.69,
+   "decisions_per_s": 1038.0,
+   "rollout_decisions_per_s": 7873.1,
+   "kl": 0.00508232,
+   "ent": 4.11436,
+   "lr_actor": 0.001,
+   "value_explained": 0.375848,
+   "potential_explained": 0.307561,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.871,
+    "stars": 3.466,
+    "deaths": 2.707
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.8667,
+     5
+    ],
+    "farm": [
+     -1.0,
+     2
+    ],
+    "past": [
+     0.3333,
+     9
+    ],
+    "self": [
+     0.0,
+     100
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.90735e-06
+  },
+  {
+   "iteration": 27,
+   "decisions": 530111,
+   "rollout_s": 2.88,
+   "learn_s": 16.44,
+   "decisions_per_s": 955.0,
+   "rollout_decisions_per_s": 6399.4,
+   "kl": 0.00210007,
+   "ent": 4.10749,
+   "lr_actor": 0.001,
+   "value_explained": 0.444516,
+   "potential_explained": 0.430043,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.917,
+    "stars": 3.708,
+    "deaths": 2.656
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.4286,
+     14
+    ],
+    "past": [
+     0.7143,
+     14
+    ],
+    "self": [
+     0.0,
+     68
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 2.38419e-06
+  },
+  {
+   "iteration": 28,
+   "decisions": 547505,
+   "rollout_s": 2.96,
+   "learn_s": 14.72,
+   "decisions_per_s": 984.1,
+   "rollout_decisions_per_s": 5882.3,
+   "kl": 0.00225486,
+   "ent": 4.08511,
+   "lr_actor": 0.001,
+   "value_explained": 0.531747,
+   "potential_explained": 0.486703,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.828,
+    "stars": 3.602,
+    "deaths": 2.742
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.6667,
+     10
+    ],
+    "farm": [
+     -0.7778,
+     3
+    ],
+    "past": [
+     0.375,
+     16
+    ],
+    "self": [
+     0.0,
+     64
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.90735e-06
+  },
+  {
+   "iteration": 29,
+   "decisions": 564127,
+   "rollout_s": 2.91,
+   "learn_s": 14.79,
+   "decisions_per_s": 939.4,
+   "rollout_decisions_per_s": 5716.6,
+   "kl": 0.00366286,
+   "ent": 4.0177,
+   "lr_actor": 0.001,
+   "value_explained": 0.40134,
+   "potential_explained": 0.326122,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.703,
+    "stars": 3.473,
+    "deaths": 2.747
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.6667,
+     12
+    ],
+    "farm": [
+     -1.0,
+     3
+    ],
+    "past": [
+     0.2778,
+     12
+    ],
+    "self": [
+     0.0,
+     64
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.90735e-06
+  },
+  {
+   "iteration": 30,
+   "decisions": 586879,
+   "rollout_s": 2.98,
+   "learn_s": 20.18,
+   "decisions_per_s": 982.2,
+   "rollout_decisions_per_s": 7628.6,
+   "kl": 0.00316063,
+   "ent": 4.03149,
+   "lr_actor": 0.001,
+   "value_explained": 0.388625,
+   "potential_explained": 0.306617,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.935,
+    "stars": 3.991,
+    "deaths": 2.667
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.4074,
+     9
+    ],
+    "farm": [
+     0.0,
+     2
+    ],
+    "past": [
+     0.6923,
+     13
+    ],
+    "self": [
+     0.0,
+     84
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.90735e-06
+  },
+  {
+   "iteration": 31,
+   "decisions": 604843,
+   "rollout_s": 3.27,
+   "learn_s": 14.86,
+   "decisions_per_s": 990.7,
+   "rollout_decisions_per_s": 5495.5,
+   "kl": 0.00397149,
+   "ent": 3.98511,
+   "lr_actor": 0.001,
+   "value_explained": 0.39002,
+   "potential_explained": 0.320855,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.989,
+    "stars": 3.678,
+    "deaths": 2.744
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.5758,
+     11
+    ],
+    "farm": [
+     -0.6667,
+     4
+    ],
+    "past": [
+     0.5758,
+     11
+    ],
+    "self": [
+     0.0,
+     64
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 2.38419e-06
+  },
+  {
+   "iteration": 32,
+   "decisions": 623174,
+   "rollout_s": 3.01,
+   "learn_s": 15.04,
+   "decisions_per_s": 1015.7,
+   "rollout_decisions_per_s": 6089.5,
+   "kl": 0.00202218,
+   "ent": 3.9882,
+   "lr_actor": 0.001,
+   "value_explained": 0.301885,
+   "potential_explained": 0.185589,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.945,
+    "stars": 3.846,
+    "deaths": 2.637
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.1429,
+     7
+    ],
+    "farm": [
+     -1.0,
+     2
+    ],
+    "past": [
+     0.5926,
+     18
+    ],
+    "self": [
+     0.0,
+     64
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.90735e-06
+  },
+  {
+   "iteration": 33,
+   "decisions": 643521,
+   "rollout_s": 2.62,
+   "learn_s": 16.95,
+   "decisions_per_s": 1039.8,
+   "rollout_decisions_per_s": 7776.4,
+   "kl": 0.00280733,
+   "ent": 3.97147,
+   "lr_actor": 0.001,
+   "value_explained": 0.362122,
+   "potential_explained": 0.261683,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 2.087,
+    "stars": 3.846,
+    "deaths": 2.625
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.5556,
+     6
+    ],
+    "past": [
+     0.5714,
+     14
+    ],
+    "self": [
+     0.0,
+     84
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.90735e-06
+  },
+  {
+   "iteration": 34,
+   "decisions": 661311,
+   "rollout_s": 2.92,
+   "learn_s": 14.82,
+   "decisions_per_s": 1003.2,
+   "rollout_decisions_per_s": 6099.8,
+   "kl": 0.00278383,
+   "ent": 3.95121,
+   "lr_actor": 0.001,
+   "value_explained": 0.39007,
+   "potential_explained": 0.310568,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 2.023,
+    "stars": 3.716,
+    "deaths": 2.727
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.5152,
+     11
+    ],
+    "farm": [
+     -1.0,
+     3
+    ],
+    "past": [
+     0.4762,
+     14
+    ],
+    "self": [
+     0.0,
+     60
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.90735e-06
+  },
+  {
+   "iteration": 35,
+   "decisions": 683301,
+   "rollout_s": 4.02,
+   "learn_s": 19.29,
+   "decisions_per_s": 943.3,
+   "rollout_decisions_per_s": 5472.7,
+   "kl": 0.00303433,
+   "ent": 3.94131,
+   "lr_actor": 0.001,
+   "value_explained": 0.40065,
+   "potential_explained": 0.261792,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 2.062,
+    "stars": 3.841,
+    "deaths": 2.717
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.4872,
+     13
+    ],
+    "farm": [
+     -0.3333,
+     5
+    ],
+    "past": [
+     0.4035,
+     19
+    ],
+    "self": [
+     0.0,
+     76
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.43051e-06
+  },
+  {
+   "iteration": 36,
+   "decisions": 700801,
+   "rollout_s": 3.19,
+   "learn_s": 15.24,
+   "decisions_per_s": 949.3,
+   "rollout_decisions_per_s": 5481.5,
+   "kl": 0.00239659,
+   "ent": 3.94013,
+   "lr_actor": 0.001,
+   "value_explained": 0.427421,
+   "potential_explained": 0.342123,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.902,
+    "stars": 3.348,
+    "deaths": 2.707
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.5,
+     12
+    ],
+    "farm": [
+     -1.0,
+     3
+    ],
+    "past": [
+     0.0769,
+     13
+    ],
+    "self": [
+     0.0,
+     64
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.90735e-06
+  },
+  {
+   "iteration": 37,
+   "decisions": 721660,
+   "rollout_s": 2.84,
+   "learn_s": 18.71,
+   "decisions_per_s": 967.7,
+   "rollout_decisions_per_s": 7334.8,
+   "kl": 0.00308525,
+   "ent": 3.90907,
+   "lr_actor": 0.001,
+   "value_explained": 0.47108,
+   "potential_explained": 0.343252,
+   "actor_stopped_on_kl": false,
+   "per_seat": {
+    "kills": 1.99,
+    "stars": 3.638,
+    "deaths": 2.686
+   },
+   "utility_by_table": {
+    "anchors": [
+     -0.6364,
+     11
+    ],
+    "farm": [
+     -0.7778,
+     3
+    ],
+    "past": [
+     0.619,
+     7
+    ],
+    "self": [
+     0.0,
+     84
+    ]
+   },
+   "errors": 0,
+   "learner_faults": 0,
+   "logp_js_torch_max_abs": 1.90735e-06
+  }
+ ],
+ "totals": {
+  "errors": 0,
+  "learner_faults": 0,
+  "logp_js_torch_max_abs": 2.38419e-06,
+  "iterations_stopped_on_kl": 0
+ },
+ "first_three_vs_last_three": {
+  "kills": [
+   0.617,
+   1.985
+  ],
+  "stars": [
+   0.554,
+   3.609
+  ],
+  "deaths": [
+   2.706,
+   2.703
+  ]
+ },
+ "entropy_first_last": [
+  4.51978,
+  3.90907
+ ],
+ "paired_vs_own_random_initialization": {
+  "split": "smoke",
+  "first": 70000,
+  "pool": "controller",
+  "candidate": "v10:/tmp/w/sig/run/weights/latest.bin:shield",
+  "reference": "v10:/tmp/w/sig/init_seed3.bin:shield",
+  "sha256": {
+   "candidate": "a554e01caee1516b1a9ed57ab4fdd8d7de3e58c25ea2dc5df514cd0e368a6221",
+   "reference": "52504479eb03d4c40ce1bcb81cc058f315d32290a50524e079c42a3818963b40"
+  },
+  "n_seeds": 60,
+  "matches_per_arm": 240,
+  "delta": -0.325,
+  "se": 0.04652470335852632,
+  "sd": 0.36037880258962546,
+  "ub": -0.24846686297522422,
+  "lb": -0.4015331370247758,
+  "place": {
+   "cand": 3.654166666666667,
+   "ref": 3.9791666666666665
+  },
+  "win_rate": {
+   "cand": 0.0125,
+   "ref": 0.0
+  },
+  "mean_points": {
+   "cand": 7.058333333333334,
+   "ref": 1.275
+  },
+  "errors": {
+   "cand": 0,
+   "ref": 0
+  },
+  "faults": {
+   "cand": 0,
+   "ref": 0
+  },
+  "forfeits": {
+   "cand": 0,
+   "ref": 0
+  },
+  "reading": "delta = candidate - reference mean place; negative is better; offline place against this pool only"
+ },
+ "reading": "After 721,660 decisions (12 minutes on 4 CPU cores) the weights place 0.325 better than their own random initialization against three controller bots (60 seeds, 240 matches per arm, one-sided 95% upper bound -0.248) and, per learner seat in training tables, stars go from 0.55 to 3.61 and kills from 0.62 to 1.99 while deaths stay at 2.70 (first three against last three iterations). They still place 3.65 of 4 against controller. This shows that the loop learns something; it says nothing about how far it gets. The weights are not committed."
+}

@@ -1,0 +1,395 @@
+{
+ "what": "official section 11 examples in seat 0 against tank/baselines controller, rusher, sniper",
+ "random_seeds": [
+  0,
+  1,
+  2
+ ],
+ "interface_ok": true,
+ "cases_equal_for_every_random_seed": 0,
+ "cases_equal_for_some_random_seed": 4,
+ "cases": 6,
+ "outcome_depends_on_random_seed": true,
+ "reproducible": false,
+ "why_not": "the built-in strategies of the official local engine and their random stream are not published; tank/baselines are sample strategies that call Math.random",
+ "rows": [
+  {
+   "example": "Minimal",
+   "seed": 17,
+   "random_seed": 0,
+   "ticks": 1200,
+   "rank": 2,
+   "rejected": 0,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 2,
+    "rejected": 0
+   },
+   "equal": true
+  },
+  {
+   "example": "Minimal",
+   "seed": 17,
+   "random_seed": 1,
+   "ticks": 1200,
+   "rank": 3,
+   "rejected": 0,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 2,
+    "rejected": 0
+   },
+   "equal": false
+  },
+  {
+   "example": "Minimal",
+   "seed": 17,
+   "random_seed": 2,
+   "ticks": 1200,
+   "rank": 2,
+   "rejected": 0,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 2,
+    "rejected": 0
+   },
+   "equal": true
+  },
+  {
+   "example": "Minimal",
+   "seed": 29,
+   "random_seed": 0,
+   "ticks": 1200,
+   "rank": 4,
+   "rejected": 2,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 4,
+    "rejected": 3
+   },
+   "equal": false
+  },
+  {
+   "example": "Minimal",
+   "seed": 29,
+   "random_seed": 1,
+   "ticks": 1200,
+   "rank": 4,
+   "rejected": 2,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 4,
+    "rejected": 3
+   },
+   "equal": false
+  },
+  {
+   "example": "Minimal",
+   "seed": 29,
+   "random_seed": 2,
+   "ticks": 764,
+   "rank": 3,
+   "rejected": 2,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 4,
+    "rejected": 3
+   },
+   "equal": false
+  },
+  {
+   "example": "Minimal",
+   "seed": 43,
+   "random_seed": 0,
+   "ticks": 1200,
+   "rank": 4,
+   "rejected": 1,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 2,
+    "rejected": 1
+   },
+   "equal": false
+  },
+  {
+   "example": "Minimal",
+   "seed": 43,
+   "random_seed": 1,
+   "ticks": 1200,
+   "rank": 2,
+   "rejected": 1,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 2,
+    "rejected": 1
+   },
+   "equal": true
+  },
+  {
+   "example": "Minimal",
+   "seed": 43,
+   "random_seed": 2,
+   "ticks": 1157,
+   "rank": 3,
+   "rejected": 1,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 2,
+    "rejected": 1
+   },
+   "equal": false
+  },
+  {
+   "example": "Rule tree",
+   "seed": 17,
+   "random_seed": 0,
+   "ticks": 1200,
+   "rank": 2,
+   "rejected": 0,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 2,
+    "rejected": 0
+   },
+   "equal": true
+  },
+  {
+   "example": "Rule tree",
+   "seed": 17,
+   "random_seed": 1,
+   "ticks": 1200,
+   "rank": 3,
+   "rejected": 0,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 2,
+    "rejected": 0
+   },
+   "equal": false
+  },
+  {
+   "example": "Rule tree",
+   "seed": 17,
+   "random_seed": 2,
+   "ticks": 1166,
+   "rank": 2,
+   "rejected": 0,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 2,
+    "rejected": 0
+   },
+   "equal": false
+  },
+  {
+   "example": "Rule tree",
+   "seed": 29,
+   "random_seed": 0,
+   "ticks": 1200,
+   "rank": 4,
+   "rejected": 2,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 4,
+    "rejected": 3
+   },
+   "equal": false
+  },
+  {
+   "example": "Rule tree",
+   "seed": 29,
+   "random_seed": 1,
+   "ticks": 1200,
+   "rank": 4,
+   "rejected": 2,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 4,
+    "rejected": 3
+   },
+   "equal": false
+  },
+  {
+   "example": "Rule tree",
+   "seed": 29,
+   "random_seed": 2,
+   "ticks": 764,
+   "rank": 3,
+   "rejected": 2,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 4,
+    "rejected": 3
+   },
+   "equal": false
+  },
+  {
+   "example": "Rule tree",
+   "seed": 43,
+   "random_seed": 0,
+   "ticks": 1200,
+   "rank": 4,
+   "rejected": 1,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 2,
+    "rejected": 1
+   },
+   "equal": false
+  },
+  {
+   "example": "Rule tree",
+   "seed": 43,
+   "random_seed": 1,
+   "ticks": 1200,
+   "rank": 2,
+   "rejected": 1,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 2,
+    "rejected": 1
+   },
+   "equal": true
+  },
+  {
+   "example": "Rule tree",
+   "seed": 43,
+   "random_seed": 2,
+   "ticks": 1157,
+   "rank": 3,
+   "rejected": 1,
+   "faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0,
+   "published": {
+    "ticks": 1200,
+    "rank": 2,
+    "rejected": 1
+   },
+   "equal": false
+  }
+ ]
+}

@@ -1,0 +1,691 @@
+{
+ "suite": "tank/sim/tests",
+ "python": "3.12.3",
+ "seconds": 43.12,
+ "tests": 169,
+ "counts": {
+  "pass": 169,
+  "fail": 0,
+  "error": 0,
+  "skip": 0
+ },
+ "ok": true,
+ "results": [
+  {
+   "test": "test_combat.Bombs.test_blast_damage_and_reach",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Bombs.test_blast_shape_steel_and_brick",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Bombs.test_blast_tests_start_and_destination_of_a_moving_tank",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Bombs.test_blasts_of_one_tick_use_one_terrain_snapshot",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Bombs.test_bomb_lies_on_the_start_cell_of_a_moving_tank",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Bombs.test_fuse_counts_the_placement_tick",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Bombs.test_one_bomb_per_seat_and_cooldown_after_the_blast",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Movement.test_a_move_keeps_its_length_when_boost_runs_out",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Movement.test_boost_moves_in_two_ticks_and_switches_cell_at_once",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Movement.test_go_is_rejected_by_a_destination_cell_of_a_moving_tank",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Movement.test_go_is_rejected_by_terrain_and_by_a_tank",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Movement.test_go_is_rejected_by_the_cell_a_tank_is_leaving",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Movement.test_grass_is_passable",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Movement.test_out_of_bounds",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Movement.test_progress_and_position",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_a_reflected_shell_can_hit_its_owner_and_the_damage_is_not_credited",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_a_shell_covers_one_cell_per_tick",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_adjacent_target_is_hit_in_the_firing_tick",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_an_unreflected_shell_passes_through_its_owner",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_brick_takes_two_hits_mound_one_and_water_none",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_diagonal_shell_into_a_corner_reverses",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_diagonal_shell_on_an_isolated_steel_corner_reverses",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_diagonal_shell_reflects_the_blocked_axis",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_fire_cooldown_and_reload",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_head_on_shells_cancel",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_hitbox_is_strict",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_no_ammo",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_one_solid_cell_at_a_corner_lets_a_diagonal_shell_pass",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_shell_starts_at_the_nearest_cell_of_a_moving_tank",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_shells_of_one_owner_do_not_cancel",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_shells_that_swap_positions_cancel",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_sixth_tick_after_a_shot_can_fire_again",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_steel_and_brick_corner_reflects_and_spares_the_brick",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_straight_shell_stops_at_steel",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_third_steel_contact_ends_the_shell",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_three_shells_on_one_point_are_one_clash",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Shells.test_two_solid_cells_at_a_corner_block_a_diagonal_shell",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Skills.test_firing_ends_cloak",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Skills.test_pierce_arms_only_the_next_shell",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Skills.test_pierce_passes_only_one_destructible_contact",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Skills.test_pierce_shell_at_a_steel_and_brick_corner_is_a_steel_contact_and_keeps_its_charge",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Skills.test_pierce_shell_does_two_damage_and_passes_one_brick",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Skills.test_repair",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Skills.test_skill_on_cooldown_is_rejected",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_combat.Skills.test_timers_lose_one_on_the_activation_tick",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.Determinism.test_different_seeds_differ",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.Determinism.test_equal_seed_and_actions_reproduce_the_match",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.Determinism.test_supply_stream_does_not_depend_on_play",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.Identity.test_a_matching_pair_has_no_problem",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.Identity.test_another_job_another_seat_or_another_result_is_reported",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.Invariants.test_every_variant_alternative_runs",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.Invariants.test_malformed_packets_never_break_the_engine",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.Invariants.test_random_play_keeps_every_invariant",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.JavaScriptHost.test_contexts_are_separate_and_errors_are_reported",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.JavaScriptHost.test_integer_valued_floats_reach_the_parser_as_integers",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.JavaScriptHost.test_sample_strategies_play_a_whole_match_without_faults_and_reproducibly",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.OfficialCorpus.test_every_tick_and_every_observation_matches",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.OfficialHeldOut.test_every_tick_and_every_observation_matches",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.Runner.test_all_seats_leaving_voids_the_match",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.Runner.test_an_exception_latches_the_seat_and_every_later_call_is_a_fault",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.Runner.test_four_policies_are_required",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.Runner.test_time_budget",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.SlotCheck.test_boost_gives_one_free_turn_and_only_while_it_is_active",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_determinism.SlotCheck.test_one_hull_and_one_crew_command_per_tick",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_exports.ExportsWithoutReplays.test_every_map_and_spawn_follows_from_the_seed",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_exports.ExportsWithoutReplays.test_observations_keep_the_format_of_the_replay_corpus",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_exports.ExportsWithoutReplays.test_solo_replay_leaves_nothing_unexplained",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_exports.ExportsWithoutReplays.test_solo_replay_notices_a_wrong_constant",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_exports.Respawns.test_every_recorded_respawn_is_where_the_search_puts_it",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_exports.ShellOrder.test_equal_distance_shells_are_in_the_order_of_the_engine_key",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_exports.StrategyFiles.test_the_file_an_export_names_returns_the_recorded_packets",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Damage.test_a_guard_on_its_last_tick_still_absorbs_shell_and_bomb",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Damage.test_every_attacker_of_the_lethal_tick_gets_a_kill",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Damage.test_inbox_events_for_hits",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Damage.test_named_killer_is_the_highest_damage",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Damage.test_self_damage_does_not_remove_another_attackers_credit",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Damage.test_self_inflicted_death_is_uncredited",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Damage.test_shield_absorbs_two_points_then_ends",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Damage.test_shield_overflow_reaches_the_hull",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Damage.test_shield_times_out",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Damage.test_skills_of_every_seat_resolve_before_any_crew_command",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Damage.test_spawn_guard_absorbs_everything",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.DeathAndRespawn.test_a_dead_seat_is_not_called_and_is_called_the_tick_after_respawn",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.DeathAndRespawn.test_cooldowns_keep_running_while_dead",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.DeathAndRespawn.test_death_clears_queue_effects_and_movement",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.DeathAndRespawn.test_last_life",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.DeathAndRespawn.test_occupied_spawn_moves_the_respawn_to_the_nearest_free_cell",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.DeathAndRespawn.test_respawn_after_thirty_ticks_restores_the_tank_with_spawn_guard",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.DeathAndRespawn.test_respawn_search_crosses_water_and_brick_but_not_steel",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.DeathAndRespawn.test_respawn_waits_when_no_cell_is_free",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.DeathAndRespawn.test_the_official_respawn_beside_an_occupied_spawn",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.EndAndRanking.test_a_dead_tank_counts_zero_hit_points",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.EndAndRanking.test_a_shared_first_rank_names_the_lowest_seat_as_winner",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.EndAndRanking.test_all_remaining_seats_dying_together_also_ends_the_match",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.EndAndRanking.test_last_standing",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.EndAndRanking.test_lives_outrank_hit_points_and_later_elimination_is_better",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.EndAndRanking.test_points",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.EndAndRanking.test_rank_keys_in_order",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.EndAndRanking.test_time_limit",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Supplies.test_a_tank_killed_on_arrival_does_not_collect",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Supplies.test_crates_come_in_one_orbit_ammo_first_then_repair_up_to_the_cap",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Supplies.test_no_star_on_an_occupied_site_or_under_a_bomb_or_supply",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Supplies.test_pickup_effects",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Supplies.test_repair_crate_stops_at_full_health",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Supplies.test_star_appears_on_tick_fifty_on_a_star_site_and_only_one_at_a_time",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_lifecycle.Supplies.test_the_crate_redraw_limit_is_a_variant",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Fields.test_board_always_has_four_rows",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Fields.test_coordinates_have_four_decimals",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Fields.test_equal_distance_shells_are_ordered_by_id",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Fields.test_events_are_delivered_once_and_only_the_latest_twelve",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Fields.test_map_is_sent_first_and_after_any_terrain_change",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Fields.test_me_cell_is_the_destination_and_rival_cell_the_nearest",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Fields.test_own_shells_always_rival_shells_by_cell_and_at_most_twelve_nearest_first",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Fields.test_pickups_are_always_listed",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Fields.test_rival_bomb_is_hidden_on_grass_and_own_bomb_never",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Fields.test_rival_shows_only_shield_boost_and_spawn_guard",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Fields.test_shells_at_equal_distance_from_a_moving_tank_follow_double_precision",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Schema.test_random_play_observations_satisfy_the_official_schema",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Visibility.test_a_line_through_a_corner_is_blocked_by_an_opaque_cell_on_either_side",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Visibility.test_a_tank_on_grass_sees_out",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Visibility.test_cloak_hides_beyond_adjacent_range_and_still_needs_line_of_sight",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Visibility.test_dead_tanks_are_not_listed",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Visibility.test_destroying_the_wall_opens_the_line",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Visibility.test_firing_reveals_a_grass_tank_for_the_next_six_observations",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Visibility.test_grass_hides_a_distant_tank_but_not_an_adjacent_one",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Visibility.test_line_of_sight_is_symmetric",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Visibility.test_opaque_tiles_block_and_water_and_grass_do_not",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_observation.Visibility.test_radius_is_squared_distance_sixty_four",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.Cadence.test_a_seat_is_not_called_while_its_queue_holds_commands",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.Cadence.test_first_call_is_tick_one_and_carries_first_and_map",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.Cadence.test_gap_of_two_ticks_with_empty_queues",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.Cadence.test_second_observation_has_no_map_and_first_is_false",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.PacketHandling.test_a_fault_empties_the_queue_drops_speech_and_loadout_and_is_not_a_forfeit",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.PacketHandling.test_bomb_and_skill_are_crew_commands_and_a_waiting_crew_head_blocks_the_hull_command_behind_it",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.PacketHandling.test_default_and_unknown_loadout_select_shield_and_are_recorded_as_not_accepted",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.PacketHandling.test_loadout_key_after_the_first_call_is_a_fault",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.PacketHandling.test_none_is_a_fault",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.PacketHandling.test_speech_limit_per_seat",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.Slots.test_a_blocked_hull_head_holds_back_the_commands_behind_it",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.Slots.test_a_crew_head_is_not_blocked_by_movement",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.Slots.test_a_rejected_command_still_uses_its_slot",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.Slots.test_boost_frees_only_the_first_turn",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.Slots.test_boost_makes_the_first_turn_free",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.Slots.test_crew_commands_run_while_the_tank_moves",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.Slots.test_go_priority_rotates_with_the_tick",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.Slots.test_hull_and_crew_slots_are_independent",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.Slots.test_one_crew_command_per_tick",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.Slots.test_turn_left_and_right",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.Slots.test_turn_then_go_takes_two_ticks",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_queue.Slots.test_wait_uses_the_hull_slot",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_stamp.Ledger.test_every_rule_names_tests_that_exist_and_every_variant_has_one_owner",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_stamp.Stamp.test_reference_games_play_the_same_on_this_machine",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_stamp.Stamp.test_the_engine_is_the_one_that_was_validated",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_static.Constants.test_config_ranges_are_enforced",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_static.Constants.test_direction_tables",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_static.Constants.test_every_generated_constant_matches_the_text",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_static.Constants.test_skill_table",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_static.MapGeneration.test_even_or_out_of_range_size_is_refused",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_static.MapGeneration.test_official_maps_with_known_seed",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_static.MapGeneration.test_seed_17_first_observation_equals_the_published_sample",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_static.MapGeneration.test_spawn_and_facing_rule",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_static.MapGeneration.test_structure_for_every_size",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_static.Packets.test_defaults",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_static.Packets.test_every_command_form",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_static.Packets.test_faults_named_in_the_text",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_static.Packets.test_loadout_only_on_first_call",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_static.Packets.test_parser_agrees_with_the_official_action_schema",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_static.Packets.test_sixteen_commands_is_the_limit",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_static.Packets.test_speech_is_trimmed_and_truncated_not_rejected",
+   "outcome": "pass"
+  }
+ ]
+}

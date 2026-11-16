@@ -1,0 +1,175 @@
+{
+ "defaults": {
+  "boost_free_turn": true,
+  "brick_damage_resends_map": true,
+  "crate_cap": "after",
+  "death_cell": "nearest",
+  "fire_cd_runs_while_dead": true,
+  "fire_reject_first": "no_ammo",
+  "mixed_corner": "steel",
+  "pickup_needs_stationary": true,
+  "respawn_order": "xy",
+  "reveal_extra": 2,
+  "rival_cell": "nearest",
+  "shell_cell": "floor",
+  "spent_shield_ends": true
+ },
+ "exports": 26,
+ "obs_rows": 5973,
+ "replays": 30,
+ "runs": {
+  "boost_free_turn=False": {
+   "distinguished_by_corpus": false,
+   "export_call_ticks_exact": 26,
+   "exports_obs_exact": 26,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 30,
+   "replays_state_exact": 30,
+   "ticks_diff": 0
+  },
+  "brick_damage_resends_map=False": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 26,
+   "exports_obs_exact": 0,
+   "obs_rows_diff": 318,
+   "replays_result_exact": 30,
+   "replays_state_exact": 30,
+   "ticks_diff": 0
+  },
+  "crate_cap=before": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 25,
+   "exports_obs_exact": 7,
+   "obs_rows_diff": 2766,
+   "replays_result_exact": 9,
+   "replays_state_exact": 8,
+   "ticks_diff": 11874
+  },
+  "death_cell=start": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 26,
+   "exports_obs_exact": 26,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 30,
+   "replays_state_exact": 7,
+   "ticks_diff": 5470
+  },
+  "default": {
+   "export_call_ticks_exact": 26,
+   "exports_obs_exact": 26,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 30,
+   "replays_state_exact": 30,
+   "ticks_diff": 0
+  },
+  "fire_cd_runs_while_dead=False": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 26,
+   "exports_obs_exact": 26,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 30,
+   "replays_state_exact": 1,
+   "ticks_diff": 5994
+  },
+  "fire_reject_first=fire_cooldown": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 26,
+   "exports_obs_exact": 26,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 30,
+   "replays_state_exact": 29,
+   "ticks_diff": 1
+  },
+  "mixed_corner=destructible": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 22,
+   "exports_obs_exact": 17,
+   "obs_rows_diff": 588,
+   "replays_result_exact": 23,
+   "replays_state_exact": 17,
+   "ticks_diff": 3312
+  },
+  "pickup_needs_stationary=False": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 26,
+   "exports_obs_exact": 1,
+   "obs_rows_diff": 508,
+   "replays_result_exact": 28,
+   "replays_state_exact": 0,
+   "ticks_diff": 4229
+  },
+  "respawn_order=insertion": {
+   "distinguished_by_corpus": false,
+   "export_call_ticks_exact": 26,
+   "exports_obs_exact": 26,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 30,
+   "replays_state_exact": 30,
+   "ticks_diff": 0
+  },
+  "respawn_order=yx": {
+   "distinguished_by_corpus": false,
+   "export_call_ticks_exact": 26,
+   "exports_obs_exact": 26,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 30,
+   "replays_state_exact": 30,
+   "ticks_diff": 0
+  },
+  "reveal_extra=0": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 26,
+   "exports_obs_exact": 12,
+   "obs_rows_diff": 56,
+   "replays_result_exact": 30,
+   "replays_state_exact": 3,
+   "ticks_diff": 699
+  },
+  "reveal_extra=1": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 26,
+   "exports_obs_exact": 15,
+   "obs_rows_diff": 23,
+   "replays_result_exact": 30,
+   "replays_state_exact": 3,
+   "ticks_diff": 343
+  },
+  "rival_cell=destination": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 26,
+   "exports_obs_exact": 3,
+   "obs_rows_diff": 550,
+   "replays_result_exact": 30,
+   "replays_state_exact": 30,
+   "ticks_diff": 0
+  },
+  "shell_cell=back": {
+   "distinguished_by_corpus": false,
+   "export_call_ticks_exact": 26,
+   "exports_obs_exact": 26,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 30,
+   "replays_state_exact": 30,
+   "ticks_diff": 0
+  },
+  "shell_cell=front": {
+   "distinguished_by_corpus": false,
+   "export_call_ticks_exact": 26,
+   "exports_obs_exact": 26,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 30,
+   "replays_state_exact": 30,
+   "ticks_diff": 0
+  },
+  "spent_shield_ends=False": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 26,
+   "exports_obs_exact": 12,
+   "obs_rows_diff": 129,
+   "replays_result_exact": 30,
+   "replays_state_exact": 5,
+   "ticks_diff": 1046
+  }
+ },
+ "ticks": 30487
+}

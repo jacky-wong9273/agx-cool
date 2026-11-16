@@ -1,0 +1,50 @@
+{
+ "kind": "tank v10 clone pipeline exercise on own official exports",
+ "manifest": {
+  "jobs": 285,
+  "rejected": 0
+ },
+ "lock": {
+  "name": "own_sc1",
+  "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+  "version_id": "d7d4a927-d205-4c3b-a7f6-eb753309e16d",
+  "jobs": {
+   "fit": 59,
+   "held_out": 15
+  },
+  "decisions": {
+   "fit": 21022,
+   "held_out": 5123
+  }
+ },
+ "fit": {
+  "epochs": 30,
+  "seconds": 35.8,
+  "device": "cpu",
+  "held_out_before": {
+   "rows": 5123,
+   "nll": 4.1969,
+   "agree_hull": 0.1484,
+   "agree_turret": 0.0308,
+   "agree_skill": 0.9834,
+   "agree_bomb": 1.0,
+   "agree_all": 0.0035,
+   "agree_all_where_on_offer": 0.0038
+  },
+  "held_out_after": {
+   "rows": 5123,
+   "nll": 1.6276,
+   "agree_hull": 0.8405,
+   "agree_turret": 0.6584,
+   "agree_skill": 0.9928,
+   "agree_bomb": 1.0,
+   "agree_all": 0.52,
+   "agree_all_where_on_offer": 0.4926
+  }
+ },
+ "check": {
+  "usable": true,
+  "problems": []
+ },
+ "weights": "not committed"
+}

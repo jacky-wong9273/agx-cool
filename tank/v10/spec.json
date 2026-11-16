@@ -1,0 +1,102 @@
+{
+ "version": "tank-v10.0",
+ "rows": 1099,
+ "dense": 80,
+ "optF": 26,
+ "optG": 24,
+ "hullMax": 12,
+ "turMax": 12,
+ "hidden": 64,
+ "maxActive": 128,
+ "rec": 843,
+ "layout": [
+  [
+   "E",
+   70336
+  ],
+  [
+   "Wd",
+   5120
+  ],
+  [
+   "b0",
+   64
+  ],
+  [
+   "W1",
+   4096
+  ],
+  [
+   "b1",
+   64
+  ],
+  [
+   "Wh",
+   1536
+  ],
+  [
+   "bh",
+   24
+  ],
+  [
+   "Wt",
+   1536
+  ],
+  [
+   "bt",
+   24
+  ],
+  [
+   "Woh",
+   624
+  ],
+  [
+   "Wot",
+   624
+  ],
+  [
+   "wh",
+   24
+  ],
+  [
+   "wt",
+   24
+  ],
+  [
+   "Wu",
+   128
+  ],
+  [
+   "bu",
+   2
+  ]
+ ],
+ "params": 84226,
+ "skills": [
+  "shield",
+  "boost",
+  "cloak",
+  "repair",
+  "pierce"
+ ],
+ "labels": [
+  "star",
+  "ammo",
+  "repair",
+  "rival",
+  "away",
+  "safe",
+  "dodge"
+ ],
+ "window": 9,
+ "labelCols": 3,
+ "labelFlags": {
+  "hull": 1,
+  "aim": 2,
+  "beyond": 4,
+  "unavailable": 8,
+  "turnOnly": 16,
+  "fireDropped": 32,
+  "fireUnavailable": 64
+ }
+}

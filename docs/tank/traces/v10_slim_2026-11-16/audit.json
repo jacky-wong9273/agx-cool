@@ -1,0 +1,915 @@
+{
+ "kind": "tank v10 training checkout cut",
+ "source": "486e22fa6ca09f76c5bf4f24d4073483a1eea04e",
+ "source_branch": "cursor/tank-v10-sbatch-7aa9",
+ "source_bytes": 1918215162,
+ "source_files": 1017,
+ "kept_source_bytes": 2001698,
+ "kept_source_files": 156,
+ "dropped_bytes": 1916213464,
+ "dropped_files": 861,
+ "groups": {
+  "docs/tank/traces (earlier cycles)": {
+   "bytes": 1904910537,
+   "files": 421,
+   "kept_bytes": 0,
+   "kept_files": 0,
+   "dropped_bytes": 1904910537,
+   "dropped_files": 421
+  },
+  "tank/v8*": {
+   "bytes": 3874729,
+   "files": 209,
+   "kept_bytes": 0,
+   "kept_files": 0,
+   "dropped_bytes": 3874729,
+   "dropped_files": 209
+  },
+  "docs/poker": {
+   "bytes": 2773079,
+   "files": 42,
+   "kept_bytes": 0,
+   "kept_files": 0,
+   "dropped_bytes": 2773079,
+   "dropped_files": 42
+  },
+  "poker": {
+   "bytes": 2589592,
+   "files": 66,
+   "kept_bytes": 0,
+   "kept_files": 0,
+   "dropped_bytes": 2589592,
+   "dropped_files": 66
+  },
+  "tank/scripted (except locked opponents)": {
+   "bytes": 1593587,
+   "files": 105,
+   "kept_bytes": 188039,
+   "kept_files": 9,
+   "dropped_bytes": 1405548,
+   "dropped_files": 96
+  },
+  "docs/tank (other)": {
+   "bytes": 597605,
+   "files": 28,
+   "kept_bytes": 407342,
+   "kept_files": 9,
+   "dropped_bytes": 190263,
+   "dropped_files": 19
+  },
+  "docs/tank/traces/v10_*": {
+   "bytes": 439220,
+   "files": 56,
+   "kept_bytes": 439220,
+   "kept_files": 56,
+   "dropped_bytes": 0,
+   "dropped_files": 0
+  },
+  "docs (archive logs)": {
+   "bytes": 413846,
+   "files": 6,
+   "kept_bytes": 5332,
+   "kept_files": 2,
+   "dropped_bytes": 408514,
+   "dropped_files": 4
+  },
+  "tank/v10": {
+   "bytes": 371751,
+   "files": 38,
+   "kept_bytes": 371751,
+   "kept_files": 38,
+   "dropped_bytes": 0,
+   "dropped_files": 0
+  },
+  "tank/sim": {
+   "bytes": 292001,
+   "files": 29,
+   "kept_bytes": 292001,
+   "kept_files": 29,
+   "dropped_bytes": 0,
+   "dropped_files": 0
+  },
+  "docs/tank/official": {
+   "bytes": 252546,
+   "files": 7,
+   "kept_bytes": 252546,
+   "kept_files": 7,
+   "dropped_bytes": 0,
+   "dropped_files": 0
+  },
+  "tank (shipping files)": {
+   "bytes": 55993,
+   "files": 2,
+   "kept_bytes": 0,
+   "kept_files": 0,
+   "dropped_bytes": 55993,
+   "dropped_files": 2
+  },
+  "tank/baselines": {
+   "bytes": 45355,
+   "files": 4,
+   "kept_bytes": 45355,
+   "kept_files": 4,
+   "dropped_bytes": 0,
+   "dropped_files": 0
+  },
+  "(root)": {
+   "bytes": 3334,
+   "files": 3,
+   "kept_bytes": 112,
+   "kept_files": 2,
+   "dropped_bytes": 3222,
+   "dropped_files": 1
+  },
+  "scripts": {
+   "bytes": 1987,
+   "files": 1,
+   "kept_bytes": 0,
+   "kept_files": 0,
+   "dropped_bytes": 1987,
+   "dropped_files": 1
+  }
+ },
+ "kept": [
+  {
+   "path": ".gitattributes",
+   "sha": "2eb352141c80abe2729e2a034c66323252e1edcd",
+   "bytes": 38
+  },
+  {
+   "path": ".gitignore",
+   "sha": "833ba25dbc562669d7139a43459002fb5920313e",
+   "bytes": 74
+  },
+  {
+   "path": "docs/RULES.md",
+   "sha": "425d4790672cdc21add458a439c3295b1af949d2",
+   "bytes": 1109
+  },
+  {
+   "path": "docs/TRAINING_SBATCH.md",
+   "sha": "3e9bb4b81735d2bc7a4c441d57ec4360dd1d650c",
+   "bytes": 4223
+  },
+  {
+   "path": "docs/tank/EVALUATION.md",
+   "sha": "3ff228136636b8a9cff97780f4a437b03c7da067",
+   "bytes": 18456
+  },
+  {
+   "path": "docs/tank/MODEL.md",
+   "sha": "acd0cf6b9f9686baf06f8aa06fdbe706a272bdc0",
+   "bytes": 75648
+  },
+  {
+   "path": "docs/tank/REPORT.md",
+   "sha": "52c7bbb1b5cb5c361dc67cd0a5d16cdf21593cd7",
+   "bytes": 184237
+  },
+  {
+   "path": "docs/tank/SEED_REGISTRY.json",
+   "sha": "caf7881d596b0044b5938a8de9b44216c33a89f3",
+   "bytes": 13853
+  },
+  {
+   "path": "docs/tank/SIM_PARITY.md",
+   "sha": "745203914c819a83c526a90b228f3bcdbc8ce75d",
+   "bytes": 14448
+  },
+  {
+   "path": "docs/tank/SIM_SPEC.md",
+   "sha": "abeeeaa82581475b2e86577140fab1f611c416f8",
+   "bytes": 25269
+  },
+  {
+   "path": "docs/tank/V10_DESIGN.md",
+   "sha": "6739e6136e13506a8fd9bbb50204e9ddb8e16da1",
+   "bytes": 30041
+  },
+  {
+   "path": "docs/tank/V10_IMPLEMENTATION.md",
+   "sha": "a8e818222d45054a8fb25696c506f54a41853dca",
+   "bytes": 26091
+  },
+  {
+   "path": "docs/tank/V10_SIM_REVIEW.md",
+   "sha": "12ecdd48eae9420f898447316979c342969f1034",
+   "bytes": 19299
+  },
+  {
+   "path": "docs/tank/official/2026-11-13_1042Z/common.en.md",
+   "sha": "c1d2a9c8fadf394d6eb5ab17b5b794575403f415",
+   "bytes": 13722
+  },
+  {
+   "path": "docs/tank/official/2026-11-13_1042Z/common.zh.md",
+   "sha": "9ea0eb612cba0d9ab5efd0ff8789b631fde09a75",
+   "bytes": 11629
+  },
+  {
+   "path": "docs/tank/official/2026-11-13_1042Z/tank.en.md",
+   "sha": "7a17e164fa580d50f550eee22ba1610923c27883",
+   "bytes": 54343
+  },
+  {
+   "path": "docs/tank/official/2026-11-13_1042Z/tank.zh.md",
+   "sha": "f6b9e2747ee8d3d84fa4b0c87844e0415ed1b207",
+   "bytes": 50892
+  },
+  {
+   "path": "docs/tank/official/SOURCE.json",
+   "sha": "b8522c5f28b0f830e35b6ec29e3fa43d3fc103f2",
+   "bytes": 9575
+  },
+  {
+   "path": "docs/tank/official/tank.en.md",
+   "sha": "3f3747634982b0fa6e2f8fb6570c8ada787c4d80",
+   "bytes": 58252
+  },
+  {
+   "path": "docs/tank/official/tank.zh.md",
+   "sha": "fd6a3f94dbbf1db7be431d6e416eaa5fe8faf513",
+   "bytes": 54133
+  },
+  {
+   "path": "docs/tank/traces/v10_bench_2026-11-15/lock_check.json",
+   "sha": "24af6f35dd72cb1ab7c203ebc5c1ae021bca7ecb",
+   "bytes": 3791
+  },
+  {
+   "path": "docs/tank/traces/v10_bench_2026-11-15/memory.json",
+   "sha": "35bfc05ef1b9f38eef9a1461f4aab9ea88c34ee7",
+   "bytes": 2844
+  },
+  {
+   "path": "docs/tank/traces/v10_bench_2026-11-15/what.md",
+   "sha": "0adbb404a3a48351e6f8579fa50a906a2312a0b4",
+   "bytes": 3113
+  },
+  {
+   "path": "docs/tank/traces/v10_bench_2026-11-15/why.md",
+   "sha": "c7140f8b2b3f589290f18e3d800e9ffd89a9ed37",
+   "bytes": 3410
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/harness_speed.json",
+   "sha": "7bcb0e9d9fad3073cd9f891d98cda35dd092cec8",
+   "bytes": 352
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/mapgen_probe.json",
+   "sha": "39372fcc20753f5185a3973e5362cb0a23eb0ff8",
+   "bytes": 516
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/obs_schema.json",
+   "sha": "d183c0e0aba09515066c99aa03b005612bcb5db3",
+   "bytes": 1430
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/official_format.json",
+   "sha": "dd4f026fc5c73e50fe1b24a44995295d49b54019",
+   "bytes": 12737
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/official_maps.json",
+   "sha": "6781a11464174adc6bc68b02978dad319af6d16d",
+   "bytes": 2384
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/official_timing.json",
+   "sha": "5abf83aaaf82122ad7081d1c6494ee6412e5436b",
+   "bytes": 6056
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/probes/harness_speed.py",
+   "sha": "d4219177c3610b41c7a225acc72c864a383e3835",
+   "bytes": 1399
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/probes/mapgen_probe.py",
+   "sha": "9e2e6a4fd192ca78eaf689f4813aafe74eeb7bb7",
+   "bytes": 4060
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/probes/obs_schema.py",
+   "sha": "cd273115bcb0681ffab269ec9874108af260b9e6",
+   "bytes": 3342
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/probes/official_format.py",
+   "sha": "ebfbe965356f68e9a189d14b312e000b7c29c1af",
+   "bytes": 7077
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/probes/official_timing.py",
+   "sha": "bf9ab3482e9dea11013aedd185efa31301dd7e58",
+   "bytes": 4240
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/probes/quickjs_cost_h64.py",
+   "sha": "3e92e3e7e668347f2285bd820c4fc2d4ab971980",
+   "bytes": 6055
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/probes/quickjs_cost_h96.py",
+   "sha": "96211217d27b8cc695cc3b8a7979f7b891859b89",
+   "bytes": 5374
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/probes/sim_smoke.py",
+   "sha": "5d3de8baf96d1cf0b2aa8734cdf817894891bce4",
+   "bytes": 11501
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/quickjs_cost_h64.json",
+   "sha": "5600cabacf126e5417a3d2bd5609364dcacab5d4",
+   "bytes": 940
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/quickjs_cost_h96.json",
+   "sha": "e6b24f1ebc5c9e21d3a3a99f2736e1328abafc5b",
+   "bytes": 787
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/sim_smoke.json",
+   "sha": "8792fa75cf32e65e9bfb198d6f33584d7a06840c",
+   "bytes": 4542
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/summary.json",
+   "sha": "e0e27f19293dad211d979dd6a083c55978ae9b75",
+   "bytes": 6115
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/what.md",
+   "sha": "5a70df89d0723db311c09f127e349224a78d6b78",
+   "bytes": 2352
+  },
+  {
+   "path": "docs/tank/traces/v10_design_2026-11-13/why.md",
+   "sha": "1d61eea35bcc71a6618fab707f2a2f4c82f618cf",
+   "bytes": 676
+  },
+  {
+   "path": "docs/tank/traces/v10_followup_2026-11-13/sim_exports.json",
+   "sha": "89c6d37db52709479cea7db8b79be268fd0f3bc6",
+   "bytes": 72354
+  },
+  {
+   "path": "docs/tank/traces/v10_followup_2026-11-13/sim_knockouts.json",
+   "sha": "74dbcc1325a37ba11aa3439139468b05046bd797",
+   "bytes": 4671
+  },
+  {
+   "path": "docs/tank/traces/v10_followup_2026-11-13/sim_parity.json",
+   "sha": "cee8deb638a5fe77e9e24b02fe8d86383bf20ef2",
+   "bytes": 58484
+  },
+  {
+   "path": "docs/tank/traces/v10_followup_2026-11-13/sim_tests.json",
+   "sha": "54ed5d104c95340e56ae20b9cea0f709c8b0c0d9",
+   "bytes": 19138
+  },
+  {
+   "path": "docs/tank/traces/v10_followup_2026-11-13/sim_validation.json",
+   "sha": "dacd54fe9022697101f1bd9bd31a598ba2a382c0",
+   "bytes": 5058
+  },
+  {
+   "path": "docs/tank/traces/v10_followup_2026-11-13/v10_bench_review_vm_quick.json",
+   "sha": "95bfe338f6097321069acc9e149041c67ca96eb8",
+   "bytes": 1953
+  },
+  {
+   "path": "docs/tank/traces/v10_followup_2026-11-13/v10_capacity_probe.json",
+   "sha": "e094abdb5b5c1ce6fc13c3ca3b1e99844524933b",
+   "bytes": 8420
+  },
+  {
+   "path": "docs/tank/traces/v10_followup_2026-11-13/v10_clone_exercise.json",
+   "sha": "967ecfa8110f84125a97c5b71ce4c4d2d1ba8253",
+   "bytes": 969
+  },
+  {
+   "path": "docs/tank/traces/v10_followup_2026-11-13/v10_cold_start_regression.json",
+   "sha": "965d9ff09a47ea005a0b5ba55f4af879428d1f6f",
+   "bytes": 717
+  },
+  {
+   "path": "docs/tank/traces/v10_followup_2026-11-13/v10_export_check.json",
+   "sha": "0997f274dd44713d41374ff3b841aa67cbbe8023",
+   "bytes": 1798
+  },
+  {
+   "path": "docs/tank/traces/v10_followup_2026-11-13/v10_followup_checks.json",
+   "sha": "6302357b0659b5835e3c2bc62566ee014c610f0a",
+   "bytes": 1055
+  },
+  {
+   "path": "docs/tank/traces/v10_followup_2026-11-13/v10_preflight_review_vm.json",
+   "sha": "a113472c45e9cd617803750f1bc8e242c3f561fd",
+   "bytes": 1546
+  },
+  {
+   "path": "docs/tank/traces/v10_followup_2026-11-13/v10_smoke_checks.json",
+   "sha": "bf1ddc0b94ef39b55d9b76fcadda8656188f6589",
+   "bytes": 2313
+  },
+  {
+   "path": "docs/tank/traces/v10_followup_2026-11-13/v10_splits_check.json",
+   "sha": "fda081b001123afbaacbb4922add7580d81b9a92",
+   "bytes": 72
+  },
+  {
+   "path": "docs/tank/traces/v10_followup_2026-11-13/v10_tests.json",
+   "sha": "3a2a284dbe91bc07ceabb503d978f1883907c371",
+   "bytes": 8862
+  },
+  {
+   "path": "docs/tank/traces/v10_followup_2026-11-13/what.md",
+   "sha": "6c7b0b1187c60792903c9fa0439e3a3df5527b27",
+   "bytes": 6065
+  },
+  {
+   "path": "docs/tank/traces/v10_followup_2026-11-13/why.md",
+   "sha": "4c09258bc1bc3c896569fc7f8a69024f6c3058d2",
+   "bytes": 5793
+  },
+  {
+   "path": "docs/tank/traces/v10_impl_2026-11-13/official_docs.json",
+   "sha": "74c8b6e393b0e291469e1e6b5f73f14f7a5642a1",
+   "bytes": 2096
+  },
+  {
+   "path": "docs/tank/traces/v10_impl_2026-11-13/sim_conformance_s11.json",
+   "sha": "3c8ce0eb8137c9fb5c829c6ac61252256bf6a47f",
+   "bytes": 5522
+  },
+  {
+   "path": "docs/tank/traces/v10_impl_2026-11-13/sim_exports.json",
+   "sha": "74e7e005a21581c8fae5b56898fd9a8bded2b54f",
+   "bytes": 23368
+  },
+  {
+   "path": "docs/tank/traces/v10_impl_2026-11-13/sim_knockouts.json",
+   "sha": "e75517b0b60c09498cf0cad7fef17e0029fab06a",
+   "bytes": 4455
+  },
+  {
+   "path": "docs/tank/traces/v10_impl_2026-11-13/sim_parity.json",
+   "sha": "a7268d3c5e3dab72860a9ef0f31ad8c34c98bdec",
+   "bytes": 37540
+  },
+  {
+   "path": "docs/tank/traces/v10_impl_2026-11-13/sim_tests.json",
+   "sha": "e173a4b714767ae302b30b81b6623b5866ae6fdc",
+   "bytes": 17109
+  },
+  {
+   "path": "docs/tank/traces/v10_impl_2026-11-13/v10_bench_review_vm_quick.json",
+   "sha": "b00bf2163eb99ad2c0a14cba8cccd6c08c1cf8a1",
+   "bytes": 1740
+  },
+  {
+   "path": "docs/tank/traces/v10_impl_2026-11-13/v10_export_check.json",
+   "sha": "5e92b6cf783211b6a742e14ff9773e83e7b49d04",
+   "bytes": 1633
+  },
+  {
+   "path": "docs/tank/traces/v10_impl_2026-11-13/v10_signal_run.json",
+   "sha": "998a3fab01cebe29711388cf18dc4e57bfc62ee2",
+   "bytes": 29123
+  },
+  {
+   "path": "docs/tank/traces/v10_impl_2026-11-13/v10_smoke_train.json",
+   "sha": "c8fd13ab993e74a76f3c54b076569767c1955246",
+   "bytes": 4866
+  },
+  {
+   "path": "docs/tank/traces/v10_impl_2026-11-13/v10_tests.json",
+   "sha": "14693ddb763dcbcfd1f90184d274497db9e03518",
+   "bytes": 5627
+  },
+  {
+   "path": "docs/tank/traces/v10_impl_2026-11-13/what.md",
+   "sha": "9e520cc6625fb025e5cde67451612e557707b280",
+   "bytes": 2359
+  },
+  {
+   "path": "docs/tank/traces/v10_impl_2026-11-13/why.md",
+   "sha": "1e8c240545c093592bec9b912c05cda5ba8487f0",
+   "bytes": 1772
+  },
+  {
+   "path": "docs/tank/traces/v10_sbatch_2026-11-14/what.md",
+   "sha": "510db00ed2406fc47ba7bbe229591380d8f8aa17",
+   "bytes": 3794
+  },
+  {
+   "path": "docs/tank/traces/v10_sbatch_2026-11-14/why.md",
+   "sha": "0ab82f850c76db647ad69c807b39bc0cf4aa4700",
+   "bytes": 3855
+  },
+  {
+   "path": "tank/baselines/ambusher.js",
+   "sha": "84d6f2835d166255ef6c52c8f18d8587fa639124",
+   "bytes": 11897
+  },
+  {
+   "path": "tank/baselines/controller.js",
+   "sha": "db2c908ff96f29f0940b130f9b1c8dd297668b10",
+   "bytes": 11053
+  },
+  {
+   "path": "tank/baselines/rusher.js",
+   "sha": "00cdeade14fd69302980cda38e768662b2680a6c",
+   "bytes": 10883
+  },
+  {
+   "path": "tank/baselines/sniper.js",
+   "sha": "8264e8a257a1a9d16f0b1f3db579a44fdbf0c547",
+   "bytes": 11522
+  },
+  {
+   "path": "tank/scripted/bots/edge.js",
+   "sha": "e258e1d5e6e09fd82b37a3ef0b46f8908aeb90b3",
+   "bytes": 12250
+  },
+  {
+   "path": "tank/scripted/bots/hunter.js",
+   "sha": "03a4378894924c0c216fa7d911db2936cb84b401",
+   "bytes": 12273
+  },
+  {
+   "path": "tank/scripted/bots/v5.js",
+   "sha": "847ca076f91201ce2d027fda0edeefc7f5dca1af",
+   "bytes": 24681
+  },
+  {
+   "path": "tank/scripted/bots/v6.js",
+   "sha": "11fd023abc580c6b5b2f3596857c3ea98fdc1484",
+   "bytes": 29980
+  },
+  {
+   "path": "tank/scripted/bots/v7.js",
+   "sha": "023fa6331b9e9e60757872064ca9b2305a032056",
+   "bytes": 38272
+  },
+  {
+   "path": "tank/scripted/candidates/sc1.js",
+   "sha": "5eb1a44f966b7b967506203b37895d6c66f73c51",
+   "bytes": 17027
+  },
+  {
+   "path": "tank/scripted/candidates/sc35.js",
+   "sha": "2ba03c59b669e6f336bfe6e007fb12e35743cdce",
+   "bytes": 18023
+  },
+  {
+   "path": "tank/scripted/candidates/sc45.js",
+   "sha": "df99b823ff77d4d62fbc25a09aa837455ef7a42c",
+   "bytes": 17631
+  },
+  {
+   "path": "tank/scripted/candidates/sc51.js",
+   "sha": "59e0606b6c1270d98a395cefec2d52e2318d753c",
+   "bytes": 17902
+  },
+  {
+   "path": "tank/sim/README.md",
+   "sha": "33aa3a63545465a7592c0131f64db494bfb0044e",
+   "bytes": 2604
+  },
+  {
+   "path": "tank/sim/VALIDATED.json",
+   "sha": "dacd54fe9022697101f1bd9bd31a598ba2a382c0",
+   "bytes": 5058
+  },
+  {
+   "path": "tank/sim/__init__.py",
+   "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+   "bytes": 0
+  },
+  {
+   "path": "tank/sim/arena.py",
+   "sha": "df488901d2206d728f168b888d35d43d8b95315f",
+   "bytes": 50106
+  },
+  {
+   "path": "tank/sim/conformance.py",
+   "sha": "3ad2d758c6d8067fb949cd57a3e133bd3dcab35c",
+   "bytes": 4458
+  },
+  {
+   "path": "tank/sim/corpus.py",
+   "sha": "87f0bde78d5c87f613b649eeb8354709563fcae5",
+   "bytes": 4687
+  },
+  {
+   "path": "tank/sim/exports.py",
+   "sha": "d77ccb6e19e658fb2e933baa64d64e16ebaf839b",
+   "bytes": 32469
+  },
+  {
+   "path": "tank/sim/host.js",
+   "sha": "45bf93e08b3b303905468b8b1ade148ed0ebbebf",
+   "bytes": 5520
+  },
+  {
+   "path": "tank/sim/jshost.py",
+   "sha": "81e927d0fd0844151516595926c0f0544eac218a",
+   "bytes": 4078
+  },
+  {
+   "path": "tank/sim/ledger.json",
+   "sha": "ffc8ac2ca8a73bb10830f760578de9aa2d6d9468",
+   "bytes": 30801
+  },
+  {
+   "path": "tank/sim/mapgen.py",
+   "sha": "5d395df8647a42f9330b5276f448be2b3b3fb9d8",
+   "bytes": 3509
+  },
+  {
+   "path": "tank/sim/match.py",
+   "sha": "a0c1230f88ff06fe94cfb34dc8665adc460d6e60",
+   "bytes": 2969
+  },
+  {
+   "path": "tank/sim/packet.py",
+   "sha": "5ff4ea566d712cee4b4d1700c7ad20f23d55b29f",
+   "bytes": 2518
+  },
+  {
+   "path": "tank/sim/parity.py",
+   "sha": "05ee1b180c7bb645776e470a0acc28227c324714",
+   "bytes": 25255
+  },
+  {
+   "path": "tank/sim/rules.py",
+   "sha": "461b7978d2356126e954b5d337249833d835aaf7",
+   "bytes": 2054
+  },
+  {
+   "path": "tank/sim/stamp.py",
+   "sha": "6369578adce2c8003e605cddb80ee84ca0c6881c",
+   "bytes": 4703
+  },
+  {
+   "path": "tank/sim/tests/__init__.py",
+   "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+   "bytes": 0
+  },
+  {
+   "path": "tank/sim/tests/fixtures/official_maps.json",
+   "sha": "6274249fc8edb40925d52cdbd47da8e61e8e6a17",
+   "bytes": 5484
+  },
+  {
+   "path": "tank/sim/tests/run.py",
+   "sha": "f09d29a463fa14529c6602121dc9d1e6bf41d6ea",
+   "bytes": 2253
+  },
+  {
+   "path": "tank/sim/tests/test_combat.py",
+   "sha": "87ca6bbc1dd493b5633409b0017ef0753bf6a63a",
+   "bytes": 17280
+  },
+  {
+   "path": "tank/sim/tests/test_determinism.py",
+   "sha": "a655c50e7ef03994652cba86bde2800d25021c66",
+   "bytes": 18448
+  },
+  {
+   "path": "tank/sim/tests/test_exports.py",
+   "sha": "fb51137fafd88bc65b10c26a54aa672ab18b9f34",
+   "bytes": 4319
+  },
+  {
+   "path": "tank/sim/tests/test_lifecycle.py",
+   "sha": "122f070cbc77b5e9d99c171a37259b9c3a9d8dff",
+   "bytes": 17577
+  },
+  {
+   "path": "tank/sim/tests/test_observation.py",
+   "sha": "bdb6c11674ddb4d2bbd46e78370f8167235acc9f",
+   "bytes": 10959
+  },
+  {
+   "path": "tank/sim/tests/test_queue.py",
+   "sha": "5b095e016e9494ce267de7dcd3d83ab86702ac75",
+   "bytes": 7975
+  },
+  {
+   "path": "tank/sim/tests/test_stamp.py",
+   "sha": "1a62784530344b4fa66206179b89e24542e28576",
+   "bytes": 985
+  },
+  {
+   "path": "tank/sim/tests/test_static.py",
+   "sha": "87de5db5e28d9d990587857ee76fcd40024eb96f",
+   "bytes": 7851
+  },
+  {
+   "path": "tank/sim/tests/util.py",
+   "sha": "0097105389e0ab754e783ad20ef3bf6eb556ccf5",
+   "bytes": 7188
+  },
+  {
+   "path": "tank/sim/validate.py",
+   "sha": "c04b2eeac5bf30004e46886c8e8102f9dd4099b1",
+   "bytes": 10893
+  },
+  {
+   "path": "tank/v10/README.md",
+   "sha": "d4bdde55820e8befebf79462dae4807cd860b627",
+   "bytes": 18000
+  },
+  {
+   "path": "tank/v10/SPLIT_LOCK.json",
+   "sha": "3cbc5530053ec93cd2c0a198267db785844e1399",
+   "bytes": 3963
+  },
+  {
+   "path": "tank/v10/__init__.py",
+   "sha": "c2ad2bbcfbf33e12e2bf64aefdb16290c27e7f4c",
+   "bytes": 243
+  },
+  {
+   "path": "tank/v10/agent.js",
+   "sha": "a5a29423d13e7df0d72932d3c774bce91d67989d",
+   "bytes": 35832
+  },
+  {
+   "path": "tank/v10/bench.py",
+   "sha": "3b6a52eb0975f0b2937819771a6c52a62618083c",
+   "bytes": 11045
+  },
+  {
+   "path": "tank/v10/clones.py",
+   "sha": "bea27d4019c9aba904e1a8918c363143b25b92fc",
+   "bytes": 20530
+  },
+  {
+   "path": "tank/v10/config.json",
+   "sha": "db4f0bde58d3773378a7beeff603248f9683c4b1",
+   "bytes": 1273
+  },
+  {
+   "path": "tank/v10/config.probe.json",
+   "sha": "38458b2c458291255a9698d21fd2756aa350ac95",
+   "bytes": 1329
+  },
+  {
+   "path": "tank/v10/config.smoke.json",
+   "sha": "aaa5dd69b508a2b7accb939f36cb5735fb394d58",
+   "bytes": 928
+  },
+  {
+   "path": "tank/v10/deps.py",
+   "sha": "272e0f4a8b69ad2fbcb92229515cfe05aaa22a8e",
+   "bytes": 15392
+  },
+  {
+   "path": "tank/v10/deps.sh",
+   "sha": "37d5b7f2df857248f3004bdee111f5a7544ce218",
+   "bytes": 662
+  },
+  {
+   "path": "tank/v10/evaluate.py",
+   "sha": "6213f7a976178b7922458355cd2c0340e9b3d5d5",
+   "bytes": 11012
+  },
+  {
+   "path": "tank/v10/export.py",
+   "sha": "eff310ef2c540a358f721c98703058bfd0a8bc78",
+   "bytes": 15526
+  },
+  {
+   "path": "tank/v10/fit.py",
+   "sha": "f6272312fbd163b3a2e836e60d74b3481b270498",
+   "bytes": 4809
+  },
+  {
+   "path": "tank/v10/guard.py",
+   "sha": "6d6895bcc982db776b479b17f2522b3270f858b0",
+   "bytes": 11839
+  },
+  {
+   "path": "tank/v10/job.py",
+   "sha": "2d73b4c2019becac320bb4a8a93b68a05102dc74",
+   "bytes": 6968
+  },
+  {
+   "path": "tank/v10/league.py",
+   "sha": "94c164f8f15b962e9344e95ebfbef3c1fdcf5ffc",
+   "bytes": 5352
+  },
+  {
+   "path": "tank/v10/mem.py",
+   "sha": "e0b8faa861660a4883700da3b9d836ad765484e5",
+   "bytes": 4933
+  },
+  {
+   "path": "tank/v10/model.py",
+   "sha": "4ccf0a381cf1a945c053862c8b7a550851fcf79e",
+   "bytes": 9063
+  },
+  {
+   "path": "tank/v10/ppo.py",
+   "sha": "66353b0a7cc8c63e67137e7876a8512422b5e42a",
+   "bytes": 7273
+  },
+  {
+   "path": "tank/v10/preflight.py",
+   "sha": "d7eafba60f1660102f90bdbdf922cd2178764471",
+   "bytes": 15153
+  },
+  {
+   "path": "tank/v10/probe.py",
+   "sha": "45556e4508ac57d636ecee04b2b7df9f20076f74",
+   "bytes": 9108
+  },
+  {
+   "path": "tank/v10/probe.sbatch",
+   "sha": "20796ae645c70c047dffe43f54b9e594d7b6ee88",
+   "bytes": 4087
+  },
+  {
+   "path": "tank/v10/requirements.txt",
+   "sha": "c535150a85cc95cd9abead5029e4cc79c84de1f9",
+   "bytes": 450
+  },
+  {
+   "path": "tank/v10/rollout.py",
+   "sha": "09c72cc3045a155545217dee135e1e2b0b0eda4b",
+   "bytes": 12460
+  },
+  {
+   "path": "tank/v10/spec.json",
+   "sha": "27bdf4e71841094637f79603506f5c27ed539642",
+   "bytes": 909
+  },
+  {
+   "path": "tank/v10/spec.py",
+   "sha": "89397dad05d61a271299a48eafae798daeea1419",
+   "bytes": 1878
+  },
+  {
+   "path": "tank/v10/splits.py",
+   "sha": "35b9e4c129989312a17b96b975207f27ceea62ce",
+   "bytes": 7077
+  },
+  {
+   "path": "tank/v10/state.py",
+   "sha": "8d12b09439298ae664ddaa39289cdcb12b08ecd6",
+   "bytes": 5277
+  },
+  {
+   "path": "tank/v10/tests/__init__.py",
+   "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+   "bytes": 0
+  },
+  {
+   "path": "tank/v10/tests/test_construct.py",
+   "sha": "4fead05bf37e06f5157149c5cbe1ed7098e8f36d",
+   "bytes": 34931
+  },
+  {
+   "path": "tank/v10/tests/test_frontend.py",
+   "sha": "761fa3537fc8c1116e0249a2711f4a295324ca68",
+   "bytes": 12003
+  },
+  {
+   "path": "tank/v10/tests/test_job.py",
+   "sha": "00f6993c19a994dbcbc86936cc6504da72cf0cea",
+   "bytes": 29521
+  },
+  {
+   "path": "tank/v10/tests/test_learn.py",
+   "sha": "a8c49f9ffab7ed18cc031e355ba8e119627aafac",
+   "bytes": 9351
+  },
+  {
+   "path": "tank/v10/tests/test_pipeline.py",
+   "sha": "359eb0e85e7d75ab6f2d2dc56608b498710e4b4d",
+   "bytes": 15672
+  },
+  {
+   "path": "tank/v10/tests/util.py",
+   "sha": "1fbfae5896dd78d57d82d62c08098160fe870fd0",
+   "bytes": 3856
+  },
+  {
+   "path": "tank/v10/train.py",
+   "sha": "1cf846163f2adb4a1769ec51f59e3109927a9f67",
+   "bytes": 19934
+  },
+  {
+   "path": "tank/v10/train.sbatch",
+   "sha": "d55cff591d15fb6af8615818fc0bbfed8e28fe19",
+   "bytes": 4112
+  }
+ ]
+}

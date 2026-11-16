@@ -1,0 +1,276 @@
+{
+ "S1_boost_double_turn": {
+  "sim_hull_after_tick1": 2,
+  "sim_moving_after_tick1": true,
+  "sim_queue_left": 0,
+  "sim_behaviour": "both turns free; go starts in the same tick",
+  "official_text": "only the first turn scanned in a tick is free under boost; second turn takes the hull slot, go waits a tick",
+  "differs_from_official_text": true
+ },
+ "S2_star_spawn_phase": {
+  "sim_star_in_obs_tick50": true,
+  "obs50_tick": 50,
+  "sim_star_in_obs_tick51": true
+ },
+ "S3_crate_waves_all_collected_between": [
+  {
+   "tick": 75,
+   "kinds": [
+    "ammo"
+   ],
+   "cells": [
+    [
+     3,
+     12
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     12,
+     17
+    ],
+    [
+     17,
+     8
+    ]
+   ]
+  },
+  {
+   "tick": 225,
+   "kinds": [
+    "repair"
+   ],
+   "cells": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     18,
+     1
+    ],
+    [
+     19,
+     18
+    ]
+   ]
+  },
+  {
+   "tick": 375,
+   "kinds": [
+    "ammo"
+   ],
+   "cells": [
+    [
+     3,
+     12
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     12,
+     17
+    ],
+    [
+     17,
+     8
+    ]
+   ]
+  },
+  {
+   "tick": 525,
+   "kinds": [
+    "repair"
+   ],
+   "cells": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     18,
+     1
+    ],
+    [
+     19,
+     18
+    ]
+   ]
+  },
+  {
+   "tick": 675,
+   "kinds": [
+    "ammo"
+   ],
+   "cells": [
+    [
+     3,
+     12
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     12,
+     17
+    ],
+    [
+     17,
+     8
+    ]
+   ]
+  }
+ ],
+ "S3_ammo_not_respawned_while_any_ammo_alive": [
+  {
+   "tick": 75,
+   "ammo_alive": 4
+  }
+ ],
+ "S3_supply_orbits_with_grass_cells": [
+  11,
+  80
+ ],
+ "S4_rival_cell_while_moving": {
+  "rival_x": 10.833333333333334,
+  "rival_y": 10.5,
+  "sim_rival_cell": [
+   11,
+   10
+  ],
+  "origin_cell": [
+   10,
+   10
+  ],
+  "dest_cell": [
+   11,
+   10
+  ],
+  "official_export_semantics": "nearest cell (origin until half way): 365/365 moving-rival rows in 4 official files"
+ },
+ "S5_respawn_spawn_occupied": {
+  "ticks_after_death": 80,
+  "sim_alive": false,
+  "sim_lives": 2,
+  "official_text": "BFS from the spawn to the nearest passable free cell",
+  "differs_from_official_text": true
+ },
+ "S6a_bomb_tank_leaving_cross": {
+  "sim_hp_before": 3,
+  "sim_hp_after": 3,
+  "sim_hit": false,
+  "official_text": "a moving tank is tested on both its origin and destination cells",
+  "differs_from_official_text": true
+ },
+ "S6b_bomb_on_last_spawn_guard_tick": {
+  "sim_hp_before": 3,
+  "sim_hp_after": 1,
+  "official_text": "damage is applied before the end-of-tick decrement, so a guard with 1 tick left absorbs",
+  "differs_from_official_text": true
+ },
+ "S6c_pickup_and_lethal_bomb_same_tick": {
+  "sim_stars": 1,
+  "sim_alive": false,
+  "official_text": "damage and deaths resolve before pickups are collected",
+  "differs_from_official_text": true
+ },
+ "S7_two_attackers_joint_kill": {
+  "sim_target_alive": false,
+  "sim_kills": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "official_text": "every non-self attacker on the lethal tick is credited",
+  "differs_from_official_text": true
+ },
+ "S8_event_payloads": {
+  "sim_target_events": [
+   [
+    "hit_taken",
+    1,
+    0
+   ],
+   [
+    "died",
+    2
+   ]
+  ],
+  "sim_shooter_events": [
+   [
+    "hit_dealt",
+    1,
+    2
+   ],
+   [
+    "kill",
+    2
+   ]
+  ],
+  "official_doc_and_export": "[\"hit_taken\", shooter, damage], [\"hit_dealt\", target, damage], [\"died\", killer|-1]"
+ },
+ "S9_shell_list": {
+  "sim_len": 15,
+  "official_cap": 12,
+  "sim_sorted_by_distance": false
+ },
+ "S10_bomb_cd_while_dead": {
+  "sim_bomb_cd_after_29_dead_ticks": 30,
+  "official_text": "skill and bomb cooldowns keep running while dead",
+  "differs_from_official_text": true
+ },
+ "S11_platform_maps": {
+  "recorded_maps": 32,
+  "distinct": 32,
+  "with_transpose": 64,
+  "interior_tile_fraction": {
+   ".": 0.6257,
+   "b": 0.1264,
+   "g": 0.1129,
+   "m": 0.0589,
+   "s": 0.0447,
+   "w": 0.0315
+  },
+  "official_generator_raw_thresholds": {
+   "s": 0.06,
+   "b": 0.15,
+   "m": 0.07,
+   "g": 0.13,
+   "w": 0.04,
+   ".": 0.55
+  },
+  "cleared_cells_of_361": 49
+ },
+ "S11_local_arena_generator_interior_tile_fraction": {
+  ".": 0.6274,
+  "b": 0.0869,
+  "g": 0.1534,
+  "m": 0.0675,
+  "w": 0.0648
+ },
+ "S12_determinism_and_throughput": {
+  "same_seed_same_result": true,
+  "matches": 6,
+  "ticks": 7019,
+  "decisions": 10669,
+  "wall_s": 0.46,
+  "ticks_per_s_one_core": 15273,
+  "matches_per_s_one_core": 13.06,
+  "observation_share_of_wall": 0.358,
+  "note": "random-command python policy, one process on this 4-vCPU cloud VM; not an RTX 4080 host measurement"
+ }
+}
