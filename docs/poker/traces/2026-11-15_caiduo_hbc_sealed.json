@@ -1,0 +1,599 @@
+{
+  "paradigm_id": "caiduo-hbc-line-v1",
+  "protocol": "docs/poker/traces/2026-11-14_caiduo_hbc_line.json",
+  "protocol_sha256": "1c22184fadb49eedf06930a9300d7e2a03d026ea49da6e80cac4260094eb8f70",
+  "sealed_dir": "poker/caiduo_hbc/data",
+  "filename": "{job_id}_seat{seat}.jsonl",
+  "original4_is_subset_of_holdout": true,
+  "why": "The locked sbatch on the trainer exited when agx_cool_api_key was unset, because it fetched these files at job time. Unauthenticated training.jsonl is HTTP 404. The sha256 values were already sealed. This checkout stores the bytes so G0 and the fit can run from the tree.",
+  "counts": {
+    "files": 54,
+    "bytes": 44490632,
+    "train_jobs": 29,
+    "inner_jobs": 8,
+    "holdout_jobs": 17,
+    "train_rows": 13658,
+    "inner_rows": 3877,
+    "holdout_rows": 7838,
+    "original4_jobs": 4,
+    "original4_rows": 1813
+  },
+  "g0_without_account_key": {
+    "pass": true,
+    "files": 54,
+    "rows": {
+      "train": 13658,
+      "inner": 3877,
+      "holdout": 7838
+    },
+    "parsed_rows": {
+      "train": 13658,
+      "inner": 3877
+    },
+    "original4_rows": 1813,
+    "holdout_decisions_parsed": 0,
+    "label_illegal": 0,
+    "recent_flag": false,
+    "recent": {
+      "dropped-keys": 17100,
+      "rotation-boundary": 435
+    },
+    "recent_key_sets": [
+      [
+        "board",
+        "hand",
+        "shown",
+        "winners"
+      ]
+    ],
+    "rules_obs": {
+      "rsi-poker-4.0": 17535
+    },
+    "chair_eq_train_inner": 2936,
+    "manifest_sha256": "1c22184fadb49eedf06930a9300d7e2a03d026ea49da6e80cac4260094eb8f70",
+    "gpu_job": false,
+    "tip": false
+  },
+  "files": [
+    {
+      "path": "poker/caiduo_hbc/data/030bee54-25ce-4eaa-82e6-2d1215bccef6_seat4.jsonl",
+      "job_id": "030bee54-25ce-4eaa-82e6-2d1215bccef6",
+      "seat": 4,
+      "role": "holdout",
+      "rows": 452,
+      "bytes": 788729,
+      "sha256": "ca3017bab950b6e006c4ead0aef0104c43187f5dd45606bdf24389de86ede955",
+      "in_original_holdout4": true
+    },
+    {
+      "path": "poker/caiduo_hbc/data/0a60a789-43ae-47c1-ab4e-820705ab1312_seat4.jsonl",
+      "job_id": "0a60a789-43ae-47c1-ab4e-820705ab1312",
+      "seat": 4,
+      "role": "inner",
+      "rows": 514,
+      "bytes": 926040,
+      "sha256": "184945ff77c98494151c02ea3b1c24583a1a881455328c50897ecaa34da3d1cd",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/0dd86d72-7d61-4793-b4af-89f0db93b561_seat2.jsonl",
+      "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+      "seat": 2,
+      "role": "train",
+      "rows": 487,
+      "bytes": 853982,
+      "sha256": "47671943ba394682471dee068e2df04a09c3864627a308b6cdfbeeab7dbe0e0d",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/10e16408-e0db-40a9-acb9-ea70924e638c_seat4.jsonl",
+      "job_id": "10e16408-e0db-40a9-acb9-ea70924e638c",
+      "seat": 4,
+      "role": "train",
+      "rows": 410,
+      "bytes": 701391,
+      "sha256": "c350221b54ce4140016ae5947184bb5b30878795f0f1bbb2edfb691c0282b851",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/1453741f-d77e-4372-b372-6fb01d5b5762_seat5.jsonl",
+      "job_id": "1453741f-d77e-4372-b372-6fb01d5b5762",
+      "seat": 5,
+      "role": "holdout",
+      "rows": 535,
+      "bytes": 969312,
+      "sha256": "3052c5d95acdb1ebfd9431f837d7db14ccbe624bd7974292a53d457949ff5562",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/15f2e3f5-39ed-4654-8847-b32da586e1a0_seat0.jsonl",
+      "job_id": "15f2e3f5-39ed-4654-8847-b32da586e1a0",
+      "seat": 0,
+      "role": "train",
+      "rows": 443,
+      "bytes": 761127,
+      "sha256": "de3b4eca40da61557ea9a96bef2cce225bd161e08bd2ce1bf4eb4bec4db398f5",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/16286025-cccc-4cb2-a3d9-374db5abc847_seat0.jsonl",
+      "job_id": "16286025-cccc-4cb2-a3d9-374db5abc847",
+      "seat": 0,
+      "role": "train",
+      "rows": 566,
+      "bytes": 1045624,
+      "sha256": "43380ed2b0293dc8b392c09d68a6f019e554801de904cd92b158bc09438ed45d",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/19893030-539e-4465-ad03-6f5b880ab76e_seat3.jsonl",
+      "job_id": "19893030-539e-4465-ad03-6f5b880ab76e",
+      "seat": 3,
+      "role": "inner",
+      "rows": 497,
+      "bytes": 897969,
+      "sha256": "69c675f4354fcbe49217c51eb0727e6e7a4a88bf8d403003a40a829e57a8f9cc",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/1e52eecf-3f73-4ecf-a0dc-9648617c916e_seat0.jsonl",
+      "job_id": "1e52eecf-3f73-4ecf-a0dc-9648617c916e",
+      "seat": 0,
+      "role": "holdout",
+      "rows": 539,
+      "bytes": 962997,
+      "sha256": "03bda4a444249573939e7b2d3ad554917122f0ea1b2212f76ba40ab23e556131",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/2015c9b1-4b64-47f0-a7ea-6ddd51e4b102_seat5.jsonl",
+      "job_id": "2015c9b1-4b64-47f0-a7ea-6ddd51e4b102",
+      "seat": 5,
+      "role": "train",
+      "rows": 464,
+      "bytes": 799743,
+      "sha256": "3b5587fa8e2d577c6afa6687754be0bb0610772e50b449ccd8b79fe32e73132a",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/20d786f1-d635-48cc-96bb-324e791a32fe_seat2.jsonl",
+      "job_id": "20d786f1-d635-48cc-96bb-324e791a32fe",
+      "seat": 2,
+      "role": "train",
+      "rows": 493,
+      "bytes": 873863,
+      "sha256": "b0dc4eef423f01013a1cd368b2731cbff95824df8d20a2fd51b71827bcdeffd8",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/27b3a754-829c-4bd2-ad98-a012920aa021_seat1.jsonl",
+      "job_id": "27b3a754-829c-4bd2-ad98-a012920aa021",
+      "seat": 1,
+      "role": "train",
+      "rows": 408,
+      "bytes": 698379,
+      "sha256": "f041c2523dcc408b8c0ff33c1f871255cb671715b07d451a86d43f5970f47ebb",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/30a84b13-a5ec-4cb9-a771-9bfff157bb6a_seat0.jsonl",
+      "job_id": "30a84b13-a5ec-4cb9-a771-9bfff157bb6a",
+      "seat": 0,
+      "role": "holdout",
+      "rows": 419,
+      "bytes": 711591,
+      "sha256": "dae1f2234209a1f8cfaa8cb27c8c83f53ee2a9f54e8c8570e8fdc91477b63412",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/30eb76d6-988c-423d-913e-acae0ff382d9_seat2.jsonl",
+      "job_id": "30eb76d6-988c-423d-913e-acae0ff382d9",
+      "seat": 2,
+      "role": "train",
+      "rows": 397,
+      "bytes": 670011,
+      "sha256": "a4b84ed1bd3b17d339c19e18cd0bbe47074357f954c4dc2106745a0549da0776",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/34382b10-80a5-48d0-820d-02f40e56236f_seat2.jsonl",
+      "job_id": "34382b10-80a5-48d0-820d-02f40e56236f",
+      "seat": 2,
+      "role": "inner",
+      "rows": 503,
+      "bytes": 892942,
+      "sha256": "89286c7a77757ee75b21021fabda5bd60d7128c5746f42fa01163da9930df5c6",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/3b124432-df70-4833-a12a-5d8479bb42a6_seat3.jsonl",
+      "job_id": "3b124432-df70-4833-a12a-5d8479bb42a6",
+      "seat": 3,
+      "role": "train",
+      "rows": 495,
+      "bytes": 872780,
+      "sha256": "1c2842b34f09debe72119c68bc7ab2539eabe35cc7ef19925e97ffa018793f63",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/3c9ba46d-b37d-465a-af45-cafc41fef5e2_seat3.jsonl",
+      "job_id": "3c9ba46d-b37d-465a-af45-cafc41fef5e2",
+      "seat": 3,
+      "role": "holdout",
+      "rows": 518,
+      "bytes": 950405,
+      "sha256": "48fe804a51303c707c93bc689d835591d771777b8a4aea4e8f2eab1dc1c9d72a",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/3dfff227-ec19-4c47-8a8a-ec3d8284b576_seat3.jsonl",
+      "job_id": "3dfff227-ec19-4c47-8a8a-ec3d8284b576",
+      "seat": 3,
+      "role": "train",
+      "rows": 450,
+      "bytes": 778312,
+      "sha256": "606936d99c5e069a7365d23ae66eaf6d64d6e2d066b00d12ec6582e51ad3a939",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/437cfc0a-a1df-48f6-9cac-da5224ce5c9e_seat4.jsonl",
+      "job_id": "437cfc0a-a1df-48f6-9cac-da5224ce5c9e",
+      "seat": 4,
+      "role": "holdout",
+      "rows": 478,
+      "bytes": 838816,
+      "sha256": "fa66d1f0a660ca64b2a05ae5fbe0ccf04f55d741f2fb8be00f8c126245805863",
+      "in_original_holdout4": true
+    },
+    {
+      "path": "poker/caiduo_hbc/data/45e15fc5-c2a2-4d86-ab1b-c8f47b6bec5b_seat2.jsonl",
+      "job_id": "45e15fc5-c2a2-4d86-ab1b-c8f47b6bec5b",
+      "seat": 2,
+      "role": "train",
+      "rows": 482,
+      "bytes": 861349,
+      "sha256": "b711ec04abbafe3b5746d843712f35656eaa98f3c787cdfbd2763a21408ccb4e",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/4abc0005-6432-4487-8b4a-ac7cd8688866_seat4.jsonl",
+      "job_id": "4abc0005-6432-4487-8b4a-ac7cd8688866",
+      "seat": 4,
+      "role": "holdout",
+      "rows": 461,
+      "bytes": 801022,
+      "sha256": "6acadd51342678796861088775f59f4167157355be4fc1c7a97df2c8fe661561",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/4d7c5db9-1455-488e-a9bb-3bc056c603e7_seat1.jsonl",
+      "job_id": "4d7c5db9-1455-488e-a9bb-3bc056c603e7",
+      "seat": 1,
+      "role": "train",
+      "rows": 509,
+      "bytes": 913904,
+      "sha256": "5bb92d57610e9073d5dfeb5df64ff4ecd4132fb2bc328b5d68f84fb3a3a0d91f",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/58f84e98-9793-4aad-ac22-54356e888043_seat4.jsonl",
+      "job_id": "58f84e98-9793-4aad-ac22-54356e888043",
+      "seat": 4,
+      "role": "inner",
+      "rows": 476,
+      "bytes": 824757,
+      "sha256": "52d7328ef8962a9b0f06bd233350f170f21dbfb8d3a3ae8d1b05377ba4da4413",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/5e0d210e-d007-48b4-a019-17030777e15a_seat3.jsonl",
+      "job_id": "5e0d210e-d007-48b4-a019-17030777e15a",
+      "seat": 3,
+      "role": "train",
+      "rows": 503,
+      "bytes": 882879,
+      "sha256": "4c8625b621c3cd02a1ca978f81d6dd60799a2bdd22f77ada6305149910a945a0",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/5ecfcfc5-d2a6-4a19-8e0d-008238e09fcd_seat0.jsonl",
+      "job_id": "5ecfcfc5-d2a6-4a19-8e0d-008238e09fcd",
+      "seat": 0,
+      "role": "holdout",
+      "rows": 396,
+      "bytes": 662858,
+      "sha256": "3ecf6c387115935295e1412cec91715dda2cdcf111a306860d83fec1878e6ecb",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/63b30272-66da-46fd-986d-25d28f335a97_seat5.jsonl",
+      "job_id": "63b30272-66da-46fd-986d-25d28f335a97",
+      "seat": 5,
+      "role": "holdout",
+      "rows": 433,
+      "bytes": 743109,
+      "sha256": "6f983f60f38e757259fe98b78aa8c89461e7acc91825ef6eeecaead08dbd37bf",
+      "in_original_holdout4": true
+    },
+    {
+      "path": "poker/caiduo_hbc/data/6a3174db-47f9-4f50-afb8-b3c57058d5e3_seat5.jsonl",
+      "job_id": "6a3174db-47f9-4f50-afb8-b3c57058d5e3",
+      "seat": 5,
+      "role": "train",
+      "rows": 494,
+      "bytes": 864950,
+      "sha256": "f68eff85afda81f37a9d9d095f18839a3e44c38a75ceaae262ea2533698cce68",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/6c010872-0ac5-416d-a972-183d6e883291_seat0.jsonl",
+      "job_id": "6c010872-0ac5-416d-a972-183d6e883291",
+      "seat": 0,
+      "role": "train",
+      "rows": 490,
+      "bytes": 880384,
+      "sha256": "bf4d9e52a72295218d97e263b97ff8a940dfba939982dcfa891cf5ff662c364b",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/6d3bf12b-6414-4242-8694-109c672e20b7_seat5.jsonl",
+      "job_id": "6d3bf12b-6414-4242-8694-109c672e20b7",
+      "seat": 5,
+      "role": "holdout",
+      "rows": 493,
+      "bytes": 874326,
+      "sha256": "b2f2c53186b8b53f5097c376cfc56107857211089509cb560b44926f3bac7b1d",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/7568b408-0109-449b-bb87-b9aa8f1ab5a2_seat4.jsonl",
+      "job_id": "7568b408-0109-449b-bb87-b9aa8f1ab5a2",
+      "seat": 4,
+      "role": "train",
+      "rows": 547,
+      "bytes": 987317,
+      "sha256": "5534294a1f62ee8a87918e4efa0d68f07121e3dbf66b84bb7b2070bee5261626",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/76c07dc7-1cf6-4704-8abb-a052082d0ba0_seat3.jsonl",
+      "job_id": "76c07dc7-1cf6-4704-8abb-a052082d0ba0",
+      "seat": 3,
+      "role": "inner",
+      "rows": 457,
+      "bytes": 801559,
+      "sha256": "7dac23ee4ff384052d07ee7077bb48a262c6cac1447dcd6bcf3dff5c71c1726a",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/78df400c-da7e-42f0-9137-fce5ec361cc0_seat0.jsonl",
+      "job_id": "78df400c-da7e-42f0-9137-fce5ec361cc0",
+      "seat": 0,
+      "role": "train",
+      "rows": 435,
+      "bytes": 741445,
+      "sha256": "865674e531387ef636b06b324b6c2496d93d2b063a7d432e7c67d58236504c52",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/7f3f97a1-b946-4f94-8c12-5d2aad5b548c_seat3.jsonl",
+      "job_id": "7f3f97a1-b946-4f94-8c12-5d2aad5b548c",
+      "seat": 3,
+      "role": "holdout",
+      "rows": 396,
+      "bytes": 670174,
+      "sha256": "7d40c8a91ffecaed60ad8824b9405860ac2421f11f2a03cd5cf9a96ce749fc39",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/8008d0e0-739a-4ccd-8225-674d768bdad5_seat0.jsonl",
+      "job_id": "8008d0e0-739a-4ccd-8225-674d768bdad5",
+      "seat": 0,
+      "role": "holdout",
+      "rows": 450,
+      "bytes": 771433,
+      "sha256": "d84d053c25612389390e783084bc3577a10676f2f2f2fe8cb06160c4ace0e01d",
+      "in_original_holdout4": true
+    },
+    {
+      "path": "poker/caiduo_hbc/data/831967e1-a4b3-40c9-ad30-56a0b65a4556_seat3.jsonl",
+      "job_id": "831967e1-a4b3-40c9-ad30-56a0b65a4556",
+      "seat": 3,
+      "role": "train",
+      "rows": 432,
+      "bytes": 751941,
+      "sha256": "d277d5c8a476de52b89476e41862c0f03fe5cd00a728d5bbe65d933a4d3ade01",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/8da5c4b1-2543-4f52-a259-09f59ec378f0_seat0.jsonl",
+      "job_id": "8da5c4b1-2543-4f52-a259-09f59ec378f0",
+      "seat": 0,
+      "role": "train",
+      "rows": 429,
+      "bytes": 729428,
+      "sha256": "8556826b96cb70e0c6ebd41a60e5f791589961236398ba645305cc2f8d8ea031",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/8f805268-24fd-43c5-944a-82eaf0af635c_seat3.jsonl",
+      "job_id": "8f805268-24fd-43c5-944a-82eaf0af635c",
+      "seat": 3,
+      "role": "holdout",
+      "rows": 444,
+      "bytes": 770255,
+      "sha256": "61d735252aa878885a3d2dc6d30ecb05a6e32a32fa65b7c969ca733a56ccfbe9",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/971e8164-c7bf-41f0-b660-34f6379d22b0_seat3.jsonl",
+      "job_id": "971e8164-c7bf-41f0-b660-34f6379d22b0",
+      "seat": 3,
+      "role": "train",
+      "rows": 497,
+      "bytes": 883558,
+      "sha256": "771ed9844c12dbf723f3a1d75a57ef1542d403977e00c8f5c35167fbda91620b",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/991e36eb-266a-4991-96db-be35a499f400_seat0.jsonl",
+      "job_id": "991e36eb-266a-4991-96db-be35a499f400",
+      "seat": 0,
+      "role": "inner",
+      "rows": 553,
+      "bytes": 1012202,
+      "sha256": "bb6eb9ad119c26dcf89f1ea4749650867223b0891ced49f57e43860bcc7ec99a",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/a6c6f448-8e5c-4b89-a5a7-aa88a2e29731_seat3.jsonl",
+      "job_id": "a6c6f448-8e5c-4b89-a5a7-aa88a2e29731",
+      "seat": 3,
+      "role": "train",
+      "rows": 493,
+      "bytes": 879126,
+      "sha256": "5e26da27f9eb0932f5bb4ae2eedaa376809f9f4ad68d8d18a3913fa02e882736",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/afa87eac-fb6b-4bac-9b02-13f0bd65b645_seat1.jsonl",
+      "job_id": "afa87eac-fb6b-4bac-9b02-13f0bd65b645",
+      "seat": 1,
+      "role": "holdout",
+      "rows": 461,
+      "bytes": 804603,
+      "sha256": "35a75cc567a9e1258940cb56cb5432cec2f067173b89c2c0b8668f34639f16fe",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/aff942ee-5438-44c9-8253-448a26231a2d_seat1.jsonl",
+      "job_id": "aff942ee-5438-44c9-8253-448a26231a2d",
+      "seat": 1,
+      "role": "train",
+      "rows": 417,
+      "bytes": 709151,
+      "sha256": "8d6a85824a117936a3362339fd93d8f4031b923620f61c36146038c1ad0c9398",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/b6921b4d-3f2f-40d2-913b-0c5c6d2e04b5_seat5.jsonl",
+      "job_id": "b6921b4d-3f2f-40d2-913b-0c5c6d2e04b5",
+      "seat": 5,
+      "role": "train",
+      "rows": 494,
+      "bytes": 869188,
+      "sha256": "7505e5a10b3da657f8705b2b5275eb737a293e88ec50425eda049f8a7f3abad1",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/b7153c96-339f-498e-b9d7-1dc7e56a1507_seat1.jsonl",
+      "job_id": "b7153c96-339f-498e-b9d7-1dc7e56a1507",
+      "seat": 1,
+      "role": "train",
+      "rows": 441,
+      "bytes": 755710,
+      "sha256": "580235375efbc4c61fca2c3d3b57f144dcf0c6a54e941426de5a9822e6cd3590",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/b8aceef1-beca-473b-acdd-6808dad8c834_seat2.jsonl",
+      "job_id": "b8aceef1-beca-473b-acdd-6808dad8c834",
+      "seat": 2,
+      "role": "holdout",
+      "rows": 425,
+      "bytes": 719035,
+      "sha256": "9dea5b2082c6f411a4ba3c71a1577e92cfd27c4f715bfba45ec5c57d32a4ee5f",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/c79fbea3-a1ff-40f9-989a-480eb60258e1_seat0.jsonl",
+      "job_id": "c79fbea3-a1ff-40f9-989a-480eb60258e1",
+      "seat": 0,
+      "role": "inner",
+      "rows": 468,
+      "bytes": 808528,
+      "sha256": "4586cc5bcd09ad1eb75a88d37148036624a4d121df06876bd21c58a0d05a63e0",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/cf3171fa-9a4e-49ad-bc11-87fea3a36995_seat3.jsonl",
+      "job_id": "cf3171fa-9a4e-49ad-bc11-87fea3a36995",
+      "seat": 3,
+      "role": "train",
+      "rows": 474,
+      "bytes": 822113,
+      "sha256": "560f995659b635c2e280a8035fcd29783c5a948f8d8f0445fc103816fb09b2fa",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/d57bfaef-f75a-4f73-a0d6-55cadf547ba6_seat2.jsonl",
+      "job_id": "d57bfaef-f75a-4f73-a0d6-55cadf547ba6",
+      "seat": 2,
+      "role": "train",
+      "rows": 457,
+      "bytes": 796318,
+      "sha256": "625daa5b4e06810c00291a6ba560c58a2a047e4b9e067310e0659aec9ab7f63c",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/e0163033-6eed-4096-ace7-c9253c13f051_seat4.jsonl",
+      "job_id": "e0163033-6eed-4096-ace7-c9253c13f051",
+      "seat": 4,
+      "role": "holdout",
+      "rows": 493,
+      "bytes": 864891,
+      "sha256": "12bcc0ca909d113eb1bbfbd19c8bcea267e8aaf07915e4ee308cc24007f225ff",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/e6c7e4a3-bc99-4f02-98a8-cbab7d966ce4_seat4.jsonl",
+      "job_id": "e6c7e4a3-bc99-4f02-98a8-cbab7d966ce4",
+      "seat": 4,
+      "role": "train",
+      "rows": 465,
+      "bytes": 819755,
+      "sha256": "541fcd571c4b53d61b557e97e98bc306c174d884d3ac8296a9e7af749bb9abc3",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/e7f9341f-92cd-4104-91d0-859380cb27d1_seat3.jsonl",
+      "job_id": "e7f9341f-92cd-4104-91d0-859380cb27d1",
+      "seat": 3,
+      "role": "train",
+      "rows": 536,
+      "bytes": 977550,
+      "sha256": "720ac4a630e16ac5fde6a93e95a54125136e0b07a9a3dfffd5fb33fe24b99d22",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/ea5fd2e0-27d7-4e58-a6a3-2debb14aa267_seat4.jsonl",
+      "job_id": "ea5fd2e0-27d7-4e58-a6a3-2debb14aa267",
+      "seat": 4,
+      "role": "inner",
+      "rows": 409,
+      "bytes": 687607,
+      "sha256": "d64c55dc655545eef3cc8943a42211b92facbf91bbffca44824023c3e5d61cce",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/f197ecc9-72f6-4be1-95f6-1a38287eba3c_seat5.jsonl",
+      "job_id": "f197ecc9-72f6-4be1-95f6-1a38287eba3c",
+      "seat": 5,
+      "role": "holdout",
+      "rows": 445,
+      "bytes": 776484,
+      "sha256": "573cfd3bf87c61ab4cb1ef30ca3a03d371ded98bee2ef6a4e05971784ce5d43b",
+      "in_original_holdout4": false
+    },
+    {
+      "path": "poker/caiduo_hbc/data/fc0a4cbc-7a08-45a3-8ff7-05240dfafa72_seat3.jsonl",
+      "job_id": "fc0a4cbc-7a08-45a3-8ff7-05240dfafa72",
+      "seat": 3,
+      "role": "train",
+      "rows": 450,
+      "bytes": 777710,
+      "sha256": "bad73284af0f085205325d8c23123252c4cd903c41f6ee9298c32dabcea02c71",
+      "in_original_holdout4": false
+    }
+  ]
+}

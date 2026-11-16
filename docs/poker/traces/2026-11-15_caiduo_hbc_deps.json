@@ -1,0 +1,37 @@
+{
+  "paradigm_id": "caiduo-hbc-line-v1",
+  "why": "conda base on the 4080 host has Python and does not already have torch. Jacky's tank/v10/probe.sbatch exited with ModuleNotFoundError: No module named 'torch'. The poker sbatch then used import torch, numpy || pip install -r requirements.txt, which can install a CPU wheel and never re-check torch.cuda.is_available().",
+  "follows": {
+    "pr": 218,
+    "head": "486e22fa6ca09f76c5bf4f24d4073483a1eea04e",
+    "files": ["tank/v10/deps.sh", "tank/v10/deps.py"],
+    "note": "docs/tank/traces/v10_sbatch_2026-11-14/why.md section Revision: the first submit had no torch"
+  },
+  "install": {
+    "numpy": "numpy>=1.26,<3 on the default index",
+    "torch_index": "https://download.pytorch.org/whl/cu124",
+    "when": "missing, CPU wheel, or torch older than 2.2",
+    "cuda_build_without_device": "not reinstalled; re-check still exits non-zero",
+    "node": false,
+    "quickjs": false
+  },
+  "sbatch": {
+    "partition": "batch",
+    "gres": "gpu:1",
+    "cpus_per_task": 4,
+    "time": "02:00:00",
+    "runtime": "conda activate base",
+    "key_env": "agx_cool_api_key",
+    "prints_key": false,
+    "yield_substrings": ["tank.v10", "poker/v10/train", "poker.v10"],
+    "checkpoints": "$HOME/caiduo-hbc/runs/first-fit"
+  },
+  "host_checkout": "cd ~/poker && git fetch origin cursor/caiduo-hbc-trainer-e281 && git checkout cursor/caiduo-hbc-trainer-e281",
+  "host_submit": "cd ~/poker && mkdir -p runs/slurm && sbatch poker/caiduo_hbc/train.sbatch",
+  "submit_waits_until_4080_is_not_running_tank": true,
+  "fit_run": false,
+  "no_gpu_started": true,
+  "no_4080_timing": true,
+  "no_tip": true,
+  "does_not_change_split": true
+}

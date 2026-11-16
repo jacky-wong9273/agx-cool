@@ -1,0 +1,601 @@
+{
+ "kind": "caiduo hbc training checkout cut",
+ "source": "c0cf0af1008904be739168b45c19b3065a6a4dc4",
+ "source_branch": "cursor/caiduo-hbc-sealed-data-c8ad",
+ "source_bytes": 1961514726,
+ "source_files": 974,
+ "kept_source_bytes": 44882279,
+ "kept_source_files": 98,
+ "dropped_bytes": 1916632447,
+ "dropped_files": 876,
+ "groups": {
+  "docs/tank": {
+   "bytes": 1905379309,
+   "files": 444,
+   "kept_bytes": 0,
+   "kept_files": 0,
+   "dropped_bytes": 1905379309,
+   "dropped_files": 444
+  },
+  "poker/caiduo_hbc/data": {
+   "bytes": 44491467,
+   "files": 56,
+   "kept_bytes": 44491467,
+   "kept_files": 56,
+   "dropped_bytes": 0,
+   "dropped_files": 0
+  },
+  "tank": {
+   "bytes": 5569664,
+   "files": 320,
+   "kept_bytes": 0,
+   "kept_files": 0,
+   "dropped_bytes": 5569664,
+   "dropped_files": 320
+  },
+  "docs/poker/traces (earlier)": {
+   "bytes": 2375101,
+   "files": 29,
+   "kept_bytes": 0,
+   "kept_files": 0,
+   "dropped_bytes": 2375101,
+   "dropped_files": 29
+  },
+  "poker/v8 v9 v10": {
+   "bytes": 1383716,
+   "files": 62,
+   "kept_bytes": 0,
+   "kept_files": 0,
+   "dropped_bytes": 1383716,
+   "dropped_files": 62
+  },
+  "poker (shipping and baselines)": {
+   "bytes": 1205943,
+   "files": 5,
+   "kept_bytes": 67,
+   "kept_files": 1,
+   "dropped_bytes": 1205876,
+   "dropped_files": 4
+  },
+  "docs/poker (other)": {
+   "bytes": 428052,
+   "files": 14,
+   "kept_bytes": 122994,
+   "kept_files": 3,
+   "dropped_bytes": 305058,
+   "dropped_files": 11
+  },
+  "docs (archive logs)": {
+   "bytes": 409623,
+   "files": 5,
+   "kept_bytes": 1109,
+   "kept_files": 1,
+   "dropped_bytes": 408514,
+   "dropped_files": 4
+  },
+  "poker/caiduo_hbc (trainer)": {
+   "bytes": 172238,
+   "files": 27,
+   "kept_bytes": 172238,
+   "kept_files": 27,
+   "dropped_bytes": 0,
+   "dropped_files": 0
+  },
+  "docs/poker/traces caiduo": {
+   "bytes": 94282,
+   "files": 8,
+   "kept_bytes": 94282,
+   "kept_files": 8,
+   "dropped_bytes": 0,
+   "dropped_files": 0
+  },
+  "(root)": {
+   "bytes": 3344,
+   "files": 3,
+   "kept_bytes": 122,
+   "kept_files": 2,
+   "dropped_bytes": 3222,
+   "dropped_files": 1
+  },
+  "scripts": {
+   "bytes": 1987,
+   "files": 1,
+   "kept_bytes": 0,
+   "kept_files": 0,
+   "dropped_bytes": 1987,
+   "dropped_files": 1
+  }
+ },
+ "kept": [
+  {
+   "path": ".gitattributes",
+   "sha": "5d3db28104c1c559a015f369c0de547e855a37e8",
+   "bytes": 74
+  },
+  {
+   "path": ".gitignore",
+   "sha": "34bdf21565df3854a6eea9f06d193b20c9401193",
+   "bytes": 48
+  },
+  {
+   "path": "docs/RULES.md",
+   "sha": "425d4790672cdc21add458a439c3295b1af949d2",
+   "bytes": 1109
+  },
+  {
+   "path": "docs/poker/CAIDUO_HBC_LINE.md",
+   "sha": "aed9d07e1d5eddb778ab2fab6d8e695416c811a1",
+   "bytes": 29271
+  },
+  {
+   "path": "docs/poker/MODEL.md",
+   "sha": "0a96e8fcc687afebc6be9ba24f0801d8907df4cc",
+   "bytes": 18284
+  },
+  {
+   "path": "docs/poker/REPORT.md",
+   "sha": "b2bc79315d137a3c0c739069b152502c001b15ed",
+   "bytes": 75439
+  },
+  {
+   "path": "docs/poker/traces/2026-11-14_caiduo_hbc_impl.json",
+   "sha": "6f7d3d5f50cc497f5fe875bfda8d8b6e7432b8d8",
+   "bytes": 1982
+  },
+  {
+   "path": "docs/poker/traces/2026-11-14_caiduo_hbc_impl.md",
+   "sha": "d9c50930bd811c41c63b5f1acd4e3779d253c4be",
+   "bytes": 5558
+  },
+  {
+   "path": "docs/poker/traces/2026-11-14_caiduo_hbc_line.json",
+   "sha": "87a20a477d9f01f65ab21ec1b777bcb24b6d830c",
+   "bytes": 48395
+  },
+  {
+   "path": "docs/poker/traces/2026-11-14_caiduo_hbc_line.md",
+   "sha": "70d95efd5ed42e2297bf8e9eaf859f76b4af2b60",
+   "bytes": 7185
+  },
+  {
+   "path": "docs/poker/traces/2026-11-15_caiduo_hbc_deps.json",
+   "sha": "985568a0d1f1a1d255b7e1644a9e811f57d669d8",
+   "bytes": 1680
+  },
+  {
+   "path": "docs/poker/traces/2026-11-15_caiduo_hbc_deps.md",
+   "sha": "0c911ca0e07e034ef40684173d0a3b637a59ef74",
+   "bytes": 3037
+  },
+  {
+   "path": "docs/poker/traces/2026-11-15_caiduo_hbc_sealed.json",
+   "sha": "dce533f76f502ce604de1353b920b8a9d0cefcc3",
+   "bytes": 21053
+  },
+  {
+   "path": "docs/poker/traces/2026-11-15_caiduo_hbc_sealed.md",
+   "sha": "d4d156681d4e63ccccaa9ea9c9e926a149113809",
+   "bytes": 5392
+  },
+  {
+   "path": "poker/__init__.py",
+   "sha": "a60bfc7fbc13807444e164647ee855a31ba3824d",
+   "bytes": 67
+  },
+  {
+   "path": "poker/caiduo_hbc/.gitignore",
+   "sha": "22b65c66af23488b46f0b5cb1d53a3f41a46ec0a",
+   "bytes": 43
+  },
+  {
+   "path": "poker/caiduo_hbc/README.md",
+   "sha": "a8ccc415e3b743841a1f1bb7db3ebf8798ff7995",
+   "bytes": 4447
+  },
+  {
+   "path": "poker/caiduo_hbc/__init__.py",
+   "sha": "187c31f482cfd5983a929f987c04721896cf85f5",
+   "bytes": 295
+  },
+  {
+   "path": "poker/caiduo_hbc/__main__.py",
+   "sha": "0a87667007b71a20e5f61fbfd00b02edb78babec",
+   "bytes": 855
+  },
+  {
+   "path": "poker/caiduo_hbc/data/.gitignore",
+   "sha": "fda92f75f6ec8b20136bd87e53c29f99a18bfc69",
+   "bytes": 34
+  },
+  {
+   "path": "poker/caiduo_hbc/data/030bee54-25ce-4eaa-82e6-2d1215bccef6_seat4.jsonl",
+   "sha": "49af8a75f4394919347e0695766a2ae1051998c1",
+   "bytes": 788729
+  },
+  {
+   "path": "poker/caiduo_hbc/data/0a60a789-43ae-47c1-ab4e-820705ab1312_seat4.jsonl",
+   "sha": "efce3e40bdac3ee39abcb79bfcdb94269a3fae4d",
+   "bytes": 926040
+  },
+  {
+   "path": "poker/caiduo_hbc/data/0dd86d72-7d61-4793-b4af-89f0db93b561_seat2.jsonl",
+   "sha": "085190fec7cf860b2ef22284e118da06fd16f406",
+   "bytes": 853982
+  },
+  {
+   "path": "poker/caiduo_hbc/data/10e16408-e0db-40a9-acb9-ea70924e638c_seat4.jsonl",
+   "sha": "ed5ed097337d785eac2d97cba63326094d53ebf6",
+   "bytes": 701391
+  },
+  {
+   "path": "poker/caiduo_hbc/data/1453741f-d77e-4372-b372-6fb01d5b5762_seat5.jsonl",
+   "sha": "dc2f8229204f383088909d9276ed4787d1e9f215",
+   "bytes": 969312
+  },
+  {
+   "path": "poker/caiduo_hbc/data/15f2e3f5-39ed-4654-8847-b32da586e1a0_seat0.jsonl",
+   "sha": "b255f52c030845b440455f9f8cbd83a2f4d9115d",
+   "bytes": 761127
+  },
+  {
+   "path": "poker/caiduo_hbc/data/16286025-cccc-4cb2-a3d9-374db5abc847_seat0.jsonl",
+   "sha": "41a810d9b85e88bcbac5c78e79a7047229809fb7",
+   "bytes": 1045624
+  },
+  {
+   "path": "poker/caiduo_hbc/data/19893030-539e-4465-ad03-6f5b880ab76e_seat3.jsonl",
+   "sha": "0121ecc1a11b7a196986b4e2795a2d45883a56d8",
+   "bytes": 897969
+  },
+  {
+   "path": "poker/caiduo_hbc/data/1e52eecf-3f73-4ecf-a0dc-9648617c916e_seat0.jsonl",
+   "sha": "a841d846ac39c94f709b1b00849036a1a3fc902c",
+   "bytes": 962997
+  },
+  {
+   "path": "poker/caiduo_hbc/data/2015c9b1-4b64-47f0-a7ea-6ddd51e4b102_seat5.jsonl",
+   "sha": "12a98b8944fbacb40361c66f3d71d555b0c9625b",
+   "bytes": 799743
+  },
+  {
+   "path": "poker/caiduo_hbc/data/20d786f1-d635-48cc-96bb-324e791a32fe_seat2.jsonl",
+   "sha": "ebd27fd1a06a03efb7eb21b1f15e6bf717cad60b",
+   "bytes": 873863
+  },
+  {
+   "path": "poker/caiduo_hbc/data/27b3a754-829c-4bd2-ad98-a012920aa021_seat1.jsonl",
+   "sha": "0072d4a7f4c8e2c04d8b690378f44eb60f13ac61",
+   "bytes": 698379
+  },
+  {
+   "path": "poker/caiduo_hbc/data/30a84b13-a5ec-4cb9-a771-9bfff157bb6a_seat0.jsonl",
+   "sha": "be1ddcb7086a6b89c3f3e981e885ddf49c75d54f",
+   "bytes": 711591
+  },
+  {
+   "path": "poker/caiduo_hbc/data/30eb76d6-988c-423d-913e-acae0ff382d9_seat2.jsonl",
+   "sha": "435199c1bd4f867c52fdfa1692d04a5c335235b7",
+   "bytes": 670011
+  },
+  {
+   "path": "poker/caiduo_hbc/data/34382b10-80a5-48d0-820d-02f40e56236f_seat2.jsonl",
+   "sha": "316088e7a38d9e5d9223f5996674b2f40f1270ae",
+   "bytes": 892942
+  },
+  {
+   "path": "poker/caiduo_hbc/data/3b124432-df70-4833-a12a-5d8479bb42a6_seat3.jsonl",
+   "sha": "3b0044c45df9c903f505deef13ef06c0bb6ddb38",
+   "bytes": 872780
+  },
+  {
+   "path": "poker/caiduo_hbc/data/3c9ba46d-b37d-465a-af45-cafc41fef5e2_seat3.jsonl",
+   "sha": "fa6ffedf9ccf866563ea57d9a82f43df048107d8",
+   "bytes": 950405
+  },
+  {
+   "path": "poker/caiduo_hbc/data/3dfff227-ec19-4c47-8a8a-ec3d8284b576_seat3.jsonl",
+   "sha": "448b7cf9aa7472450bd3e564a1570e756fd9cb5d",
+   "bytes": 778312
+  },
+  {
+   "path": "poker/caiduo_hbc/data/437cfc0a-a1df-48f6-9cac-da5224ce5c9e_seat4.jsonl",
+   "sha": "8fde590570e7f0cd54ccace5c610d2594b74e9a5",
+   "bytes": 838816
+  },
+  {
+   "path": "poker/caiduo_hbc/data/45e15fc5-c2a2-4d86-ab1b-c8f47b6bec5b_seat2.jsonl",
+   "sha": "fdc9fb32682ca86ab7f41eee5ff8f4d9b7cb525d",
+   "bytes": 861349
+  },
+  {
+   "path": "poker/caiduo_hbc/data/4abc0005-6432-4487-8b4a-ac7cd8688866_seat4.jsonl",
+   "sha": "c8c1043776d22ab84c1f4e33d022155381dd5be6",
+   "bytes": 801022
+  },
+  {
+   "path": "poker/caiduo_hbc/data/4d7c5db9-1455-488e-a9bb-3bc056c603e7_seat1.jsonl",
+   "sha": "e1fe6b3846bf43b1a8f8a528c082606a37b8cda6",
+   "bytes": 913904
+  },
+  {
+   "path": "poker/caiduo_hbc/data/58f84e98-9793-4aad-ac22-54356e888043_seat4.jsonl",
+   "sha": "8fe11c0478d654014d768949c70c4399c03fc2dc",
+   "bytes": 824757
+  },
+  {
+   "path": "poker/caiduo_hbc/data/5e0d210e-d007-48b4-a019-17030777e15a_seat3.jsonl",
+   "sha": "7a59186358604423f2fe33cfe3d0c4c598e83f0b",
+   "bytes": 882879
+  },
+  {
+   "path": "poker/caiduo_hbc/data/5ecfcfc5-d2a6-4a19-8e0d-008238e09fcd_seat0.jsonl",
+   "sha": "1a42b926e74981a03ad594afb943241e6dc8449b",
+   "bytes": 662858
+  },
+  {
+   "path": "poker/caiduo_hbc/data/63b30272-66da-46fd-986d-25d28f335a97_seat5.jsonl",
+   "sha": "c9fe8e563f7a9f0f700e14fea8cd3a164cf29e1c",
+   "bytes": 743109
+  },
+  {
+   "path": "poker/caiduo_hbc/data/6a3174db-47f9-4f50-afb8-b3c57058d5e3_seat5.jsonl",
+   "sha": "c1ba9efa19d6926e9f8d53055423e5bede3d121a",
+   "bytes": 864950
+  },
+  {
+   "path": "poker/caiduo_hbc/data/6c010872-0ac5-416d-a972-183d6e883291_seat0.jsonl",
+   "sha": "df2a61a3a929b21757ee6667dc7bcff46289b907",
+   "bytes": 880384
+  },
+  {
+   "path": "poker/caiduo_hbc/data/6d3bf12b-6414-4242-8694-109c672e20b7_seat5.jsonl",
+   "sha": "bd27ce23ec355f4ddde609d0b2ea8b62a02b1a03",
+   "bytes": 874326
+  },
+  {
+   "path": "poker/caiduo_hbc/data/7568b408-0109-449b-bb87-b9aa8f1ab5a2_seat4.jsonl",
+   "sha": "153bbabafd7085ad690f0838a9922711c38f53a5",
+   "bytes": 987317
+  },
+  {
+   "path": "poker/caiduo_hbc/data/76c07dc7-1cf6-4704-8abb-a052082d0ba0_seat3.jsonl",
+   "sha": "bb0a1fe583704a5fbd38923b9014548d1b0a128a",
+   "bytes": 801559
+  },
+  {
+   "path": "poker/caiduo_hbc/data/78df400c-da7e-42f0-9137-fce5ec361cc0_seat0.jsonl",
+   "sha": "49bb96e63fae29c9df2ee69d6472ff43c1ca0691",
+   "bytes": 741445
+  },
+  {
+   "path": "poker/caiduo_hbc/data/7f3f97a1-b946-4f94-8c12-5d2aad5b548c_seat3.jsonl",
+   "sha": "56efc4ca451da14a418a48429a8515fe2e3f60c1",
+   "bytes": 670174
+  },
+  {
+   "path": "poker/caiduo_hbc/data/8008d0e0-739a-4ccd-8225-674d768bdad5_seat0.jsonl",
+   "sha": "2f2491090754599d9d357578dcdc002782cb2be6",
+   "bytes": 771433
+  },
+  {
+   "path": "poker/caiduo_hbc/data/831967e1-a4b3-40c9-ad30-56a0b65a4556_seat3.jsonl",
+   "sha": "3462f61c9e21842306875860e10c465381173f73",
+   "bytes": 751941
+  },
+  {
+   "path": "poker/caiduo_hbc/data/8da5c4b1-2543-4f52-a259-09f59ec378f0_seat0.jsonl",
+   "sha": "0b1b1c82cea311ee9cf0bc08c7715e24cdd16446",
+   "bytes": 729428
+  },
+  {
+   "path": "poker/caiduo_hbc/data/8f805268-24fd-43c5-944a-82eaf0af635c_seat3.jsonl",
+   "sha": "08b5a9499981e16b8136e6b2bf69424202b83f69",
+   "bytes": 770255
+  },
+  {
+   "path": "poker/caiduo_hbc/data/971e8164-c7bf-41f0-b660-34f6379d22b0_seat3.jsonl",
+   "sha": "22a7d968755a8724df04402d9e9ebb0f90b059f1",
+   "bytes": 883558
+  },
+  {
+   "path": "poker/caiduo_hbc/data/991e36eb-266a-4991-96db-be35a499f400_seat0.jsonl",
+   "sha": "115c3dcba9d331640c4bb28ff65941da9b828eba",
+   "bytes": 1012202
+  },
+  {
+   "path": "poker/caiduo_hbc/data/README.md",
+   "sha": "de7b347c0d3c5e5f8b14f1bb6d0e878028408af4",
+   "bytes": 801
+  },
+  {
+   "path": "poker/caiduo_hbc/data/a6c6f448-8e5c-4b89-a5a7-aa88a2e29731_seat3.jsonl",
+   "sha": "807308841eadd6fb2fbe2f3f39031408f3ad4c54",
+   "bytes": 879126
+  },
+  {
+   "path": "poker/caiduo_hbc/data/afa87eac-fb6b-4bac-9b02-13f0bd65b645_seat1.jsonl",
+   "sha": "7ae626eae9ccde57d63a7e74a261211102cd6ade",
+   "bytes": 804603
+  },
+  {
+   "path": "poker/caiduo_hbc/data/aff942ee-5438-44c9-8253-448a26231a2d_seat1.jsonl",
+   "sha": "14a12f95e1f96c0095604db25a5e57b61524e043",
+   "bytes": 709151
+  },
+  {
+   "path": "poker/caiduo_hbc/data/b6921b4d-3f2f-40d2-913b-0c5c6d2e04b5_seat5.jsonl",
+   "sha": "b9be777d547171b060663c680fd1cab99daee624",
+   "bytes": 869188
+  },
+  {
+   "path": "poker/caiduo_hbc/data/b7153c96-339f-498e-b9d7-1dc7e56a1507_seat1.jsonl",
+   "sha": "3d4f117fc7f27b43f2dd0b91d192312366195e73",
+   "bytes": 755710
+  },
+  {
+   "path": "poker/caiduo_hbc/data/b8aceef1-beca-473b-acdd-6808dad8c834_seat2.jsonl",
+   "sha": "092b221f95eadfdb3defa019595dd150e7a7a62e",
+   "bytes": 719035
+  },
+  {
+   "path": "poker/caiduo_hbc/data/c79fbea3-a1ff-40f9-989a-480eb60258e1_seat0.jsonl",
+   "sha": "2d15354a983057d9b7510fe25213e84fb3078549",
+   "bytes": 808528
+  },
+  {
+   "path": "poker/caiduo_hbc/data/cf3171fa-9a4e-49ad-bc11-87fea3a36995_seat3.jsonl",
+   "sha": "9a80e6c68f1ee710dfb61e70706f1f1c4dad0ad4",
+   "bytes": 822113
+  },
+  {
+   "path": "poker/caiduo_hbc/data/d57bfaef-f75a-4f73-a0d6-55cadf547ba6_seat2.jsonl",
+   "sha": "b3d90ffb8fc61c22bb4265efc79df6949ad48fec",
+   "bytes": 796318
+  },
+  {
+   "path": "poker/caiduo_hbc/data/e0163033-6eed-4096-ace7-c9253c13f051_seat4.jsonl",
+   "sha": "5270d6167eb3db436db1c3286fc85578d21340c3",
+   "bytes": 864891
+  },
+  {
+   "path": "poker/caiduo_hbc/data/e6c7e4a3-bc99-4f02-98a8-cbab7d966ce4_seat4.jsonl",
+   "sha": "0d717b5894922ab6dd4d07acbe70b83f293d77a2",
+   "bytes": 819755
+  },
+  {
+   "path": "poker/caiduo_hbc/data/e7f9341f-92cd-4104-91d0-859380cb27d1_seat3.jsonl",
+   "sha": "ed08fbdaf2fea8be2944d769c00deadebf177816",
+   "bytes": 977550
+  },
+  {
+   "path": "poker/caiduo_hbc/data/ea5fd2e0-27d7-4e58-a6a3-2debb14aa267_seat4.jsonl",
+   "sha": "54819ef4ca2bb8888f701885c8e4aff5bc718650",
+   "bytes": 687607
+  },
+  {
+   "path": "poker/caiduo_hbc/data/f197ecc9-72f6-4be1-95f6-1a38287eba3c_seat5.jsonl",
+   "sha": "41ed170226d6bcc758002ff46e6f3ffcf2125b3b",
+   "bytes": 776484
+  },
+  {
+   "path": "poker/caiduo_hbc/data/fc0a4cbc-7a08-45a3-8ff7-05240dfafa72_seat3.jsonl",
+   "sha": "7677d743c79a7b375d236cd197abb816a6a0da52",
+   "bytes": 777710
+  },
+  {
+   "path": "poker/caiduo_hbc/deps.py",
+   "sha": "b2b65d5dde9cac1cfae4f5fb03d166fcaf5961bb",
+   "bytes": 8297
+  },
+  {
+   "path": "poker/caiduo_hbc/deps.sh",
+   "sha": "09e69eff45acc957019291d184aabf50e95d58a2",
+   "bytes": 492
+  },
+  {
+   "path": "poker/caiduo_hbc/errors.py",
+   "sha": "c2f301dd4d3b065cf8fe16c0d2194a4348bcfe80",
+   "bytes": 188
+  },
+  {
+   "path": "poker/caiduo_hbc/examples.py",
+   "sha": "2a66d0ff9f76b0cf402f1b4ca522eef8ff08d1a7",
+   "bytes": 1145
+  },
+  {
+   "path": "poker/caiduo_hbc/fetch.py",
+   "sha": "72c619ce1040a4d47af09a2ba1de65c1c4420df2",
+   "bytes": 9207
+  },
+  {
+   "path": "poker/caiduo_hbc/fit.py",
+   "sha": "2b61e3e891919a21a17c70b86a09ad88b4c2176b",
+   "bytes": 14476
+  },
+  {
+   "path": "poker/caiduo_hbc/g0.py",
+   "sha": "fb8e76ac87a78edc99040ed68877ed547d1290d2",
+   "bytes": 5023
+  },
+  {
+   "path": "poker/caiduo_hbc/metrics.py",
+   "sha": "dfc37e23cfc328c7926c812c2606ea72ecf60420",
+   "bytes": 7109
+  },
+  {
+   "path": "poker/caiduo_hbc/model.py",
+   "sha": "c5925b38c7eda26c16fdfcbafa00065e8a841b19",
+   "bytes": 9887
+  },
+  {
+   "path": "poker/caiduo_hbc/preflight.py",
+   "sha": "f550a96816746dd4b12fe628f26f5fde4f7b93dd",
+   "bytes": 5872
+  },
+  {
+   "path": "poker/caiduo_hbc/protocol.py",
+   "sha": "e8de050b437074637b44eb1fb6f2e2da290cec96",
+   "bytes": 6352
+  },
+  {
+   "path": "poker/caiduo_hbc/replay.py",
+   "sha": "9740e163279ac6d32d4248916d404462748a646c",
+   "bytes": 6922
+  },
+  {
+   "path": "poker/caiduo_hbc/requirements.txt",
+   "sha": "825a5903cb7b4bc4cde57d0c294032c9af732321",
+   "bytes": 205
+  },
+  {
+   "path": "poker/caiduo_hbc/run_fit.sh",
+   "sha": "85070a8f0c1508b12715a21168206312b8c77072",
+   "bytes": 964
+  },
+  {
+   "path": "poker/caiduo_hbc/schema.py",
+   "sha": "b25a19f79a41576bc815c517fb8d3abebdc6bd44",
+   "bytes": 21329
+  },
+  {
+   "path": "poker/caiduo_hbc/score_split.py",
+   "sha": "574e4ad9f9b345afae9abfe133b688b451843cb6",
+   "bytes": 5175
+  },
+  {
+   "path": "poker/caiduo_hbc/sealed.py",
+   "sha": "b6dba8930106c5a3302733d097a391b05db85f29",
+   "bytes": 2405
+  },
+  {
+   "path": "poker/caiduo_hbc/tests/__init__.py",
+   "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+   "bytes": 0
+  },
+  {
+   "path": "poker/caiduo_hbc/tests/test_deps.py",
+   "sha": "fc68758faafddea39927ade9564a65e5bea5eede",
+   "bytes": 5128
+  },
+  {
+   "path": "poker/caiduo_hbc/tests/test_sealed_data.py",
+   "sha": "4e06843b49f869f8506719cd243bb42051480b19",
+   "bytes": 12016
+  },
+  {
+   "path": "poker/caiduo_hbc/tests/test_smoke.py",
+   "sha": "43727ac33297dde3955d168fc2cf26817bf81546",
+   "bytes": 32966
+  },
+  {
+   "path": "poker/caiduo_hbc/train.sbatch",
+   "sha": "a014867ef4c8c221612ca7b65e3e8f2379eedef9",
+   "bytes": 2993
+  },
+  {
+   "path": "poker/caiduo_hbc/train_epoch.py",
+   "sha": "90725fe6fa895b92fed3e6f423a1fd694383ac4a",
+   "bytes": 8447
+  }
+ ]
+}
