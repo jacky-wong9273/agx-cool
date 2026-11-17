@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import tempfile
 import time
@@ -17,12 +18,13 @@ from poker.caiduo_hbc.examples import load_manifest
 from poker.caiduo_hbc.fetch import retry_delay, training_url
 from poker.caiduo_hbc.fit import consider_epoch, open_holdout
 from poker.caiduo_hbc.g0 import execute_g0, scan_files
-from poker.caiduo_hbc.metrics import g1_pass, g2_pass, g3_pass, summarize
+from poker.caiduo_hbc.metrics import epoch_log, g1_pass, g2_pass, g3_pass, summarize
 from poker.caiduo_hbc.model import (
     LineNet,
     assert_parameter_band,
     batch_loss,
     collate,
+    loss_terms,
     decay_groups,
     decode_actions,
     decode_to,
@@ -37,7 +39,7 @@ from poker.caiduo_hbc.preflight import (
     redact,
     repo_root,
 )
-from poker.caiduo_hbc.protocol import file_for, learning_rate, load_protocol
+from poker.caiduo_hbc.protocol import assert_overlay_body, file_for, learning_rate, load_protocol
 from poker.caiduo_hbc.replay import check_jobs, compare_job, shape_report
 from poker.caiduo_hbc.schema import (
     featurize_row,
@@ -220,6 +222,7 @@ def _dummy(length: int = 1, type_index: int = 0, size_row: bool = False) -> dict
         "u_star": 0.5 if size_row else 0.0,
         "lo": 100,
         "hi": 200,
+        "scale": 100,
     }
 
 
@@ -228,6 +231,8 @@ class ProtocolTests(unittest.TestCase):
         doc = load_protocol()
         self.assertEqual(doc["_sha256"], PROTOCOL_SHA256)
         self.assertEqual(doc["paradigm_id"], "caiduo-hbc-line-v1")
+        self.assertEqual(doc["trainer_paradigm_id"], "caiduo-hbc-line-v2")
+        self.assertEqual(doc["_trainer_sha256"], "ad481220c3a837d7d94cb575534f07d5777ca9fd5ba3d172ee22ee67eb8f88e3")
         roles = {}
         for job in doc["jobs"]:
             roles[job["role"]] = roles.get(job["role"], 0) + 1
@@ -326,6 +331,77 @@ class ModelTests(unittest.TestCase):
         loss = batch_loss(logits, size, batch)
         expected = torch.nn.functional.cross_entropy(logits, batch["type_index"])
         self.assertTrue(torch.allclose(loss, expected))
+
+    def test_size_loss_counts_chips_in_big_blinds(self) -> None:
+        lo, hi, scale, to = 200.0, 9999.0, 100.0, 400.0
+        width = hi - lo
+        example = _dummy(size_row=True)
+        example["u_star"] = (to - lo) / width
+        example["lo"] = lo
+        example["hi"] = hi
+        example["scale"] = scale
+        batch = collate([example], False, torch.device("cpu"))
+        type_logits = torch.zeros(1, 6)
+
+        def logit_for(chip: float) -> torch.Tensor:
+            unit = min(max((chip - lo) / width, 1e-6), 1.0 - 1e-6)
+            return torch.tensor([[math.log(unit / (1.0 - unit))]], dtype=torch.float32)
+
+        _total, _type, on_target = loss_terms(type_logits, logit_for(to), batch)
+        _total, _type, off_one = loss_terms(type_logits, logit_for(to + 1), batch)
+        _total, _type, off_hundred = loss_terms(type_logits, logit_for(to + 100), batch)
+        self.assertLess(float(on_target), 1e-3)
+        self.assertGreater(float(off_one), 0.005)
+        self.assertLess(float(off_one), 0.02)
+        self.assertAlmostEqual(float(off_hundred), math.log1p(1.0), places=3)
+
+        z = logit_for(to + 50).requires_grad_(True)
+        _total, _type, size = loss_terms(type_logits, z, batch)
+        size.backward()
+        bce_z = z.detach().clone().requires_grad_(True)
+        bce = torch.nn.functional.binary_cross_entropy_with_logits(
+            bce_z.squeeze(-1),
+            batch["u_star"],
+        )
+        bce.backward()
+        self.assertGreater(abs(float(z.grad)), 20.0 * abs(float(bce_z.grad)))
+
+    def test_epoch_log_prints_the_g2_clauses(self) -> None:
+        trained = {
+            "steps": 54,
+            "loss_mean": 0.5,
+            "loss_type_mean": 0.3,
+            "loss_size_mean": 0.2,
+            "learning_rate": 3e-4,
+        }
+        metrics = {
+            "exact_requested_rate": 0.4,
+            "exact_requested": "100/250",
+            "type_requested_rate": 0.5,
+            "type_requested": "125/250",
+            "postflop_exact_rate": 0.2,
+            "postflop_exact_n": 10,
+            "postflop_n": 50,
+            "both_raise_exact_rate": 0.25,
+            "both_raise_exact_n": 5,
+            "both_raise_n": 20,
+            "legality_faults": 0,
+        }
+        record, text = epoch_log(14, trained, metrics, metrics, 0, 14)
+        self.assertIn("type 125/250", text)
+        self.assertIn("postflop 10/50", text)
+        self.assertIn("both_raise 5/20", text)
+        self.assertEqual(record["inner_postflop_n"], "10/50")
+        self.assertEqual(record["inner_both_raise_n"], "5/20")
+        self.assertEqual(record["loss_size_mean"], 0.2)
+
+    def test_overlay_rejects_a_lowered_gate(self) -> None:
+        overlay = json.loads(
+            (repo_root() / "docs/poker/traces/2026-11-17_caiduo_hbc_size.json").read_text()
+        )
+        overlay["gates"]["g2_exact_requested_min"] = 0.5
+        with self.assertRaises(RecipeError):
+            assert_overlay_body(overlay, PROTOCOL_SHA256)
 
 
 class FeatureTests(unittest.TestCase):
@@ -791,6 +867,8 @@ class EntrypointTests(unittest.TestCase):
         self.assertIn("poker/caiduo_hbc/data", sbatch)
         self.assertIn('DATA="${CAIDUO_DATA:-$HOME/caiduo-hbc/data}"', sbatch)
         self.assertIn('DATA="${CAIDUO_DATA:-$HOME/caiduo-hbc/data}"', script)
+        self.assertIn('RUN="${CAIDUO_RUN:-$HOME/caiduo-hbc/runs/size-bb-v2}"', sbatch)
+        self.assertIn('RUN="${CAIDUO_RUN:-$HOME/caiduo-hbc/runs/size-bb-v2}"', script)
         deps_at = sbatch.index('. "$HOME/poker/poker/caiduo_hbc/deps.sh"')
         self.assertLess(sbatch.index("conda activate base"), sbatch.index('cd "$HOME/poker"'))
         self.assertLess(deps_at, sbatch.index("python -m poker.caiduo_hbc fetch"))

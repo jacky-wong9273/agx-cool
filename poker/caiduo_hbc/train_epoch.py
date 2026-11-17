@@ -19,9 +19,9 @@ from poker.caiduo_hbc.examples import load_manifest
 from poker.caiduo_hbc.model import (
     LineNet,
     assert_parameter_band,
-    batch_loss,
     clip_gradients,
     collate,
+    loss_terms,
     configure_fp32,
     decay_groups,
     request_determinism,
@@ -86,6 +86,8 @@ def run_epoch(
     order = torch.randperm(len(examples), generator=generator).tolist()
     steps = 0
     loss_sum = 0.0
+    type_sum = 0.0
+    size_sum = 0.0
     stopped = None
     marked = run_dir is not None and (run_dir / "gradient_started.json").exists()
     for start in range(0, len(order), BATCH_DECISIONS):
@@ -108,7 +110,7 @@ def run_epoch(
             batch["lengths"],
             batch["static"],
         )
-        loss = batch_loss(type_logits, size_logit, batch)
+        loss, loss_type, loss_size = loss_terms(type_logits, size_logit, batch)
         if run_dir is not None and not marked:
             started = mark_gradient(run_dir)
             deadline = started + WALL_SECONDS
@@ -118,6 +120,8 @@ def run_epoch(
         optimizer.step()
         steps += 1
         loss_sum += float(loss.detach().cpu())
+        type_sum += float(loss_type.detach().cpu())
+        size_sum += float(loss_size.detach().cpu())
         if deadline is not None and time.time() > deadline:
             stopped = "wall"
             break
@@ -126,6 +130,8 @@ def run_epoch(
         "epoch": epoch,
         "steps": steps,
         "loss_mean": (loss_sum / steps) if steps else None,
+        "loss_type_mean": (type_sum / steps) if steps else None,
+        "loss_size_mean": (size_sum / steps) if steps else None,
         "stopped": stopped,
         "completed": completed,
         "batch": BATCH_DECISIONS,

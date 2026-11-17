@@ -1,6 +1,6 @@
 # Sealed 財多身子弱 training projections
 
-These 54 files are the public `training.jsonl` bodies for paradigm `caiduo-hbc-line-v1`. The name of each file is `{job_id}_seat{seat}.jsonl`. The sha256, byte size, and row count are the sealed values in `docs/poker/traces/2026-11-14_caiduo_hbc_line.json`. The file list for this checkout is `docs/poker/traces/2026-11-15_caiduo_hbc_sealed.json`.
+These 54 files are the public `training.jsonl` bodies sealed for paradigm `caiduo-hbc-line-v1`. `caiduo-hbc-line-v2` reads the same bytes. The name of each file is `{job_id}_seat{seat}.jsonl`. The sha256, byte size, and row count are the sealed values in `docs/poker/traces/2026-11-14_caiduo_hbc_line.json`. The file list for this checkout is `docs/poker/traces/2026-11-15_caiduo_hbc_sealed.json`.
 
 The original four holdout jobs are four of these files (`in_original_holdout4` in the manifest). There is no second corpus.
 

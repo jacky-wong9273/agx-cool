@@ -22,6 +22,7 @@ from poker.caiduo_hbc.sealed import (
     HOLDOUT_ROWS,
     INNER_ROWS,
     ORIGINAL4_ROWS,
+    PARADIGM_ID,
     TRAIN_ROWS,
 )
 
@@ -111,6 +112,7 @@ def run_g0(data_dir: Path, protocol_path: Path | None = None) -> dict:
     stage_sealed(data_dir, doc, refresh=False)
     report = execute_g0(data_dir, doc["jobs"])
     report["paradigm_id"] = doc["paradigm_id"]
+    report["trainer_paradigm_id"] = PARADIGM_ID
     report["manifest_sha256"] = doc["_sha256"]
     return report
 

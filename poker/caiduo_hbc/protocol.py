@@ -28,13 +28,17 @@ from poker.caiduo_hbc.sealed import (
     INNER_JOBS,
     INNER_JOBS_IDS,
     INNER_ROWS,
+    LINE_V1_ID,
     MAX_EPOCHS,
     MEMORY_FRACTION,
     ORIGINAL4,
     ORIGINAL4_ROWS,
     PARADIGM_ID,
+    PARAM_COUNT_WITHOUT_RECENT,
+    PATIENCE_EPOCHS,
     PROTOCOL_SHA256,
     SEED,
+    V2_PROTOCOL_SHA256,
     TRAIN_JOBS,
     TRAIN_ROWS,
     WALL_SECONDS,
@@ -46,6 +50,13 @@ PROTOCOL_PATH = (
     / "poker"
     / "traces"
     / "2026-11-14_caiduo_hbc_line.json"
+)
+V2_PROTOCOL_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "docs"
+    / "poker"
+    / "traces"
+    / "2026-11-17_caiduo_hbc_size.json"
 )
 
 
@@ -115,7 +126,7 @@ def assert_split(doc: dict) -> None:
 def assert_knobs(doc: dict) -> None:
     recipe = doc["recipe"]
     gates = doc["gates"]
-    if doc.get("paradigm_id") != PARADIGM_ID:
+    if doc.get("paradigm_id") != LINE_V1_ID:
         raise RecipeError("paradigm_id")
     if int(recipe["seed"]) != SEED:
         raise RecipeError("seed")
@@ -154,6 +165,77 @@ def assert_knobs(doc: dict) -> None:
         raise RecipeError("paradigm no longer refuses a tip")
 
 
+def assert_overlay_body(doc: dict, parent_sha: str) -> None:
+    """The v2 file may change the size loss. It may not move the bars or the net."""
+    if doc.get("paradigm_id") != PARADIGM_ID:
+        raise RecipeError("trainer paradigm")
+    if doc.get("parent_paradigm_id") != LINE_V1_ID:
+        raise RecipeError("parent paradigm")
+    if doc.get("parent_protocol_sha256") != parent_sha or parent_sha != PROTOCOL_SHA256:
+        raise RecipeError("parent protocol")
+    gates = doc["gates"]
+    if float(gates["g1_exact_requested_min"]) != G1_EXACT:
+        raise RecipeError("g1")
+    if float(gates["g2_exact_requested_min"]) != G2_EXACT:
+        raise RecipeError("g2 exact")
+    if float(gates["g2_type_requested_min"]) != G2_TYPE:
+        raise RecipeError("g2 type")
+    if float(gates["g2_postflop_exact_requested_min"]) != G2_POSTFLOP:
+        raise RecipeError("g2 postflop")
+    if float(gates["g2_both_raise_to_exact_min"]) != G2_BOTH_RAISE:
+        raise RecipeError("g2 both-raise")
+    if float(gates["g3_exact_full_requested_min"]) != G3_RATE:
+        raise RecipeError("g3 rate")
+    if gates["g3_expanded_min"] != f"{G3_EXPANDED_MIN}/{G3_EXPANDED_N}":
+        raise RecipeError("g3 expanded")
+    if gates["g3_original4_min"] != f"{G3_ORIGINAL_MIN}/{G3_ORIGINAL_N}":
+        raise RecipeError("g3 original4")
+    if gates.get("will_not_be_lowered") is not True:
+        raise RecipeError("gates were marked lowerable")
+    if int(gates.get("legality_faults_max", 1)) != 0:
+        raise RecipeError("legality")
+    loss = doc["loss"]
+    if loss.get("name") != "log1p_chip_residual_over_scale":
+        raise RecipeError("size loss")
+    if float(loss.get("coefficient", 0)) != 1.0:
+        raise RecipeError("size loss coefficient")
+    if loss.get("no_dataset_statistic") is not True or loss.get("decode_unchanged") is not True:
+        raise RecipeError("size loss scope")
+    if loss.get("v1_bce_removed") is not True:
+        raise RecipeError("v1 bce still mixed in")
+    recipe = doc["recipe"]
+    if int(recipe["max_epochs"]) != MAX_EPOCHS or int(recipe["patience_epochs"]) != PATIENCE_EPOCHS:
+        raise RecipeError("schedule")
+    if float(recipe["min_absolute_improvement"]) != 0.005:
+        raise RecipeError("patience")
+    model = doc["model"]
+    if int(model["parameter_count_without_recent_flag"]) != PARAM_COUNT_WITHOUT_RECENT:
+        raise RecipeError("parameter count")
+    if int(model["gru_hidden"]) != 64 or int(model["trunk_width"]) != 128:
+        raise RecipeError("width")
+    if doc.get("run_dir") != "$HOME/caiduo-hbc/runs/size-bb-v2":
+        raise RecipeError("run dir")
+    if doc.get("do_not_reuse_run_dir") != "$HOME/caiduo-hbc/runs/first-fit":
+        raise RecipeError("first-fit dir")
+    if doc.get("no_tip") is not True or doc.get("holdout_not_opened") is not True:
+        raise RecipeError("v2 scope")
+
+
+def load_overlay(path: Path, parent_sha: str) -> dict:
+    raw = path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if path.resolve() == V2_PROTOCOL_PATH.resolve() and digest != V2_PROTOCOL_SHA256:
+        raise RecipeError(
+            "v2 protocol sha256 does not match the trainer lock "
+            f"(file {digest}, lock {V2_PROTOCOL_SHA256})"
+        )
+    doc = json.loads(raw)
+    assert_overlay_body(doc, parent_sha)
+    doc["_sha256"] = digest
+    doc["_path"] = str(path)
+    return doc
+
+
 def load_protocol(path: Path | None = None) -> dict:
     protocol_path = Path(path) if path is not None else PROTOCOL_PATH
     raw = protocol_path.read_bytes()
@@ -168,6 +250,9 @@ def load_protocol(path: Path | None = None) -> dict:
     assert_knobs(doc)
     doc["_sha256"] = digest
     doc["_path"] = str(protocol_path)
+    overlay = load_overlay(V2_PROTOCOL_PATH, digest)
+    doc["trainer_paradigm_id"] = overlay["paradigm_id"]
+    doc["_trainer_sha256"] = overlay["_sha256"]
     return doc
 
 

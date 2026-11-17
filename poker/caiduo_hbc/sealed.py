@@ -6,8 +6,12 @@ The JSON is the protocol. A mismatch aborts; it does not retune the fit.
 
 from __future__ import annotations
 
-PARADIGM_ID = "caiduo-hbc-line-v1"
+# The job list, split, and bars stay in the v1 file. This trainer is v2:
+# the same net and the same gates, with a chip-scale size loss.
+LINE_V1_ID = "caiduo-hbc-line-v1"
+PARADIGM_ID = "caiduo-hbc-line-v2"
 PROTOCOL_SHA256 = "1c22184fadb49eedf06930a9300d7e2a03d026ea49da6e80cac4260094eb8f70"
+V2_PROTOCOL_SHA256 = "ad481220c3a837d7d94cb575534f07d5777ca9fd5ba3d172ee22ee67eb8f88e3"
 
 SEED = 20261114
 LR_EPOCH_1 = 3e-4

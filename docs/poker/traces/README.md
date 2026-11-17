@@ -37,3 +37,5 @@ Daily consolidate previously used `data/poker/` on `dev`. That path is retired f
 `2026-11-15_caiduo_hbc_deps.md` records the conda-base CUDA torch install inside that same sbatch. It does not start a GPU job and does not tip.
 
 `2026-11-15_caiduo_hbc_sealed.md` vendors those 54 sealed projections into `poker/caiduo_hbc/data` so the locked sbatch can run with `agx_cool_api_key` unset. It does not start a GPU job and does not tip.
+
+`2026-11-17_caiduo_hbc_size.md` records the v1 first fit (best inner exact 1583/3877) and locks `caiduo-hbc-line-v2`: the same bars and the same net, with the size loss measured in big blinds. It does not start a GPU job, does not open the holdout, and does not tip.
