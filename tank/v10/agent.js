@@ -104,6 +104,9 @@ var TankV10 = (function () {
     this.star = -1; this.starD = -1; this.race = 0; this.nVis = 0; this.nAmmo = 0; this.nRep = 0; this.nForeign = 0;
     this.rec = opts.trace ? new Float32Array(REC * 256) : null; this.nRec = 0;
     this.lab = opts.trace ? new Float32Array(LAB * 256) : null; this.nLab = 0;
+    // Scratch for one option score, and the column copies used by the forward pass.
+    this.lin = new Float64Array(G);
+    this.C = packColumns(W);
   }
 
   function initSeat(S, o) {
@@ -229,7 +232,8 @@ var TankV10 = (function () {
 
     var dMe = S.dMe, dStar = S.dStar, dAmmo = S.dAmmo, dRep = S.dRep, dRiv = S.dRiv, dSafe = S.dSafe;
     var shellT = S.shellT, bombT = S.bombT, aimable = S.aimable, aimed = S.aimed, active = S.active, queue = S.queue;
-    for (i = 0; i < m; i++) { dMe[i] = -1; dStar[i] = -1; dAmmo[i] = -1; dRep[i] = -1; dRiv[i] = -1; dSafe[i] = -1; shellT[i] = 0; bombT[i] = 0; aimable[i] = 0; aimed[i] = 0; }
+    dMe.fill(-1); dStar.fill(-1); dAmmo.fill(-1); dRep.fill(-1); dRiv.fill(-1); dSafe.fill(-1);
+    shellT.fill(0); bombT.fill(0); aimable.fill(0); aimed.fill(0);
 
     var na = 0;
     for (j = 0; j < WIN; j++) for (i = 0; i < WIN; i++) {
@@ -472,49 +476,91 @@ var TankV10 = (function () {
     if (canFireNext) for (i = 0; i < per && S.nT < TMAX; i++) turretOption(S, 3, order[i]);
   }
 
-  function trunk(W, active, nActive, dense, h0, h1) {
-    var i, j, b, acc;
+  // QuickJS charges for every trip of a JavaScript loop. The shipped blob stays row-major,
+  // the layout torch trains. Once per match the dense matrices are copied so a product
+  // walks inputs: one scaled add across an output row per live input, unrolled by 8, and
+  // a zero input is skipped. The active embedding rows are summed in locals, eight outputs
+  // at a time. Each output still adds its inputs from first to last, so the sum is the
+  // row-wise dot and the bytes of h0, h1 and the option scores do not move.
+  function axpy8(y, W, base, s, n) {
+    var j;
+    for (j = 0; j < n; j += 8) {
+      y[j] += s * W[base + j]; y[j + 1] += s * W[base + j + 1];
+      y[j + 2] += s * W[base + j + 2]; y[j + 3] += s * W[base + j + 3];
+      y[j + 4] += s * W[base + j + 4]; y[j + 5] += s * W[base + j + 5];
+      y[j + 6] += s * W[base + j + 6]; y[j + 7] += s * W[base + j + 7];
+    }
+  }
+
+  // Eight outputs stay in locals across every active row, then land once. Per output the
+  // adds are still in active-row order, so this is the same sum as adding each row in place.
+  function sumRows(h0, W, active, nActive) {
+    var j, i, b, a0, a1, a2, a3, a4, a5, a6, a7;
+    for (j = 0; j < H; j += 8) {
+      a0 = h0[j]; a1 = h0[j + 1]; a2 = h0[j + 2]; a3 = h0[j + 3];
+      a4 = h0[j + 4]; a5 = h0[j + 5]; a6 = h0[j + 6]; a7 = h0[j + 7];
+      for (i = 0; i < nActive; i++) {
+        b = O_E + active[i] * H + j;
+        a0 += W[b]; a1 += W[b + 1]; a2 += W[b + 2]; a3 += W[b + 3];
+        a4 += W[b + 4]; a5 += W[b + 5]; a6 += W[b + 6]; a7 += W[b + 7];
+      }
+      h0[j] = a0; h0[j + 1] = a1; h0[j + 2] = a2; h0[j + 3] = a3;
+      h0[j + 4] = a4; h0[j + 5] = a5; h0[j + 6] = a6; h0[j + 7] = a7;
+    }
+  }
+
+  function columns(W, off, rows, cols) {
+    var dst = new Float64Array(rows * cols), r, c, b;
+    for (r = 0; r < rows; r++) {
+      b = off + r * cols;
+      for (c = 0; c < cols; c++) dst[c * rows + r] = W[b + c];
+    }
+    return dst;
+  }
+
+  function packColumns(W) {
+    if ((H & 7) || (G & 7)) throw new Error("tank v10: the unrolled product needs H and G divisible by 8");
+    return {
+      Wd: columns(W, O_WD, H, DENSE), W1: columns(W, O_W1, H, H),
+      Wh: columns(W, O_WH, G, H), Wt: columns(W, O_WT, G, H),
+      Woh: columns(W, O_WOH, G, F), Wot: columns(W, O_WOT, G, F)
+    };
+  }
+
+  function trunk(W, C, active, nActive, dense, h0, h1) {
+    var i, j, s;
     for (j = 0; j < H; j++) h0[j] = W[O_B0 + j];
-    for (i = 0; i < nActive; i++) { b = O_E + active[i] * H; for (j = 0; j < H; j++) h0[j] += W[b + j]; }
-    for (j = 0; j < H; j++) {
-      acc = h0[j]; b = O_WD + j * DENSE;
-      for (i = 0; i < DENSE; i++) acc += W[b + i] * dense[i];
-      h0[j] = acc > 0 ? acc : 0;
-    }
-    for (j = 0; j < H; j++) {
-      acc = W[O_B1 + j]; b = O_W1 + j * H;
-      for (i = 0; i < H; i++) acc += W[b + i] * h0[i];
-      h1[j] = acc > 0 ? acc : 0;
-    }
+    sumRows(h0, W, active, nActive);
+    for (i = 0; i < DENSE; i++) { s = dense[i]; if (s !== 0) axpy8(h0, C.Wd, i * H, s, H); }
+    for (j = 0; j < H; j++) h0[j] = h0[j] > 0 ? h0[j] : 0;
+    for (j = 0; j < H; j++) h1[j] = W[O_B1 + j];
+    for (i = 0; i < H; i++) { s = h0[i]; if (s !== 0) axpy8(h1, C.W1, i * H, s, H); }
+    for (j = 0; j < H; j++) h1[j] = h1[j] > 0 ? h1[j] : 0;
   }
 
   function context(W, Wc, bc, h1, ctx) {
-    for (var g = 0; g < G; g++) {
-      var s = W[bc + g], v = Wc + g * H;
-      for (var i = 0; i < H; i++) s += W[v + i] * h1[i];
-      ctx[g] = s;
-    }
+    var g, i, s;
+    for (g = 0; g < G; g++) ctx[g] = W[bc + g];
+    for (i = 0; i < H; i++) { s = h1[i]; if (s !== 0) axpy8(ctx, Wc, i * G, s, G); }
   }
 
-  function scores(W, Wo, wo, ctx, feats, count, score) {
-    for (var o = 0; o < count; o++) {
-      var sc = 0, f = o * F;
-      for (var g = 0; g < G; g++) {
-        var s = ctx[g], v = Wo + g * F;
-        for (var i = 0; i < F; i++) s += W[v + i] * feats[f + i];
-        if (s > 0) sc += W[wo + g] * s;
-      }
+  function scores(Wc, W, wo, ctx, feats, count, score, tmp) {
+    var o, g, i, s, sc, f;
+    for (o = 0; o < count; o++) {
+      f = o * F;
+      for (g = 0; g < G; g++) tmp[g] = ctx[g];
+      for (i = 0; i < F; i++) { s = feats[f + i]; if (s !== 0) axpy8(tmp, Wc, i * G, s, G); }
+      sc = 0;
+      for (g = 0; g < G; g++) if (tmp[g] > 0) sc += W[wo + g] * tmp[g];
       score[o] = sc;
     }
   }
 
-  function embedding(W, Wo, ctx, feats, o, into) {
-    var f = o * F;
-    for (var g = 0; g < G; g++) {
-      var s = ctx[g], v = Wo + g * F;
-      for (var i = 0; i < F; i++) s += W[v + i] * feats[f + i];
-      into[g] = s > 0 ? s : 0;
-    }
+  function embedding(Wc, ctx, feats, o, into) {
+    var f = o * F, g, i, s;
+    for (g = 0; g < G; g++) into[g] = ctx[g];
+    for (i = 0; i < F; i++) { s = feats[f + i]; if (s !== 0) axpy8(into, Wc, i * G, s, G); }
+    for (g = 0; g < G; g++) into[g] = into[g] > 0 ? into[g] : 0;
   }
 
   function pick(S, count) {
@@ -563,15 +609,15 @@ var TankV10 = (function () {
     turretOptions(S, me);
 
     S.logp = 0;
-    trunk(W, S.active, S.nActive, S.dense, S.h0, S.h1);
-    context(W, O_WH, O_BH, S.h1, S.ctx);
-    scores(W, O_WOH, O_WHS, S.ctx, S.hf, S.nH, S.score);
+    trunk(W, S.C, S.active, S.nActive, S.dense, S.h0, S.h1);
+    context(W, S.C.Wh, O_BH, S.h1, S.ctx);
+    scores(S.C.Woh, W, O_WHS, S.ctx, S.hf, S.nH, S.score, S.lin);
     var aH = pick(S, S.nH);
     // the turret context is told which hull option was taken
-    embedding(W, O_WOH, S.ctx, S.hf, aH, S.gsel);
-    context(W, O_WT, O_BT, S.h1, S.ctx);
+    embedding(S.C.Woh, S.ctx, S.hf, aH, S.gsel);
+    context(W, S.C.Wt, O_BT, S.h1, S.ctx);
     for (i = 0; i < G; i++) S.ctx[i] += S.gsel[i];
-    scores(W, O_WOT, O_WTS, S.ctx, S.tf, S.nT, S.score);
+    scores(S.C.Wot, W, O_WTS, S.ctx, S.tf, S.nT, S.score, S.lin);
     var aT = pick(S, S.nT);
     var u0 = W[O_BU], u1 = W[O_BU + 1], h1 = S.h1;
     for (i = 0; i < H; i++) { u0 += W[O_WU + i] * h1[i]; u1 += W[O_WU + H + i] * h1[i]; }
