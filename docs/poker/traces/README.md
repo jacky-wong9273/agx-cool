@@ -39,3 +39,5 @@ Daily consolidate previously used `data/poker/` on `dev`. That path is retired f
 `2026-11-15_caiduo_hbc_sealed.md` vendors those 54 sealed projections into `poker/caiduo_hbc/data` so the locked sbatch can run with `agx_cool_api_key` unset. It does not start a GPU job and does not tip.
 
 `2026-11-17_caiduo_hbc_size.md` records the v1 first fit (best inner exact 1583/3877) and locks `caiduo-hbc-line-v2`: the same bars and the same net, with the size loss measured in big blinds. It does not start a GPU job, does not open the holdout, and does not tip.
+
+`2026-11-17_caiduo_hbc_size_bb_v2/why.md` is the job 141271 diagnosis. Best inner exact is 1341/3877 at epoch 8. The log1p term fell from 1.118 to 0.675 while both-raise exact stayed at or below 6/1000, and inner type stalled near 2400 against the v1 climb past 3000. `diagnosis.json` is the epoch table, the checkpoint forwards, and the trunk-gradient ratios. There is no locked next recipe, no new run directory, and no GPU job.
