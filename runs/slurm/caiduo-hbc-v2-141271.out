@@ -1,0 +1,74 @@
+re-checking torch, cuda, numpy
+deps ok: numpy 2.2.5 torch 2.14.1+cu130 cuda 13.0 cuda_available True gpu NVIDIA GeForce RTX 4080 SUPER
+files 54 fetched 0 cached 54 copied 0 bytes 44490632
+{
+  "chair_eq_train_inner": 2936,
+  "files": 54,
+  "holdout_decisions_parsed": 0,
+  "label_illegal": 0,
+  "manifest_sha256": "1c22184fadb49eedf06930a9300d7e2a03d026ea49da6e80cac4260094eb8f70",
+  "original4_rows": 1813,
+  "paradigm_id": "caiduo-hbc-line-v1",
+  "parsed_rows": {
+    "inner": 3877,
+    "train": 13658
+  },
+  "pass": true,
+  "recent": {
+    "dropped-keys": 17100,
+    "rotation-boundary": 435
+  },
+  "recent_flag": false,
+  "recent_key_sets": [
+    [
+      "board",
+      "hand",
+      "shown",
+      "winners"
+    ]
+  ],
+  "rows": {
+    "holdout": 7838,
+    "inner": 3877,
+    "train": 13658
+  },
+  "rules_obs": {
+    "rsi-poker-4.0": 17535
+  },
+  "trainer_paradigm_id": "caiduo-hbc-line-v2"
+}
+g0 pass rows 13658/3877/7838 recent_flag False
+replay checked 37 skipped 0
+parameter_count 77415
+parameter_count 77415
+{"epoch": 1, "steps": 54, "loss_mean": 2.178445310504348, "loss_type_mean": 1.0602767357119807, "loss_size_mean": 1.1181685814151057, "stopped": null, "completed": true, "batch": 256, "decisions": 13658, "parameter_count": 77415, "determinism": [], "learning_rate": 0.0003}
+epoch 1 loss_type 1.0602767357119807 loss_size 1.1181685814151057 train 3671/13658 inner 956/3877 type 2176/3877 postflop 178/1694 both_raise 2/1222 legality 0 stall 0
+parameter_count 77415
+{"epoch": 2, "steps": 54, "loss_mean": 1.8508142895168729, "loss_type_mean": 0.916243443886439, "loss_size_mean": 0.9345708511493824, "stopped": null, "completed": true, "batch": 256, "decisions": 13658, "parameter_count": 77415, "determinism": [], "learning_rate": 0.00029956223659811834}
+epoch 2 loss_type 0.916243443886439 loss_size 0.9345708511493824 train 4446/13658 inner 1138/3877 type 2327/3877 postflop 249/1694 both_raise 1/1190 legality 0 stall 0
+parameter_count 77415
+{"epoch": 3, "steps": 54, "loss_mean": 1.6984537729510554, "loss_type_mean": 0.8354666497972276, "loss_size_mean": 0.8629871242576175, "stopped": null, "completed": true, "batch": 256, "decisions": 13658, "parameter_count": 77415, "determinism": [], "learning_rate": 0.0002982517854561182}
+epoch 3 loss_type 0.8354666497972276 loss_size 0.8629871242576175 train 4805/13658 inner 1239/3877 type 2274/3877 postflop 308/1694 both_raise 3/1038 legality 0 stall 0
+parameter_count 77415
+{"epoch": 4, "steps": 54, "loss_mean": 1.5627262261178758, "loss_type_mean": 0.794649745579119, "loss_size_mean": 0.7680764849539157, "stopped": null, "completed": true, "batch": 256, "decisions": 13658, "parameter_count": 77415, "determinism": [], "learning_rate": 0.000296077145352517}
+epoch 4 loss_type 0.794649745579119 loss_size 0.7680764849539157 train 4856/13658 inner 1251/3877 type 2247/3877 postflop 273/1694 both_raise 4/1000 legality 0 stall 1
+parameter_count 77415
+{"epoch": 5, "steps": 54, "loss_mean": 1.507044953328592, "loss_type_mean": 0.7768873064606278, "loss_size_mean": 0.7301576457641743, "stopped": null, "completed": true, "batch": 256, "decisions": 13658, "parameter_count": 77415, "determinism": [], "learning_rate": 0.0002930524196628646}
+epoch 5 loss_type 0.7768873064606278 loss_size 0.7301576457641743 train 5091/13658 inner 1327/3877 type 2321/3877 postflop 266/1694 both_raise 6/1000 legality 0 stall 0
+parameter_count 77415
+{"epoch": 6, "steps": 54, "loss_mean": 1.479382868166323, "loss_type_mean": 0.7614229619503021, "loss_size_mean": 0.717959913942549, "stopped": null, "completed": true, "batch": 256, "decisions": 13658, "parameter_count": 77415, "determinism": [], "learning_rate": 0.00028919722489394124}
+epoch 6 loss_type 0.7614229619503021 loss_size 0.717959913942549 train 4818/13658 inner 1242/3877 type 2317/3877 postflop 241/1694 both_raise 0/1075 legality 0 stall 1
+parameter_count 77415
+{"epoch": 7, "steps": 54, "loss_mean": 1.4522471736978602, "loss_type_mean": 0.7522647502245726, "loss_size_mean": 0.6999824168505492, "stopped": null, "completed": true, "batch": 256, "decisions": 13658, "parameter_count": 77415, "determinism": [], "learning_rate": 0.0002845365634631833}
+epoch 7 loss_type 0.7522647502245726 loss_size 0.6999824168505492 train 4769/13658 inner 1232/3877 type 2397/3877 postflop 191/1694 both_raise 4/1169 legality 0 stall 2
+parameter_count 77415
+{"epoch": 8, "steps": 54, "loss_mean": 1.440794481171502, "loss_type_mean": 0.7398356762197282, "loss_size_mean": 0.700958796121456, "stopped": null, "completed": true, "batch": 256, "decisions": 13658, "parameter_count": 77415, "determinism": [], "learning_rate": 0.0002791006615484123}
+epoch 8 loss_type 0.7398356762197282 loss_size 0.700958796121456 train 5193/13658 inner 1341/3877 type 2367/3877 postflop 246/1694 both_raise 3/1029 legality 0 stall 3
+parameter_count 77415
+{"epoch": 9, "steps": 54, "loss_mean": 1.4232662320137024, "loss_type_mean": 0.7360462148984274, "loss_size_mean": 0.6872200149076956, "stopped": null, "completed": true, "batch": 256, "decisions": 13658, "parameter_count": 77415, "determinism": [], "learning_rate": 0.00027292477305947263}
+epoch 9 loss_type 0.7360462148984274 loss_size 0.6872200149076956 train 4848/13658 inner 1239/3877 type 2381/3877 postflop 202/1694 both_raise 2/1144 legality 0 stall 4
+parameter_count 77415
+{"epoch": 10, "steps": 54, "loss_mean": 1.3974226139209889, "loss_type_mean": 0.7228665131109732, "loss_size_mean": 0.6745560952910671, "stopped": null, "completed": true, "batch": 256, "decisions": 13658, "parameter_count": 77415, "determinism": [], "learning_rate": 0.0002660489510030986}
+epoch 10 loss_type 0.7228665131109732 loss_size 0.6745560952910671 train 5029/13658 inner 1290/3877 type 2449/3877 postflop 203/1694 both_raise 4/1163 legality 0 stall 5
+early stop after 5 epochs without a 0.005 exact gain
+{"g1": false, "g2": false, "g3": null, "stopped": "patience", "best_epoch": 8}
