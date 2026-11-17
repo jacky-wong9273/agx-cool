@@ -500,6 +500,7 @@ def featurize_row(row: dict, job: dict, scale: float, recent_flag: bool) -> dict
         "u_star": float(u_star),
         "lo": lo,
         "hi": hi,
+        "scale": float(scale),
         "requested_type": typ,
         "requested_to": to,
         "applied_type": applied_type,

@@ -22,7 +22,7 @@ import torch
 
 from poker.caiduo_hbc.errors import RecipeError
 from poker.caiduo_hbc.g0 import run_g0
-from poker.caiduo_hbc.metrics import better_epoch, g1_pass, g2_pass, g3_pass, patience_improved
+from poker.caiduo_hbc.metrics import better_epoch, epoch_log, g1_pass, g2_pass, g3_pass, patience_improved
 from poker.caiduo_hbc.model import LineNet, assert_parameter_band
 from poker.caiduo_hbc.preflight import (
     assert_gpu_free,
@@ -40,6 +40,7 @@ from poker.caiduo_hbc.protocol import file_for, jobs_by_role, load_protocol
 from poker.caiduo_hbc.replay import check_jobs
 from poker.caiduo_hbc.sealed import (
     INNER_ROWS,
+    LINE_V1_ID,
     MAX_EPOCHS,
     PARADIGM_ID,
     PATIENCE_EPOCHS,
@@ -304,24 +305,17 @@ def run_fit(data_dir: Path, run_dir: Path, protocol_path: Path | None = None) ->
                 train_metrics,
                 inner_metrics,
             )
-        line = {
-            "epoch": epoch,
-            "steps": trained["steps"],
-            "loss_mean": trained.get("loss_mean"),
-            "learning_rate": trained.get("learning_rate"),
-            "train_exact": train_metrics.get("exact_requested_rate"),
-            "inner_exact": inner_metrics.get("exact_requested_rate"),
-            "inner_legality": inner_metrics.get("legality_faults"),
-            "stall": stall,
-            "best_epoch": None if best is None else best["epoch"],
-        }
-        with history.open("a") as handle:
-            handle.write(json.dumps(line) + "\n")
-        print(
-            f"epoch {epoch} inner exact {inner_metrics.get('exact_requested_rate')} "
-            f"legality {inner_metrics.get('legality_faults')} stall {stall}",
-            flush=True,
+        record, text = epoch_log(
+            epoch,
+            trained,
+            train_metrics,
+            inner_metrics,
+            stall,
+            None if best is None else best["epoch"],
         )
+        with history.open("a") as handle:
+            handle.write(json.dumps(record) + "\n")
+        print(text, flush=True)
 
     result = _finish_gates(
         run_dir,
@@ -355,6 +349,7 @@ def _finish_gates(
 ) -> dict:
     result = {
         "paradigm_id": PARADIGM_ID,
+        "parent_paradigm_id": LINE_V1_ID,
         "seed": SEED,
         "parameter_count": count,
         "recent_flag": recent_flag,

@@ -183,6 +183,62 @@ def patience_improved(exact_rate: float, best_rate: float | None) -> bool:
     return exact_rate >= best_rate + 0.005
 
 
+def _count_pair(metrics: dict, num_key: str, den_key: str) -> str | None:
+    num = metrics.get(num_key)
+    den = metrics.get(den_key)
+    if num is None or den is None:
+        return None
+    return f"{int(num)}/{int(den)}"
+
+
+def epoch_log(
+    epoch: int,
+    trained: dict,
+    train_metrics: dict,
+    inner_metrics: dict,
+    stall: int,
+    best_epoch: int | None,
+) -> tuple[dict, str]:
+    """Stdout and history fields for one epoch.
+
+    v1 printed inner exact and legality only. Type, postflop exact, and
+    both-raise exact were written under the run directory and were not in
+    the epoch line, so a copied log could not say which G2 clause failed.
+    """
+    record = {
+        "epoch": epoch,
+        "steps": trained.get("steps"),
+        "loss_mean": trained.get("loss_mean"),
+        "loss_type_mean": trained.get("loss_type_mean"),
+        "loss_size_mean": trained.get("loss_size_mean"),
+        "learning_rate": trained.get("learning_rate"),
+        "train_exact": train_metrics.get("exact_requested_rate"),
+        "train_exact_n": train_metrics.get("exact_requested"),
+        "train_type": train_metrics.get("type_requested_rate"),
+        "train_type_n": train_metrics.get("type_requested"),
+        "inner_exact": inner_metrics.get("exact_requested_rate"),
+        "inner_exact_n": inner_metrics.get("exact_requested"),
+        "inner_type": inner_metrics.get("type_requested_rate"),
+        "inner_type_n": inner_metrics.get("type_requested"),
+        "inner_postflop_exact": inner_metrics.get("postflop_exact_rate"),
+        "inner_postflop_n": _count_pair(inner_metrics, "postflop_exact_n", "postflop_n"),
+        "inner_both_raise_exact": inner_metrics.get("both_raise_exact_rate"),
+        "inner_both_raise_n": _count_pair(inner_metrics, "both_raise_exact_n", "both_raise_n"),
+        "inner_legality": inner_metrics.get("legality_faults"),
+        "stall": stall,
+        "best_epoch": best_epoch,
+    }
+    text = (
+        f"epoch {epoch} "
+        f"loss_type {record['loss_type_mean']} loss_size {record['loss_size_mean']} "
+        f"train {record['train_exact_n']} inner {record['inner_exact_n']} "
+        f"type {record['inner_type_n']} postflop {record['inner_postflop_n']} "
+        f"both_raise {record['inner_both_raise_n']} "
+        f"legality {record['inner_legality']} stall {stall}"
+    )
+    return record, text
+
+
 def filter_original4(examples: list[dict], preds: list[dict]) -> tuple[list[dict], list[dict]]:
     kept_e = []
     kept_p = []

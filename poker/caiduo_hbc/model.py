@@ -133,6 +133,7 @@ def collate(examples: list[dict], recent_flag: bool, device: torch.device) -> di
     u_star = torch.zeros(batch, dtype=torch.float32, device=device)
     lo = torch.zeros(batch, dtype=torch.float32, device=device)
     hi = torch.zeros(batch, dtype=torch.float32, device=device)
+    scale = torch.zeros(batch, dtype=torch.float32, device=device)
     for index, example in enumerate(examples):
         length = int(example["length"])
         lengths[index] = length
@@ -151,6 +152,9 @@ def collate(examples: list[dict], recent_flag: bool, device: torch.device) -> di
         u_star[index] = float(example["u_star"])
         lo[index] = float(example["lo"])
         hi[index] = float(example["hi"])
+        if "scale" not in example:
+            raise RecipeError("chip scale is missing from the example")
+        scale[index] = float(example["scale"])
     return {
         "type_idx": type_idx,
         "street_idx": street_idx,
@@ -166,7 +170,38 @@ def collate(examples: list[dict], recent_flag: bool, device: torch.device) -> di
         "u_star": u_star,
         "lo": lo,
         "hi": hi,
+        "scale": scale,
     }
+
+
+def loss_terms(
+    type_logits: torch.Tensor,
+    size_logit: torch.Tensor,
+    batch: dict[str, torch.Tensor],
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Type cross-entropy plus log1p of the raise residual in big blinds.
+
+    The v1 size term was BCE on u* = (to-lo)/(hi-lo). Here the legal window
+    is thousands of chips wide and the labeled raise is a few blinds above
+    the minimum, so a one-chip miss did not move that BCE. The optimum is
+    the same chip: raw = lo + sigmoid(z) * (hi-lo). The penalty is
+    log1p(|raw-target| / scale). Scale is the hand's own bb, not a statistic
+    fit on the split. Decode is still floor(raw+0.5) inside [lo, hi].
+    """
+    masked = type_logits.masked_fill(~batch["mask"], MASKED_LOGIT)
+    loss_type = torch.nn.functional.cross_entropy(masked, batch["type_index"])
+    size_row = batch["size_row"]
+    if bool(size_row.any()):
+        unit = torch.sigmoid(size_logit.squeeze(-1))
+        width = (batch["hi"] - batch["lo"]).clamp_min(0)
+        raw = batch["lo"] + unit * width
+        target = batch["lo"] + batch["u_star"] * width
+        hand_scale = batch["scale"].clamp_min(1e-6)
+        residual_bb = (raw - target).abs() / hand_scale
+        loss_size = torch.log1p(residual_bb)[size_row].mean()
+    else:
+        loss_size = type_logits.new_zeros(())
+    return loss_type + loss_size, loss_type, loss_size
 
 
 def batch_loss(
@@ -174,17 +209,8 @@ def batch_loss(
     size_logit: torch.Tensor,
     batch: dict[str, torch.Tensor],
 ) -> torch.Tensor:
-    masked = type_logits.masked_fill(~batch["mask"], MASKED_LOGIT)
-    loss_type = torch.nn.functional.cross_entropy(masked, batch["type_index"])
-    size_row = batch["size_row"]
-    if bool(size_row.any()):
-        loss_size = torch.nn.functional.binary_cross_entropy_with_logits(
-            size_logit.squeeze(-1)[size_row],
-            batch["u_star"][size_row],
-        )
-    else:
-        loss_size = type_logits.new_zeros(())
-    return loss_type + loss_size
+    total, _loss_type, _loss_size = loss_terms(type_logits, size_logit, batch)
+    return total
 
 
 def decode_to(size_logit: torch.Tensor, lo: torch.Tensor, hi: torch.Tensor) -> torch.Tensor:

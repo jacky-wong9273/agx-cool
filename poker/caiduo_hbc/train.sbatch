@@ -29,13 +29,15 @@
 # not kill that process. It caps this process at 0.25 of the card, trains,
 # scores G1 and G2, and scores G3 once only after G2 passes. The gradient
 # ceiling is 30 minutes. The cu124 install stays inside the two-hour job.
-# Checkpoints go to $HOME/caiduo-hbc, outside this git tree. Do not share
-# the 4080 with tank. Submit when the card is not already running tank.
+# Checkpoints go to $HOME/caiduo-hbc/runs/size-bb-v2, outside this git tree.
+# Do not point CAIDUO_RUN at runs/first-fit: that directory already started
+# the v1 gradient, and the fit refuses to continue it. Do not share the
+# 4080 with tank. Submit when the card is not already running tank.
 #
 # Tell the system the resources you need. Time and cpus can change. The
 # partition and the conda lines cannot.
 #SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=02:00:00 --mail-type=ALL
-#SBATCH --job-name=caiduo-hbc
+#SBATCH --job-name=caiduo-hbc-v2
 #SBATCH --output=runs/slurm/%x-%j.out
 #SBATCH --error=runs/slurm/%x-%j.err
 
@@ -55,7 +57,7 @@ export PYTHONPATH="$HOME/poker${PYTHONPATH:+:$PYTHONPATH}"
 . "$HOME/poker/poker/caiduo_hbc/deps.sh"
 
 DATA="${CAIDUO_DATA:-$HOME/caiduo-hbc/data}"
-RUN="${CAIDUO_RUN:-$HOME/caiduo-hbc/runs/first-fit}"
+RUN="${CAIDUO_RUN:-$HOME/caiduo-hbc/runs/size-bb-v2}"
 mkdir -p "$DATA" "$RUN"
 
 python -m poker.caiduo_hbc fetch --data-dir "$DATA"

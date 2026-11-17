@@ -4,17 +4,21 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import torch
+
 from poker.caiduo_hbc.errors import RecipeError
 from poker.caiduo_hbc.fetch import main, sealed_data_dir, stage_job, stage_sealed
-from poker.caiduo_hbc.protocol import file_for, load_protocol
+from poker.caiduo_hbc.model import decode_to
+from poker.caiduo_hbc.protocol import file_for, jobs_by_role, load_protocol
 from poker.caiduo_hbc.replay import load_replay
-from poker.caiduo_hbc.schema import file_sha256
+from poker.caiduo_hbc.schema import file_sha256, parse_examples
 from poker.caiduo_hbc.sealed import KEY_ENV, ORIGINAL4, ORIGINAL4_ROWS
 
 MANIFEST = (
@@ -258,6 +262,46 @@ class ReplayKeyTests(unittest.TestCase):
                 os.environ.pop(KEY_ENV, None)
             else:
                 os.environ[KEY_ENV] = saved
+
+
+class InnerSizeRoundtripTests(unittest.TestCase):
+    def test_inner_raise_targets_decode_and_the_window_is_wide(self) -> None:
+        doc = load_protocol()
+        root = sealed_data_dir()
+        sized = 0
+        unsized = 0
+        small_u = 0
+        widths = []
+        for job in jobs_by_role(doc, "inner"):
+            examples, _report = parse_examples(root / file_for(job), job, False)
+            for example in examples:
+                if not example["size_row"]:
+                    unsized += 1
+                    continue
+                sized += 1
+                u = float(example["u_star"])
+                if u <= 0.05:
+                    small_u += 1
+                widths.append(float(example["hi"]) - float(example["lo"]))
+                if u <= 0.0:
+                    logit = -80.0
+                elif u >= 1.0:
+                    logit = 80.0
+                else:
+                    logit = math.log(u / (1.0 - u))
+                got = int(
+                    decode_to(
+                        torch.tensor([[logit]], dtype=torch.float32),
+                        torch.tensor([float(example["lo"])]),
+                        torch.tensor([float(example["hi"])]),
+                    )
+                )
+                self.assertEqual(got, example["requested_to"])
+        self.assertEqual(sized, 1818)
+        self.assertEqual(unsized, 2059)
+        self.assertGreaterEqual(small_u, sized // 2)
+        widths.sort()
+        self.assertGreater(widths[len(widths) // 2], 5000)
 
 
 if __name__ == "__main__":
