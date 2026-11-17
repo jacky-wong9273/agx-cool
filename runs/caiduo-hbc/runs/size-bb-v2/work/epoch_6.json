@@ -1,0 +1,1 @@
+{"epoch": 6, "steps": 54, "loss_mean": 1.479382868166323, "loss_type_mean": 0.7614229619503021, "loss_size_mean": 0.717959913942549, "stopped": null, "completed": true, "batch": 256, "decisions": 13658, "parameter_count": 77415, "determinism": [], "learning_rate": 0.00028919722489394124}

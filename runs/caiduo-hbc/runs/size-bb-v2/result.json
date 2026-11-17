@@ -1,0 +1,16 @@
+{
+  "paradigm_id": "caiduo-hbc-line-v2",
+  "parent_paradigm_id": "caiduo-hbc-line-v1",
+  "seed": 20261114,
+  "parameter_count": 77415,
+  "recent_flag": false,
+  "steps": 540,
+  "stopped": "patience",
+  "best_epoch": 8,
+  "g1": false,
+  "g2": false,
+  "g3": null,
+  "g3_scored": false,
+  "no_tip": true,
+  "note": "G2 did not earn the holdout look"
+}

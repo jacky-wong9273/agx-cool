@@ -1,0 +1,35 @@
+{
+  "pass": true,
+  "files": 54,
+  "rows": {
+    "train": 13658,
+    "inner": 3877,
+    "holdout": 7838
+  },
+  "parsed_rows": {
+    "train": 13658,
+    "inner": 3877
+  },
+  "original4_rows": 1813,
+  "label_illegal": 0,
+  "recent_flag": false,
+  "recent": {
+    "rotation-boundary": 435,
+    "dropped-keys": 17100
+  },
+  "recent_key_sets": [
+    [
+      "board",
+      "hand",
+      "shown",
+      "winners"
+    ]
+  ],
+  "rules_obs": {
+    "rsi-poker-4.0": 17535
+  },
+  "chair_eq_train_inner": 2936,
+  "holdout_decisions_parsed": 0,
+  "paradigm_id": "caiduo-hbc-line-v1",
+  "manifest_sha256": "1c22184fadb49eedf06930a9300d7e2a03d026ea49da6e80cac4260094eb8f70"
+}

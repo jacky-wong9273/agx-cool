@@ -1,0 +1,54 @@
+{
+  "n": 13658,
+  "exact_requested_n": 5428,
+  "exact_requested": "5428/13658",
+  "exact_requested_rate": 0.39742275589398157,
+  "type_requested_n": 10973,
+  "type_requested": "10973/13658",
+  "type_requested_rate": 0.8034119197539903,
+  "exact_applied_n": 5097,
+  "exact_applied": "5097/13658",
+  "type_applied_n": 10655,
+  "type_applied": "10655/13658",
+  "legality_faults": 0,
+  "postflop_n": 5695,
+  "postflop_exact_n": 893,
+  "postflop_exact_rate": 0.15680421422300264,
+  "both_raise_n": 5556,
+  "both_raise_exact_n": 11,
+  "both_raise_exact_rate": 0.0019798416126709864,
+  "both_raise_abs_gap": 175.10151187904967,
+  "both_raise_size_gap": {
+    "n": 5556,
+    "0": 11,
+    "1_10": 253,
+    "11_50": 1530,
+    "51_200": 2228,
+    "gt_200": 1534
+  },
+  "by_street": {
+    "preflop": {
+      "n": 7963,
+      "exact": "4535/7963",
+      "type": "6522/7963"
+    },
+    "flop": {
+      "n": 3196,
+      "exact": "503/3196",
+      "type": "2296/3196"
+    },
+    "turn": {
+      "n": 1632,
+      "exact": "247/1632",
+      "type": "1398/1632"
+    },
+    "river": {
+      "n": 867,
+      "exact": "143/867",
+      "type": "757/867"
+    }
+  },
+  "role": "train",
+  "epoch": 18,
+  "parameter_count": 77415
+}
