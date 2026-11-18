@@ -86,7 +86,9 @@ class LineNet(nn.Module):
         trunk = torch.cat([static, hidden], dim=-1)
         trunk = self.drop(torch.nn.functional.gelu(self.fc1(trunk)))
         trunk = self.drop(torch.nn.functional.gelu(self.fc2(trunk)))
-        return self.type_head(trunk), self.size_head(trunk)
+        # The size head is a big-blind offset. Detach so its loss trains
+        # size_head and does not enter the shared trunk or the type head.
+        return self.type_head(trunk), self.size_head(trunk.detach())
 
 
 def parameter_count(module: nn.Module) -> int:
@@ -174,31 +176,41 @@ def collate(examples: list[dict], recent_flag: bool, device: torch.device) -> di
     }
 
 
+def bb_offset_raw(offset_bb: torch.Tensor, lo: torch.Tensor, scale: torch.Tensor) -> torch.Tensor:
+    """Chips before rounding. `offset_bb` is linear in big blinds, not a fraction of [lo, hi]."""
+    return lo + offset_bb * scale
+
+
 def loss_terms(
     type_logits: torch.Tensor,
-    size_logit: torch.Tensor,
+    size_offset: torch.Tensor,
     batch: dict[str, torch.Tensor],
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-    """Type cross-entropy plus log1p of the raise residual in big blinds.
+    """Type cross-entropy plus the absolute big-blind offset on bet/raise rows.
 
-    The v1 size term was BCE on u* = (to-lo)/(hi-lo). Here the legal window
-    is thousands of chips wide and the labeled raise is a few blinds above
-    the minimum, so a one-chip miss did not move that BCE. The optimum is
-    the same chip: raw = lo + sigmoid(z) * (hi-lo). The penalty is
-    log1p(|raw-target| / scale). Scale is the hand's own bb, not a statistic
-    fit on the split. Decode is still floor(raw+0.5) inside [lo, hi].
+    v2 predicted `lo + sigmoid(z) * (hi - lo)` and penalized
+    `log1p(|raw - target| / scale)`. On this corpus the legal window is
+    about 95 bb wide and the labeled raise sits near the minimum, so that
+    sigmoid's jacobian at the mode was a fraction of a blind per logit.
+    Here the size head output is the offset in big blinds:
+    `raw = lo + offset_bb * scale`. The penalty is the mean of
+    `|offset_bb - target_offset_bb|`, which is `|raw - target| / scale`
+    without `log1p`. Scale is the hand's own bb, not a statistic fit on
+    the split. An empty size batch contributes 0. Decode is
+    `floor(raw + 0.5)` clamped to [lo, hi]. The trunk detach lives in
+    `LineNet.forward`, so this term does not train the shared trunk.
     """
     masked = type_logits.masked_fill(~batch["mask"], MASKED_LOGIT)
     loss_type = torch.nn.functional.cross_entropy(masked, batch["type_index"])
     size_row = batch["size_row"]
     if bool(size_row.any()):
-        unit = torch.sigmoid(size_logit.squeeze(-1))
+        offset_bb = size_offset.squeeze(-1)
         width = (batch["hi"] - batch["lo"]).clamp_min(0)
-        raw = batch["lo"] + unit * width
-        target = batch["lo"] + batch["u_star"] * width
         hand_scale = batch["scale"].clamp_min(1e-6)
+        raw = bb_offset_raw(offset_bb, batch["lo"], hand_scale)
+        target = batch["lo"] + batch["u_star"] * width
         residual_bb = (raw - target).abs() / hand_scale
-        loss_size = torch.log1p(residual_bb)[size_row].mean()
+        loss_size = residual_bb[size_row].mean()
     else:
         loss_size = type_logits.new_zeros(())
     return loss_type + loss_size, loss_type, loss_size
@@ -206,31 +218,36 @@ def loss_terms(
 
 def batch_loss(
     type_logits: torch.Tensor,
-    size_logit: torch.Tensor,
+    size_offset: torch.Tensor,
     batch: dict[str, torch.Tensor],
 ) -> torch.Tensor:
-    total, _loss_type, _loss_size = loss_terms(type_logits, size_logit, batch)
+    total, _loss_type, _loss_size = loss_terms(type_logits, size_offset, batch)
     return total
 
 
-def decode_to(size_logit: torch.Tensor, lo: torch.Tensor, hi: torch.Tensor) -> torch.Tensor:
-    """Integer `to` in [lo, hi]. Half-up via floor(raw + 0.5), then clamped."""
-    unit = torch.sigmoid(size_logit.squeeze(-1))
-    raw = lo + unit * (hi - lo)
+def decode_to(
+    size_offset: torch.Tensor,
+    lo: torch.Tensor,
+    hi: torch.Tensor,
+    scale: torch.Tensor,
+) -> torch.Tensor:
+    """Integer `to` in [lo, hi]. Offset 0 is `lo`. Half-up via floor(raw + 0.5)."""
+    raw = bb_offset_raw(size_offset.squeeze(-1), lo, scale)
     chips = torch.floor(raw + 0.5)
     return torch.minimum(hi, torch.maximum(lo, chips)).to(torch.long)
 
 
 def decode_actions(
     type_logits: torch.Tensor,
-    size_logit: torch.Tensor,
+    size_offset: torch.Tensor,
     mask: torch.Tensor,
     lo: torch.Tensor,
     hi: torch.Tensor,
+    scale: torch.Tensor,
 ) -> list[dict]:
     masked = type_logits.masked_fill(~mask, MASKED_LOGIT)
     choice = masked.argmax(dim=-1)
-    sizes = decode_to(size_logit, lo, hi)
+    sizes = decode_to(size_offset, lo, hi, scale)
     actions = []
     for index in range(choice.shape[0]):
         typ = TYPES[int(choice[index])]

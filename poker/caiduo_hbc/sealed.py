@@ -6,12 +6,19 @@ The JSON is the protocol. A mismatch aborts; it does not retune the fit.
 
 from __future__ import annotations
 
-# The job list, split, and bars stay in the v1 file. This trainer is v2:
-# the same net and the same gates, with a chip-scale size loss.
+# The job list, split, and bars stay in the v1 file. v2 is the finished
+# log1p run and is not the trainer this process loads. This trainer is v3:
+# the same net and the same gates, with a big-blind offset size head whose
+# loss does not enter the trunk.
 LINE_V1_ID = "caiduo-hbc-line-v1"
-PARADIGM_ID = "caiduo-hbc-line-v2"
+LINE_V2_ID = "caiduo-hbc-line-v2"
+PARADIGM_ID = "caiduo-hbc-line-v3"
 PROTOCOL_SHA256 = "1c22184fadb49eedf06930a9300d7e2a03d026ea49da6e80cac4260094eb8f70"
 V2_PROTOCOL_SHA256 = "ad481220c3a837d7d94cb575534f07d5777ca9fd5ba3d172ee22ee67eb8f88e3"
+V3_PROTOCOL_SHA256 = "fab0a3f77585b5220493fdb7cac05dd5390414d585511b9ab196240c20b71d4f"
+DEFAULT_RUN_DIR = "$HOME/caiduo-hbc/runs/size-bb-offset-stopgrad"
+REFUSED_RUN_DIR_NAMES = ("first-fit", "size-bb-v2")
+SIZE_LOSS_NAME = "mean_abs_bb_offset"
 
 SEED = 20261114
 LR_EPOCH_1 = 3e-4

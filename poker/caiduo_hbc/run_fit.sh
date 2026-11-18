@@ -15,7 +15,7 @@ export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
 . "$ROOT/poker/caiduo_hbc/deps.sh"
 
 DATA="${CAIDUO_DATA:-$HOME/caiduo-hbc/data}"
-RUN="${CAIDUO_RUN:-$HOME/caiduo-hbc/runs/size-bb-v2}"
+RUN="${CAIDUO_RUN:-$HOME/caiduo-hbc/runs/size-bb-offset-stopgrad}"
 mkdir -p "$DATA" "$RUN"
 
 python -m poker.caiduo_hbc fetch --data-dir "$DATA"

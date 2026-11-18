@@ -52,3 +52,7 @@ Shipping runscript: `poker/runscript.js` · branch policy: develop on `dev`, shi
 | v0 | main templates | — | Official example_code |
 
 Update this file whenever the shipping algorithm’s intent changes. Keep tank and poker models separate — never merge them.
+
+## Not the shipping model
+
+`caiduo-hbc-line-v3` is an unmerged measurement of 財多身子弱. The size head predicts an offset in big blinds, and that loss does not enter the shared trunk. The default run directory is `$HOME/caiduo-hbc/runs/size-bb-offset-stopgrad`. The sbatch is `poker/caiduo_hbc/train.sbatch`. The bars are unchanged (G2 still 2714/3877 exact, 3296/3877 type, 763/1694 postflop, and 515/1029 both-raise at the v2 best denominator). v1 reached inner exact 1583/3877 and type 2921/3877. v2 job 141271 reached inner exact 1341/3877. This file does not change `poker/runscript.js`, does not post a tip, and does not start a GPU job. The note is `docs/poker/traces/2026-11-18_caiduo_hbc_bb_offset/why.md`. Base commit `98376dbd956a1fd1269585df31adac258dc09eaa`.
