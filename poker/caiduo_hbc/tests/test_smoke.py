@@ -16,7 +16,7 @@ import torch
 from poker.caiduo_hbc.errors import RecipeError
 from poker.caiduo_hbc.examples import load_manifest
 from poker.caiduo_hbc.fetch import retry_delay, training_url
-from poker.caiduo_hbc.fit import consider_epoch, open_holdout
+from poker.caiduo_hbc.fit import assert_new_run_dir, consider_epoch, open_holdout
 from poker.caiduo_hbc.g0 import execute_g0, scan_files
 from poker.caiduo_hbc.metrics import epoch_log, g1_pass, g2_pass, g3_pass, summarize
 from poker.caiduo_hbc.model import (
@@ -63,6 +63,8 @@ from poker.caiduo_hbc.sealed import (
     PROTOCOL_SHA256,
     STATIC_WIDTH,
     TRAIN_ROWS,
+    V2_PROTOCOL_SHA256,
+    V3_PROTOCOL_SHA256,
 )
 from poker.caiduo_hbc.train_epoch import build_optimizer, run_epoch
 
@@ -231,8 +233,10 @@ class ProtocolTests(unittest.TestCase):
         doc = load_protocol()
         self.assertEqual(doc["_sha256"], PROTOCOL_SHA256)
         self.assertEqual(doc["paradigm_id"], "caiduo-hbc-line-v1")
-        self.assertEqual(doc["trainer_paradigm_id"], "caiduo-hbc-line-v2")
-        self.assertEqual(doc["_trainer_sha256"], "ad481220c3a837d7d94cb575534f07d5777ca9fd5ba3d172ee22ee67eb8f88e3")
+        self.assertEqual(doc["trainer_paradigm_id"], "caiduo-hbc-line-v3")
+        self.assertEqual(doc["_trainer_sha256"], V3_PROTOCOL_SHA256)
+        v2 = repo_root() / "docs/poker/traces/2026-11-17_caiduo_hbc_size.json"
+        self.assertEqual(hashlib.sha256(v2.read_bytes()).hexdigest(), V2_PROTOCOL_SHA256)
         roles = {}
         for job in doc["jobs"]:
             roles[job["role"]] = roles.get(job["role"], 0) + 1
@@ -256,6 +260,19 @@ class ProtocolTests(unittest.TestCase):
         trace = repo_root() / "docs/poker/traces/2026-11-14_caiduo_hbc_line.md"
         self.assertEqual(hashlib.sha256(note.read_bytes()).hexdigest(), doc["prose"]["model_note_sha256"])
         self.assertEqual(hashlib.sha256(trace.read_bytes()).hexdigest(), doc["prose"]["trace_note_sha256"])
+        folder = repo_root() / "docs/poker/traces/2026-11-18_caiduo_hbc_bb_offset"
+        measurement = json.loads((folder / "measurement.json").read_bytes())
+        self.assertEqual(
+            hashlib.sha256((folder / "why.md").read_bytes()).hexdigest(),
+            measurement["prose"]["why_sha256"],
+        )
+        self.assertEqual(
+            hashlib.sha256((folder / "what.md").read_bytes()).hexdigest(),
+            measurement["prose"]["what_sha256"],
+        )
+        self.assertEqual(measurement["run_dir"], "$HOME/caiduo-hbc/runs/size-bb-offset-stopgrad")
+        self.assertFalse(measurement["claims_g2_pass"])
+        self.assertTrue(measurement["loss"]["stop_grad_into_trunk"])
 
 
 class ModelTests(unittest.TestCase):
@@ -299,14 +316,20 @@ class ModelTests(unittest.TestCase):
         self.assertGreater(len(decay), 0)
         self.assertGreater(len(plain), 0)
 
-    def test_size_decode_is_half_up_and_clamped(self) -> None:
-        half = decode_to(torch.zeros(1, 1), torch.tensor([100.0]), torch.tensor([200.0]))
-        self.assertEqual(int(half), 150)
-        logit = torch.log(torch.tensor([[0.25 / 0.75]]))
-        half_up = decode_to(logit, torch.tensor([0.0]), torch.tensor([10.0]))
+    def test_size_decode_is_bb_offset_half_up_and_clamped(self) -> None:
+        scale = torch.tensor([100.0])
+        minimum = decode_to(torch.zeros(1, 1), torch.tensor([100.0]), torch.tensor([200.0]), scale)
+        self.assertEqual(int(minimum), 100)
+        one_bb = decode_to(torch.tensor([[1.0]]), torch.tensor([200.0]), torch.tensor([9999.0]), scale)
+        self.assertEqual(int(one_bb), 300)
+        half_up = decode_to(torch.tensor([[0.025]]), torch.tensor([0.0]), torch.tensor([10.0]), scale)
         self.assertEqual(int(half_up), 3)
-        top = decode_to(torch.tensor([[80.0]]), torch.tensor([200.0]), torch.tensor([999.0]))
+        below = decode_to(torch.tensor([[0.024]]), torch.tensor([0.0]), torch.tensor([10.0]), scale)
+        self.assertEqual(int(below), 2)
+        top = decode_to(torch.tensor([[80.0]]), torch.tensor([200.0]), torch.tensor([999.0]), scale)
         self.assertEqual(int(top), 999)
+        low = decode_to(torch.tensor([[-3.0]]), torch.tensor([200.0]), torch.tensor([999.0]), scale)
+        self.assertEqual(int(low), 200)
 
     def test_masked_type_is_not_chosen(self) -> None:
         logits = torch.tensor([[0.0, 0.0, 0.0, 0.0, 0.0, 5.0]])
@@ -319,6 +342,7 @@ class ModelTests(unittest.TestCase):
             mask,
             torch.zeros(1),
             torch.tensor([10.0]),
+            torch.tensor([100.0]),
         )[0]
         self.assertEqual(action["type"], "fold")
         self.assertIsNone(action["to"])
@@ -332,7 +356,7 @@ class ModelTests(unittest.TestCase):
         expected = torch.nn.functional.cross_entropy(logits, batch["type_index"])
         self.assertTrue(torch.allclose(loss, expected))
 
-    def test_size_loss_counts_chips_in_big_blinds(self) -> None:
+    def test_size_loss_is_absolute_bb_offset(self) -> None:
         lo, hi, scale, to = 200.0, 9999.0, 100.0, 400.0
         width = hi - lo
         example = _dummy(size_row=True)
@@ -343,28 +367,60 @@ class ModelTests(unittest.TestCase):
         batch = collate([example], False, torch.device("cpu"))
         type_logits = torch.zeros(1, 6)
 
-        def logit_for(chip: float) -> torch.Tensor:
-            unit = min(max((chip - lo) / width, 1e-6), 1.0 - 1e-6)
-            return torch.tensor([[math.log(unit / (1.0 - unit))]], dtype=torch.float32)
+        def offset_for(chip: float) -> torch.Tensor:
+            return torch.tensor([[(chip - lo) / scale]], dtype=torch.float32)
 
-        _total, _type, on_target = loss_terms(type_logits, logit_for(to), batch)
-        _total, _type, off_one = loss_terms(type_logits, logit_for(to + 1), batch)
-        _total, _type, off_hundred = loss_terms(type_logits, logit_for(to + 100), batch)
-        self.assertLess(float(on_target), 1e-3)
-        self.assertGreater(float(off_one), 0.005)
-        self.assertLess(float(off_one), 0.02)
-        self.assertAlmostEqual(float(off_hundred), math.log1p(1.0), places=3)
+        _total, _type, on_target = loss_terms(type_logits, offset_for(to), batch)
+        _total, _type, off_one = loss_terms(type_logits, offset_for(to + 1), batch)
+        _total, _type, off_hundred = loss_terms(type_logits, offset_for(to + 100), batch)
+        self.assertLess(float(on_target), 1e-6)
+        self.assertAlmostEqual(float(off_one), 0.01, places=6)
+        self.assertAlmostEqual(float(off_hundred), 1.0, places=6)
+        self.assertNotAlmostEqual(float(off_hundred), math.log1p(1.0), places=3)
 
-        z = logit_for(to + 50).requires_grad_(True)
+        z = offset_for(to + 50).requires_grad_(True)
         _total, _type, size = loss_terms(type_logits, z, batch)
         size.backward()
-        bce_z = z.detach().clone().requires_grad_(True)
-        bce = torch.nn.functional.binary_cross_entropy_with_logits(
-            bce_z.squeeze(-1),
-            batch["u_star"],
+        self.assertAlmostEqual(float(z.grad), 1.0, places=5)
+
+    def test_size_loss_does_not_enter_the_trunk(self) -> None:
+        torch.manual_seed(20261114)
+        model = LineNet(False).float().train()
+        with torch.no_grad():
+            model.size_head.weight.zero_()
+            model.size_head.bias.fill_(4.0)
+        example = _dummy(size_row=True, type_index=4)
+        batch = collate([example], False, torch.device("cpu"))
+        type_logits, size_offset = model(
+            batch["type_idx"],
+            batch["street_idx"],
+            batch["pos_idx"],
+            batch["self_bit"],
+            batch["size_frac"],
+            batch["recent_bit"],
+            batch["lengths"],
+            batch["static"],
         )
-        bce.backward()
-        self.assertGreater(abs(float(z.grad)), 20.0 * abs(float(bce_z.grad)))
+        loss, loss_type, loss_size = loss_terms(type_logits, size_offset, batch)
+        self.assertAlmostEqual(float(loss_size.detach()), 3.5, places=5)
+        model.zero_grad(set_to_none=True)
+        loss_type.backward(retain_graph=True)
+        trunk_from_type = model.fc1.weight.grad.detach().clone()
+        self.assertGreater(float(trunk_from_type.abs().sum()), 0.0)
+        self.assertIsNone(model.size_head.weight.grad)
+        model.zero_grad(set_to_none=True)
+        loss_size.backward(retain_graph=True)
+        self.assertIsNone(model.fc1.weight.grad)
+        self.assertIsNone(model.fc2.weight.grad)
+        self.assertIsNone(model.gru.weight_hh_l0.grad)
+        self.assertIsNone(model.proj.weight.grad)
+        self.assertIsNone(model.type_head.weight.grad)
+        self.assertIsNotNone(model.size_head.bias.grad)
+        self.assertAlmostEqual(float(model.size_head.bias.grad), 1.0, places=5)
+        model.zero_grad(set_to_none=True)
+        loss.backward()
+        self.assertTrue(torch.allclose(model.fc1.weight.grad, trunk_from_type))
+        self.assertAlmostEqual(float(model.size_head.bias.grad), 1.0, places=5)
 
     def test_epoch_log_prints_the_g2_clauses(self) -> None:
         trained = {
@@ -397,7 +453,7 @@ class ModelTests(unittest.TestCase):
 
     def test_overlay_rejects_a_lowered_gate(self) -> None:
         overlay = json.loads(
-            (repo_root() / "docs/poker/traces/2026-11-17_caiduo_hbc_size.json").read_text()
+            (repo_root() / "docs/poker/traces/2026-11-18_caiduo_hbc_bb_offset/measurement.json").read_text()
         )
         overlay["gates"]["g2_exact_requested_min"] = 0.5
         with self.assertRaises(RecipeError):
@@ -639,6 +695,17 @@ class IsolationTests(unittest.TestCase):
                 assert_isolated_dir(Path(tmp) / "poker" / "v10" / "runs" / "x", "data dir")
             kept = assert_isolated_dir(Path(tmp) / "caiduo-hbc" / "runs", "run dir")
             self.assertTrue(str(kept).startswith(tmp))
+            for name in ("first-fit", "size-bb-v2"):
+                refused = Path(tmp) / "caiduo-hbc" / "runs" / name
+                refused.mkdir(parents=True)
+                with self.assertRaises(RecipeError):
+                    assert_new_run_dir(refused)
+            fresh = Path(tmp) / "caiduo-hbc" / "runs" / "size-bb-offset-stopgrad"
+            fresh.mkdir()
+            self.assertEqual(assert_new_run_dir(fresh).name, "size-bb-offset-stopgrad")
+            (fresh / "gradient_started.json").write_text("{}\n")
+            with self.assertRaises(RecipeError):
+                assert_new_run_dir(fresh)
         saved = os.environ.get("agx_cool_api_key")
         os.environ["agx_cool_api_key"] = "unit-test-key-not-real"
         try:
@@ -867,8 +934,14 @@ class EntrypointTests(unittest.TestCase):
         self.assertIn("poker/caiduo_hbc/data", sbatch)
         self.assertIn('DATA="${CAIDUO_DATA:-$HOME/caiduo-hbc/data}"', sbatch)
         self.assertIn('DATA="${CAIDUO_DATA:-$HOME/caiduo-hbc/data}"', script)
-        self.assertIn('RUN="${CAIDUO_RUN:-$HOME/caiduo-hbc/runs/size-bb-v2}"', sbatch)
-        self.assertIn('RUN="${CAIDUO_RUN:-$HOME/caiduo-hbc/runs/size-bb-v2}"', script)
+        run_line = 'RUN="${CAIDUO_RUN:-$HOME/caiduo-hbc/runs/size-bb-offset-stopgrad}"'
+        self.assertIn(run_line, sbatch)
+        self.assertIn(run_line, script)
+        for text in (sbatch, script):
+            for line in text.splitlines():
+                if line.startswith("RUN="):
+                    self.assertNotIn("first-fit", line)
+                    self.assertNotIn("size-bb-v2", line)
         deps_at = sbatch.index('. "$HOME/poker/poker/caiduo_hbc/deps.sh"')
         self.assertLess(sbatch.index("conda activate base"), sbatch.index('cd "$HOME/poker"'))
         self.assertLess(deps_at, sbatch.index("python -m poker.caiduo_hbc fetch"))

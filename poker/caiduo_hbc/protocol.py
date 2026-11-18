@@ -13,6 +13,7 @@ from pathlib import Path
 
 from poker.caiduo_hbc.errors import RecipeError
 from poker.caiduo_hbc.sealed import (
+    DEFAULT_RUN_DIR,
     G1_EXACT,
     G2_BOTH_RAISE,
     G2_EXACT,
@@ -29,6 +30,7 @@ from poker.caiduo_hbc.sealed import (
     INNER_JOBS_IDS,
     INNER_ROWS,
     LINE_V1_ID,
+    LINE_V2_ID,
     MAX_EPOCHS,
     MEMORY_FRACTION,
     ORIGINAL4,
@@ -37,8 +39,11 @@ from poker.caiduo_hbc.sealed import (
     PARAM_COUNT_WITHOUT_RECENT,
     PATIENCE_EPOCHS,
     PROTOCOL_SHA256,
+    REFUSED_RUN_DIR_NAMES,
     SEED,
+    SIZE_LOSS_NAME,
     V2_PROTOCOL_SHA256,
+    V3_PROTOCOL_SHA256,
     TRAIN_JOBS,
     TRAIN_ROWS,
     WALL_SECONDS,
@@ -57,6 +62,14 @@ V2_PROTOCOL_PATH = (
     / "poker"
     / "traces"
     / "2026-11-17_caiduo_hbc_size.json"
+)
+V3_PROTOCOL_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "docs"
+    / "poker"
+    / "traces"
+    / "2026-11-18_caiduo_hbc_bb_offset"
+    / "measurement.json"
 )
 
 
@@ -165,14 +178,20 @@ def assert_knobs(doc: dict) -> None:
         raise RecipeError("paradigm no longer refuses a tip")
 
 
-def assert_overlay_body(doc: dict, parent_sha: str) -> None:
-    """The v2 file may change the size loss. It may not move the bars or the net."""
+def assert_overlay_body(doc: dict, sealed_sha: str) -> None:
+    """The v3 file may change the size map. It may not move the bars or the net."""
     if doc.get("paradigm_id") != PARADIGM_ID:
         raise RecipeError("trainer paradigm")
-    if doc.get("parent_paradigm_id") != LINE_V1_ID:
+    if doc.get("parent_paradigm_id") != LINE_V2_ID:
         raise RecipeError("parent paradigm")
-    if doc.get("parent_protocol_sha256") != parent_sha or parent_sha != PROTOCOL_SHA256:
+    if doc.get("parent_protocol_sha256") != V2_PROTOCOL_SHA256:
         raise RecipeError("parent protocol")
+    if doc.get("sealed_split_paradigm_id") != LINE_V1_ID:
+        raise RecipeError("sealed split paradigm")
+    if doc.get("sealed_split_sha256") != sealed_sha or sealed_sha != PROTOCOL_SHA256:
+        raise RecipeError("sealed split")
+    if doc.get("base_commit") != "98376dbd956a1fd1269585df31adac258dc09eaa":
+        raise RecipeError("base commit")
     gates = doc["gates"]
     if float(gates["g1_exact_requested_min"]) != G1_EXACT:
         raise RecipeError("g1")
@@ -195,14 +214,20 @@ def assert_overlay_body(doc: dict, parent_sha: str) -> None:
     if int(gates.get("legality_faults_max", 1)) != 0:
         raise RecipeError("legality")
     loss = doc["loss"]
-    if loss.get("name") != "log1p_chip_residual_over_scale":
+    if loss.get("name") != SIZE_LOSS_NAME:
         raise RecipeError("size loss")
     if float(loss.get("coefficient", 0)) != 1.0:
         raise RecipeError("size loss coefficient")
-    if loss.get("no_dataset_statistic") is not True or loss.get("decode_unchanged") is not True:
+    if loss.get("no_dataset_statistic") is not True:
         raise RecipeError("size loss scope")
-    if loss.get("v1_bce_removed") is not True:
-        raise RecipeError("v1 bce still mixed in")
+    if loss.get("stop_grad_into_trunk") is not True:
+        raise RecipeError("size stop-grad")
+    if loss.get("sigmoid_fraction_removed") is not True or loss.get("log1p_removed") is not True:
+        raise RecipeError("v2 size map still in the protocol")
+    if loss.get("v1_bce_removed") is not True or loss.get("softplus_not_used") is not True:
+        raise RecipeError("size map")
+    if "log1p" in str(loss.get("L_size", "")):
+        raise RecipeError("size loss still log1p")
     recipe = doc["recipe"]
     if int(recipe["max_epochs"]) != MAX_EPOCHS or int(recipe["patience_epochs"]) != PATIENCE_EPOCHS:
         raise RecipeError("schedule")
@@ -213,24 +238,28 @@ def assert_overlay_body(doc: dict, parent_sha: str) -> None:
         raise RecipeError("parameter count")
     if int(model["gru_hidden"]) != 64 or int(model["trunk_width"]) != 128:
         raise RecipeError("width")
-    if doc.get("run_dir") != "$HOME/caiduo-hbc/runs/size-bb-v2":
+    if doc.get("run_dir") != DEFAULT_RUN_DIR:
         raise RecipeError("run dir")
-    if doc.get("do_not_reuse_run_dir") != "$HOME/caiduo-hbc/runs/first-fit":
-        raise RecipeError("first-fit dir")
+    refused = doc.get("do_not_reuse_run_dirs")
+    expected = [f"$HOME/caiduo-hbc/runs/{name}" for name in REFUSED_RUN_DIR_NAMES]
+    if refused != expected:
+        raise RecipeError("refused run dirs")
     if doc.get("no_tip") is not True or doc.get("holdout_not_opened") is not True:
-        raise RecipeError("v2 scope")
+        raise RecipeError("v3 scope")
+    if doc.get("measurement_only") is not True or doc.get("claims_g2_pass") is not False:
+        raise RecipeError("this file is a measurement and does not claim a pass")
 
 
-def load_overlay(path: Path, parent_sha: str) -> dict:
+def load_overlay(path: Path, sealed_sha: str) -> dict:
     raw = path.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
-    if path.resolve() == V2_PROTOCOL_PATH.resolve() and digest != V2_PROTOCOL_SHA256:
+    if path.resolve() == V3_PROTOCOL_PATH.resolve() and digest != V3_PROTOCOL_SHA256:
         raise RecipeError(
-            "v2 protocol sha256 does not match the trainer lock "
-            f"(file {digest}, lock {V2_PROTOCOL_SHA256})"
+            "v3 protocol sha256 does not match the trainer lock "
+            f"(file {digest}, lock {V3_PROTOCOL_SHA256})"
         )
     doc = json.loads(raw)
-    assert_overlay_body(doc, parent_sha)
+    assert_overlay_body(doc, sealed_sha)
     doc["_sha256"] = digest
     doc["_path"] = str(path)
     return doc
@@ -238,6 +267,12 @@ def load_overlay(path: Path, parent_sha: str) -> dict:
 
 def load_protocol(path: Path | None = None) -> dict:
     protocol_path = Path(path) if path is not None else PROTOCOL_PATH
+    v2_digest = hashlib.sha256(V2_PROTOCOL_PATH.read_bytes()).hexdigest()
+    if v2_digest != V2_PROTOCOL_SHA256:
+        raise RecipeError(
+            "v2 protocol sha256 does not match the historical lock "
+            f"(file {v2_digest}, lock {V2_PROTOCOL_SHA256})"
+        )
     raw = protocol_path.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
     if digest != PROTOCOL_SHA256:
@@ -250,7 +285,7 @@ def load_protocol(path: Path | None = None) -> dict:
     assert_knobs(doc)
     doc["_sha256"] = digest
     doc["_path"] = str(protocol_path)
-    overlay = load_overlay(V2_PROTOCOL_PATH, digest)
+    overlay = load_overlay(V3_PROTOCOL_PATH, digest)
     doc["trainer_paradigm_id"] = overlay["paradigm_id"]
     doc["_trainer_sha256"] = overlay["_sha256"]
     return doc

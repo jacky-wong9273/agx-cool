@@ -100,7 +100,7 @@ def run_epoch(
         chosen = [examples[index] for index in order[start : start + BATCH_DECISIONS]]
         batch = collate(chosen, model.recent_flag, device)
         optimizer.zero_grad(set_to_none=True)
-        type_logits, size_logit = model(
+        type_logits, size_offset = model(
             batch["type_idx"],
             batch["street_idx"],
             batch["pos_idx"],
@@ -110,7 +110,7 @@ def run_epoch(
             batch["lengths"],
             batch["static"],
         )
-        loss, loss_type, loss_size = loss_terms(type_logits, size_logit, batch)
+        loss, loss_type, loss_size = loss_terms(type_logits, size_offset, batch)
         if run_dir is not None and not marked:
             started = mark_gradient(run_dir)
             deadline = started + WALL_SECONDS

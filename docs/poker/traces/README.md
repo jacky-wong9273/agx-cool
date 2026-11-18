@@ -39,3 +39,5 @@ Daily consolidate previously used `data/poker/` on `dev`. That path is retired f
 `2026-11-15_caiduo_hbc_sealed.md` vendors those 54 sealed projections into `poker/caiduo_hbc/data` so the locked sbatch can run with `agx_cool_api_key` unset. It does not start a GPU job and does not tip.
 
 `2026-11-17_caiduo_hbc_size.md` records the v1 first fit (best inner exact 1583/3877) and locks `caiduo-hbc-line-v2`: the same bars and the same net, with the size loss measured in big blinds. It does not start a GPU job, does not open the holdout, and does not tip.
+
+`2026-11-18_caiduo_hbc_bb_offset/why.md` is the measurement for `caiduo-hbc-line-v3`: a trainable big-blind offset size head, with the size loss stopped before the shared trunk, in a new run directory `$HOME/caiduo-hbc/runs/size-bb-offset-stopgrad`. The bars are unchanged. v2 job 141271 stayed at inner exact 1341/3877. This note does not claim a G2 pass, does not start a GPU job, does not open the holdout, and does not tip.

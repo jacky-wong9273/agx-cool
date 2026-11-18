@@ -40,10 +40,11 @@ from poker.caiduo_hbc.protocol import file_for, jobs_by_role, load_protocol
 from poker.caiduo_hbc.replay import check_jobs
 from poker.caiduo_hbc.sealed import (
     INNER_ROWS,
-    LINE_V1_ID,
+    LINE_V2_ID,
     MAX_EPOCHS,
     PARADIGM_ID,
     PATIENCE_EPOCHS,
+    REFUSED_RUN_DIR_NAMES,
     SEED,
     TRAIN_ROWS,
     WALL_SECONDS,
@@ -216,17 +217,28 @@ def open_holdout(g1_ok: bool, g2_ok: bool) -> bool:
     return bool(g1_ok and g2_ok)
 
 
-def run_fit(data_dir: Path, run_dir: Path, protocol_path: Path | None = None) -> dict:
-    assert_not_tank_branch()
-    assert_virtualenv()
-    data_dir = assert_isolated_dir(data_dir, "data dir")
+def assert_new_run_dir(run_dir: Path) -> Path:
+    """Refuse the two finished runs, then refuse a directory that already started."""
     run_dir = assert_isolated_dir(run_dir, "run dir")
+    if run_dir.name in REFUSED_RUN_DIR_NAMES:
+        raise RecipeError(
+            f"refusing {run_dir.name}: that directory already ran. "
+            "The default is $HOME/caiduo-hbc/runs/size-bb-offset-stopgrad."
+        )
     run_dir.mkdir(parents=True, exist_ok=True)
     if (run_dir / "gradient_started.json").exists() or (run_dir / "g3_started.json").exists():
         raise RecipeError(
             "this run directory already started a gradient or a holdout score. "
             "One seed only. Use a new directory."
         )
+    return run_dir
+
+
+def run_fit(data_dir: Path, run_dir: Path, protocol_path: Path | None = None) -> dict:
+    assert_not_tank_branch()
+    assert_virtualenv()
+    data_dir = assert_isolated_dir(data_dir, "data dir")
+    run_dir = assert_new_run_dir(run_dir)
     doc = load_protocol(protocol_path)
     # Copies the vendored sealed files into data_dir, then hashes them.
     # A missing file or a sha256 mismatch aborts. This does not fetch.
@@ -349,7 +361,7 @@ def _finish_gates(
 ) -> dict:
     result = {
         "paradigm_id": PARADIGM_ID,
-        "parent_paradigm_id": LINE_V1_ID,
+        "parent_paradigm_id": LINE_V2_ID,
         "seed": SEED,
         "parameter_count": count,
         "recent_flag": recent_flag,

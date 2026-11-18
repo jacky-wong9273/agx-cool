@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import os
 import tempfile
 import unittest
@@ -283,17 +282,15 @@ class InnerSizeRoundtripTests(unittest.TestCase):
                 if u <= 0.05:
                     small_u += 1
                 widths.append(float(example["hi"]) - float(example["lo"]))
-                if u <= 0.0:
-                    logit = -80.0
-                elif u >= 1.0:
-                    logit = 80.0
-                else:
-                    logit = math.log(u / (1.0 - u))
+                scale = float(example["scale"])
+                width = float(example["hi"]) - float(example["lo"])
+                offset = 0.0 if scale <= 0 else u * width / scale
                 got = int(
                     decode_to(
-                        torch.tensor([[logit]], dtype=torch.float32),
+                        torch.tensor([[offset]], dtype=torch.float32),
                         torch.tensor([float(example["lo"])]),
                         torch.tensor([float(example["hi"])]),
+                        torch.tensor([scale]),
                     )
                 )
                 self.assertEqual(got, example["requested_to"])

@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-18 — 財多身子弱 size measurement (not a tip, not a cycle)
+
+- **Why:** v2 job 141271 kept epoch 8 at inner exact 1341/3877, type 2367/3877, postflop 246/1694, both-raise 3/1029. That is worse exact than the v1 first fit at 1583/3877. The sigmoid over the chip window hid the min-raise, and the size term dominated the trunk gradient (about 11.8× the type term at epoch 8, dropout off). Jacky accepted a trainable big-blind offset and stop-grad of the size term into the trunk.
+- **What changed:** `caiduo-hbc-line-v3` in `poker/caiduo_hbc/`. Size is `lo + offset_bb * bb`. The size loss is the mean absolute offset in blinds and does not back-propagate into the trunk. Default run directory `$HOME/caiduo-hbc/runs/size-bb-offset-stopgrad`. Sbatch `poker/caiduo_hbc/train.sbatch`, still `#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4` and conda base. `poker/runscript.js` was not edited. No GPU job was submitted. `agx_cool_api_key` is not required and is not printed.
+- **Data-driven results:** Bars unchanged. G2 is still 2714/3877 exact, 3296/3877 type, 763/1694 postflop, and, at the v2 both-raise denominator, 515/1029. Recovering the 280 inner min-raises (0 chips above `minRaiseTo`) would not clear 515/1029. v1 type reached 2921/3877; the type bar is 3296/3877. Legality on both finished runs was 0. G1 false, G2 false, G3 null, `no_tip` true. This entry does not claim those bars pass. Live MAIN poker stays version 10. No tip.
+- **Traces:** `docs/poker/traces/2026-11-18_caiduo_hbc_bb_offset/`. Base `98376dbd956a1fd1269585df31adac258dc09eaa`. PR #226 is evidence and is not the parent.
+
 ### 2026-11-13 08:00 HKT — read-only snapshot (no tip)
 
 - **Why:** This cycle watches MAIN v10. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is verifiably live on MAIN. v11 is not live. A draft or TEST-only v11 is not activation.

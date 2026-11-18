@@ -35,7 +35,7 @@ def predict(model: LineNet, examples: list[dict], device: torch.device) -> list[
         for start in range(0, len(examples), BATCH_DECISIONS):
             chosen = examples[start : start + BATCH_DECISIONS]
             batch = collate(chosen, model.recent_flag, device)
-            type_logits, size_logit = model(
+            type_logits, size_offset = model(
                 batch["type_idx"],
                 batch["street_idx"],
                 batch["pos_idx"],
@@ -46,7 +46,14 @@ def predict(model: LineNet, examples: list[dict], device: torch.device) -> list[
                 batch["static"],
             )
             predictions.extend(
-                decode_actions(type_logits, size_logit, batch["mask"], batch["lo"], batch["hi"])
+                decode_actions(
+                    type_logits,
+                    size_offset,
+                    batch["mask"],
+                    batch["lo"],
+                    batch["hi"],
+                    batch["scale"],
+                )
             )
     return predictions
 
