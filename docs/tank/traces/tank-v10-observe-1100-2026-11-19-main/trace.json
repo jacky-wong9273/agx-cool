@@ -139,5 +139,5 @@
   "poker_posted": false,
   "locked_candidates_overwritten": false,
   "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
-  "submission": "pending until the receipt PR number exists; notes will be that number only"
+  "submission": "posted to MAIN after PR 229 existed; notes were 229 only; platform version 10 is in tip.json"
 }

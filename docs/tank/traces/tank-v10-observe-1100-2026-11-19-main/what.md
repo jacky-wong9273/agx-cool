@@ -16,6 +16,10 @@ The attached export was copied byte for byte. It was not regenerated.
 
 The artifact directory is `docs/tank/traces/tank-v10-observe-1100-2026-11-19-main/`. It is separate from the TEST receipt path `docs/tank/traces/tank-v10-observe-1100-2026-11-19/` on PR 228. This branch starts at `bf7f57c370a27b06306fcccabb8b688919493db5` and does not contain that TEST path.
 
-The post uses `POST /api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submissions` with the source read from `tank/runscript.js`. The key is `agx_cool_api_key`, passed as `AGX_COOL_API_KEY`. The TEST key `agx_cool_test_api_key` is not used for the post. `scripts/submit.sh` is not used, because its default notes include a git SHA and the word ship. The notes field sent to agx.cool is the receipt PR number only.
+The post uses `POST /api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submissions` with the source read from `tank/runscript.js`. The key is `agx_cool_api_key`, passed as `AGX_COOL_API_KEY`. The TEST key `agx_cool_test_api_key` is not used for the post. `scripts/submit.sh` is not used, because its default notes include a git SHA and the word ship. The notes field sent to agx.cool is the receipt PR number only: `229`.
 
-`tip.json` in this directory records the platform version, `code_hash`, bytes, created time, `request_id`, and effective field after the platform returns. The trace file next to this note is the pre-post identity of the snapshot.
+The platform returned MAIN tank version **10**. `code_hash` `26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a`, 487,859 bytes, created `2026-11-19T04:42:47.283723+00:00` (12:42 HKT), `request_id` `6fb73b87-574e-559a-8540-e1cec0ac2ba5`, entry `active`, effective `next_round`, target round `2026-11-19T04:45:00+00:00` (12:45 HKT). The version-10 source matches this file and `tank/runscript.js`. Notes on that version are `229` only.
+
+A read after the confirm still shows official TEST tank version 8, the same hash, notes `228`, created `2026-11-19T03:57:14.169165+00:00`. Poker MAIN is still version 11, `code_hash` `94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8`, created `2026-11-13T05:15:22.159709+00:00`. This post did not change either.
+
+Watch official MAIN at https://agx.cool/competitions/4e549814-238e-529f-a048-6dc71fadd109/matches from the 12:45 HKT round. The round already assigned at 12:40 HKT, job `25a920c8-7c17-4d10-a4ec-86216c9b6750`, stayed sc45 version 9. The full call log is `tip.json`. The trace file next to this note is the pre-post identity of the snapshot.
