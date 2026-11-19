@@ -1,0 +1,199 @@
+{
+  "kind": "tank v10 mid-run stage 2 observe receipt",
+  "observation_only": true,
+  "completed_stage_2_eval": false,
+  "finished_g2_candidate": false,
+  "stage_4_candidate": false,
+  "main_eligible": false,
+  "recipe_success": false,
+  "learning_bar_pass": false,
+  "seat_bar_loosened": false,
+  "starting_ref": "bf7f57c370a27b06306fcccabb8b688919493db5",
+  "based_on_pr_224": false,
+  "trainer_trees_merged": false,
+  "export_regenerated": false,
+  "older_iteration_1090_pin_used": false,
+  "older_iteration_1090_pin_sha256": "dc06b0a466df5b85de8c2ac5396d154a4741c0e532cf4d291e36f0f2dab89892",
+  "job_141395_touched": false,
+  "validated_json_stamped": false,
+  "artifact": {
+    "js": "docs/tank/traces/tank-v10-observe-1100-2026-11-19/tank_v10_export_observe.js",
+    "check": "docs/tank/traces/tank-v10-observe-1100-2026-11-19/tank_v10_export_observe.js.check.json",
+    "js_sha256": "26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a",
+    "js_bytes": 487859,
+    "check_sha256": "54558feb556e492b89e74ea751bec0a8fc48d09b46c24a039e0853ef49d8b4a5",
+    "check_bytes": 1779,
+    "rehashed_after_copy": true
+  },
+  "js_header": {
+    "version": "tank-v10.0",
+    "trained_decisions": 297636126,
+    "weights_sha256": "243461ee7b12de926a94a6cf02d6dcd193c77dce997df673588a0a19b330797c",
+    "opts": {
+      "loadout": "boost",
+      "mode": "argmax"
+    },
+    "contains_iteration_field": false,
+    "contains_training_match_count_288240": false
+  },
+  "host_pin": {
+    "path": "runs/main1/weights/latest_observe_20261119_113413.bin",
+    "host": "gpu2gate1",
+    "copied_from": "live latest.bin of job 141395",
+    "iteration": 1100,
+    "training_run_matches": 288240,
+    "match_count_meaning": "training-run match count from the host pin, not the 24 equality-check matches in check.json",
+    "trained_decisions": 297636126,
+    "stage": "main",
+    "version": "tank-v10.0",
+    "weights_sha256": "243461ee7b12de926a94a6cf02d6dcd193c77dce997df673588a0a19b330797c",
+    "export_already_written": {
+      "host": "gpu2gate1",
+      "path": "runs/main1/tank_v10_export_observe.js",
+      "local_time": "11:34",
+      "timezone": "Asia/Hong_Kong",
+      "date": "2026-11-19"
+    }
+  },
+  "limits_as_written": {
+    "seat_cpu_s": 5.0,
+    "call_ms": 50.0,
+    "init_s": 1.0,
+    "source_bytes_platform": 4194304,
+    "source_bytes_project": 2097152
+  },
+  "time_projections": {
+    "gates_passed": false,
+    "projected_seat_cpu_s": 7.591,
+    "projected_worst_call_ms": 56.327,
+    "projected_init_s": 1.532,
+    "planning_factor": 4.8,
+    "calls_assumed": 600,
+    "local_ms_per_call_mean": 2.104,
+    "local_ms_per_call_max": 11.7347,
+    "local_init_s_max": 0.3191,
+    "quickjs_passed": {
+      "equal": true,
+      "no_throws": true,
+      "seat_cpu": false,
+      "worst_call": false,
+      "init": false
+    }
+  },
+  "waiver": {
+    "who": "Jacky",
+    "scope": "this TEST observe post only",
+    "failed_official_time_projections_waived": true,
+    "recipe_or_export_limits_changed": false,
+    "statement": "Jacky waived the failed official time projections for this TEST post only. The 5.0s seat_cpu, 50.0 ms worst-call, and 1.0s init limits stay as written. This post is an authorized exception for TEST observation, not a recipe change."
+  },
+  "behavior_checks": {
+    "size_passed": true,
+    "training_front_end": {"observations": 10224, "equal": 10224, "passed": true},
+    "quickjs": {"observations": 10224, "equal": 10224, "throws": 0},
+    "fault_injection": {"cases": 1486, "passed": true},
+    "cold_start": {"cases": 30, "passed": true},
+    "packet_faults": 0,
+    "forfeits": 0,
+    "equality_check_matches": 24,
+    "equality_check_observations": 10224
+  },
+  "locked_observe_rule": [
+    "This is a mid-run Stage 2 snapshot, not a finished G2 or Stage 4 candidate.",
+    "Official TEST windows after this post are for observation only. Do not claim MAIN-eligibility, recipe success, or a learning-bar pass from this tip.",
+    "The failed official time projections are waived for this TEST post only. Record the three projected numbers. Do not loosen or rewrite the documented 5.0s seat_cpu, 50.0 ms worst-call, or 1.0s init limits.",
+    "This replaces live TEST sc51 v7. That entry had two official G0-G3 PASS windows. A third was still pending.",
+    "Live MAIN must remain sc45 v9. Do not post to MAIN. Do not change poker/runscript.js."
+  ],
+  "replaces": {
+    "account": "TEST",
+    "game": "tank",
+    "name": "sc51",
+    "version": 7,
+    "code_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+    "bytes": 17902,
+    "created_at": "2026-11-12T08:45:18.286467+00:00",
+    "notes": "TEST sc51 60632ebb03a0 (tank/scripted)",
+    "official_g0_g3_pass_windows": 2,
+    "third_official_window": "pending",
+    "windows": [
+      {"label": "2026-11-13 00:00 HKT", "n": 88, "result": "G0-G3 PASS"},
+      {"label": "2026-11-13 08:00 HKT", "n": 96, "result": "G0-G3 PASS"}
+    ]
+  },
+  "main_must_remain": {
+    "account": "MAIN",
+    "game": "tank",
+    "name": "sc45",
+    "version": 9,
+    "code_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "bytes": 17631,
+    "created_at": "2026-11-11T01:42:29.949634+00:00",
+    "notes": "ship 3f6fb66: tank",
+    "posted_by_this_work": false
+  },
+  "precheck": {
+    "test_key_name": "agx_cool_test_api_key",
+    "main_key_used_for_post": false,
+    "test_me_x_request_id": "dae5e7cf4bcb42d8a790057d04cc0c3e",
+    "test_tank_version_x_request_id": "f7d56a476d5e4a9ebc0d8c603a130292",
+    "test_tank": {
+      "version": 7,
+      "code_hash": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f",
+      "bytes": 17902,
+      "created_at": "2026-11-12T08:45:18.286467+00:00",
+      "notes": "TEST sc51 60632ebb03a0 (tank/scripted)",
+      "display_name": "testing-jw2",
+      "rank": 150,
+      "rating": 2345.68,
+      "games": 9969
+    },
+    "test_poker": {
+      "version": 3,
+      "code_hash_short": "799ebfe66d31",
+      "created_at": "2026-10-18T16:14:37.529573+00:00",
+      "posted_by_this_work": false
+    },
+    "main_me_x_request_id": "6f3b80708b7244bb9823c028d58bdbef",
+    "main_tank_version_x_request_id": "5fc4ccd9a1e64657acbe69811fde9157",
+    "main_read_method": "GET only, before the TEST post",
+    "main_tank": {
+      "version": 9,
+      "code_hash": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+      "bytes": 17631,
+      "created_at": "2026-11-11T01:42:29.949634+00:00",
+      "notes": "ship 3f6fb66: tank",
+      "display_name": "jacky-wong9273",
+      "rank": 139,
+      "rating": 2389.57,
+      "games": 10268
+    },
+    "main_poker_observed_not_posted": {
+      "version": 11,
+      "code_hash_short": "94f279a8c5f8",
+      "created_at": "2026-11-13T05:15:22.159709+00:00",
+      "note": "Already live before this receipt. This work does not post poker and does not edit poker/runscript.js. Local poker/runscript.js remains 9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc."
+    }
+  },
+  "local_files_not_replaced": {
+    "tank_runscript_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "sc45_js_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+    "sc51_js_sha256": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f"
+  },
+  "post_plan": {
+    "account": "TEST",
+    "key_name": "agx_cool_test_api_key",
+    "main_key_name_not_used_for_post": "agx_cool_api_key",
+    "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+    "game": "tank",
+    "poker_posted": false,
+    "endpoint": "POST /api/v1/competitions/{competition_id}/submissions",
+    "status_endpoint": "GET /api/v1/competitions/{competition_id}/submission-check?source_sha256=",
+    "confirm": "second POST of the same source after admission status passed",
+    "notes": "PR number only, set after this receipt PR exists",
+    "submit_sh_used": false,
+    "tank_runscript_js_left_unchanged": true,
+    "watch": "TEST display name testing-jw2 on the tank leaderboard. Official windows after the post are observation only."
+  }
+}
