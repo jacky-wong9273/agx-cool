@@ -13,6 +13,8 @@ Source pin, as authorized: `runs/main1/weights/latest_observe_20261119_113413.bi
 
 `tank/runscript.js` stays sc45, sha256 `15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9`, 17,631 bytes. It is not replaced in this PR. Merging this PR would not replace live MAIN sc45 v9. `tank/scripted/candidates/sc45.js` and `tank/scripted/candidates/sc51.js` were not overwritten. `poker/runscript.js` stays sha256 `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` and was not posted.
 
-The TEST post, once this PR has a number, uses the official submissions API and the TEST key name `agx_cool_test_api_key`. The notes field is that PR number only. `scripts/submit.sh` is not used, because its default notes include a git SHA and the word ship. The competition is tank `4e549814-238e-529f-a048-6dc71fadd109`. Poker is not submitted. The MAIN key is not used for the post.
+The TEST post used `POST /api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submissions` from `https://agx.cool/api/openapi.json`. The key name was `agx_cool_test_api_key`. The notes field is `228` and nothing else. `scripts/submit.sh` was not used. Poker was not submitted. The MAIN key was not used for the post. `tank/runscript.js` was not written.
 
-Trace data: `observe.json`. The platform receipt is added as `tip.json` after the TEST post returns. Until that file exists, nothing has been posted by this branch.
+The platform returned TEST tank version 8. `code_hash` `26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a`, 487859 bytes, created `2026-11-19T03:57:14.169165+00:00`, `request_id` `65c64487-5033-55e7-aa9a-b1e251f21863`, entry `active`, `effective` `next_round`. Version 8 source matches this saved JS. The notes on that version are `228`.
+
+Trace data: `observe.json`. Platform receipt: `tip.json`.
