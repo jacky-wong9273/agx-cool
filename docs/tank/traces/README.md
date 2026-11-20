@@ -94,3 +94,5 @@ Detail: `docs/tank/DIG_sc39_aimline.md`.
 `v10_bench_2026-11-15/` records the two failures of the first 4080 probe submit after that install: the critic bench left the 16 GiB card full, and the split-lock error named only the two keys. `lock_check.json` is `splits --check` on a clean tree of this branch (consistent; every anchor and both holdouts match). `memory.json` is the byte estimate used to skip a size. `SPLIT_LOCK.json` was not rewritten. No Slurm job was submitted.
 
 `v10_quickjs_seat_2026-11-17/` records job 141259 on `gpu-4080-401`: the clean-tree export, QuickJS mean 2.0711 ms, projected seat 6.491 s against 5.0 s. `quickjs_seat.json` is the review-VM phase split and the paired timing of the column-packed forward pass, scaled onto that job to 4.021 s. The scale is not a 4080 measurement. No Slurm job was submitted.
+
+`v10_bench_host_2026-11-20/` records job 141878. Preflight on `gpu-4080-403` refused `runs/bench.json` because that file was written on `gpu-4080-401`. Both nodes are RTX 4080 SUPER. `bench_host.json` is the accept/reject table of the host check. The seat bars stay 5.0 s, 50.0 ms and 1.0 s. No Slurm job was submitted.
