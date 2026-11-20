@@ -1,0 +1,152 @@
+{
+  "kind": "tank_v10_main_wall_trace",
+  "date": "2026-11-20",
+  "timezone": "Asia/Hong_Kong",
+  "account": "MAIN",
+  "starting_ref": "bf7f57c370a27b06306fcccabb8b688919493db5",
+  "based_on_pr_224": false,
+  "based_on_pr_228": false,
+  "based_on_pr_229": false,
+  "trainer_tree": "12d0e9feedf6a933bb88efd27bb3378d138ab6c7",
+  "trainer_tree_note": "Clean PR 224 tree that job 141395 trained from. This receipt branch is not that tree and does not merge PR 224.",
+  "reexported": false,
+  "export_py_run": false,
+  "iteration_1100_observe_used": false,
+  "iteration_1100_observe_sha256": "26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a",
+  "iteration_1100_observe_bytes": 487859,
+  "iteration_2120_checkpoint_used": false,
+  "iteration_2120_checkpoint": {
+    "iteration": 2120,
+    "trained_decisions": 575226214,
+    "sha256": "d686320213fb3e5141c829d4da706e7e425b895a0beab747a26be28500cd69a4"
+  },
+  "job_141395_restarted": false,
+  "gpu_job_started": false,
+  "validated_json_stamped": false,
+  "val_boost_json_written": false,
+  "artifact_dir": "docs/tank/traces/tank-v10-wall-2123-2026-11-20-main",
+  "export_js": "docs/tank/traces/tank-v10-wall-2123-2026-11-20-main/tank_v10_export_wall.js",
+  "check_json": "docs/tank/traces/tank-v10-wall-2123-2026-11-20-main/tank_v10_export_wall.js.check.json",
+  "export_js_sha256": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+  "export_js_bytes": 487868,
+  "check_json_sha256": "5c5f2b7c69edc5fa4dad896384f635a4310e89415af2e4ae7b365afdbcb54490",
+  "check_json_bytes": 1791,
+  "tank_runscript_sha256": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+  "tank_runscript_bytes": 487868,
+  "tank_runscript_equals_export_js": true,
+  "weights_sha256": "786d222c945927ebb19e209f52bb9058275ed3314955d879dd98d6bac675fdbe",
+  "weights_float32": 84226,
+  "source_pin": {
+    "path": "runs/main1/weights/latest_wall_20261120_102055.bin",
+    "host": "gpu-4080-401",
+    "job": 141395,
+    "copied_from": "current_002123.bin",
+    "cancelled_at": "2026-11-20T10:20:55+08:00",
+    "cancelled_reason": "48-hour time limit",
+    "iteration": 2123,
+    "trained_decisions": 576038551,
+    "training_run_matches": 515936,
+    "note": "Iteration 2123, 576038551 decisions, and 515936 matches are the host-verified figures supplied with this tip. The check file left trained_decisions null. The 24 matches in check.json are the equality-check count."
+  },
+  "iteration": 2123,
+  "trained_decisions": 576038551,
+  "trained_decisions_in_check_json": null,
+  "exporter_untrained_string_ignored": true,
+  "training_run_matches": 515936,
+  "equality_check_matches": 24,
+  "version_label": "tank-v10.0",
+  "opts": {
+    "loadout": "boost",
+    "mode": "argmax"
+  },
+  "gates_passed": false,
+  "time_projections": {
+    "projected_seat_cpu_s": 5.338,
+    "seat_cpu_limit_s": 5.0,
+    "seat_cpu_passed": false,
+    "projected_worst_call_ms": 52.313,
+    "worst_call_limit_ms": 50.0,
+    "worst_call_passed": false,
+    "projected_init_s": 0.817,
+    "init_limit_s": 1.0,
+    "init_passed": true,
+    "planning_factor": 4.8,
+    "calls_assumed": 600,
+    "local_ms_per_call": {
+      "mean": 1.57,
+      "p50": 1.4899,
+      "p99": 3.2297,
+      "max": 10.8986
+    },
+    "local_init_s_max": 0.1701
+  },
+  "seat_bar_loosened": false,
+  "limits_rewritten_in_export_or_recipe": false,
+  "limits_as_written": {
+    "seat_cpu_s": 5.0,
+    "call_ms": 50.0,
+    "init_s": 1.0
+  },
+  "waiver": {
+    "who": "Jacky",
+    "scope": "this MAIN post only",
+    "waived": "projected_seat_cpu_s 5.338 against 5.0 and projected_worst_call_ms 52.313 against 50.0. Init 0.817 against 1.0 already passes.",
+    "words": [
+      "Yes, tip MAIN with the waiver recorded",
+      "I have transferred the local file, tip main now"
+    ],
+    "words_where": "AGX Cool PA 1:1",
+    "words_when": "11:42 HKT Asia/Hong_Kong 20 Nov 2026"
+  },
+  "behavior_checks": {
+    "size_passed": true,
+    "training_front_end": "9985/9985 equal",
+    "quickjs": "9985/9985 equal",
+    "throws": 0,
+    "fault_injection_passed": true,
+    "fault_injection_cases": 1486,
+    "fault_injection_illegal_packets": 0,
+    "cold_start_passed": true,
+    "cold_start_cases": 30,
+    "cold_start_with_rivals_in_view": 26,
+    "cold_start_timeouts_or_throws": 0,
+    "cold_start_illegal_packets": 0,
+    "packet_faults": 0,
+    "forfeits": 0,
+    "exceptions_caught_by_agent": 0
+  },
+  "honesty": {
+    "wall_checkpoint": true,
+    "scored_g2": false,
+    "stage_4_validation": false,
+    "val_boost_json_written": false,
+    "scored_beat_of_main": false
+  },
+  "replaces_live_main": {
+    "name": "tank v10 observe iteration 1100",
+    "version": 10,
+    "code_hash": "26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a",
+    "bytes": 487859,
+    "created_at": "2026-11-19T04:42:47.283723+00:00",
+    "notes": "229",
+    "request_id": "6fb73b87-574e-559a-8540-e1cec0ac2ba5",
+    "version_source_x_request_id": "144c84bf6cf248c18d1b5ce6053c070d",
+    "replacement_intended": true,
+    "prior_projections": {
+      "projected_seat_cpu_s": 7.591,
+      "projected_worst_call_ms": 56.327,
+      "projected_init_s": 1.532
+    }
+  },
+  "official_test": {
+    "posted_by_this_work": false,
+    "test_key_used": false,
+    "stays": "existing v8 observe file"
+  },
+  "poker_runscript_changed": false,
+  "poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "poker_posted": false,
+  "locked_candidates_overwritten": false,
+  "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+  "submission": "pending the receipt PR number; notes will be that number only"
+}
