@@ -1,0 +1,219 @@
+{
+  "kind": "tank_main_tip",
+  "date": "2026-11-20",
+  "timezone": "Asia/Hong_Kong",
+  "account": "MAIN",
+  "key": "agx_cool_api_key",
+  "key_env": "AGX_COOL_API_KEY",
+  "main_key_used_for_post": true,
+  "test_key_used_for_post": false,
+  "test_key_used_for_read": false,
+  "tool": "POST /api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submissions",
+  "openapi": "https://agx.cool/api/openapi.json",
+  "submit_sh_used": false,
+  "notes": "230",
+  "notes_rule": "The notes field is the receipt PR number only.",
+  "pr": "https://github.com/jacky-wong9273/agx-cool/pull/230",
+  "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+  "game": "tank",
+  "poker_posted": false,
+  "file": "tank/runscript.js",
+  "artifact": "docs/tank/traces/tank-v10-wall-2123-2026-11-20-main/tank_v10_export_wall.js",
+  "file_sha256": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+  "file_bytes": 487868,
+  "weights_sha256": "786d222c945927ebb19e209f52bb9058275ed3314955d879dd98d6bac675fdbe",
+  "iteration": 2123,
+  "trained_decisions": 576038551,
+  "training_run_matches": 515936,
+  "equality_check_matches": 24,
+  "exporter_untrained_string_ignored": true,
+  "opts": {
+    "loadout": "boost",
+    "mode": "argmax"
+  },
+  "gates_passed": false,
+  "time_projections": {
+    "projected_seat_cpu_s": 5.338,
+    "seat_cpu_limit_s": 5.0,
+    "projected_worst_call_ms": 52.313,
+    "worst_call_limit_ms": 50.0,
+    "projected_init_s": 0.817,
+    "init_limit_s": 1.0,
+    "init_passed": true,
+    "planning_factor": 4.8,
+    "calls_assumed": 600,
+    "local_ms_per_call_mean": 1.57,
+    "local_init_s_max": 0.1701
+  },
+  "seat_bar_loosened": false,
+  "waiver": "Jacky waived the failed seat and worst-call projections for this MAIN post. The 5.0s seat_cpu, 50.0 ms worst-call, and 1.0s init limits stay as written. Init already passes at 0.817s. This is not a recipe change.",
+  "wall_checkpoint": true,
+  "scored_g2": false,
+  "stage_4_validation": false,
+  "val_boost_json_written": false,
+  "why": "48-hour wall checkpoint of Stage 2 job 141395, iteration 2123, tipped to MAIN after Jacky authorized the tip and the seat-bar waiver at 11:42 HKT on 20 Nov 2026. val_boost.json was not written.",
+  "precheck": {
+    "main_me": {
+      "http": 200,
+      "x_request_id": "cc4eb9abb7d4422cb966a21e0830482e",
+      "tank_version": 10,
+      "tank_code_hash_short": "26869856d763",
+      "tank_created_at": "2026-11-19T04:42:47.283723+00:00",
+      "poker_version": 11,
+      "poker_code_hash_short": "94f279a8c5f8",
+      "round_completed_on_version_10": {
+        "job_id": "3d6e8680-fe2d-45b9-803f-10f4d71b73b5",
+        "round_start_at": "2026-11-20T03:50:00+00:00",
+        "round_end_at": "2026-11-20T03:55:00+00:00",
+        "state": "completed",
+        "code_hash": "26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a"
+      }
+    },
+    "main_version_10": {
+      "http": 200,
+      "x_request_id": "3ea833a6e71d42acb403d4c4eacc7d04",
+      "source_sha256": "26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a",
+      "source_bytes": 487859,
+      "notes": "229",
+      "created_at": "2026-11-19T04:42:47.283723+00:00"
+    }
+  },
+  "submission": {
+    "status": "live",
+    "key": "AGX_COOL_API_KEY from agx_cool_api_key",
+    "test_key_used": false,
+    "poker_posted": false,
+    "notes": "230",
+    "post": {
+      "http": 202,
+      "code": "admission_checking",
+      "request_id": "a74e297f-4b32-5cf9-8b24-c3acad163e8b",
+      "source_sha256": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+      "status_url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submission-check?source_sha256=f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+      "x_request_id": "be6a7f59083d4741ba9a0031fc71e3be",
+      "idempotency_key": "ab1caaaa-105a-4e9c-9258-aeeed453fbbc",
+      "retry_after": 3
+    },
+    "status_poll": [
+      {
+        "http": 200,
+        "status": "checking",
+        "x_request_id": "fe2e754a213846c1af26aa2cc2bfe49e"
+      },
+      {
+        "http": 200,
+        "status": "checking",
+        "x_request_id": "75eec739ffb64aec8405db13f0e3aea1"
+      },
+      {
+        "http": 200,
+        "status": "passed",
+        "x_request_id": "ce825668c6b541969451f7b47805e23f"
+      }
+    ],
+    "confirm": {
+      "http": 201,
+      "x_request_id": "375e60e01e8142e292a28a41f40ff8cf",
+      "idempotency_key": "4f9b98a9-4ce1-4916-b150-7083126a51f3",
+      "version": 11,
+      "code_hash": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+      "code_hash_short": "f597fd34ab5c",
+      "created_at": "2026-11-20T03:56:25.125080+00:00",
+      "created_local": "2026-11-20 11:56:25 Asia/Hong_Kong",
+      "entry": {
+        "state": "active",
+        "effective": "next_round",
+        "auto_match": true
+      },
+      "request_id": "a74e297f-4b32-5cf9-8b24-c3acad163e8b",
+      "target_round_start_at": "2026-11-20T04:00:00+00:00",
+      "as_of": "2026-11-20T03:56:25.179207+00:00",
+      "version_note": "The platform returned version 11. This tip did not assume the number."
+    },
+    "version_source_check": {
+      "http": 200,
+      "url": "/api/v1/me/competitions/4e549814-238e-529f-a048-6dc71fadd109/versions/11",
+      "x_request_id": "c6e2fde31c9744e18108f1ac82a6b976",
+      "source_sha256": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+      "source_bytes": 487868,
+      "equals_candidate_file": true,
+      "matches_tank_runscript_js": true,
+      "notes": "230",
+      "code_hash_short": "f597fd34ab5c",
+      "created_at": "2026-11-20T03:56:25.125080+00:00"
+    },
+    "me_competitions_after": {
+      "http": 200,
+      "x_request_id": "0ad115f9d7594fbab9ddb49ac40cd217",
+      "tank_current_version": 11,
+      "tank_code_hash_short": "f597fd34ab5c",
+      "tank_code_hash": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+      "tank_created_at": "2026-11-20T03:56:25.125080+00:00",
+      "poker_current_version": 11,
+      "poker_code_hash_short": "94f279a8c5f8",
+      "poker_code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+      "poker_created_at": "2026-11-13T05:15:22.159709+00:00",
+      "round_still_on_version_10": {
+        "job_id": "5326c59d-1e01-4771-812a-c818f01422ff",
+        "round_start_at": "2026-11-20T03:55:00+00:00",
+        "round_end_at": "2026-11-20T04:00:00+00:00",
+        "state": "completed",
+        "version": 10,
+        "code_hash": "26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a",
+        "why": "Assigned before confirm. entry.effective is next_round, so this round stayed version 10."
+      }
+    }
+  },
+  "replaces": {
+    "name": "tank v10 observe iteration 1100",
+    "version": 10,
+    "code_hash": "26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a",
+    "bytes": 487859,
+    "created_at": "2026-11-19T04:42:47.283723+00:00",
+    "notes": "229",
+    "request_id": "6fb73b87-574e-559a-8540-e1cec0ac2ba5",
+    "still_stored_after_confirm": {
+      "http": 200,
+      "x_request_id": "1964ae6809d3491f8b4cf827d3e81324",
+      "source_sha256": "26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a",
+      "source_bytes": 487859,
+      "notes": "229"
+    },
+    "replacement_intended": true
+  },
+  "test_unchanged": {
+    "posted": false,
+    "test_key_used": false,
+    "stays": "existing v8 observe file",
+    "observe_sha256": "26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a",
+    "observe_bytes": 487859
+  },
+  "poker_unchanged_read": {
+    "posted": false,
+    "version": 11,
+    "code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+    "code_hash_short": "94f279a8c5f8",
+    "created_at": "2026-11-13T05:15:22.159709+00:00",
+    "local_poker_runscript_edited": false,
+    "local_poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "note": "Live poker MAIN stayed version 11. This post did not change it. This branch's poker/runscript.js was not edited."
+  },
+  "watch": {
+    "account": "MAIN",
+    "key_name": "agx_cool_api_key",
+    "competition": "Multiplayer Tank Battle",
+    "url": "https://agx.cool/competitions/4e549814-238e-529f-a048-6dc71fadd109/matches",
+    "effective": "next_round",
+    "target_round_start_at": "2026-11-20T04:00:00+00:00",
+    "target_round_local": "2026-11-20 12:00 Asia/Hong_Kong",
+    "meaning": "Version 11 is active for the next round. The round that was already assigned, job 5326c59d from 2026-11-20T03:55:00+00:00, stayed observe version 10. Watch official MAIN from the 12:00 HKT round. This is not a scored G2 and not a Stage 4 validation."
+  },
+  "local_runscript_sha256": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+  "local_runscript_bytes": 487868,
+  "local_poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "job_141395_restarted": false,
+  "gpu_job_started": false,
+  "prs_merged": false,
+  "validated_json_stamped": false,
+  "live_improvement_claimed": false
+}
