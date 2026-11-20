@@ -1,0 +1,304 @@
+{
+  "kind": "tank v10 bench host preflight",
+  "date": "2026-11-20",
+  "version": "tank-v10.0",
+  "base": "12d0e9feedf6a933bb88efd27bb3378d138ab6c7",
+  "parent_pr": 224,
+  "parent_branch": "cursor/tank-v10-quickjs-seat-4e86",
+  "not_main": true,
+  "not_train_tank_v10": true,
+  "no_slurm_job_submitted": true,
+  "no_gpu_started": true,
+  "not_tipped": true,
+  "not_merged": [218, 224],
+  "runscripts_not_edited": ["tank/runscript.js", "poker/runscript.js"],
+  "job_141878": {
+    "started": "2026-11-20T12:23:59+08:00",
+    "timezone": "Asia/Hong_Kong",
+    "host": "gpu-4080-403",
+    "gpu_index": 0,
+    "gpu_name_from_the_allocation": "NVIDIA GeForce RTX 4080 SUPER",
+    "checkout": "12d0e9feedf6a933bb88efd27bb3378d138ab6c7",
+    "tree": "clean ~/tank",
+    "kept": ["runs/main1 checkpoint", "runs/main1 run-local config", "workers"],
+    "eval": 1,
+    "workers": 4,
+    "sequence": ["gates passed", "deps ok", "kept run-local config and workers", "preflight failed"],
+    "passed": false,
+    "checks_bench": false,
+    "other_checks": true,
+    "problems": ["bench: bench.json is from another host (hostname: 'gpu-4080-401', here 'gpu-4080-403')"]
+  },
+  "earlier_hosts": {
+    "stage2_job_141395": "gpu-4080-401",
+    "capacity_preflight": "gpu-4080-402",
+    "bench_json_hostname": "gpu-4080-401"
+  },
+  "cpus_stand_in": {
+    "value": 16,
+    "why": "The problem list named hostname only, so cpus and gpu compared equal. The count itself was not printed. 16 is a stand-in, not a measurement of the farm."
+  },
+  "rule": {
+    "exact": ["cpus", "gpu", "agent_js_sha256", "sim_sha256"],
+    "hostname": "may differ only when both names are non-empty and both hosts record the same RTX 4080 SUPER GPU string and the same positive CPU count",
+    "not_a_hostname_prefix_allowlist": true,
+    "plain_rtx_4080_is_not_enough": true,
+    "gpu_memory_gb_still_not_compared": true,
+    "preflight_json_hostname_still_exact_in_guard_admit": true,
+    "bench_file_not_rewritten": true,
+    "checkpoint_not_deleted": true
+  },
+  "limits_unchanged": {
+    "planning_factor": 4.8,
+    "calls_assumed": 600,
+    "seat_cpu_s": 5.0,
+    "call_ms": 50.0,
+    "init_s": 1.0
+  },
+  "sbatch_locked": {
+    "conda": [
+      ". $HOME/anaconda3/etc/profile.d/conda.sh",
+      "conda activate base"
+    ],
+    "partition_lines": {
+      "train.sbatch": "#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL",
+      "probe.sbatch": "#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=10:00:00 --mail-type=ALL"
+    }
+  },
+  "model_names": [
+    {"name": "NVIDIA GeForce RTX 4080 SUPER", "super": true},
+    {"name": "nvidia geforce rtx 4080 super", "super": true},
+    {"name": "RTX 4080 SUPER", "super": true},
+    {"name": "NVIDIA GeForce RTX 4080", "super": false},
+    {"name": "NVIDIA GeForce RTX 4080 SUPER Ti", "super": false},
+    {"name": "NVIDIA GeForce RTX 4080 SUPER Laptop GPU", "super": false},
+    {"name": "NVIDIA GeForce RTX 4080 SUPERCHARGED", "super": false},
+    {"name": "NVIDIA GeForce RTX 4090", "super": false},
+    {"name": "NVIDIA GeForce RTX 3090", "super": false},
+    {"name": "", "super": false},
+    {"name": null, "super": false}
+  ],
+  "cases": [
+    {
+      "id": "job_141878",
+      "bench_host": {"hostname": "gpu-4080-401", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "here": {"hostname": "gpu-4080-403", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "passed": true,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": true,
+      "problem_substrings": [],
+      "problem_absent": ["another host"],
+      "notes_exact": ["bench.json was measured on 'gpu-4080-401' and this job is on 'gpu-4080-403'; both are 'NVIDIA GeForce RTX 4080 SUPER' with 16 CPUs, so the bench file is kept"],
+      "estimate_label": "estimate from bench.json measured on gpu-4080-401: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "same_hostname",
+      "bench_host": {"hostname": "gpu-4080-403", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "here": {"hostname": "gpu-4080-403", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "passed": true,
+      "same_hostname": true,
+      "equivalent_rtx_4080_super": false,
+      "problem_absent": ["another host"],
+      "notes_exact": [],
+      "estimate_label": "estimate from this host's bench.json: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "gpu_4080_402",
+      "bench_host": {"hostname": "gpu-4080-402", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "here": {"hostname": "gpu-4080-403", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "passed": true,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": true,
+      "problem_absent": ["another host"],
+      "notes_exact": ["bench.json was measured on 'gpu-4080-402' and this job is on 'gpu-4080-403'; both are 'NVIDIA GeForce RTX 4080 SUPER' with 16 CPUs, so the bench file is kept"],
+      "estimate_label": "estimate from bench.json measured on gpu-4080-402: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "non_farm_hostnames",
+      "bench_host": {"hostname": "node-a", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "here": {"hostname": "node-b", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "passed": true,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": true,
+      "problem_absent": ["another host"],
+      "notes_exact": ["bench.json was measured on 'node-a' and this job is on 'node-b'; both are 'NVIDIA GeForce RTX 4080 SUPER' with 16 CPUs, so the bench file is kept"],
+      "estimate_label": "estimate from bench.json measured on node-a: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "rtx_4090",
+      "bench_host": {"hostname": "gpu-4080-401", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "here": {"hostname": "gpu-4080-403", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4090"},
+      "passed": false,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": false,
+      "problem_substrings": ["another host (gpu:", "NVIDIA GeForce RTX 4090", "another host (hostname:", "gpu-4080-401", "gpu-4080-403"],
+      "notes_exact": [],
+      "estimate_label": "estimate from this host's bench.json: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "plain_rtx_4080",
+      "bench_host": {"hostname": "gpu-4080-401", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080"},
+      "here": {"hostname": "gpu-4080-403", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080"},
+      "passed": false,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": false,
+      "problem_substrings": ["another host (hostname:", "gpu-4080-401", "gpu-4080-403"],
+      "problem_absent": ["another host (gpu:"],
+      "notes_exact": [],
+      "estimate_label": "estimate from this host's bench.json: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "two_rtx_4090",
+      "bench_host": {"hostname": "gpu-a", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4090"},
+      "here": {"hostname": "gpu-b", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4090"},
+      "passed": false,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": false,
+      "problem_substrings": ["another host (hostname:"],
+      "problem_absent": ["another host (gpu:"],
+      "notes_exact": [],
+      "estimate_label": "estimate from this host's bench.json: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "different_cpu_count",
+      "bench_host": {"hostname": "gpu-4080-401", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "here": {"hostname": "gpu-4080-403", "cpus": 32, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "passed": false,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": false,
+      "problem_substrings": ["another host (cpus:", "16", "32", "another host (hostname:"],
+      "notes_exact": [],
+      "estimate_label": "estimate from this host's bench.json: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "farm_name_rtx_3090",
+      "bench_host": {"hostname": "gpu-4080-401", "cpus": 16, "gpu": "NVIDIA GeForce RTX 3090"},
+      "here": {"hostname": "gpu-4080-403", "cpus": 16, "gpu": "NVIDIA GeForce RTX 3090"},
+      "passed": false,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": false,
+      "problem_substrings": ["another host (hostname:"],
+      "problem_absent": ["another host (gpu:"],
+      "notes_exact": [],
+      "estimate_label": "estimate from this host's bench.json: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "same_lowercase_name",
+      "bench_host": {"hostname": "gpu-4080-401", "cpus": 16, "gpu": "nvidia geforce rtx 4080 super"},
+      "here": {"hostname": "gpu-4080-403", "cpus": 16, "gpu": "nvidia geforce rtx 4080 super"},
+      "passed": true,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": true,
+      "problem_absent": ["another host"],
+      "notes_exact": ["bench.json was measured on 'gpu-4080-401' and this job is on 'gpu-4080-403'; both are 'nvidia geforce rtx 4080 super' with 16 CPUs, so the bench file is kept"],
+      "estimate_label": "estimate from bench.json measured on gpu-4080-401: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "gpu_string_case",
+      "bench_host": {"hostname": "gpu-4080-401", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "here": {"hostname": "gpu-4080-403", "cpus": 16, "gpu": "nvidia geforce rtx 4080 super"},
+      "passed": false,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": false,
+      "problem_substrings": ["another host (gpu:", "another host (hostname:"],
+      "notes_exact": [],
+      "estimate_label": "estimate from this host's bench.json: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "super_ti",
+      "bench_host": {"hostname": "gpu-4080-401", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER Ti"},
+      "here": {"hostname": "gpu-4080-403", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER Ti"},
+      "passed": false,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": false,
+      "problem_substrings": ["another host (hostname:"],
+      "problem_absent": ["another host (gpu:"],
+      "notes_exact": [],
+      "estimate_label": "estimate from this host's bench.json: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "supercharged",
+      "bench_host": {"hostname": "gpu-4080-401", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPERCHARGED"},
+      "here": {"hostname": "gpu-4080-403", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPERCHARGED"},
+      "passed": false,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": false,
+      "problem_substrings": ["another host (hostname:"],
+      "notes_exact": [],
+      "estimate_label": "estimate from this host's bench.json: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "missing_hostname",
+      "bench_host": {"hostname": null, "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "here": {"hostname": "gpu-4080-403", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "passed": false,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": false,
+      "problem_substrings": ["another host (hostname:", "None"],
+      "notes_exact": [],
+      "estimate_label": "estimate from this host's bench.json: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "blank_hostname",
+      "bench_host": {"hostname": "  ", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "here": {"hostname": "gpu-4080-403", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "passed": false,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": false,
+      "problem_substrings": ["another host (hostname:"],
+      "notes_exact": [],
+      "estimate_label": "estimate from this host's bench.json: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "cpus_not_a_positive_int",
+      "bench_host": {"hostname": "gpu-4080-401", "cpus": true, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "here": {"hostname": "gpu-4080-403", "cpus": true, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "passed": false,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": false,
+      "problem_substrings": ["another host (hostname:"],
+      "problem_absent": ["another host (cpus:", "another host (gpu:"],
+      "notes_exact": [],
+      "estimate_label": "estimate from this host's bench.json: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "other_agent_js",
+      "bench_host": {"hostname": "gpu-4080-401", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "here": {"hostname": "gpu-4080-403", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "agent_js_sha256": "0",
+      "passed": false,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": true,
+      "problem_substrings": ["another agent.js or engine"],
+      "problem_absent": ["another host"],
+      "notes_exact": ["bench.json was measured on 'gpu-4080-401' and this job is on 'gpu-4080-403'; both are 'NVIDIA GeForce RTX 4080 SUPER' with 16 CPUs, so the bench file is kept"],
+      "estimate_label": "estimate from bench.json measured on gpu-4080-401: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "other_engine",
+      "bench_host": {"hostname": "gpu-4080-401", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "here": {"hostname": "gpu-4080-403", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "sim_sha256": "0",
+      "passed": false,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": true,
+      "problem_substrings": ["another agent.js or engine"],
+      "problem_absent": ["another host"],
+      "notes_exact": ["bench.json was measured on 'gpu-4080-401' and this job is on 'gpu-4080-403'; both are 'NVIDIA GeForce RTX 4080 SUPER' with 16 CPUs, so the bench file is kept"],
+      "estimate_label": "estimate from bench.json measured on gpu-4080-401: one measured iteration with random weights, scaled"
+    },
+    {
+      "id": "quick_bench",
+      "bench_host": {"hostname": "gpu-4080-401", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "here": {"hostname": "gpu-4080-403", "cpus": 16, "gpu": "NVIDIA GeForce RTX 4080 SUPER"},
+      "quick": true,
+      "passed": false,
+      "same_hostname": false,
+      "equivalent_rtx_4080_super": true,
+      "problem_substrings": ["not a full benchmark"],
+      "problem_absent": ["another host"],
+      "notes_exact": ["bench.json was measured on 'gpu-4080-401' and this job is on 'gpu-4080-403'; both are 'NVIDIA GeForce RTX 4080 SUPER' with 16 CPUs, so the bench file is kept"],
+      "estimate_label": "estimate from bench.json measured on gpu-4080-401: one measured iteration with random weights, scaled"
+    }
+  ]
+}

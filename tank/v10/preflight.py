@@ -22,7 +22,9 @@ Checks:
   export        a single-file export of random weights gives the same packets under Node and
                 under QuickJS as the training front end, and survives malformed observations
   environment   Python, Node, torch; for ``probe`` and ``main`` a CUDA device       (waivable)
-  bench         a full bench.json from this host and this front end               (waivable)
+  bench         a full bench.json for this front end. The GPU name and the CPU
+                count must match this host. Another RTX 4080 SUPER hostname may
+                keep that file; a different GPU model may not                (waivable)
   gates         the stage gates: ``stage1_capacity`` before ``probe``; that and
                 ``stage1_learning`` before ``main``                               (waivable)
 
@@ -155,6 +157,41 @@ def check_environment(cfg: dict, device: torch.device) -> dict:
     return {"passed": not problems, "problems": problems, "notes": notes, "host": info}
 
 
+def _named(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def is_rtx_4080_super(name: object) -> bool:
+    """True for a GeForce RTX 4080 SUPER, and not a longer or shorter model.
+
+    The match is the tokens ``rtx 4080 super`` at the end of the name. A plain
+    RTX 4080 does not match, and neither does a name that keeps going (``Ti``,
+    ``Laptop``) or a token that only starts with ``super``.
+    """
+    parts = str(name or "").casefold().split()
+    for i in range(len(parts) - 2):
+        if parts[i:i + 3] == ["rtx", "4080", "super"]:
+            return i + 3 == len(parts)
+    return False
+
+
+def same_rtx_4080_super(bench_host: dict, here: dict) -> bool:
+    """Same RTX 4080 SUPER GPU string and the same positive CPU count.
+
+    The hostname is not an input. Two equal names that are not an RTX 4080 SUPER
+    (a 4090, a plain RTX 4080) are not this.
+    """
+    if not isinstance(bench_host, dict) or not isinstance(here, dict):
+        return False
+    gpu = here.get("gpu")
+    if bench_host.get("gpu") != gpu or not is_rtx_4080_super(gpu):
+        return False
+    cpus = here.get("cpus")
+    if isinstance(cpus, bool) or not isinstance(cpus, int) or cpus < 1:
+        return False
+    return bench_host.get("cpus") == cpus
+
+
 def check_bench(cfg: dict, path: str | None, device: torch.device) -> dict:
     if cfg["stage"] == "smoke":
         return {"passed": True, "problems": [], "notes": ["not needed for a smoke run"]}
@@ -167,20 +204,46 @@ def check_bench(cfg: dict, path: str | None, device: torch.device) -> dict:
     if b.get("kind") != "tank v10 host benchmark" or b.get("quick"):
         problems.append(f"{path} is not a full benchmark: {cmd}")
     here = host_info(device)
-    for k in ("hostname", "cpus", "gpu"):
-        if b.get("host", {}).get(k) != here.get(k):
-            problems.append(f"bench.json is from another host ({k}: {b.get('host', {}).get(k)!r}, here {here.get(k)!r})")
+    bench_host = b.get("host") if isinstance(b.get("host"), dict) else {}
+    for k in ("cpus", "gpu"):
+        if bench_host.get(k) != here.get(k):
+            problems.append(f"bench.json is from another host ({k}: {bench_host.get(k)!r}, here {here.get(k)!r})")
+    # Slurm puts each batch on whichever free RTX 4080 SUPER it has. Job 141878
+    # was refused only because bench.json said gpu-4080-401 and the allocation
+    # was gpu-4080-403. The GPU string and the CPU count still have to match.
+    # A different model (a plain RTX 4080, a 4090) stays a different host.
+    same_name = bench_host.get("hostname") == here.get("hostname")
+    equivalent = (
+        not same_name and _named(bench_host.get("hostname")) and _named(here.get("hostname"))
+        and same_rtx_4080_super(bench_host, here)
+    )
+    if not same_name and not equivalent:
+        problems.append(f"bench.json is from another host (hostname: {bench_host.get('hostname')!r}, here {here.get('hostname')!r})")
+    elif equivalent:
+        notes.append("bench.json was measured on %r and this job is on %r; both are %r with %s CPUs, so the bench file is kept"
+                     % (bench_host.get("hostname"), here.get("hostname"), here.get("gpu"), here.get("cpus")))  # fmt: skip
     if b.get("agent_js_sha256") != guard.file_sha(AGENT_JS) or b.get("sim_sha256") != stamp.engine_sha():
         problems.append(f"bench.json was measured with another agent.js or engine: {cmd}")
     if b.get("critic") != cfg["critic"]:
         notes.append(f"bench.json measured critic {b.get('critic')}, the config has {cfg['critic']}")
-    out = {"file": os.path.basename(path), "sha256": guard.file_sha(path)}
+    out = {
+        "file": os.path.basename(path), "sha256": guard.file_sha(path),
+        "host_compare": {
+            "bench_hostname": bench_host.get("hostname"), "hostname": here.get("hostname"),
+            "cpus": here.get("cpus"), "gpu": here.get("gpu"),
+            "same_hostname": same_name, "equivalent_rtx_4080_super": equivalent,
+        },
+    }  # fmt: skip
     it = b.get("iteration") or {}
     if it.get("decisions_per_s"):
         cap = guard.decision_cap(cfg)
         total = min(cap, cfg["run"]["iterations"] * cfg["rollout"]["decisions_per_iteration"])
+        label = "estimate from this host's bench.json: one measured iteration with random weights, scaled"
+        if equivalent:
+            label = ("estimate from bench.json measured on %s: one measured iteration with random weights, scaled"
+                     % bench_host.get("hostname"))  # fmt: skip
         out["estimate"] = {
-            "label": "estimate from this host's bench.json: one measured iteration with random weights, scaled",
+            "label": label,
             "decisions_per_s": it["decisions_per_s"], "decisions": total, "hours": round(total / it["decisions_per_s"] / 3600, 1),
             "max_hours_in_config": cfg["run"].get("max_hours"),
         }  # fmt: skip
@@ -271,7 +334,7 @@ def main() -> None:
     ap.add_argument("--config", required=True)
     ap.add_argument("--run", required=True, help="the run directory the training will use; preflight.json is written there")
     ap.add_argument("--device", default=None)
-    ap.add_argument("--bench", help="bench.json from this host (python3 -m tank.v10.bench --out bench.json)")
+    ap.add_argument("--bench", help="bench.json for this front end (python3 -m tank.v10.bench --out bench.json)")
     ap.add_argument("--gate", action="append", default=[], metavar="FILE", help="a gate report: probe.json, or an evaluation written with --gate")
     ap.add_argument("--waive", action="append", default=[], metavar="CHECK=REASON", help=f"let one of {list(guard.WAIVABLE)} fail, with a reason")
     args = ap.parse_args()
