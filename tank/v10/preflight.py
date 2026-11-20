@@ -22,7 +22,10 @@ Checks:
   export        a single-file export of random weights gives the same packets under Node and
                 under QuickJS as the training front end, and survives malformed observations
   environment   Python, Node, torch; for ``probe`` and ``main`` a CUDA device       (waivable)
-  bench         a full bench.json from this host and this front end               (waivable)
+  bench         a full bench.json for this front end. GPU, GPU memory and CPU count
+                must match. Another hostname is accepted only when both machines are
+                an RTX 4080 SUPER with that same memory and CPU count. Different GPU
+                hardware is refused                                                    (waivable)
   gates         the stage gates: ``stage1_capacity`` before ``probe``; that and
                 ``stage1_learning`` before ``main``                               (waivable)
 
@@ -54,6 +57,7 @@ from .spec import AGENT_JS, SPEC_JSON, from_js, load
 from .train import host_info, load_config, pick_device
 
 LOGP_TOLERANCE = 2e-4
+RTX_4080_SUPER = "RTX 4080 SUPER"
 
 
 def check_simulator() -> dict:
@@ -155,6 +159,63 @@ def check_environment(cfg: dict, device: torch.device) -> dict:
     return {"passed": not problems, "problems": problems, "notes": notes, "host": info}
 
 
+def gpu_product(name: object) -> str | None:
+    """Product in a ``torch.cuda.get_device_name`` string, without a leading NVIDIA or GeForce."""
+    if not isinstance(name, str):
+        return None
+    parts = name.upper().split()
+    while parts and parts[0] in ("NVIDIA", "GEFORCE"):
+        parts = parts[1:]
+    return " ".join(parts) or None
+
+
+def equivalent_4080_super(bench_host: dict, here: dict) -> bool:
+    """Both machines are an RTX 4080 SUPER with the same memory and the same CPU count.
+
+    Hostname is not part of this. A missing memory or CPU count is not a match, and neither is any other GPU.
+    """
+    if gpu_product(bench_host.get("gpu")) != RTX_4080_SUPER or gpu_product(here.get("gpu")) != RTX_4080_SUPER:
+        return False
+    memory, cpus = bench_host.get("gpu_memory_gb"), bench_host.get("cpus")
+    if memory is None or cpus is None:
+        return False
+    return memory == here.get("gpu_memory_gb") and cpus == here.get("cpus")
+
+
+def bench_host_problems(bench_host: object, here: dict) -> tuple[list[str], list[str]]:
+    """Problems, and notes, for using a bench measured on ``bench_host`` on ``here``.
+
+    GPU name, GPU memory and CPU count have to match. The hostname may differ when
+    :func:`equivalent_4080_super` holds; that difference is a note. Any other hostname
+    difference is a failure. Two hosts with the same GPU that is not an RTX 4080 SUPER
+    still fail the hostname check. There is no waiver that ignores the GPU.
+    """
+    if not isinstance(bench_host, dict):
+        return [f"bench.json has no host record ({type(bench_host).__name__})"], []
+    problems: list[str] = []
+    notes: list[str] = []
+    b_gpu, h_gpu = bench_host.get("gpu"), here.get("gpu")
+    same_super = gpu_product(b_gpu) == RTX_4080_SUPER and gpu_product(h_gpu) == RTX_4080_SUPER
+    if b_gpu != h_gpu and not same_super:
+        problems.append(f"bench.json is from another host (gpu: {b_gpu!r}, here {h_gpu!r})")
+    for key in ("gpu_memory_gb", "cpus"):
+        if bench_host.get(key) != here.get(key):
+            problems.append(f"bench.json is from another host ({key}: {bench_host.get(key)!r}, here {here.get(key)!r})")
+    b_name, h_name = bench_host.get("hostname"), here.get("hostname")
+    if b_name != h_name:
+        if equivalent_4080_super(bench_host, here):
+            notes.append(
+                f"bench.json hostname {b_name!r} is not this host {h_name!r}; "
+                "accepted because both are RTX 4080 SUPER with the same GPU memory and the same CPU count"
+            )
+        else:
+            problems.append(
+                f"bench.json is from another host (hostname: {b_name!r}, here {h_name!r}). "
+                "Another hostname is accepted only for an RTX 4080 SUPER with the same GPU memory and the same CPU count"
+            )
+    return problems, notes
+
+
 def check_bench(cfg: dict, path: str | None, device: torch.device) -> dict:
     if cfg["stage"] == "smoke":
         return {"passed": True, "problems": [], "notes": ["not needed for a smoke run"]}
@@ -167,20 +228,31 @@ def check_bench(cfg: dict, path: str | None, device: torch.device) -> dict:
     if b.get("kind") != "tank v10 host benchmark" or b.get("quick"):
         problems.append(f"{path} is not a full benchmark: {cmd}")
     here = host_info(device)
-    for k in ("hostname", "cpus", "gpu"):
-        if b.get("host", {}).get(k) != here.get(k):
-            problems.append(f"bench.json is from another host ({k}: {b.get('host', {}).get(k)!r}, here {here.get(k)!r})")
+    raw_host = b.get("host")
+    bench_host = raw_host if isinstance(raw_host, dict) else {}
+    host_problems, host_notes = bench_host_problems(raw_host, here)
+    problems += host_problems
+    notes += host_notes
     if b.get("agent_js_sha256") != guard.file_sha(AGENT_JS) or b.get("sim_sha256") != stamp.engine_sha():
         problems.append(f"bench.json was measured with another agent.js or engine: {cmd}")
     if b.get("critic") != cfg["critic"]:
         notes.append(f"bench.json measured critic {b.get('critic')}, the config has {cfg['critic']}")
-    out = {"file": os.path.basename(path), "sha256": guard.file_sha(path)}
+    out = {
+        "file": os.path.basename(path), "sha256": guard.file_sha(path),
+        "host_compare": {
+            "bench_hostname": bench_host.get("hostname"), "here_hostname": here.get("hostname"),
+            "bench_gpu": bench_host.get("gpu"), "here_gpu": here.get("gpu"),
+            "bench_gpu_memory_gb": bench_host.get("gpu_memory_gb"), "here_gpu_memory_gb": here.get("gpu_memory_gb"),
+            "bench_cpus": bench_host.get("cpus"), "here_cpus": here.get("cpus"),
+            "equivalent_rtx_4080_super": equivalent_4080_super(bench_host, here),
+        },
+    }  # fmt: skip
     it = b.get("iteration") or {}
     if it.get("decisions_per_s"):
         cap = guard.decision_cap(cfg)
         total = min(cap, cfg["run"]["iterations"] * cfg["rollout"]["decisions_per_iteration"])
         out["estimate"] = {
-            "label": "estimate from this host's bench.json: one measured iteration with random weights, scaled",
+            "label": "estimate from the supplied bench.json: one measured iteration with random weights, scaled",
             "decisions_per_s": it["decisions_per_s"], "decisions": total, "hours": round(total / it["decisions_per_s"] / 3600, 1),
             "max_hours_in_config": cfg["run"].get("max_hours"),
         }  # fmt: skip
@@ -271,7 +343,7 @@ def main() -> None:
     ap.add_argument("--config", required=True)
     ap.add_argument("--run", required=True, help="the run directory the training will use; preflight.json is written there")
     ap.add_argument("--device", default=None)
-    ap.add_argument("--bench", help="bench.json from this host (python3 -m tank.v10.bench --out bench.json)")
+    ap.add_argument("--bench", help="bench.json from equivalent RTX 4080 SUPER hardware (python3 -m tank.v10.bench --out bench.json)")
     ap.add_argument("--gate", action="append", default=[], metavar="FILE", help="a gate report: probe.json, or an evaluation written with --gate")
     ap.add_argument("--waive", action="append", default=[], metavar="CHECK=REASON", help=f"let one of {list(guard.WAIVABLE)} fail, with a reason")
     args = ap.parse_args()

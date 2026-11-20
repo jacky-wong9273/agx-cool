@@ -16,7 +16,7 @@ import torch
 
 from tank.sim import stamp
 from tank.sim.jshost import JsHost
-from tank.v10 import VERSION, clones, evaluate, guard, preflight, probe, splits
+from tank.v10 import VERSION, clones, evaluate, export, guard, preflight, probe, splits
 from tank.v10.fit import FLAGS, coverage, fit
 from tank.v10.league import League
 from tank.v10.model import Actor
@@ -611,6 +611,175 @@ class Guards(unittest.TestCase):
         self.assertEqual([(c["what"], c["reason"], c["at_iteration"]) for c in meta["changes"]],
                          [("config", "unit test: clip 0.2 -> 0.3", 3)])  # fmt: skip
         self.assertEqual(meta["version"], VERSION)
+
+
+class BenchHost(unittest.TestCase):
+    """A bench may come from another RTX 4080 SUPER node. It may not come from other GPU hardware."""
+
+    SUPER = "NVIDIA GeForce RTX 4080 SUPER"
+
+    def host(self, hostname, gpu=None, memory=15.6, cpus=32):
+        return {"hostname": hostname, "gpu": self.SUPER if gpu is None else gpu, "gpu_memory_gb": memory, "cpus": cpus}
+
+    def test_the_product_name_drops_the_vendor_and_keeps_super(self):
+        self.assertEqual(preflight.gpu_product(self.SUPER), "RTX 4080 SUPER")
+        self.assertEqual(preflight.gpu_product("GeForce RTX 4080 SUPER"), "RTX 4080 SUPER")
+        self.assertEqual(preflight.gpu_product("NVIDIA GeForce RTX 4080"), "RTX 4080")
+        self.assertEqual(preflight.gpu_product("NVIDIA GeForce RTX 4090"), "RTX 4090")
+        self.assertIsNone(preflight.gpu_product(None))
+        self.assertIsNone(preflight.gpu_product(""))
+
+    def test_another_rtx_4080_super_node_is_accepted(self):
+        problems, notes = preflight.bench_host_problems(self.host("gpu-4080-401"), self.host("gpu-4080-403"))
+        self.assertEqual(problems, [])
+        self.assertEqual(len(notes), 1)
+        self.assertIn("gpu-4080-401", notes[0])
+        self.assertIn("gpu-4080-403", notes[0])
+        self.assertIn("RTX 4080 SUPER", notes[0])
+        self.assertTrue(preflight.equivalent_4080_super(self.host("gpu-4080-401"), self.host("gpu-4080-403")))
+
+    def test_the_same_node_adds_no_hostname_note(self):
+        problems, notes = preflight.bench_host_problems(self.host("gpu-4080-403"), self.host("gpu-4080-403"))
+        self.assertEqual(problems, [])
+        self.assertEqual(notes, [])
+
+    def test_a_different_gpu_is_refused(self):
+        problems, notes = preflight.bench_host_problems(
+            self.host("gpu-4080-401"), self.host("gpu-4080-403", gpu="NVIDIA GeForce RTX 4090", memory=24.0))
+        text = " ".join(problems)
+        self.assertIn("NVIDIA GeForce RTX 4090", text)
+        self.assertIn(self.SUPER, text)
+        self.assertTrue(any(p.startswith("bench.json is from another host (gpu:") for p in problems))
+        self.assertTrue(any("gpu_memory_gb" in p for p in problems))
+        self.assertEqual(notes, [])
+        self.assertFalse(preflight.equivalent_4080_super(
+            self.host("gpu-4080-401"), self.host("gpu-4080-403", gpu="NVIDIA GeForce RTX 4090", memory=24.0)))
+
+    def test_a_plain_4080_on_another_host_is_not_a_super(self):
+        plain = "NVIDIA GeForce RTX 4080"
+        problems, notes = preflight.bench_host_problems(
+            self.host("gpu-4080-401", gpu=plain), self.host("gpu-4080-403", gpu=plain))
+        self.assertTrue(any("hostname" in p for p in problems))
+        self.assertIn("only for an RTX 4080 SUPER", " ".join(problems))
+        self.assertEqual(notes, [])
+
+    def test_two_matching_4090s_on_different_hosts_are_refused(self):
+        gpu = "NVIDIA GeForce RTX 4090"
+        problems, notes = preflight.bench_host_problems(
+            self.host("gpu-4090-1", gpu=gpu, memory=24.0), self.host("gpu-4090-2", gpu=gpu, memory=24.0))
+        self.assertTrue(any("hostname" in p for p in problems))
+        self.assertFalse(any(p.startswith("bench.json is from another host (gpu:") for p in problems))
+        self.assertEqual(notes, [])
+
+    def test_the_same_hostname_still_refuses_a_different_card(self):
+        problems, notes = preflight.bench_host_problems(
+            self.host("gpu-4080-403", gpu="NVIDIA GeForce RTX 4090", memory=24.0), self.host("gpu-4080-403"))
+        self.assertTrue(any(p.startswith("bench.json is from another host (gpu:") for p in problems))
+        self.assertFalse(any("hostname" in p for p in problems))
+        self.assertEqual(notes, [])
+
+    def test_memory_and_cpu_count_must_match_on_an_rtx_4080_super(self):
+        problems, _ = preflight.bench_host_problems(
+            self.host("gpu-4080-401", memory=16.0), self.host("gpu-4080-403", memory=15.6))
+        self.assertTrue(any("gpu_memory_gb" in p for p in problems))
+        self.assertTrue(any("hostname" in p for p in problems))
+        problems, notes = preflight.bench_host_problems(
+            self.host("gpu-4080-401", cpus=64), self.host("gpu-4080-403", cpus=32))
+        self.assertTrue(any("cpus" in p for p in problems))
+        self.assertEqual(notes, [])
+        same = self.host("gpu-4080-403", memory=16.0)
+        problems, notes = preflight.bench_host_problems(dict(same, gpu_memory_gb=15.6), same)
+        self.assertTrue(any("gpu_memory_gb" in p for p in problems))
+        self.assertFalse(any("hostname" in p for p in problems))
+        self.assertEqual(notes, [])
+        bare = self.host("gpu-4080-401")
+        del bare["cpus"]
+        problems, notes = preflight.bench_host_problems(bare, self.host("gpu-4080-403"))
+        self.assertTrue(any(p.startswith("bench.json is from another host (cpus:") for p in problems))
+        self.assertTrue(any("hostname" in p for p in problems))
+        self.assertEqual(notes, [])
+
+    def test_a_bench_without_recorded_memory_does_not_move_to_another_node(self):
+        bench = self.host("gpu-4080-401")
+        del bench["gpu_memory_gb"]
+        problems, notes = preflight.bench_host_problems(bench, self.host("gpu-4080-403"))
+        self.assertTrue(any("gpu_memory_gb" in p for p in problems))
+        self.assertTrue(any("hostname" in p for p in problems))
+        self.assertEqual(notes, [])
+
+    def test_a_cosmetic_4080_super_name_matches(self):
+        problems, notes = preflight.bench_host_problems(
+            self.host("gpu-4080-401"), self.host("gpu-4080-403", gpu="GeForce RTX 4080 SUPER"))
+        self.assertEqual(problems, [])
+        self.assertEqual(len(notes), 1)
+
+    def test_a_missing_host_record_is_refused(self):
+        problems, notes = preflight.bench_host_problems(None, self.host("gpu-4080-403"))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("no host record", problems[0])
+        self.assertEqual(notes, [])
+
+    def test_check_bench_accepts_401_on_403_and_still_pins_the_front_end(self):
+        cfg = load_config(os.path.join(HERE, "config.json"))
+        here = self.host("gpu-4080-403")
+        here.update(cuda=True, device="cuda:0")
+        doc = {
+            "kind": "tank v10 host benchmark", "quick": False, "host": self.host("gpu-4080-401"),
+            "agent_js_sha256": guard.file_sha(AGENT_JS), "sim_sha256": stamp.engine_sha(), "critic": cfg["critic"],
+            "iteration": {"decisions_per_s": 1000.0, "learner_share": 0.2},
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "bench.json")
+            with open(path, "w") as f:
+                json.dump(doc, f)
+            with mock.patch.object(preflight, "host_info", return_value=here):
+                out = preflight.check_bench(cfg, path, torch.device("cpu"))
+            self.assertTrue(out["passed"], out["problems"])
+            self.assertEqual(out["host_compare"]["bench_hostname"], "gpu-4080-401")
+            self.assertEqual(out["host_compare"]["here_hostname"], "gpu-4080-403")
+            self.assertTrue(out["host_compare"]["equivalent_rtx_4080_super"])
+            self.assertEqual(out["estimate"]["decisions_per_s"], 1000.0)
+            self.assertTrue(any("gpu-4080-401" in n for n in out["notes"]))
+            doc["quick"] = True
+            with open(path, "w") as f:
+                json.dump(doc, f)
+            with mock.patch.object(preflight, "host_info", return_value=here):
+                quick = preflight.check_bench(cfg, path, torch.device("cpu"))
+            self.assertFalse(quick["passed"])
+            self.assertTrue(any("not a full benchmark" in p for p in quick["problems"]))
+            doc["quick"] = False
+            doc["agent_js_sha256"] = "0" * 64
+            with open(path, "w") as f:
+                json.dump(doc, f)
+            with mock.patch.object(preflight, "host_info", return_value=here):
+                other = preflight.check_bench(cfg, path, torch.device("cpu"))
+            self.assertFalse(other["passed"])
+            self.assertTrue(any("another agent.js" in p for p in other["problems"]))
+            doc["agent_js_sha256"] = guard.file_sha(AGENT_JS)
+            doc["host"] = self.host("gpu-4080-401", gpu="NVIDIA GeForce RTX 4090", memory=24.0)
+            with open(path, "w") as f:
+                json.dump(doc, f)
+            with mock.patch.object(preflight, "host_info", return_value=here):
+                wrong = preflight.check_bench(cfg, path, torch.device("cpu"))
+        self.assertFalse(wrong["passed"])
+        self.assertFalse(wrong["host_compare"]["equivalent_rtx_4080_super"])
+        self.assertTrue(any("RTX 4090" in p for p in wrong["problems"]))
+
+    def test_the_seat_bars_and_the_waive_list_are_unchanged(self):
+        self.assertEqual(export.LIMITS["seat_cpu_s"], 5.0)
+        self.assertEqual(export.LIMITS["call_ms"], 50.0)
+        self.assertEqual(export.LIMITS["init_s"], 1.0)
+        self.assertEqual(export.FACTOR, 4.8)
+        self.assertEqual(export.CALLS, 600)
+        self.assertEqual(guard.WAIVABLE, ("environment", "bench", "gates"))
+        with open(os.path.join(REPO, "tank/v10/train.sbatch"), newline="") as f:
+            text = f.read()
+        self.assertIn("#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL", text)
+        self.assertIn(". $HOME/anaconda3/etc/profile.d/conda.sh\nconda activate base\n", text)
+        with open(os.path.join(REPO, "tank/v10/probe.sbatch"), newline="") as f:
+            probe = f.read()
+        self.assertIn("#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=10:00:00 --mail-type=ALL", probe)
+        self.assertIn(". $HOME/anaconda3/etc/profile.d/conda.sh\nconda activate base\n", probe)
 
 
 if __name__ == "__main__":

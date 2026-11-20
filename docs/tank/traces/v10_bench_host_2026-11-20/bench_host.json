@@ -1,0 +1,323 @@
+{
+  "kind": "tank v10 bench host check",
+  "date": "2026-11-20",
+  "base": "12d0e9feedf6a933bb88efd27bb3378d138ab6c7",
+  "parent_pr": 224,
+  "branch": "cursor/tank-v10-bench-host-aa6c",
+  "no_slurm_job": true,
+  "no_gpu": true,
+  "not_tipped": true,
+  "job_141878": {
+    "submitted_from": "12d0e9feedf6a933bb88efd27bb3378d138ab6c7",
+    "eval": 1,
+    "checkpoint": "runs/main1/ckpt.pt from finished job 141395",
+    "gates_passed": [
+      "stage1_learning",
+      "stage1_capacity"
+    ],
+    "failed_at": "2026-11-20T12:23:59+08:00",
+    "host": "gpu-4080-403",
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "gpu_index": 0,
+    "gpu_uuid": "GPU-3f008195-a5ef-22aa-8ff1-7583062b93d3",
+    "bench_hostname": "gpu-4080-401",
+    "only_failure": "bench.json is from another host (hostname: 'gpu-4080-401', here 'gpu-4080-403')",
+    "passed": [
+      "config",
+      "split_lock",
+      "simulator",
+      "front_end",
+      "export",
+      "environment",
+      "gates"
+    ],
+    "job_141395_host": "gpu-4080-401",
+    "prior_capacity_preflight_host": "gpu-4080-402"
+  },
+  "rule": {
+    "accept": "different hostname only when both GPUs are RTX 4080 SUPER, gpu_memory_gb is present and equal, and cpus is present and equal",
+    "reject": "any other GPU product, a different memory, a different CPU count, a missing memory or CPU count on another node, or a different hostname for a GPU that is not an RTX 4080 SUPER",
+    "not_a_waiver": "matching non-SUPER GPUs on two hostnames are refused"
+  },
+  "memory_figure": {
+    "source": "tank/v10/mem.py card size, round(total / 2**30, 1), the host_info formula",
+    "total_bytes": 16718168064,
+    "gpu_memory_gb": 15.6,
+    "not_a_reading_of_the_farm_bench_file": true
+  },
+  "limits_unchanged": {
+    "planning_factor": 4.8,
+    "calls_assumed": 600,
+    "seat_cpu_s": 5.0,
+    "call_ms": 50.0,
+    "init_s": 1.0
+  },
+  "unchanged_sha256": {
+    "tank/v10/train.sbatch": "c2ba44f2b7fb497a0fbcc14cd90fa83c6d15ab47ead941843f34b4f8a485435c",
+    "tank/v10/probe.sbatch": "d937ff7bcdfaab977c90021c9d2c876e7e9902aa178e36e33b47697cddff8fc0",
+    "tank/v10/deps.sh": "b88e2bef80e00602fbb67e415b821f68cd84b13f57953aac9b15c90b4e47fc1f",
+    "tank/v10/export.py": "d7c443769d16c02a588815b17bd6bb175a9d5bc50fd9f201ff65fe4f94055f54",
+    "tank/v10/guard.py": "2bc0e55dddf7f7c666dcb389b5fb2259c4a5e0233321a3d660d478c4e5d8aced",
+    "tank/v10/train.py": "9be7bfb6f50f9145883353807743fc0824dde1316f1732c8c8eec82a56ab0d03",
+    "tank/v10/evaluate.py": "6d1135bde5b14726336e86693f21b5a1be5c5109330501da60069cf37141e0f6"
+  },
+  "tests": {
+    "command": "python3 -m unittest discover -s tank/v10/tests -t .",
+    "ran": 110,
+    "ok": true,
+    "seconds": 87.466
+  },
+  "cases_note": "The cpus value 32 in these rows is a fixture. Job 141878 reported that cpus matched and did not report the count. gpu_memory_gb 15.6 is the host_info rounding of the 16,718,168,064-byte card in tank/v10/mem.py, not a reading of the farm bench file. The accept/reject column is the function's return value.",
+  "cases": [
+    {
+      "name": "401 super on 403 super",
+      "bench": {
+        "hostname": "gpu-4080-401",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_memory_gb": 15.6,
+        "cpus": 32
+      },
+      "here": {
+        "hostname": "gpu-4080-403",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_memory_gb": 15.6,
+        "cpus": 32
+      },
+      "equivalent_rtx_4080_super": true,
+      "accepted": true,
+      "problems": [],
+      "notes": [
+        "bench.json hostname 'gpu-4080-401' is not this host 'gpu-4080-403'; accepted because both are RTX 4080 SUPER with the same GPU memory and the same CPU count"
+      ]
+    },
+    {
+      "name": "same 403",
+      "bench": {
+        "hostname": "gpu-4080-403",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_memory_gb": 15.6,
+        "cpus": 32
+      },
+      "here": {
+        "hostname": "gpu-4080-403",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_memory_gb": 15.6,
+        "cpus": 32
+      },
+      "equivalent_rtx_4080_super": true,
+      "accepted": true,
+      "problems": [],
+      "notes": []
+    },
+    {
+      "name": "cosmetic vendor prefix",
+      "bench": {
+        "hostname": "gpu-4080-401",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_memory_gb": 15.6,
+        "cpus": 32
+      },
+      "here": {
+        "hostname": "gpu-4080-403",
+        "gpu": "GeForce RTX 4080 SUPER",
+        "gpu_memory_gb": 15.6,
+        "cpus": 32
+      },
+      "equivalent_rtx_4080_super": true,
+      "accepted": true,
+      "problems": [],
+      "notes": [
+        "bench.json hostname 'gpu-4080-401' is not this host 'gpu-4080-403'; accepted because both are RTX 4080 SUPER with the same GPU memory and the same CPU count"
+      ]
+    },
+    {
+      "name": "super against 4090",
+      "bench": {
+        "hostname": "gpu-4080-401",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_memory_gb": 15.6,
+        "cpus": 32
+      },
+      "here": {
+        "hostname": "gpu-4080-403",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "gpu_memory_gb": 24.0,
+        "cpus": 32
+      },
+      "equivalent_rtx_4080_super": false,
+      "accepted": false,
+      "problems": [
+        "bench.json is from another host (gpu: 'NVIDIA GeForce RTX 4080 SUPER', here 'NVIDIA GeForce RTX 4090')",
+        "bench.json is from another host (gpu_memory_gb: 15.6, here 24.0)",
+        "bench.json is from another host (hostname: 'gpu-4080-401', here 'gpu-4080-403'). Another hostname is accepted only for an RTX 4080 SUPER with the same GPU memory and the same CPU count"
+      ],
+      "notes": []
+    },
+    {
+      "name": "plain 4080 on another plain 4080",
+      "bench": {
+        "hostname": "gpu-4080-401",
+        "gpu": "NVIDIA GeForce RTX 4080",
+        "gpu_memory_gb": 15.6,
+        "cpus": 32
+      },
+      "here": {
+        "hostname": "gpu-4080-403",
+        "gpu": "NVIDIA GeForce RTX 4080",
+        "gpu_memory_gb": 15.6,
+        "cpus": 32
+      },
+      "equivalent_rtx_4080_super": false,
+      "accepted": false,
+      "problems": [
+        "bench.json is from another host (hostname: 'gpu-4080-401', here 'gpu-4080-403'). Another hostname is accepted only for an RTX 4080 SUPER with the same GPU memory and the same CPU count"
+      ],
+      "notes": []
+    },
+    {
+      "name": "two 4090s, different hosts",
+      "bench": {
+        "hostname": "gpu-4090-1",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "gpu_memory_gb": 24.0,
+        "cpus": 32
+      },
+      "here": {
+        "hostname": "gpu-4090-2",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "gpu_memory_gb": 24.0,
+        "cpus": 32
+      },
+      "equivalent_rtx_4080_super": false,
+      "accepted": false,
+      "problems": [
+        "bench.json is from another host (hostname: 'gpu-4090-1', here 'gpu-4090-2'). Another hostname is accepted only for an RTX 4080 SUPER with the same GPU memory and the same CPU count"
+      ],
+      "notes": []
+    },
+    {
+      "name": "same hostname, 4090 bench on a super",
+      "bench": {
+        "hostname": "gpu-4080-403",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "gpu_memory_gb": 24.0,
+        "cpus": 32
+      },
+      "here": {
+        "hostname": "gpu-4080-403",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_memory_gb": 15.6,
+        "cpus": 32
+      },
+      "equivalent_rtx_4080_super": false,
+      "accepted": false,
+      "problems": [
+        "bench.json is from another host (gpu: 'NVIDIA GeForce RTX 4090', here 'NVIDIA GeForce RTX 4080 SUPER')",
+        "bench.json is from another host (gpu_memory_gb: 24.0, here 15.6)"
+      ],
+      "notes": []
+    },
+    {
+      "name": "super memory 16.0 against 15.6",
+      "bench": {
+        "hostname": "gpu-4080-401",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_memory_gb": 16.0,
+        "cpus": 32
+      },
+      "here": {
+        "hostname": "gpu-4080-403",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_memory_gb": 15.6,
+        "cpus": 32
+      },
+      "equivalent_rtx_4080_super": false,
+      "accepted": false,
+      "problems": [
+        "bench.json is from another host (gpu_memory_gb: 16.0, here 15.6)",
+        "bench.json is from another host (hostname: 'gpu-4080-401', here 'gpu-4080-403'). Another hostname is accepted only for an RTX 4080 SUPER with the same GPU memory and the same CPU count"
+      ],
+      "notes": []
+    },
+    {
+      "name": "super 64 cpus against 32",
+      "bench": {
+        "hostname": "gpu-4080-401",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_memory_gb": 15.6,
+        "cpus": 64
+      },
+      "here": {
+        "hostname": "gpu-4080-403",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_memory_gb": 15.6,
+        "cpus": 32
+      },
+      "equivalent_rtx_4080_super": false,
+      "accepted": false,
+      "problems": [
+        "bench.json is from another host (cpus: 64, here 32)",
+        "bench.json is from another host (hostname: 'gpu-4080-401', here 'gpu-4080-403'). Another hostname is accepted only for an RTX 4080 SUPER with the same GPU memory and the same CPU count"
+      ],
+      "notes": []
+    },
+    {
+      "name": "super bench with no memory, other node",
+      "bench": {
+        "hostname": "gpu-4080-401",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "cpus": 32
+      },
+      "here": {
+        "hostname": "gpu-4080-403",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_memory_gb": 15.6,
+        "cpus": 32
+      },
+      "equivalent_rtx_4080_super": false,
+      "accepted": false,
+      "problems": [
+        "bench.json is from another host (gpu_memory_gb: None, here 15.6)",
+        "bench.json is from another host (hostname: 'gpu-4080-401', here 'gpu-4080-403'). Another hostname is accepted only for an RTX 4080 SUPER with the same GPU memory and the same CPU count"
+      ],
+      "notes": []
+    },
+    {
+      "name": "super bench with no cpus, other node",
+      "bench": {
+        "hostname": "gpu-4080-401",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_memory_gb": 15.6
+      },
+      "here": {
+        "hostname": "gpu-4080-403",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_memory_gb": 15.6,
+        "cpus": 32
+      },
+      "equivalent_rtx_4080_super": false,
+      "accepted": false,
+      "problems": [
+        "bench.json is from another host (cpus: None, here 32)",
+        "bench.json is from another host (hostname: 'gpu-4080-401', here 'gpu-4080-403'). Another hostname is accepted only for an RTX 4080 SUPER with the same GPU memory and the same CPU count"
+      ],
+      "notes": []
+    },
+    {
+      "name": "no host record",
+      "bench": null,
+      "here": {
+        "hostname": "gpu-4080-403",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_memory_gb": 15.6,
+        "cpus": 32
+      },
+      "equivalent_rtx_4080_super": false,
+      "accepted": false,
+      "problems": [
+        "bench.json has no host record (NoneType)"
+      ],
+      "notes": []
+    }
+  ]
+}

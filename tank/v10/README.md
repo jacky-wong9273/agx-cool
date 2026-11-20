@@ -62,7 +62,7 @@ has returned. `EVAL=0 sbatch tank/v10/train.sbatch` skips those two.
 | `train.sbatch` | Stage 2, a second submit, after that gate has passed |
 | `splits.py`, `SPLIT_LOCK.json` | seed streams, anchors, held-out opponents |
 | `config.smoke.json`, `config.probe.json`, `config.json` | stage `smoke`, `probe`, `main` |
-| `tests/` | 97 tests |
+| `tests/` | 110 tests |
 
 ## What stops a run that should not start
 
@@ -88,7 +88,8 @@ and stops the run.
 (`tank/sim/VALIDATED.json`), when the four reference matches do not play out identically on
 this host, when JavaScript and torch disagree on a log-probability, when an export differs
 between Node and QuickJS or mishandles a malformed observation, when there is no CUDA device,
-no full `bench.json` from this host, or a stage gate is missing or failed. The last three can
+no full `bench.json` from equivalent RTX 4080 SUPER hardware (same GPU memory and CPU count;
+different GPU hardware is refused), or a stage gate is missing or failed. The last three can
 be waived with a recorded reason (`--waive environment=...`); the others cannot.
 
 Stage `smoke` needs no preflight, plays smoke seeds only and stops at 400,000 decisions.
@@ -223,8 +224,10 @@ python3 -m tank.v10.train --config runs/main1/config.json --run runs/main1
 ```
 
 `config.json` caps the run at 2e9 decisions or 48 hours. A later submit with a checkpoint
-passes `--resume` and keeps that run's `config.json`. `BENCH`, `CAPACITY`, `PROBE` and `MAIN`
-override the paths.
+passes `--resume` and keeps that run's `config.json`. Preflight accepts `runs/bench.json`
+from another node when both are an RTX 4080 SUPER with the same GPU memory and the same
+CPU count, and refuses a bench from different GPU hardware. The checkpoint already in the
+run directory is left where it is. `BENCH`, `CAPACITY`, `PROBE` and `MAIN` override the paths.
 
 With `EVAL=1` (the default) the job then does the validation reading and the export. The
 export is a file under the run directory. A test-split reading needs its own preregistration
@@ -252,7 +255,7 @@ config, hashes, host, the preflight that admitted the run, accepted changes and
 No stage has run on a GPU. `probe.sbatch` asks Slurm for 10 hours and `train.sbatch` for 48.
 Inside those walls the configs still stop Stage 1b at 6 hours and Stage 2 at 48 hours; the
 jobs do not raise those caps. `preflight.py` prints the estimate that counts: the decisions of
-the stage divided by the rate `bench.json` measured on that host (`checks.bench.estimate`).
+the stage divided by the rate `bench.json` measured on equivalent RTX 4080 SUPER hardware (`checks.bench.estimate`).
 
 What is known is from the review VM (4 virtual CPUs, no GPU, `docs/tank/traces/v10_followup_2026-11-13/`):
 rollouts with random weights run at 3,515 / 5,258 / 7,561 decisions per second on 1 / 2 / 4
