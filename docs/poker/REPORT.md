@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-20 — fresh training plan (not a tip, not a fit)
+
+- **Why:** Job 141877 finished the v3 big-blind-offset measurement and missed every bar. Best epoch 14: inner exact 1600/3877, type 2979/3877, postflop 299/1694, both-raise 21/1400, train exact 6017/13658, legality 0. G1 false, G2 false, G3 null. Early stop after epoch 19. On every printed epoch, type minus exact equals both-raise misses (1379 at epoch 14). That confirms the accepted v3 pairing. It does not select a new head. v1 stays 1583/3877 exact and 2921/3877 type. v2 job 141271 stays 1341/3877. Official MAIN is GUI-MOCK-1 v11 and official TEST is still v3. This entry is a learned-policy plan. It does not retip the mock.
+- **What changed:** `docs/poker/TRAINING_PARADIGM.md` records the strategy and leaves the trainer unlocked. Two alternatives stay open, a menu clone and a distilled Monte Carlo CFR blueprint, each blocked on a CPU measurement this checkout does not run. Closed: a v4 size penalty, offline RL on the 54 files, another v8–v10 self-play run, a piKL anchor on the v3 checkpoint, and search inside `act(view)`. The bars stay G1 9561/13658, G2 2714/3877, 3296/3877, 763/1694, both-raise 0.50, G3 7055/7838 and 1632/1813. `poker/caiduo_hbc/` and `poker/runscript.js` are unchanged. No GPU job. `agx_cool_api_key` is not required and is not printed. The v3 `best.pt` was not loaded.
+- **Data-driven results:** The stdout identity holds on 19/19 epochs. Size loss fell from 2.236 big blinds at epoch 14 to 2.141 at epoch 19, with an uptick from epoch 16 to 17, while both-raise exact stayed between 11 and 33. The patience step from 1600/3877 is 20 decisions (1620/3877). v3 exact is +17 over v1. Literature read 2026-11-20 does not transfer a six-max Nash solver onto the sealed traces, and the local self-play line has already collapsed twice. No paradigm is locked. No tip.
+- **Traces:** `docs/poker/traces/2026-11-20_training_paradigm/`. Base `b3a60ba385cd8963e543a842a415286e2c6a0e8c`. PR #227 is the parent and is not merged.
+
 ### 2026-11-18 — 財多身子弱 size measurement (not a tip, not a cycle)
 
 - **Why:** v2 job 141271 kept epoch 8 at inner exact 1341/3877, type 2367/3877, postflop 246/1694, both-raise 3/1029. That is worse exact than the v1 first fit at 1583/3877. The sigmoid over the chip window hid the min-raise, and the size term dominated the trunk gradient (about 11.8× the type term at epoch 8, dropout off). Jacky accepted a trainable big-blind offset and stop-grad of the size term into the trunk.
@@ -176,6 +183,7 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-11-20 | Job 141877 v3 miss; jobs 141271 and the v1 first fit as prior misses. Not a tip. | `traces/2026-11-20_training_paradigm/` | Strategy note. No trainer locked. Bars unchanged. v3 is a miss. Holdout unopened. |
 | 2026-11-09 04:47 HKT | MAIN v10 49 jobs `12:40Z`–`20:40Z`; TEST sample `7e842507-e44e-46d4-8114-edba82de9fe2` | `traces/2026-11-09_04hkt_readonly.json` | Read-only. MAIN premium folds 0/301 in the 49 and 0/161 across the trailing 24, faults 0. TEST still fold/check, premium folds 7/7. No tip. v11 is not live. |
 | 2026-11-08 20:36 HKT | MAIN v10 27 jobs `08:10Z`–`12:30Z`; TEST sample `27482412-82ee-4404-b14a-5e6bd8411f7e` | `traces/2026-11-08_20hkt_readonly.json` | Read-only. MAIN premium folds 0/158 in the 27 and 0/148 across the trailing 24, faults 0. TEST still fold/check, premium folds 8/9. No tip. v11 is not live. |
 | 2026-11-08 16:12 HKT | MAIN v10 20 jobs `04:40Z`–`07:50Z`; schema-v3 `b6bcd1c5`; after the snapshot `12448f74`; TEST sample `4d0335e6-4ffe-4f3e-86f5-0a506017d95e` | `traces/2026-11-08_16hkt_readonly.json` | Read-only. MAIN premium folds 0/128 in the 20 and 0/141 across the trailing 23, faults 0. TEST still fold/check, premium folds 6/6. No tip. v11 is not live. |
