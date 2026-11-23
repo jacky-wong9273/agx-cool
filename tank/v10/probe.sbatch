@@ -23,7 +23,8 @@
 #      A checkpoint already in the probe run keeps the config it started with.
 #   3. capacity probe on this host (python3 -m tank.v10.probe)
 #   4. preflight of the run-local config with this bench and this probe.json
-#   5. Stage 1b train. The config caps it at 5e7 decisions and 6 hours.
+#   5. Stage 1b train. The config caps it at 5e7 decisions and 6 hours of this
+#      train process. seconds in ckpt.pt stay the total trained time.
 #   6. learning evaluate. The gate file is written. A miss stops the job.
 #
 # Tell the system the resources you need. 10 hours covers the 6 hour train

@@ -22,8 +22,10 @@
 #   1. rollout.workers from runs/bench.json into a run-local copy of config.json.
 #      A checkpoint already in the main run keeps the config it started with.
 #   2. preflight with the capacity gate and the learning gate
-#   3. train. The config caps it at 2e9 decisions and 48 hours. --resume when
-#      a checkpoint is already there. Submitting this file again continues it.
+#   3. train. The config caps it at 2e9 decisions and 48 hours of this train
+#      process. --resume when a checkpoint is already there. seconds in
+#      ckpt.pt stay the total trained time. Submitting this file again
+#      continues it.
 #   4. validation evaluate and export when EVAL=1 (the default). EVAL=0 skips
 #      both. The export path is under the run directory.
 #

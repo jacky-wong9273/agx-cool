@@ -98,6 +98,8 @@ Given a seed and a worker count, rollouts are bit-reproducible: results are orde
 
 Resume loads `ckpt.pt` with `map_location` set to the training device, so the actor, the critic and both optimizer states stay there. The file stores `torch.get_rng_state()`, a CPU byte tensor. On CUDA that map moves the tensor onto the GPU, and `torch.set_rng_state` raises `TypeError: RNG state must be a torch.ByteTensor` (the resume of `runs/main1/ckpt.pt` after the #232 preflight). Load copies those bytes to a contiguous CPU byte tensor and does not rewrite the file. `docs/tank/traces/v10_rng_resume_2026-11-23/` is the measurement.
 
+`max_hours` is the elapsed time of this train process (`time.monotonic` from the start of `run`). It is 48 in `config.json` and 6 in `config.probe.json`. `Trainer.seconds` is the sum of step time. Save writes it to `ckpt.pt` and resume loads it back; later steps add to it. The cap reads the elapsed time of this process. Job 142551 loaded the Stage 2 checkpoint, trained to iteration 2125 (576,595,097 decisions) and exited with `seconds` 172868.1. That is past 48 hours (`48 * 3600` is 172800). The iteration cap is 7630 and the decision cap is 2e9. On the #235 check, which compared that restored total with `max_hours`, another submit of the file saved at that summary would stop before another iteration. `docs/tank/traces/v10_job_wall_2026-11-23/` is the record. The exit summary now also carries `job_wall_s`.
+
 ## 5. What stops a run that should not start
 
 A config names its stage. `train.py` calls `guard.admit` before it writes or starts anything.
@@ -127,7 +129,7 @@ Official limits (tank text section 9 and the API reference, `docs/tank/official/
 2. Approval to use the RTX 4080 host. None was used here.
 3. On that host, `tank/v10/README.md` is the submit path: `sbatch tank/v10/probe.sbatch`, then, after the learning gate passes, `sbatch tank/v10/train.sbatch`. Each job sources `tank/v10/deps.sh` after `conda activate base` and installs numpy, quickjs 1.19.4, the cu124 torch wheel and Node 20+ into that base when they are missing or wrong. The first job then runs the benchmark, writes `rollout.workers` from the best rate into a run-local config (a preflight is bound to the config it was given), runs `python3 -m tank.v10.probe` on that host, preflights, trains Stage 1b within the 5e7 / 6 hour cap, and writes the learning gate. The review VM file `traces/v10_followup_2026-11-13/v10_capacity_probe.json` stays that VM's measurement. The sbatch passes the probe it just ran.
 4. A missed capacity gate or learning gate ends `probe.sbatch`. That job does not submit Stage 2.
-5. `train.sbatch` preflights with both gates and trains Stage 2 (2e9 decisions or 48 hours, and `--resume` when a checkpoint is already there). It returns before preflight when the learning gate is missing or failed.
+5. `train.sbatch` preflights with both gates and trains Stage 2 (2e9 decisions or 48 hours of this train process, and `--resume` when a checkpoint is already there). Cumulative trained seconds in the checkpoint stay a total; the wall starts again each process. It returns before preflight when the learning gate is missing or failed.
 6. The critic stays at the shipped size (channels 32, blocks 4, hidden 128). The probe minibatch stays 8,192 and the main minibatch stays 16,384. The bench frees each critic size and records 65,536 rows as not run on a 16 GiB card, with no speed. `workers.json` in the run directory records the bench row the job chose.
 7. Separate approval for any TEST-slot timing probe and for any submission. Neither sbatch posts or writes a runscript.
 
@@ -144,7 +146,7 @@ Simulator (`SIM_SPEC.md` section 5, `SIM_PARITY.md` Limits, `tank/sim/ledger.jso
 
 Training:
 
-7. No GPU has run this code. Every sizing in `config.json` and `config.probe.json` is an assumption until `bench.py` is run on the RTX 4080. The CUDA and mixed-precision paths have never executed.
+7. Stage 2 has run on the farm; the numbers are in `docs/tank/traces/v10_job_wall_2026-11-23/`. This repository still has no v10 weights and no `bench.json`. `config.json` keeps `amp` false. Sizing in the shipped configs is unchanged.
 8. Hyperparameters are the design's initial values.
 9. The capacity gate passed on this VM (one-sided upper bound +0.125 against a limit of +0.15). The same sample's lower bound is −0.013, so it does not separate the fitted actor from sc45. Whether PPO from random initialization finds such a policy in 2e9 decisions is the open question the stages exist to answer, and nothing here answers it.
 10. Not built, each by decision: larger clone networks (section 2); turn-aware routes and the full exploit counters (until a probe shows what the front end lacks); a held-out v10 agent from an independent training seed (needs a second main run); a distillation fallback (the design invokes it only after a failed main run).
