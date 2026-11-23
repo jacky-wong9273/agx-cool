@@ -96,6 +96,8 @@ How to read the learning-signal run: the loop moves a random policy in the direc
 
 Given a seed and a worker count, rollouts are bit-reproducible: results are ordered by seed, not by finishing order. Matches are dispatched in batches of four per worker, so a different worker count plays a different number of matches per iteration and is a different run; a resume with another worker count is refused unless the change is accepted and recorded. The update is bit-reproducible on CPU with one torch thread. `config.smoke.json` sets `torch_threads` to 1, so the smoke run repeats exactly (section 3.1); without it, two runs on 4 threads agreed after the first update and differed after the second. CUDA determinism has not been examined, and the probe and main configs do not set `torch_threads`.
 
+Resume loads `ckpt.pt` with `map_location` set to the training device, so the actor, the critic and both optimizer states stay there. The file stores `torch.get_rng_state()`, a CPU byte tensor. On CUDA that map moves the tensor onto the GPU, and `torch.set_rng_state` raises `TypeError: RNG state must be a torch.ByteTensor` (the resume of `runs/main1/ckpt.pt` after the #232 preflight). Load copies those bytes to a contiguous CPU byte tensor and does not rewrite the file. `docs/tank/traces/v10_rng_resume_2026-11-23/` is the measurement.
+
 ## 5. What stops a run that should not start
 
 A config names its stage. `train.py` calls `guard.admit` before it writes or starts anything.

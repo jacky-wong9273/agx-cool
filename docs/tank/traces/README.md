@@ -96,3 +96,5 @@ Detail: `docs/tank/DIG_sc39_aimline.md`.
 `v10_quickjs_seat_2026-11-17/` records job 141259 on `gpu-4080-401`: the clean-tree export, QuickJS mean 2.0711 ms, projected seat 6.491 s against 5.0 s. `quickjs_seat.json` is the review-VM phase split and the paired timing of the column-packed forward pass, scaled onto that job to 4.021 s. The scale is not a 4080 measurement. No Slurm job was submitted.
 
 `v10_bench_host_2026-11-20/` records job 141878. Preflight on `gpu-4080-403` refused `runs/bench.json` because that file was written on `gpu-4080-401`. Both nodes are RTX 4080 SUPER. `bench_host.json` is the accept/reject table of the host check. The seat bars stay 5.0 s, 50.0 ms and 1.0 s. No Slurm job was submitted.
+
+`v10_rng_resume_2026-11-23/` records the resume of `runs/main1/ckpt.pt` (job 141395, iteration 2123, 576,038,551 decisions) after the #232 preflight. `Trainer.load` raised `TypeError: RNG state must be a torch.ByteTensor` on `torch.set_rng_state(ck["torch_rng"])`. `rng_resume.json` is the CPU measurement of that one-liner and of the restore. The seat bars stay 5.0 s, 50.0 ms and 1.0 s. No Slurm job was submitted.
