@@ -34,11 +34,14 @@ checkpoint. The header, the partition `batch`, and the two conda lines are the l
 gpu2gate1 form (`docs/TRAINING_SBATCH.md`). Run one of these two jobs at a time in a tree:
 they share `runs/bench.json` and the gate files.
 
-`probe.sbatch` asks for 4 CPUs and 10 hours (the Stage 1b cap is 6 hours; the rest is bench,
-the capacity probe, preflight and the learning evaluation). `train.sbatch` asks for 4 CPUs
-and 48 hours, the same wall as the Stage 2 cap. This farm accepts `--cpus-per-task=4`. A run that reaches the cap is resumed by
-submitting `train.sbatch` again; the validation evaluate and the export then run once training
-has returned. `EVAL=0 sbatch tank/v10/train.sbatch` skips those two.
+`probe.sbatch` asks for 4 CPUs and 10 hours (the Stage 1b cap is 6 hours of that
+train process; the rest is bench, the capacity probe, preflight and the learning
+evaluation). `train.sbatch` asks for 4 CPUs and 48 hours. Stage 2's `max_hours`
+is 48 hours of this train process, recounted on every submit. `seconds` in
+`ckpt.pt` is the total trained step time. This farm accepts `--cpus-per-task=4`.
+A run that reaches the cap is resumed by submitting `train.sbatch` again; the
+validation evaluate and the export then run once training has returned.
+`EVAL=0 sbatch tank/v10/train.sbatch` skips those two.
 
 | File | What it is |
 |---|---|
@@ -62,7 +65,7 @@ has returned. `EVAL=0 sbatch tank/v10/train.sbatch` skips those two.
 | `train.sbatch` | Stage 2, a second submit, after that gate has passed |
 | `splits.py`, `SPLIT_LOCK.json` | seed streams, anchors, held-out opponents |
 | `config.smoke.json`, `config.probe.json`, `config.json` | stage `smoke`, `probe`, `main` |
-| `tests/` | 113 tests |
+| `tests/` | 119 tests |
 
 ## What stops a run that should not start
 
@@ -223,8 +226,10 @@ python3 -m tank.v10.preflight --config runs/main1/config.json --run runs/main1 \
 python3 -m tank.v10.train --config runs/main1/config.json --run runs/main1
 ```
 
-`config.json` caps the run at 2e9 decisions or 48 hours. A later submit with a checkpoint
-passes `--resume` and keeps that run's `config.json`. Preflight accepts `runs/bench.json`
+`config.json` caps the run at 2e9 decisions or 48 hours of this train process.
+A later submit with a checkpoint passes `--resume` and keeps that run's
+`config.json`. The checkpoint's `seconds` stay the total trained time.
+Preflight accepts `runs/bench.json`
 from another node when both are an RTX 4080 SUPER with the same GPU memory and the same
 CPU count, and refuses a bench from different GPU hardware. The checkpoint already in the
 run directory is left where it is. Resume loads it with `map_location` on the training
@@ -249,14 +254,18 @@ command above is the mode the export writes.
 
 `train.log` starts with the version and gets one line per 100 matches; `log.jsonl` has one
 row per iteration (each iteration once, also after a resume); `run.json` records the stage,
-config, hashes, host, the preflight that admitted the run, accepted changes and
-`trained_decisions`.
+config, hashes, host, the preflight that admitted the run, accepted changes,
+`trained_decisions` and `train_seconds` (the total trained step time). The trainer's
+exit summary also has `job_wall_s`, the elapsed time of that process.
 
 ## How long (estimates, labelled)
 
-No stage has run on a GPU. `probe.sbatch` asks Slurm for 10 hours and `train.sbatch` for 48.
-Inside those walls the configs still stop Stage 1b at 6 hours and Stage 2 at 48 hours; the
-jobs do not raise those caps. `preflight.py` prints the estimate that counts: the decisions of
+Stage 2 has been submitted on the farm (`docs/tank/traces/v10_job_wall_2026-11-23/`).
+The rates below are still the review VM's. `probe.sbatch` asks Slurm for 10 hours and
+`train.sbatch` for 48. Inside those walls the configs stop Stage 1b at 6 hours of that
+train process and Stage 2 at 48 hours of that train process. A resumed checkpoint's
+`seconds` stay the total trained time. The cap reads this process's elapsed time.
+Those caps stay 6 hours and 48 hours. `preflight.py` prints the estimate that counts: the decisions of
 the stage divided by the rate `bench.json` measured on equivalent RTX 4080 SUPER hardware (`checks.bench.estimate`).
 
 What is known is from the review VM (4 virtual CPUs, no GPU, `docs/tank/traces/v10_followup_2026-11-13/`):
@@ -304,6 +313,7 @@ creation time, so `--created-at` takes it from the platform's job list.
 
 - No trained weights, no GPU measurement, no platform timing, no submission. No Slurm job
   was started by the change that added these scripts.
+- The 2026-11-23 job-wall change submitted no Slurm job and did not read or rewrite `runs/main1`.
 - No clone of any rival (no rival export exists in the repository).
 - Not built: larger clone networks on the GPU, turn-aware routes, the full exploit counters,
   a held-out v10 agent from an independent training seed, a distillation fallback. Each is

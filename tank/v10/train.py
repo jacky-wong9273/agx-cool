@@ -11,6 +11,11 @@ On CUDA the run also stops, before it allocates the step, when another process a
 most of the GPU or the configured minibatch does not fit in the free memory with headroom.
 A step that then runs out of memory frees the cache and stops the run.
 
+``run.max_hours`` is the elapsed time of this process, from the start of ``run``
+(``time.monotonic``). ``seconds`` in ``ckpt.pt`` is the total trained step time.
+Resume restores it and later steps add to it. The decision cap is separate and
+still ends the run. The exit summary reports both: ``seconds`` and ``job_wall_s``.
+
 Files in the run directory: ``train.log`` (first line names the version; one line per 100
 rounds, a round being one match), ``log.jsonl`` (one object per iteration), ``run.json``
 (what was run, and how many decisions the weights have been trained on), ``ckpt.pt`` and
@@ -199,7 +204,7 @@ class Trainer:
         self.iteration = 0
         self.decisions = 0
         self.matches = 0
-        self.seconds = 0.0
+        self.seconds = 0.0  # total trained step time; max_hours does not read this
         self.logged_round = 0
         self.window: list[dict] = []
         if resume:
@@ -392,17 +397,34 @@ class Trainer:
         self.pool.close()
 
 
+def _monotonic() -> float:
+    """Elapsed clock for the ``max_hours`` cap.
+
+    ``Trainer.step`` keeps ``time.time`` for the trained-time total in the
+    checkpoint. Tests replace this function.
+    """
+    return time.monotonic()
+
+
 def run(cfg: dict, run_dir: str, device: torch.device, workers: int | None = None, resume: bool = False,
         iterations: int | None = None, quiet: bool = False, accept_change: str | None = None) -> dict:  # fmt: skip
-    """Train. Raises ``guard.Refused`` when the config, the preflight or the resumed state does not allow it."""
+    """Train. Raises ``guard.Refused`` when the config, the preflight or the resumed state does not allow it.
+
+    ``max_hours`` is the elapsed time of this call. ``Trainer.seconds`` is the
+    total trained step time in ``ckpt.pt`` and stays there across resumes.
+    """
+    started = _monotonic()
     tr = Trainer(cfg, run_dir, device, workers, resume, accept_change)
     lim = cfg["run"]
     total = lim["iterations"] if iterations is None else iterations
     cap = guard.decision_cap(cfg)
+    max_hours = lim.get("max_hours", float("inf"))
     row = {}
     try:
         while tr.iteration < total:
-            if tr.decisions >= cap or tr.seconds >= 3600 * lim.get("max_hours", float("inf")):
+            # This process only. Restored tr.seconds is the total trained time
+            # (job 142551 exited at 172868.1s, past 48h, with 576,595,097 decisions).
+            if tr.decisions >= cap or _monotonic() - started >= 3600 * max_hours:
                 break
             row = tr.step()
             if not quiet:
@@ -413,7 +435,10 @@ def run(cfg: dict, run_dir: str, device: torch.device, workers: int | None = Non
         tr.save()
     finally:
         tr.close()
-    return {"iteration": tr.iteration, "decisions": tr.decisions, "matches": tr.matches, "seconds": round(tr.seconds, 1), "last": row}
+    return {
+        "iteration": tr.iteration, "decisions": tr.decisions, "matches": tr.matches,
+        "seconds": round(tr.seconds, 1), "job_wall_s": round(_monotonic() - started, 1), "last": row,
+    }
 
 
 def main() -> None:
