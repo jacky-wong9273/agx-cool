@@ -1,0 +1,120 @@
+{
+  "declared_before_count": true,
+  "declared_on": "2026-11-23",
+  "uses_train_histogram": false,
+  "inner_and_holdout": "not read to choose this menu, and not parsed by the count",
+  "parent_plan": "docs/poker/TRAINING_PARADIGM.md Open A",
+  "parent_tip": "38aa6dd5ee230d8e574a1f3eae8a95dd3cb163c0",
+  "gui_source": {
+    "pull_request": 211,
+    "commit": "917d0d6dbd0ae3f1743185b025c0e50614de484d",
+    "bot_blob": "df1177df6dd6c6b37f90989810aad79af33d72af",
+    "bot_sha256": "e3c5f9ead62324e68b6f6a4ba42721a218793838c1bb8f18061fdcea7f0a46d4",
+    "tables_blob": "90b3b16636bc42046fffd7ddfcc0cbfd180ef0bc",
+    "tables_sha256": "d75adf961682fc0b3836826ac5d5733750ffec090746829611be3d2bc6583800",
+    "files": ["poker/gui_mock1/bot.js", "poker/gui_mock1/tables.js", "poker/gui_mock1/test_policy.js"],
+    "present_on_this_tip": false,
+    "why_not_vendored": "This docs branch does not copy the GUI-MOCK-1 policy. The snaps below are the literals and formulas that file returns. The count checks them by running that commit's bot.js."
+  },
+  "pot_formula": {
+    "source": "poker/v8/sizing.py pot_unit and poker/v8/DESIGN.md, the same half-up as poker/caiduo_hbc/model.py decode_to",
+    "cur": "me.bet + toCall",
+    "pot_after_call": "pot + toCall",
+    "raw": "cur + fraction * pot_after_call",
+    "integer": "floor(raw + 0.5), integer arithmetic, not clamped onto [minRaiseTo, maxRaiseTo)",
+    "worked_example_from_design_md_not_from_the_sealed_rows": {
+      "pot": 150,
+      "toCall": 100,
+      "me_bet": 0,
+      "one_pot": 350,
+      "half_pot": 225
+    }
+  },
+  "entries": [
+    {
+      "id": "min_raise",
+      "integer": "minRaiseTo",
+      "source": "Open A: to == minRaiseTo"
+    },
+    {
+      "id": "half_pot",
+      "fraction": "1/2",
+      "source": "Open A: later-street 0.5 pot, competition half-up"
+    },
+    {
+      "id": "one_pot",
+      "fraction": "1/1",
+      "source": "Open A: later-street 1 pot, competition half-up. guiDesiredTo uses the same chips when it is facing a bet and no earlier snap applies: me.bet + toCall + pot + toCall."
+    },
+    {
+      "id": "gui_open_250",
+      "integer": 250,
+      "source": "bot.js guiDesiredTo: open or vs_limp, position is not SB, returns 250. test_policy.js names this 2.5bb because the big blind is 100. The code returns the literal 250."
+    },
+    {
+      "id": "gui_open_300",
+      "integer": 300,
+      "source": "bot.js guiDesiredTo: open or vs_limp, position SB, returns 300. test_policy.js names this 3.0bb. The code returns the literal 300."
+    },
+    {
+      "id": "gui_threebet_850",
+      "integer": 850,
+      "source": "tables.js threebet_to, read by guiDesiredTo on spot vs1: BTN, CO, HJ, and UTG are 850"
+    },
+    {
+      "id": "gui_threebet_1000",
+      "integer": 1000,
+      "source": "tables.js threebet_to.SB is 1000. test_policy.js asserts that field."
+    },
+    {
+      "id": "gui_threebet_1020",
+      "integer": 1020,
+      "source": "tables.js threebet_to.BB is 1020"
+    },
+    {
+      "id": "gui_075",
+      "formula": "me.bet + round_half_toward_neg_inf(0.75 * pot)",
+      "tie": "guiClosest keeps the lower integer when the distance ties, because the scan accepts a candidate only when d < bestD - 1e-9",
+      "source": "bot.js guiDesiredTo final return, me.bet + 0.75 * pot, then guiClosest. Not the competition half-up. test_policy.js: pot 400, me.bet 0, to 300."
+    }
+  ],
+  "not_on_the_menu": [
+    {
+      "id": "rare_open_to_hj_325",
+      "where": "tables.js rare_open_to.HJ = [325]",
+      "why": "guiDesiredTo does not read rare_open_to. It is a recorded gui frequency, not a snap the act() emits."
+    },
+    {
+      "id": "two_pot",
+      "why": "The retired discrete head had a 2x bucket. Open A does not list it. It is not added from this count."
+    },
+    {
+      "id": "allin_as_a_to",
+      "why": "allin is its own type. The bars do not score a to for it. vs4 returns me.bet + me.stack and guiSized turns that into {type:'allin'}. Those rows are not in the bet/raise denominator."
+    }
+  ],
+  "match": {
+    "rows": "train split only, requested type bet or raise",
+    "rule": "requested to equals the entry integer. One chip off is off-menu.",
+    "on_menu": "equals at least one entry",
+    "off_menu": "equals none",
+    "no_clamp": "A pot fraction or a GUI literal that falls outside [minRaiseTo, maxRaiseTo) does not get moved onto the endpoint before the comparison. min_raise is already the endpoint entry.",
+    "spot_conditional_gui_is_separate": "The single integer guiSized would emit for that view is reported beside the set. It is not an extra union member, because guiClosest would mark a clamped min-raise as a 2.5bb snap."
+  },
+  "close_rules_fixed_before_the_count": {
+    "open_a_closes_if": "off_menu > on_menu. That is the plan's sentence: if most train raises miss every entry, Open A is closed for this menu. A tie stays open, which is the same comparison as a rate of at least 0.50.",
+    "g1_ceiling_reported_not_a_new_bar": "train_rows - bet_raise_rows + on_menu, the exact hits a perfect type head could still reach if every off-menu raise misses. The sealed train bar stays 9561/13658. The ceiling does not move that bar and does not by itself close Open A.",
+    "open_b_closes_if": "A material engine mismatch on the train observations: blind not 50/100, startingStack not 10000, any stack+invested not 10000, pot not the sum of invested, toCall or maxRaiseTo disagreeing with the street bets, legal set disagreeing with the engine, minRaiseTo or canRaise disagreeing with a replay of the action list, a bet/raise to outside [minRaiseTo, maxRaiseTo), or a train outcome net that does not sum to 0. The v8 and v10 poker.py files disagreeing is material. The rules-string pair rsi-poker-4.0 on the observation and rsi-poker-4.1 on the metadata is recorded and is not material by itself.",
+    "side_pot_payout": "Not a close and not an agreement. The decision rows do not carry the full action list through showdown, so the engine's side-pot split is not run against these traces.",
+    "act_budget": "A distilled act() without search is inside the budget only if an in-tree act artifact is at most 4096 KiB and the recorded per-act time is under 0.2 s. Search inside act() stays out. No Nash claim. This file does not start CFR."
+  },
+  "threebet_to": {
+    "BB": 1020,
+    "BTN": 850,
+    "CO": 850,
+    "HJ": 850,
+    "SB": 1000,
+    "UTG": 850
+  },
+  "gui_desired_to_source": "function guiDesiredTo(view, spot) { var pos = view.me.position; if (spot === \"open\" || spot === \"vs_limp\") return pos === \"SB\" ? 300 : 250; if (spot === \"vs1\") return GUI_TABLES.threebet_to[pos]; if (spot === \"vs4\") return view.me.bet + view.me.stack; if (view.toCall > 0) { return view.me.bet + view.toCall + view.pot + view.toCall; } return view.me.bet + 0.75 * view.pot; }"
+}

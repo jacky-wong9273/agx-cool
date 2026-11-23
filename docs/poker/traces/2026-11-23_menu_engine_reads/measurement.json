@@ -1,0 +1,948 @@
+{
+  "act_budget": {
+    "action_cap_bytes": 65536,
+    "artifacts": {
+      "poker/runscript.js": 1184992,
+      "poker/v10/export/smoke_gaussian_net0.js": 1005120,
+      "poker/v8/export/smoke_net0.js": null
+    },
+    "artifacts_absent": [
+      "poker/v8/export/smoke_net0.js"
+    ],
+    "cfr_iterations_run": 0,
+    "cumulative_cpu_seconds": 20,
+    "distilled_lookup_inside_0_2s": true,
+    "distilled_source_inside_cap": true,
+    "hands_dealt_for_training": 0,
+    "heap_cap_bytes": 134217728,
+    "local_lookup": {
+      "calls": 100000,
+      "seconds": 0.004340602999945986,
+      "seconds_per_act": 4.340602999945986e-08,
+      "what": "a one-branch Python return, the shape of a distilled table lookup, not a CFR iteration"
+    },
+    "nash_claim": false,
+    "per_act_seconds": 0.2,
+    "readme_location": "poker/v8/README.md size/budget section",
+    "readme_mlp_inside_0_2s": true,
+    "readme_mlp_ms_per_act": 0.173,
+    "readme_mlp_times_519_decisions_seconds": 0.08978699999999999,
+    "sample_action_bytes": 28,
+    "search_inside_act": false,
+    "source_cap_bytes": 4194304,
+    "source_cap_rule": "poker/v10/export_js.py rejects an export above 4096 KiB"
+  },
+  "bars_unchanged": {
+    "G1_exact": 0.7,
+    "G2_both_raise": 0.5,
+    "G2_exact": 0.7,
+    "G2_postflop": 0.45,
+    "G2_type": 0.85,
+    "G3": 0.9
+  },
+  "engine_diff": {
+    "canraise_empty_interval_requested_type": {
+      "allin": 37,
+      "bet": 0,
+      "call": 13,
+      "check": 0,
+      "fold": 33,
+      "raise": 0
+    },
+    "canraise_true_with_empty_interval": 83,
+    "chip_field_replay_faults": {},
+    "direct_examples": [
+      {
+        "faults": [
+          "legal_bet_vs_raise"
+        ],
+        "hand": 2,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "rotation": 0,
+        "street": "flop"
+      },
+      {
+        "faults": [
+          "legal_bet_vs_raise"
+        ],
+        "hand": 2,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "rotation": 0,
+        "street": "turn"
+      },
+      {
+        "faults": [
+          "legal_bet_vs_raise"
+        ],
+        "hand": 2,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "rotation": 0,
+        "street": "river"
+      },
+      {
+        "faults": [
+          "legal_bet_vs_raise"
+        ],
+        "hand": 5,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "rotation": 0,
+        "street": "flop"
+      },
+      {
+        "faults": [
+          "legal_bet_vs_raise"
+        ],
+        "hand": 5,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "rotation": 0,
+        "street": "turn"
+      },
+      {
+        "faults": [
+          "legal_bet_vs_raise"
+        ],
+        "hand": 5,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "rotation": 0,
+        "street": "river"
+      },
+      {
+        "faults": [
+          "legal_bet_vs_raise"
+        ],
+        "hand": 11,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "rotation": 0,
+        "street": "flop"
+      },
+      {
+        "faults": [
+          "legal_bet_vs_raise"
+        ],
+        "hand": 17,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "rotation": 0,
+        "street": "flop"
+      },
+      {
+        "faults": [
+          "legal_bet_vs_raise"
+        ],
+        "hand": 17,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "rotation": 0,
+        "street": "turn"
+      },
+      {
+        "faults": [
+          "legal_bet_vs_raise"
+        ],
+        "hand": 20,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "rotation": 0,
+        "street": "flop"
+      },
+      {
+        "faults": [
+          "legal_bet_vs_raise"
+        ],
+        "hand": 20,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "rotation": 0,
+        "street": "turn"
+      },
+      {
+        "faults": [
+          "legal_bet_vs_raise"
+        ],
+        "hand": 20,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "rotation": 0,
+        "street": "river"
+      }
+    ],
+    "direct_faults": {
+      "legal_bet_vs_raise": 3349
+    },
+    "empty_interval_by_street": {
+      "flop": 29,
+      "river": 12,
+      "turn": 42
+    },
+    "empty_interval_shape": {
+      "other": 0,
+      "tocall_positive_obs_canraise_true_engine_false_legal_allin_call_fold": 83
+    },
+    "handsPerRotation": {
+      "40": 13658
+    },
+    "legal_label_rows": {
+      "allin": 13658,
+      "bet": 0,
+      "call": 10300,
+      "check": 3358,
+      "fold": 10300,
+      "raise": 13410
+    },
+    "level_sb_bb": {
+      "(50, 100)": 13658
+    },
+    "material_mismatches": [
+      "canraise_on_empty_size_interval",
+      "unopened_street_labeled_raise_not_bet"
+    ],
+    "metadata_rules_version": {
+      "rsi-poker-4.1": 29
+    },
+    "observation_rules": {
+      "rsi-poker-4.0": 13658
+    },
+    "open_b_closed": true,
+    "outcome_hands": {
+      "240": 29
+    },
+    "outcome_net_sum_nonzero": [],
+    "poker_py_sha256": {
+      "poker/v10/poker.py": "3b7be0aadcec7909ad6e3e4a7ab906caa2576a35aa5d9d7103f580b8b1b5dde4",
+      "poker/v8/poker.py": "3b7be0aadcec7909ad6e3e4a7ab906caa2576a35aa5d9d7103f580b8b1b5dde4",
+      "poker/v9/poker.py": "3b7be0aadcec7909ad6e3e4a7ab906caa2576a35aa5d9d7103f580b8b1b5dde4"
+    },
+    "replay_examples": [
+      {
+        "actor": 1,
+        "faults": [
+          "legal_set"
+        ],
+        "hand": 2,
+        "hero": 1,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "street": "flop"
+      },
+      {
+        "actor": 1,
+        "faults": [
+          "legal_set"
+        ],
+        "hand": 2,
+        "hero": 1,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "street": "turn"
+      },
+      {
+        "actor": 1,
+        "faults": [
+          "legal_set"
+        ],
+        "hand": 2,
+        "hero": 1,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "street": "river"
+      },
+      {
+        "actor": 1,
+        "faults": [
+          "canRaise",
+          "legal_set"
+        ],
+        "hand": 2,
+        "hero": 1,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "street": "river"
+      },
+      {
+        "actor": 1,
+        "faults": [
+          "legal_set"
+        ],
+        "hand": 5,
+        "hero": 1,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "street": "flop"
+      },
+      {
+        "actor": 1,
+        "faults": [
+          "legal_set"
+        ],
+        "hand": 5,
+        "hero": 1,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "street": "turn"
+      },
+      {
+        "actor": 1,
+        "faults": [
+          "legal_set"
+        ],
+        "hand": 5,
+        "hero": 1,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "street": "river"
+      },
+      {
+        "actor": 1,
+        "faults": [
+          "legal_set"
+        ],
+        "hand": 11,
+        "hero": 1,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "street": "flop"
+      },
+      {
+        "actor": 1,
+        "faults": [
+          "canRaise",
+          "legal_set"
+        ],
+        "hand": 11,
+        "hero": 1,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "street": "turn"
+      },
+      {
+        "actor": 1,
+        "faults": [
+          "legal_set"
+        ],
+        "hand": 17,
+        "hero": 1,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "street": "flop"
+      },
+      {
+        "actor": 1,
+        "faults": [
+          "canRaise",
+          "legal_set"
+        ],
+        "hand": 17,
+        "hero": 1,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "street": "flop"
+      },
+      {
+        "actor": 1,
+        "faults": [
+          "legal_set"
+        ],
+        "hand": 17,
+        "hero": 1,
+        "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+        "street": "turn"
+      }
+    ],
+    "replay_faults": {
+      "canRaise": 83,
+      "legal_set": 3432
+    },
+    "replay_reason": {
+      "ok": 13658
+    },
+    "side_pot_payout": "not checked; decision rows stop at this seat's turn and do not include the rest of the hand",
+    "stack_plus_invested_max": 10000,
+    "stack_plus_invested_min": 10000,
+    "stack_plus_invested_not_10000": 0,
+    "startingStack": {
+      "10000": 13658
+    },
+    "unclassified_legal_or_canraise_mismatches": 0,
+    "unopened_label_by_street": {
+      "flop": 1591,
+      "river": 673,
+      "turn": 1085
+    },
+    "unopened_label_shape": {
+      "other": 0,
+      "toCall_zero_curbet_zero_obs_raise_engine_bet_canraise_both_true": 3349
+    },
+    "unopened_street_engine_says_bet_observation_says_raise": 3349,
+    "v8_v9_v10_identical": true
+  },
+  "files": [
+    {
+      "decisions_parsed": false,
+      "job_id": "030bee54-25ce-4eaa-82e6-2d1215bccef6",
+      "role": "holdout",
+      "rows": 452,
+      "sha256": "ca3017bab950b6e006c4ead0aef0104c43187f5dd45606bdf24389de86ede955"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "0a60a789-43ae-47c1-ab4e-820705ab1312",
+      "role": "inner",
+      "rows": 514,
+      "sha256": "184945ff77c98494151c02ea3b1c24583a1a881455328c50897ecaa34da3d1cd"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "0dd86d72-7d61-4793-b4af-89f0db93b561",
+      "role": "train",
+      "rows": 487,
+      "sha256": "47671943ba394682471dee068e2df04a09c3864627a308b6cdfbeeab7dbe0e0d"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "10e16408-e0db-40a9-acb9-ea70924e638c",
+      "role": "train",
+      "rows": 410,
+      "sha256": "c350221b54ce4140016ae5947184bb5b30878795f0f1bbb2edfb691c0282b851"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "1453741f-d77e-4372-b372-6fb01d5b5762",
+      "role": "holdout",
+      "rows": 535,
+      "sha256": "3052c5d95acdb1ebfd9431f837d7db14ccbe624bd7974292a53d457949ff5562"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "15f2e3f5-39ed-4654-8847-b32da586e1a0",
+      "role": "train",
+      "rows": 443,
+      "sha256": "de3b4eca40da61557ea9a96bef2cce225bd161e08bd2ce1bf4eb4bec4db398f5"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "16286025-cccc-4cb2-a3d9-374db5abc847",
+      "role": "train",
+      "rows": 566,
+      "sha256": "43380ed2b0293dc8b392c09d68a6f019e554801de904cd92b158bc09438ed45d"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "19893030-539e-4465-ad03-6f5b880ab76e",
+      "role": "inner",
+      "rows": 497,
+      "sha256": "69c675f4354fcbe49217c51eb0727e6e7a4a88bf8d403003a40a829e57a8f9cc"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "1e52eecf-3f73-4ecf-a0dc-9648617c916e",
+      "role": "holdout",
+      "rows": 539,
+      "sha256": "03bda4a444249573939e7b2d3ad554917122f0ea1b2212f76ba40ab23e556131"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "2015c9b1-4b64-47f0-a7ea-6ddd51e4b102",
+      "role": "train",
+      "rows": 464,
+      "sha256": "3b5587fa8e2d577c6afa6687754be0bb0610772e50b449ccd8b79fe32e73132a"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "20d786f1-d635-48cc-96bb-324e791a32fe",
+      "role": "train",
+      "rows": 493,
+      "sha256": "b0dc4eef423f01013a1cd368b2731cbff95824df8d20a2fd51b71827bcdeffd8"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "27b3a754-829c-4bd2-ad98-a012920aa021",
+      "role": "train",
+      "rows": 408,
+      "sha256": "f041c2523dcc408b8c0ff33c1f871255cb671715b07d451a86d43f5970f47ebb"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "30a84b13-a5ec-4cb9-a771-9bfff157bb6a",
+      "role": "holdout",
+      "rows": 419,
+      "sha256": "dae1f2234209a1f8cfaa8cb27c8c83f53ee2a9f54e8c8570e8fdc91477b63412"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "30eb76d6-988c-423d-913e-acae0ff382d9",
+      "role": "train",
+      "rows": 397,
+      "sha256": "a4b84ed1bd3b17d339c19e18cd0bbe47074357f954c4dc2106745a0549da0776"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "34382b10-80a5-48d0-820d-02f40e56236f",
+      "role": "inner",
+      "rows": 503,
+      "sha256": "89286c7a77757ee75b21021fabda5bd60d7128c5746f42fa01163da9930df5c6"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "3b124432-df70-4833-a12a-5d8479bb42a6",
+      "role": "train",
+      "rows": 495,
+      "sha256": "1c2842b34f09debe72119c68bc7ab2539eabe35cc7ef19925e97ffa018793f63"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "3c9ba46d-b37d-465a-af45-cafc41fef5e2",
+      "role": "holdout",
+      "rows": 518,
+      "sha256": "48fe804a51303c707c93bc689d835591d771777b8a4aea4e8f2eab1dc1c9d72a"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "3dfff227-ec19-4c47-8a8a-ec3d8284b576",
+      "role": "train",
+      "rows": 450,
+      "sha256": "606936d99c5e069a7365d23ae66eaf6d64d6e2d066b00d12ec6582e51ad3a939"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "437cfc0a-a1df-48f6-9cac-da5224ce5c9e",
+      "role": "holdout",
+      "rows": 478,
+      "sha256": "fa66d1f0a660ca64b2a05ae5fbe0ccf04f55d741f2fb8be00f8c126245805863"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "45e15fc5-c2a2-4d86-ab1b-c8f47b6bec5b",
+      "role": "train",
+      "rows": 482,
+      "sha256": "b711ec04abbafe3b5746d843712f35656eaa98f3c787cdfbd2763a21408ccb4e"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "4abc0005-6432-4487-8b4a-ac7cd8688866",
+      "role": "holdout",
+      "rows": 461,
+      "sha256": "6acadd51342678796861088775f59f4167157355be4fc1c7a97df2c8fe661561"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "4d7c5db9-1455-488e-a9bb-3bc056c603e7",
+      "role": "train",
+      "rows": 509,
+      "sha256": "5bb92d57610e9073d5dfeb5df64ff4ecd4132fb2bc328b5d68f84fb3a3a0d91f"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "58f84e98-9793-4aad-ac22-54356e888043",
+      "role": "inner",
+      "rows": 476,
+      "sha256": "52d7328ef8962a9b0f06bd233350f170f21dbfb8d3a3ae8d1b05377ba4da4413"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "5e0d210e-d007-48b4-a019-17030777e15a",
+      "role": "train",
+      "rows": 503,
+      "sha256": "4c8625b621c3cd02a1ca978f81d6dd60799a2bdd22f77ada6305149910a945a0"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "5ecfcfc5-d2a6-4a19-8e0d-008238e09fcd",
+      "role": "holdout",
+      "rows": 396,
+      "sha256": "3ecf6c387115935295e1412cec91715dda2cdcf111a306860d83fec1878e6ecb"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "63b30272-66da-46fd-986d-25d28f335a97",
+      "role": "holdout",
+      "rows": 433,
+      "sha256": "6f983f60f38e757259fe98b78aa8c89461e7acc91825ef6eeecaead08dbd37bf"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "6a3174db-47f9-4f50-afb8-b3c57058d5e3",
+      "role": "train",
+      "rows": 494,
+      "sha256": "f68eff85afda81f37a9d9d095f18839a3e44c38a75ceaae262ea2533698cce68"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "6c010872-0ac5-416d-a972-183d6e883291",
+      "role": "train",
+      "rows": 490,
+      "sha256": "bf4d9e52a72295218d97e263b97ff8a940dfba939982dcfa891cf5ff662c364b"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "6d3bf12b-6414-4242-8694-109c672e20b7",
+      "role": "holdout",
+      "rows": 493,
+      "sha256": "b2f2c53186b8b53f5097c376cfc56107857211089509cb560b44926f3bac7b1d"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "7568b408-0109-449b-bb87-b9aa8f1ab5a2",
+      "role": "train",
+      "rows": 547,
+      "sha256": "5534294a1f62ee8a87918e4efa0d68f07121e3dbf66b84bb7b2070bee5261626"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "76c07dc7-1cf6-4704-8abb-a052082d0ba0",
+      "role": "inner",
+      "rows": 457,
+      "sha256": "7dac23ee4ff384052d07ee7077bb48a262c6cac1447dcd6bcf3dff5c71c1726a"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "78df400c-da7e-42f0-9137-fce5ec361cc0",
+      "role": "train",
+      "rows": 435,
+      "sha256": "865674e531387ef636b06b324b6c2496d93d2b063a7d432e7c67d58236504c52"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "7f3f97a1-b946-4f94-8c12-5d2aad5b548c",
+      "role": "holdout",
+      "rows": 396,
+      "sha256": "7d40c8a91ffecaed60ad8824b9405860ac2421f11f2a03cd5cf9a96ce749fc39"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "8008d0e0-739a-4ccd-8225-674d768bdad5",
+      "role": "holdout",
+      "rows": 450,
+      "sha256": "d84d053c25612389390e783084bc3577a10676f2f2f2fe8cb06160c4ace0e01d"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "831967e1-a4b3-40c9-ad30-56a0b65a4556",
+      "role": "train",
+      "rows": 432,
+      "sha256": "d277d5c8a476de52b89476e41862c0f03fe5cd00a728d5bbe65d933a4d3ade01"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "8da5c4b1-2543-4f52-a259-09f59ec378f0",
+      "role": "train",
+      "rows": 429,
+      "sha256": "8556826b96cb70e0c6ebd41a60e5f791589961236398ba645305cc2f8d8ea031"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "8f805268-24fd-43c5-944a-82eaf0af635c",
+      "role": "holdout",
+      "rows": 444,
+      "sha256": "61d735252aa878885a3d2dc6d30ecb05a6e32a32fa65b7c969ca733a56ccfbe9"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "971e8164-c7bf-41f0-b660-34f6379d22b0",
+      "role": "train",
+      "rows": 497,
+      "sha256": "771ed9844c12dbf723f3a1d75a57ef1542d403977e00c8f5c35167fbda91620b"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "991e36eb-266a-4991-96db-be35a499f400",
+      "role": "inner",
+      "rows": 553,
+      "sha256": "bb6eb9ad119c26dcf89f1ea4749650867223b0891ced49f57e43860bcc7ec99a"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "a6c6f448-8e5c-4b89-a5a7-aa88a2e29731",
+      "role": "train",
+      "rows": 493,
+      "sha256": "5e26da27f9eb0932f5bb4ae2eedaa376809f9f4ad68d8d18a3913fa02e882736"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "afa87eac-fb6b-4bac-9b02-13f0bd65b645",
+      "role": "holdout",
+      "rows": 461,
+      "sha256": "35a75cc567a9e1258940cb56cb5432cec2f067173b89c2c0b8668f34639f16fe"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "aff942ee-5438-44c9-8253-448a26231a2d",
+      "role": "train",
+      "rows": 417,
+      "sha256": "8d6a85824a117936a3362339fd93d8f4031b923620f61c36146038c1ad0c9398"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "b6921b4d-3f2f-40d2-913b-0c5c6d2e04b5",
+      "role": "train",
+      "rows": 494,
+      "sha256": "7505e5a10b3da657f8705b2b5275eb737a293e88ec50425eda049f8a7f3abad1"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "b7153c96-339f-498e-b9d7-1dc7e56a1507",
+      "role": "train",
+      "rows": 441,
+      "sha256": "580235375efbc4c61fca2c3d3b57f144dcf0c6a54e941426de5a9822e6cd3590"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "b8aceef1-beca-473b-acdd-6808dad8c834",
+      "role": "holdout",
+      "rows": 425,
+      "sha256": "9dea5b2082c6f411a4ba3c71a1577e92cfd27c4f715bfba45ec5c57d32a4ee5f"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "c79fbea3-a1ff-40f9-989a-480eb60258e1",
+      "role": "inner",
+      "rows": 468,
+      "sha256": "4586cc5bcd09ad1eb75a88d37148036624a4d121df06876bd21c58a0d05a63e0"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "cf3171fa-9a4e-49ad-bc11-87fea3a36995",
+      "role": "train",
+      "rows": 474,
+      "sha256": "560f995659b635c2e280a8035fcd29783c5a948f8d8f0445fc103816fb09b2fa"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "d57bfaef-f75a-4f73-a0d6-55cadf547ba6",
+      "role": "train",
+      "rows": 457,
+      "sha256": "625daa5b4e06810c00291a6ba560c58a2a047e4b9e067310e0659aec9ab7f63c"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "e0163033-6eed-4096-ace7-c9253c13f051",
+      "role": "holdout",
+      "rows": 493,
+      "sha256": "12bcc0ca909d113eb1bbfbd19c8bcea267e8aaf07915e4ee308cc24007f225ff"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "e6c7e4a3-bc99-4f02-98a8-cbab7d966ce4",
+      "role": "train",
+      "rows": 465,
+      "sha256": "541fcd571c4b53d61b557e97e98bc306c174d884d3ac8296a9e7af749bb9abc3"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "e7f9341f-92cd-4104-91d0-859380cb27d1",
+      "role": "train",
+      "rows": 536,
+      "sha256": "720ac4a630e16ac5fde6a93e95a54125136e0b07a9a3dfffd5fb33fe24b99d22"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "ea5fd2e0-27d7-4e58-a6a3-2debb14aa267",
+      "role": "inner",
+      "rows": 409,
+      "sha256": "d64c55dc655545eef3cc8943a42211b92facbf91bbffca44824023c3e5d61cce"
+    },
+    {
+      "decisions_parsed": false,
+      "job_id": "f197ecc9-72f6-4be1-95f6-1a38287eba3c",
+      "role": "holdout",
+      "rows": 445,
+      "sha256": "573cfd3bf87c61ab4cb1ef30ca3a03d371ded98bee2ef6a4e05971784ce5d43b"
+    },
+    {
+      "decisions_parsed": true,
+      "job_id": "fc0a4cbc-7a08-45a3-8ff7-05240dfafa72",
+      "role": "train",
+      "rows": 450,
+      "sha256": "bad73284af0f085205325d8c23123252c4cd903c41f6ee9298c32dabcea02c71"
+    }
+  ],
+  "gui_formula_identity_failures": 0,
+  "holdout_decisions_parsed": 0,
+  "inner_decisions_parsed": 0,
+  "measured_on": "2026-11-23",
+  "menu_count": {
+    "applied_type_diff_on_bet_raise": 0,
+    "bet_raise_rows": 6198,
+    "by_position": {
+      "BB": {
+        "bet_raise": 1231,
+        "on_menu": 112
+      },
+      "BTN": {
+        "bet_raise": 727,
+        "on_menu": 129
+      },
+      "CO": {
+        "bet_raise": 1070,
+        "on_menu": 144
+      },
+      "HJ": {
+        "bet_raise": 874,
+        "on_menu": 215
+      },
+      "SB": {
+        "bet_raise": 1391,
+        "on_menu": 129
+      },
+      "UTG": {
+        "bet_raise": 905,
+        "on_menu": 358
+      }
+    },
+    "by_street": {
+      "flop": {
+        "bet_raise": 2008,
+        "entry_hits": {
+          "gui_075": 0,
+          "gui_open_250": 4,
+          "gui_open_300": 5,
+          "gui_threebet_1000": 0,
+          "gui_threebet_1020": 1,
+          "gui_threebet_850": 3,
+          "half_pot": 39,
+          "min_raise": 153,
+          "one_pot": 0
+        },
+        "off_menu": 1808,
+        "on_menu": 200
+      },
+      "preflop": {
+        "bet_raise": 2359,
+        "entry_hits": {
+          "gui_075": 0,
+          "gui_open_250": 92,
+          "gui_open_300": 35,
+          "gui_threebet_1000": 18,
+          "gui_threebet_1020": 1,
+          "gui_threebet_850": 0,
+          "half_pot": 54,
+          "min_raise": 672,
+          "one_pot": 36
+        },
+        "off_menu": 1507,
+        "on_menu": 852
+      },
+      "river": {
+        "bet_raise": 630,
+        "entry_hits": {
+          "gui_075": 0,
+          "gui_open_250": 1,
+          "gui_open_300": 0,
+          "gui_threebet_1000": 0,
+          "gui_threebet_1020": 0,
+          "gui_threebet_850": 0,
+          "half_pot": 3,
+          "min_raise": 0,
+          "one_pot": 0
+        },
+        "off_menu": 626,
+        "on_menu": 4
+      },
+      "turn": {
+        "bet_raise": 1201,
+        "entry_hits": {
+          "gui_075": 0,
+          "gui_open_250": 1,
+          "gui_open_300": 5,
+          "gui_threebet_1000": 0,
+          "gui_threebet_1020": 0,
+          "gui_threebet_850": 1,
+          "half_pot": 8,
+          "min_raise": 16,
+          "one_pot": 0
+        },
+        "off_menu": 1170,
+        "on_menu": 31
+      }
+    },
+    "close_rule": "off_menu > on_menu",
+    "distance_to_nearest_in_range_menu_integer": {
+      "0": 1087,
+      "1": 110,
+      "11_50": 1643,
+      "2_10": 812,
+      "51_200": 1820,
+      "gt_200": 726
+    },
+    "entry_hits": {
+      "gui_075": 0,
+      "gui_open_250": 98,
+      "gui_open_300": 45,
+      "gui_threebet_1000": 18,
+      "gui_threebet_1020": 2,
+      "gui_threebet_850": 4,
+      "half_pot": 104,
+      "min_raise": 841,
+      "one_pot": 36
+    },
+    "entry_integer_outside_legal_interval": {
+      "gui_075": 2448,
+      "gui_open_250": 1756,
+      "gui_open_300": 1710,
+      "gui_threebet_1000": 491,
+      "gui_threebet_1020": 482,
+      "gui_threebet_850": 617,
+      "half_pot": 21,
+      "min_raise": 0,
+      "one_pot": 194
+    },
+    "g1_ceiling_if_perfect_type_and_on_menu_sizes": {
+      "bar": 9561,
+      "exact": 8547,
+      "of": 13658,
+      "reaches_bar": false
+    },
+    "off_menu": 5111,
+    "on_menu": 1087,
+    "on_menu_rate": 0.17537915456598901,
+    "open_a_closed": true,
+    "overlapping_entries": {
+      "half_pot+gui_open_300": 2,
+      "half_pot+gui_threebet_850": 3,
+      "min_raise+half_pot": 54,
+      "one_pot+gui_threebet_1000": 1,
+      "one_pot+gui_threebet_1020": 1
+    },
+    "requested_type_counts": {
+      "allin": 400,
+      "bet": 0,
+      "call": 2559,
+      "check": 207,
+      "fold": 4294,
+      "raise": 6198
+    },
+    "rows_matching_k_entries": {
+      "0": 5111,
+      "1": 1026,
+      "2": 61
+    },
+    "spot_conditional_gui": {
+      "bet_raise": 6198,
+      "by_spot": {
+        "checked_to": {
+          "bet_raise": 943,
+          "gui_snap_hit": 0
+        },
+        "donk_first": {
+          "bet_raise": 883,
+          "gui_snap_hit": 0
+        },
+        "initiative_first": {
+          "bet_raise": 1271,
+          "gui_snap_hit": 0
+        },
+        "open": {
+          "bet_raise": 1326,
+          "gui_snap_hit": 92
+        },
+        "vs1": {
+          "bet_raise": 993,
+          "gui_snap_hit": 10
+        },
+        "vs3": {
+          "bet_raise": 40,
+          "gui_snap_hit": 0
+        },
+        "vs_bet": {
+          "bet_raise": 573,
+          "gui_snap_hit": 0
+        },
+        "vs_raise": {
+          "bet_raise": 169,
+          "gui_snap_hit": 0
+        }
+      },
+      "hits": 102,
+      "note": "Equals the integer guiSized emits. Not part of the union."
+    },
+    "to_outside_interval": 0
+  },
+  "menu_sha256": "1b3e151d685472be8c3370874397fc2819d340fc4594d9f7b3a9284cc41b7d0d",
+  "parent_tip": "38aa6dd5ee230d8e574a1f3eae8a95dd3cb163c0",
+  "protocol": "docs/poker/traces/2026-11-14_caiduo_hbc_line.json",
+  "support": "neither",
+  "train_decisions_parsed": 13658
+}

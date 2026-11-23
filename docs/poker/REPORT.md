@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-23 — menu count and engine diff (not a tip, not a fit)
+
+- **Why:** The 2026-11-20 plan left two CPU reads open before any paradigm could be named: whether train raise integers already sit on a pre-declared menu, and whether the local engine plus the act budget can host a distilled Monte Carlo CFR blueprint. Both were run on the sealed train split. Inner and holdout were hashed and not parsed.
+- **What changed:** Docs only. `docs/poker/traces/2026-11-23_menu_engine_reads/` holds the menu, the script, and the measurement. `TRAINING_PARADIGM.md` records that both alternatives closed and still names no trainer. `poker/caiduo_hbc/`, `train.sbatch`, `poker.py`, and `poker/runscript.js` are unchanged. No GPU job. `agx_cool_api_key` is not required and is not printed. The bars stay exact 0.70 (9561/13658), type 0.85 (3296/3877), postflop 0.45 (763/1694), both-raise 0.50, and G3 0.90 (7055/7838 and 1632/1813).
+- **Data-driven results:** Of 6,198 train raises, 1,087 equal a declared entry and 5,111 equal none. `gui_075` hits 0. The spot-conditional GUI integer hits 102 of 6,198. Postflop is 235 of 3,839. The G1 ceiling if non-raises and on-menu sizes were perfect is 8,547 of 13,658, short of 9,561. Chip replay from a 10,000 reset matched all 13,658 train decisions. Blinds are 50/100. `stack + invested` is 10,000 with 0 exceptions. All 29 train outcome nets sum to 0. The engine names `bet` on 3,349 unopened streets whose legal list says `raise`, and `canRaise` disagrees on 83 empty intervals. Unclassified legal mismatches: 0. `poker/runscript.js` is 1,184,992 bytes. The README MLP smoke is 0.173 ms/act. CFR iterations: 0. No Nash claim. Verdict: neither path.
+- **Traces:** `docs/poker/traces/2026-11-23_menu_engine_reads/`. Parent `38aa6dd5ee230d8e574a1f3eae8a95dd3cb163c0` (PR #233). PR #233 and PR #227 are not merged.
+
 ### 2026-11-20 — fresh training plan (not a tip, not a fit)
 
 - **Why:** Job 141877 finished the v3 big-blind-offset measurement and missed every bar. Best epoch 14: inner exact 1600/3877, type 2979/3877, postflop 299/1694, both-raise 21/1400, train exact 6017/13658, legality 0. G1 false, G2 false, G3 null. Early stop after epoch 19. On every printed epoch, type minus exact equals both-raise misses (1379 at epoch 14). That confirms the accepted v3 pairing. It does not select a new head. v1 stays 1583/3877 exact and 2921/3877 type. v2 job 141271 stays 1341/3877. Official MAIN is GUI-MOCK-1 v11 and official TEST is still v3. This entry is a learned-policy plan. It does not retip the mock.
