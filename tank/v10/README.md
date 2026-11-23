@@ -62,7 +62,7 @@ has returned. `EVAL=0 sbatch tank/v10/train.sbatch` skips those two.
 | `train.sbatch` | Stage 2, a second submit, after that gate has passed |
 | `splits.py`, `SPLIT_LOCK.json` | seed streams, anchors, held-out opponents |
 | `config.smoke.json`, `config.probe.json`, `config.json` | stage `smoke`, `probe`, `main` |
-| `tests/` | 110 tests |
+| `tests/` | 113 tests |
 
 ## What stops a run that should not start
 
@@ -227,7 +227,9 @@ python3 -m tank.v10.train --config runs/main1/config.json --run runs/main1
 passes `--resume` and keeps that run's `config.json`. Preflight accepts `runs/bench.json`
 from another node when both are an RTX 4080 SUPER with the same GPU memory and the same
 CPU count, and refuses a bench from different GPU hardware. The checkpoint already in the
-run directory is left where it is. `BENCH`, `CAPACITY`, `PROBE` and `MAIN` override the paths.
+run directory is left where it is. Resume loads it with `map_location` on the training
+device and copies the CPU RNG bytes to a contiguous CPU byte tensor before restoring
+them. The file is not rewritten. `BENCH`, `CAPACITY`, `PROBE` and `MAIN` override the paths.
 
 With `EVAL=1` (the default) the job then does the validation reading and the export. The
 export is a file under the run directory. A test-split reading needs its own preregistration

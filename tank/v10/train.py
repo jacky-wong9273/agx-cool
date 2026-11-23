@@ -144,6 +144,24 @@ def load_config(path: str) -> dict:
         return json.load(f)
 
 
+def cpu_byte_rng(state: torch.Tensor) -> torch.Tensor:
+    """Contiguous CPU ``torch.ByteTensor`` of the same bytes, for ``torch.set_rng_state``.
+
+    ``save`` stores ``torch.get_rng_state()``, a CPU byte tensor. ``load`` keeps
+    ``map_location=self.device`` so the actor, the critic and both optimizer
+    states stay on the training device. On a CUDA run that map also moves this
+    tensor onto the GPU, and ``set_rng_state`` raises ``TypeError: RNG state
+    must be a torch.ByteTensor``. A CPU ``uint8`` tensor that is not that class
+    is rebuilt from the same bytes. The checkpoint file is left as saved.
+    """
+    if not isinstance(state, torch.Tensor):
+        raise TypeError(f"torch_rng is {type(state).__name__}, not a tensor")
+    cpu = state.detach().to(device="cpu", dtype=torch.uint8).contiguous()
+    if isinstance(cpu, torch.ByteTensor):
+        return cpu
+    return torch.ByteTensor(cpu.numpy())
+
+
 class Trainer:
     def __init__(self, cfg: dict, run_dir: str, device: torch.device, workers: int | None = None, resume: bool = False,
                  accept_change: str | None = None):  # fmt: skip
@@ -232,7 +250,8 @@ class Trainer:
         self.seconds, self.logged_round = ck["seconds"], ck["logged_round"]
         self.rng.setstate(ck["rng"])
         self.np_rng.bit_generator.state = ck["np_rng"]
-        torch.set_rng_state(ck["torch_rng"])
+        # map_location leaves the saved CPU RNG on the training device
+        torch.set_rng_state(cpu_byte_rng(ck["torch_rng"]))
         # iterations after the checkpoint are played again: their log lines go, so that the log has each iteration once
         log = os.path.join(self.run_dir, "log.jsonl")
         if os.path.exists(log):
