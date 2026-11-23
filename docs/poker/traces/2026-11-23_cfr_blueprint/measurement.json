@@ -1,0 +1,149 @@
+{
+  "abstract_menu": {
+    "decodes_checked": 63316,
+    "illegal": 0,
+    "menu_width_counts": {
+      "2": 314,
+      "3": 331,
+      "4": 3370,
+      "5": 9643
+    },
+    "note": "Each abstract action offered on a train decision decodes to a request that is on that decision's legal list. Sized requests are raise, never bet. This is not a count of how often the seat's requested integer equals half-pot or one-pot.",
+    "returned_bet": 0
+  },
+  "action_log": {
+    "allin_token": 0,
+    "bet_raise_disagreeing_with_curbet_rule": 0,
+    "bet_raise_matching_curbet_rule": 11483,
+    "engine_log": "An aggressive all-in is now written with the bet/raise rule. The request class stays allin. The sealed log already had zero allin tokens; this measurement re-reads that log and does not rewrite it.",
+    "hero_allin_applied": {
+      "('raise', False)": 363,
+      "('raise', True)": 37
+    },
+    "shipped_remaining_stack_by_type": {
+      "bet": 16,
+      "raise": 129
+    },
+    "type_counts": {
+      "bet": 3564,
+      "call": 6036,
+      "check": 1499,
+      "fold": 18308,
+      "raise": 7919
+    }
+  },
+  "bars_unchanged": {
+    "G1_exact": 0.7,
+    "G2_both_raise": 0.5,
+    "G2_exact": 0.7,
+    "G2_postflop": 0.45,
+    "G2_type": 0.85,
+    "G3": 0.9
+  },
+  "cfr_farm_iterations_run": 0,
+  "construction_probe": {
+    "act_byte_cap": 4194304,
+    "act_bytes_at_init": 255880,
+    "cycles": 1,
+    "expansions": 1443,
+    "farm_run": false,
+    "infosets": 169,
+    "note": "One cycle proves the traversal updates. It is not the locked 2000-cycle farm run.",
+    "optimizer_on_this_vm": "not run in this measurement; the unit probe uses numpy SGD",
+    "seconds": 0.045,
+    "torch_adamw_on_this_vm": false,
+    "traversals": 36,
+    "visits": 169
+  },
+  "files_hashed": 54,
+  "g1_g2_g3_claimed": false,
+  "hands_dealt_for_farm_training": 0,
+  "holdout_decisions_parsed": 0,
+  "inner_decisions_parsed": 0,
+  "measured_on": "2026-11-23",
+  "menu_not_remeasured": {
+    "bet_raise_rows": 6198,
+    "note": "The size-menu path stays closed. This script does not recount it and does not add a grid.",
+    "off_menu": 5111,
+    "on_menu": 1087
+  },
+  "nash_claim": false,
+  "paradigm_id": "cfr-blueprint-v1",
+  "parent_measurement": "docs/poker/traces/2026-11-23_engine_label_correction/measurement.json",
+  "parent_tip": "d0de055d30d641450b05fae1ebb2156ad9026458",
+  "poker_py_sha256": {
+    "poker/v10/poker.py": "06eef82d60fd6fe41d91af58438b336fbace491c6bf2d9a6053dc344fcdfe578",
+    "poker/v8/poker.py": "06eef82d60fd6fe41d91af58438b336fbace491c6bf2d9a6053dc344fcdfe578",
+    "poker/v9/poker.py": "06eef82d60fd6fe41d91af58438b336fbace491c6bf2d9a6053dc344fcdfe578"
+  },
+  "prior_poker_py_sha256": "53576240947402e9a8e0358dbcab5adfd462fc12ff8ff78faf428f330b947d75",
+  "protocol": "docs/poker/traces/2026-11-14_caiduo_hbc_line.json",
+  "replay": {
+    "canraise_false_and_stack_above_call": 0,
+    "chip_faults": {},
+    "label_faults": {},
+    "legal_contains_bet": 0,
+    "ok": 13658,
+    "reasons": {
+      "ok": 13658
+    }
+  },
+  "rules": {
+    "metadata": {
+      "rsi-poker-4.1": 29
+    },
+    "observation": {
+      "rsi-poker-4.0": 13658
+    },
+    "train_outcome_net_sums": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "train_outcome_nets_all_zero": true
+  },
+  "runscript_bytes": 1184992,
+  "runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "search_inside_act": false,
+  "side_pots": {
+    "equal_splits": 19,
+    "layered_spreads_above_one_chip": 0,
+    "missing_previous_observation": 0,
+    "multi_winner_decision_rows": 54,
+    "note": "The button is the hero decision in the same train file whose hand id equals recent.hand. A spread above one chip would be a layered side pot. Those recent records do not carry that hand's actions, so layered side-pot identity with the platform stays unchecked. The engine's own side-pot and odd-chip payout is what the blueprint trains against.",
+    "odd_chip_matches_engine_seat": 5,
+    "odd_chip_spreads": 5,
+    "unique_recent_hands_with_previous_button": 24,
+    "winner_counts": {
+      "2": 24
+    }
+  },
+  "train_decisions_parsed": 13658,
+  "v8_v9_v10_identical": true
+}
