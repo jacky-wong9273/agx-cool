@@ -18,7 +18,7 @@ Classical `rsi-poker-4.1` / `poker-4-cash`, 6-max.
 | Hand result | Per-seat **chip delta** = chips paid back − chips invested. The engine asserts the six deltas sum to 0 |
 | Logged metric | `mbb/hand = delta / 100 * 1000` (BB = 100). A fold-out is SB −50, BB +50, everyone else 0 |
 | Update reward | `delta / 1000` (10bb units). Same zero-sum engine, one terminal reward copied onto every decision that seat took |
-| All-in | Legal whenever the actor still has chips, **including when `canRaise` is false** (cover jam, short shove, no reopen). A sized raise is a different class and is masked off in those spots |
+| All-in | Legal whenever the actor still has chips, **including when `canRaise` is false** (cover jam, no reopen). A short shove has `canRaise` true and lists `raise`; the sized class stays off because the interval is empty |
 
 `stack + invested` stays equal to the starting stack for the whole hand (blinds included). Payout is applied only in the returned delta.
 

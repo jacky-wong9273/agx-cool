@@ -18,13 +18,15 @@ The action head is **continuous**. The old 6-way head (fold / check-call / 0.5×
 
 ## All-in when `canRaise` is false
 
-Live observations list `allin` on spots the old sim treated as call-or-fold only. The in-repo H1-v3 trace (`191812ca`) has 18 decisions with `legal=['fold','call','allin']` and `canRaise: false`; every one is a cover jam (`stack == toCall`, `minRaiseTo == maxRaiseTo`).
+Live observations list `allin` on spots the old sim treated as call-or-fold only. The in-repo H1-v3 trace (`191812ca`) has 18 decisions with `legal=['fold','call','allin']` and `canRaise: false`; every one is a cover jam (`stack == toCall`, `minRaiseTo == maxRaiseTo`). The sealed train split agrees on that shape: 248 cover jams, `canRaise` false on both sides.
+
+`canRaise` is false for a cover jam and for a no-reopen spot. It is true for a short shove that still has chips above the call. On the sealed train split that short shape is 83 decisions, every one with `canRaise` true and `raise` in `legal`, and an empty `[minRaiseTo, maxRaiseTo)`. The sized raise class stays off there. `allin` stays legal.
 
 The engine marks `allin` legal whenever the actor still has chips, including:
 
-- a call that ships the rest of the stack (cover jam)
-- a shove that cannot complete a full min-raise
-- a no-reopen spot where a sized raise is illegal
+- a call that ships the rest of the stack (cover jam, `canRaise` false)
+- a shove that cannot complete a full min-raise (`canRaise` true, sized class off)
+- a no-reopen spot where a sized raise is illegal (`canRaise` false)
 
 The raise **class** stays off unless `canRaise` and there is an integer street-total in `[minRaiseTo, maxRaiseTo - 1]`. An all-in that does not increase the current bet is applied as a call and does not reopen action. `export_js.py` `masked_` uses the same rule and does not hide all-in behind `canRaise`.
 
@@ -167,7 +169,7 @@ Where the run writes (relative to `poker/v9/`):
 
 ## Known concerns / assumptions
 
-- Train transfer risk: this sim's `canRaise` / min-raise / `legal` strings are a reading of the rules, not the official engine. All-in-without-reopen matches the live cover-jam shape. A short all-in still may not match live chip-for-chip.
-- Platform `pot` here includes current-street bets. The size map uses `pot + toCall` as pot-after-call, same as the old discrete buckets. Live unopened checks in the saved traces use `raise`, not `bet`. This sim labels a first bet `bet` only when the street has no bet yet (postflop). Preflop opens are `raise` because the big blind is already in.
+- Train transfer risk: `canRaise` and the `legal` strings were checked against the sealed train split (`docs/poker/traces/2026-11-23_engine_label_correction/`). Cover jams keep `canRaise` false. A short shove with chips above the call has `canRaise` true and lists `raise`, and the sized class stays off. Chip totals were already equal on all 13,658 train decisions and were not retuned. Side-pot payout is still unchecked.
+- Platform `pot` here includes current-street bets. The size map uses `pot + toCall` as pot-after-call, same as the old discrete buckets. `legal` on an unopened street says `raise`, never `bet`. The action log still records that open as `bet`, which is the token in the sealed action lists. Preflop opens are `raise` in both places because the big blind is already in.
 - The net is stateless (no `recent`), which matches the phase-reset rule.
 - Self-play among 6 co-trained nets can converge to exploitable conventions. Greedy self-play scores are not a leaderboard result. `raise_potx` near 1 with a non-zero raise rate is the sanity check that the size head is not stuck on a jam; it is not a quality metric.

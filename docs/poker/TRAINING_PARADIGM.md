@@ -4,7 +4,7 @@
 
 The notes for the 2026-11-20 plan are `docs/poker/traces/2026-11-20_training_paradigm/`. `evidence.json` is the parsed job log. `sources.json` is the literature, with what transfers and what does not. If a sentence here and a field in `evidence.json` disagree, the JSON is the count.
 
-A later checkout ran the two CPU reads this plan left open. The counts are `docs/poker/traces/2026-11-23_menu_engine_reads/`. Both alternatives closed: 1,087 of 6,198 train raises sit on the pre-declared menu and 5,111 do not, and the local engine matches the chips of all 13,658 train decisions while naming `bet` on 3,349 unopened streets the observation labels `raise`. This file still does not name a trainer. The bars are unchanged.
+A later checkout ran the two CPU reads this plan left open. The counts are `docs/poker/traces/2026-11-23_menu_engine_reads/`. The menu path closed: 1,087 of 6,198 train raises sit on the pre-declared menu and 5,111 do not. That read matched the engine's chips on all 13,658 train decisions and found two label faults. A following checkout corrected the labels. The remeasure is `docs/poker/traces/2026-11-23_engine_label_correction/`: those 3,349 and 83 faults go to 0, the chips stay matched, and this file still does not name a trainer. The bars are unchanged.
 
 ## What is settled
 
@@ -160,4 +160,8 @@ Open A closed. Of 6,198 train raises, 1,087 equal a declared entry and 5,111 equ
 
 Open B closed. Chip replay from a 10,000 reset matched all 13,658 train decisions, blinds stayed 50/100, and every `stack + invested` was 10,000. The engine still names `bet` on 3,349 unopened streets whose observation legal list says `raise`, and it sets `canRaise` false on 83 empty intervals where the platform lists `raise`. The token `bet` occurs in 0 train legal lists. A distilled `act()` fits the 4 MiB and 0.2 s envelope (`poker/runscript.js` is 1,184,992 bytes; the README MLP smoke is 0.173 ms/act). Search does not. CFR was not run. There is no Nash claim for six players.
 
-The rule in the section above then applies: both alternatives closed, so this plan names no paradigm. No sbatch is added. `poker.py` is not edited.
+The rule in the section above then applies: both alternatives closed, so this plan names no paradigm. No sbatch is added. `poker.py` is not edited on that checkout.
+
+## Label correction after that read
+
+The two faults were labels. `docs/poker/traces/2026-11-23_engine_label_correction/` is the correction and the remeasure, on the same sealed train split. `legal` says `raise` where the old engine said `bet` on an unopened street (3,349 to 0). `canRaise` agrees on the 83 short shoves, and it stays false on the 248 cover jams where both sides already agreed. Chip fields stay matched on 13,658 of 13,658. The action log's `bet`/`raise` split was already right and was left alone (11,483 of 11,483). The engine log still names the all-in class `allin`; the sealed log uses that token 0 times. That gap is recorded. It does not lock a trainer, and it does not reopen the menu. CFR was not run. There is no Nash claim. The bars are unchanged.
