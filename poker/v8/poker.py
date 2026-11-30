@@ -11,12 +11,17 @@ Views follow the sealed observation contract (cards as 'As', raise targets
 are street totals). `legal` lists fold / check / call / raise / allin and does
 not list `bet`: an unopened postflop street is still `raise`. The action log
 is a second vocabulary. A postflop street-open is recorded there as `bet`, and
-a later wager on that street as `raise`. `allin` stays in `legal` whenever the
-actor can commit remaining chips, including when `canRaise` is false (cover
-jam or no reopen). A short shove, chips above the call and short of a full
-min-raise, has `canRaise` true and lists `raise`; the sized class stays off
-because `[minRaiseTo, maxRaiseTo)` is empty.
+a later wager on that street as `raise`. An aggressive all-in (one that
+increases the street total) is recorded with that same bet/raise rule, never
+as the token `allin`. The request vocabulary is different: `allin` stays in
+`legal`, and the action class is still all-in. `allin` stays in `legal`
+whenever the actor can commit remaining chips, including when `canRaise` is
+false (cover jam or no reopen). A short shove, chips above the call and short
+of a full min-raise, has `canRaise` true and lists `raise`; the sized class
+stays off because `[minRaiseTo, maxRaiseTo)` is empty.
 The old 6-way discrete buckets (0.5x / 1x / 2x pot / all-in) are superseded.
+`deck` may be a 52-card list; otherwise the hand is shuffled from `rng`.
+`Hand.clone` copies a decision so a search can branch without re-dealing.
 """
 RANKS = '23456789TJQKA'
 SUITS = 'shdc'
@@ -181,166 +186,273 @@ def new_deck(rng):
     return d
 
 
-def play_hand(n, button, rng, stacks=None):
-    deck = new_deck(rng)
-    hole = [[deck.pop(), deck.pop()] for _ in range(n)]
-    board = []
-    stack = [STACK] * n if stacks is None else [int(x) for x in stacks]
-    if len(stack) != n:
-        raise ValueError('stacks length must equal seat count')
-    # Hard reset: caller-supplied stacks are a test hook. Training omits them,
-    # so every hand starts at STACK (100bb) with no chip carry.
-    initial = list(stack)
-    bet = [0] * n
-    inv = [0] * n
-    state = ['in'] * n
-    acts = []
-    names = POS[n]
-    pos = lambda s: names[(s - button) % n]
-    street_names = ['preflop', 'flop', 'turn', 'river']
-    illegal = 0
+class Hand:
+    """One 6-max (or 4- or 5-seat) hand. `clone` branches at a decision.
 
-    def put(s, to):
-        amt = int(to) - bet[s]
-        if amt < 0 or amt > stack[s]:
-            raise RuntimeError((s, to, bet[s], stack[s]))
-        stack[s] -= amt
-        bet[s] = int(to)
-        inv[s] += amt
-        if stack[s] == 0:
-            state[s] = 'allin'
-        if stack[s] + inv[s] != initial[s]:
+    Training omits `stacks`, so every hand starts at STACK. A passed deck is
+    copied and dealt from the end, the same order as `list.pop`.
+    """
+
+    def __init__(self, n, button, rng, stacks=None, deck=None):
+        if n not in POS:
+            raise ValueError('table must be 4, 5, or 6 seats')
+        if deck is None:
+            self.deck = new_deck(rng)
+        else:
+            self.deck = [int(c) for c in deck]
+            if len(self.deck) != 52 or len(set(self.deck)) != 52:
+                raise ValueError('deck must be 52 unique cards')
+            if any(c < 0 or c > 51 for c in self.deck):
+                raise ValueError('deck cards must be 0..51')
+        self.n = n
+        self.button = button
+        self.hole = [[self.deck.pop(), self.deck.pop()] for _ in range(n)]
+        self.board = []
+        self.stack = [STACK] * n if stacks is None else [int(x) for x in stacks]
+        if len(self.stack) != n:
+            raise ValueError('stacks length must equal seat count')
+        self.initial = list(self.stack)
+        self.bet = [0] * n
+        self.inv = [0] * n
+        self.state = ['in'] * n
+        self.acts = []
+        self.illegal = 0
+        self.sbs = (button + 1) % n
+        self.bbs = (button + 2) % n
+        self._put(self.sbs, SB)
+        self._put(self.bbs, BB)
+        self.st = 0
+        self.street_ready = False
+        self.ptr = 0
+        self.curbet = 0
+        self.last_raise = BB
+        self.raise_ok = [True] * n
+        self.pending = set()
+        self.awaiting = False
+        self.done = False
+        self.delta = None
+        self._names = POS[n]
+        self._streets = ['preflop', 'flop', 'turn', 'river']
+
+    def clone(self):
+        other = Hand.__new__(Hand)
+        other.deck = list(self.deck)
+        other.n = self.n
+        other.button = self.button
+        other.hole = [list(cards) for cards in self.hole]
+        other.board = list(self.board)
+        other.stack = list(self.stack)
+        other.initial = list(self.initial)
+        other.bet = list(self.bet)
+        other.inv = list(self.inv)
+        other.state = list(self.state)
+        other.acts = [dict(act) for act in self.acts]
+        other.illegal = self.illegal
+        other.sbs = self.sbs
+        other.bbs = self.bbs
+        other.st = self.st
+        other.street_ready = self.street_ready
+        other.ptr = self.ptr
+        other.curbet = self.curbet
+        other.last_raise = self.last_raise
+        other.raise_ok = list(self.raise_ok)
+        other.pending = set(self.pending)
+        other.awaiting = self.awaiting
+        other.done = self.done
+        other.delta = None if self.delta is None else list(self.delta)
+        other._names = self._names
+        other._streets = self._streets
+        return other
+
+    def _put(self, seat, to):
+        amt = int(to) - self.bet[seat]
+        if amt < 0 or amt > self.stack[seat]:
+            raise RuntimeError((seat, to, self.bet[seat], self.stack[seat]))
+        self.stack[seat] -= amt
+        self.bet[seat] = int(to)
+        self.inv[seat] += amt
+        if self.stack[seat] == 0:
+            self.state[seat] = 'allin'
+        if self.stack[seat] + self.inv[seat] != self.initial[seat]:
             raise RuntimeError('chip leak')
 
-    sbs, bbs = (button + 1) % n, (button + 2) % n
-    put(sbs, SB)
-    put(bbs, BB)
-    live = lambda: [s for s in range(n) if state[s] != 'folded']
-    for st in range(4):
-        if len(live()) <= 1:
-            break
-        if st > 0:
-            if st == 1:
-                board += [deck.pop(), deck.pop(), deck.pop()]
+    def _live(self):
+        return [s for s in range(self.n) if self.state[s] != 'folded']
+
+    def _pos(self, seat):
+        return self._names[(seat - self.button) % self.n]
+
+    def _open_street(self):
+        self.street_ready = True
+        if self.st > 0:
+            if self.st == 1:
+                self.board += [self.deck.pop(), self.deck.pop(), self.deck.pop()]
             else:
-                board.append(deck.pop())
-            bet = [0] * n if False else bet
-            for s in range(n):
-                bet[s] = 0
-            curbet, last_raise = 0, BB
-            ptr = (button + 1) % n
+                self.board.append(self.deck.pop())
+            for seat in range(self.n):
+                self.bet[seat] = 0
+            self.curbet, self.last_raise = 0, BB
+            self.ptr = (self.button + 1) % self.n
         else:
-            curbet, last_raise = BB, BB
-            ptr = (bbs + 1) % n
-        raise_ok = [True] * n
-        pending = {s for s in range(n) if state[s] == 'in'}
-        while pending:
-            ins = [s for s in range(n) if state[s] == 'in']
-            if len(live()) <= 1:
-                break
-            if len(ins) == 1 and curbet - bet[ins[0]] <= 0:
-                break
-            if ptr not in pending:
-                ptr = (ptr + 1) % n
-                continue
-            s = ptr
-            to_call = min(curbet - bet[s], stack[s])
-            others_in = len(ins) - 1
-            labels = observation_labels(
-                stack[s], bet[s], to_call, curbet, last_raise, raise_ok[s], others_in,
-            )
-            can_raise = labels['canRaise']
-            min_to = labels['minRaiseTo']
-            max_to = labels['maxRaiseTo']
-            legal = labels['legal']
-            sized_ok = labels['sized_ok']
-            # allin stays selectable with chips left when canRaise is false
-            # (cover jam, no reopen). A short shove is canRaise true above.
-            can_allin = stack[s] > 0
-            pot = sum(inv)
-            mask = [False] * NA
-            mask[CHECK_CALL] = True
-            mask[FOLD] = to_call > 0
-            mask[ALLIN] = can_allin
-            mask[RAISE] = sized_ok
-            view = {
-                'seat': s, 'street': street_names[st], 'button': button, 'pot': pot,
-                'level': {'sb': SB, 'bb': BB}, 'startingStack': STACK,
-                'me': {'seat': s, 'cards': [cs(c) for c in hole[s]], 'stack': stack[s],
-                       'bet': bet[s], 'invested': inv[s], 'position': pos(s)},
-                'board': [cs(c) for c in board],
-                'players': [{'seat': q, 'stack': stack[q], 'bet': bet[q], 'invested': inv[q],
-                             'state': state[q], 'position': pos(q)} for q in range(n)],
-                'actions': acts, 'toCall': to_call, 'minRaiseTo': min_to, 'maxRaiseTo': max_to,
-                'canRaise': can_raise, 'legal': legal,
-            }
-            a = yield s, view, mask
-            cls, to, fault = decode_action(a, mask, min_to, max_to)
-            if fault:
-                illegal += 1
-            street = street_names[st]
-            if cls == FOLD:
-                state[s] = 'folded'
-                acts.append({'seat': s, 'street': street, 'type': 'fold', 'to': bet[s]})
-            elif cls == CHECK_CALL:
-                if to_call > 0:
-                    put(s, bet[s] + to_call)
-                    acts.append({'seat': s, 'street': street, 'type': 'call', 'to': bet[s]})
-                else:
-                    acts.append({'seat': s, 'street': street, 'type': 'check', 'to': bet[s]})
+            self.curbet, self.last_raise = BB, BB
+            self.ptr = (self.bbs + 1) % self.n
+        self.raise_ok = [True] * self.n
+        self.pending = {s for s in range(self.n) if self.state[s] == 'in'}
+
+    def _showdown(self):
+        lv = self._live()
+        while len(self.board) < 5 and len(lv) > 1:
+            self.board.append(self.deck.pop())
+        pay = [0] * self.n
+        if len(lv) == 1:
+            pay[lv[0]] = sum(self.inv)
+        else:
+            score = {s: eval7(self.hole[s] + self.board) for s in lv}
+            levels = sorted({x for x in self.inv if x > 0})
+            prev = 0
+            for level in levels:
+                contrib = [s for s in range(self.n) if self.inv[s] >= level]
+                amount = (level - prev) * len(contrib)
+                prev = level
+                elig = [s for s in contrib if self.state[s] != 'folded']
+                if not elig:
+                    elig = [max(lv, key=lambda q: self.inv[q])]
+                best = max(score[s] for s in elig)
+                win = [s for s in elig if score[s] == best]
+                win.sort(key=lambda q: (q - self.button - 1) % self.n)
+                share, rem = divmod(amount, len(win))
+                for i, winner in enumerate(win):
+                    pay[winner] += share + (1 if i < rem else 0)
+        self.delta = [pay[s] - self.inv[s] for s in range(self.n)]
+        assert sum(self.delta) == 0 and self.illegal == 0, (self.delta, self.illegal)
+        self.done = True
+        self.awaiting = False
+
+    def _end_street(self):
+        self.pending.clear()
+        self.st += 1
+        self.street_ready = False
+
+    def _walk(self):
+        while not self.done:
+            if self.st >= 4 or len(self._live()) <= 1:
+                self._showdown()
+                return
+            if not self.street_ready:
+                self._open_street()
+            while True:
+                if not self.pending:
+                    self._end_street()
+                    break
+                if len(self._live()) <= 1:
+                    self._end_street()
+                    break
+                ins = [s for s in range(self.n) if self.state[s] == 'in']
+                if len(ins) == 1 and self.curbet - self.bet[ins[0]] <= 0:
+                    self._end_street()
+                    break
+                if self.ptr not in self.pending:
+                    self.ptr = (self.ptr + 1) % self.n
+                    continue
+                return
+
+    def decision(self):
+        """Return (seat, view, mask), or None when the hand is over."""
+        if self.done:
+            return None
+        if not self.awaiting:
+            self._walk()
+            if self.done:
+                return None
+            self.awaiting = True
+        return self._node()
+
+    def _node(self):
+        s = self.ptr
+        to_call = min(self.curbet - self.bet[s], self.stack[s])
+        ins = [q for q in range(self.n) if self.state[q] == 'in']
+        labels = observation_labels(
+            self.stack[s], self.bet[s], to_call, self.curbet, self.last_raise,
+            self.raise_ok[s], len(ins) - 1,
+        )
+        can_allin = self.stack[s] > 0
+        mask = [False] * NA
+        mask[CHECK_CALL] = True
+        mask[FOLD] = to_call > 0
+        mask[ALLIN] = can_allin
+        mask[RAISE] = labels['sized_ok']
+        view = {
+            'seat': s, 'street': self._streets[self.st], 'button': self.button,
+            'pot': sum(self.inv), 'level': {'sb': SB, 'bb': BB}, 'startingStack': STACK,
+            'me': {
+                'seat': s, 'cards': [cs(c) for c in self.hole[s]], 'stack': self.stack[s],
+                'bet': self.bet[s], 'invested': self.inv[s], 'position': self._pos(s),
+            },
+            'board': [cs(c) for c in self.board],
+            'players': [{
+                'seat': q, 'stack': self.stack[q], 'bet': self.bet[q], 'invested': self.inv[q],
+                'state': self.state[q], 'position': self._pos(q),
+            } for q in range(self.n)],
+            'actions': self.acts, 'toCall': to_call,
+            'minRaiseTo': labels['minRaiseTo'], 'maxRaiseTo': labels['maxRaiseTo'],
+            'canRaise': labels['canRaise'], 'legal': labels['legal'],
+        }
+        return s, view, mask
+
+    def apply(self, action):
+        if not self.awaiting:
+            raise RuntimeError('no decision is waiting')
+        seat, view, mask = self._node()
+        cls, to, fault = decode_action(action, mask, view['minRaiseTo'], view['maxRaiseTo'])
+        if fault:
+            self.illegal += 1
+        street = self._streets[self.st]
+        if cls == FOLD:
+            self.state[seat] = 'folded'
+            self.acts.append({'seat': seat, 'street': street, 'type': 'fold', 'to': self.bet[seat]})
+        elif cls == CHECK_CALL:
+            if view['toCall'] > 0:
+                self._put(seat, self.bet[seat] + view['toCall'])
+                self.acts.append({'seat': seat, 'street': street, 'type': 'call', 'to': self.bet[seat]})
             else:
-                if cls == ALLIN:
-                    to = max_to
-                if to <= curbet:
-                    # All-in that only completes the call. Same chips as call;
-                    # do not reopen and do not put matched players back in pending.
-                    put(s, bet[s] + to_call)
-                    acts.append({'seat': s, 'street': street, 'type': 'call', 'to': bet[s]})
-                else:
-                    # Action-log vocabulary, not the legal list. Sealed traces
-                    # record a postflop open as bet and a later wager as raise.
-                    # The all-in class keeps the name allin here. Traces do not
-                    # use that token in actions[]; legal still lists it.
-                    typ = 'allin' if cls == ALLIN else ('raise' if curbet > 0 else 'bet')
-                    put(s, to)
-                    acts.append({'seat': s, 'street': street, 'type': typ, 'to': to})
-                    size = to - curbet
-                    if size >= last_raise:
-                        last_raise = size
-                        for o in range(n):
-                            if o != s:
-                                raise_ok[o] = True
-                    curbet = to
-                    for o in range(n):
-                        if o != s and state[o] == 'in':
-                            pending.add(o)
-            pending.discard(s)
-            raise_ok[s] = False
-            ptr = (ptr + 1) % n
-    # showdown / payout
-    lv = live()
-    while len(board) < 5 and len(lv) > 1:
-        board.append(deck.pop())
-    pay = [0] * n
-    if len(lv) == 1:
-        pay[lv[0]] = sum(inv)
-    else:
-        score = {s: eval7(hole[s] + board) for s in lv}
-        levels = sorted({x for x in inv if x > 0})
-        prev = 0
-        for L in levels:
-            contrib = [s for s in range(n) if inv[s] >= L]
-            amount = (L - prev) * len(contrib)
-            prev = L
-            elig = [s for s in contrib if state[s] != 'folded']
-            if not elig:
-                elig = [max(lv, key=lambda q: inv[q])]
-            best = max(score[s] for s in elig)
-            win = [s for s in elig if score[s] == best]
-            win.sort(key=lambda q: (q - button - 1) % n)
-            share, rem = divmod(amount, len(win))
-            for i, w in enumerate(win):
-                pay[w] += share + (1 if i < rem else 0)
-    delta = [pay[s] - inv[s] for s in range(n)]
-    assert sum(delta) == 0 and illegal == 0, (delta, illegal)
-    return delta
+                self.acts.append({'seat': seat, 'street': street, 'type': 'check', 'to': self.bet[seat]})
+        else:
+            if cls == ALLIN:
+                to = view['maxRaiseTo']
+            if to <= self.curbet:
+                # All-in that only completes the call. Same chips as call.
+                # Do not reopen and do not put matched players back in pending.
+                self._put(seat, self.bet[seat] + view['toCall'])
+                self.acts.append({'seat': seat, 'street': street, 'type': 'call', 'to': self.bet[seat]})
+            else:
+                # Action-log vocabulary, not the request. Sealed traces record a
+                # postflop open as bet and a later wager as raise. An aggressive
+                # all-in uses that same rule. legal still lists allin, and the
+                # class returned to the table is still all-in.
+                typ = 'raise' if self.curbet > 0 else 'bet'
+                self._put(seat, to)
+                self.acts.append({'seat': seat, 'street': street, 'type': typ, 'to': to})
+                size = to - self.curbet
+                if size >= self.last_raise:
+                    self.last_raise = size
+                    for other in range(self.n):
+                        if other != seat:
+                            self.raise_ok[other] = True
+                self.curbet = to
+                for other in range(self.n):
+                    if other != seat and self.state[other] == 'in':
+                        self.pending.add(other)
+        self.pending.discard(seat)
+        self.raise_ok[seat] = False
+        self.ptr = (self.ptr + 1) % self.n
+        self.awaiting = False
+
+
+def play_hand(n, button, rng, stacks=None, deck=None):
+    hand = Hand(n, button, rng, stacks=stacks, deck=deck)
+    node = hand.decision()
+    while node is not None:
+        action = yield node
+        hand.apply(action)
+        node = hand.decision()
+    return hand.delta

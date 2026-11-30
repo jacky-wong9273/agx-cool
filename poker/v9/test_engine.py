@@ -30,6 +30,10 @@ def test_allin_when_canraise_false():
     assert 'raise' in view['legal'] and mask[RAISE]
     assert len(mask) == 4
     seat, view, mask = g.send((ALLIN, None))
+    # Request class is all-in. The action log uses the bet/raise vocabulary.
+    # Preflop the blind is already in, so a shove is raise to the stack total.
+    logged = view['actions'][-1]
+    assert logged['type'] == 'raise' and logged['to'] == 10000 and logged['street'] == 'preflop'
     assert view['me']['position'] == 'HJ'
     assert view['canRaise'] is False
     assert view['legal'] == ['fold', 'call', 'allin']
@@ -98,6 +102,21 @@ def test_unopened_flop_legal_raise_log_bet():
     seat, view, mask = g.send((RAISE, opened))
     last = view['actions'][-1]
     assert last['street'] == 'flop' and last['type'] == 'bet' and last['to'] == opened
+    finish(g, mask)
+
+
+def test_unopened_allin_logs_bet():
+    """A flop shove is an all-in request and a bet in the action log."""
+    g = play_hand(6, 0, random.Random(0))
+    _, view, mask = next(g)
+    for _ in range(5):
+        _, view, mask = g.send((CHECK_CALL, None))
+    _, view, mask = g.send((CHECK_CALL, None))
+    assert view['street'] == 'flop' and view['toCall'] == 0
+    assert view['legal'] == ['check', 'raise', 'allin']
+    _, view, mask = g.send((ALLIN, None))
+    last = view['actions'][-1]
+    assert last['type'] == 'bet' and last['street'] == 'flop' and last['to'] == 9900
     finish(g, mask)
 
 
@@ -224,6 +243,7 @@ if __name__ == '__main__':
     test_allin_when_canraise_false()
     test_short_allin_and_no_reopen()
     test_unopened_flop_legal_raise_log_bet()
+    test_unopened_allin_logs_bet()
     test_calloff_allin_is_zero_sum()
     test_sized_raise_is_applied_and_clamped()
     test_illegal_class_faults()
