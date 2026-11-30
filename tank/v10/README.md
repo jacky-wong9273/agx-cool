@@ -279,6 +279,16 @@ keeps up (unmeasured), Stage 1b (5e7 decisions) would take roughly 20 to 37 minu
 policies play longer matches than random ones, which changes matches per hour but not
 decisions per second.
 
+## Official-trace fine-tune
+
+A small update of the finished league actor on our own official MAIN `training.jsonl` exports. It is not a new league and it does not call `fit`. The fly commands, the weights hash, and the Slurm script are in `docs/tank/FLY_v10_official_finetune.md`.
+
+```bash
+cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
+```
+
+The checkpoint stays `runs/main1/weights/latest.bin`. The output is `runs/finetune_official_2026-11-30/`. Loadout is boost and the export mode is argmax. Seat bars stay 5.0s / 50.0 ms / 1.0s.
+
 ## Sparring clones (optional, opt-in)
 
 A clone is the same actor fitted to the packets one player sent in official `training.jsonl`

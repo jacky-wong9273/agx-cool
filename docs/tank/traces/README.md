@@ -1,6 +1,8 @@
 # tank traces
 
-`main` does not store match dumps. Training and match data live on the revision’s train branch, inside that version’s folder.
+`2026-11-30_oneshot_official_main/` is the one-shot official MAIN corpus for the v10 fine-tune: raw job records, own-seat `training.jsonl`, public `replay.json`, and `manifest.json`. It is the live version-12 window only. TEST traces are not in that directory. How to train on it is `docs/tank/FLY_v10_official_finetune.md`.
+
+`main` does not store match dumps. Training and match data live on the revision’s train branch, inside that version’s folder. This one-shot directory is on the unmerged fine-tune branch because that branch is the data the morning job reads.
 
 Daily consolidate previously used `data/tank/` on `dev`. That path is retired for new runs.
 

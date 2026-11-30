@@ -1,0 +1,212 @@
+"""Our own official MAIN tank traces, for a later fine-tune.
+
+The files are the platform's own-seat ``training.jsonl`` exports and the job
+records they belong to. A row is usable only when its metadata ``source_hash``
+is the live official MAIN code hash named by the caller. TEST hashes and the
+previous MAIN hash stay out. Opponent packets are not in these files: the
+authenticated export is one seat, and this module refuses a file that mixes
+seats.
+
+Nothing here trains, posts, or reads a key.
+"""
+
+from __future__ import annotations
+
+import glob
+import json
+import os
+
+from .clones import parse
+
+# Live official identities verified on 2026-11-30. The fine-tune config repeats
+# the MAIN hash and the loader checks the file, so a later dump of the same
+# entry can replace the directory without a code change. A different live hash
+# is a config change, not a parser change.
+MAIN_CODE_HASH = "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe"
+PREVIOUS_MAIN_CODE_HASH = "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a"
+TEST_CODE_HASH = "26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a"
+LOADOUT = "boost"
+
+# Place 1 is upweighted. Place 4 does not pull the policy. Losses are not a
+# negative push: every weight is >= 0, and the worse place is never heavier.
+DEFAULT_PLACE_WEIGHT = {"1": 1.0, "2": 0.35, "3": 0.05, "4": 0.0}
+
+
+def place_weights(table: dict | None = None) -> dict[int, float]:
+    """``{1: w, 2: w, 3: w, 4: w}`` checked against the conservative order."""
+    raw = dict(DEFAULT_PLACE_WEIGHT if table is None else table)
+    out = {}
+    for place in (1, 2, 3, 4):
+        key = str(place) if str(place) in raw else place
+        if key not in raw:
+            raise ValueError(f"place weight {place} is missing")
+        value = raw[key]
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError(f"place weight {place} is not a number")
+        if value < 0:
+            raise ValueError(f"place weight {place} is {value}: a loss is not a negative push")
+        out[place] = float(value)
+    if not (out[1] >= out[2] >= out[3] >= out[4]):
+        raise ValueError(f"place weights must fall from place 1 to place 4, got {out}")
+    if out[1] < 0.5:
+        raise ValueError(f"place 1 weight {out[1]} is below 0.5")
+    if out[3] > 0.15:
+        raise ValueError(f"place 3 weight {out[3]} is above 0.15")
+    if out[4] > 0.05:
+        raise ValueError(f"place 4 weight {out[4]} is above 0.05")
+    return out
+
+
+def place_of(parsed: dict) -> int:
+    """1-based place of the exported seat. Rank 0 is place 1."""
+    ranks = (parsed.get("outcome") or {}).get("ranks")
+    seat = parsed.get("seat")
+    if not isinstance(ranks, list) or not isinstance(seat, int) or not 0 <= seat < len(ranks):
+        raise ValueError("outcome ranks do not name this seat")
+    rank = ranks[seat]
+    if not isinstance(rank, int) or isinstance(rank, bool) or not 0 <= rank <= 3:
+        raise ValueError(f"rank {rank!r} is not 0..3")
+    return rank + 1
+
+
+def admission(parsed: dict, code_hash: str, loadout: str = LOADOUT) -> tuple[bool, str]:
+    """Whether one parsed export may enter the official-MAIN corpus, and why not."""
+    if parsed.get("problem"):
+        return False, str(parsed["problem"])
+    who = parsed.get("who") or {}
+    source = who.get("source_hash")
+    if source == TEST_CODE_HASH:
+        return False, "test_code_hash"
+    if source == PREVIOUS_MAIN_CODE_HASH and source != code_hash:
+        return False, "previous_main_code_hash"
+    if source != code_hash:
+        return False, "source_hash"
+    if parsed.get("meta", {}).get("game_id") != "tank":
+        return False, "game"
+    outcome = parsed.get("outcome") or {}
+    seat = parsed["seat"]
+    faults = outcome.get("faults") or []
+    if isinstance(faults, list) and seat < len(faults) and faults[seat]:
+        return False, "seat_faults"
+    if any(row.get("fault") for row in parsed["rows"]):
+        return False, "row_fault"
+    steps = [row.get("step") for row in parsed["rows"]]
+    if steps != sorted(steps) or len(set(steps)) != len(steps):
+        return False, "steps_not_in_order"
+    load = parsed["rows"][0].get("action", {}).get("loadout")
+    if load != loadout:
+        return False, f"loadout_{load}"
+    try:
+        place_of(parsed)
+    except ValueError as exc:
+        return False, str(exc)
+    return True, "ok"
+
+
+def training_paths(data_dir: str) -> list[str]:
+    """``*_training.jsonl`` files under ``data_dir``, excluding an ``excluded`` directory."""
+    found = glob.glob(os.path.join(data_dir, "**", "*_training.jsonl"), recursive=True)
+    out = []
+    for path in sorted(found):
+        parts = set(os.path.normpath(path).split(os.sep))
+        if "excluded" in parts:
+            continue
+        out.append(path)
+    return out
+
+
+def job_path(data_dir: str, job_id: str) -> str | None:
+    for name in (
+        os.path.join(data_dir, "jobs", f"{job_id}.json"),
+        os.path.join(data_dir, "jobs", f"{job_id}_job.json"),
+    ):
+        if os.path.isfile(name):
+            return name
+    return None
+
+
+def load_job(path: str | None) -> dict | None:
+    if not path:
+        return None
+    with open(path) as f:
+        doc = json.load(f)
+    return doc if isinstance(doc, dict) else None
+
+
+def opponents(job: dict | None, seat: int) -> list[dict]:
+    """Display names of the other seats. No source, no weights, no packets."""
+    if not job:
+        return []
+    out = []
+    for person in job.get("participants") or []:
+        if not isinstance(person, dict) or person.get("seat") == seat:
+            continue
+        out.append({
+            "seat": person.get("seat"),
+            "display_name": person.get("display_name"),
+        })
+    return out
+
+
+def load_matches(data_dir: str, code_hash: str, loadout: str = LOADOUT) -> tuple[list[dict], list[dict]]:
+    """Included matches and the rejects. Reads training files and, when present, job json.
+
+    A ``manifest.json`` in ``data_dir`` limits the corpus to ``included_in_corpus``
+    job ids. A directory with no manifest is every non-excluded training file
+    that passes ``admission``.
+    """
+    wanted = None
+    manifest_path = os.path.join(data_dir, "manifest.json")
+    if os.path.isfile(manifest_path):
+        with open(manifest_path) as f:
+            manifest = json.load(f)
+        wanted = {row["id"] for row in manifest.get("jobs") or [] if row.get("included_in_corpus")}
+    included, rejected = [], []
+    for path in training_paths(data_dir):
+        with open(path, "rb") as f:
+            blob = f.read()
+        parsed = parse(blob)
+        job_id = (parsed.get("meta") or {}).get("job_id")
+        if wanted is not None and job_id not in wanted:
+            rejected.append({"file": os.path.basename(path), "job_id": job_id, "why": "not_in_manifest"})
+            continue
+        ok, why = admission(parsed, code_hash, loadout)
+        if not ok:
+            rejected.append({"file": os.path.basename(path), "job_id": job_id, "why": why,
+                             "source_hash": (parsed.get("who") or {}).get("source_hash")})
+            continue
+        job = load_job(job_path(data_dir, job_id))
+        seat = parsed["seat"]
+        included.append({
+            "job_id": job_id,
+            "file": path,
+            "seat": seat,
+            "place": place_of(parsed),
+            "rows": parsed["rows"],
+            "seed": parsed["meta"].get("seed"),
+            "created_at": (job or {}).get("created_at"),
+            "source_hash": parsed["who"].get("source_hash"),
+            "version_id": parsed["who"].get("version_id"),
+            "agent_id": parsed["who"].get("agent_id"),
+            "max_ticks": ((parsed.get("outcome") or {}).get("config") or {}).get("max_ticks", 1200),
+            "opponents": opponents(job, seat),
+            "loadout": loadout,
+        })
+    included.sort(key=lambda m: (m["created_at"] or "", m["job_id"]))
+    return included, rejected
+
+
+def split_holdout(matches: list[dict], share: float = 0.2) -> tuple[list[dict], list[dict]]:
+    """Newest ``share`` of matches, by ``created_at``, held out of the update.
+
+    Fewer than five matches hold nothing out: a unit corpus stays one piece.
+    """
+    if share < 0 or share >= 1:
+        raise ValueError(f"holdout share {share}")
+    ordered = sorted(matches, key=lambda m: (m["created_at"] or "", m["job_id"]))
+    n_hold = 0 if len(ordered) < 5 else max(1, int(round(len(ordered) * share)))
+    # ordered[-0:] is the whole list; an empty holdout has to be built as an empty set.
+    held_ids = {m["job_id"] for m in ordered[-n_hold:]} if n_hold else set()
+    train = [m for m in ordered if m["job_id"] not in held_ids]
+    held = [m for m in ordered if m["job_id"] in held_ids]
+    return train, held
