@@ -196,5 +196,5 @@
   },
   "locked_candidates_overwritten": false,
   "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
-  "submission": "posted to MAIN after this receipt PR exists; notes are the PR number only; the platform version is recorded in tip.json"
+  "submission": "posted to MAIN after PR 241 existed; notes were 241 only; platform version 12 is in tip.json"
 }

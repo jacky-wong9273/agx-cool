@@ -42,3 +42,7 @@ This post replaces official MAIN tank version 11, the iteration-2123 wall file. 
 Official TEST stays the existing v8 observe file, the iteration-1100 export. This work does not tip TEST and does not use `agx_cool_test_api_key`.
 
 `poker/runscript.js` is not changed. Poker is not posted. Locked `sc45.js` and `sc51.js` are not overwritten. No PR is merged. `VALIDATED.json` is not stamped. No GPU job is started.
+
+## What the platform returned
+
+The confirm POST returned 201 at `2026-11-30T03:22:33.382754+00:00` (11:22 HKT). The platform assigned tank version **12**. `code_hash` `0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe`, `request_id` `07641e74-cd08-59fa-a730-f0e4c13abcd9`, entry `active`, effective `next_round`, target round `2026-11-30T03:25:00+00:00` (11:25 HKT). Notes on that version are `241` only. The round already assigned, job `51d0d576-57ea-4cd5-9296-9bfb6a7c1544` from `2026-11-30T03:20:00+00:00`, stayed version 11. The call log is `tip.json`.
