@@ -2,7 +2,9 @@
 
 **Status:** no training paradigm is locked. A strategy is. This file does not revise `caiduo-hbc-line-v1`, `v2`, or `v3`. It does not add a v4 head or a v4 penalty. It does not change `poker/caiduo_hbc/sealed.py`, `train.sbatch`, or `poker/runscript.js`. It does not start a GPU job, open the holdout, or post a tip. The bars stay at the sealed values.
 
-The notes for this version are `docs/poker/traces/2026-11-20_training_paradigm/`. `evidence.json` is the parsed job log. `sources.json` is the literature, with what transfers and what does not. If a sentence here and a field in `evidence.json` disagree, the JSON is the count.
+The notes for the 2026-11-20 plan are `docs/poker/traces/2026-11-20_training_paradigm/`. `evidence.json` is the parsed job log. `sources.json` is the literature, with what transfers and what does not. If a sentence here and a field in `evidence.json` disagree, the JSON is the count.
+
+A later checkout ran the two CPU reads this plan left open. The counts are `docs/poker/traces/2026-11-23_menu_engine_reads/`. Both alternatives closed: 1,087 of 6,198 train raises sit on the pre-declared menu and 5,111 do not, and the local engine matches the chips of all 13,658 train decisions while naming `bet` on 3,349 unopened streets the observation labels `raise`. This file still does not name a trainer. The bars are unchanged.
 
 ## What is settled
 
@@ -136,7 +138,7 @@ No Nash claim attaches to a six-handed blueprint. The success criterion for Open
 
 ## First measurement, if Jacky later authorizes one
 
-This PR does not run it and does not offer an sbatch.
+The 2026-11-20 PR does not run it and does not offer an sbatch. The reads were run later; the counts are in the section below and in `docs/poker/traces/2026-11-23_menu_engine_reads/`.
 
 Two CPU reads, on the tree that already exists. No new download. No gradient. No parse of the 17 holdout files. No new job ids. No change to `sealed.py`.
 
@@ -149,3 +151,13 @@ A paradigm gets a name only after both reads are in the repo. If the menu count 
 ## What this checkout does
 
 It records the v3 miss, the literature, and the decision rule above. The trainer, the sbatch header (`#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4`, conda base), the protocol hashes, and the bars are the ones on `b3a60ba385cd8963e543a842a415286e2c6a0e8c`. Jacky submits farm jobs. This checkout does not.
+
+## Reads run on 2026-11-23
+
+Both reads in the section above were run on the sealed train split. The menu was declared before the count. Inner and holdout stayed hashed and unparsed. The full count is `docs/poker/traces/2026-11-23_menu_engine_reads/measurement.json`.
+
+Open A closed. Of 6,198 train raises, 1,087 equal a declared entry and 5,111 equal none. `gui_075` matches 0. The spot-conditional GUI integer matches 102 of 6,198. Postflop coverage is 235 of 3,839. A perfect type head plus this menu would reach 8,547 of 13,658 exact, short of the 9,561 train bar. That ceiling is a report, not a new bar.
+
+Open B closed. Chip replay from a 10,000 reset matched all 13,658 train decisions, blinds stayed 50/100, and every `stack + invested` was 10,000. The engine still names `bet` on 3,349 unopened streets whose observation legal list says `raise`, and it sets `canRaise` false on 83 empty intervals where the platform lists `raise`. The token `bet` occurs in 0 train legal lists. A distilled `act()` fits the 4 MiB and 0.2 s envelope (`poker/runscript.js` is 1,184,992 bytes; the README MLP smoke is 0.173 ms/act). Search does not. CFR was not run. There is no Nash claim for six players.
+
+The rule in the section above then applies: both alternatives closed, so this plan names no paradigm. No sbatch is added. `poker.py` is not edited.
