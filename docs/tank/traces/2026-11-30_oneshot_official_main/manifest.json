@@ -1,0 +1,5277 @@
+{
+ "kind": "tank official MAIN one-shot traces",
+ "window_name": "2026-11-30_oneshot_official_main",
+ "timezone": "Asia/Hong_Kong",
+ "collected_at": "2026-11-30T10:06:45.862695+00:00",
+ "collected_at_hkt": "2026-11-30T18:06:45.862695+08:00",
+ "collected_finished_at": "2026-11-30T10:07:34.159978+00:00",
+ "collected_finished_at_hkt": "2026-11-30T18:07:34.159978+08:00",
+ "window_start": "2026-11-30T03:25:18.337566+00:00",
+ "window_start_hkt": "2026-11-30T11:25:18.337566+08:00",
+ "window_end": "2026-11-30T10:05:06.314368+00:00",
+ "window_end_hkt": "2026-11-30T18:05:06.314368+08:00",
+ "window_end_meaning": "created_at of the last included job; collection continued through collected_at",
+ "live_main": {
+  "account": "MAIN",
+  "http": 200,
+  "x_request_id": "c8b97e539e134c4099e2974b53648bd7",
+  "version_http": 200,
+  "version_x_request_id": "1f04569b1267453fa7799dce4b0a10f8",
+  "version": 12,
+  "code_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+  "code_hash_short": "0330b2216142",
+  "created_at": "2026-11-30T03:22:33.382754+00:00",
+  "created_at_hkt": "2026-11-30T11:22:33.382754+08:00",
+  "notes": "241",
+  "source_bytes": 487860,
+  "submission_check": {
+   "http": 200,
+   "x_request_id": "2865c1f80d5344fcaa01b221e6efd2b5",
+   "body": {
+    "status": "passed",
+    "source_sha256": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe"
+   }
+  },
+  "round_match": {
+   "job_id": "18717efb-55ef-48eb-a7c7-51c088919917",
+   "round_start_at": "2026-11-30T10:05:00+00:00",
+   "round_end_at": "2026-11-30T10:10:00+00:00",
+   "state": "completed",
+   "job_created_at": "2026-11-30T10:05:06.314368+00:00",
+   "version": {
+    "number": 12,
+    "code_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+    "code_hash_short": "0330b2216142"
+   }
+  },
+  "request_id": "07641e74-cd08-59fa-a730-f0e4c13abcd9",
+  "request_id_source": "confirm POST of this version; not re-served by GET /versions/{n}",
+  "effective": "next_round",
+  "effective_target_round_start_at": "2026-11-30T03:25:00+00:00",
+  "effective_target_round_start_at_hkt": "2026-11-30T11:25:00+08:00"
+ },
+ "test_entry": {
+  "included": false,
+  "traces_downloaded": false,
+  "http": 200,
+  "x_request_id": "5db10e33eb84496381cd1e6c21b9dfbe",
+  "version_http": 200,
+  "version_x_request_id": "4da7c46277a0494098eb65484502185b",
+  "version": 8,
+  "code_hash": "26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a",
+  "code_hash_short": "26869856d763",
+  "created_at": "2026-11-19T03:57:14.169165+00:00",
+  "notes": "228",
+  "source_bytes": 487859,
+  "matches_iteration_1100_observe": true,
+  "round_job_id": "3ec079e3-c851-4e00-b975-6c20c2cd6ceb",
+  "round_version": {
+   "number": 8,
+   "code_hash": "26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a",
+   "code_hash_short": "26869856d763"
+  },
+  "why": "Verified so the MAIN corpus can be checked against it. TEST bodies were not saved."
+ },
+ "previous_main_code_hash": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+ "match_source": "Authenticated GET /api/v1/jobs?game_id=tank&competition_id=4e549814-238e-529f-a048-6dc71fadd109&mine=true&limit=100&include_total=true, then GET /api/v1/jobs/{id} and GET /api/v1/jobs/{{id}}/training.jsonl with the official MAIN key. GET /api/v1/jobs/{{id}}/replay.json was fetched with no key. Not the public newest-1000 feed. Not score_history. Not game5000 version-rating history.",
+ "list_pages": [
+  {
+   "url": "/jobs?game_id=tank&competition_id=4e549814-238e-529f-a048-6dc71fadd109&mine=true&limit=100&offset=0&include_total=true",
+   "offset": 0,
+   "http": 200,
+   "x_request_id": "7418b2542b5c4291b694a6fa849438b3",
+   "total": 13485,
+   "n": 100,
+   "newest": "2026-11-30T10:05:06.314368+00:00",
+   "oldest": "2026-11-30T01:30:07.610321+00:00"
+  },
+  {
+   "url": "/jobs?game_id=tank&competition_id=4e549814-238e-529f-a048-6dc71fadd109&mine=true&limit=100&offset=0&include_total=true",
+   "offset": 0,
+   "http": 200,
+   "x_request_id": "465eed6c06be44afb7c1344cf23169d4",
+   "total": 13485,
+   "n": 100,
+   "refresh": true
+  }
+ ],
+ "job_count_listed_in_lower_bound": 82,
+ "job_count_included": 77,
+ "match_count_included": 77,
+ "decision_rows_included": 37303,
+ "training_bytes_included": 33373993,
+ "replay_bytes_included": 326276643,
+ "replay_count_included": 77,
+ "jobs": [
+  {
+   "id": "2c9e2525-31c9-4952-8c68-228c17862169",
+   "created_at": "2026-11-30T03:00:10.816884+00:00",
+   "created_at_hkt": "2026-11-30T11:00:10.816884+08:00",
+   "finished_at": "2026-11-30T03:01:29.327313+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+   "version_id": "2f048dca-87e1-4df5-9155-24367a1fc575",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "previous_main_code_hash",
+   "included_in_corpus": false,
+   "job_url": "https://agx.cool/api/v1/jobs/2c9e2525-31c9-4952-8c68-228c17862169",
+   "training_url": "https://agx.cool/api/v1/jobs/2c9e2525-31c9-4952-8c68-228c17862169/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/2c9e2525-31c9-4952-8c68-228c17862169/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "1e65afd641294b748a2150ed2eec9746",
+   "job_sha256": "d9311c3ac117111ad3fcbb93402f1119d04b795a170c17bdbd89788b94749a84",
+   "job_bytes": 1128,
+   "training_http": 200,
+   "training_x_request_id": "9ac2b2baac854c8380e5ba721a28039f",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Isidore Chan"
+    },
+    {
+     "seat": 2,
+     "display_name": "qianqian xu"
+    },
+    {
+     "seat": 3,
+     "display_name": "kuuounn Cre"
+    }
+   ],
+   "training_sha256": "87f83a7760bd145c4573ca71ccf77df68fb10c41dd996c816e9a12989e451d38",
+   "training_bytes": 461030,
+   "export_complete": {
+    "complete": true,
+    "rows": 520,
+    "raw_bytes": 460044,
+    "sha256": "90f80ed263465887c83298ea929137596b9cdee3bafdfb9ffbd105ae138b94af",
+    "seat_calls": {
+     "1": 520
+    }
+   }
+  },
+  {
+   "id": "638240b2-3954-4a02-877b-4467550088e5",
+   "created_at": "2026-11-30T03:05:07.307118+00:00",
+   "created_at_hkt": "2026-11-30T11:05:07.307118+08:00",
+   "finished_at": "2026-11-30T03:06:00.358705+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+   "version_id": "2f048dca-87e1-4df5-9155-24367a1fc575",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "previous_main_code_hash",
+   "included_in_corpus": false,
+   "job_url": "https://agx.cool/api/v1/jobs/638240b2-3954-4a02-877b-4467550088e5",
+   "training_url": "https://agx.cool/api/v1/jobs/638240b2-3954-4a02-877b-4467550088e5/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/638240b2-3954-4a02-877b-4467550088e5/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "0f77f0682df34b47a02c4bbd5d97d245",
+   "job_sha256": "81e9fbfd721f8fffad8e00a40ca7829c5b40c9468d7f8b5dcbb03d30f53971b4",
+   "job_bytes": 1116,
+   "training_http": 200,
+   "training_x_request_id": "39fde759905d462f80561b2ac445feb4",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Yang Yuang"
+    },
+    {
+     "seat": 1,
+     "display_name": "\u8d85\u54e5\u8d85\u4eba"
+    },
+    {
+     "seat": 2,
+     "display_name": "God"
+    }
+   ],
+   "training_sha256": "a1fa2149b90d54f4cbe20b666b7398f665b77aadf956e4629a69cc86d20e7461",
+   "training_bytes": 493829,
+   "export_complete": {
+    "complete": true,
+    "rows": 519,
+    "raw_bytes": 492846,
+    "sha256": "11432cc98ed1f0a1d4bcba292201f85fe6ff0dc1b5fbdc488b388bbf56fe9836",
+    "seat_calls": {
+     "3": 519
+    }
+   }
+  },
+  {
+   "id": "bd4213a3-8840-4432-a3d8-815837a0f578",
+   "created_at": "2026-11-30T03:10:07.811979+00:00",
+   "created_at_hkt": "2026-11-30T11:10:07.811979+08:00",
+   "finished_at": "2026-11-30T03:11:34.943184+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+   "version_id": "2f048dca-87e1-4df5-9155-24367a1fc575",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "previous_main_code_hash",
+   "included_in_corpus": false,
+   "job_url": "https://agx.cool/api/v1/jobs/bd4213a3-8840-4432-a3d8-815837a0f578",
+   "training_url": "https://agx.cool/api/v1/jobs/bd4213a3-8840-4432-a3d8-815837a0f578/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/bd4213a3-8840-4432-a3d8-815837a0f578/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "f4bca22e622f41638c68aba54814a6c7",
+   "job_sha256": "ad4bd4d0cc40e76ec06cbb556cc82a06e4275fa0fd3c892151478d307a40a7e3",
+   "job_bytes": 1122,
+   "training_http": 200,
+   "training_x_request_id": "c85814f1ced44dab99ef977bc3525f00",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "gogogo"
+    },
+    {
+     "seat": 1,
+     "display_name": "Huang Haocong"
+    },
+    {
+     "seat": 2,
+     "display_name": "\u5c0f\u5218\u9e2d"
+    }
+   ],
+   "training_sha256": "95820a079455b72ce0caab8e98f31e3ddc3f84362639ac1a9179b84cc901e612",
+   "training_bytes": 353047,
+   "export_complete": {
+    "complete": true,
+    "rows": 410,
+    "raw_bytes": 352061,
+    "sha256": "430ffa46c2aa81b249e41bcd39ba05d0bf50e4dad6bbe90701ad9e2f11c35295",
+    "seat_calls": {
+     "3": 410
+    }
+   }
+  },
+  {
+   "id": "d085ab77-f62a-4ec3-b549-278f3ecdc3a3",
+   "created_at": "2026-11-30T03:15:05.725683+00:00",
+   "created_at_hkt": "2026-11-30T11:15:05.725683+08:00",
+   "finished_at": "2026-11-30T03:16:30.102939+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+   "version_id": "2f048dca-87e1-4df5-9155-24367a1fc575",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "previous_main_code_hash",
+   "included_in_corpus": false,
+   "job_url": "https://agx.cool/api/v1/jobs/d085ab77-f62a-4ec3-b549-278f3ecdc3a3",
+   "training_url": "https://agx.cool/api/v1/jobs/d085ab77-f62a-4ec3-b549-278f3ecdc3a3/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/d085ab77-f62a-4ec3-b549-278f3ecdc3a3/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "944e1ecaaacc43c6aca2f2c55dc25659",
+   "job_sha256": "3ec2260d8c3d7d762395ea5ab0f1b618bda7557d9990bf3d89d131ecd5ea5287",
+   "job_bytes": 1112,
+   "training_http": 200,
+   "training_x_request_id": "02f3527b29a94e32a23c6d3d2f950700",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "\u8d4c\u602a"
+    },
+    {
+     "seat": 1,
+     "display_name": "jay-weves"
+    },
+    {
+     "seat": 3,
+     "display_name": "team87"
+    }
+   ],
+   "training_sha256": "570444af3a0d0f3ce524aab31bc69fe9f68cba1d60ed459a0b38e92dc9e8b0f8",
+   "training_bytes": 427601,
+   "export_complete": {
+    "complete": true,
+    "rows": 502,
+    "raw_bytes": 426618,
+    "sha256": "871889933a2edf791fb8c1c690855511199cbcb781721764c9de222e1fb6da57",
+    "seat_calls": {
+     "2": 502
+    }
+   }
+  },
+  {
+   "id": "51d0d576-57ea-4cd5-9296-9bfb6a7c1544",
+   "created_at": "2026-11-30T03:20:08.012703+00:00",
+   "created_at_hkt": "2026-11-30T11:20:08.012703+08:00",
+   "finished_at": "2026-11-30T03:22:03.500441+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+   "version_id": "2f048dca-87e1-4df5-9155-24367a1fc575",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "previous_main_code_hash",
+   "included_in_corpus": false,
+   "job_url": "https://agx.cool/api/v1/jobs/51d0d576-57ea-4cd5-9296-9bfb6a7c1544",
+   "training_url": "https://agx.cool/api/v1/jobs/51d0d576-57ea-4cd5-9296-9bfb6a7c1544/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/51d0d576-57ea-4cd5-9296-9bfb6a7c1544/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "fa0d9fefa6ea4dbfb691af62d56fda85",
+   "job_sha256": "aba6218b3b6540fe8a391c7d496a789482c75af104ed5663214514a950953919",
+   "job_bytes": 1141,
+   "training_http": 200,
+   "training_x_request_id": "1963e75d82a34eb28507885b6821953a",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "\u5ee3\u5dde\u5e02\u7b2c\u5341\u516d\u4e2d\u5b78"
+    },
+    {
+     "seat": 2,
+     "display_name": "EVA\u91cf\u7522\u6a5f001"
+    },
+    {
+     "seat": 3,
+     "display_name": "Attack Only"
+    }
+   ],
+   "training_sha256": "b2234606a6d3605815080017d97e005f0dbd95cc32914c0b1d83a3875e9663d5",
+   "training_bytes": 294520,
+   "export_complete": {
+    "complete": true,
+    "rows": 327,
+    "raw_bytes": 293537,
+    "sha256": "d8037129913c6b80e5a4e199534136db3df96eb57f646527c47ca2512615caa6",
+    "seat_calls": {
+     "0": 327
+    }
+   }
+  },
+  {
+   "id": "6a00b17d-cd67-4adb-a6b9-b4a255192d20",
+   "created_at": "2026-11-30T03:25:18.337566+00:00",
+   "created_at_hkt": "2026-11-30T11:25:18.337566+08:00",
+   "finished_at": "2026-11-30T03:26:45.629745+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/6a00b17d-cd67-4adb-a6b9-b4a255192d20",
+   "training_url": "https://agx.cool/api/v1/jobs/6a00b17d-cd67-4adb-a6b9-b4a255192d20/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/6a00b17d-cd67-4adb-a6b9-b4a255192d20/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "b5fe6f3d573b4561a02b1a9ce89036c9",
+   "job_sha256": "4f08c288483124d35da59ee424f14ef6c973a444dcc39848901ccf2a64c9e948",
+   "job_bytes": 1112,
+   "training_http": 200,
+   "training_x_request_id": "c6512de6293e4b8a9504c9158f4d5a3e",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "team87"
+    },
+    {
+     "seat": 1,
+     "display_name": "zijian chen"
+    },
+    {
+     "seat": 2,
+     "display_name": "xwdp"
+    }
+   ],
+   "training_sha256": "63b375b84d369cddaa71356dc6262e470d4bcca8bc1875437b931834ca503184",
+   "training_bytes": 471388,
+   "export_complete": {
+    "complete": true,
+    "rows": 549,
+    "raw_bytes": 470405,
+    "sha256": "a3b3c0f47257e68849793d34e450b0d52d83f928e4c7f981c82b8b4664ef0d0c",
+    "seat_calls": {
+     "3": 549
+    }
+   },
+   "place": 1,
+   "rank": 0,
+   "rows": 549,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "a38c2657821b489abe77c0500cc07a37",
+   "replay_authenticated": false,
+   "replay_sha256": "a7813c466305681cad4e7b55aca1f8ae2ee23daf61d87431da6c72774349f1f1",
+   "replay_bytes": 4397684
+  },
+  {
+   "id": "0625226c-e829-4993-bb94-1ca8ef94a023",
+   "created_at": "2026-11-30T03:30:11.692769+00:00",
+   "created_at_hkt": "2026-11-30T11:30:11.692769+08:00",
+   "finished_at": "2026-11-30T03:32:30.033563+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/0625226c-e829-4993-bb94-1ca8ef94a023",
+   "training_url": "https://agx.cool/api/v1/jobs/0625226c-e829-4993-bb94-1ca8ef94a023/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/0625226c-e829-4993-bb94-1ca8ef94a023/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "ae4f0d44412d495caeb97b2fc603ffa9",
+   "job_sha256": "0ac52881a558e30bf901ec1f1401fca184635d92cc61c82308b91dfddc133119",
+   "job_bytes": 1113,
+   "training_http": 200,
+   "training_x_request_id": "03bd5e3743824a30831b32ec1cc59f72",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "gogogo"
+    },
+    {
+     "seat": 2,
+     "display_name": "Codex"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u6881\u6587\u950b"
+    }
+   ],
+   "training_sha256": "31fa2c3fc95f616fbd35c0679f903a80d79ed59e298ee1030a216895d4929ad4",
+   "training_bytes": 337231,
+   "export_complete": {
+    "complete": true,
+    "rows": 408,
+    "raw_bytes": 336246,
+    "sha256": "04f0ef3359076c0fb385d6321453765ab983ec66bf874540e80786e35579a25f",
+    "seat_calls": {
+     "0": 408
+    }
+   },
+   "place": 4,
+   "rank": 3,
+   "rows": 408,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "c2aa40905d964851886eef6ee4ca3cdd",
+   "replay_authenticated": false,
+   "replay_sha256": "21c557fade4676fc1daacf4b1bdf866abbb4f6638ae6bd0f6f0e2a6731f52120",
+   "replay_bytes": 3321576
+  },
+  {
+   "id": "c7f6cd56-2651-495a-a83f-b3c61d692e5a",
+   "created_at": "2026-11-30T03:35:05.747477+00:00",
+   "created_at_hkt": "2026-11-30T11:35:05.747477+08:00",
+   "finished_at": "2026-11-30T03:36:10.322516+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/c7f6cd56-2651-495a-a83f-b3c61d692e5a",
+   "training_url": "https://agx.cool/api/v1/jobs/c7f6cd56-2651-495a-a83f-b3c61d692e5a/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/c7f6cd56-2651-495a-a83f-b3c61d692e5a/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "dd400d55447e4577acb7a1572c9b78f7",
+   "job_sha256": "038f3855f99f91b8358f3b6946dc1e937986749b18f376033885882db237a0a7",
+   "job_bytes": 1108,
+   "training_http": 200,
+   "training_x_request_id": "6657e54b11ac42c5ae136c209cb00253",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "team87"
+    },
+    {
+     "seat": 2,
+     "display_name": "Huuuuuu"
+    },
+    {
+     "seat": 3,
+     "display_name": "xwdp"
+    }
+   ],
+   "training_sha256": "0d54803be8b39847b4800265f69574a1b530436fa706db1838d88cbad0e22956",
+   "training_bytes": 390651,
+   "export_complete": {
+    "complete": true,
+    "rows": 413,
+    "raw_bytes": 389668,
+    "sha256": "8e3cf673060d07fcd478a85e37067ead81283074afdfdd1f44e6fa953b652019",
+    "seat_calls": {
+     "1": 413
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 413,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "e07aeaa079ae45aab9b99c5dc4bbd123",
+   "replay_authenticated": false,
+   "replay_sha256": "21cf006491900eba5e3284bd1c5cdbdb196f81459040fc0df8dca55dc5aa1671",
+   "replay_bytes": 4564508
+  },
+  {
+   "id": "d0812e5d-bc70-4b65-864b-68fb0ed4f555",
+   "created_at": "2026-11-30T03:40:07.902434+00:00",
+   "created_at_hkt": "2026-11-30T11:40:07.902434+08:00",
+   "finished_at": "2026-11-30T03:41:53.457636+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/d0812e5d-bc70-4b65-864b-68fb0ed4f555",
+   "training_url": "https://agx.cool/api/v1/jobs/d0812e5d-bc70-4b65-864b-68fb0ed4f555/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/d0812e5d-bc70-4b65-864b-68fb0ed4f555/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "7420caf6d0a8498594c918b7becc13b1",
+   "job_sha256": "933fdb8ec8d0e7fbeb3335eb22f239e4acc1ebd8ca9f22cb3b2267d08e4797c3",
+   "job_bytes": 1125,
+   "training_http": 200,
+   "training_x_request_id": "7f221abee8c34e49bb71797ecd68cf37",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "EVA\u91cf\u7522\u6a5f001"
+    },
+    {
+     "seat": 1,
+     "display_name": "Sandrone"
+    },
+    {
+     "seat": 3,
+     "display_name": "20230915"
+    }
+   ],
+   "training_sha256": "cb772539ddb3366cbbe9d5ba40bb9fce0b23031700e0d8a37f4bbabeaaaf38bc",
+   "training_bytes": 444259,
+   "export_complete": {
+    "complete": true,
+    "rows": 516,
+    "raw_bytes": 443273,
+    "sha256": "e263f7dec5846a21ebd9db29d02713cd36bc89006c9bad58b0ebb2bf798f3671",
+    "seat_calls": {
+     "2": 516
+    }
+   },
+   "place": 1,
+   "rank": 0,
+   "rows": 516,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "9656a8a9031d4c6c83504ea1fadc03c6",
+   "replay_authenticated": false,
+   "replay_sha256": "dbdc54d13bf5fd7422cb46790572f6390f49d43a06218328ae7d34d2fcd9a474",
+   "replay_bytes": 4096015
+  },
+  {
+   "id": "e8472a93-5466-4a3e-832c-460e89b71b38",
+   "created_at": "2026-11-30T03:45:05.844447+00:00",
+   "created_at_hkt": "2026-11-30T11:45:05.844447+08:00",
+   "finished_at": "2026-11-30T03:46:11.539402+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/e8472a93-5466-4a3e-832c-460e89b71b38",
+   "training_url": "https://agx.cool/api/v1/jobs/e8472a93-5466-4a3e-832c-460e89b71b38/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/e8472a93-5466-4a3e-832c-460e89b71b38/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "b145de6ea09f4cc4aefe4b1f039e0d4f",
+   "job_sha256": "d504cf3aae914e72c11a83b3425592e6138b6e7ea7863ebb5602120422f7382e",
+   "job_bytes": 1111,
+   "training_http": 200,
+   "training_x_request_id": "4ac87f2d3b0e4cbd8a27219e0a0b2362",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "group50"
+    },
+    {
+     "seat": 2,
+     "display_name": "jp h"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u5c0f\u5218\u9e2d"
+    }
+   ],
+   "training_sha256": "033559e69abe79d9e6b2a1953e0b4da0c3d5be8b308760277277b236c8e53c19",
+   "training_bytes": 486973,
+   "export_complete": {
+    "complete": true,
+    "rows": 531,
+    "raw_bytes": 485990,
+    "sha256": "948659bef83c0fb022d412df832fb96821414ffc277ef628f1735b2a48ec1857",
+    "seat_calls": {
+     "0": 531
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 531,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "20f4daf4a4174982805ee76d1a9bf336",
+   "replay_authenticated": false,
+   "replay_sha256": "052b1f14670673ded588739b3a11f975a0cc118732a7b48883d6ac900c590118",
+   "replay_bytes": 4444430
+  },
+  {
+   "id": "523e4a9c-25c8-4e59-b04b-6348735c9a7f",
+   "created_at": "2026-11-30T03:50:14.070801+00:00",
+   "created_at_hkt": "2026-11-30T11:50:14.070801+08:00",
+   "finished_at": "2026-11-30T03:52:36.555535+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/523e4a9c-25c8-4e59-b04b-6348735c9a7f",
+   "training_url": "https://agx.cool/api/v1/jobs/523e4a9c-25c8-4e59-b04b-6348735c9a7f/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/523e4a9c-25c8-4e59-b04b-6348735c9a7f/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "7a2b6b115e5a479fb0aff270e2ea17fe",
+   "job_sha256": "25e2e5c26dc88695de48ce62fc32a2189cd70fa76d7b6b3836f3488c503ef387",
+   "job_bytes": 1113,
+   "training_http": 200,
+   "training_x_request_id": "52c69191a7d941ba8c8422767b62a315",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Codex"
+    },
+    {
+     "seat": 1,
+     "display_name": "Sandrone"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u6881\u6587\u950b"
+    }
+   ],
+   "training_sha256": "a6f9c99edf3e55f726fc197a59f5df95ac59b5ed15137b5c884361585ff195c5",
+   "training_bytes": 467295,
+   "export_complete": {
+    "complete": true,
+    "rows": 515,
+    "raw_bytes": 466312,
+    "sha256": "01e0f61e0652437d80fbfb24613874a11cf563245dd0aa02cfe89984ba75dd1c",
+    "seat_calls": {
+     "2": 515
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 515,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "10f7b7bd84a34eb0a918dbbe78eecfd6",
+   "replay_authenticated": false,
+   "replay_sha256": "5ffb1c39f1b8497b112a4e1ffa9f31c90b28136aa4934025c0c452095325d235",
+   "replay_bytes": 4460052
+  },
+  {
+   "id": "e4b3bb11-9ba0-4151-9a7a-14300d8a7920",
+   "created_at": "2026-11-30T03:55:05.795010+00:00",
+   "created_at_hkt": "2026-11-30T11:55:05.795010+08:00",
+   "finished_at": "2026-11-30T03:55:29.292052+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/e4b3bb11-9ba0-4151-9a7a-14300d8a7920",
+   "training_url": "https://agx.cool/api/v1/jobs/e4b3bb11-9ba0-4151-9a7a-14300d8a7920/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/e4b3bb11-9ba0-4151-9a7a-14300d8a7920/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "378d8133f22d4a72b23d9bb518ae1752",
+   "job_sha256": "d1e85187f9134bfea3671ebd15661b7e7deed29042c294d2c9f7d57e87b59b6c",
+   "job_bytes": 1122,
+   "training_http": 200,
+   "training_x_request_id": "b04c40790bba464e92b661c37974a8d3",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "kuuounn Cre"
+    },
+    {
+     "seat": 1,
+     "display_name": "Huuuuuu"
+    },
+    {
+     "seat": 2,
+     "display_name": "Huang Haocong"
+    }
+   ],
+   "training_sha256": "6c22a6b38cfd2b71bdbd677c6cd275c94cdce93ef04cc272c49f5de166448ddd",
+   "training_bytes": 467218,
+   "export_complete": {
+    "complete": true,
+    "rows": 535,
+    "raw_bytes": 466235,
+    "sha256": "7e5e76dec3a7bfdb510be6707fda0f0544cb381e7305ba72f27eb6de97e6bea9",
+    "seat_calls": {
+     "3": 535
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 535,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "709a7805089f4d8582181f1eee074d39",
+   "replay_authenticated": false,
+   "replay_sha256": "4725b6f94ec055d56f17af47eb82c277b51919752aa7e3f4551a1046a6659a3c",
+   "replay_bytes": 4247350
+  },
+  {
+   "id": "4195a1bd-30e2-4896-98da-fe6743f6be86",
+   "created_at": "2026-11-30T04:00:11.143670+00:00",
+   "created_at_hkt": "2026-11-30T12:00:11.143670+08:00",
+   "finished_at": "2026-11-30T04:00:56.353885+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/4195a1bd-30e2-4896-98da-fe6743f6be86",
+   "training_url": "https://agx.cool/api/v1/jobs/4195a1bd-30e2-4896-98da-fe6743f6be86/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/4195a1bd-30e2-4896-98da-fe6743f6be86/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "e12e2a8d81a144fe8dcf64dbf6141999",
+   "job_sha256": "dc357a83a5e2268d12d252500c4b9bcce9bc01f7f41854db17163bc59b86094b",
+   "job_bytes": 1113,
+   "training_http": 200,
+   "training_x_request_id": "81e0dd246ec845228a9d3b8902457a69",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "testing-jw2"
+    },
+    {
+     "seat": 2,
+     "display_name": "jp h"
+    },
+    {
+     "seat": 3,
+     "display_name": "Huuuuuu"
+    }
+   ],
+   "training_sha256": "830f3d4a88698334bdea3452ecba6c87fc60dce87be95734ab36209f70c694c0",
+   "training_bytes": 460320,
+   "export_complete": {
+    "complete": true,
+    "rows": 517,
+    "raw_bytes": 459337,
+    "sha256": "5737f49ad1161a7b8fc533a5a25730029e28c9e5d899a62f17b3cb809149ae88",
+    "seat_calls": {
+     "1": 517
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 517,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "af008462dd2b46c6a552e63eb4dec80e",
+   "replay_authenticated": false,
+   "replay_sha256": "cf1a492de5e78c36a322c53e0fb51f8ad9aa4e15c7a3545999de5020c0d4385b",
+   "replay_bytes": 4392704
+  },
+  {
+   "id": "4a166ace-2b67-47c2-aebb-090ab5be19c8",
+   "created_at": "2026-11-30T04:05:13.924632+00:00",
+   "created_at_hkt": "2026-11-30T12:05:13.924632+08:00",
+   "finished_at": "2026-11-30T04:06:40.320018+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/4a166ace-2b67-47c2-aebb-090ab5be19c8",
+   "training_url": "https://agx.cool/api/v1/jobs/4a166ace-2b67-47c2-aebb-090ab5be19c8/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/4a166ace-2b67-47c2-aebb-090ab5be19c8/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "1813d095837048cba155aad10588b4e3",
+   "job_sha256": "132aecf13b94dfd9ab89ca3828732678f95e5ea2f082275e42d1f89a3cea335a",
+   "job_bytes": 1128,
+   "training_http": 200,
+   "training_x_request_id": "d609212120d544b0b961e978d5fb0e7d",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Sandrone"
+    },
+    {
+     "seat": 1,
+     "display_name": "faker"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u5ee3\u5dde\u5e02\u7b2c\u5341\u516d\u4e2d\u5b78"
+    }
+   ],
+   "training_sha256": "e01f2b2b09b9b3eecffe2458b01fd06831355e3912e6522de5a0c5823d96b669",
+   "training_bytes": 493901,
+   "export_complete": {
+    "complete": true,
+    "rows": 534,
+    "raw_bytes": 492918,
+    "sha256": "f86d47dff943d7a1442b030d9f60fb86fcf49a87506fabb82c831730fda7641e",
+    "seat_calls": {
+     "2": 534
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 534,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "21d53781787a49109fce66134b2da801",
+   "replay_authenticated": false,
+   "replay_sha256": "12c2e1b29a0f80a9ebe974e6df193882c99ba0b743a04317f200db338d0316f6",
+   "replay_bytes": 4480093
+  },
+  {
+   "id": "3f6e0528-591b-4709-9950-9f0d12a79d3e",
+   "created_at": "2026-11-30T04:10:12.551124+00:00",
+   "created_at_hkt": "2026-11-30T12:10:12.551124+08:00",
+   "finished_at": "2026-11-30T04:12:03.691624+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/3f6e0528-591b-4709-9950-9f0d12a79d3e",
+   "training_url": "https://agx.cool/api/v1/jobs/3f6e0528-591b-4709-9950-9f0d12a79d3e/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/3f6e0528-591b-4709-9950-9f0d12a79d3e/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "fefc7600e8964329bab2fbb2531d7e16",
+   "job_sha256": "babe34befcb5d0fef51cd61d73da465288e8179f75f7a5675f3bd3fb4705a066",
+   "job_bytes": 1130,
+   "training_http": 200,
+   "training_x_request_id": "310a474737b74cc1a0f9a1f9ba49c07d",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "\u83ab\u5bb6\u745e"
+    },
+    {
+     "seat": 2,
+     "display_name": "Gian"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u5ee3\u5dde\u5e02\u7b2c\u5341\u516d\u4e2d\u5b78"
+    }
+   ],
+   "training_sha256": "f39058d0494d500fd6e503a31a91a2889309a9ca0ba13384928f287f560f85c3",
+   "training_bytes": 339821,
+   "export_complete": {
+    "complete": true,
+    "rows": 389,
+    "raw_bytes": 338836,
+    "sha256": "7eeb7f1765bc462e14c44180a4cb8fd9c510ef73a2682bb8148f8127c3e162d2",
+    "seat_calls": {
+     "0": 389
+    }
+   },
+   "place": 4,
+   "rank": 3,
+   "rows": 389,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "944d7e8da26745dcb984a3f17c24027e",
+   "replay_authenticated": false,
+   "replay_sha256": "4c6642ab5e1089fcb2ce35a55b2f626dbe04f452fc69b2c094b87cf1e1bd2c46",
+   "replay_bytes": 3176709
+  },
+  {
+   "id": "40d600bd-46cc-4166-9fa0-0941b7eecbc9",
+   "created_at": "2026-11-30T04:15:07.185348+00:00",
+   "created_at_hkt": "2026-11-30T12:15:07.185348+08:00",
+   "finished_at": "2026-11-30T04:15:50.119068+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/40d600bd-46cc-4166-9fa0-0941b7eecbc9",
+   "training_url": "https://agx.cool/api/v1/jobs/40d600bd-46cc-4166-9fa0-0941b7eecbc9/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/40d600bd-46cc-4166-9fa0-0941b7eecbc9/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "8ee88f49519d4e14b24ba57f9902ab40",
+   "job_sha256": "a48142d500ba3b7eedfa8010085aedcc2ebf4408e66d8d2f2fb6a81ab5b7388f",
+   "job_bytes": 1124,
+   "training_http": 200,
+   "training_x_request_id": "dca890de092e43d2861e2d20c40dc373",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "20230915"
+    },
+    {
+     "seat": 1,
+     "display_name": "\u8f6f\u7cef\u4e30\u5ddd\u7965"
+    },
+    {
+     "seat": 3,
+     "display_name": "TES.369"
+    }
+   ],
+   "training_sha256": "584ca7cd55ef4895a96a68a18b375b58b9fe1d1160dfe81dddb0e1465d9b0c20",
+   "training_bytes": 401786,
+   "export_complete": {
+    "complete": true,
+    "rows": 466,
+    "raw_bytes": 400800,
+    "sha256": "0d3675a94e6752aeb47ce4251332721bca0b798de11e16893491bc7a95459458",
+    "seat_calls": {
+     "2": 466
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 466,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "254ba0ff886d48459c956788a34d1883",
+   "replay_authenticated": false,
+   "replay_sha256": "80e30873d7d1c6e9c1a45d6982e4927ba0612ef64677b1e9d73d88b3c2bad9db",
+   "replay_bytes": 3969996
+  },
+  {
+   "id": "88dc71f7-8656-4cd7-874f-7f3f1d001346",
+   "created_at": "2026-11-30T04:20:07.483451+00:00",
+   "created_at_hkt": "2026-11-30T12:20:07.483451+08:00",
+   "finished_at": "2026-11-30T04:22:23.615114+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/88dc71f7-8656-4cd7-874f-7f3f1d001346",
+   "training_url": "https://agx.cool/api/v1/jobs/88dc71f7-8656-4cd7-874f-7f3f1d001346/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/88dc71f7-8656-4cd7-874f-7f3f1d001346/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "63a26a865a114dd1a9555b691a25d07f",
+   "job_sha256": "0e9ee85e26d98dc1e22e73fd7545cf0d9c6b504ac965f8ff1d1d9388edb2cb7d",
+   "job_bytes": 1118,
+   "training_http": 200,
+   "training_x_request_id": "bb4d3542a45e4a188a937782efe9dc8b",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "lets go"
+    },
+    {
+     "seat": 1,
+     "display_name": "Attack Only"
+    },
+    {
+     "seat": 3,
+     "display_name": "jay-weves"
+    }
+   ],
+   "training_sha256": "77fe64e879fdc543a6ea037dd8364087c0cb911aa2d011f304732c4620516616",
+   "training_bytes": 443825,
+   "export_complete": {
+    "complete": true,
+    "rows": 523,
+    "raw_bytes": 442842,
+    "sha256": "b982e33e9621d4bc6ae2528e2fb85bfb1e72016fb37227fc9f17f309d1f3373c",
+    "seat_calls": {
+     "2": 523
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 523,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "3094f8133428405ea7ddeda4563df3a8",
+   "replay_authenticated": false,
+   "replay_sha256": "8ba2ef95efd3af642fa36c09b76328568f717c6dee0e84d585e9eab9dde3367d",
+   "replay_bytes": 4466274
+  },
+  {
+   "id": "f9db7d7e-948d-4120-a30c-0e346973108c",
+   "created_at": "2026-11-30T04:25:05.691954+00:00",
+   "created_at_hkt": "2026-11-30T12:25:05.691954+08:00",
+   "finished_at": "2026-11-30T04:25:50.276732+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/f9db7d7e-948d-4120-a30c-0e346973108c",
+   "training_url": "https://agx.cool/api/v1/jobs/f9db7d7e-948d-4120-a30c-0e346973108c/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/f9db7d7e-948d-4120-a30c-0e346973108c/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "abd51547d71546a29f27db0f370412ae",
+   "job_sha256": "b2cb597ba10110d1b0ec333c7a9d1fe5b606142235ca6aa76357eef2335dedee",
+   "job_bytes": 1126,
+   "training_http": 200,
+   "training_x_request_id": "9762f8f3a80d4bf4bc1b0e6ff6386308",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "testing-jw2"
+    },
+    {
+     "seat": 1,
+     "display_name": "\u8f6f\u7cef\u4e30\u5ddd\u7965"
+    },
+    {
+     "seat": 2,
+     "display_name": "\u5143\u5b9d"
+    }
+   ],
+   "training_sha256": "c5c2d8d6b4ad1c9e006e5de1665d467ccb02f0e2d399a13b02736d1d8aebcc73",
+   "training_bytes": 379145,
+   "export_complete": {
+    "complete": true,
+    "rows": 444,
+    "raw_bytes": 378159,
+    "sha256": "52fe90d7151ad575baf7a446141cf0dab70234ad46aa4fc8c367ed8be81d3618",
+    "seat_calls": {
+     "3": 444
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 444,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "b3e9cd22e4ac4f66a1ab053babcd83d2",
+   "replay_authenticated": false,
+   "replay_sha256": "7db2c4c1884da9799d573cdc88acad173c68fc256ef4faadd43927740bd5de5d",
+   "replay_bytes": 3842891
+  },
+  {
+   "id": "6663bbda-862f-4fa2-8237-4c73b1374c64",
+   "created_at": "2026-11-30T04:30:10.138245+00:00",
+   "created_at_hkt": "2026-11-30T12:30:10.138245+08:00",
+   "finished_at": "2026-11-30T04:32:17.976765+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/6663bbda-862f-4fa2-8237-4c73b1374c64",
+   "training_url": "https://agx.cool/api/v1/jobs/6663bbda-862f-4fa2-8237-4c73b1374c64/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/6663bbda-862f-4fa2-8237-4c73b1374c64/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "1cd9dc08c47b44b984c3cdbf9936f36c",
+   "job_sha256": "8d5f635cb4aac84bff4a11f7a5fc44bd5c9fc9d87507171d69cb7af732affd7d",
+   "job_bytes": 1112,
+   "training_http": 200,
+   "training_x_request_id": "5d59d3aea0424b93b327becf969c48e6",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "jp h"
+    },
+    {
+     "seat": 2,
+     "display_name": "zijian chen"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u5143\u5b9d"
+    }
+   ],
+   "training_sha256": "5c34447974bb116fea82daec45c97fdec6e7afa732b1f72316f2d5ae6fac317d",
+   "training_bytes": 475623,
+   "export_complete": {
+    "complete": true,
+    "rows": 545,
+    "raw_bytes": 474640,
+    "sha256": "58739242de05b24e5b7ceb707029a4832da021f8fcc14632988d449428143f47",
+    "seat_calls": {
+     "1": 545
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 545,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "94348198eacc4f2f9cd3a88cbbac4d0d",
+   "replay_authenticated": false,
+   "replay_sha256": "88e12475f22c9061fe5ff94101994cd9cf889076849613901eb384fd381e522f",
+   "replay_bytes": 4325462
+  },
+  {
+   "id": "a4f8db77-83b0-4de0-89cd-4b95b569b8e1",
+   "created_at": "2026-11-30T04:35:06.110697+00:00",
+   "created_at_hkt": "2026-11-30T12:35:06.110697+08:00",
+   "finished_at": "2026-11-30T04:36:06.723714+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/a4f8db77-83b0-4de0-89cd-4b95b569b8e1",
+   "training_url": "https://agx.cool/api/v1/jobs/a4f8db77-83b0-4de0-89cd-4b95b569b8e1/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/a4f8db77-83b0-4de0-89cd-4b95b569b8e1/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "e3d7e5bd379d469ca8afe18c4eef2e06",
+   "job_sha256": "c0be49d45971cfb1b2985074e02f7dadf7e1c8d26501dad30d7245ddb1728c8b",
+   "job_bytes": 1110,
+   "training_http": 200,
+   "training_x_request_id": "8d363397b6fb4e458ed6cb36ccb1c3da",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "\u5143\u5b9d"
+    },
+    {
+     "seat": 1,
+     "display_name": "Miao"
+    },
+    {
+     "seat": 3,
+     "display_name": "jay-weves"
+    }
+   ],
+   "training_sha256": "246989db481a2f933d0fbdceceac6914fb489a98d4089b7925bfe1a056812d22",
+   "training_bytes": 503007,
+   "export_complete": {
+    "complete": true,
+    "rows": 537,
+    "raw_bytes": 502024,
+    "sha256": "02dab4f619191de17f145e078b125253702f29dfe4cc0a355538ee0c7ae32f93",
+    "seat_calls": {
+     "2": 537
+    }
+   },
+   "place": 4,
+   "rank": 3,
+   "rows": 537,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "9748a61f37cd433d819c8ffbbfd1497a",
+   "replay_authenticated": false,
+   "replay_sha256": "52a63db85ae06f97df03d6321b294601c174f2540d9af382232660824c44d092",
+   "replay_bytes": 4770861
+  },
+  {
+   "id": "52a8886e-83ae-40c3-8447-00d787d05c0e",
+   "created_at": "2026-11-30T04:40:08.112268+00:00",
+   "created_at_hkt": "2026-11-30T12:40:08.112268+08:00",
+   "finished_at": "2026-11-30T04:42:13.809778+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/52a8886e-83ae-40c3-8447-00d787d05c0e",
+   "training_url": "https://agx.cool/api/v1/jobs/52a8886e-83ae-40c3-8447-00d787d05c0e/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/52a8886e-83ae-40c3-8447-00d787d05c0e/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "6c8f84c7559c4ac88e316c3afde7cc42",
+   "job_sha256": "d27d07d61ff02a9675540207ba2b1ea304a8f3c118138487d9166fee91ad8406",
+   "job_bytes": 1118,
+   "training_http": 200,
+   "training_x_request_id": "b68bda6999fb445e8eafce1187be093c",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "\u5c0f\u5218\u9e2d"
+    },
+    {
+     "seat": 2,
+     "display_name": "\u8d4c\u602a"
+    },
+    {
+     "seat": 3,
+     "display_name": "Isidore Chan"
+    }
+   ],
+   "training_sha256": "ae9209edcd3bc0802c6c279e31b1191c1e9bbc0b815a79c98e67081876bee992",
+   "training_bytes": 447763,
+   "export_complete": {
+    "complete": true,
+    "rows": 467,
+    "raw_bytes": 446780,
+    "sha256": "9b2f7a202f18a9d9c2be222f10640db549d8e66943a9a3f251e1aad9df0113a0",
+    "seat_calls": {
+     "0": 467
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 467,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "c0cc0d782a7b458dbdc5519ab21c759d",
+   "replay_authenticated": false,
+   "replay_sha256": "ba4790d97a96d23f398533d60c06ca3bf0021b136de2a313c0257d5697d47870",
+   "replay_bytes": 4609289
+  },
+  {
+   "id": "6e4da5a6-75cc-4417-9d93-c95673ba1b35",
+   "created_at": "2026-11-30T04:45:06.018426+00:00",
+   "created_at_hkt": "2026-11-30T12:45:06.018426+08:00",
+   "finished_at": "2026-11-30T04:45:42.455541+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/6e4da5a6-75cc-4417-9d93-c95673ba1b35",
+   "training_url": "https://agx.cool/api/v1/jobs/6e4da5a6-75cc-4417-9d93-c95673ba1b35/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/6e4da5a6-75cc-4417-9d93-c95673ba1b35/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "5fd6c1ad7db34813862d084a1c15ed00",
+   "job_sha256": "277297917667dbf5c4261e2ad09b7b72089fcda5f50b3c05c4e24bb6ddcc1ae2",
+   "job_bytes": 1128,
+   "training_http": 200,
+   "training_x_request_id": "dc9a96ff575d420b80f461aa9db36318",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "\u8f6f\u7cef\u4e30\u5ddd\u7965"
+    },
+    {
+     "seat": 2,
+     "display_name": "\u6253\u7206\u4f60"
+    },
+    {
+     "seat": 3,
+     "display_name": "kuuounn Cre"
+    }
+   ],
+   "training_sha256": "794cb630998aec4e6674ea1a0ec0a665c35965e3f9dd87ac3434fc96cfd37f32",
+   "training_bytes": 370910,
+   "export_complete": {
+    "complete": true,
+    "rows": 422,
+    "raw_bytes": 369925,
+    "sha256": "fa930aedf9e413cfc831e29f894707e30705b94464a8f15bf2aed170307054f2",
+    "seat_calls": {
+     "1": 422
+    }
+   },
+   "place": 1,
+   "rank": 0,
+   "rows": 422,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "f245289acedb41ef90f0d31f0ab66e8f",
+   "replay_authenticated": false,
+   "replay_sha256": "7e5ab1e715897ff05584dbdd063cfcee0693725845d6af95e1c0f78a425d19b5",
+   "replay_bytes": 3381758
+  },
+  {
+   "id": "9ec259ba-980a-491e-86fc-34b9378d2cc6",
+   "created_at": "2026-11-30T04:50:08.388535+00:00",
+   "created_at_hkt": "2026-11-30T12:50:08.388535+08:00",
+   "finished_at": "2026-11-30T04:51:52.691770+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/9ec259ba-980a-491e-86fc-34b9378d2cc6",
+   "training_url": "https://agx.cool/api/v1/jobs/9ec259ba-980a-491e-86fc-34b9378d2cc6/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/9ec259ba-980a-491e-86fc-34b9378d2cc6/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "2f08c5a54cdc4da6848dcf9c86176dff",
+   "job_sha256": "14620e7b8bfa9cb1a7c196a262e55417846c43e8d91fd7914287c278c79bea90",
+   "job_bytes": 1125,
+   "training_http": 200,
+   "training_x_request_id": "d91f8cc20709465ca3dd63cbc6b70779",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Attack Only"
+    },
+    {
+     "seat": 1,
+     "display_name": "Yang Yuang"
+    },
+    {
+     "seat": 2,
+     "display_name": "kuuounn Cre"
+    }
+   ],
+   "training_sha256": "da665d7b5a989c405e5258528610973f1f237f0d0fd90b02a412044671ac225f",
+   "training_bytes": 387015,
+   "export_complete": {
+    "complete": true,
+    "rows": 417,
+    "raw_bytes": 386030,
+    "sha256": "f6c43527f17bdaa172083a9c752554dfb515af468986f265e303ae38a34964e7",
+    "seat_calls": {
+     "3": 417
+    }
+   },
+   "place": 1,
+   "rank": 0,
+   "rows": 417,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "638ff8c64dfa4af598082c41d06af14f",
+   "replay_authenticated": false,
+   "replay_sha256": "ce7bdd67c20423d0075611c408e25b39326b10abe51d66574710b3f58609690a",
+   "replay_bytes": 3571357
+  },
+  {
+   "id": "4ecab22b-c9c6-421b-8b38-eea8d498bc92",
+   "created_at": "2026-11-30T04:55:05.901192+00:00",
+   "created_at_hkt": "2026-11-30T12:55:05.901192+08:00",
+   "finished_at": "2026-11-30T04:56:20.835547+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/4ecab22b-c9c6-421b-8b38-eea8d498bc92",
+   "training_url": "https://agx.cool/api/v1/jobs/4ecab22b-c9c6-421b-8b38-eea8d498bc92/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/4ecab22b-c9c6-421b-8b38-eea8d498bc92/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "d26d7b16486b438b8f18d124b13dc2db",
+   "job_sha256": "530aedc440b88d7a0a55a314ea29e815c428da65f915589ba096fba41c78b9c9",
+   "job_bytes": 1125,
+   "training_http": 200,
+   "training_x_request_id": "9e521b1d75884635b40442ec0056c896",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "zijian chen"
+    },
+    {
+     "seat": 2,
+     "display_name": "qianqian xu"
+    },
+    {
+     "seat": 3,
+     "display_name": "Isidore Chan"
+    }
+   ],
+   "training_sha256": "0f8661e705c68f41e881cd1a4f63bdb1b46bb7d14bc76e26deda4de3ac3b3627",
+   "training_bytes": 431831,
+   "export_complete": {
+    "complete": true,
+    "rows": 524,
+    "raw_bytes": 430848,
+    "sha256": "436eb40d1d7ab74937a5f5f073e5397b1a8a076e2dbd3ef2f156bc967da903f5",
+    "seat_calls": {
+     "0": 524
+    }
+   },
+   "place": 4,
+   "rank": 3,
+   "rows": 524,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "01ba94927cf3444c8caa0025112f347f",
+   "replay_authenticated": false,
+   "replay_sha256": "033b13159666fe34d07008784680fbe0122fe9fb914e2d65dd76db33df91ab4b",
+   "replay_bytes": 4149504
+  },
+  {
+   "id": "1b783bc5-ba30-4f9e-8a1d-dd4956c347fc",
+   "created_at": "2026-11-30T05:00:09.975708+00:00",
+   "created_at_hkt": "2026-11-30T13:00:09.975708+08:00",
+   "finished_at": "2026-11-30T05:02:20.684195+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/1b783bc5-ba30-4f9e-8a1d-dd4956c347fc",
+   "training_url": "https://agx.cool/api/v1/jobs/1b783bc5-ba30-4f9e-8a1d-dd4956c347fc/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/1b783bc5-ba30-4f9e-8a1d-dd4956c347fc/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "feef78ae8a0c4e568ff14712cd15cba1",
+   "job_sha256": "4c1f0100e03c7123b3f96e25a24d0936df523e17af7d020f247eac9f5f018669",
+   "job_bytes": 1120,
+   "training_http": 200,
+   "training_x_request_id": "8fadbd01fc1f4fb983d0172236aa8238",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "Yang Yuang"
+    },
+    {
+     "seat": 2,
+     "display_name": "Huang Haocong"
+    },
+    {
+     "seat": 3,
+     "display_name": "gogogo"
+    }
+   ],
+   "training_sha256": "af76bc831e49772df4e9143798293367df2b2b4b14a132ddaab43885c0758e34",
+   "training_bytes": 503745,
+   "export_complete": {
+    "complete": true,
+    "rows": 548,
+    "raw_bytes": 502762,
+    "sha256": "fc8076ccdc36cbfdc8eb21b51168e489d8f29d992104126be8b860c16591aa9e",
+    "seat_calls": {
+     "0": 548
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 548,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "e43ea1b0753e426a9f1aea76fdafc3fa",
+   "replay_authenticated": false,
+   "replay_sha256": "2b3de8de78ef970a595876145c3539fc7b0c502b1d947c52335e4ca1d68ce4e3",
+   "replay_bytes": 4246148
+  },
+  {
+   "id": "a43738b2-972c-49c0-9a0f-2e2aeac84f19",
+   "created_at": "2026-11-30T05:05:06.016543+00:00",
+   "created_at_hkt": "2026-11-30T13:05:06.016543+08:00",
+   "finished_at": "2026-11-30T05:06:34.774630+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/a43738b2-972c-49c0-9a0f-2e2aeac84f19",
+   "training_url": "https://agx.cool/api/v1/jobs/a43738b2-972c-49c0-9a0f-2e2aeac84f19/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/a43738b2-972c-49c0-9a0f-2e2aeac84f19/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "a018efb526854a62aca711c445a1360d",
+   "job_sha256": "09cd0313acf96fffe5095f21acbb68baf08e436f5ed64ff4ef27171a9d08c9d6",
+   "job_bytes": 1121,
+   "training_http": 200,
+   "training_x_request_id": "56b5ca5c0a5e403da122c45b01e8da2c",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "EVA\u91cf\u7522\u6a5f001"
+    },
+    {
+     "seat": 1,
+     "display_name": "team87"
+    },
+    {
+     "seat": 2,
+     "display_name": "\u8d4c\u602a"
+    }
+   ],
+   "training_sha256": "a92e570aed19cc80e06d4b6794e67a83ef74638526e1c467f1ea8b6fc99c5341",
+   "training_bytes": 424488,
+   "export_complete": {
+    "complete": true,
+    "rows": 484,
+    "raw_bytes": 423502,
+    "sha256": "db123c5d23670dd62299b6d68531f7b7b9ef863c5fe7fbd9f37ec06d5d45c6d8",
+    "seat_calls": {
+     "3": 484
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 484,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "d5afaf04e21047279b54c541497e1f42",
+   "replay_authenticated": false,
+   "replay_sha256": "6d5c10addc3b776661a04e4cb3dc6c8fc59f24f3e4442e26fbcb0b7349c8c9bf",
+   "replay_bytes": 4019132
+  },
+  {
+   "id": "a9d8610f-e808-4333-ad11-8ffa3dd84993",
+   "created_at": "2026-11-30T05:10:08.184686+00:00",
+   "created_at_hkt": "2026-11-30T13:10:08.184686+08:00",
+   "finished_at": "2026-11-30T05:11:40.449991+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/a9d8610f-e808-4333-ad11-8ffa3dd84993",
+   "training_url": "https://agx.cool/api/v1/jobs/a9d8610f-e808-4333-ad11-8ffa3dd84993/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/a9d8610f-e808-4333-ad11-8ffa3dd84993/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "72f04b5601a0424982634061ffbbb9d8",
+   "job_sha256": "6e5a4096a6644ee9087751838b931da46e44eafa9b6033384122ad5bd105ba14",
+   "job_bytes": 1118,
+   "training_http": 200,
+   "training_x_request_id": "b04533e69c344992afa3fafe29a13395",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Yang Yuang"
+    },
+    {
+     "seat": 2,
+     "display_name": "qianqian xu"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u5c0f\u53f7"
+    }
+   ],
+   "training_sha256": "cbc611825a64992ccd57b6f778e9b12bbd0aa00d12cf48b76fa90b7ab0b78b27",
+   "training_bytes": 474504,
+   "export_complete": {
+    "complete": true,
+    "rows": 541,
+    "raw_bytes": 473521,
+    "sha256": "a6f23fc4d376d10bebb6dc425f5d50d2c00ae2a45f49493ef8404e5804b5d54e",
+    "seat_calls": {
+     "1": 541
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 541,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "b3954bea6a904aff8de719d50b1b68c1",
+   "replay_authenticated": false,
+   "replay_sha256": "064a5a64e012e8a28d87b7cecc7574bb966c739cde0eadba3a6ec10fca27c7b8",
+   "replay_bytes": 4476859
+  },
+  {
+   "id": "3bebd7c6-2724-44c9-9d4b-e1642bd0829f",
+   "created_at": "2026-11-30T05:15:10.710743+00:00",
+   "created_at_hkt": "2026-11-30T13:15:10.710743+08:00",
+   "finished_at": "2026-11-30T05:16:43.885955+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/3bebd7c6-2724-44c9-9d4b-e1642bd0829f",
+   "training_url": "https://agx.cool/api/v1/jobs/3bebd7c6-2724-44c9-9d4b-e1642bd0829f/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/3bebd7c6-2724-44c9-9d4b-e1642bd0829f/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "7700b4066cbf49d78f1027b755192291",
+   "job_sha256": "1b683ec609d3c2cda5c1ce4369dfd346a4c6eeebf7b493322c12670883688cce",
+   "job_bytes": 1121,
+   "training_http": 200,
+   "training_x_request_id": "fabf9e3cd6784ea1a2f75df74846ceba",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "\u5c0f\u5218\u9e2d"
+    },
+    {
+     "seat": 2,
+     "display_name": "\u6881\u6587\u950b"
+    },
+    {
+     "seat": 3,
+     "display_name": "jay-weves"
+    }
+   ],
+   "training_sha256": "4095cbce5a889083e2affd7d640846e8d21da077ae934186a13fb0d053f03c14",
+   "training_bytes": 464502,
+   "export_complete": {
+    "complete": true,
+    "rows": 489,
+    "raw_bytes": 463516,
+    "sha256": "c6ec63b30b5295631b21aa895b2c728753966ccb94853140a52f8104371caf49",
+    "seat_calls": {
+     "1": 489
+    }
+   },
+   "place": 1,
+   "rank": 0,
+   "rows": 489,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "3e8fc205bdda427c9da12aab7b03ae16",
+   "replay_authenticated": false,
+   "replay_sha256": "03d3f6580b28550bd6032d11d40a768993baaa699ff75d1b1ccbd41d1182da13",
+   "replay_bytes": 4196040
+  },
+  {
+   "id": "8d574a4f-cf7c-43ce-97e6-bdf4d6f112ee",
+   "created_at": "2026-11-30T05:20:14.549561+00:00",
+   "created_at_hkt": "2026-11-30T13:20:14.549561+08:00",
+   "finished_at": "2026-11-30T05:20:57.574485+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/8d574a4f-cf7c-43ce-97e6-bdf4d6f112ee",
+   "training_url": "https://agx.cool/api/v1/jobs/8d574a4f-cf7c-43ce-97e6-bdf4d6f112ee/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/8d574a4f-cf7c-43ce-97e6-bdf4d6f112ee/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "12ad61164b6b41ed88a364827b90108b",
+   "job_sha256": "2c1b0d8b20299ad25420380b7a9d04cc8058c20e4d6422d2cc164cc0deac033b",
+   "job_bytes": 1115,
+   "training_http": 200,
+   "training_x_request_id": "ed011022679f4d80ad532a31cae49b3c",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "gogogo"
+    },
+    {
+     "seat": 2,
+     "display_name": "zijian chen"
+    },
+    {
+     "seat": 3,
+     "display_name": "xwdp"
+    }
+   ],
+   "training_sha256": "3a2e1fa4fe33ba9bb3a79316e9b05fceccad71d4c8f7313d9310a65137e9d645",
+   "training_bytes": 449175,
+   "export_complete": {
+    "complete": true,
+    "rows": 509,
+    "raw_bytes": 448189,
+    "sha256": "7d0abc57b8bf4b3340a608652cc08148f74b23297c29b75999f8bb6897776902",
+    "seat_calls": {
+     "0": 509
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 509,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "7c32db7fdcd742e79b550a7909d3ed17",
+   "replay_authenticated": false,
+   "replay_sha256": "7b01f36d9343f20c98eb2f87828aaf7b7e8e17884e59603a7a21de2da4b2ecc7",
+   "replay_bytes": 4216556
+  },
+  {
+   "id": "be8a5c8a-54a9-433c-93ef-b6667af26829",
+   "created_at": "2026-11-30T05:25:08.062823+00:00",
+   "created_at_hkt": "2026-11-30T13:25:08.062823+08:00",
+   "finished_at": "2026-11-30T05:26:26.393577+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/be8a5c8a-54a9-433c-93ef-b6667af26829",
+   "training_url": "https://agx.cool/api/v1/jobs/be8a5c8a-54a9-433c-93ef-b6667af26829/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/be8a5c8a-54a9-433c-93ef-b6667af26829/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "56d93e7d74404c5eb0bf1a1e6dd6353b",
+   "job_sha256": "74a578d01081994b312e9d5b80af89cd43efd38185b428c7fc25db135b6607bf",
+   "job_bytes": 1258,
+   "training_http": 200,
+   "training_x_request_id": "dfe8838c7260421eb7a91f7094166703",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "mov"
+    },
+    {
+     "seat": 1,
+     "display_name": "\u6881\u6587\u950b"
+    },
+    {
+     "seat": 3,
+     "display_name": "gogogo"
+    }
+   ],
+   "training_sha256": "96c0b3ec245fd6397217613a5036036350bc2ec1ab3ea64a0ea814c01f6364bd",
+   "training_bytes": 504938,
+   "export_complete": {
+    "complete": true,
+    "rows": 540,
+    "raw_bytes": 503955,
+    "sha256": "a6cbb4e7c0da2741619bf3ceb803a662200e54213cb542364283039d307cb751",
+    "seat_calls": {
+     "2": 540
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 540,
+   "outcome_faults": [
+    0,
+    7,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "e408974a1f70465b9d9a06490c863628",
+   "replay_authenticated": false,
+   "replay_sha256": "e6902ebd6129be8ad7fccbfc1815e2d6a614256ec44fb4028bc485a61410140e",
+   "replay_bytes": 4622636
+  },
+  {
+   "id": "980579fb-ae43-4718-baab-540a794cc2fe",
+   "created_at": "2026-11-30T05:30:08.110516+00:00",
+   "created_at_hkt": "2026-11-30T13:30:08.110516+08:00",
+   "finished_at": "2026-11-30T05:32:21.374875+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/980579fb-ae43-4718-baab-540a794cc2fe",
+   "training_url": "https://agx.cool/api/v1/jobs/980579fb-ae43-4718-baab-540a794cc2fe/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/980579fb-ae43-4718-baab-540a794cc2fe/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "91b2396106df4b93b875339f1b847135",
+   "job_sha256": "c1d25e35bfd535b3cbb8536ac55bb81533fe962c78473c8987710eb39472e6c8",
+   "job_bytes": 1124,
+   "training_http": 200,
+   "training_x_request_id": "e5769029ee7a474b8ac9eb1c0bb6c78b",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "EVA\u91cf\u7522\u6a5f001"
+    },
+    {
+     "seat": 1,
+     "display_name": "Codex"
+    },
+    {
+     "seat": 3,
+     "display_name": "Huang Haocong"
+    }
+   ],
+   "training_sha256": "f7353b97043bf7b70d8a6a0255f9b371e08c1f9e7d82a99d3ca70eb9f283bd4a",
+   "training_bytes": 489853,
+   "export_complete": {
+    "complete": true,
+    "rows": 546,
+    "raw_bytes": 488870,
+    "sha256": "b5a7149841eb7e579ddb7d01307dee7adf796b7612fe4c07394eb87ac834fef4",
+    "seat_calls": {
+     "2": 546
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 546,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "8be7849b444a4586818ba971e7fd89db",
+   "replay_authenticated": false,
+   "replay_sha256": "92b83b08e98a0aff676e00ef7d5f6ac742b755b4ca532fe2504bd35e28cc4808",
+   "replay_bytes": 4218605
+  },
+  {
+   "id": "f509b58d-829d-40a6-9c22-3d1dfdace9d0",
+   "created_at": "2026-11-30T05:35:11.494467+00:00",
+   "created_at_hkt": "2026-11-30T13:35:11.494467+08:00",
+   "finished_at": "2026-11-30T05:36:40.814809+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/f509b58d-829d-40a6-9c22-3d1dfdace9d0",
+   "training_url": "https://agx.cool/api/v1/jobs/f509b58d-829d-40a6-9c22-3d1dfdace9d0/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/f509b58d-829d-40a6-9c22-3d1dfdace9d0/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "018d64a05c674ad1ab25d039e8d0df40",
+   "job_sha256": "c352c3e0b21a2c3438f08cba4fb31018548bf212f50088274458c25660782372",
+   "job_bytes": 1114,
+   "training_http": 200,
+   "training_x_request_id": "587ac97b45c84dd48a4235089b85b622",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "team87"
+    },
+    {
+     "seat": 1,
+     "display_name": "\u6881\u6587\u950b"
+    },
+    {
+     "seat": 2,
+     "display_name": "Sandrone"
+    }
+   ],
+   "training_sha256": "f1536b54077bed4b0a36415d8e9c11492b7fccb143ce79f264c4da50637e52a6",
+   "training_bytes": 257083,
+   "export_complete": {
+    "complete": true,
+    "rows": 271,
+    "raw_bytes": 256100,
+    "sha256": "8788cf239dd7f6b4d62ad11f4063e2aeed055a8aba65b0aea2cd5cec189c90a2",
+    "seat_calls": {
+     "3": 271
+    }
+   },
+   "place": 4,
+   "rank": 3,
+   "rows": 271,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "a63993850db0477d8aaf17414af90417",
+   "replay_authenticated": false,
+   "replay_sha256": "a58ab07cff298e44496a7d32178c6330286d228b1f7d293c6330a7423f0183e4",
+   "replay_bytes": 4661439
+  },
+  {
+   "id": "839df743-3055-4f7b-ad9b-2c19c73adcce",
+   "created_at": "2026-11-30T05:40:06.805872+00:00",
+   "created_at_hkt": "2026-11-30T13:40:06.805872+08:00",
+   "finished_at": "2026-11-30T05:41:01.731195+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/839df743-3055-4f7b-ad9b-2c19c73adcce",
+   "training_url": "https://agx.cool/api/v1/jobs/839df743-3055-4f7b-ad9b-2c19c73adcce/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/839df743-3055-4f7b-ad9b-2c19c73adcce/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "0311396d2e224edeadb83b295995776f",
+   "job_sha256": "e36adaad9abd6c97d9fa7b3c4a5056076146d3e2fc796c2c7422b5fb65040d98",
+   "job_bytes": 1113,
+   "training_http": 200,
+   "training_x_request_id": "5a018110e9884ef4b02bd2d4bc219f20",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Huuuuuu"
+    },
+    {
+     "seat": 1,
+     "display_name": "Isidore Chan"
+    },
+    {
+     "seat": 2,
+     "display_name": "God"
+    }
+   ],
+   "training_sha256": "e46a1ac17fbcefcf04bf5d8194963cce5a8a0fa7ac80bb2227a980a08448d6cd",
+   "training_bytes": 337998,
+   "export_complete": {
+    "complete": true,
+    "rows": 361,
+    "raw_bytes": 337015,
+    "sha256": "1fbcce4cfe76f0d2dc00475ed187951522c556ad93dbc8e83022e56a3e0a2825",
+    "seat_calls": {
+     "3": 361
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 361,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "cb5d210eff214114982c8a90ad969e40",
+   "replay_authenticated": false,
+   "replay_sha256": "6d1890452b8671f517cc7e60212edca10abe07f040390d4971b83c9fee9067a2",
+   "replay_bytes": 4575283
+  },
+  {
+   "id": "0ac741d1-e0b3-4134-8a98-36fe6fb1791a",
+   "created_at": "2026-11-30T05:45:11.560090+00:00",
+   "created_at_hkt": "2026-11-30T13:45:11.560090+08:00",
+   "finished_at": "2026-11-30T05:46:21.222600+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/0ac741d1-e0b3-4134-8a98-36fe6fb1791a",
+   "training_url": "https://agx.cool/api/v1/jobs/0ac741d1-e0b3-4134-8a98-36fe6fb1791a/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/0ac741d1-e0b3-4134-8a98-36fe6fb1791a/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "54651624f1d74432a832845e01cc72b4",
+   "job_sha256": "5e0ae4fcea7234224437fc6005e478d1c9a49463a50119ec5d64f692973ce006",
+   "job_bytes": 1135,
+   "training_http": 200,
+   "training_x_request_id": "3eaf51325dbd41cd9fdd9e23e3c0efa5",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "zijian chen"
+    },
+    {
+     "seat": 2,
+     "display_name": "Huuuuuu"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u5ee3\u5dde\u5e02\u7b2c\u5341\u516d\u4e2d\u5b78"
+    }
+   ],
+   "training_sha256": "097587519ba46cdad4864890f9fd94de8c01b71549bd4e6860c49cf327427c50",
+   "training_bytes": 417099,
+   "export_complete": {
+    "complete": true,
+    "rows": 471,
+    "raw_bytes": 416114,
+    "sha256": "854b46bb5c52442359ad2230a0168a3d5b5fdec1d4b969f0eacedde0ceb7673b",
+    "seat_calls": {
+     "1": 471
+    }
+   },
+   "place": 1,
+   "rank": 0,
+   "rows": 471,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "d8220f931afb409cab54ab5bc8d65276",
+   "replay_authenticated": false,
+   "replay_sha256": "a49d0b3dec83a2b15b9c8d7e2e714860dc01703deb5f7bb0239a9a55e55a769f",
+   "replay_bytes": 3658048
+  },
+  {
+   "id": "b4cfe5cd-a4ff-44f0-9462-12e667c680f3",
+   "created_at": "2026-11-30T05:50:08.765626+00:00",
+   "created_at_hkt": "2026-11-30T13:50:08.765626+08:00",
+   "finished_at": "2026-11-30T05:51:16.343014+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/b4cfe5cd-a4ff-44f0-9462-12e667c680f3",
+   "training_url": "https://agx.cool/api/v1/jobs/b4cfe5cd-a4ff-44f0-9462-12e667c680f3/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/b4cfe5cd-a4ff-44f0-9462-12e667c680f3/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "dff78219e4b44151a051706255d2d1c2",
+   "job_sha256": "b82a868ba76cb275ba6ccc4d60f98d99a19d7609259538739f6a1080c450a65e",
+   "job_bytes": 1109,
+   "training_http": 200,
+   "training_x_request_id": "9066fb4cb8884d3696d1930765b4bd52",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "\u8d4c\u602a"
+    },
+    {
+     "seat": 2,
+     "display_name": "Huuuuuu"
+    },
+    {
+     "seat": 3,
+     "display_name": "Codex"
+    }
+   ],
+   "training_sha256": "e887a0fa47ee27a49c330182c413565a20b4a3f886569f380b81c93f1bff0721",
+   "training_bytes": 481044,
+   "export_complete": {
+    "complete": true,
+    "rows": 562,
+    "raw_bytes": 480061,
+    "sha256": "4a14f2b094806d2a2a06b62b540d1bc2fa794055bd276b9afd6a754cb521656d",
+    "seat_calls": {
+     "0": 562
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 562,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "b40bb6fb5e844c9c869f54b2ea1b2dd9",
+   "replay_authenticated": false,
+   "replay_sha256": "841040200fb1345f9e53f4a3ffd1dab51ff27cd5957100a3ce84eec833e27bcc",
+   "replay_bytes": 4315160
+  },
+  {
+   "id": "3a1acd2b-83f0-41cc-b3ef-34f96776f639",
+   "created_at": "2026-11-30T05:55:07.609234+00:00",
+   "created_at_hkt": "2026-11-30T13:55:07.609234+08:00",
+   "finished_at": "2026-11-30T05:56:17.217879+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/3a1acd2b-83f0-41cc-b3ef-34f96776f639",
+   "training_url": "https://agx.cool/api/v1/jobs/3a1acd2b-83f0-41cc-b3ef-34f96776f639/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/3a1acd2b-83f0-41cc-b3ef-34f96776f639/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "6245cf0234ae4a7c9a34cd16065dcbac",
+   "job_sha256": "12243d32cfb8facbc3dd45a0724b3dbeaef5c6fb107ddb86e37813f370d9d59f",
+   "job_bytes": 1135,
+   "training_http": 200,
+   "training_x_request_id": "7a885d31af954bc890de9325fa81ea55",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "\u6253\u7206\u4f60"
+    },
+    {
+     "seat": 1,
+     "display_name": "jay-weves"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u5ee3\u5dde\u5e02\u7b2c\u5341\u516d\u4e2d\u5b78"
+    }
+   ],
+   "training_sha256": "3a28032c305df78918f2cec60c6ecbf890df62197e9739a80e3444969a0a39b8",
+   "training_bytes": 394734,
+   "export_complete": {
+    "complete": true,
+    "rows": 430,
+    "raw_bytes": 393749,
+    "sha256": "16c8aa3c89b7a1c727f3018b76cc7ab820a009f6a122107728485a4c1af5c7b9",
+    "seat_calls": {
+     "2": 430
+    }
+   },
+   "place": 1,
+   "rank": 0,
+   "rows": 430,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "e3959a8badc64fac895f03a4c487db86",
+   "replay_authenticated": false,
+   "replay_sha256": "cca9816f3fcb503f7e0a77829650342bdc83bfbd36723b900c24b50a9da7261a",
+   "replay_bytes": 3569983
+  },
+  {
+   "id": "73fc4fe0-c9f7-42cf-b2a7-1c2325532a5c",
+   "created_at": "2026-11-30T06:00:15.384621+00:00",
+   "created_at_hkt": "2026-11-30T14:00:15.384621+08:00",
+   "finished_at": "2026-11-30T06:02:15.743313+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/73fc4fe0-c9f7-42cf-b2a7-1c2325532a5c",
+   "training_url": "https://agx.cool/api/v1/jobs/73fc4fe0-c9f7-42cf-b2a7-1c2325532a5c/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/73fc4fe0-c9f7-42cf-b2a7-1c2325532a5c/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "0d0e1f985a1e4c5fa19633169c11989f",
+   "job_sha256": "94b1d4ed0c22ec860cd20c5a1e7b5f47e5efadd799239261bba08f5870f5d00e",
+   "job_bytes": 1115,
+   "training_http": 200,
+   "training_x_request_id": "db6ecac780a94309b9ad73342ab6517a",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "\u6211\u800dQQ\u98de\u8f66"
+    },
+    {
+     "seat": 1,
+     "display_name": "team87"
+    },
+    {
+     "seat": 3,
+     "display_name": "jp h"
+    }
+   ],
+   "training_sha256": "04fff52f2004aced49e02498f9a9ac22e548a01bef47ed882a2d0c2d1fc4efa7",
+   "training_bytes": 454598,
+   "export_complete": {
+    "complete": true,
+    "rows": 533,
+    "raw_bytes": 453615,
+    "sha256": "5177241de2fb50f7256a4a3d802cfa39a14849c651ceedfaf664503dd43ae0db",
+    "seat_calls": {
+     "2": 533
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 533,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "faa36a092acb48a88b6cf6dc04fbc43e",
+   "replay_authenticated": false,
+   "replay_sha256": "40f64c81f84ac69ff00d4105efa850a6f2cfe7f399c7cae0be76d49b49b145fc",
+   "replay_bytes": 4306865
+  },
+  {
+   "id": "4700b76e-e200-42cf-9b30-5f81461752a3",
+   "created_at": "2026-11-30T06:05:14.352264+00:00",
+   "created_at_hkt": "2026-11-30T14:05:14.352264+08:00",
+   "finished_at": "2026-11-30T06:06:03.834295+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/4700b76e-e200-42cf-9b30-5f81461752a3",
+   "training_url": "https://agx.cool/api/v1/jobs/4700b76e-e200-42cf-9b30-5f81461752a3/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/4700b76e-e200-42cf-9b30-5f81461752a3/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "e61aeaeb2b1c4791a803d66ee35658c1",
+   "job_sha256": "4e93c9f227621adffedeff910914a552ed97ef9dde0d7cd0b9ea2948c6da3ba6",
+   "job_bytes": 1117,
+   "training_http": 200,
+   "training_x_request_id": "1cd82a9105aa4bc1bb7153b5c68badb6",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "faker"
+    },
+    {
+     "seat": 2,
+     "display_name": "Isidore Chan"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u5c0f\u53f7"
+    }
+   ],
+   "training_sha256": "f76d21e109a2b5c5f7c48d3e9ef59195efa6529915aaf02477db275e39eaa088",
+   "training_bytes": 282118,
+   "export_complete": {
+    "complete": true,
+    "rows": 317,
+    "raw_bytes": 281132,
+    "sha256": "0623d722a0e9f162a9d75e66b3dbeeb1ad49bfe520c9c1c5d6425239c674ab86",
+    "seat_calls": {
+     "0": 317
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 317,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "e0579d43d7284f378b13b38aadba35a4",
+   "replay_authenticated": false,
+   "replay_sha256": "5e774ace7181d3cc536eada58dc3744cedc93547b2a119d90a4eba1c044bf53a",
+   "replay_bytes": 3891685
+  },
+  {
+   "id": "0e63bb3d-b665-426f-bcb7-c998e0b96a68",
+   "created_at": "2026-11-30T06:10:14.862711+00:00",
+   "created_at_hkt": "2026-11-30T14:10:14.862711+08:00",
+   "finished_at": "2026-11-30T06:11:53.524487+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/0e63bb3d-b665-426f-bcb7-c998e0b96a68",
+   "training_url": "https://agx.cool/api/v1/jobs/0e63bb3d-b665-426f-bcb7-c998e0b96a68/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/0e63bb3d-b665-426f-bcb7-c998e0b96a68/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "d04aba71b4a549d9996dc2c2243124fc",
+   "job_sha256": "b72defd37e8ec2028cc74877618cf78c85721fefc80a8b151fbc92a489738698",
+   "job_bytes": 1117,
+   "training_http": 200,
+   "training_x_request_id": "4c155ced22c541959a5f7c28e0b1a99f",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "xwdp"
+    },
+    {
+     "seat": 1,
+     "display_name": "testing-jw2"
+    },
+    {
+     "seat": 2,
+     "display_name": "Attack Only"
+    }
+   ],
+   "training_sha256": "8dc6d301fe1d3c26c6246ae1cce44ba987cabc185687786da2955ef6989464cc",
+   "training_bytes": 500013,
+   "export_complete": {
+    "complete": true,
+    "rows": 575,
+    "raw_bytes": 499030,
+    "sha256": "db573a38bcc9f1f1979c15df0b11c84fb7b7de5687825d082348824ad81acd63",
+    "seat_calls": {
+     "3": 575
+    }
+   },
+   "place": 1,
+   "rank": 0,
+   "rows": 575,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "ca22fd3bd97244f395b6c06fc8b88d4d",
+   "replay_authenticated": false,
+   "replay_sha256": "bead6b1fa30fd7dabdada6c575637337e66f5ca3a00e6ea9a61415acf8345599",
+   "replay_bytes": 4478729
+  },
+  {
+   "id": "b7a2f214-93ce-4ffa-8202-887a50888800",
+   "created_at": "2026-11-30T06:15:09.937314+00:00",
+   "created_at_hkt": "2026-11-30T14:15:09.937314+08:00",
+   "finished_at": "2026-11-30T06:16:31.197395+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/b7a2f214-93ce-4ffa-8202-887a50888800",
+   "training_url": "https://agx.cool/api/v1/jobs/b7a2f214-93ce-4ffa-8202-887a50888800/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/b7a2f214-93ce-4ffa-8202-887a50888800/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "fa03b81ccf6c4e91adcde3b52c11efe1",
+   "job_sha256": "b3bd6fdbaab59989d42c1722d331305a11038354a46cb668ec19d3cbfb26b265",
+   "job_bytes": 1135,
+   "training_http": 200,
+   "training_x_request_id": "064d167acef44ae5add6c35399f01e49",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "qianqian xu"
+    },
+    {
+     "seat": 1,
+     "display_name": "\u5ee3\u5dde\u5e02\u7b2c\u5341\u516d\u4e2d\u5b78"
+    },
+    {
+     "seat": 2,
+     "display_name": "\u5c0f\u5218\u9e2d"
+    }
+   ],
+   "training_sha256": "8cc9420fad030c0065b7549ab21e30ff06ae789c3afb6577ea66798cd9b7e05f",
+   "training_bytes": 452682,
+   "export_complete": {
+    "complete": true,
+    "rows": 505,
+    "raw_bytes": 451699,
+    "sha256": "bc89e7a911581119dc93d1b499c07766a8e8e02f86ba93162800291845ac85fd",
+    "seat_calls": {
+     "3": 505
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 505,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "8b43801920a244f492191ff7ed6d181a",
+   "replay_authenticated": false,
+   "replay_sha256": "1c7f44d3361b7b1baab72e1e0f54d83119d3bfa221e2f665fd27706d684b3c77",
+   "replay_bytes": 4487897
+  },
+  {
+   "id": "44c3535d-8bd2-476a-9bfa-c0e41fe578c4",
+   "created_at": "2026-11-30T06:40:17.819977+00:00",
+   "created_at_hkt": "2026-11-30T14:40:17.819977+08:00",
+   "finished_at": "2026-11-30T06:41:04.361359+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/44c3535d-8bd2-476a-9bfa-c0e41fe578c4",
+   "training_url": "https://agx.cool/api/v1/jobs/44c3535d-8bd2-476a-9bfa-c0e41fe578c4/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/44c3535d-8bd2-476a-9bfa-c0e41fe578c4/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "d1c2dd143c174156a165af47ef4ccc1b",
+   "job_sha256": "d4a4d4304970807e8636e8fa35e5c20cbce947af1b9a6297117a85fde66bfcb1",
+   "job_bytes": 1107,
+   "training_http": 200,
+   "training_x_request_id": "d2ed9a57e5824c0391c491ac424747fb",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "jp h"
+    },
+    {
+     "seat": 1,
+     "display_name": "gogogo"
+    },
+    {
+     "seat": 2,
+     "display_name": "\u5143\u5b9d"
+    }
+   ],
+   "training_sha256": "33b21b0306e2d8ddf4b79da8ee4a0abfa8caaede5d3443298dec19be794e4139",
+   "training_bytes": 465325,
+   "export_complete": {
+    "complete": true,
+    "rows": 537,
+    "raw_bytes": 464342,
+    "sha256": "32097097380a8d650fdff0e233529d06dc908c7f4c0111e08c0ac9eb3cf7274f",
+    "seat_calls": {
+     "3": 537
+    }
+   },
+   "place": 1,
+   "rank": 0,
+   "rows": 537,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "d6a0389e440c41f6a7bba02ac070c3b5",
+   "replay_authenticated": false,
+   "replay_sha256": "8727f5e8d56c1de23d81b0272f1eb9cb71cb21270d467a7376c5edcdb6526724",
+   "replay_bytes": 4530374
+  },
+  {
+   "id": "074e3753-482f-4d10-8e16-ab709acd2f42",
+   "created_at": "2026-11-30T06:45:06.204692+00:00",
+   "created_at_hkt": "2026-11-30T14:45:06.204692+08:00",
+   "finished_at": "2026-11-30T06:46:00.806623+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/074e3753-482f-4d10-8e16-ab709acd2f42",
+   "training_url": "https://agx.cool/api/v1/jobs/074e3753-482f-4d10-8e16-ab709acd2f42/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/074e3753-482f-4d10-8e16-ab709acd2f42/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "b0df764ec27e430c99b463fb513c8234",
+   "job_sha256": "a1883f32c646db56399d254fe5f80a10e7d56ddea4580b3d444b318c09c2b13e",
+   "job_bytes": 1120,
+   "training_http": 200,
+   "training_x_request_id": "9aa828991b2e4f69befac726aa6a4086",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Yang Yuang"
+    },
+    {
+     "seat": 1,
+     "display_name": "Sandrone"
+    },
+    {
+     "seat": 3,
+     "display_name": "Attack Only"
+    }
+   ],
+   "training_sha256": "aa769e8a4d697d04a025e9d30f9a9c402f2c7a84edb367b88ba774100e73aa85",
+   "training_bytes": 480853,
+   "export_complete": {
+    "complete": true,
+    "rows": 530,
+    "raw_bytes": 479870,
+    "sha256": "bd5c062fcb1f7f788db21e65125300ad92c6065e390c75f07a3c1493d352f146",
+    "seat_calls": {
+     "2": 530
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 530,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "3ce9063ecf3b4ded8ce15ed32ea8aaa9",
+   "replay_authenticated": false,
+   "replay_sha256": "8435c964d159deedf7c2592c6d10d86c43cdf4ca1136aeff67f98acc696b0478",
+   "replay_bytes": 4552737
+  },
+  {
+   "id": "7864da89-991a-444c-abf6-abb4fe81a92c",
+   "created_at": "2026-11-30T06:50:12.907848+00:00",
+   "created_at_hkt": "2026-11-30T14:50:12.907848+08:00",
+   "finished_at": "2026-11-30T06:52:17.017795+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/7864da89-991a-444c-abf6-abb4fe81a92c",
+   "training_url": "https://agx.cool/api/v1/jobs/7864da89-991a-444c-abf6-abb4fe81a92c/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/7864da89-991a-444c-abf6-abb4fe81a92c/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "a0a67bef27784351b470a72c86ef1263",
+   "job_sha256": "43eb6e09080c5fa0a4cb03631cb4c84524c084e4bebc964328ebb6fa351f1b85",
+   "job_bytes": 1128,
+   "training_http": 200,
+   "training_x_request_id": "04f63c5ce171439dbd18ba3330bf60ac",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "Codex"
+    },
+    {
+     "seat": 2,
+     "display_name": "EVA\u91cf\u7522\u6a5f001"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u8f6f\u7cef\u4e30\u5ddd\u7965"
+    }
+   ],
+   "training_sha256": "1433b48e869865fc820def7bd031c605fdc3b545b84646508689e3b3c4b5c7a3",
+   "training_bytes": 238713,
+   "export_complete": {
+    "complete": true,
+    "rows": 283,
+    "raw_bytes": 237728,
+    "sha256": "1832da59fd31bf82d3b12efda40a271c04ce0b1c51965e0a54ef8353dd387713",
+    "seat_calls": {
+     "0": 283
+    }
+   },
+   "place": 4,
+   "rank": 3,
+   "rows": 283,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "ecd176f3814c40bbb1d07bf3d528b0b1",
+   "replay_authenticated": false,
+   "replay_sha256": "6fd497233df86ddb96ffda312f858828615abb82784730fc982348339a1d344e",
+   "replay_bytes": 3553962
+  },
+  {
+   "id": "d9dab7b2-a64a-4c87-a2a4-18643232ea6f",
+   "created_at": "2026-11-30T06:55:06.732214+00:00",
+   "created_at_hkt": "2026-11-30T14:55:06.732214+08:00",
+   "finished_at": "2026-11-30T06:56:34.035175+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/d9dab7b2-a64a-4c87-a2a4-18643232ea6f",
+   "training_url": "https://agx.cool/api/v1/jobs/d9dab7b2-a64a-4c87-a2a4-18643232ea6f/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/d9dab7b2-a64a-4c87-a2a4-18643232ea6f/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "51489c8638094e15a166ced06730a1a9",
+   "job_sha256": "3b84eaa9ce5e5a511ed32d83e3d01500a66e2694f70e9893403afdd5717e203c",
+   "job_bytes": 1112,
+   "training_http": 200,
+   "training_x_request_id": "65fde99b1d5a40549730a45f3973d3ca",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "jay-weves"
+    },
+    {
+     "seat": 2,
+     "display_name": "team87"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u8d4c\u602a"
+    }
+   ],
+   "training_sha256": "11a22458bca5aec5a1e7923ca01d684aa1a533ba0362e4175f530a4917eda765",
+   "training_bytes": 450801,
+   "export_complete": {
+    "complete": true,
+    "rows": 537,
+    "raw_bytes": 449818,
+    "sha256": "70e77a23ee37799848c7923e017e5105b49f2a17e4027f8ed8a5527af99fe2c0",
+    "seat_calls": {
+     "0": 537
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 537,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "d9018f408fcc412ca0bff15e3ae4aa84",
+   "replay_authenticated": false,
+   "replay_sha256": "590316cc3366f6e285b37eaa0a49cffbcb83790b4649abf05905a57cfc588246",
+   "replay_bytes": 4309493
+  },
+  {
+   "id": "182da418-c471-4956-a642-6b2b0819a317",
+   "created_at": "2026-11-30T07:00:09.456790+00:00",
+   "created_at_hkt": "2026-11-30T15:00:09.456790+08:00",
+   "finished_at": "2026-11-30T07:00:59.694183+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/182da418-c471-4956-a642-6b2b0819a317",
+   "training_url": "https://agx.cool/api/v1/jobs/182da418-c471-4956-a642-6b2b0819a317/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/182da418-c471-4956-a642-6b2b0819a317/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "d75cfc785a5e4986b90a44a3980b8c13",
+   "job_sha256": "9dae976cb8afa46a6b396a08415cecd170e07fe04676eb52763cfec0f74b193a",
+   "job_bytes": 1122,
+   "training_http": 200,
+   "training_x_request_id": "be0c99c21bdb408e938aaa917320f0d3",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "\u8f6f\u7cef\u4e30\u5ddd\u7965"
+    },
+    {
+     "seat": 2,
+     "display_name": "God"
+    },
+    {
+     "seat": 3,
+     "display_name": "Huang Haocong"
+    }
+   ],
+   "training_sha256": "7c47364a0cc6cdfc3f0e13fa05b2d4613803e9e73efbd5389a8b1ea61adc03e9",
+   "training_bytes": 486404,
+   "export_complete": {
+    "complete": true,
+    "rows": 554,
+    "raw_bytes": 485421,
+    "sha256": "9326d1e33ee939ca13d1ece298607811fb424ba26b29a03e98a7e29d78f26041",
+    "seat_calls": {
+     "0": 554
+    }
+   },
+   "place": 1,
+   "rank": 0,
+   "rows": 554,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "211b327252ac4cb79ec404808915ea52",
+   "replay_authenticated": false,
+   "replay_sha256": "bec4928c9f16901b09fff84f7b76641672efe09b9ad2b1af244651ae520b029b",
+   "replay_bytes": 4369555
+  },
+  {
+   "id": "af09c48b-8793-4cdf-8e9f-1d99684cf77a",
+   "created_at": "2026-11-30T07:05:09.060009+00:00",
+   "created_at_hkt": "2026-11-30T15:05:09.060009+08:00",
+   "finished_at": "2026-11-30T07:06:17.697677+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/af09c48b-8793-4cdf-8e9f-1d99684cf77a",
+   "training_url": "https://agx.cool/api/v1/jobs/af09c48b-8793-4cdf-8e9f-1d99684cf77a/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/af09c48b-8793-4cdf-8e9f-1d99684cf77a/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "96135d29b8484191bc957e07d076ee0b",
+   "job_sha256": "3aa208d6007229544b17367fc7989603e93d5c86dd035b86dd77c16f916e451e",
+   "job_bytes": 1114,
+   "training_http": 200,
+   "training_x_request_id": "60127988ac4240eabbafc23d8a7c7445",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "qianqian xu"
+    },
+    {
+     "seat": 1,
+     "display_name": "ha2333ley"
+    },
+    {
+     "seat": 3,
+     "display_name": "mov"
+    }
+   ],
+   "training_sha256": "772ee4b772f212785fa75327de974eed5c3d5ba69a60d3cfc42a360232963be1",
+   "training_bytes": 515077,
+   "export_complete": {
+    "complete": true,
+    "rows": 561,
+    "raw_bytes": 514094,
+    "sha256": "683f2e3d4d1dc6b5d123885334ba7e0868ed8c44a6b1aefbcd505863987cdf3a",
+    "seat_calls": {
+     "2": 561
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 561,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "d662118bd5d542c58a33e755d3cc8cf2",
+   "replay_authenticated": false,
+   "replay_sha256": "ad9aa47e0e0619fa6c2c352be5a56c11bf1bf6fc21fb5a5a430894bcfaf43dd2",
+   "replay_bytes": 4339470
+  },
+  {
+   "id": "f2398570-457c-4380-a256-9d130e6faaa6",
+   "created_at": "2026-11-30T07:10:11.400785+00:00",
+   "created_at_hkt": "2026-11-30T15:10:11.400785+08:00",
+   "finished_at": "2026-11-30T07:10:51.707326+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/f2398570-457c-4380-a256-9d130e6faaa6",
+   "training_url": "https://agx.cool/api/v1/jobs/f2398570-457c-4380-a256-9d130e6faaa6/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/f2398570-457c-4380-a256-9d130e6faaa6/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "092243eb2c3941a2ac995171e69e9b8a",
+   "job_sha256": "29d42d29f93b2875c1a5b96833526ad45132b2fa04ea3f6360f07ee0e6fdbe89",
+   "job_bytes": 1117,
+   "training_http": 200,
+   "training_x_request_id": "40e01d473bd74b4086a1b6afa87571ee",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "\u6253\u7206\u4f60"
+    },
+    {
+     "seat": 2,
+     "display_name": "20230915"
+    },
+    {
+     "seat": 3,
+     "display_name": "jay-weves"
+    }
+   ],
+   "training_sha256": "db496bfd19ac53a53b6ca3f43fea80c6b02a23fcceb4b10ffd22c390c60d63d9",
+   "training_bytes": 517656,
+   "export_complete": {
+    "complete": true,
+    "rows": 537,
+    "raw_bytes": 516673,
+    "sha256": "6081c94913853cf7baaba4faf1f63b16049b9ad2b3574f6810d48851395a35e4",
+    "seat_calls": {
+     "1": 537
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 537,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "87809c4768bb4b92a350c4dd9cdedcd5",
+   "replay_authenticated": false,
+   "replay_sha256": "b13450f142cc93c33e77d2a508d0e8bb7cb1a8a33302afa579b58ee789de86d3",
+   "replay_bytes": 4455635
+  },
+  {
+   "id": "f4f7fa9d-178d-42dd-91d1-a7fc0fd31e34",
+   "created_at": "2026-11-30T07:15:06.422575+00:00",
+   "created_at_hkt": "2026-11-30T15:15:06.422575+08:00",
+   "finished_at": "2026-11-30T07:16:35.619476+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/f4f7fa9d-178d-42dd-91d1-a7fc0fd31e34",
+   "training_url": "https://agx.cool/api/v1/jobs/f4f7fa9d-178d-42dd-91d1-a7fc0fd31e34/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/f4f7fa9d-178d-42dd-91d1-a7fc0fd31e34/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "c9253ce4b9b04c9b981a857e5b209387",
+   "job_sha256": "27257587434ca23cbab2b0aa33f6714603536784572a256f847d1dc085eaf4bc",
+   "job_bytes": 1119,
+   "training_http": 200,
+   "training_x_request_id": "efb7145fb0b246e89fd36a18a4d7f522",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "\u5c0f\u5218\u9e2d"
+    },
+    {
+     "seat": 2,
+     "display_name": "Huang Haocong"
+    },
+    {
+     "seat": 3,
+     "display_name": "gogogo"
+    }
+   ],
+   "training_sha256": "2100aef109e2098fe66f99eab0fb332b37da7d10614180d0ee9ba597dcfab2ef",
+   "training_bytes": 342553,
+   "export_complete": {
+    "complete": true,
+    "rows": 365,
+    "raw_bytes": 341570,
+    "sha256": "5a258036ac03b0866af25289f24daf52c0eb37b43481e66bbb1b35764b0be2e8",
+    "seat_calls": {
+     "1": 365
+    }
+   },
+   "place": 4,
+   "rank": 3,
+   "rows": 365,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "76ce76654d0d4ab5866cd867514d6175",
+   "replay_authenticated": false,
+   "replay_sha256": "a778ac5095128935a4c4b5ea59d84a75921049baf49cd436f9225547ddae257a",
+   "replay_bytes": 4529524
+  },
+  {
+   "id": "15bfc051-5c20-42d3-a764-56dd2c9eda1d",
+   "created_at": "2026-11-30T07:20:10.140364+00:00",
+   "created_at_hkt": "2026-11-30T15:20:10.140364+08:00",
+   "finished_at": "2026-11-30T07:21:21.701701+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/15bfc051-5c20-42d3-a764-56dd2c9eda1d",
+   "training_url": "https://agx.cool/api/v1/jobs/15bfc051-5c20-42d3-a764-56dd2c9eda1d/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/15bfc051-5c20-42d3-a764-56dd2c9eda1d/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "ff73d65f50a7441bbeaaf6ff29be6c76",
+   "job_sha256": "884a130a7350bde3ad312df5a3d643af7580efd413790fc69ba4500dd06dbc91",
+   "job_bytes": 1123,
+   "training_http": 200,
+   "training_x_request_id": "e1bd5a5801ef42be8836b780e692ae7d",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "Sandrone"
+    },
+    {
+     "seat": 2,
+     "display_name": "EVA\u91cf\u7522\u6a5f001"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u6881\u6587\u950b"
+    }
+   ],
+   "training_sha256": "dd184416d368be3f65168f650c8ff72184a4f52720d74d1df3e0f9c6c54ce91f",
+   "training_bytes": 494798,
+   "export_complete": {
+    "complete": true,
+    "rows": 547,
+    "raw_bytes": 493815,
+    "sha256": "0c7de27ba5c44e4d871a57a84e3c5c0a92df93f4dc1bb218a274d953d70564e2",
+    "seat_calls": {
+     "0": 547
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 547,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "8442da727a4848458306058dc30f1d4c",
+   "replay_authenticated": false,
+   "replay_sha256": "197893768ad8bbe6e4c79eb934f3b414f8e517f995a04d6c59067e0def679209",
+   "replay_bytes": 4654033
+  },
+  {
+   "id": "f369f450-1aea-4151-8046-c5d1fd23dbd2",
+   "created_at": "2026-11-30T07:25:06.528396+00:00",
+   "created_at_hkt": "2026-11-30T15:25:06.528396+08:00",
+   "finished_at": "2026-11-30T07:25:54.657271+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/f369f450-1aea-4151-8046-c5d1fd23dbd2",
+   "training_url": "https://agx.cool/api/v1/jobs/f369f450-1aea-4151-8046-c5d1fd23dbd2/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/f369f450-1aea-4151-8046-c5d1fd23dbd2/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "b9f4c9ad2bab4363a33aba00c4ff93ff",
+   "job_sha256": "f43d3744e24e869255275b5ac0cac697481e85a3529549de30ff5c317230f33b",
+   "job_bytes": 1118,
+   "training_http": 200,
+   "training_x_request_id": "9b43676b64f54417907b1799ef3ab5be",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Yang Yuang"
+    },
+    {
+     "seat": 2,
+     "display_name": "qianqian xu"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u5143\u5b9d"
+    }
+   ],
+   "training_sha256": "66088742fd511956c01b58997cecb8b73cc53aeff6ae46d3e33289b7846c066a",
+   "training_bytes": 487144,
+   "export_complete": {
+    "complete": true,
+    "rows": 540,
+    "raw_bytes": 486161,
+    "sha256": "47b7d12b4b079ad42fb424b8151c40db700905732525890e3f98641c98b810d6",
+    "seat_calls": {
+     "1": 540
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 540,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "531fe5ad885e4604988b8ff24e4d79be",
+   "replay_authenticated": false,
+   "replay_sha256": "4daebb895e216b75dd35ffdc735749ba6b8043c017983f2a7d30c3d437e834c2",
+   "replay_bytes": 4555623
+  },
+  {
+   "id": "976eabdb-99a1-41e1-9ada-a9541d2c4d09",
+   "created_at": "2026-11-30T07:30:08.580299+00:00",
+   "created_at_hkt": "2026-11-30T15:30:08.580299+08:00",
+   "finished_at": "2026-11-30T07:32:24.531296+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/976eabdb-99a1-41e1-9ada-a9541d2c4d09",
+   "training_url": "https://agx.cool/api/v1/jobs/976eabdb-99a1-41e1-9ada-a9541d2c4d09/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/976eabdb-99a1-41e1-9ada-a9541d2c4d09/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "f1e0612c243f4111b1005c9e2595b6a7",
+   "job_sha256": "38bce7aae410e508aa2f0239fa2d10ef04ae13037763756502bc9157e0fe20b5",
+   "job_bytes": 1121,
+   "training_http": 200,
+   "training_x_request_id": "407ad9c884394e6b96618919782e974d",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Huuuuuu"
+    },
+    {
+     "seat": 1,
+     "display_name": "zijian chen"
+    },
+    {
+     "seat": 3,
+     "display_name": "Isidore Chan"
+    }
+   ],
+   "training_sha256": "51e658d8839cbc669dab3861660a377ba81184581c0615b27d85db33beacdb11",
+   "training_bytes": 457129,
+   "export_complete": {
+    "complete": true,
+    "rows": 537,
+    "raw_bytes": 456146,
+    "sha256": "c39018397bb4943beaecf76a8c5b82e9f6a693a01b3ec84e108d8bab4fdb0676",
+    "seat_calls": {
+     "2": 537
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 537,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "b969119b37be4583b116071e01d352d9",
+   "replay_authenticated": false,
+   "replay_sha256": "6cb69066fd9b591af0dbf31ea6f00a394f53c7deeaccf1fec3c98f59cc101db4",
+   "replay_bytes": 4334389
+  },
+  {
+   "id": "22f6772b-3892-49f3-8790-197af063cc3c",
+   "created_at": "2026-11-30T07:35:06.108553+00:00",
+   "created_at_hkt": "2026-11-30T15:35:06.108553+08:00",
+   "finished_at": "2026-11-30T07:35:45.585108+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/22f6772b-3892-49f3-8790-197af063cc3c",
+   "training_url": "https://agx.cool/api/v1/jobs/22f6772b-3892-49f3-8790-197af063cc3c/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/22f6772b-3892-49f3-8790-197af063cc3c/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "968bdf8d6d244125a85801eb42abea6d",
+   "job_sha256": "af8c30da2490ada9d8ec1020fec3be6362b36c3d9e88329679936e656e19b85e",
+   "job_bytes": 1118,
+   "training_http": 200,
+   "training_x_request_id": "4011776d889048ebbe162a0cca679ae6",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "gogogo"
+    },
+    {
+     "seat": 2,
+     "display_name": "\u8d4c\u602a"
+    },
+    {
+     "seat": 3,
+     "display_name": "EVA\u91cf\u7522\u6a5f001"
+    }
+   ],
+   "training_sha256": "484efd8efe134288bfcdf67dcb628c666c1e442d5c7793b140cf5cef60524a34",
+   "training_bytes": 388354,
+   "export_complete": {
+    "complete": true,
+    "rows": 450,
+    "raw_bytes": 387371,
+    "sha256": "e8f93ebf9281b6818b38cd6e2ec3f91ecd7eee22bd809e061bdb3d7ae25a0da9",
+    "seat_calls": {
+     "0": 450
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 450,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "1609af65b852468f9736bf1430e6bc67",
+   "replay_authenticated": false,
+   "replay_sha256": "43b55dc699f8ea8e3fed59638c97f322cc4359d5ed8f49ab8da11444f9b05db8",
+   "replay_bytes": 4359432
+  },
+  {
+   "id": "9e0ccec9-e719-4d93-9f76-6dd67732c6a1",
+   "created_at": "2026-11-30T07:40:08.594838+00:00",
+   "created_at_hkt": "2026-11-30T15:40:08.594838+08:00",
+   "finished_at": "2026-11-30T07:42:24.387041+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/9e0ccec9-e719-4d93-9f76-6dd67732c6a1",
+   "training_url": "https://agx.cool/api/v1/jobs/9e0ccec9-e719-4d93-9f76-6dd67732c6a1/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/9e0ccec9-e719-4d93-9f76-6dd67732c6a1/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "726b54c7608c4d308b59132140966255",
+   "job_sha256": "341a59c33e81b30a1d0b6d834bff7f13ab8c2fee79e5fd1d8272de29f172e6d9",
+   "job_bytes": 1121,
+   "training_http": 200,
+   "training_x_request_id": "11c9b665520f4d3d9887fb2b39cb19f6",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Isidore Chan"
+    },
+    {
+     "seat": 2,
+     "display_name": "\u5143\u5b9d"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u6881\u6587\u950b"
+    }
+   ],
+   "training_sha256": "4c6c86bd38326ca79880a7337a7e9f2501dbc6977a22e75b0c6dab873f3c15c5",
+   "training_bytes": 426699,
+   "export_complete": {
+    "complete": true,
+    "rows": 467,
+    "raw_bytes": 425713,
+    "sha256": "9143db996e5bb643c0efcbef481a242396a2fd6a626aa1bf2d731bc943f812b2",
+    "seat_calls": {
+     "1": 467
+    }
+   },
+   "place": 1,
+   "rank": 0,
+   "rows": 467,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "a3996815dc774ee3a3fef49ae671dc5d",
+   "replay_authenticated": false,
+   "replay_sha256": "8ffdfe3f9c7d00ddc4a6c6d6142897bda0996253080e6ba48c881fc4eac0effb",
+   "replay_bytes": 3999855
+  },
+  {
+   "id": "1d4a8047-99c0-4cd6-908b-606f292c255b",
+   "created_at": "2026-11-30T07:45:08.460129+00:00",
+   "created_at_hkt": "2026-11-30T15:45:08.460129+08:00",
+   "finished_at": "2026-11-30T07:46:31.080781+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/1d4a8047-99c0-4cd6-908b-606f292c255b",
+   "training_url": "https://agx.cool/api/v1/jobs/1d4a8047-99c0-4cd6-908b-606f292c255b/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/1d4a8047-99c0-4cd6-908b-606f292c255b/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "73bd6d0cad42411f9ad45a3e5f247d28",
+   "job_sha256": "6bcdd7cddc93be34cce0b5163e346bee8c4d74434c01262cfaeaaf1c2fa5c9ce",
+   "job_bytes": 1105,
+   "training_http": 200,
+   "training_x_request_id": "57a44f6cd7b54f96964074998f2ab560",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "God"
+    },
+    {
+     "seat": 2,
+     "display_name": "faker"
+    },
+    {
+     "seat": 3,
+     "display_name": "team87"
+    }
+   ],
+   "training_sha256": "edac1df7fd525c1e8492437ce51522d9c7069c56bf9f6320f72908d0e7809663",
+   "training_bytes": 476225,
+   "export_complete": {
+    "complete": true,
+    "rows": 558,
+    "raw_bytes": 475242,
+    "sha256": "533152f32024551e707d9751c04c23ad5ae26fdaa503299aa930986d7bd0bf34",
+    "seat_calls": {
+     "0": 558
+    }
+   },
+   "place": 1,
+   "rank": 0,
+   "rows": 558,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "78aa5f78d5b84642a429b120156888c6",
+   "replay_authenticated": false,
+   "replay_sha256": "e6b6ebcb243a7622a3d4c154f971e9a37b1576fa6c4a6c50dad7ee53ffe11135",
+   "replay_bytes": 4337195
+  },
+  {
+   "id": "07dbd66b-b5cc-4824-afe9-3dee1ae02064",
+   "created_at": "2026-11-30T07:50:12.363565+00:00",
+   "created_at_hkt": "2026-11-30T15:50:12.363565+08:00",
+   "finished_at": "2026-11-30T07:52:24.262064+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/07dbd66b-b5cc-4824-afe9-3dee1ae02064",
+   "training_url": "https://agx.cool/api/v1/jobs/07dbd66b-b5cc-4824-afe9-3dee1ae02064/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/07dbd66b-b5cc-4824-afe9-3dee1ae02064/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "926304e0823d4f06bfe45672058f1a8d",
+   "job_sha256": "d19a3355d517e6e7a2655c7c867672c4786c60fbd50cfbdd8aa09a4edd68bb47",
+   "job_bytes": 1110,
+   "training_http": 200,
+   "training_x_request_id": "fd748886da504f52a0d9f2d76d2a3ce2",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "Sandrone"
+    },
+    {
+     "seat": 2,
+     "display_name": "faker"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u5c0f\u53f7"
+    }
+   ],
+   "training_sha256": "14c7033ee6464c0230d83522e8745ac9de9d894f25b1eb404f8ee4697e49583e",
+   "training_bytes": 456934,
+   "export_complete": {
+    "complete": true,
+    "rows": 475,
+    "raw_bytes": 455951,
+    "sha256": "453fd6b2222662254c72ddcb87c249c9f1216d468b273e7c8cb4f6b20a02d793",
+    "seat_calls": {
+     "0": 475
+    }
+   },
+   "place": 4,
+   "rank": 3,
+   "rows": 475,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "e6bbe17a75b7484d84ff19354b168fde",
+   "replay_authenticated": false,
+   "replay_sha256": "a246099549e1b2f3e42375e0f092e76e24ea0dcc2ee9ad8dae5498572d6e31c2",
+   "replay_bytes": 4641736
+  },
+  {
+   "id": "62c67798-52df-4fdf-bbb3-a06952631f9b",
+   "created_at": "2026-11-30T07:55:06.264133+00:00",
+   "created_at_hkt": "2026-11-30T15:55:06.264133+08:00",
+   "finished_at": "2026-11-30T07:56:16.925677+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/62c67798-52df-4fdf-bbb3-a06952631f9b",
+   "training_url": "https://agx.cool/api/v1/jobs/62c67798-52df-4fdf-bbb3-a06952631f9b/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/62c67798-52df-4fdf-bbb3-a06952631f9b/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "e7577e6cbf7e4243bb4addb8e63c6b16",
+   "job_sha256": "2c5528669a813c1e419c5dc425821d39f4701565c60ced5685d8d1e2d74d5df8",
+   "job_bytes": 1112,
+   "training_http": 200,
+   "training_x_request_id": "fde9f8ae146b4e918149d483087ed2a9",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Codex"
+    },
+    {
+     "seat": 1,
+     "display_name": "\u5c0f\u5218\u9e2d"
+    },
+    {
+     "seat": 3,
+     "display_name": "Huuuuuu"
+    }
+   ],
+   "training_sha256": "c0a5cd0ed50009a1589a1f513a04408e2fc5f0993b8dee8130490142ec1174da",
+   "training_bytes": 349093,
+   "export_complete": {
+    "complete": true,
+    "rows": 385,
+    "raw_bytes": 348110,
+    "sha256": "94dd9415f96de021b4d4038288ec70357e177bf035e918da1e539fb14f371b7e",
+    "seat_calls": {
+     "2": 385
+    }
+   },
+   "place": 4,
+   "rank": 3,
+   "rows": 385,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "514a8834a47f4e45bf87ae330200cb3c",
+   "replay_authenticated": false,
+   "replay_sha256": "a659490074b0ab2f76edff631df47f23442a9231e169b7367ddf640baa0446b6",
+   "replay_bytes": 4295266
+  },
+  {
+   "id": "2be18f23-734e-419a-8818-3ab992bb4933",
+   "created_at": "2026-11-30T08:00:14.042379+00:00",
+   "created_at_hkt": "2026-11-30T16:00:14.042379+08:00",
+   "finished_at": "2026-11-30T08:02:18.265634+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/2be18f23-734e-419a-8818-3ab992bb4933",
+   "training_url": "https://agx.cool/api/v1/jobs/2be18f23-734e-419a-8818-3ab992bb4933/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/2be18f23-734e-419a-8818-3ab992bb4933/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "88fd22a5fcde4b4fb93af3e5deee165c",
+   "job_sha256": "3a9f3a513f07d2255de3a31faef79a07717ab79b8a54e8292ed6330912af0294",
+   "job_bytes": 1114,
+   "training_http": 200,
+   "training_x_request_id": "59993d89e3b14a9c919c6eaaa2ace8f1",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "xwdp"
+    },
+    {
+     "seat": 1,
+     "display_name": "team87"
+    },
+    {
+     "seat": 3,
+     "display_name": "Yang Yuang"
+    }
+   ],
+   "training_sha256": "9ea40f1c6b2ff59602a7a0c3599c89c325a1f79c2942b2000e829e07b65cd087",
+   "training_bytes": 433520,
+   "export_complete": {
+    "complete": true,
+    "rows": 486,
+    "raw_bytes": 432534,
+    "sha256": "7dbee409c115735b45da8efb037dd3097e60881e9bcf8abb322afa300d62fc50",
+    "seat_calls": {
+     "2": 486
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 486,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "1711f6a332a84cc29be87a6ec4db6271",
+   "replay_authenticated": false,
+   "replay_sha256": "a0a5c0b72d4490c2e12c19a63f5c0a2fa3882fc36e476951dde04c471daa92dd",
+   "replay_bytes": 4009431
+  },
+  {
+   "id": "4d044598-1f3c-4ce8-9c6e-67daaa87ce7f",
+   "created_at": "2026-11-30T08:05:07.740596+00:00",
+   "created_at_hkt": "2026-11-30T16:05:07.740596+08:00",
+   "finished_at": "2026-11-30T08:06:33.688422+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/4d044598-1f3c-4ce8-9c6e-67daaa87ce7f",
+   "training_url": "https://agx.cool/api/v1/jobs/4d044598-1f3c-4ce8-9c6e-67daaa87ce7f/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/4d044598-1f3c-4ce8-9c6e-67daaa87ce7f/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "00e7158a84224c7f9067aa176912bb31",
+   "job_sha256": "aa8ef6e2b9d6499ef23548afa8ac7d0c2a67a77d0927f574303a05854586842e",
+   "job_bytes": 1138,
+   "training_http": 200,
+   "training_x_request_id": "8af1a19f81b04858bcd2f5dcaa95608e",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "zijian chen"
+    },
+    {
+     "seat": 1,
+     "display_name": "\u6881\u6587\u950b"
+    },
+    {
+     "seat": 2,
+     "display_name": "\u5ee3\u5dde\u5e02\u7b2c\u5341\u516d\u4e2d\u5b78"
+    }
+   ],
+   "training_sha256": "ac5da747847045fa30954f82aedff170d84865577f5649d3636ca1332b07e8ae",
+   "training_bytes": 466847,
+   "export_complete": {
+    "complete": true,
+    "rows": 504,
+    "raw_bytes": 465861,
+    "sha256": "323de0037ca5303cc9f841de6b544bf95c61136e1a129e67968dddb42bd93942",
+    "seat_calls": {
+     "3": 504
+    }
+   },
+   "place": 4,
+   "rank": 3,
+   "rows": 504,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "4516ca9a225a4aa6b80dc59fbca3d255",
+   "replay_authenticated": false,
+   "replay_sha256": "e9cd2ccb85eae14f71f6f2df74fdb47f5099eda0db2884505d599475a309ccf7",
+   "replay_bytes": 4424245
+  },
+  {
+   "id": "783d12b4-f9c9-41b5-bb03-d7cfa1c34692",
+   "created_at": "2026-11-30T08:10:08.596607+00:00",
+   "created_at_hkt": "2026-11-30T16:10:08.596607+08:00",
+   "finished_at": "2026-11-30T08:12:17.177993+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/783d12b4-f9c9-41b5-bb03-d7cfa1c34692",
+   "training_url": "https://agx.cool/api/v1/jobs/783d12b4-f9c9-41b5-bb03-d7cfa1c34692/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/783d12b4-f9c9-41b5-bb03-d7cfa1c34692/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "e41137b827864d338d3ee5f1204b6106",
+   "job_sha256": "e836067b15a7828154472fb5f3813826f2f252ad298ec6536f5023f7ebe8fc64",
+   "job_bytes": 1137,
+   "training_http": 200,
+   "training_x_request_id": "cf6be2f783c94d71bd58b3723d60b703",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "\u5c0f\u5218\u9e2d"
+    },
+    {
+     "seat": 1,
+     "display_name": "\u5ee3\u5dde\u5e02\u7b2c\u5341\u516d\u4e2d\u5b78"
+    },
+    {
+     "seat": 2,
+     "display_name": "qianqian xu"
+    }
+   ],
+   "training_sha256": "7932c2d313c90198793c44aa30e4f5f2b1c44081e3f2132d4a010a4dc8df1c08",
+   "training_bytes": 305631,
+   "export_complete": {
+    "complete": true,
+    "rows": 379,
+    "raw_bytes": 304646,
+    "sha256": "8a183139b858c49192e1c7c26bb315a1805e34a9faefb23bba16362ddf5a5461",
+    "seat_calls": {
+     "3": 379
+    }
+   },
+   "place": 4,
+   "rank": 3,
+   "rows": 379,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "4b304ee762d74fdab3e415452dbadbea",
+   "replay_authenticated": false,
+   "replay_sha256": "19f7b78d20d470441e3adffc421e85e88a2581abed4fe340adb7fbd9082dce14",
+   "replay_bytes": 3474122
+  },
+  {
+   "id": "9ff1e80a-3313-46b8-afb3-e31999c0ca82",
+   "created_at": "2026-11-30T08:15:06.996630+00:00",
+   "created_at_hkt": "2026-11-30T16:15:06.996630+08:00",
+   "finished_at": "2026-11-30T08:16:02.633528+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/9ff1e80a-3313-46b8-afb3-e31999c0ca82",
+   "training_url": "https://agx.cool/api/v1/jobs/9ff1e80a-3313-46b8-afb3-e31999c0ca82/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/9ff1e80a-3313-46b8-afb3-e31999c0ca82/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "a9738ca38c4743649decb86a745a1596",
+   "job_sha256": "3aa5bee06cddc3d9faa4b7c68fb5d5e33ba94495042cdeb14bde61a822f5a346",
+   "job_bytes": 1120,
+   "training_http": 200,
+   "training_x_request_id": "8eb242e01c014ade9d8f7a715ca2df03",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Huuuuuu"
+    },
+    {
+     "seat": 2,
+     "display_name": "testing-jw2"
+    },
+    {
+     "seat": 3,
+     "display_name": "zijian chen"
+    }
+   ],
+   "training_sha256": "03f02e64e38065717ede3aafe48cb82bb05d0dc18181389efd592448ce4f4a02",
+   "training_bytes": 495328,
+   "export_complete": {
+    "complete": true,
+    "rows": 528,
+    "raw_bytes": 494345,
+    "sha256": "ef2bc2c86a3366264fce42a9c96f73be80e5c34cc14a2f0656139c86413d7f53",
+    "seat_calls": {
+     "1": 528
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 528,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "d5a37993595e4382a8e7fa608afd8e6a",
+   "replay_authenticated": false,
+   "replay_sha256": "81ac4c887fe138de3c4f57cb7b76c0e49db721eed0d611d279ff66a06eb96e41",
+   "replay_bytes": 4679527
+  },
+  {
+   "id": "23878253-8896-474e-8964-d5891b6e71d9",
+   "created_at": "2026-11-30T08:20:13.192250+00:00",
+   "created_at_hkt": "2026-11-30T16:20:13.192250+08:00",
+   "finished_at": "2026-11-30T08:21:40.559038+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/23878253-8896-474e-8964-d5891b6e71d9",
+   "training_url": "https://agx.cool/api/v1/jobs/23878253-8896-474e-8964-d5891b6e71d9/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/23878253-8896-474e-8964-d5891b6e71d9/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "02a0588f509c40f3a00eb530ceb6f9c2",
+   "job_sha256": "a7dc70f35bea9d816fb5f11c2049b1434e852c838fcaa370a7a278e14fb224e2",
+   "job_bytes": 1117,
+   "training_http": 200,
+   "training_x_request_id": "e6b1c7d643734bfcbee16bf0aa028d4b",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "lets go"
+    },
+    {
+     "seat": 2,
+     "display_name": "Attack Only"
+    },
+    {
+     "seat": 3,
+     "display_name": "20230915"
+    }
+   ],
+   "training_sha256": "bca6464ab6df5bf3d078dcd436a136e4500338d935fe03d2cf2e8fb07961df74",
+   "training_bytes": 471427,
+   "export_complete": {
+    "complete": true,
+    "rows": 537,
+    "raw_bytes": 470444,
+    "sha256": "fb74f8a3b6055dcff5c4d8307552f6e796e20caa7e46c86d2009e2dd004c984d",
+    "seat_calls": {
+     "0": 537
+    }
+   },
+   "place": 1,
+   "rank": 0,
+   "rows": 537,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "786647ef9c7e4c4fb625860dd9c3e5b5",
+   "replay_authenticated": false,
+   "replay_sha256": "225d9cb022a34bbb086ec50abfe30016b36fbeff895ab4ae64bc933dee6a316a",
+   "replay_bytes": 4208321
+  },
+  {
+   "id": "c5140d60-8248-4932-928f-cdb0691a8e30",
+   "created_at": "2026-11-30T08:25:09.588852+00:00",
+   "created_at_hkt": "2026-11-30T16:25:09.588852+08:00",
+   "finished_at": "2026-11-30T08:25:55.816956+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/c5140d60-8248-4932-928f-cdb0691a8e30",
+   "training_url": "https://agx.cool/api/v1/jobs/c5140d60-8248-4932-928f-cdb0691a8e30/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/c5140d60-8248-4932-928f-cdb0691a8e30/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "2d1f6d5cd49242a0ad923fe736f6486f",
+   "job_sha256": "9174d98234f33ae5233dd8d7656f43d25500f87baa69ce9d911b750969e86190",
+   "job_bytes": 1118,
+   "training_http": 200,
+   "training_x_request_id": "dcfd0aa86c7d4c0c8ddd6fd6b8cd5ed8",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "\u6211\u4e0d\u662f\u5976\u9f99"
+    },
+    {
+     "seat": 2,
+     "display_name": "\u8d4c\u602a"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u5143\u5b9d"
+    }
+   ],
+   "training_sha256": "fdf9e547ae48d59852cf9f6a8f2ff7bac13f292155e0fb60bc0652d580986a82",
+   "training_bytes": 511999,
+   "export_complete": {
+    "complete": true,
+    "rows": 546,
+    "raw_bytes": 511016,
+    "sha256": "4702751f90cc8d929d4b8ac5c0c837f91b419d01bfb32138efc041be04ee7359",
+    "seat_calls": {
+     "1": 546
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 546,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "d3ff3ea5c3934d028b2369b3e11e6185",
+   "replay_authenticated": false,
+   "replay_sha256": "ed370f4ac40b24c3d4af87db8749153e275c3dcf7ebb78ace1114c9b7ab7490b",
+   "replay_bytes": 4660609
+  },
+  {
+   "id": "e9beffd3-1b7f-4a3c-81da-587a4e65b690",
+   "created_at": "2026-11-30T08:30:09.376671+00:00",
+   "created_at_hkt": "2026-11-30T16:30:09.376671+08:00",
+   "finished_at": "2026-11-30T08:32:18.372972+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/e9beffd3-1b7f-4a3c-81da-587a4e65b690",
+   "training_url": "https://agx.cool/api/v1/jobs/e9beffd3-1b7f-4a3c-81da-587a4e65b690/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/e9beffd3-1b7f-4a3c-81da-587a4e65b690/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "b88bd0a1051e48daa6d2fe01235b7fa0",
+   "job_sha256": "df5d22504f85488b3ca355c62c5bdd94f6d57abd3f46cf4ed644d2276d1d965c",
+   "job_bytes": 1105,
+   "training_http": 200,
+   "training_x_request_id": "c83913bad1f2462cbfe2b2036f8ec991",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "xwdp"
+    },
+    {
+     "seat": 2,
+     "display_name": "jp h"
+    },
+    {
+     "seat": 3,
+     "display_name": "gogogo"
+    }
+   ],
+   "training_sha256": "d909e1dd383050c3df37647869c212743e66e9162f816be2668acf37bf324049",
+   "training_bytes": 476271,
+   "export_complete": {
+    "complete": true,
+    "rows": 507,
+    "raw_bytes": 475288,
+    "sha256": "35000b182fafd28585b46f44fd4e00b4d2f855abb14a42825ce02d46225773ce",
+    "seat_calls": {
+     "1": 507
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 507,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "75173d822b454db7bca2843f78db4ade",
+   "replay_authenticated": false,
+   "replay_sha256": "28cfc385737b9c0310da3e328b8d13e2a1feca81034db9bd41ea33d457cc2b00",
+   "replay_bytes": 4537039
+  },
+  {
+   "id": "9f82c48d-3a52-4365-8cbb-ee897f04f8aa",
+   "created_at": "2026-11-30T08:35:06.492203+00:00",
+   "created_at_hkt": "2026-11-30T16:35:06.492203+08:00",
+   "finished_at": "2026-11-30T08:35:53.546023+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/9f82c48d-3a52-4365-8cbb-ee897f04f8aa",
+   "training_url": "https://agx.cool/api/v1/jobs/9f82c48d-3a52-4365-8cbb-ee897f04f8aa/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/9f82c48d-3a52-4365-8cbb-ee897f04f8aa/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "d4ef4da1df804ceb8dd887d195b9b6b9",
+   "job_sha256": "57f535ce03113ee0adcd8ef385efed3b0b0d20f9a4bc1e84473868ae098c378f",
+   "job_bytes": 1115,
+   "training_http": 200,
+   "training_x_request_id": "da330c2139c141c78c3255ff241a378d",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "\u8f6f\u7cef\u4e30\u5ddd\u7965"
+    },
+    {
+     "seat": 2,
+     "display_name": "jp h"
+    },
+    {
+     "seat": 3,
+     "display_name": "Codex"
+    }
+   ],
+   "training_sha256": "612d9c3926d397600b0665e8e4bb36e498ed2a3a61cbb1cf4fa61a9ea9c6ba97",
+   "training_bytes": 313617,
+   "export_complete": {
+    "complete": true,
+    "rows": 363,
+    "raw_bytes": 312634,
+    "sha256": "020f83f4c55d0192aee0d9400da5f38bdc322fcf126f05b3f4a1392379b3d62d",
+    "seat_calls": {
+     "1": 363
+    }
+   },
+   "place": 4,
+   "rank": 3,
+   "rows": 363,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "d26b32847f7f4abd8cd9c6ca35fe5be7",
+   "replay_authenticated": false,
+   "replay_sha256": "475e6d5b4b51dae5d63c6c062176e1d5f8c9399675f68244aaebd274395ccb60",
+   "replay_bytes": 4289153
+  },
+  {
+   "id": "9601f7be-2be1-418c-9a0c-58e03d1ed9aa",
+   "created_at": "2026-11-30T08:40:07.280695+00:00",
+   "created_at_hkt": "2026-11-30T16:40:07.280695+08:00",
+   "finished_at": "2026-11-30T08:42:07.063534+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/9601f7be-2be1-418c-9a0c-58e03d1ed9aa",
+   "training_url": "https://agx.cool/api/v1/jobs/9601f7be-2be1-418c-9a0c-58e03d1ed9aa/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/9601f7be-2be1-418c-9a0c-58e03d1ed9aa/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "2166c1d75d2c407db0b1a514af73cabd",
+   "job_sha256": "5e79c071cc1ca26b1bb17cf023077a885f807c6ca0a249a1112135e545e119cd",
+   "job_bytes": 1110,
+   "training_http": 200,
+   "training_x_request_id": "76692564b27747c6986aa5cb311da829",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "team87"
+    },
+    {
+     "seat": 2,
+     "display_name": "tutu"
+    },
+    {
+     "seat": 3,
+     "display_name": "jay-weves"
+    }
+   ],
+   "training_sha256": "a1a3fcd7d2ec4e4282f1603e0408f57cb0a4572675b9ec63a7eedac1558e0317",
+   "training_bytes": 481033,
+   "export_complete": {
+    "complete": true,
+    "rows": 535,
+    "raw_bytes": 480050,
+    "sha256": "3f8f9418331da7f71142b81b7288c684a963b19671fc3fd004a8540bf244d471",
+    "seat_calls": {
+     "1": 535
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 535,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "c6f4ba56c78e44b08f4fb278a2bc29bf",
+   "replay_authenticated": false,
+   "replay_sha256": "4c3c6b81e361b88957675242fe142f96b054af9ee98d512bbb97a0af19194790",
+   "replay_bytes": 4539204
+  },
+  {
+   "id": "edee5088-4938-4edf-9f60-7d9cff1299bf",
+   "created_at": "2026-11-30T08:45:06.289687+00:00",
+   "created_at_hkt": "2026-11-30T16:45:06.289687+08:00",
+   "finished_at": "2026-11-30T08:45:30.768831+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/edee5088-4938-4edf-9f60-7d9cff1299bf",
+   "training_url": "https://agx.cool/api/v1/jobs/edee5088-4938-4edf-9f60-7d9cff1299bf/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/edee5088-4938-4edf-9f60-7d9cff1299bf/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "c86528c02188485d9fae3d8271776f46",
+   "job_sha256": "2925276032fbc8f36521720c3ff9e113256dfa404803bb3facfe3fc10c416876",
+   "job_bytes": 1126,
+   "training_http": 200,
+   "training_x_request_id": "0a6c5ab1cabe4079b3c6454047b75270",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Huang Haocong"
+    },
+    {
+     "seat": 1,
+     "display_name": "\u8f6f\u7cef\u4e30\u5ddd\u7965"
+    },
+    {
+     "seat": 3,
+     "display_name": "jp h"
+    }
+   ],
+   "training_sha256": "875857609e44190325e2183983182026649cea0880e3dd98e64d86b1d08f529b",
+   "training_bytes": 448774,
+   "export_complete": {
+    "complete": true,
+    "rows": 519,
+    "raw_bytes": 447788,
+    "sha256": "69f1afb1b3fb41e6c11d94660045883671ab13fca774f815067e74e5f2026485",
+    "seat_calls": {
+     "2": 519
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 519,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "927f044adc19418db02234d02a288e04",
+   "replay_authenticated": false,
+   "replay_sha256": "08bc38455813ed196e1a5ddaea017b393fb3b9210b7b9cb2f1079935a62bfa7e",
+   "replay_bytes": 4189129
+  },
+  {
+   "id": "4162871a-bd40-46f4-82cc-98af00384377",
+   "created_at": "2026-11-30T08:50:08.480745+00:00",
+   "created_at_hkt": "2026-11-30T16:50:08.480745+08:00",
+   "finished_at": "2026-11-30T08:51:45.180166+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/4162871a-bd40-46f4-82cc-98af00384377",
+   "training_url": "https://agx.cool/api/v1/jobs/4162871a-bd40-46f4-82cc-98af00384377/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/4162871a-bd40-46f4-82cc-98af00384377/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "482bb35170b44534a7d9230c982115ee",
+   "job_sha256": "c1f067952517e2025558c747891ecc2625a74b9b9055b391a6c5998bd8ad8532",
+   "job_bytes": 1121,
+   "training_http": 200,
+   "training_x_request_id": "b6905ae3b71f4cedbfe1c3e18d7d3792",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "God"
+    },
+    {
+     "seat": 1,
+     "display_name": "Huang Haocong"
+    },
+    {
+     "seat": 2,
+     "display_name": "qianqian xu"
+    }
+   ],
+   "training_sha256": "8496d2530c58474d537b853973c863130719e044cfbe0ef2a0615a07105e44e5",
+   "training_bytes": 408586,
+   "export_complete": {
+    "complete": true,
+    "rows": 466,
+    "raw_bytes": 407600,
+    "sha256": "83cb746d849e3f3741dd1a0a61a11dca7277f3fa06bf364107466546879a51c0",
+    "seat_calls": {
+     "3": 466
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 466,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "95753cf5d3ce4b79803047d8e791b51e",
+   "replay_authenticated": false,
+   "replay_sha256": "47c420e1d73597727f34414070ebd720ded9ed9a0b59a5d8e4999fd64c0220f4",
+   "replay_bytes": 3699371
+  },
+  {
+   "id": "d9770223-f8d4-4d64-a7d8-8a2d6c80f575",
+   "created_at": "2026-11-30T08:55:06.193173+00:00",
+   "created_at_hkt": "2026-11-30T16:55:06.193173+08:00",
+   "finished_at": "2026-11-30T08:55:58.758299+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/d9770223-f8d4-4d64-a7d8-8a2d6c80f575",
+   "training_url": "https://agx.cool/api/v1/jobs/d9770223-f8d4-4d64-a7d8-8a2d6c80f575/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/d9770223-f8d4-4d64-a7d8-8a2d6c80f575/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "1b1684f394c944699d7d20ff62c7f7d9",
+   "job_sha256": "b6cbaf8e398ec2dac962ac62cea04fa93cd681e4fe55df357caa9f16d7c2bd99",
+   "job_bytes": 1124,
+   "training_http": 200,
+   "training_x_request_id": "5579d7a583404f98a7b1ef37c213ba60",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "jay-weves"
+    },
+    {
+     "seat": 2,
+     "display_name": "Yang Yuang"
+    },
+    {
+     "seat": 3,
+     "display_name": "Attack Only"
+    }
+   ],
+   "training_sha256": "cbb1732a99c351748508171faa8871c0673012b168f29764ecf2def1c383d164",
+   "training_bytes": 469592,
+   "export_complete": {
+    "complete": true,
+    "rows": 515,
+    "raw_bytes": 468606,
+    "sha256": "912b3583a4edaea976dcd86925b64ac75cbe2d02856b4f9a2bed79815a21e34d",
+    "seat_calls": {
+     "0": 515
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 515,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "d129d85e66f4491abe03b567ea78fa07",
+   "replay_authenticated": false,
+   "replay_sha256": "d1977a101f9396473a3434ca512f0b0f5162e0b8785b903fb57a8f66d9c3143a",
+   "replay_bytes": 4508066
+  },
+  {
+   "id": "d597e5b1-a1e2-4e7e-8039-55b161081961",
+   "created_at": "2026-11-30T09:00:08.729416+00:00",
+   "created_at_hkt": "2026-11-30T17:00:08.729416+08:00",
+   "finished_at": "2026-11-30T09:01:39.134572+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/d597e5b1-a1e2-4e7e-8039-55b161081961",
+   "training_url": "https://agx.cool/api/v1/jobs/d597e5b1-a1e2-4e7e-8039-55b161081961/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/d597e5b1-a1e2-4e7e-8039-55b161081961/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "e55db4f7fb644dd988f3214f1d86589c",
+   "job_sha256": "8b69bc498db4c0d7f443ac8b69e6d13a8b7158dd42364b84e7224a08b2667ad2",
+   "job_bytes": 1127,
+   "training_http": 200,
+   "training_x_request_id": "e1b729bbc58e4785bf18ad4e2fd78690",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "\u5ee3\u5dde\u5e02\u7b2c\u5341\u516d\u4e2d\u5b78"
+    },
+    {
+     "seat": 2,
+     "display_name": "20230915"
+    },
+    {
+     "seat": 3,
+     "display_name": "jp h"
+    }
+   ],
+   "training_sha256": "b2a973c551f4335ae3ff88043d364cc1ad3341f7cc631639b863f2d285682115",
+   "training_bytes": 322044,
+   "export_complete": {
+    "complete": true,
+    "rows": 325,
+    "raw_bytes": 321061,
+    "sha256": "e77673c0a4b2328eb7832d2740875210d655b5e57e3592af6cc9525b778fdeb7",
+    "seat_calls": {
+     "0": 325
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 325,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "297d54ec63d54758bd7615177c094e03",
+   "replay_authenticated": false,
+   "replay_sha256": "39197ec6f7ab8e68a4759c97aa396f193e6f45dd1c14e065b8cc18302855a82c",
+   "replay_bytes": 4417354
+  },
+  {
+   "id": "691f617d-961b-418c-a2cb-3e41bf0478e8",
+   "created_at": "2026-11-30T09:05:06.249685+00:00",
+   "created_at_hkt": "2026-11-30T17:05:06.249685+08:00",
+   "finished_at": "2026-11-30T09:06:14.194083+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/691f617d-961b-418c-a2cb-3e41bf0478e8",
+   "training_url": "https://agx.cool/api/v1/jobs/691f617d-961b-418c-a2cb-3e41bf0478e8/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/691f617d-961b-418c-a2cb-3e41bf0478e8/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "1ceeba2673554ae0aa36f22d4458064c",
+   "job_sha256": "8c527a1089cf89bca4a68e1c57b5a77400194696b791e70d6bb9267e317132da",
+   "job_bytes": 1123,
+   "training_http": 200,
+   "training_x_request_id": "4a42376cb5dc44e8913de6b81e2b5cc8",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "\u6881\u6587\u950b"
+    },
+    {
+     "seat": 1,
+     "display_name": "Sandrone"
+    },
+    {
+     "seat": 2,
+     "display_name": "EVA\u91cf\u7522\u6a5f001"
+    }
+   ],
+   "training_sha256": "fe2c8fb986225fd6cc9caa781760f393ffa7ecf2dfc06312857119e7150bf638",
+   "training_bytes": 452864,
+   "export_complete": {
+    "complete": true,
+    "rows": 528,
+    "raw_bytes": 451881,
+    "sha256": "4762513dc74e3e12474cc878284d5feba80a97beaa793b5bfa8fc0e09805605d",
+    "seat_calls": {
+     "3": 528
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 528,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "f026599080af45638cc8e0fb1e36ba52",
+   "replay_authenticated": false,
+   "replay_sha256": "c530a1289d7609e05e481a147e81dddba7641cf4acbfd472f0a74b6a4dbf6528",
+   "replay_bytes": 4432184
+  },
+  {
+   "id": "b2dfcb20-efc2-48db-b6eb-3e4599e4f68e",
+   "created_at": "2026-11-30T09:10:08.420879+00:00",
+   "created_at_hkt": "2026-11-30T17:10:08.420879+08:00",
+   "finished_at": "2026-11-30T09:12:24.585267+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/b2dfcb20-efc2-48db-b6eb-3e4599e4f68e",
+   "training_url": "https://agx.cool/api/v1/jobs/b2dfcb20-efc2-48db-b6eb-3e4599e4f68e/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/b2dfcb20-efc2-48db-b6eb-3e4599e4f68e/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "2fe292bce9324d36a04bfa0e07fe046f",
+   "job_sha256": "7c43f4d4a6d49c7acaaac6d8246b9f9306c10eccfa9cee221ee50d7989dcb5e5",
+   "job_bytes": 1114,
+   "training_http": 200,
+   "training_x_request_id": "e575d3a7c00c4295879165394a35af2e",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "jay-weves"
+    },
+    {
+     "seat": 1,
+     "display_name": "gogogo"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u8d4c\u602a"
+    }
+   ],
+   "training_sha256": "4b5a27bea8ce54ef621adc01e607306df7e552d86c4ef023940884c12b4b7709",
+   "training_bytes": 328953,
+   "export_complete": {
+    "complete": true,
+    "rows": 377,
+    "raw_bytes": 327968,
+    "sha256": "cb0ca5ffd118f052ce9d8b735a144085133298870edfcee137c68839d19f7ac0",
+    "seat_calls": {
+     "2": 377
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 377,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "8ed7c3209dfe44ab8e483a13a182c29d",
+   "replay_authenticated": false,
+   "replay_sha256": "a862a6b5cd623da09ae2bdb8ae56ed77bbc470811d2a7f660589e6fd30c865c2",
+   "replay_bytes": 3250086
+  },
+  {
+   "id": "0a9f117d-f73c-4e35-8a79-9f6ff40c4cfb",
+   "created_at": "2026-11-30T09:15:08.566562+00:00",
+   "created_at_hkt": "2026-11-30T17:15:08.566562+08:00",
+   "finished_at": "2026-11-30T09:16:04.135416+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/0a9f117d-f73c-4e35-8a79-9f6ff40c4cfb",
+   "training_url": "https://agx.cool/api/v1/jobs/0a9f117d-f73c-4e35-8a79-9f6ff40c4cfb/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/0a9f117d-f73c-4e35-8a79-9f6ff40c4cfb/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "ef45ec1dfeb147429b34060be10319c1",
+   "job_sha256": "15ba0e208af54d1464ca021a1329502038dbfd3aaa37cc5f9e461870fe93a63c",
+   "job_bytes": 1108,
+   "training_http": 200,
+   "training_x_request_id": "2ff614eb56554e42923c96999c58a02a",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "mov"
+    },
+    {
+     "seat": 1,
+     "display_name": "Codex"
+    },
+    {
+     "seat": 3,
+     "display_name": "ha2333ley"
+    }
+   ],
+   "training_sha256": "cae9fc34a990426b47da069f064f65d3922144e1896871a44d4f7d81e2588a61",
+   "training_bytes": 498303,
+   "export_complete": {
+    "complete": true,
+    "rows": 526,
+    "raw_bytes": 497320,
+    "sha256": "a9fa907ffa9e04109eeffde6ea1b98c6b069d674f33a9d292ea14a95cf91a12b",
+    "seat_calls": {
+     "2": 526
+    }
+   },
+   "place": 4,
+   "rank": 3,
+   "rows": 526,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "24d878dd9da44fe590b46524d02be181",
+   "replay_authenticated": false,
+   "replay_sha256": "b54b4bb21dee18ccf24bfd948c163d1f5ebc300938d6da08d1c0d1b0d57b510e",
+   "replay_bytes": 4537808
+  },
+  {
+   "id": "012686af-bf4c-4a8e-bc69-c936ee98186c",
+   "created_at": "2026-11-30T09:20:08.523849+00:00",
+   "created_at_hkt": "2026-11-30T17:20:08.523849+08:00",
+   "finished_at": "2026-11-30T09:22:29.561331+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/012686af-bf4c-4a8e-bc69-c936ee98186c",
+   "training_url": "https://agx.cool/api/v1/jobs/012686af-bf4c-4a8e-bc69-c936ee98186c/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/012686af-bf4c-4a8e-bc69-c936ee98186c/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "46f0f53d37494f56b17d8ffa3e3896e7",
+   "job_sha256": "8ad4edd8a1d1d896adaba86d0a85a9e5f2b5ed72f79fdd97d42e3f0e3c25d62a",
+   "job_bytes": 1123,
+   "training_http": 200,
+   "training_x_request_id": "c1cc5335e2c14f3ca1704ee453648928",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "zijian chen"
+    },
+    {
+     "seat": 1,
+     "display_name": "Isidore Chan"
+    },
+    {
+     "seat": 2,
+     "display_name": "\u5c0f\u5218\u9e2d"
+    }
+   ],
+   "training_sha256": "0d0dd093afc617a08b85801d484b2d80e21ff09bac2be634d3ab4962b4e86d21",
+   "training_bytes": 489820,
+   "export_complete": {
+    "complete": true,
+    "rows": 530,
+    "raw_bytes": 488837,
+    "sha256": "fea57622e91309843fa415fa5c043ff428faf81b47d20a8d59c362e708b8c339",
+    "seat_calls": {
+     "3": 530
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 530,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "1d10a24b54cb4b49a230a77c20b71e7b",
+   "replay_authenticated": false,
+   "replay_sha256": "280a11a159baf8bbf29deef12b6b2e8fa06bdc49be83d17eef1e2424df262562",
+   "replay_bytes": 4561350
+  },
+  {
+   "id": "78e6ebce-e4a8-47ac-995f-94b051e48a08",
+   "created_at": "2026-11-30T09:25:06.081018+00:00",
+   "created_at_hkt": "2026-11-30T17:25:06.081018+08:00",
+   "finished_at": "2026-11-30T09:26:01.821329+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/78e6ebce-e4a8-47ac-995f-94b051e48a08",
+   "training_url": "https://agx.cool/api/v1/jobs/78e6ebce-e4a8-47ac-995f-94b051e48a08/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/78e6ebce-e4a8-47ac-995f-94b051e48a08/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "db44000015b0403e83d17d3dd9513c74",
+   "job_sha256": "da229790d3b8187ffbdf03e6f6be1489da763e0fdfd29d53695d28cf6e3c98dc",
+   "job_bytes": 1122,
+   "training_http": 200,
+   "training_x_request_id": "b835d405d0ff4a3daa06a53e6113e7a8",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Isidore Chan"
+    },
+    {
+     "seat": 1,
+     "display_name": "Yang Yuang"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u5143\u5b9d"
+    }
+   ],
+   "training_sha256": "95cbca85c815d264f436803eb74aa16fc4e40e368515c37f1230520ba302488d",
+   "training_bytes": 405135,
+   "export_complete": {
+    "complete": true,
+    "rows": 460,
+    "raw_bytes": 404149,
+    "sha256": "95accbdc623db485a3d7dba4b2eb11b0a1495b8fd64bd1f33e2ddc28046385ea",
+    "seat_calls": {
+     "2": 460
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 460,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "096f9bdbd4014b35a6a83ea8d2d7e707",
+   "replay_authenticated": false,
+   "replay_sha256": "108224c1b22b22a2bb92424dd312b5472876564518f89ad512d8d6f1af244a2a",
+   "replay_bytes": 3901512
+  },
+  {
+   "id": "95c84f3a-5d51-4964-b71b-c005973dfe1e",
+   "created_at": "2026-11-30T09:30:08.239095+00:00",
+   "created_at_hkt": "2026-11-30T17:30:08.239095+08:00",
+   "finished_at": "2026-11-30T09:30:43.348620+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/95c84f3a-5d51-4964-b71b-c005973dfe1e",
+   "training_url": "https://agx.cool/api/v1/jobs/95c84f3a-5d51-4964-b71b-c005973dfe1e/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/95c84f3a-5d51-4964-b71b-c005973dfe1e/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "13ddc48445a44573b8ca4e1d8f8b180b",
+   "job_sha256": "d405c1464dadab96f450914e799b4b6f720a02c02a91e900d092914420b03ba6",
+   "job_bytes": 1122,
+   "training_http": 200,
+   "training_x_request_id": "8a4228ddde3246f2be946fbeb240ea2d",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "Huuuuuu"
+    },
+    {
+     "seat": 2,
+     "display_name": "EVA\u91cf\u7522\u6a5f001"
+    },
+    {
+     "seat": 3,
+     "display_name": "gogogo"
+    }
+   ],
+   "training_sha256": "1a5c2a6ebc1888907ec89b5a7e99748e2460c67c8d0fff96d0896b03f035e689",
+   "training_bytes": 406726,
+   "export_complete": {
+    "complete": true,
+    "rows": 439,
+    "raw_bytes": 405740,
+    "sha256": "086ae959e84c4021649f8f0050befc8dd44d7bff8b84382211d37447b64ddb2b",
+    "seat_calls": {
+     "0": 439
+    }
+   },
+   "place": 2,
+   "rank": 1,
+   "rows": 439,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "61c04d2344744e2db82e50b21abdeb9d",
+   "replay_authenticated": false,
+   "replay_sha256": "a3f4b32a90c9b35891ffb1870dcc0250d755e813448115092d75e66d5099b228",
+   "replay_bytes": 3879106
+  },
+  {
+   "id": "1b969662-452e-4734-a513-2f16cf46df09",
+   "created_at": "2026-11-30T09:35:06.231710+00:00",
+   "created_at_hkt": "2026-11-30T17:35:06.231710+08:00",
+   "finished_at": "2026-11-30T09:36:36.566431+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/1b969662-452e-4734-a513-2f16cf46df09",
+   "training_url": "https://agx.cool/api/v1/jobs/1b969662-452e-4734-a513-2f16cf46df09/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/1b969662-452e-4734-a513-2f16cf46df09/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "241d5024320545f1b9c538ee92890592",
+   "job_sha256": "8fb8450861bf01e19d5c6f06214e4604de6371f8ad952bee4f71e478f18664cf",
+   "job_bytes": 1112,
+   "training_http": 200,
+   "training_x_request_id": "50b99884bce34946b42da6da53f9a4d9",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "xwdp"
+    },
+    {
+     "seat": 2,
+     "display_name": "team87"
+    },
+    {
+     "seat": 3,
+     "display_name": "Attack Only"
+    }
+   ],
+   "training_sha256": "a4901f2af6782e89621b08547385d2e3b4c70820f8addd63e97ad4b6a40c93de",
+   "training_bytes": 499999,
+   "export_complete": {
+    "complete": true,
+    "rows": 556,
+    "raw_bytes": 499016,
+    "sha256": "1a79baa7107de5d374bb930ce08f2980235d902b7613403cda939f5d712fa8ab",
+    "seat_calls": {
+     "1": 556
+    }
+   },
+   "place": 1,
+   "rank": 0,
+   "rows": 556,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "71ea8aea269e4f57860a055f18087bb1",
+   "replay_authenticated": false,
+   "replay_sha256": "cf9b4f3aae6108ff0c1097f299c280b9efe6ae36691e8d19057eea3934085270",
+   "replay_bytes": 4489486
+  },
+  {
+   "id": "452d1212-9bde-4c46-beca-9b9a2b9a631d",
+   "created_at": "2026-11-30T09:40:08.173653+00:00",
+   "created_at_hkt": "2026-11-30T17:40:08.173653+08:00",
+   "finished_at": "2026-11-30T09:40:53.050430+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/452d1212-9bde-4c46-beca-9b9a2b9a631d",
+   "training_url": "https://agx.cool/api/v1/jobs/452d1212-9bde-4c46-beca-9b9a2b9a631d/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/452d1212-9bde-4c46-beca-9b9a2b9a631d/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "26ed813fd5c44437a174fb9fe226ae3a",
+   "job_sha256": "b7e82757602163cb968f63c98b677cedd694395f185581368df097725fc0debc",
+   "job_bytes": 1112,
+   "training_http": 200,
+   "training_x_request_id": "e4620b6cfe98472e85f00fd63d27b314",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Huuuuuu"
+    },
+    {
+     "seat": 2,
+     "display_name": "\u5c0f\u5218\u9e2d"
+    },
+    {
+     "seat": 3,
+     "display_name": "Codex"
+    }
+   ],
+   "training_sha256": "8e5d619929bbe9daeae035a52957b72fcdefcc20f9e3e000955156eeafdf1efe",
+   "training_bytes": 485432,
+   "export_complete": {
+    "complete": true,
+    "rows": 537,
+    "raw_bytes": 484449,
+    "sha256": "76c5cdf4fcdb7e08ed61f1cb8c0be9d8b9f50412829a8babcb60ad3915b4173e",
+    "seat_calls": {
+     "1": 537
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 537,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "4a1ad0c1e0b442ab835975d06550c9f4",
+   "replay_authenticated": false,
+   "replay_sha256": "11f8a17de1bf9179699f7c1147b3cd60b4d53767e38d540170ecc74ee6de25a4",
+   "replay_bytes": 4587590
+  },
+  {
+   "id": "964a6993-548e-4c96-8a68-e32f42095e30",
+   "created_at": "2026-11-30T09:45:08.156990+00:00",
+   "created_at_hkt": "2026-11-30T17:45:08.156990+08:00",
+   "finished_at": "2026-11-30T09:45:49.379966+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 1,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/964a6993-548e-4c96-8a68-e32f42095e30",
+   "training_url": "https://agx.cool/api/v1/jobs/964a6993-548e-4c96-8a68-e32f42095e30/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/964a6993-548e-4c96-8a68-e32f42095e30/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "cd24f11f7f0d4223bea405a31427af65",
+   "job_sha256": "9423dce3af5ecdda99d3f90a172b41223842c882ebb88abd4bbcce1769af6984",
+   "job_bytes": 1119,
+   "training_http": 200,
+   "training_x_request_id": "58d3c559242b410890d38517b0314f3e",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Miao"
+    },
+    {
+     "seat": 2,
+     "display_name": "EVA\u91cf\u7522\u6a5f002"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u6253\u7206\u4f60"
+    }
+   ],
+   "training_sha256": "59a7a325e7c82cae004d5113097c8fdff8cf4141e593099718638ec7fd939a05",
+   "training_bytes": 429446,
+   "export_complete": {
+    "complete": true,
+    "rows": 531,
+    "raw_bytes": 428463,
+    "sha256": "2629294b4b575e073f724547dbd995b9aad01472cced10bb76f0a154fdee329a",
+    "seat_calls": {
+     "1": 531
+    }
+   },
+   "place": 1,
+   "rank": 0,
+   "rows": 531,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "5c96fd3cdd954f5383ba53fb44997251",
+   "replay_authenticated": false,
+   "replay_sha256": "6de52a6b9942d1e8e1816ee9e8d7368b1d616b1d211082f1985f6b6d54e2aebc",
+   "replay_bytes": 4176856
+  },
+  {
+   "id": "bddf8103-80ca-4e94-af6f-d0e4679d28b2",
+   "created_at": "2026-11-30T09:50:11.554631+00:00",
+   "created_at_hkt": "2026-11-30T17:50:11.554631+08:00",
+   "finished_at": "2026-11-30T09:51:35.134079+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/bddf8103-80ca-4e94-af6f-d0e4679d28b2",
+   "training_url": "https://agx.cool/api/v1/jobs/bddf8103-80ca-4e94-af6f-d0e4679d28b2/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/bddf8103-80ca-4e94-af6f-d0e4679d28b2/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "a6e3cec11d4b4d13b4cf0b769b5f7194",
+   "job_sha256": "835ae6c6f6406643b66db1406e3e518e24250caaa25ce31ee006eb27ab9b9b59",
+   "job_bytes": 1108,
+   "training_http": 200,
+   "training_x_request_id": "d64bb113209647689a1264381a59fac1",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "God"
+    },
+    {
+     "seat": 1,
+     "display_name": "Sandrone"
+    },
+    {
+     "seat": 3,
+     "display_name": "gogogo"
+    }
+   ],
+   "training_sha256": "9021d8dd06626abf80176a984dbefb29e9100074c57ae0ce84c1d3250ebdfd61",
+   "training_bytes": 533581,
+   "export_complete": {
+    "complete": true,
+    "rows": 554,
+    "raw_bytes": 532598,
+    "sha256": "dccd84bd705f2e9e12656cf1b9b69e7d0ae397537927c67cd30a739bc2429c16",
+    "seat_calls": {
+     "2": 554
+    }
+   },
+   "place": 1,
+   "rank": 0,
+   "rows": 554,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "a16a287075374e039e9d74806cfd659a",
+   "replay_authenticated": false,
+   "replay_sha256": "fc5388f4d51890d98be850390f347aaeb53bb6c7eb26b32243346bc6079d9859",
+   "replay_bytes": 4548152
+  },
+  {
+   "id": "660e8662-9ddf-40d3-939f-83cc5ca1cf98",
+   "created_at": "2026-11-30T09:55:06.162355+00:00",
+   "created_at_hkt": "2026-11-30T17:55:06.162355+08:00",
+   "finished_at": "2026-11-30T09:55:54.034456+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 0,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/660e8662-9ddf-40d3-939f-83cc5ca1cf98",
+   "training_url": "https://agx.cool/api/v1/jobs/660e8662-9ddf-40d3-939f-83cc5ca1cf98/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/660e8662-9ddf-40d3-939f-83cc5ca1cf98/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "9b2bb1d277a149d79648013e71e22b73",
+   "job_sha256": "c0da23a421e1e90cde16affaa3b06aa0024095df40703df175ff394b572e598b",
+   "job_bytes": 1138,
+   "training_http": 200,
+   "training_x_request_id": "4b1fa524b433455697cb7942d779d1dc",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "\u6881\u6587\u950b"
+    },
+    {
+     "seat": 2,
+     "display_name": "\u5ee3\u5dde\u5e02\u7b2c\u5341\u516d\u4e2d\u5b78"
+    },
+    {
+     "seat": 3,
+     "display_name": "zijian chen"
+    }
+   ],
+   "training_sha256": "591b2a60356bc3522b01e3b56e0da3d8f876f7c89238c263c7d480e58c0d5692",
+   "training_bytes": 415188,
+   "export_complete": {
+    "complete": true,
+    "rows": 507,
+    "raw_bytes": 414202,
+    "sha256": "51a098257ea1fe3deb1babdf34c495d4212dc82456308be014a9bda9aa64a344",
+    "seat_calls": {
+     "0": 507
+    }
+   },
+   "place": 3,
+   "rank": 2,
+   "rows": 507,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "d8a9bf8aed6d4faaae14c3eeb900059f",
+   "replay_authenticated": false,
+   "replay_sha256": "275b58a9427228f47447af67e16a4fe6a5ca1e16a4be80d1b3334fb8f7774f6a",
+   "replay_bytes": 4165369
+  },
+  {
+   "id": "4f0c731b-5447-4dab-9c25-702131022965",
+   "created_at": "2026-11-30T10:00:17.107535+00:00",
+   "created_at_hkt": "2026-11-30T18:00:17.107535+08:00",
+   "finished_at": "2026-11-30T10:01:08.941234+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 3,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/4f0c731b-5447-4dab-9c25-702131022965",
+   "training_url": "https://agx.cool/api/v1/jobs/4f0c731b-5447-4dab-9c25-702131022965/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/4f0c731b-5447-4dab-9c25-702131022965/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "aedb8e5876794d7cb5de585a69189f75",
+   "job_sha256": "0308293a44ddd6bb31ec9260fc8c934cc349063eaf2642891080683bce717102",
+   "job_bytes": 1109,
+   "training_http": 200,
+   "training_x_request_id": "a5907de89f2e408f925c9f85e927e6e5",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Huuuuuu"
+    },
+    {
+     "seat": 1,
+     "display_name": "faker"
+    },
+    {
+     "seat": 2,
+     "display_name": "\u5c0f\u53f7"
+    }
+   ],
+   "training_sha256": "eca64ac85b806b4e0eec6954b2e5e28e2c278182407e718d1d9c13dfd58992cb",
+   "training_bytes": 339540,
+   "export_complete": {
+    "complete": true,
+    "rows": 360,
+    "raw_bytes": 338557,
+    "sha256": "2df86e77290c70506723a20c8985ed0194055eff55cb3b47d5d34559f295f1d4",
+    "seat_calls": {
+     "3": 360
+    }
+   },
+   "place": 4,
+   "rank": 3,
+   "rows": 360,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "df52715497174e77b7eed9152101a5a3",
+   "replay_authenticated": false,
+   "replay_sha256": "99a202be9e42d72dbf53d866878540d3d6d983e807b38e72daed4f20bb56007d",
+   "replay_bytes": 4545386
+  },
+  {
+   "id": "18717efb-55ef-48eb-a7c7-51c088919917",
+   "created_at": "2026-11-30T10:05:06.314368+00:00",
+   "created_at_hkt": "2026-11-30T18:05:06.314368+08:00",
+   "finished_at": "2026-11-30T10:06:31.771656+00:00",
+   "status": "succeeded",
+   "test_period": false,
+   "source_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+   "version_id": "11b30c7e-e060-40b1-912f-2258f9d9ef3a",
+   "agent_id": "a17b3d83-12be-4896-8bbb-685bc3bb939c",
+   "seat": 2,
+   "why": "ok",
+   "included_in_corpus": true,
+   "job_url": "https://agx.cool/api/v1/jobs/18717efb-55ef-48eb-a7c7-51c088919917",
+   "training_url": "https://agx.cool/api/v1/jobs/18717efb-55ef-48eb-a7c7-51c088919917/training.jsonl",
+   "replay_url": "https://agx.cool/api/v1/jobs/18717efb-55ef-48eb-a7c7-51c088919917/replay.json",
+   "job_http": 200,
+   "job_x_request_id": "125382229199497fb04f5e5d2076b9e8",
+   "job_sha256": "234d38e6b4de6c59c095ce6ce51de4337ba025606b595f0314bec0be1a14d70b",
+   "job_bytes": 1116,
+   "training_http": 200,
+   "training_x_request_id": "f9be57be404845a28cbf8efbf1c4a7c4",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "zijian chen"
+    },
+    {
+     "seat": 1,
+     "display_name": "team87"
+    },
+    {
+     "seat": 3,
+     "display_name": "\u8d4c\u602a"
+    }
+   ],
+   "training_sha256": "2ca5b32361fc210ca08f7b34bd7bacc04b6c42739e645bb9357aaa8127f4e0cf",
+   "training_bytes": 362043,
+   "export_complete": {
+    "complete": true,
+    "rows": 391,
+    "raw_bytes": 361058,
+    "sha256": "361527f62705a277513b1bd64e434449c71eb53c988f22c40c52a112148d4564",
+    "seat_calls": {
+     "2": 391
+    }
+   },
+   "place": 1,
+   "rank": 0,
+   "rows": 391,
+   "outcome_faults": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "replay_http": 200,
+   "replay_x_request_id": "3225f91ac6c6409a86f47f36a8fc24b3",
+   "replay_authenticated": false,
+   "replay_sha256": "ea63a24affdd3cddb18c40ba1669672b86f949b850bbe0606796cde2c6b9f943",
+   "replay_bytes": 3138330
+  }
+ ],
+ "gaps": [
+  {
+   "kind": "previous_main_not_in_corpus",
+   "id": "2c9e2525-31c9-4952-8c68-228c17862169",
+   "created_at": "2026-11-30T03:00:10.816884+00:00",
+   "created_at_hkt": "2026-11-30T11:00:10.816884+08:00",
+   "status": "succeeded",
+   "source_hash": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+   "why": "previous_main_code_hash",
+   "training_sha256": "87f83a7760bd145c4573ca71ccf77df68fb10c41dd996c816e9a12989e451d38",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Isidore Chan"
+    },
+    {
+     "seat": 2,
+     "display_name": "qianqian xu"
+    },
+    {
+     "seat": 3,
+     "display_name": "kuuounn Cre"
+    }
+   ]
+  },
+  {
+   "kind": "previous_main_not_in_corpus",
+   "id": "638240b2-3954-4a02-877b-4467550088e5",
+   "created_at": "2026-11-30T03:05:07.307118+00:00",
+   "created_at_hkt": "2026-11-30T11:05:07.307118+08:00",
+   "status": "succeeded",
+   "source_hash": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+   "why": "previous_main_code_hash",
+   "training_sha256": "a1fa2149b90d54f4cbe20b666b7398f665b77aadf956e4629a69cc86d20e7461",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "Yang Yuang"
+    },
+    {
+     "seat": 1,
+     "display_name": "\u8d85\u54e5\u8d85\u4eba"
+    },
+    {
+     "seat": 2,
+     "display_name": "God"
+    }
+   ]
+  },
+  {
+   "kind": "previous_main_not_in_corpus",
+   "id": "bd4213a3-8840-4432-a3d8-815837a0f578",
+   "created_at": "2026-11-30T03:10:07.811979+00:00",
+   "created_at_hkt": "2026-11-30T11:10:07.811979+08:00",
+   "status": "succeeded",
+   "source_hash": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+   "why": "previous_main_code_hash",
+   "training_sha256": "95820a079455b72ce0caab8e98f31e3ddc3f84362639ac1a9179b84cc901e612",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "gogogo"
+    },
+    {
+     "seat": 1,
+     "display_name": "Huang Haocong"
+    },
+    {
+     "seat": 2,
+     "display_name": "\u5c0f\u5218\u9e2d"
+    }
+   ]
+  },
+  {
+   "kind": "previous_main_not_in_corpus",
+   "id": "d085ab77-f62a-4ec3-b549-278f3ecdc3a3",
+   "created_at": "2026-11-30T03:15:05.725683+00:00",
+   "created_at_hkt": "2026-11-30T11:15:05.725683+08:00",
+   "status": "succeeded",
+   "source_hash": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+   "why": "previous_main_code_hash",
+   "training_sha256": "570444af3a0d0f3ce524aab31bc69fe9f68cba1d60ed459a0b38e92dc9e8b0f8",
+   "opponents": [
+    {
+     "seat": 0,
+     "display_name": "\u8d4c\u602a"
+    },
+    {
+     "seat": 1,
+     "display_name": "jay-weves"
+    },
+    {
+     "seat": 3,
+     "display_name": "team87"
+    }
+   ]
+  },
+  {
+   "kind": "previous_main_not_in_corpus",
+   "id": "51d0d576-57ea-4cd5-9296-9bfb6a7c1544",
+   "created_at": "2026-11-30T03:20:08.012703+00:00",
+   "created_at_hkt": "2026-11-30T11:20:08.012703+08:00",
+   "status": "succeeded",
+   "source_hash": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+   "why": "previous_main_code_hash",
+   "training_sha256": "b2234606a6d3605815080017d97e005f0dbd95cc32914c0b1d83a3875e9663d5",
+   "opponents": [
+    {
+     "seat": 1,
+     "display_name": "\u5ee3\u5dde\u5e02\u7b2c\u5341\u516d\u4e2d\u5b78"
+    },
+    {
+     "seat": 2,
+     "display_name": "EVA\u91cf\u7522\u6a5f001"
+    },
+    {
+     "seat": 3,
+     "display_name": "Attack Only"
+    }
+   ]
+  },
+  {
+   "kind": "missing_round",
+   "after_job": "b7a2f214-93ce-4ffa-8202-887a50888800",
+   "before_job": "44c3535d-8bd2-476a-9bfa-c0e41fe578c4",
+   "after_created_at": "2026-11-30T06:15:09.937314+00:00",
+   "before_created_at": "2026-11-30T06:40:17.819977+00:00",
+   "gap_seconds": 1507.882663
+  }
+ ],
+ "secrets_recorded": false,
+ "first_pull_started_at": "2026-11-30T09:54:37.787357+00:00",
+ "first_pull_started_at_hkt": "2026-11-30T17:54:37.787357+08:00",
+ "collection_note": "The first mine=true pull started at first_pull_started_at and wrote the jobs that existed then. collected_at is a closing pull that resumed those files (checksums recomputed from disk, request ids kept) and added jobs created while the bodies were downloading. collected_finished_at is the end of the closing pull.",
+ "place_counts": {
+  "1": 17,
+  "2": 25,
+  "3": 21,
+  "4": 14
+ },
+ "decision_rows_by_place": {
+  "1": 8554,
+  "2": 12888,
+  "3": 10092,
+  "4": 5769
+ },
+ "label_check": {
+  "labeled_matches": 77,
+  "failed": 0,
+  "unsaid_rows": 0,
+  "positive_weight_rows": 31534,
+  "zero_weight_rows": 5769,
+  "workers": 4,
+  "weights": "zero blob; the network was not updated",
+  "note": "Every included training.jsonl was labelled by tank/v10/agent.js label mode on this VM. Replay files were not read."
+ }
+}
