@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import random
 import subprocess
+import sys
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
 
 import numpy as np
@@ -26,7 +29,10 @@ from poker.cfr_blueprint.locked import (
     ACT_SOURCE_MAX_BYTES,
     ACTIONS,
     FEAT_DIM,
+    FORBIDDEN_GPU,
+    MAX_CYCLES,
     MAX_INFOSETS,
+    MCCFR_WALL_SECONDS,
     N_SEATS,
 )
 from poker.cfr_blueprint import mccfr
@@ -34,11 +40,44 @@ from poker.cfr_blueprint.mccfr import Blueprint, one_traversal
 from poker.cfr_blueprint.net import _batch_grads, init_weights, numpy_cross_entropy, train_numpy
 from poker.cfr_blueprint.preflight import assert_run_dir
 from poker.cfr_blueprint.scorecard import load_role, score_rows
-from poker.cfr_blueprint.train import run
+from poker.cfr_blueprint.train import build_parser, cli_argv, run
 
 
 def _card(text: str) -> int:
     return RANKS.index(text[0]) + SUITS.index(text[1]) * 13
+
+
+def _sbatch_module_argv(text: str, run_dir: str) -> list[str]:
+    """Argv after `python -m poker.cfr_blueprint`, with `$RUN` substituted."""
+    body = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        body.append(stripped)
+    python_lines = [line for line in body if line.startswith("python ") or line.startswith("python3 ")]
+    if len(python_lines) != 1:
+        raise AssertionError(python_lines)
+    parts = python_lines[0].split()
+    if parts[:3] != ["python", "-m", "poker.cfr_blueprint"]:
+        raise AssertionError(parts)
+    argv = []
+    for token in parts[3:]:
+        if token in ('"$RUN"', "'$RUN'", "$RUN"):
+            argv.append(run_dir)
+        else:
+            argv.append(token)
+    return argv
+
+
+def _module(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, "-m", "poker.cfr_blueprint", *args],
+        cwd=repo_root(),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
 
 class BlueprintConstructionTest(unittest.TestCase):
@@ -293,10 +332,22 @@ process.stdout.write(JSON.stringify(views.map(v => ({f: m.feats(v), a: m.act(v)}
         self.assertIn("conda activate base", text)
         self.assertIn("poker/cfr_blueprint/deps.sh", text)
         self.assertIn("$HOME/poker-cfr/runs/blueprint-v1", text)
+        self.assertIn('python -m poker.cfr_blueprint train --run-dir "$RUN"', text)
+        self.assertEqual(MAX_CYCLES, 2000)
+        self.assertEqual(MCCFR_WALL_SECONDS, 6 * 3600 + 30 * 60)
+        self.assertEqual(FORBIDDEN_GPU, ("tank.v10", "poker/v10/train", "poker.v10"))
+        runscript = (repo_root() / "poker/runscript.js").read_bytes()
+        self.assertEqual(len(runscript), 1_184_992)
+        self.assertEqual(
+            hashlib.sha256(runscript).hexdigest(),
+            "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+        )
         body = "\n".join(line for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#"))
         self.assertNotIn("hostname", body)
         self.assertNotIn("sbatch", body)
-        report = run(["--probe", "--run-dir", "/tmp/cfr-blueprint-probe-test"])
+        self.assertNotIn("kill", body)
+        report = run(["train", "--probe", "--run-dir", "/tmp/cfr-blueprint-probe-test"])
+        self.assertEqual(report["command"], "train")
         self.assertTrue(report["probe"])
         self.assertEqual(report["traversals"], N_SEATS * N_SEATS)
         self.assertEqual(report["cycles"], 1)
@@ -309,6 +360,60 @@ process.stdout.write(JSON.stringify(views.map(v => ({f: m.feats(v), a: m.act(v)}
         self.assertGreater(report["distill_rows"], 0)
         self.assertLessEqual(report["act_bytes"], ACT_SOURCE_MAX_BYTES)
         self.assertNotIn("g1", report)
+
+    def test_sbatch_train_command_is_the_cli(self):
+        text = (repo_root() / "poker/cfr_blueprint/train.sbatch").read_text()
+        run_dir = "/tmp/cfr-blueprint-sbatch-parse"
+        argv = _sbatch_module_argv(text, run_dir)
+        self.assertEqual(argv, ["train", "--run-dir", run_dir])
+        parsed = build_parser().parse_args(argv)
+        self.assertEqual(parsed.command, "train")
+        self.assertEqual(parsed.run_dir, run_dir)
+        self.assertFalse(parsed.probe)
+        legacy = build_parser().parse_args(cli_argv(["--probe", "--run-dir", "/tmp/cfr-blueprint-probe-legacy"]))
+        self.assertEqual(legacy.command, "train")
+        self.assertTrue(legacy.probe)
+        self.assertEqual(legacy.run_dir, "/tmp/cfr-blueprint-probe-legacy")
+        flagged = build_parser().parse_args(cli_argv(["--run-dir", run_dir]))
+        self.assertEqual(flagged.command, "train")
+        self.assertEqual(flagged.run_dir, run_dir)
+        self.assertFalse(flagged.probe)
+        sink = io.StringIO()
+        with redirect_stderr(sink):
+            with self.assertRaises(SystemExit) as missing:
+                build_parser().parse_args(["--run-dir", run_dir])
+        self.assertEqual(missing.exception.code, 2)
+        self.assertIn("train", sink.getvalue())
+        sink = io.StringIO()
+        with redirect_stderr(sink):
+            with self.assertRaises(SystemExit) as unknown:
+                build_parser().parse_args(["trian", "--run-dir", run_dir])
+        self.assertEqual(unknown.exception.code, 2)
+        self.assertIn("train", sink.getvalue())
+        help_run = _module("train", "--help")
+        self.assertEqual(help_run.returncode, 0, help_run.stderr)
+        self.assertIn("--run-dir", help_run.stdout)
+        self.assertIn("--probe", help_run.stdout)
+        probe_help = _module("--probe", "--help")
+        self.assertEqual(probe_help.returncode, 0, probe_help.stderr)
+        self.assertIn("--probe", probe_help.stdout)
+        typo = _module("trian", "--run-dir", run_dir)
+        self.assertEqual(typo.returncode, 2)
+        self.assertIn("train", typo.stderr)
+        extra = _module("train", "--run-dir", run_dir, "extra")
+        self.assertEqual(extra.returncode, 2)
+        self.assertIn("unrecognized arguments", extra.stderr)
+        probe_dir = Path("/tmp/cfr-blueprint-cli-probe")
+        probe = _module("train", "--probe", "--run-dir", str(probe_dir))
+        self.assertEqual(probe.returncode, 0, probe.stderr)
+        report = json.loads((probe_dir / "train_report.json").read_text())
+        self.assertEqual(report["command"], "train")
+        self.assertTrue(report["probe"])
+        self.assertEqual(report["traversals"], N_SEATS * N_SEATS)
+        self.assertEqual(report["cycles"], 1)
+        self.assertEqual(report["optimizer"], "numpy-sgd")
+        self.assertFalse(report["nash_claim"])
+        self.assertIsNone(report["gpu_index"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,93 @@
+{
+  "paradigm_id": "cfr-blueprint-v1",
+  "pr": 240,
+  "branch": "cursor/cfr-blueprint-lock-88d0",
+  "parent": "35fc66d7df4a2beadb251adad8c397c7d73d3130",
+  "why": "The locked sbatch passed the 4080 dependency check and exited 2 because argparse treated the word train as an unknown positional. The sbatch line is the host contract, so the module accepts train.",
+  "farm_failure": {
+    "checkout": "35fc66d7df4a2beadb251adad8c397c7d73d3130",
+    "workdir": "~/poker",
+    "submit": "mkdir -p runs/slurm && sbatch poker/cfr_blueprint/train.sbatch",
+    "stage": "after the dependency check, before any CFR traversal",
+    "deps": {
+      "numpy": "2.2.5",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "cuda_available": true,
+      "gpu": "NVIDIA GeForce RTX 4080 SUPER"
+    },
+    "error": "usage: __main__.py [-h] [--run-dir RUN_DIR] [--probe]\\n__main__.py: error: unrecognized arguments: train"
+  },
+  "sbatch_python": "python -m poker.cfr_blueprint train --run-dir \"$RUN\"",
+  "sbatch_python_unchanged": true,
+  "cli": {
+    "command": "train",
+    "farm": "python -m poker.cfr_blueprint train --run-dir RUN_DIR",
+    "probe": "python -m poker.cfr_blueprint train --probe --run-dir RUN_DIR",
+    "probe_without_subcommand": "python -m poker.cfr_blueprint --probe --run-dir RUN_DIR",
+    "help": "python -m poker.cfr_blueprint train --help",
+    "help_usage": "usage: python -m poker.cfr_blueprint train [-h] [--run-dir RUN_DIR] [--probe]",
+    "unknown_command_exit": 2
+  },
+  "smoke": {
+    "train_help_exit": 0,
+    "probe_help_exit": 0,
+    "unknown_command": "trian",
+    "unknown_command_exit": 2,
+    "parsed_sbatch_argv": ["train", "--run-dir", "/tmp/poker-cfr/runs/blueprint-v1"],
+    "parsed_probe": false,
+    "unittest": "python3 -m unittest poker.cfr_blueprint.tests.test_blueprint",
+    "unittest_tests": 12,
+    "probe_module": "python -m poker.cfr_blueprint train --probe --run-dir /tmp/cfr-blueprint-cli-probe",
+    "probe_report": {
+      "command": "train",
+      "probe": true,
+      "traversals": 36,
+      "cycles": 1,
+      "infosets": 169,
+      "distill_rows": 29,
+      "distill_loss": 1.040705734029452,
+      "act_bytes": 258150,
+      "optimizer": "numpy-sgd",
+      "stop": "max_cycles",
+      "gpu_index": null,
+      "nash_claim": false
+    }
+  },
+  "locked": {
+    "sbatch_header": "#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=08:00:00",
+    "mail_type": "ALL",
+    "conda": "base",
+    "job_name": "cfr-blueprint-v1",
+    "run_dir": "$HOME/poker-cfr/runs/blueprint-v1",
+    "forbidden_gpu": ["tank.v10", "poker/v10/train", "poker.v10"],
+    "kills_processes": false,
+    "compares_hostnames": false,
+    "max_cycles": 2000,
+    "mccfr_wall_seconds": 23400,
+    "mccfr_wall": "6.5h"
+  },
+  "unchanged": {
+    "poker_runscript_js_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "poker_runscript_js_bytes": 1184992,
+    "sealed_trainer": "poker/caiduo_hbc/sealed.py",
+    "hierarchical_trainer": true,
+    "tank": true
+  },
+  "bars_unchanged": {
+    "exact": 0.7,
+    "type": 0.85,
+    "postflop": 0.45,
+    "both_raise": 0.5,
+    "g3": 0.9
+  },
+  "no_gpu_job_started": true,
+  "no_tip": true,
+  "g1_scored": false,
+  "g2_scored": false,
+  "g3_scored": false,
+  "holdout_parsed": false,
+  "do_not_checkout": "35fc66d7df4a2beadb251adad8c397c7d73d3130",
+  "host_checkout": "cd ~/poker && git fetch origin cursor/cfr-blueprint-lock-88d0 && git checkout --detach origin/cursor/cfr-blueprint-lock-88d0",
+  "host_submit": "mkdir -p runs/slurm && sbatch poker/cfr_blueprint/train.sbatch"
+}

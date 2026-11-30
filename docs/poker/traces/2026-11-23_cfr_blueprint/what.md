@@ -32,6 +32,8 @@ Parent tip `d0de055d30d641450b05fae1ebb2156ad9026458` (PR #238), stacked on PR #
 
 ## Host, later
 
+`35fc66d7df4a2beadb251adad8c397c7d73d3130` rejects the sbatch's `train` argument. The CLI revision is `docs/poker/traces/2026-11-30_cfr_blueprint_cli/`. Check out the tip of `cursor/cfr-blueprint-lock-88d0` after that revision.
+
 From `~/poker`, not from `~/tank`, without ending the shell, and without touching a tank run or main1:
 
 ```bash

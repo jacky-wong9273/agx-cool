@@ -195,3 +195,5 @@ sbatch poker/cfr_blueprint/train.sbatch
 ```
 
 Leave any tank run and main1 alone. The script asks nvidia-smi for compute apps and exits without killing anything if a command contains `tank.v10`, `poker/v10/train`, or `poker.v10`. It does not compare hostnames. If a tank job is still allocated, submitting this sbatch queues behind it. If the allocation starts while that process is on the card, the script exits and leaves it alone; submit the same sbatch again later. conda base does not ship PyTorch. `deps.sh` installs numpy and a cu124 torch when they are missing or torch is not a CUDA build, then re-checks, before CFR.
+
+The sbatch's python line is `python -m poker.cfr_blueprint train --run-dir "$RUN"`. `35fc66d7df4a2beadb251adad8c397c7d73d3130` exits 2 on that `train` word after the dependency check. The module on the branch tip accepts `train`, and `--probe` remains the CPU construction check. `docs/poker/traces/2026-11-30_cfr_blueprint_cli/` is that revision. `MAX_CYCLES` stays 2000 and the wall stays 6.5 hours.

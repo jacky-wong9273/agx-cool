@@ -1,6 +1,8 @@
-"""Locked farm entry. A --probe run is the CPU construction check.
+"""Locked farm entry. The sbatch command is `train`.
 
-The sbatch does not pass --probe. It uses the constants in locked.py.
+`python -m poker.cfr_blueprint train --run-dir "$RUN"` is the farm run.
+It uses the constants in locked.py. `--probe` on that command is the CPU
+construction check. A flag-only `--probe` still reaches the same check.
 """
 
 from __future__ import annotations
@@ -9,6 +11,7 @@ import argparse
 import json
 import os
 import random
+import sys
 import time
 from pathlib import Path
 
@@ -33,6 +36,46 @@ from poker.cfr_blueprint.mccfr import Blueprint, one_traversal
 from poker.cfr_blueprint.net import init_weights, train_numpy, train_torch
 from poker.cfr_blueprint.preflight import assert_run_dir, reserve_cuda
 from poker.cfr_blueprint.scorecard import score_role
+
+COMMANDS = ("train",)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m poker.cfr_blueprint",
+        description="Coarse CFR blueprint. The farm command is train.",
+    )
+    commands = parser.add_subparsers(dest="command", required=True, metavar="{train}")
+    train = commands.add_parser(
+        "train",
+        help="Train the coarse CFR blueprint and distill act(view).",
+        description=(
+            "Train the coarse CFR blueprint and distill act(view). "
+            "The sbatch does not pass --probe. "
+            "--probe is the CPU construction check, not the locked farm run."
+        ),
+        prog="python -m poker.cfr_blueprint train",
+    )
+    train.add_argument("--run-dir", default=DEFAULT_RUN_DIR)
+    train.add_argument(
+        "--probe",
+        action="store_true",
+        help="CPU construction probe. Not the locked farm run.",
+    )
+    return parser
+
+
+def cli_argv(argv: list[str] | None = None) -> list[str]:
+    """Keep `train` required on the parser, and still accept a flag-only probe.
+
+    `train.sbatch` passes `train` before `--run-dir`. The construction check
+    used to be `--probe` with no subcommand. A word other than `train` is
+    left unchanged so argparse rejects it.
+    """
+    raw = list(sys.argv[1:] if argv is None else argv)
+    if (raw[:1] and raw[0] in COMMANDS) or (raw and not raw[0].startswith("-")):
+        return raw
+    return ["train", *raw]
 
 
 def _save_blueprint(run_dir: Path, blueprint: Blueprint, traversals: int) -> None:
@@ -60,10 +103,9 @@ def _save_blueprint(run_dir: Path, blueprint: Blueprint, traversals: int) -> Non
 
 
 def run(argv: list[str] | None = None) -> dict:
-    parser = argparse.ArgumentParser(description="Train the coarse CFR blueprint and distill act(view).")
-    parser.add_argument("--run-dir", default=DEFAULT_RUN_DIR)
-    parser.add_argument("--probe", action="store_true", help="CPU construction probe. Not the locked farm run.")
-    args = parser.parse_args(argv)
+    args = build_parser().parse_args(cli_argv(argv))
+    if args.command != "train":
+        raise SystemExit(f"unknown command {args.command}")
     probe = bool(args.probe)
     engine, hashes = load_engine()
     if probe:
@@ -130,6 +172,7 @@ def run(argv: list[str] | None = None) -> dict:
     _save_blueprint(run_dir, blueprint, traversals)
     report = {
         "paradigm_id": PARADIGM_ID,
+        "command": args.command,
         "probe": probe,
         "poker_py_sha256": hashes,
         "seed": SEED,
@@ -155,7 +198,7 @@ def run(argv: list[str] | None = None) -> dict:
         report["g2"] = score_role(engine, weights, "inner")
         report["g3"] = None
     (run_dir / "train_report.json").write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps({k: report[k] for k in ("probe", "traversals", "infosets", "distill_rows", "distill_loss", "act_bytes", "stop")}), flush=True)
+    print(json.dumps({k: report[k] for k in ("command", "probe", "traversals", "infosets", "distill_rows", "distill_loss", "act_bytes", "stop")}), flush=True)
     return report
 
 

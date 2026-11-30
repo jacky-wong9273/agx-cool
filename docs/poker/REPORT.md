@@ -2,6 +2,14 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-30 — CFR blueprint farm command (not a tip, not submitted)
+
+- **Why:** Jacky checked out PR #240 at `35fc66d7df4a2beadb251adad8c397c7d73d3130` and submitted `poker/cfr_blueprint/train.sbatch`. The dependency check passed (numpy 2.2.5, torch 2.14.1+cu130, CUDA 13.0, `cuda_available` true, NVIDIA GeForce RTX 4080 SUPER). The process then exited 2: `unrecognized arguments: train`. The sbatch runs `python -m poker.cfr_blueprint train --run-dir "$RUN"`. The parser accepted only `--run-dir` and `--probe`.
+- **What changed:** The module accepts `train`. `--probe` stays the CPU construction check, including a flag-only `--probe`. The sbatch line, the Slurm header, conda base, the job name, `$HOME/poker-cfr/runs/blueprint-v1`, the nvidia-smi exit, `MAX_CYCLES` 2000, and the 6.5 hour wall are unchanged. `poker/runscript.js` is unchanged. The sealed trainer and tank are unchanged. No GPU job was submitted. The bars stay exact 0.70, type 0.85, postflop 0.45, both-raise 0.50, and G3 0.90.
+- **Data-driven results:** On this VM, `python -m poker.cfr_blueprint train --help` exits 0. A misspelled command exits 2. `train --probe` finishes one cycle: 36 traversals, 169 infosets, 29 distill rows, numpy SGD, `act.js` 258,150 bytes. Farm CFR iterations stay 0. G1, G2, and G3 were not scored.
+- **Host, later:** from `~/poker`, not `~/tank`, without ending the shell: `git fetch origin cursor/cfr-blueprint-lock-88d0 && git checkout --detach origin/cursor/cfr-blueprint-lock-88d0 && mkdir -p runs/slurm && sbatch poker/cfr_blueprint/train.sbatch`. Do not check out `35fc66d7df4a2beadb251adad8c397c7d73d3130`. Leave tank and main1 alone.
+- **Traces:** `docs/poker/traces/2026-11-30_cfr_blueprint_cli/`. Same PR #240, left open. Parent `35fc66d7df4a2beadb251adad8c397c7d73d3130`.
+
 ### 2026-11-23 — CFR blueprint locked (not a tip, not submitted)
 
 - **Why:** After the legal-label correction, the remaining open path was a coarse Monte Carlo CFR blueprint distilled into `act(view)`. The engine log still named the all-in class `allin`, which the sealed action log never uses (145 full-stack aggressive entries are `raise` 129 or `bet` 16; hero `allin` requests are applied as `raise` on 400 of 400). That word is what `act(view)` would later read in the action history. It had to be settled before a trainer could be locked. The size-menu path stays closed (1,087 of 6,198 on the pre-declared menu, 5,111 off).
