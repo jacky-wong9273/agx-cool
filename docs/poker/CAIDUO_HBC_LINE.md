@@ -1,8 +1,8 @@
 # 財多身子弱 — hierarchical behavior cloning on the public line
 
-**Status:** paradigm only. No fit has been run. No weights, no `poker/runscript.js` edit, no tip, no LIVE submission. Shipping `docs/poker/MODEL.md` and `docs/poker/REPORT.md` stay the logs of the shipped poker bot. This file is the model note for an unshipped mock of someone else's seat.
+**Status (2026-11-20):** This file is the sealed v1 protocol. Three fits of the line have been measured, and each missed the bars. Job 141877 (`caiduo-hbc-line-v3`) is a G0-passing miss, recorded in `docs/poker/TRAINING_PARADIGM.md`. The forward plan does not revise this recipe and does not add a v4. No weights are in git. `poker/runscript.js` is unchanged. No tip. `docs/poker/MODEL.md` and `docs/poker/REPORT.md` stay the shipping log. This file remains the note for the unshipped clone protocol.
 
-The protocol that a later run must follow is `docs/poker/traces/2026-11-14_caiduo_hbc_line.json` (`paradigm_id` `caiduo-hbc-line-v1`). If a sentence here and a field there disagree, the JSON is the protocol.
+The protocol that a later run of this line must follow is `docs/poker/traces/2026-11-14_caiduo_hbc_line.json` (`paradigm_id` `caiduo-hbc-line-v1`). If a sentence here and a field there disagree, the JSON is the protocol. The forward plan is a different document and does not replace this JSON.
 
 ## Why
 
