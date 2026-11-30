@@ -1,0 +1,119 @@
+{
+  "kind": "tank_main_tip",
+  "date": "2026-11-30",
+  "timezone": "Asia/Hong_Kong",
+  "account": "MAIN",
+  "key": "agx_cool_api_key",
+  "key_env": "AGX_COOL_API_KEY",
+  "main_key_used_for_post": false,
+  "test_key_used_for_post": false,
+  "test_key_used_for_read": false,
+  "tool": "POST /api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submissions",
+  "openapi": "https://agx.cool/api/openapi.json",
+  "submit_sh_used": false,
+  "notes_rule": "The notes field is the receipt PR number only.",
+  "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+  "game": "tank",
+  "poker_posted": false,
+  "file": "tank/runscript.js",
+  "artifact": "docs/tank/traces/tank-v10-2e9-2026-11-30-main/tank_v10_export.js",
+  "file_sha256": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+  "file_bytes": 487860,
+  "weights_sha256": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4",
+  "iteration": 7340,
+  "trained_decisions": 2000107094,
+  "training_run_matches": 1598368,
+  "train_seconds": 574697.4,
+  "job_wall_s": 57463.3,
+  "equality_check_matches": 24,
+  "opts": {
+    "loadout": "boost",
+    "mode": "argmax"
+  },
+  "gates_passed": true,
+  "time_projections": {
+    "projected_seat_cpu_s": 2.316,
+    "seat_cpu_limit_s": 5.0,
+    "projected_worst_call_ms": 25.858,
+    "worst_call_limit_ms": 50.0,
+    "projected_init_s": 0.284,
+    "init_limit_s": 1.0,
+    "planning_factor": 4.8,
+    "calls_assumed": 600,
+    "local_ms_per_call_mean": 0.7056,
+    "local_init_s_max": 0.0592
+  },
+  "seat_bar_loosened": false,
+  "waiver": null,
+  "finished_2e9": true,
+  "scored_live_g2": false,
+  "stage_4_validation": false,
+  "val_boost_json_written": true,
+  "why": "Finished Stage 2 2e9 run, job 144362, iteration 7340, tipped to MAIN after Jacky authorized the tip at 11:06 HKT on 30 Nov 2026. Seat bars pass. No seat-bar waiver. val_boost.json is an offline calibration-pool reading, not a live official G2 or Stage 4 claim.",
+  "precheck": {
+    "main_me": {
+      "http": 200,
+      "x_request_id": "460d67370a7347f28d2e342a3fd4c5eb",
+      "tank_version": 11,
+      "tank_code_hash_short": "f597fd34ab5c",
+      "tank_code_hash": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+      "tank_created_at": "2026-11-20T03:56:25.125080+00:00",
+      "poker_version": 11,
+      "poker_code_hash_short": "94f279a8c5f8",
+      "poker_code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+      "poker_created_at": "2026-11-13T05:15:22.159709+00:00",
+      "round_completed_on_version_11": {
+        "job_id": "d085ab77-f62a-4ec3-b549-278f3ecdc3a3",
+        "round_start_at": "2026-11-30T03:15:00+00:00",
+        "round_end_at": "2026-11-30T03:20:00+00:00",
+        "state": "completed",
+        "code_hash": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a"
+      },
+      "next_round_start_at": "2026-11-30T03:20:00+00:00"
+    },
+    "main_version_11": {
+      "http": 200,
+      "x_request_id": "40b401fefde14ec18a53de413f0c778d",
+      "source_sha256": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+      "source_bytes": 487868,
+      "notes": "230",
+      "created_at": "2026-11-20T03:56:25.125080+00:00"
+    }
+  },
+  "submission": {
+    "status": "not_posted",
+    "note": "The receipt PR is opened first. The post uses the PR number as notes and is written into this file after confirm."
+  },
+  "replaces": {
+    "name": "tank v10 wall iteration 2123",
+    "version": 11,
+    "code_hash": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+    "bytes": 487868,
+    "created_at": "2026-11-20T03:56:25.125080+00:00",
+    "notes": "230",
+    "replacement_intended": true
+  },
+  "test_unchanged": {
+    "posted": false,
+    "test_key_used": false,
+    "stays": "existing v8 observe file",
+    "observe_sha256": "26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a",
+    "observe_bytes": 487859
+  },
+  "poker_unchanged_read": {
+    "posted": false,
+    "version": 11,
+    "code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+    "code_hash_short": "94f279a8c5f8",
+    "created_at": "2026-11-13T05:15:22.159709+00:00",
+    "local_poker_runscript_edited": false,
+    "local_poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc"
+  },
+  "local_runscript_sha256": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+  "local_runscript_bytes": 487860,
+  "local_poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+  "gpu_job_started": false,
+  "prs_merged": false,
+  "validated_json_stamped": false,
+  "live_improvement_claimed": false
+}
