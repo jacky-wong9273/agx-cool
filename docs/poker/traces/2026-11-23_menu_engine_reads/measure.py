@@ -153,6 +153,12 @@ def put(stack, bet, inv, state, seat: int, to: int) -> bool:
 
 
 def engine_view(stack, bet, inv, state, seat: int, curbet: int, last_raise: int, raise_ok: list[bool]) -> dict:
+    """Pre-correction labels, frozen so this file still reproduces the #237 count.
+
+    `poker.py` `observation_labels` is the corrected rule. This copy still
+    names an unopened street `bet` and sets canRaise false when a shove is
+    short of a full min-raise.
+    """
     to_call = min(curbet - bet[seat], stack[seat])
     ins = [s for s in range(6) if state[s] == "in"]
     others_in = len(ins) - (1 if state[seat] == "in" else 0)

@@ -7,10 +7,15 @@ An action is an int class or (class, raise_to). Classes are ACTIONS:
 fold, check/call, raise/bet, allin. A sized raise carries the street-total
 `raise_to` in chips; values outside [minRaiseTo, maxRaiseTo-1] are clamped
 (not a fault). It returns the per-seat chip delta (pay - invested).
-Views follow the platform observation contract (cards as 'As', legal as
-['fold','check','call','bet','raise','allin'], raise targets are street totals).
-`allin` is legal whenever the actor can commit remaining chips, including when
-`canRaise` is false (cover jam, short all-in, or no reopen).
+Views follow the sealed observation contract (cards as 'As', raise targets
+are street totals). `legal` lists fold / check / call / raise / allin and does
+not list `bet`: an unopened postflop street is still `raise`. The action log
+is a second vocabulary. A postflop street-open is recorded there as `bet`, and
+a later wager on that street as `raise`. `allin` stays in `legal` whenever the
+actor can commit remaining chips, including when `canRaise` is false (cover
+jam or no reopen). A short shove, chips above the call and short of a full
+min-raise, has `canRaise` true and lists `raise`; the sized class stays off
+because `[minRaiseTo, maxRaiseTo)` is empty.
 The old 6-way discrete buckets (0.5x / 1x / 2x pot / all-in) are superseded.
 """
 RANKS = '23456789TJQKA'
@@ -134,6 +139,42 @@ def eval7(cards):
     return _pack(0, singles[:5])
 
 
+def observation_labels(stack_s, bet_s, to_call, curbet, last_raise, raise_ok_s, others_in):
+    """Legal list and canRaise for one seat. Does not move chips.
+
+    minRaiseTo and maxRaiseTo are the same totals as before:
+    min(curbet + last_raise, bet + stack) and bet + stack.
+
+    canRaise follows the sealed train observations. It is true when this seat
+    can commit more than the call, another player is still in, and the bet
+    may be reopened. That includes a shove that cannot complete a full
+    min-raise. A cover jam (stack <= to_call) and a no-reopen spot stay false.
+
+    The legal list names the sized action `raise` and never `bet`. The action
+    log is not this list: play_hand still records a postflop open as `bet`.
+
+    The sized raise class is on only when an integer street-total sits in
+    [minRaiseTo, maxRaiseTo). An empty interval keeps that class off.
+    """
+    max_to = bet_s + stack_s
+    full_min = curbet + last_raise
+    can_raise = bool(raise_ok_s and others_in >= 1 and stack_s > to_call)
+    min_to = min(full_min, max_to)
+    sized_ok = can_raise and min_to <= max_to - 1
+    legal = ['fold', 'call'] if to_call > 0 else ['check']
+    if can_raise:
+        legal.append('raise')
+    if stack_s > 0:
+        legal.append('allin')
+    return {
+        'canRaise': can_raise,
+        'minRaiseTo': min_to,
+        'maxRaiseTo': max_to,
+        'legal': legal,
+        'sized_ok': sized_ok,
+    }
+
+
 def new_deck(rng):
     d = list(range(52))
     rng.shuffle(d)
@@ -205,34 +246,23 @@ def play_hand(n, button, rng, stacks=None):
             s = ptr
             to_call = min(curbet - bet[s], stack[s])
             others_in = len(ins) - 1
-            max_to = bet[s] + stack[s]
-            full_min = curbet + last_raise
-            # Sized raise only. A cover jam (stack == to_call), a shove short of
-            # the min-raise, or a no-reopen spot leaves canRaise false.
-            can_raise = (
-                raise_ok[s]
-                and others_in >= 1
-                and stack[s] > to_call
-                and max_to >= full_min
+            labels = observation_labels(
+                stack[s], bet[s], to_call, curbet, last_raise, raise_ok[s], others_in,
             )
-            min_to = min(full_min, max_to)
-            # Live legal lists allin with canRaise false whenever chips remain
-            # (T30-style fold/call/allin; in-repo 191812ca has the same shape).
+            can_raise = labels['canRaise']
+            min_to = labels['minRaiseTo']
+            max_to = labels['maxRaiseTo']
+            legal = labels['legal']
+            sized_ok = labels['sized_ok']
+            # allin stays selectable with chips left when canRaise is false
+            # (cover jam, no reopen). A short shove is canRaise true above.
             can_allin = stack[s] > 0
             pot = sum(inv)
-            # Sized raise needs an integer street-total strictly below all-in.
-            # min_to == max_to is a pure shove: all-in only, raise class off.
-            sized_ok = can_raise and min_to <= max_to - 1
             mask = [False] * NA
             mask[CHECK_CALL] = True
             mask[FOLD] = to_call > 0
             mask[ALLIN] = can_allin
             mask[RAISE] = sized_ok
-            legal = (['fold', 'call'] if to_call > 0 else ['check'])
-            if can_raise:
-                legal += ['raise' if curbet > 0 else 'bet']
-            if can_allin:
-                legal.append('allin')
             view = {
                 'seat': s, 'street': street_names[st], 'button': button, 'pot': pot,
                 'level': {'sb': SB, 'bb': BB}, 'startingStack': STACK,
@@ -267,6 +297,10 @@ def play_hand(n, button, rng, stacks=None):
                     put(s, bet[s] + to_call)
                     acts.append({'seat': s, 'street': street, 'type': 'call', 'to': bet[s]})
                 else:
+                    # Action-log vocabulary, not the legal list. Sealed traces
+                    # record a postflop open as bet and a later wager as raise.
+                    # The all-in class keeps the name allin here. Traces do not
+                    # use that token in actions[]; legal still lists it.
                     typ = 'allin' if cls == ALLIN else ('raise' if curbet > 0 else 'bet')
                     put(s, to)
                     acts.append({'seat': s, 'street': street, 'type': typ, 'to': to})

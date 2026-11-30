@@ -44,7 +44,12 @@ def test_allin_when_canraise_false():
 
 
 def test_short_allin_and_no_reopen():
-    """Chips remain, but a sized raise is illegal: short shove, then no reopen."""
+    """Chips above the call, short of a full min-raise, then no reopen.
+
+    Sealed train rows in this shape set canRaise true and list raise.
+    The sized class stays off: the interval is empty. The shove still
+    does not reopen the previous raiser.
+    """
     stacks = [10000, 10000, 10000, 10000, 700, 10000]
     g = play_hand(6, 0, random.Random(3), stacks=stacks)
     seat, view, mask = next(g)
@@ -54,9 +59,11 @@ def test_short_allin_and_no_reopen():
     assert view['pot'] == 150 and view['toCall'] == 100
     seat, view, mask = g.send((RAISE, 600))
     assert seat == 4
-    assert view['canRaise'] is False
+    assert view['canRaise'] is True
     assert view['me']['stack'] > view['toCall'] > 0
-    assert view['legal'] == ['fold', 'call', 'allin']
+    assert view['minRaiseTo'] == view['maxRaiseTo']
+    assert view['legal'] == ['fold', 'call', 'raise', 'allin']
+    assert 'bet' not in view['legal']
     assert mask[ALLIN] and not mask[RAISE]
     seat, view, mask = g.send((ALLIN, None))
     # HJ's shove is short of a min-raise, so UTG does not regain a sized raise.
@@ -71,6 +78,26 @@ def test_short_allin_and_no_reopen():
     assert view['me']['stack'] > view['toCall'] > 0
     assert 'allin' in view['legal'] and 'raise' not in view['legal'] and 'bet' not in view['legal']
     assert mask[ALLIN] and not mask[RAISE]
+    finish(g, mask)
+
+
+def test_unopened_flop_legal_raise_log_bet():
+    """Decision legal list says raise. The action log records the open as bet."""
+    g = play_hand(6, 0, random.Random(0))
+    seat, view, mask = next(g)
+    assert view['street'] == 'preflop' and seat == 3
+    for _ in range(5):
+        assert view['toCall'] > 0 and mask[CHECK_CALL]
+        seat, view, mask = g.send((CHECK_CALL, None))
+    assert view['street'] == 'preflop' and view['toCall'] == 0 and view['me']['position'] == 'BB'
+    seat, view, mask = g.send((CHECK_CALL, None))
+    assert view['street'] == 'flop' and view['toCall'] == 0
+    assert view['legal'] == ['check', 'raise', 'allin']
+    assert 'bet' not in view['legal'] and mask[RAISE]
+    opened = view['minRaiseTo']
+    seat, view, mask = g.send((RAISE, opened))
+    last = view['actions'][-1]
+    assert last['street'] == 'flop' and last['type'] == 'bet' and last['to'] == opened
     finish(g, mask)
 
 
@@ -154,6 +181,7 @@ def test_decode_clamps_without_fault():
 def run(n, hands=20000):
     rng = random.Random(n)
     cover = 0
+    unopened = 0
     for i in range(hands):
         g = play_hand(n, i % n, rng)
         try:
@@ -167,29 +195,35 @@ def run(n, hands=20000):
                     assert mask[ALLIN] and 'allin' in view['legal']
                 for p in view['players']:
                     assert p['stack'] + p['invested'] == 10000
+                assert 'bet' not in view['legal']
                 if not view['canRaise']:
                     assert mask[RAISE] is False
-                    assert 'raise' not in view['legal'] and 'bet' not in view['legal']
+                    assert 'raise' not in view['legal']
                     if 'allin' in view['legal'] and view['toCall'] > 0:
                         cover += 1
                 else:
-                    assert 'raise' in view['legal'] or 'bet' in view['legal']
+                    assert 'raise' in view['legal']
                     if view['minRaiseTo'] <= view['maxRaiseTo'] - 1:
                         assert mask[RAISE]
                     else:
                         assert mask[RAISE] is False
+                if view['street'] != 'preflop' and view['toCall'] == 0 and view['canRaise']:
+                    assert view['legal'] == ['check', 'raise', 'allin']
+                    unopened += 1
                 assert class_mask(view) == mask
                 _, view, mask = _play_random(g, rng, mask, view)
         except StopIteration as e:
             assert sum(e.value) == 0
             assert all(isinstance(d, int) for d in e.value)
     assert cover > 0, 'never saw an all-in with canRaise false'
+    assert unopened > 0, 'never saw an unopened postflop street'
     return cover
 
 
 if __name__ == '__main__':
     test_allin_when_canraise_false()
     test_short_allin_and_no_reopen()
+    test_unopened_flop_legal_raise_log_bet()
     test_calloff_allin_is_zero_sum()
     test_sized_raise_is_applied_and_clamped()
     test_illegal_class_faults()

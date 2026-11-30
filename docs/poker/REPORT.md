@@ -2,6 +2,13 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-11-23 — engine legal labels (not a tip, not a fit)
+
+- **Why:** The menu-and-engine read on this date matched chips on all 13,658 sealed train decisions and still disagreed on two labels: `bet` versus `raise` on 3,349 unopened streets, and `canRaise` on 83 empty intervals. Those labels are what an `act(view)` is checked against. The chips were not the bug.
+- **What changed:** `observation_labels` in `poker/v8/poker.py`, `poker/v9/poker.py`, and `poker/v10/poker.py` (one file, sha256 `53576240947402e9a8e0358dbcab5adfd462fc12ff8ff78faf428f330b947d75`). `legal` uses `raise` and never `bet`. `canRaise` is true when the seat can commit more than the call and the bet is still reopened, including a short shove. `minRaiseTo` and `maxRaiseTo` are unchanged. The action log still records a postflop open as `bet` and the all-in class as `allin`. `sealed.py`, the trainer, `train.sbatch`, and `poker/runscript.js` are unchanged. No GPU job. The bars stay exact 0.70 (9561/13658), type 0.85 (3296/3877), postflop 0.45 (763/1694), both-raise 0.50, and G3 0.90 (7055/7838 and 1632/1813).
+- **Data-driven results:** The legacy predicate, re-run on the same train split, reproduces 3,349 and 83 with 0 unclassified. After the correction, replay is `ok` on 13,658 of 13,658, chip-field faults 0, legal-set mismatches 0, `canRaise` mismatches 0. Cover jams stay `canRaise` false on 248. Deduped bet/raise log entries match the curbet rule on 11,483 of 11,483. The sealed log contains `allin` 0 times; 145 full-stack aggressive entries are `raise` (129) or `bet` (16). That log gap is recorded and not renamed. Menu coverage is not rerun (1,087 on-menu, 5,111 off-menu). CFR iterations: 0. No Nash claim. No trainer is locked.
+- **Traces:** `docs/poker/traces/2026-11-23_engine_label_correction/`. Parent `ef7785419270cc4b3852c3b98bc4aa136bc2f5c4` (PR #237). PR #237, PR #233, and PR #227 are not merged.
+
 ### 2026-11-23 — menu count and engine diff (not a tip, not a fit)
 
 - **Why:** The 2026-11-20 plan left two CPU reads open before any paradigm could be named: whether train raise integers already sit on a pre-declared menu, and whether the local engine plus the act budget can host a distilled Monte Carlo CFR blueprint. Both were run on the sealed train split. Inner and holdout were hashed and not parsed.
@@ -190,6 +197,8 @@ For every change that affects this competition (especially each `main` push that
 
 | Date | Job / match ids | Files | Used for |
 | --- | --- | --- | --- |
+| 2026-11-23 | Sealed train legal labels. Not a tip. | `traces/2026-11-23_engine_label_correction/` | 3,349 unopened-street and 83 empty-interval faults go to 0. Chips unchanged. All-in log token still differs. No trainer locked. Holdout unparsed. |
+| 2026-11-23 | Sealed train menu and engine diff. Not a tip. | `traces/2026-11-23_menu_engine_reads/` | Menu 1,087/5,111. Engine chips match; two label faults. No trainer locked. Holdout unparsed. |
 | 2026-11-20 | Job 141877 v3 miss; jobs 141271 and the v1 first fit as prior misses. Not a tip. | `traces/2026-11-20_training_paradigm/` | Strategy note. No trainer locked. Bars unchanged. v3 is a miss. Holdout unopened. |
 | 2026-11-09 04:47 HKT | MAIN v10 49 jobs `12:40Z`–`20:40Z`; TEST sample `7e842507-e44e-46d4-8114-edba82de9fe2` | `traces/2026-11-09_04hkt_readonly.json` | Read-only. MAIN premium folds 0/301 in the 49 and 0/161 across the trailing 24, faults 0. TEST still fold/check, premium folds 7/7. No tip. v11 is not live. |
 | 2026-11-08 20:36 HKT | MAIN v10 27 jobs `08:10Z`–`12:30Z`; TEST sample `27482412-82ee-4404-b14a-5e6bd8411f7e` | `traces/2026-11-08_20hkt_readonly.json` | Read-only. MAIN premium folds 0/158 in the 27 and 0/148 across the trailing 24, faults 0. TEST still fold/check, premium folds 8/9. No tip. v11 is not live. |
