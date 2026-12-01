@@ -34,13 +34,22 @@ mkdir -p runs/slurm
 export PYTHONUNBUFFERED=1
 
 WEIGHTS="${WEIGHTS:-runs/main1/weights/latest.bin}"
-DATA="${DATA:-docs/tank/traces/2026-11-30_oneshot_official_main}"
-OUT="${OUT:-runs/finetune_official_2026-11-30}"
+DATA="${DATA:-docs/tank/traces/2026-12-01_08hkt}"
+OUT="${OUT:-runs/finetune_official_2026-12-01}"
 EVAL="${EVAL:-1}"
 EXPECT=a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4
 
 python3 -c 'from tank.v10 import VERSION; print("======== VERSION %s official finetune ========" % VERSION)'
 echo "weights=$WEIGHTS data=$DATA out=$OUT eval=$EVAL host=$(hostname) date=$(date -Is) job=${SLURM_JOB_ID:-local}"
+
+python3 -c 'import json,os,sys
+p=os.path.join(sys.argv[1],"manifest.json")
+if os.path.isfile(p):
+    d=json.load(open(p))
+    if d.get("fetch_status")=="blocked":
+        sys.stderr.write((d.get("blocker") or "trace fetch is blocked")+"\n")
+        raise SystemExit(1)
+' "$DATA"
 
 if [[ ! -f "$WEIGHTS" ]]; then
   echo "missing $WEIGHTS" >&2

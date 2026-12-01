@@ -1,0 +1,40 @@
+{
+ "kind": "tank official MAIN daily window",
+ "window_name": "2026-12-01_08hkt",
+ "timezone": "Asia/Hong_Kong",
+ "fetch_status": "blocked",
+ "window_start": "2026-11-30T00:00:00+00:00",
+ "window_start_hkt": "2026-11-30T08:00:00+08:00",
+ "window_end": "2026-12-01T00:00:00+00:00",
+ "window_end_hkt": "2026-12-01T08:00:00+08:00",
+ "window_end_meaning": "requested window [08:00 HKT 30 Nov, 08:00 HKT 1 Dec). Bodies were not downloaded.",
+ "live_main_expected": {
+  "version": 12,
+  "code_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+  "note": "Stated by the 1 Dec collection. This VM did not re-read GET /versions/12 because the MAIN key was rejected before the job list."
+ },
+ "previous_main_code_hash": "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a",
+ "test_code_hash_excluded": "26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a",
+ "collection_report_not_reverified": {
+  "source": "Grok Bot box /workspace/tank-v10-official-traces/2026-12-01_08hkt/, reported in the 1 Dec request. Not checked on this VM.",
+  "triples": 272,
+  "http_failures": 0,
+  "decision_rows": 129317,
+  "v11_matches": 41,
+  "v11_rows": 19667,
+  "v12_matches": 231,
+  "v12_rows": 109650,
+  "v12_places": {"1": 50, "2": 64, "3": 66, "4": 51},
+  "missing_slots": 16,
+  "expected_slots": 288,
+  "replay_bytes_not_for_git": "about 1.1 GB; the trainer does not read replay.json"
+ },
+ "jobs": [],
+ "job_count_included": 0,
+ "match_count_included": 0,
+ "decision_rows_included": 0,
+ "replay_downloaded": false,
+ "secrets_recorded": false,
+ "blocker": "Official MAIN re-fetch stopped. GET https://agx.cool/api/v1/me/competitions with the agx_cool_api_key in this environment returned HTTP 401 invalid_api_key, x-request-id efd6a38e771d4ea5aaec7dba2b1669e4. The attached inventory file was not on this VM, and /workspace/tank-v10-official-traces/2026-12-01_08hkt/ is not mounted here. No trace bodies were invented. The TEST key still returns HTTP 200 and was not used. Recovery: put a valid official MAIN key in agx_cool_api_key and run python3 -m tank.v10.official_fetch --out docs/tank/traces/2026-12-01_08hkt --since 2026-11-30T00:00:00+00:00 --until 2026-12-01T00:00:00+00:00 --window-name 2026-12-01_08hkt --no-replay --save-excluded --inventory <2026-12-01_08hkt_train_inventory.json>. That writes v12 under jobs/ and training/, and v11 under excluded/v11/. Do not commit replay.json.",
+ "match_source": "Not fetched. The command above is authenticated GET /api/v1/jobs?game_id=tank&competition_id=4e549814-238e-529f-a048-6dc71fadd109&mine=true, then GET /api/v1/jobs/{id} and GET /api/v1/jobs/{id}/training.jsonl. Not the public newest-1000 feed. Not score_history. Not game5000 version-rating history."
+}

@@ -22,6 +22,8 @@ from tank.v10.official import (
     MAIN_CODE_HASH,
     TEST_CODE_HASH,
     admission,
+    compare_inventory,
+    corpus_blocker,
     load_matches,
     place_weights,
     split_holdout,
@@ -103,6 +105,36 @@ class Corpus(unittest.TestCase):
         self.assertEqual(why["job-test"], "test_code_hash")
         self.assertEqual(why["job-other"], "source_hash")
 
+    def test_an_excluded_directory_is_not_a_train_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            kept = os.path.join(tmp, "training")
+            hidden = os.path.join(tmp, "excluded", "v11", "training")
+            os.makedirs(kept)
+            os.makedirs(hidden)
+            with open(os.path.join(kept, "job-main_training.jsonl"), "wb") as f:
+                f.write(_export("job-main", MAIN_CODE_HASH))
+            with open(os.path.join(hidden, "job-v11_training.jsonl"), "wb") as f:
+                f.write(_export("job-v11", MAIN_CODE_HASH))
+            included, rejected = load_matches(tmp, MAIN_CODE_HASH)
+        self.assertEqual([m["job_id"] for m in included], ["job-main"])
+        self.assertEqual(rejected, [])
+
+    def test_inventory_checksums_and_a_blocked_manifest(self):
+        report = compare_inventory(
+            [{"id": "a", "training_sha256": "aa", "source_hash": "h", "rows": 2, "place": 1}],
+            [{"id": "a", "training_sha256": "bb", "source_hash": "h", "decision_rows": 2, "place": 1},
+             {"job_id": "b", "training_jsonl_sha256": "cc"}],
+        )
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["missing"], ["b"])
+        self.assertEqual(report["mismatches"][0]["field"], "training_sha256")
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "manifest.json"), "w") as f:
+                json.dump({"fetch_status": "blocked", "blocker": "MAIN key rejected"}, f)
+            self.assertEqual(corpus_blocker(tmp), "MAIN key rejected")
+            os.remove(os.path.join(tmp, "manifest.json"))
+            self.assertIsNone(corpus_blocker(tmp))
+
     def test_shield_and_a_fault_stay_out(self):
         from tank.v10.clones import parse
         self.assertEqual(admission(parse(_export("j", MAIN_CODE_HASH, loadout="shield")), MAIN_CODE_HASH)[1], "loadout_shield")
@@ -180,6 +212,8 @@ class Gates(unittest.TestCase):
         self.assertEqual(cfg["mode"], "argmax")
         self.assertEqual(cfg["weights_sha256"], BASE_SHA256)
         self.assertEqual(cfg["code_hash"], MAIN_CODE_HASH)
+        self.assertEqual(cfg["data"], "docs/tank/traces/2026-12-01_08hkt")
+        self.assertEqual(cfg["run"], "runs/finetune_official_2026-12-01")
         self.assertEqual(cfg["stage"], "finetune")
         place_weights(cfg["place_weight"])
         self.assertNotEqual(cfg["run"], os.path.dirname(os.path.dirname(cfg["weights"])))
@@ -190,6 +224,8 @@ class Gates(unittest.TestCase):
         self.assertIn(". $HOME/anaconda3/etc/profile.d/conda.sh\nconda activate base", text)
         self.assertIn(BASE_SHA256, text)
         self.assertIn("--loadout boost --mode argmax", text)
+        self.assertIn("docs/tank/traces/2026-12-01_08hkt", text)
+        self.assertIn("runs/finetune_official_2026-12-01", text)
         self.assertNotIn("apply-workers", text)
         self.assertNotIn("require-gate", text)
         self.assertNotIn("tank.v10.train", text)

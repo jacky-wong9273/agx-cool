@@ -2,6 +2,14 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-12-01 — daily official window is the fine-tune input (bodies not re-fetched, not submitted)
+
+- **Why:** The train set is the missed daily window 08:00 HKT 30 Nov through 08:00 HKT 1 Dec, version 12 only. The 30 Nov one-shot stays on the branch as a subset.
+- **What changed:** `config.finetune.json` and `finetune.sbatch` now default to `docs/tank/traces/2026-12-01_08hkt` and `runs/finetune_official_2026-12-01`. `official_fetch.py` can pull that window with `--since`, `--until`, `--no-replay`, `--save-excluded`, and `--inventory`. Version 11 is written under `excluded/` and the loader skips that directory and the previous MAIN hash. A manifest with `fetch_status: blocked` stops the sbatch and `finetune.py` before training. `tank/runscript.js` was not edited. No Slurm job was started.
+- **Data-driven results:** Re-fetch did not save a body. `GET /api/v1/me/competitions` with `agx_cool_api_key` returned HTTP 401 `invalid_api_key`, `x-request-id` `efd6a38e771d4ea5aaec7dba2b1669e4`. The inventory file and the box path were not on this VM. The TEST key returned HTTP 200 and was not used to download MAIN jobs. The collection report (not re-verified here) is 272 triples, 231 version-12 matches, 109,650 rows, places 50 / 64 / 66 / 51, and 41 version-11 matches. No label pass of the daily files was run, because the files are not here. `tank/v10/tests/test_finetune.py` covers the inventory check, the excluded directory, and the blocked manifest.
+- **Learning and next path:** Restore a valid official MAIN key and run the fetch command in `docs/tank/traces/2026-12-01_08hkt/what.md`, then the fly commands in `docs/tank/FLY_v10_official_finetune.md`. Do not commit replay.json.
+- **Traces:** `traces/2026-12-01_08hkt/` (`manifest.json`, `why.md`, `what.md`). The one-shot corpus is unchanged.
+
 ### 2026-11-30 — official MAIN traces and a fine-tune of the finished v10 actor (not submitted, not tipped)
 
 - **Why:** Stage 2 finished at iteration 7340, `trained_decisions` 2000107094, weights sha256 `a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4`. That export is live official MAIN version 12, code hash `0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe`, created `2026-11-30T03:22:33.382754+00:00`. The morning of 1 Dec 2026 needs a small update from our own official matches since that tip became effective, on the same GPU job shape as the league run, without replacing the league checkpoint.

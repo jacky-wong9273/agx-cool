@@ -28,6 +28,7 @@ from .official import (
     PREVIOUS_MAIN_CODE_HASH,
     TEST_CODE_HASH,
     admission,
+    compare_inventory,
 )
 
 API = os.environ.get("AGX_API_BASE", "https://agx.cool/api/v1")
@@ -300,18 +301,54 @@ def _record(brief, jbody, jcode, jrid, tbody, tcode, trid, parsed, why, job_url,
                     "sha256": row.get("sha256"),
                     "seat_calls": row.get("seat_calls"),
                 }
-    if why == "ok" and parsed.get("seat") is not None:
-        ranks = (parsed.get("outcome") or {}).get("ranks") or []
-        seat = parsed["seat"]
+    ranks = (parsed.get("outcome") or {}).get("ranks")
+    seat = parsed.get("seat")
+    if isinstance(ranks, list) and isinstance(seat, int) and 0 <= seat < len(ranks) and isinstance(ranks[seat], int):
         record["place"] = ranks[seat] + 1
         record["rank"] = ranks[seat]
-        record["rows"] = len(parsed["rows"])
+        record["rows"] = len(parsed.get("rows") or [])
         record["outcome_faults"] = (parsed.get("outcome") or {}).get("faults")
+    if why == "ok":
         record["included_in_corpus"] = True
     return record
 
 
-def fetch(out: str, code_hash: str) -> dict:
+def _slot_gaps(jobs: list[dict], start: str, end: str) -> list[dict]:
+    """5-minute slots from ``start`` inclusive to ``end`` exclusive with no job created in them."""
+    begin = datetime.fromisoformat(start.replace("Z", "+00:00"))
+    stop = datetime.fromisoformat(end.replace("Z", "+00:00"))
+    moments = []
+    for job in jobs:
+        if job.get("created_at"):
+            moments.append(datetime.fromisoformat(job["created_at"].replace("Z", "+00:00")))
+    gaps = []
+    cursor = begin
+    while cursor < stop:
+        nxt = cursor + timedelta(minutes=5)
+        if not any(cursor <= moment < nxt for moment in moments):
+            gaps.append({
+                "kind": "missing_round",
+                "round_start_at": cursor.isoformat(),
+                "round_start_at_hkt": _hkt(cursor),
+            })
+        cursor = nxt
+    return gaps
+
+
+def _stored_training(out: str, job_id: str) -> tuple[str, str] | None:
+    """Return (job json path, training path) if this id was already written under ``out``."""
+    for base in (out, os.path.join(out, "excluded", "v11"), os.path.join(out, "excluded", "other")):
+        job_file = os.path.join(base, "jobs", f"{job_id}.json")
+        train_file = os.path.join(base, "training", f"{job_id}_training.jsonl")
+        if os.path.isfile(job_file) and os.path.isfile(train_file):
+            return job_file, train_file
+    return None
+
+
+def fetch(out: str, code_hash: str, since: str | None = None, until: str | None = None,
+          replay: bool = True, save_excluded: bool = False,
+          window_name: str = "2026-11-30_oneshot_official_main",
+          inventory_path: str | None = None) -> dict:
     key = _key(KEY_ENVS)
     if not key:
         raise SystemExit("no MAIN key in AGX_COOL_API_KEY or agx_cool_api_key; traces were not invented")
@@ -320,14 +357,21 @@ def fetch(out: str, code_hash: str) -> dict:
     if entry["code_hash"] != code_hash:
         raise SystemExit(f"live MAIN code hash {entry['code_hash']} is not the hash this fetch was asked to keep ({code_hash})")
     test = _test_entry()
-    # Page far enough to see the round that was already assigned when the tip
-    # confirmed (the previous MAIN), then keep only the live hash.
-    oldest = "2026-11-30T03:00:00+00:00"
+    # Page far enough to see the round before the window, then keep the window.
+    oldest = since or "2026-11-30T03:00:00+00:00"
     listed, pages = _pages(key, oldest)
-    window = [row for row in listed if row.get("created_at") and row["created_at"] >= oldest]
+    window = []
+    for row in listed:
+        created = row.get("created_at")
+        if not created or created < oldest:
+            continue
+        if until is not None and created >= until:
+            continue
+        window.append(row)
     os.makedirs(os.path.join(out, "jobs"), exist_ok=True)
     os.makedirs(os.path.join(out, "training"), exist_ok=True)
-    os.makedirs(os.path.join(out, "replay"), exist_ok=True)
+    if replay:
+        os.makedirs(os.path.join(out, "replay"), exist_ok=True)
     jobs = []
     gaps = []
     prior_path = os.path.join(out, "manifest.json")
@@ -354,6 +398,9 @@ def fetch(out: str, code_hash: str) -> dict:
         job_file = os.path.join(out, "jobs", f"{job_id}.json")
         train_file = os.path.join(out, "training", f"{job_id}_training.jsonl")
         replay_file = os.path.join(out, "replay", f"{job_id}_replay.json")
+        stored = _stored_training(out, job_id)
+        if stored:
+            job_file, train_file = stored
         if os.path.isfile(job_file) and os.path.isfile(train_file):
             jbody = open(job_file, "rb").read()
             tbody = open(train_file, "rb").read()
@@ -409,19 +456,23 @@ def fetch(out: str, code_hash: str) -> dict:
             record["rows"] = len(parsed["rows"])
             record["outcome_faults"] = (parsed.get("outcome") or {}).get("faults")
             record["included_in_corpus"] = True
+            record["stored_at"] = "training"
             _write(os.path.join(out, "jobs", f"{job_id}.json"), jbody)
             _write(os.path.join(out, "training", f"{job_id}_training.jsonl"), tbody)
-            rcode, rrid, rbody = _get(replay_url, None, "application/json")
-            record["replay_http"] = rcode
-            record["replay_x_request_id"] = rrid
-            record["replay_authenticated"] = False
-            if rcode == 200 and rbody:
-                record["replay_sha256"] = _sha(rbody)
-                record["replay_bytes"] = len(rbody)
-                _write(os.path.join(out, "replay", f"{job_id}_replay.json"), rbody)
+            if replay:
+                rcode, rrid, rbody = _get(replay_url, None, "application/json")
+                record["replay_http"] = rcode
+                record["replay_x_request_id"] = rrid
+                record["replay_authenticated"] = False
+                if rcode == 200 and rbody:
+                    record["replay_sha256"] = _sha(rbody)
+                    record["replay_bytes"] = len(rbody)
+                    _write(os.path.join(out, "replay", f"{job_id}_replay.json"), rbody)
+                else:
+                    gaps.append({"kind": "replay_http", "id": job_id, "http": rcode})
+                time.sleep(0.05)
             else:
-                gaps.append({"kind": "replay_http", "id": job_id, "http": rcode})
-            time.sleep(0.05)
+                record["replay_downloaded"] = False
         else:
             if why == "test_period":
                 kind = "test_period"
@@ -442,6 +493,13 @@ def fetch(out: str, code_hash: str) -> dict:
                 "training_sha256": record.get("training_sha256"),
                 "opponents": record["opponents"],
             })
+            if save_excluded and tcode == 200 and jbody:
+                folder = "v11" if source == PREVIOUS_MAIN_CODE_HASH else "other"
+                dest = os.path.join(out, "excluded", folder)
+                record["stored_at"] = f"excluded/{folder}"
+                record["replay_downloaded"] = False
+                _write(os.path.join(dest, "jobs", f"{job_id}.json"), jbody)
+                _write(os.path.join(dest, "training", f"{job_id}_training.jsonl"), tbody)
         jobs.append(record)
         if (index + 1) % 10 == 0:
             print(f"fetched {index + 1}/{len(window)}", flush=True)
@@ -454,11 +512,18 @@ def fetch(out: str, code_hash: str) -> dict:
         window_end = collected_at.isoformat()
     # Missing rounds are slots between the first and last included job.
     # A round that has not closed by collection time is not called missing.
-    gaps.extend(_round_gaps(kept, window_start, window_end))
+    if until:
+        gaps.extend(_slot_gaps(jobs, oldest, until))
+        window_start = oldest
+        window_end = until
+    else:
+        # Missing rounds are slots between the first and last included job.
+        # A round that has not closed by collection time is not called missing.
+        gaps.extend(_round_gaps(kept, window_start, window_end))
     finished = _now()
     manifest = {
-        "kind": "tank official MAIN one-shot traces",
-        "window_name": "2026-11-30_oneshot_official_main",
+        "kind": "tank official MAIN daily window" if until else "tank official MAIN one-shot traces",
+        "window_name": window_name,
         "timezone": "Asia/Hong_Kong",
         "collected_at": collected_at.isoformat(),
         "collected_at_hkt": _hkt(collected_at),
@@ -468,7 +533,10 @@ def fetch(out: str, code_hash: str) -> dict:
         "window_start_hkt": _hkt(window_start) if window_start else None,
         "window_end": window_end,
         "window_end_hkt": _hkt(window_end) if window_end else None,
-        "window_end_meaning": "created_at of the last included job; collection continued through collected_at",
+        "window_end_meaning": (
+            "requested window [since, until); included_in_corpus is the live MAIN hash only"
+            if until else "created_at of the last included job; collection continued through collected_at"
+        ),
         "live_main": entry,
         "test_entry": test,
         "previous_main_code_hash": PREVIOUS_MAIN_CODE_HASH,
@@ -476,8 +544,9 @@ def fetch(out: str, code_hash: str) -> dict:
             "Authenticated GET /api/v1/jobs?game_id=tank&competition_id="
             f"{TANK}&mine=true&limit=100&include_total=true, then GET /api/v1/jobs/{{id}} "
             "and GET /api/v1/jobs/{{id}}/training.jsonl with the official MAIN key. "
-            "GET /api/v1/jobs/{{id}}/replay.json was fetched with no key. "
-            "Not the public newest-1000 feed. Not score_history. Not game5000 version-rating history."
+            + ("GET /api/v1/jobs/{{id}}/replay.json was fetched with no key. "
+               if replay else "Replay was not downloaded; the trainer does not read it. ")
+            + "Not the public newest-1000 feed. Not score_history. Not game5000 version-rating history."
         ),
         "list_pages": pages,
         "job_count_listed_in_lower_bound": len(window),
@@ -491,7 +560,14 @@ def fetch(out: str, code_hash: str) -> dict:
         "gaps": gaps,
         "secrets_recorded": False,
     }
+    if inventory_path:
+        with open(inventory_path) as f:
+            inventory = json.load(f)
+        manifest["inventory_check"] = compare_inventory(jobs, inventory)
+        manifest["inventory_file"] = os.path.basename(inventory_path)
     _write(os.path.join(out, "manifest.json"), (json.dumps(manifest, indent=1) + "\n").encode())
+    if inventory_path and not manifest["inventory_check"]["ok"]:
+        raise SystemExit("downloaded traces do not match the inventory; see manifest inventory_check")
     print(json.dumps({
         "included": len(kept),
         "listed": len(window),
@@ -509,8 +585,16 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default="docs/tank/traces/2026-11-30_oneshot_official_main")
     ap.add_argument("--code-hash", default=MAIN_CODE_HASH)
+    ap.add_argument("--since", help="include jobs created at or after this time")
+    ap.add_argument("--until", help="include jobs created before this time")
+    ap.add_argument("--window-name", default="2026-11-30_oneshot_official_main")
+    ap.add_argument("--no-replay", action="store_true")
+    ap.add_argument("--save-excluded", action="store_true",
+                    help="write bodies that are not the live MAIN train set under excluded/")
+    ap.add_argument("--inventory", help="train inventory json; sha256 and row counts are checked after download")
     args = ap.parse_args(argv)
-    fetch(args.out, args.code_hash)
+    fetch(args.out, args.code_hash, since=args.since, until=args.until, replay=not args.no_replay,
+          save_excluded=args.save_excluded, window_name=args.window_name, inventory_path=args.inventory)
 
 
 if __name__ == "__main__":

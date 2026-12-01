@@ -287,7 +287,7 @@ A small update of the finished league actor on our own official MAIN `training.j
 cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
 ```
 
-The checkpoint stays `runs/main1/weights/latest.bin`. The output is `runs/finetune_official_2026-11-30/`. Loadout is boost and the export mode is argmax. Seat bars stay 5.0s / 50.0 ms / 1.0s.
+The checkpoint stays `runs/main1/weights/latest.bin`. The train set is `docs/tank/traces/2026-12-01_08hkt` (live MAIN version 12). The output is `runs/finetune_official_2026-12-01/`. Loadout is boost and the export mode is argmax. Seat bars stay 5.0s / 50.0 ms / 1.0s.
 
 ## Sparring clones (optional, opt-in)
 

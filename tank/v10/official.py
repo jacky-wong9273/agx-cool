@@ -103,6 +103,83 @@ def admission(parsed: dict, code_hash: str, loadout: str = LOADOUT) -> tuple[boo
     return True, "ok"
 
 
+def corpus_blocker(data_dir: str) -> str | None:
+    """A sentence when the directory was scaffolded but the bodies were not fetched."""
+    path = os.path.join(data_dir, "manifest.json")
+    if not os.path.isfile(path):
+        return None
+    with open(path) as f:
+        doc = json.load(f)
+    if doc.get("fetch_status") == "blocked":
+        return doc.get("blocker") or "official trace fetch is blocked"
+    return None
+
+
+def inventory_jobs(doc) -> list[dict]:
+    """Rows of an attached train inventory. Accepts a list or an object with a job list."""
+    if isinstance(doc, list):
+        rows = doc
+    elif isinstance(doc, dict):
+        rows = None
+        for key in ("jobs", "matches", "items"):
+            if isinstance(doc.get(key), list):
+                rows = doc[key]
+                break
+        if rows is None:
+            raise ValueError("inventory has no job list")
+    else:
+        raise ValueError("inventory is not a list or object")
+    return [row for row in rows if isinstance(row, dict)]
+
+
+def _inv_id(row: dict) -> str | None:
+    return row.get("id") or row.get("job_id")
+
+
+def _inv_sha(row: dict) -> str | None:
+    return row.get("training_sha256") or row.get("training_jsonl_sha256") or row.get("sha256")
+
+
+def compare_inventory(downloaded: list[dict], inventory) -> dict:
+    """Checksum and count check of a download against the collection inventory."""
+    want = {}
+    for row in inventory_jobs(inventory):
+        job_id = _inv_id(row)
+        if job_id:
+            want[job_id] = row
+    got = {}
+    for row in downloaded:
+        job_id = _inv_id(row)
+        if job_id:
+            got[job_id] = row
+    missing = sorted(set(want) - set(got))
+    extra = sorted(set(got) - set(want))
+    mismatches = []
+    for job_id, spec in want.items():
+        have = got.get(job_id)
+        if not have:
+            continue
+        checks = {
+            "training_sha256": (_inv_sha(spec), have.get("training_sha256")),
+            "source_hash": (spec.get("source_hash"), have.get("source_hash")),
+            "rows": (spec.get("decision_rows", spec.get("rows")), have.get("rows")),
+            "place": (spec.get("place"), have.get("place")),
+        }
+        for field, (expected, actual) in checks.items():
+            if expected is None or actual is None:
+                continue
+            if expected != actual:
+                mismatches.append({"id": job_id, "field": field, "inventory": expected, "downloaded": actual})
+    return {
+        "inventory_jobs": len(want),
+        "downloaded_jobs": len(got),
+        "missing": missing,
+        "extra": extra,
+        "mismatches": mismatches,
+        "ok": not missing and not extra and not mismatches,
+    }
+
+
 def training_paths(data_dir: str) -> list[str]:
     """``*_training.jsonl`` files under ``data_dir``, excluding an ``excluded`` directory."""
     found = glob.glob(os.path.join(data_dir, "**", "*_training.jsonl"), recursive=True)

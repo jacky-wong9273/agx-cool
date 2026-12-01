@@ -1,6 +1,8 @@
 # tank traces
 
-`2026-11-30_oneshot_official_main/` is the one-shot official MAIN corpus for the v10 fine-tune: raw job records, own-seat `training.jsonl`, public `replay.json`, and `manifest.json`. It is the live version-12 window only. TEST traces are not in that directory. How to train on it is `docs/tank/FLY_v10_official_finetune.md`.
+`2026-12-01_08hkt/` is the fine-tune train set: official MAIN from 08:00 HKT 30 Nov through 08:00 HKT 1 Dec. Version 12 is the update. Version 11 belongs under `excluded/v11/`. The directory on this branch is a blocked scaffold until a valid MAIN key can re-fetch the bodies. How to fly is `docs/tank/FLY_v10_official_finetune.md`.
+
+`2026-11-30_oneshot_official_main/` is the earlier one-shot of the same version-12 tip. It stays on the branch and is not the sbatch default.
 
 `main` does not store match dumps. Training and match data live on the revision’s train branch, inside that version’s folder. This one-shot directory is on the unmerged fine-tune branch because that branch is the data the morning job reads.
 

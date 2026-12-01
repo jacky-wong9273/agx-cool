@@ -33,7 +33,7 @@ from . import VERSION
 from .export import FORBIDDEN, LIMITS
 from .fit import NOT_SAID, coverage
 from .model import Actor
-from .official import LOADOUT, load_matches, place_weights, split_holdout
+from .official import LOADOUT, corpus_blocker, load_matches, place_weights, split_holdout
 from .spec import AGENT_JS, REPO, load
 
 BASE_SHA256 = "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4"
@@ -237,6 +237,9 @@ def run(cfg: dict, weights: str, data: str, out: str) -> dict:
         raise SystemExit("kl_coef must stay positive: this is not a pure behaviour clone")
     if cfg["rollout"]["workers"] != 4:
         raise SystemExit("rollout.workers is pinned at 4 for this farm (cpus-per-task 4, no bench winner in tree)")
+    blocked = corpus_blocker(data)
+    if blocked:
+        raise SystemExit(blocked)
     matches, rejected = load_matches(data, cfg["code_hash"], cfg.get("loadout", LOADOUT))
     if not matches:
         raise SystemExit(f"no official MAIN matches in {data}; rejected {len(rejected)}")

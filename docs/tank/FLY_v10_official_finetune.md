@@ -1,6 +1,8 @@
-# Fly the official-MAIN fine-tune (1 Dec 2026 morning, Asia/Hong_Kong)
+# Fly the official-MAIN fine-tune
 
-This job fine-tunes the finished tank-v10.0 league actor on our own official MAIN traces from 30 Nov 2026. It does not tip, does not post, and does not write `tank/runscript.js`. It does not start the league and it does not overwrite `runs/main1`.
+This job fine-tunes the finished tank-v10.0 league actor on our own official MAIN version-12 traces from 08:00 HKT 30 Nov 2026 through 08:00 HKT 1 Dec 2026. It does not tip, does not post, and does not write `tank/runscript.js`. It does not start the league and it does not overwrite `runs/main1`.
+
+The train directory is `docs/tank/traces/2026-12-01_08hkt/`. The output directory is `runs/finetune_official_2026-12-01/`. The 30 Nov one-shot under `docs/tank/traces/2026-11-30_oneshot_official_main/` stays on the branch and is not the default.
 
 Live official MAIN, verified from `GET /api/v1/me/competitions` and `GET /api/v1/me/competitions/{tank}/versions/12` on 30 Nov 2026:
 
@@ -9,9 +11,28 @@ Live official MAIN, verified from `GET /api/v1/me/competitions` and `GET /api/v1
 - source 487860 bytes, loadout boost, mode argmax
 - created `2026-11-30T03:22:33.382754+00:00` (11:22:33 HKT)
 
-The version GET does not re-serve `request_id` or `effective`. The confirm that created this `created_at` and this code hash is request `07641e74-cd08-59fa-a730-f0e4c13abcd9`, effective `next_round`, target round `2026-11-30T03:25:00Z` (11:25 HKT). The corpus window is the mine=true jobs whose training `source_hash` is the live hash.
+The version GET does not re-serve `request_id` or `effective`. The confirm that created this `created_at` and this code hash is request `07641e74-cd08-59fa-a730-f0e4c13abcd9`, effective `next_round`, target round `2026-11-30T03:25:00Z` (11:25 HKT).
 
-On this branch, that window is 77 matches, 37,303 decision rows, from `2026-11-30T11:25:18+08:00` through `2026-11-30T18:05:06+08:00`. Places are 17 / 25 / 21 / 14. A label pass of every training file succeeded: 0 unsayable rows, 31,534 rows with a positive place weight, 5,769 fourth-place rows stored at weight 0. Counts, checksums, request ids, and the one missing stretch (14:20–14:35 HKT) are in `docs/tank/traces/2026-11-30_oneshot_official_main/manifest.json`. The raw job, `training.jsonl`, and public `replay.json` files are in that directory. The trainer reads `training.jsonl` only.
+## Train set status
+
+The daily directory on this branch does not yet hold the bodies. A re-fetch on 1 Dec 2026 stopped at `GET /api/v1/me/competitions` HTTP 401 `invalid_api_key` (`x-request-id` `efd6a38e771d4ea5aaec7dba2b1669e4`) for `agx_cool_api_key`. The inventory file was not on this VM. `sbatch tank/v10/finetune.sbatch` exits on `manifest.json` `fetch_status: blocked` before it trains.
+
+The collection report, not re-checked here, is 272 triples, 231 version-12 matches, 109,650 rows, places 50 / 64 / 66 / 51, and 41 version-11 matches kept out of the update. Fill the directory, then fly:
+
+```bash
+python3 -m tank.v10.official_fetch \
+  --out docs/tank/traces/2026-12-01_08hkt \
+  --since 2026-11-30T00:00:00+00:00 \
+  --until 2026-12-01T00:00:00+00:00 \
+  --window-name 2026-12-01_08hkt \
+  --no-replay \
+  --save-excluded \
+  --inventory /path/to/2026-12-01_08hkt_train_inventory.json
+```
+
+Version 12 training files go in `training/`. Version 11 goes in `excluded/v11/`. Do not commit replay.json. After a successful fetch, `manifest.json` no longer says `blocked`, and the sbatch proceeds. The trainer then labels the v12 files and records unsayable, positive-weight, and zero-weight counts in `finetune.json`.
+
+The one-shot label pass (77 matches, 0 unsayable, 31,534 positive-weight rows) still describes only `2026-11-30_oneshot_official_main`. It is not the daily label pass.
 
 Official TEST was still the iteration-1100 observe export, code hash `26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a`. Those traces are not in this directory.
 
@@ -35,7 +56,7 @@ git checkout cursor/tank-v10-official-finetune-8544
 sha256sum runs/main1/weights/latest.bin
 ```
 
-The checksum must be `a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4`. Leave that file where it is. The job writes `runs/finetune_official_2026-11-30/` and does not resume into `runs/main1`.
+The checksum must be `a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4`. Leave that file where it is. The job writes `runs/finetune_official_2026-12-01/` and does not resume into `runs/main1`.
 
 ## Launch
 
@@ -53,11 +74,11 @@ The script asks for 4 hours. Inside the trainer, `max_hours` is 2. `EVAL=1` (the
 
 ```bash
 python3 -m tank.v10.evaluate \
-  --candidate v10:runs/finetune_official_2026-11-30/weights/latest.bin:boost:argmax \
+  --candidate v10:runs/finetune_official_2026-12-01/weights/latest.bin:boost:argmax \
   --reference js:tank/scripted/candidates/sc45.js \
   --split validation --allow-validation --seeds 1200 \
   --pool calibration --workers 4 \
-  --out runs/finetune_official_2026-11-30/val_boost.json
+  --out runs/finetune_official_2026-12-01/val_boost.json
 ```
 
 `EVAL=0 sbatch tank/v10/finetune.sbatch` trains and skips the export.
