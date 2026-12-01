@@ -1,0 +1,203 @@
+{
+ "suite": "tank/v10/tests",
+ "python": "3.12.3",
+ "seconds": 34.26,
+ "tests": 47,
+ "counts": {
+  "pass": 47,
+  "fail": 0,
+  "error": 0,
+  "skip": 0
+ },
+ "ok": true,
+ "results": [
+  {
+   "test": "test_frontend.Frame.test_argmax_play_is_a_function_of_the_observations",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_frontend.Frame.test_exported_file_matches_the_training_front_end_and_survives_malformed_input",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_frontend.Frame.test_first_packet_carries_the_loadout_and_later_ones_do_not",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_frontend.Frame.test_one_crew_and_one_hull_command_alternate",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_frontend.Frame.test_turning_the_arena_turns_the_answer",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_frontend.Frame.test_wrong_weight_count_is_refused",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_frontend.OfficialObservations.test_every_official_observation_gets_a_legal_packet",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_frontend.Play.test_a_seeded_agent_is_reproducible_and_seeds_matter",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_frontend.Play.test_features_stay_in_a_bounded_range",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_frontend.Play.test_matches_finish_without_exceptions_or_packet_faults",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_frontend.Play.test_records_are_well_formed",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_frontend.Play.test_sampling_follows_the_recorded_probabilities",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_frontend.Play.test_the_canonical_frame_makes_the_four_spawns_look_alike",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_frontend.Play.test_the_masks_leave_only_rejections_no_seat_can_foresee",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_frontend.Play.test_torch_reproduces_the_log_probability_computed_in_javascript",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_frontend.Spec.test_blob_round_trip",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_frontend.Spec.test_parameter_count_and_record_width_follow_from_the_sizes",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_frontend.Spec.test_spec_json_is_what_agent_js_declares",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_learn.CriticState.test_critic_and_actor_use_the_same_frame",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_learn.CriticState.test_critic_starts_at_the_potential_and_learns_a_target",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_learn.CriticState.test_every_seat_starts_in_the_same_canonical_cell",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_learn.CriticState.test_one_update_moves_both_networks_and_reports_finite_numbers",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_learn.CriticState.test_rows_carry_the_final_result_of_their_seat",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_learn.CriticState.test_the_policy_gradient_raises_the_probability_of_rewarded_actions",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_learn.Returns.test_gae_decays_per_tick_not_per_decision",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_learn.Returns.test_gae_with_lambda_one_is_the_final_utility_minus_the_value",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_learn.Returns.test_gae_with_lambda_zero_is_the_one_step_difference",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_learn.Returns.test_potential_is_zero_sum_bounded_and_ordered_by_points",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_learn.Returns.test_utility_is_the_pairwise_place_score",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Configs.test_shipped_configs_are_complete_and_train_on_the_train_stream",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Leagues.test_hard_snapshots_are_drawn_more_often_and_the_pool_is_bounded",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Leagues.test_holdout_opponents_are_refused_and_never_drawn",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Leagues.test_results_update_only_the_snapshots_at_the_table",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Leagues.test_tables_have_four_seats_a_learner_and_the_configured_mix",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Leagues.test_without_snapshots_past_tables_fall_back_to_self_play",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Splits.test_holdouts_are_not_anchors",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Splits.test_lock_matches_the_working_tree",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Splits.test_official_replay_seeds_are_outside_every_stream",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Splits.test_streams_are_disjoint_and_seeds_map_back",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Splits.test_streams_are_registered_and_collide_with_no_earlier_base",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Training.test_a_run_with_worker_processes_is_reproducible",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Training.test_a_second_run_with_the_same_seed_gives_the_same_weights",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Training.test_evaluation_guards",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Training.test_paired_evaluation_is_seat_balanced_and_reads_untrained_as_untrained",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Training.test_resume_continues_the_counters",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Training.test_run_files_say_what_was_trained",
+   "outcome": "pass"
+  },
+  {
+   "test": "test_pipeline.Training.test_training_used_only_smoke_seeds_and_changed_the_weights",
+   "outcome": "pass"
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "exact_hits": [],
+ "best": {
+  "042440ae": [
+   0.5513,
+   [
+    "tank-v3-map:{seed}:{a}:{n}",
+    "rowmajor_all",
+    "False",
+    "False"
+   ],
+   6
+  ],
+  "3be57eab": [
+   0.4615,
+   [
+    "tank-v3-map:{seed}:{a}",
+    "colmajor_all",
+    "False",
+    "True"
+   ],
+   0
+  ],
+  "5f5aaa58": [
+   0.4744,
+   [
+    "tank-v3-map:{seed}:{n}:{a}",
+    "quad_y_x",
+    "True",
+    "True"
+   ],
+   1
+  ],
+  "6ce239f9": [
+   0.5641,
+   [
+    "int(seed+a)",
+    "colmajor_all",
+    "False",
+    "True"
+   ],
+   0
+  ]
+ }
+}

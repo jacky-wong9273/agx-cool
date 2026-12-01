@@ -1,0 +1,48 @@
+{
+ "kind": "tank v10 preflight on the review VM, no waivers",
+ "probe_config": {
+  "preflight": "/tmp/w/fin/pf_probe/preflight.json",
+  "stage": "probe",
+  "passed": false,
+  "checks": {
+   "config": true,
+   "split_lock": true,
+   "simulator": true,
+   "front_end": true,
+   "export": true,
+   "environment": false,
+   "bench": false,
+   "gates": false
+  },
+  "waived": {},
+  "problems": [
+   "environment: no CUDA device: stage probe is sized for one RTX 4080 (a CPU run would take months)",
+   "environment: rollout.workers 12 exceeds the 4 CPUs of this host",
+   "bench: no bench.json from this host: python3 -m tank.v10.bench --out bench.json",
+   "gates: gate stage1_capacity is missing: python3 -m tank.v10.probe --run <dir>, then --gate <dir>/probe.json"
+  ]
+ },
+ "main_config_with_capacity_gate_only": {
+  "preflight": "/tmp/w/fin/pf_main/preflight.json",
+  "stage": "main",
+  "passed": false,
+  "checks": {
+   "config": true,
+   "split_lock": true,
+   "simulator": true,
+   "front_end": true,
+   "export": true,
+   "environment": false,
+   "bench": false,
+   "gates": false
+  },
+  "waived": {},
+  "problems": [
+   "environment: no CUDA device: stage main is sized for one RTX 4080 (a CPU run would take months)",
+   "environment: rollout.workers 12 exceeds the 4 CPUs of this host",
+   "bench: no bench.json from this host: python3 -m tank.v10.bench --out bench.json",
+   "gates: gate stage1_learning is missing: python3 -m tank.v10.evaluate --gate stage1_learning --run <probe run> ..., then --gate <out>"
+  ]
+ },
+ "admitted": false
+}

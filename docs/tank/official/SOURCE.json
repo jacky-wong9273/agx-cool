@@ -1,0 +1,161 @@
+{
+ "what": "Official AGX tank documentation, copied unmodified. The page https://agx.cool/#/docs/tank is a hash-routed single-page app; it loads the markdown files below. The older static paths /docs/agent/tank.en.md and /docs/schema/*.json answer 301 to the app; the two JSON schemas are embedded in the markdown. The two files beside this one are the revision the simulator was built from (retrieved 2026-11-13T06:58:34Z). The page changed later the same day; that revision is kept unmodified in 2026-11-13_1042Z/ and is described under later_revision.",
+ "requested_page": "https://agx.cool/#/docs/tank?section=13-building-a-simulator-distillation-and-rl",
+ "retrieved_at": "2026-11-13T06:58:34Z",
+ "rechecked_at": "2026-11-13T07:40:28Z",
+ "recheck": "HEAD https://agx.cool/docs/tank.en.md returned the same etag and last-modified",
+ "rechecks": [
+  {
+   "at": "2026-11-13T07:40:28Z",
+   "how": "HEAD",
+   "result": "same etag and last-modified"
+  },
+  {
+   "at": "2026-11-13T09:24:51Z",
+   "how": "GET https://agx.cool/docs/tank.en.md (58,252 bytes) and, at 09:24:53Z, https://agx.cool/docs/tank.zh.md (54,133 bytes)",
+   "result": "both sha256 equal to the stored copies; last-modified unchanged (Wed, 11 Nov 2026 08:25:49 GMT)",
+   "by": "follow-up to PR #213; sections 9, 10 and 13 were re-read for budgets, forfeits, win-rate credit and the simulator guide"
+  },
+  {
+   "at": "2026-11-13T10:42:55Z",
+   "how": "GET https://agx.cool/docs/tank.en.md and tank.zh.md",
+   "result": "DIFFERENT: 54,343 and 50,892 bytes, last-modified Fri, 13 Nov 2026 03:38:23 GMT. The copies are in 2026-11-13_1042Z/; see later_revision."
+  },
+  {
+   "at": "2026-11-13T11:56:10Z",
+   "how": "GET https://agx.cool/docs/tank.en.md (11:56:10Z), tank.zh.md (11:56:15Z), common.en.md (11:56:21Z) and common.zh.md (11:56:27Z)",
+   "result": "sha256 unchanged from the copies retrieved at 10:42:55Z–10:44:34Z and stored in 2026-11-13_1042Z/. tank.en 776145075dba4d2ddbd7883ff0eddb5868fc081f3756b4ed45e19e00b8253d71 (54343 bytes), tank.zh 1b3c4965e12d1d0fbfbf28554e0dd31ee52305ffc44eccad09f573e2cb59d6f8 (50892), common.en bcd24733bf6f900eba61e25801106b42c881165691438388caca3eaf23a6df15 (13722), common.zh d78594b8f4a304f761c76466d27b98354ec550df2530881186cc1f0075963aef (11629). last-modified still Fri, 13 Nov 2026 03:38:23 GMT. This fetch's x-request-id: tank.en 8508a69c2dd54b4c845e589250066467, tank.zh b14c95f28c6f4c0b87e9b8e35f9e401b, common.en a93612e748f3411abe9c9e502a9c41ed, common.zh 171aa2dfd0444d228f5622ef464becb4.",
+   "by": "reconstruction of the uncommitted follow-up; section 13 is still Strategy development and sections 1 to 12 are still byte-identical to the 06:58:34Z copy"
+  }
+ ],
+ "files": {
+  "tank.en.md": {
+   "url": "https://agx.cool/docs/tank.en.md",
+   "bytes": 58252,
+   "sha256": "805bba04174df390bc8cc67ad4d37dde871c354394c48c286c26148c41052c3b",
+   "etag": "W/\"805bba04174df390bc8cc67ad4d37dde\"",
+   "last_modified": "Wed, 11 Nov 2026 08:25:49 GMT",
+   "x_request_id": "74ae4ba234344635b797f8db74bfd0aa",
+   "lines": 1130
+  },
+  "tank.zh.md": {
+   "url": "https://agx.cool/docs/tank.zh.md",
+   "bytes": 54133,
+   "sha256": "4a82ee5ffd7812d60c0cb37ae040b0ea110e495011edcdb36a4e677d47756f01",
+   "etag": "W/\"4a82ee5ffd7812d60c0cb37ae040b0ea\"",
+   "last_modified": "Wed, 11 Nov 2026 08:25:49 GMT",
+   "x_request_id": "21f22d39978f426b99834da1854562a3"
+  }
+ },
+ "not_copied": {
+  "index.json": {
+   "url": "https://agx.cool/docs/index.json",
+   "bytes": 4969,
+   "sha256": "f1ff919cd8023a3d6b95064a682ce5e91badc5ac750734a54c280bc5f6fd13a3"
+  },
+  "start.en.md": {
+   "url": "https://agx.cool/docs/start.en.md",
+   "bytes": 2821,
+   "sha256": "ef234c05a388a291c47e89b30c7838c48542e119d34818796c209101dec685d7"
+  }
+ },
+ "sections": [
+  "Run your first entry",
+  "1 Overview",
+  "2 Match flow",
+  "3 Rules in detail",
+  "4 Constants",
+  "5 Map and field",
+  "6 Observation",
+  "7 Action",
+  "8 Runtime",
+  "9 Time and resource limits",
+  "10 Scoring and ranking",
+  "11 Example strategy",
+  "12 Submission",
+  "13 Building a simulator, distillation and RL",
+  "14 FAQ"
+ ],
+ "engine_revision": "The text does not name an engine revision. Replays of 2026-10-16 carry simulation_version rsi-tank-3.0 and rules_version rsi-tank-3.1.",
+ "later_revision": {
+  "directory": "2026-11-13_1042Z",
+  "files": {
+   "tank.en.md": {
+    "url": "https://agx.cool/docs/tank.en.md",
+    "retrieved_at": "2026-11-13T10:42:55Z",
+    "bytes": 54343,
+    "sha256": "776145075dba4d2ddbd7883ff0eddb5868fc081f3756b4ed45e19e00b8253d71",
+    "etag": "W/\"776145075dba4d2ddbd7883ff0eddb58\"",
+    "last_modified": "Fri, 13 Nov 2026 03:38:23 GMT",
+    "x_request_id": "4b0884e3655c46c8b5d606578c29a5ec"
+   },
+   "tank.zh.md": {
+    "url": "https://agx.cool/docs/tank.zh.md",
+    "retrieved_at": "2026-11-13T10:42:59Z",
+    "bytes": 50892,
+    "sha256": "1b3c4965e12d1d0fbfbf28554e0dd31ee52305ffc44eccad09f573e2cb59d6f8",
+    "etag": "W/\"1b3c4965e12d1d0fbfbf28554e0dd31e\"",
+    "last_modified": "Fri, 13 Nov 2026 03:38:23 GMT",
+    "x_request_id": "54c80495cdd849ad8e068835a4088437"
+   },
+   "common.en.md": {
+    "url": "https://agx.cool/docs/common.en.md",
+    "retrieved_at": "2026-11-13T10:43:39Z",
+    "bytes": 13722,
+    "sha256": "bcd24733bf6f900eba61e25801106b42c881165691438388caca3eaf23a6df15",
+    "etag": "W/\"bcd24733bf6f900eba61e25801106b42\"",
+    "last_modified": "Fri, 13 Nov 2026 03:38:23 GMT",
+    "x_request_id": "648165bf480a412995633392bc83f248"
+   },
+   "common.zh.md": {
+    "url": "https://agx.cool/docs/common.zh.md",
+    "retrieved_at": "2026-11-13T10:44:34Z",
+    "bytes": 11629,
+    "sha256": "d78594b8f4a304f761c76466d27b98354ec550df2530881186cc1f0075963aef",
+    "etag": "W/\"d78594b8f4a304f761c76466d27b9835\"",
+    "last_modified": "Fri, 13 Nov 2026 03:38:23 GMT",
+    "x_request_id": "613199b5264c4c9aac77f6f2968422d4"
+   }
+  },
+  "note_on_time": "The server's last-modified is 03:38:23 GMT, yet a GET at 09:24:51Z still returned the earlier bytes (same sha256). The change therefore reached this client between 09:24:51Z and 10:42:55Z; when it was published is not known from here.",
+  "diff_against_stored_revision": {
+   "sections_1_to_12": "byte-identical in the English file (diff touches lines 1093 to 1115 and FAQ item 10 only)",
+   "section_13": "'13. Building a simulator, distillation and RL' (headings 'Reproducing the state machine' and 'Training data and iteration') is replaced by '13. Strategy development' (heading 'Match logs and replays'). The new text reads: 'The platform does not provide a simulator or SDK. The platform runs official matches and evaluations only. Design and improve your strategy using the rules and your own match logs and replays.'",
+   "removed_sentences_that_matter": [
+    "the step-by-step simulator guide (build order, movement progress, shell front and back cell formulas, bomb, damage, respawn and timer details, conformance advice)",
+    "'Seat s starts at spawn index (s + seed % 4) % 4, with hull (1 + spawn_index) % 4 and turret (3 + 2 * spawn_index) % 8'",
+    "'After a match ends, JSONL (training.jsonl) for any seat may be exported for opponent research, subject to account rate limits'"
+   ],
+   "new_sentences_that_matter": [
+    "'These exports contain the real observations and actions of an authorized seat.'",
+    "FAQ 10 is now 'How do I improve my strategy? Use the rules and your own match logs and replays to locate problems.' (was 'How should I validate a simulator? ...')"
+   ],
+   "still_on_the_page": [
+    "S1: 'A simulator should treat the match as a deterministic state machine: queue consumption, visibility, collision and same-tick damage must match'",
+    "S1: 'A participant may feed observations directly to its own simulator or align them with its own training' data",
+    "S9: 'byte values are shown so a simulator can reproduce the guards'",
+    "S2 tick order, S3 shell, bomb, respawn and damage rules, S5 map stream 'tank-v3-map:<seed>:<size>' and supply stream 'tank-v3:<seed>'"
+   ],
+   "requested_anchor": "The anchor 13-building-a-simulator-distillation-and-rl named in the request no longer exists on the page."
+  },
+  "api_reference": "common.en.md is the page the tank text links to as 'API reference'. It was not copied in the first round. It states, among others: QuickJS contexts per seat; 'CPU time under load on a shared machine may be about 1.5 times its idle-machine value'; Tank limits init 2 s, one decision 200 ms, JS heap 128 MiB, source 4 MiB, seat CPU 10 s, match wall 160 s, 4,800 calls; 1 MiB JS stack, 1 MiB observation ceiling, 64 KiB action ceiling; upload validation is a seed-0 initialization and one real opening decision; Math.random is a reproducible seat-local stream; k seats tied for first each get 1/k win credit; an own-seat export returns authorized data and 'other seats return a public projection without source or account identity'.",
+  "effect_here": "No rule changed, so the engine is unchanged. tank/sim/ledger.json marks, for every rule that cites section 13, whether the present page still states it (text_now). What the change means for the project's permission to simulate, distil or study other seats is not something this repository can decide; it is reported to Jacky."
+ },
+ "sections_later_revision": [
+  "Run your first entry",
+  "1 Overview",
+  "2 Match flow",
+  "3 Rules in detail",
+  "4 Constants",
+  "5 Map and field",
+  "6 Observation",
+  "7 Action",
+  "8 Runtime",
+  "9 Time and resource limits",
+  "10 Scoring and ranking",
+  "11 Example strategy",
+  "12 Submission",
+  "13 Strategy development",
+  "14 FAQ"
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "about": "Small outcome-weighted fine-tune of the finished tank-v10.0 league actor on our own official MAIN v12 traces from the 08:00 HKT 30 Nov through 08:00 HKT 1 Dec window. v11 files under excluded/ are not training data. Supplements runs/main1. Does not replace it and does not start a league. rollout.workers is the label-process count, pinned at 4 because the farm --cpus-per-task is 4 and this tree has no bench.json that names a different winner within that cap. config.json's 12 is the pre-bench league initial and is not used here. Seat bars are the documented limits; this file does not change them.",
+ "version": "tank-v10.0",
+ "stage": "finetune",
+ "seed": 1,
+ "device": "auto",
+ "seed_stream": "official_main",
+ "loadout": "boost",
+ "mode": "argmax",
+ "weights": "runs/main1/weights/latest.bin",
+ "weights_sha256": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4",
+ "base_trained_decisions": 2000107094,
+ "data": "docs/tank/traces/2026-12-01_08hkt",
+ "code_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+ "run": "runs/finetune_official_2026-12-01",
+ "rollout": {"workers": 4},
+ "place_weight": {"1": 1.0, "2": 0.35, "3": 0.05, "4": 0.0},
+ "holdout_share": 0.2,
+ "holdout_nll_rise": 0.05,
+ "update": {
+  "epochs": 4,
+  "minibatch": 1024,
+  "lr": 3e-5,
+  "kl_coef": 0.8,
+  "kl_target": 0.003,
+  "kl_stop": 1.5,
+  "max_grad_norm": 1.0,
+  "max_hours": 2
+ },
+ "seat_bars": {"seat_cpu_s": 5.0, "call_ms": 50.0, "init_s": 1.0}
+}

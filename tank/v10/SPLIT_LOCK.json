@@ -1,0 +1,102 @@
+{
+ "kind": "tank v10 split lock",
+ "rule": "Committed before any v10 match is used as evidence. Changing a stream, a held-out opponent or a hash after that needs a new lock file under a new name; this one is never rewritten.",
+ "seed_is": "Arena(seed): the source integer itself",
+ "streams": {
+  "train": {
+   "base": 110000000,
+   "seeds": 10000000,
+   "status": "used",
+   "use": "tank v10 training matches (generated maps only); never evidence"
+  },
+  "dev": {
+   "base": 121000000,
+   "seeds": 20000,
+   "status": "exploration",
+   "use": "tank v10 dev split: tuning and stage-1 probes; reusable, never confirmatory"
+  },
+  "validation": {
+   "base": 122000000,
+   "seeds": 20000,
+   "status": "reserved",
+   "use": "tank v10 validation split: checkpoint choice and gate G2; not for tuning"
+  },
+  "test": {
+   "base": 123000000,
+   "seeds": 20000,
+   "status": "reserved_confirmatory",
+   "use": "tank v10 test split: one preregistered run per candidate, in blocks of 2,000 seeds"
+  },
+  "smoke": {
+   "base": 124000000,
+   "seeds": 100000,
+   "status": "exploration",
+   "use": "tank v10 unit tests, smoke runs and benchmarks; never evidence"
+  }
+ },
+ "test_block": 2000,
+ "test_blocks_consumed": [],
+ "maps": "Every split uses maps generated from its own seeds. tank.sim reproduces 30 of 30 official maps from their seeds, so recorded maps are draws of the same generator and are not a separate split. The 30 recorded seeds are outside every stream above.",
+ "anchors": {
+  "controller": {
+   "file": "tank/baselines/controller.js",
+   "sha256": "ffe7ac80c0cddbc457698ac39ac65212f892dcbc2866daa6fa6e60f9bd3ee255"
+  },
+  "rusher": {
+   "file": "tank/baselines/rusher.js",
+   "sha256": "83d9db2562ef579ccbb84e9e813e4fe55cdc906c89ee702a36dfa42e5f1e0843"
+  },
+  "sniper": {
+   "file": "tank/baselines/sniper.js",
+   "sha256": "5d9be8650d6c38806b11ee0dda426552bf0a6775ea719af8d0a98ee71c779e4c"
+  },
+  "v5": {
+   "file": "tank/scripted/bots/v5.js",
+   "sha256": "20c1914c63ead5647cc2fddb1b4077055036f2e8e5d3aec9ee81e45dee365257"
+  },
+  "v6": {
+   "file": "tank/scripted/bots/v6.js",
+   "sha256": "5ad16ec5f35e1f5b61c7f4b2c0a9cfe0a6644ccb8a6f02c9e4266d9b96728e0d"
+  },
+  "v7": {
+   "file": "tank/scripted/bots/v7.js",
+   "sha256": "f3cc65aa0dbbf4b28d515fa241bfc7f93cda75b17bf316ebe2a6690ef8671719"
+  },
+  "hunter": {
+   "file": "tank/scripted/bots/hunter.js",
+   "sha256": "540c209e61756a33a0661e2ca559331bbbdeef5c336a9dea2f9630abb1fbf7b3"
+  },
+  "sc1": {
+   "file": "tank/scripted/candidates/sc1.js",
+   "sha256": "ea180f6d482e90a1346285bf4a630a8d0fe6c829c3edc4c690f1fa00ab82f9bf"
+  },
+  "sc35": {
+   "file": "tank/scripted/candidates/sc35.js",
+   "sha256": "1388f59bc67d266aab8b29d2035a4d1fb99443a371609e688efc6dfa829bdad5"
+  },
+  "sc45": {
+   "file": "tank/scripted/candidates/sc45.js",
+   "sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9"
+  },
+  "sc51": {
+   "file": "tank/scripted/candidates/sc51.js",
+   "sha256": "60632ebb03a05551d06412022a629cc1e3f6b667d641f2257db9f34e68d5dc3f"
+  }
+ },
+ "holdout_opponents": {
+  "ambusher": {
+   "file": "tank/baselines/ambusher.js",
+   "sha256": "992d025eb26b25757c36a25ffc78ed5d977b515e46e0e7978748dc32ed3aec63"
+  },
+  "edge": {
+   "file": "tank/scripted/bots/edge.js",
+   "sha256": "5438510d19637c2c8c6d881648d675964e7cbcec7d8a52d643775e5154c5d9db"
+  }
+ },
+ "holdout_opponents_pending": [
+  "one v10 league agent from an independent training seed (does not exist yet; added by a new lock before test use)",
+  "clones built from exports fetched after this lock (optional; none exist)"
+ ],
+ "top1_rows": "The 12 holdout jobs of the earlier duckduck study have been looked at and count as seen. v10 fits nothing to top-1 rows. A model fitted to such rows later needs a job-level split by a creation-time cutoff after 2026-11-13T00:00:00Z, written into a new lock.",
+ "agent_js_note": "agent.js and the simulator may change while v10 is untrained; a trained checkpoint records their sha256."
+}

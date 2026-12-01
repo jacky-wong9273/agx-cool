@@ -1,0 +1,248 @@
+{
+ "kind": "tank.sim validation",
+ "claim": "The listed official material is reproduced by this engine. Not a claim about the unpublished official engine.",
+ "validated_at": "2026-11-13T12:20:29Z",
+ "engine_sha256": "0eee3c6f63aa11058b41a49bca674da87d2859e49676ee12543c7791e3f841a2",
+ "engine_files": [
+  "arena.py",
+  "host.js",
+  "jshost.py",
+  "mapgen.py",
+  "match.py",
+  "packet.py",
+  "rules.py"
+ ],
+ "python": "3.12.3",
+ "node": "v22.23.4",
+ "passed": true,
+ "failed": [],
+ "replays": {
+  "sets": {
+   "platform_2026-10-16": {
+    "role": "construction",
+    "date": "2026-10-16",
+    "replays": 30,
+    "ticks": 30487,
+    "ticks_diff": 0,
+    "exports": 26,
+    "obs_rows": 5973,
+    "obs_rows_diff": 0
+   },
+   "v3_2026-10-14": {
+    "role": "held_out",
+    "date": "2026-10-14",
+    "replays": 4,
+    "ticks": 4278,
+    "ticks_diff": 0,
+    "exports": 4,
+    "obs_rows": 1430,
+    "obs_rows_diff": 0
+   },
+   "v4_2026-10-14": {
+    "role": "held_out",
+    "date": "2026-10-14",
+    "replays": 4,
+    "ticks": 4705,
+    "ticks_diff": 0,
+    "exports": 4,
+    "obs_rows": 1182,
+    "obs_rows_diff": 0
+   },
+   "v6_2026-10-14": {
+    "role": "held_out",
+    "date": "2026-10-14",
+    "replays": 3,
+    "ticks": 2379,
+    "ticks_diff": 0,
+    "exports": 3,
+    "obs_rows": 655,
+    "obs_rows_diff": 0
+   },
+   "v6_2026-10-15": {
+    "role": "held_out",
+    "date": "2026-10-15",
+    "replays": 8,
+    "ticks": 8263,
+    "ticks_diff": 0,
+    "exports": 8,
+    "obs_rows": 1717,
+    "obs_rows_diff": 0
+   },
+   "test_v2_2026-10-16": {
+    "role": "held_out",
+    "date": "2026-10-16",
+    "replays": 2,
+    "ticks": 2300,
+    "ticks_diff": 0,
+    "exports": 2,
+    "obs_rows": 740,
+    "obs_rows_diff": 0
+   },
+   "v3_2026-10-18": {
+    "role": "held_out",
+    "date": "2026-10-18",
+    "replays": 10,
+    "ticks": 11604,
+    "ticks_diff": 0,
+    "exports": 10,
+    "obs_rows": 2525,
+    "obs_rows_diff": 0
+   },
+   "live_2026-11-09": {
+    "role": "held_out",
+    "date": "2026-11-09",
+    "replays": 13,
+    "ticks": 13637,
+    "ticks_diff": 0,
+    "exports": 13,
+    "obs_rows": 4445,
+    "obs_rows_diff": 0
+   }
+  },
+  "by_role": {
+   "construction": {
+    "replays": 30,
+    "ticks": 30487,
+    "ticks_diff": 0,
+    "replays_result_exact": 30,
+    "exports": 26,
+    "obs_rows": 5973,
+    "obs_rows_diff": 0,
+    "supply_star_ok": 414,
+    "supply_crate_ok": 84
+   },
+   "held_out": {
+    "replays": 44,
+    "ticks": 47166,
+    "ticks_diff": 0,
+    "replays_result_exact": 44,
+    "exports": 44,
+    "obs_rows": 12694,
+    "obs_rows_diff": 0,
+    "supply_star_ok": 737,
+    "supply_crate_ok": 158
+   }
+  },
+  "versions": "simulation_version rsi-tank-3.0, rules_version rsi-tank-3.1 on every replay"
+ },
+ "knockouts": {
+  "alternatives": 16,
+  "not_distinguished": [
+   "crate_tries=7",
+   "pierce_mixed_corner=destructible"
+  ]
+ },
+ "exports": {
+  "export_only": 235,
+  "observations": 56558,
+  "solo_equal": 54843,
+  "solo_differs_after_outside_event": 1715,
+  "solo_unexplained": 0,
+  "respawns": {
+   "exports": 285,
+   "off_spawn.agrees.xy": 1,
+   "off_spawn.differs.insertion": 1,
+   "off_spawn.differs.yx": 1,
+   "off_spawn_cell": 1,
+   "on_spawn_cell": 515,
+   "respawns": 516
+  },
+  "shell_order": {
+   "adjacent_pairs": 5681,
+   "exact_ties": 131,
+   "exact_ties.double_rounded.contradicts": 9,
+   "exact_ties.double_rounded.equal": 122,
+   "exact_ties.double_unrounded.agrees": 9,
+   "exact_ties.double_unrounded.equal": 122,
+   "exact_ties.own_tank_moving": 28,
+   "observations": 68943,
+   "observations_with_two_or_more_shells": 4629,
+   "pairs_out_of_order.double_unrounded": 0,
+   "pairs_out_of_order.exact": 0
+  },
+  "strategy_files": {
+   "exports": 285,
+   "exports_with_a_matching_file": 230,
+   "exports_without_a_matching_file": 55,
+   "node_equal": 54237,
+   "node_exports_equal": 230,
+   "quickjs_equal": 54237,
+   "quickjs_exports_equal": 230,
+   "rows": 54237
+  }
+ },
+ "ledger": {
+  "rules": 64,
+  "by_status": {
+   "choice": 3,
+   "confirmed": 35,
+   "data": 12,
+   "external": 4,
+   "text": 8,
+   "unreachable": 2
+  },
+  "problems": [],
+  "cite_withdrawn_section_13": {
+   "present": 8,
+   "partly": 4,
+   "withdrawn": 2
+  }
+ },
+ "tests": {
+  "tests": 169,
+  "pass": 167,
+  "fail": 0,
+  "error": 0,
+  "skip": 2
+ },
+ "reference_games": [
+  {
+   "seed": 990000001,
+   "ticks": 763,
+   "points": [
+    29,
+    6,
+    2,
+    25
+   ],
+   "errors": 0,
+   "sha256": "5ac97a119a82b3953ece3bf82126cfc5bc08265d1cd290882d34eb7cb3d21709"
+  },
+  {
+   "seed": 990000002,
+   "ticks": 1200,
+   "points": [
+    25,
+    22,
+    11,
+    20
+   ],
+   "errors": 0,
+   "sha256": "dccdab2593ae0d664a01c760153dc415da08806a9e3f597fed0dbc2472f3c02a"
+  },
+  {
+   "seed": 990000003,
+   "ticks": 1200,
+   "points": [
+    6,
+    8,
+    8,
+    49
+   ],
+   "errors": 0,
+   "sha256": "d6c12b2a9e710f6e32e9df6f428a1bff52c1ed2fa62987fd04c06ac028827e05"
+  },
+  {
+   "seed": 990000004,
+   "ticks": 1200,
+   "points": [
+    32,
+    31,
+    8,
+    7
+   ],
+   "errors": 0,
+   "sha256": "e9bf28af3370b76d7cc639f8a4856072c487ef707cd08a5965fee1920bcdaaa3"
+  }
+ ]
+}
