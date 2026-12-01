@@ -12,9 +12,14 @@ from tank.v10.export import LIMITS
 from tank.v10.finetune import (
     BASE_SHA256,
     assert_bars,
+    assert_fresh,
     assert_out,
     assert_weights,
+    check_update,
+    lr_at,
+    measure,
     policy_kl,
+    train_loop,
     weighted_nll,
 )
 from tank.v10.model import Actor
@@ -213,10 +218,15 @@ class Gates(unittest.TestCase):
         self.assertEqual(cfg["weights_sha256"], BASE_SHA256)
         self.assertEqual(cfg["code_hash"], MAIN_CODE_HASH)
         self.assertEqual(cfg["data"], "docs/tank/traces/2026-12-01_08hkt")
-        self.assertEqual(cfg["run"], "runs/finetune_official_2026-12-01")
+        self.assertEqual(cfg["run"], "runs/finetune_official_2026-12-01_warm")
         self.assertEqual(cfg["stage"], "finetune")
+        self.assertEqual(cfg["update"]["kl_target"], 0.003)
+        self.assertEqual(cfg["holdout_nll_rise"], 0.05)
+        self.assertLessEqual(cfg["update"]["epochs"], 8)
+        check_update(cfg["update"])
         place_weights(cfg["place_weight"])
         self.assertNotEqual(cfg["run"], os.path.dirname(os.path.dirname(cfg["weights"])))
+        self.assertNotEqual(cfg["run"], "runs/finetune_official_2026-12-01")
         sbatch = os.path.join(os.path.dirname(CONFIG), "finetune.sbatch")
         with open(sbatch) as f:
             text = f.read()
@@ -225,7 +235,10 @@ class Gates(unittest.TestCase):
         self.assertIn(BASE_SHA256, text)
         self.assertIn("--loadout boost --mode argmax", text)
         self.assertIn("docs/tank/traces/2026-12-01_08hkt", text)
-        self.assertIn("runs/finetune_official_2026-12-01", text)
+        self.assertIn('OUT="${OUT:-runs/finetune_official_2026-12-01_warm}"', text)
+        self.assertIn('CONFIG="${CONFIG:-tank/v10/config.finetune.json}"', text)
+        self.assertIn('--config "$CONFIG"', text)
+        self.assertLess(text.index("already holds a fine-tune"), text.index(". tank/v10/deps.sh"))
         self.assertNotIn("apply-workers", text)
         self.assertNotIn("require-gate", text)
         self.assertNotIn("tank.v10.train", text)
@@ -241,6 +254,120 @@ class Gates(unittest.TestCase):
                 assert_out(os.path.dirname(os.path.dirname(path)), path)
             with self.assertRaises(SystemExit):
                 assert_out(os.path.join(tempfile.gettempdir(), "tank", "runscript.js"), path)
+
+    def test_an_earlier_fine_tune_is_not_overwritten(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            assert_fresh(tmp)
+            assert_fresh(os.path.join(tmp, "not_yet"))
+            with open(os.path.join(tmp, "finetune.json"), "w") as f:
+                f.write("{}")
+            with self.assertRaises(SystemExit):
+                assert_fresh(tmp)
+            os.remove(os.path.join(tmp, "finetune.json"))
+            os.makedirs(os.path.join(tmp, "weights"))
+            np.zeros(4, "<f4").tofile(os.path.join(tmp, "weights", "latest.bin"))
+            with self.assertRaises(SystemExit):
+                assert_fresh(tmp)
+
+
+UPDATE = {"epochs": 3, "minibatch": 4, "lr": 1e-4, "warmup_epochs": 1, "lr_end": 1e-5, "kl_coef": 0.8,
+          "kl_target": 0.003, "kl_stop": 1.5, "kl_backoff": 1.5, "kl_backoffs": 2, "max_grad_norm": 1.0}  # fmt: skip
+
+
+class Schedule(unittest.TestCase):
+    def test_warmup_then_cosine(self):
+        total, warm, peak, end = 20, 5, 1e-4, 1e-5
+        rates = [lr_at(s, total, warm, peak, end) for s in range(total)]
+        self.assertAlmostEqual(rates[0], peak / warm)
+        self.assertAlmostEqual(rates[warm - 1], peak)
+        self.assertAlmostEqual(rates[warm], peak)
+        self.assertAlmostEqual(rates[-1], end)
+        for a, b in zip(rates[:warm], rates[1:warm]):
+            self.assertLess(a, b)
+        for a, b in zip(rates[warm:], rates[warm + 1 :]):
+            self.assertGreaterEqual(a, b)
+        self.assertTrue(all(0 < r <= peak for r in rates))
+        self.assertEqual([lr_at(s, 4, 0, 3e-5, 3e-5) for s in range(4)], [3e-5] * 4)
+
+    def test_out_of_envelope_schedules_are_refused(self):
+        check_update(UPDATE)
+        for change in ({"lr": 3e-4}, {"lr": 0}, {"lr_end": 2e-4}, {"lr_end": 0}, {"warmup_epochs": 3},
+                       {"warmup_epochs": -1}, {"kl_coef": 0}, {"kl_backoffs": -1}, {"kl_backoffs": 1.5},
+                       {"kl_backoff": 1.0}, {"kl_target": 0}, {"kl_stop": 0.5}, {"epochs": 0}):  # fmt: skip
+            with self.assertRaises(SystemExit, msg=str(change)):
+                check_update({**UPDATE, **change})
+
+
+def _rows(n, flip=False, weight=1.0):
+    rec, lab = _blank(n)
+    if flip:
+        # the skill and bomb coins were taken: the opposite of _blank's label
+        tail = Layout(SPEC).tail
+        rec[:, tail + 3] = 1
+        rec[:, tail + 5] = 1
+    return {"rec": rec, "lab": lab, "w": np.full(n, weight, np.float32)}
+
+
+def _pair(seed):
+    actor = Actor(SPEC, seed=seed)
+    base = Actor(SPEC, seed=seed + 1)
+    base.load_blob(actor.blob())
+    base.eval()
+    for p in base.parameters():
+        p.requires_grad_(False)
+    return actor, base
+
+
+class Loop(unittest.TestCase):
+    def test_full_minibatches_and_measures(self):
+        actor, base = _pair(6)
+        train, hold = _rows(10), _rows(4)
+        res = train_loop(actor, base, train, hold, {**UPDATE, "lr": 1e-2, "kl_target": 10.0}, torch.device("cpu"), seed=1, rise=0.05)
+        self.assertIsNone(res["stop"])
+        self.assertEqual(res["schedule"]["steps_per_epoch"], 2)
+        self.assertEqual(res["schedule"]["dropped_tail_rows"], 2)
+        self.assertEqual(res["schedule"]["warmup_steps"], 2)
+        self.assertEqual([row["steps"] for row in res["log"]], [2, 2, 2])
+        self.assertEqual(res["kl_undone"], 0)
+        self.assertEqual(res["holdout_before"]["kl"], 0.0)
+        before = res["holdout_before"]["nll"]
+        self.assertLess(measure(actor, hold, torch.device("cpu"))["nll"], before)
+        self.assertEqual(res["best_epoch"], 3)
+        for row in res["log"]:
+            for key in ("holdout_agree", "holdout_kl", "kl_mean", "kl_max", "lr", "lr_scale", "undone"):
+                self.assertIn(key, row)
+
+    def test_a_worse_holdout_keeps_the_league_weights(self):
+        actor, base = _pair(8)
+        start = actor.blob().copy()
+        train, hold = _rows(8), _rows(4, flip=True)
+        res = train_loop(actor, base, train, hold, {**UPDATE, "lr": 1e-2, "kl_target": 10.0}, torch.device("cpu"),
+                         seed=1, rise=0.05, patience=1)  # fmt: skip
+        self.assertEqual(res["best_epoch"], 0)
+        self.assertIn(res["stop"], ("holdout_plateau", "holdout_nll"))
+        self.assertTrue(np.array_equal(actor.blob(), start))
+
+    def test_kl_overshoot_backs_off_then_stops(self):
+        actor, base = _pair(10)
+        start = actor.blob().copy()
+        train, hold = _rows(8), _rows(4, flip=True)
+        # synthetic rows move the actor little; the ceiling sits above float32 noise (~1e-8) and below one step
+        res = train_loop(actor, base, train, hold, {**UPDATE, "lr": 1e-2, "kl_target": 1e-7}, torch.device("cpu"),
+                         seed=1, rise=0.05)  # fmt: skip
+        self.assertEqual(res["stop"], "kl")
+        self.assertEqual(res["kl_undone"], UPDATE["kl_backoffs"] + 1)
+        self.assertAlmostEqual(res["lr_scale"], 1.5 ** -UPDATE["kl_backoffs"])
+        self.assertEqual(sum(row["steps"] for row in res["log"]), UPDATE["kl_backoffs"] + 1)
+        self.assertTrue(np.array_equal(actor.blob(), start))
+
+    def test_without_a_holdout_the_last_weights_are_kept(self):
+        actor, base = _pair(12)
+        start = actor.blob().copy()
+        empty = {"rec": np.zeros((0, SPEC["rec"]), np.float32), "lab": np.zeros((0, SPEC["labelCols"]), np.float32),
+                 "w": np.zeros(0, np.float32)}  # fmt: skip
+        res = train_loop(actor, base, _rows(8), empty, {**UPDATE, "lr": 1e-2, "kl_target": 10.0}, torch.device("cpu"), seed=1, rise=0.05)
+        self.assertEqual(res["best_epoch"], 3)
+        self.assertFalse(np.array_equal(actor.blob(), start))
 
 
 if __name__ == "__main__":

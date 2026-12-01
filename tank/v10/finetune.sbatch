@@ -13,9 +13,12 @@
 #
 # The weights check runs before deps.sh, so a missing or wrong checkpoint
 # exits before any install. The hash is the finished Stage 2 latest.bin.
+# The default OUT is the second (warmup) fly. An OUT that already holds a
+# fine-tune is refused, so the first fly in runs/finetune_official_2026-12-01
+# is never overwritten. CONFIG picks the schedule file.
 # EVAL=1 (the default) exports into the fine-tune run directory with loadout
 # boost and mode argmax. EVAL=0 skips that export. The 1200-seed validation
-# evaluate is not part of this job.
+# evaluate is not part of this job. docs/tank/FLY_v10_official_finetune.md.
 #SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=04:00:00 --mail-type=ALL
 #SBATCH --job-name=tank-v10-finetune
 #SBATCH --output=runs/slurm/%x-%j.out
@@ -35,12 +38,13 @@ export PYTHONUNBUFFERED=1
 
 WEIGHTS="${WEIGHTS:-runs/main1/weights/latest.bin}"
 DATA="${DATA:-docs/tank/traces/2026-12-01_08hkt}"
-OUT="${OUT:-runs/finetune_official_2026-12-01}"
+OUT="${OUT:-runs/finetune_official_2026-12-01_warm}"
+CONFIG="${CONFIG:-tank/v10/config.finetune.json}"
 EVAL="${EVAL:-1}"
 EXPECT=a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4
 
 python3 -c 'from tank.v10 import VERSION; print("======== VERSION %s official finetune ========" % VERSION)'
-echo "weights=$WEIGHTS data=$DATA out=$OUT eval=$EVAL host=$(hostname) date=$(date -Is) job=${SLURM_JOB_ID:-local}"
+echo "weights=$WEIGHTS data=$DATA out=$OUT config=$CONFIG eval=$EVAL host=$(hostname) date=$(date -Is) job=${SLURM_JOB_ID:-local}"
 
 python3 -c 'import json,os,sys
 p=os.path.join(sys.argv[1],"manifest.json")
@@ -67,12 +71,20 @@ if [[ "$(readlink -f "$OUT")" == "$(readlink -f "$(dirname "$(dirname "$WEIGHTS"
   echo "refusing to write the fine-tune into the league run $OUT" >&2
   exit 1
 fi
+if [[ -e "$OUT/weights/latest.bin" || -e "$OUT/finetune.json" ]]; then
+  echo "$OUT already holds a fine-tune; set OUT to a new directory" >&2
+  exit 1
+fi
+if [[ ! -f "$CONFIG" ]]; then
+  echo "missing $CONFIG" >&2
+  exit 1
+fi
 
 nvidia-smi -L || true
 # Install into this conda base only what is missing or wrong, then re-check.
 . tank/v10/deps.sh
 
-python3 -m tank.v10.finetune --config tank/v10/config.finetune.json --weights "$WEIGHTS" --data "$DATA" --out "$OUT"
+python3 -m tank.v10.finetune --config "$CONFIG" --weights "$WEIGHTS" --data "$DATA" --out "$OUT"
 
 if [[ "$EVAL" == "1" ]]; then
   python3 -m tank.v10.export --weights "$OUT/weights/latest.bin" --run "$OUT" \

@@ -287,7 +287,15 @@ A small update of the finished league actor on our own official MAIN `training.j
 cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
 ```
 
-The checkpoint stays `runs/main1/weights/latest.bin`. The train set is `docs/tank/traces/2026-12-01_08hkt` (live MAIN version 12). The output is `runs/finetune_official_2026-12-01/`. Loadout is boost and the export mode is argmax. Seat bars stay 5.0s / 50.0 ms / 1.0s.
+The checkpoint stays `runs/main1/weights/latest.bin`. The train set is `docs/tank/traces/2026-12-01_08hkt` (live MAIN version 12). The default output is the second fly, `runs/finetune_official_2026-12-01_warm/`. The first fly, `runs/finetune_official_2026-12-01/`, stays as the baseline, and a directory that already holds a fine-tune is refused. Loadout is boost and the export mode is argmax. Seat bars stay 5.0s / 50.0 ms / 1.0s.
+
+The `update` block of `config.finetune.json`:
+
+- a linear warmup over `warmup_epochs` from a fresh Adam, then a cosine from `lr` (under 3e-4) down to `lr_end`;
+- full `minibatch` batches only;
+- KL to the frozen league actor in the loss (`kl_coef`). A step past `kl_stop × kl_target` is undone and the rest of the schedule is divided by `kl_backoff`. The overshoot after `kl_backoffs` cuts ends the run.
+
+The saved weights come from the epoch with the lowest holdout NLL, epoch 0 included. `holdout_patience` stops after that many epochs without a gain, and `holdout_nll_rise` stops on a blow-up. Each epoch logs holdout argmax agreement and KL. The review of the first fly is `docs/tank/V10_FINETUNE_REVIEW.md`, and the self-play assessment is `docs/tank/V10_SELFPLAY_FEASIBILITY.md`.
 
 ## Sparring clones (optional, opt-in)
 

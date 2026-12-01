@@ -4,6 +4,8 @@
 
 `2026-11-30_oneshot_official_main/` is the earlier one-shot of the same version-12 tip. It stays on the branch and is not the sbatch default.
 
+`2026-12-01_finetune_first/` holds the first fine-tune fly's figures as reported (`first_run.json`) and the arithmetic derived from them. It is not a match dump. The run directory and its weights, sha256 `446804c9…`, are on the GPU host and not in git. The review that reads it is `docs/tank/V10_FINETUNE_REVIEW.md`.
+
 `main` does not store match dumps. Training and match data live on the revision’s train branch, inside that version’s folder. This one-shot directory is on the unmerged fine-tune branch because that branch is the data the morning job reads.
 
 Daily consolidate previously used `data/tank/` on `dev`. That path is retired for new runs.
