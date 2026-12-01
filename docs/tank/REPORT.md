@@ -2,6 +2,32 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-12-01 — first fine-tune fly reviewed, second-fly schedule set, self-play assessed (not flown, not submitted, not tipped)
+
+- **Why:** The first fly ran in about 23 s and ended with stop `null` after 4 of 4 epochs and 280 steps: 71,050 rows at a constant 3e-5. Holdout NLL went from 0.384891 to 0.381379. Jacky asked for a warmed rate that is still small, minibatches and a few passes, and for a feasibility view of self-play with one frozen copy and three learning.
+- **What changed:**
+  - `tank/v10/finetune.py`:
+    - a linear warmup over the first epoch from a fresh Adam, then a cosine from `lr` to `lr_end`;
+    - full minibatches only;
+    - a KL overshoot undoes the step, restoring the weights and the Adam state, and divides the rest of the schedule by 1.5, and the fifth overshoot ends the run;
+    - the epoch with the lowest holdout NLL is kept, epoch 0 included, with a 2-epoch patience; the 5% stop stays;
+    - holdout argmax agreement and KL are logged, and labelling and training time are reported separately;
+    - an output directory that already holds a fine-tune is refused.
+  - `config.finetune.json`: peak 1e-4, end 1e-5, at most 8 epochs, run `runs/finetune_official_2026-12-01_warm`. `kl_target` 0.003, the 1.5× ceiling, the 5% holdout rise, the 3e-4 rate cap and the seat bars are unchanged.
+  - `finetune.sbatch`: a `CONFIG` override and the new default `OUT`, and an existing fine-tune is refused before `deps.sh`. The header and the conda lines are unchanged.
+  - Tests and docs. `tank/runscript.js` was not edited. No Slurm or GPU job was started, and no second fly has been run.
+- **Data-driven results:**
+  - **Holdout plateau.** The first fly's holdout gain was −0.002210, −0.000997, −0.000385 and +0.000080 per epoch, best at epoch 3 (−0.93%). The trainer saved epoch 4, because the 966ea71 rule keeps every epoch inside 5%, and that threshold is 5.4 times the whole gain.
+  - **KL.** KL reached 76% of the 0.0045 ceiling and had not levelled off. At a constant 1e-4, the 966ea71 rules would most likely have ended the job in epoch 2 on `kl`.
+  - **Self-imitation.** The labels are `a9759ab1`'s own argmax play, so lower NLL is mostly sharpening. Whether play changed has to be read from agreement and from a paired validation against `a9759ab1`.
+  - **Checks run.** `python3 -m unittest discover -s tank/v10/tests -t .`: 138 tests passed. An end-to-end `run()` on the 231-match corpus with a random-init stand-in actor (the league weights are not in the checkout) checked the code path, the backoff, the report fields and the refusal; its export passed the seat gates.
+- **Learning and next path:**
+  - Fly with `docs/tank/FLY_v10_official_finetune.md`: check the weights hash, then `sbatch tank/v10/finetune.sbatch`.
+  - Then run the paired validation against `runs/main1/weights/latest.bin`. Read the fine-tune as no better unless `ub` < 0.
+  - The first fly's `446804c9…` stays the conservative baseline in `runs/finetune_official_2026-12-01/`.
+  - Self-play verdict: not worth it yet, and worth one farm job only under the conditions named in `docs/tank/V10_SELFPLAY_FEASIBILITY.md`. The first condition is evidence that Stage 2 was still improving.
+- **Traces:** `traces/2026-12-01_finetune_first/` (`first_run.json`, `what.md`). Review: `docs/tank/V10_FINETUNE_REVIEW.md`.
+
 ### 2026-12-01 — daily official window is on the branch and is the fine-tune input (not submitted)
 
 - **Why:** The train set is 08:00 HKT 30 Nov through 08:00 HKT 1 Dec, live MAIN version 12 only. Version 11 from the same window stays out of the update. The 30 Nov one-shot stays on the branch as a subset.

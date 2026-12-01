@@ -91,7 +91,7 @@ cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/train.sbatch
 
 `tank/v10/probe.sbatch` runs Stage 0 through the Stage 1 learning gate inside the job. `tank/v10/train.sbatch` runs Stage 2 and returns before training when the learning gate is missing or failed. Both are real files under `tank/v10/`.
 
-`tank/v10/finetune.sbatch` is the official-MAIN fine-tune. Same partition, same conda lines, 4 CPUs, one GPU, 4-hour wall. The default data is `docs/tank/traces/2026-12-01_08hkt` and the default output is `runs/finetune_official_2026-12-01`. It exits if that manifest says the fetch is blocked. It does not run the probe gates and it does not overwrite `runs/main1`. The fly commands are in `docs/tank/FLY_v10_official_finetune.md`.
+`tank/v10/finetune.sbatch` is the official-MAIN fine-tune. Same partition, same conda lines, 4 CPUs, one GPU, 4-hour wall. The default data is `docs/tank/traces/2026-12-01_08hkt`. The default output is the second fly, `runs/finetune_official_2026-12-01_warm`; the first fly in `runs/finetune_official_2026-12-01` is left in place. `CONFIG` picks the schedule file. It exits if that manifest says the fetch is blocked, or if the output directory already holds a fine-tune. It does not run the probe gates and it does not overwrite `runs/main1`. The fly commands are in `docs/tank/FLY_v10_official_finetune.md`.
 
 ```bash
 cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
