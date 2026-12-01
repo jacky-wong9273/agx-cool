@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# The intended complete job: 24 hours of wall clock on one RTX 4080 16 GB.
+# The 24-hour job. On the 4080 node, submit poker/train/train_24h_4080.sbatch
+# instead of running this by hand. This script is what that sbatch calls.
 # Usage: bash poker/train/run_24h_4080.sh [run-dir]   (default runs/cash24)
 # Re-running after an interruption resumes from <run-dir>/latest.pt.
+# Actor count follows SLURM_CPUS_PER_TASK when Slurm set it.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."

@@ -9,29 +9,64 @@ Nothing here reads, edits, exports to, or tips `poker/runscript.js`.
 
 ## Setup
 
-Python 3.10+. Install a CUDA build of PyTorch that matches the driver, then:
+On the 4080 node the job uses the existing conda `base` environment, the same
+one tank training uses. That environment needs Python 3.10+ and a CUDA build
+of PyTorch (`poker/train/requirements.txt` is the dependency list). Do not
+create a separate environment for this job.
+
+## The 24-hour run on the 4080 node
+
+The checkout on that node is `~/poker`, the repo root. From there:
 
 ```bash
-pip install -r poker/train/requirements.txt
+cd ~/poker && mkdir -p runs/slurm && sbatch poker/train/train_24h_4080.sbatch
 ```
 
-## The 24-hour run (one RTX 4080)
+`mkdir -p runs/slurm` has to happen before `sbatch`. Slurm creates
+`runs/slurm/poker-cash-nn-24h-<jobid>.out` and `.err` in the directory you
+submit from, before the script changes directory.
+
+`poker/train/train_24h_4080.sbatch` is the locked site format: partition
+`batch`, one GPU, and
 
 ```bash
-bash poker/train/run_24h_4080.sh runs/cash24
+. $HOME/anaconda3/etc/profile.d/conda.sh
+conda activate base
 ```
 
-which is
+It then runs `bash poker/train/run_24h_4080.sh runs/cash24`.
+
+Two numbers differ from the tank pilot, and both are safe to edit:
+
+- `--cpus-per-task=16`. Self-play is the bottleneck: one actor process per
+  CPU, with two CPUs kept for the learner thread and the evaluation process.
+  Sixteen CPUs means 14 actors, the 16-thread row in the design (about 500M
+  hands in 23.5 h). The tank pilot's 4 CPUs would leave 2 actors. The trainer
+  reads `SLURM_CPUS_PER_TASK` and resizes, and it does not use the whole
+  machine's CPU count. Lower this number if the queue rejects 16.
+- `--time=26:00:00`. The trainer stops itself after 24 hours of its own clock:
+  23.5 h of training, then the final evaluation, which it abandons after 60
+  minutes. The extra two hours are startup slack so Slurm does not kill the
+  job first.
+
+There is no memory request, matching the working tank script, so the
+partition default applies. A full-size actor peaked near 0.7 GB on the dev
+VM; 14 of them plus the learner is on the order of 12 GB of host RAM.
+
+Submitting the same command again resumes from `runs/cash24/latest.pt`. The
+24 hours are total wall clock across restarts. If
+`runs/cash24/final_report.json` is already there, the script exits 0 and does
+not train again.
+
+The run directory is `runs/cash24/`:
 
 ```bash
 python3 -m poker.train.train --preset full24h --run-dir runs/cash24 --device cuda
 ```
 
-The script resumes from `runs/cash24/latest.pt` if a run is already there.
-The 24 hours are total wall clock across restarts: 23.5 h of training, then
-`final.pt` and a 30-minute final evaluation. Useful overrides: `--actors`
-(default: CPU threads − 2), `--minibatch` (default 16384; the startup GPU probe
-aborts above 14.5 GB), `--budget-hours`.
+with `--resume` once `latest.pt` exists. Without Slurm, the same job is
+`bash poker/train/run_24h_4080.sh runs/cash24`. Other overrides: `--minibatch`
+(default 16384; the startup GPU probe aborts above 14.5 GB), `--budget-hours`.
 
 Progress is printed every minute and logged to:
 
@@ -74,3 +109,5 @@ python3 -m unittest poker.train.test_trainer                              # abou
 | `bots.py` | scripted league and evaluation opponents |
 | `evaluate.py` | duplicate evaluation panels and CLI |
 | `checkpoint.py` | atomic save and safe load |
+| `train_24h_4080.sbatch` | Slurm submission for the 24-hour job on the 4080 node |
+| `run_24h_4080.sh` | what that sbatch runs: resume, or start `full24h` |

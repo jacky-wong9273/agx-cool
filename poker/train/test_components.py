@@ -6,8 +6,11 @@ Run: python3 -m unittest poker.train.test_components
 from __future__ import annotations
 
 import itertools
+import os
 import random
+import subprocess
 import unittest
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -17,7 +20,7 @@ from poker.sim.cards import evaluate, parse_card
 from poker.sim.holdem import settle
 from poker.train import actions as act
 from poker.train import bots, equity
-from poker.train.config import PRESETS, TrainConfig, preset
+from poker.train.config import PRESETS, TrainConfig, allocated_cpus, default_actors, preset
 from poker.train.fasteval import CATEGORY_SHIFT, pack, rank_hands
 from poker.train.features import Encoder
 from poker.train.model import MASKED_LOGIT, ModelConfig, batch_to_tensors, build_model
@@ -296,6 +299,46 @@ class ConfigTest(unittest.TestCase):
         self.assertEqual(cfg.budget_hours, 24.0)
         self.assertLess(cfg.train_seconds, cfg.budget_seconds)
         self.assertLessEqual(cfg.gpu_memory_limit_gb, 16.0)
+
+    def test_slurm_request_sizes_the_actors(self):
+        previous = os.environ.get("SLURM_CPUS_PER_TASK")
+        try:
+            os.environ["SLURM_CPUS_PER_TASK"] = "16"
+            self.assertEqual(allocated_cpus(), 16)
+            self.assertEqual(default_actors(), 14)
+            os.environ["SLURM_CPUS_PER_TASK"] = "4"
+            self.assertEqual(default_actors(), 2)
+            os.environ["SLURM_CPUS_PER_TASK"] = "0"
+            self.assertGreaterEqual(allocated_cpus(), 1)
+            self.assertNotEqual(allocated_cpus(), 0)
+        finally:
+            if previous is None:
+                os.environ.pop("SLURM_CPUS_PER_TASK", None)
+            else:
+                os.environ["SLURM_CPUS_PER_TASK"] = previous
+
+
+class SbatchTest(unittest.TestCase):
+    def test_locked_site_format(self):
+        directory = Path(__file__).resolve().parent
+        script = (directory / "train_24h_4080.sbatch").read_text(encoding="utf-8")
+        readme = (directory / "README.md").read_text(encoding="utf-8")
+        self.assertIn(
+            "#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=16 --time=26:00:00 --mail-type=ALL",
+            script,
+        )
+        self.assertIn(". $HOME/anaconda3/etc/profile.d/conda.sh", script)
+        self.assertIn("conda activate base", script)
+        self.assertEqual(script.count("conda activate"), 1)
+        self.assertNotIn("EDIT_PARTITION", script)
+        self.assertNotIn("module load", script)
+        self.assertIn('cd "$HOME/poker"', script)
+        self.assertIn("bash poker/train/run_24h_4080.sh runs/cash24", script)
+        self.assertIn("mkdir -p runs/slurm", script)
+        submit = "cd ~/poker && mkdir -p runs/slurm && sbatch poker/train/train_24h_4080.sbatch"
+        self.assertIn(submit, script)
+        self.assertIn(submit, readme)
+        subprocess.run(["bash", "-n", str(directory / "train_24h_4080.sbatch")], check=True)
 
 
 if __name__ == "__main__":

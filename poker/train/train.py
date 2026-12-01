@@ -19,6 +19,7 @@ Run directory layout:
 
 Usage:
 
+    cd ~/poker && mkdir -p runs/slurm && sbatch poker/train/train_24h_4080.sbatch
     python -m poker.train.train --preset full24h --run-dir runs/cash24
     python -m poker.train.train --run-dir runs/cash24 --resume
     python -m poker.train.train --preset smoke --run-dir /tmp/smoke
@@ -44,7 +45,7 @@ import torch.multiprocessing as mp
 
 from poker.train import actions as act
 from poker.train.checkpoint import atomic_save, cpu_state, load, load_weights
-from poker.train.config import TrainConfig, preset
+from poker.train.config import TrainConfig, allocated_cpus, preset
 from poker.train.evaluate import evaluate_weights
 from poker.train.features import ENCODING_VERSION, MAX_TOKENS, SCALAR_DIM, TOKEN_DIM
 from poker.train.model import ModelConfig, build_model, count_parameters
@@ -396,7 +397,8 @@ class Trainer:
         actors = cfg.resolved_actors()
         # Actors and the evaluator each use one core; more learner threads than the rest
         # oversubscribe the CPU and OpenMP spin-waiting stalls every process.
-        torch.set_num_threads(max(1, (os.cpu_count() or 1) - actors - 1))
+        # `allocated_cpus` follows the Slurm request when there is one.
+        torch.set_num_threads(max(1, allocated_cpus() - actors - 1))
         self.shared_model = build_model(self.model_config)
         self.shared_model.load_state_dict(cpu_state(self.learner.model))
         self.shared_model.share_memory()

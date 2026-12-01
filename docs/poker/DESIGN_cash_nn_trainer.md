@@ -277,6 +277,11 @@ actor, over 23.5 hours of training (84,600 s):
 SMT siblings deliver less than full cores, so take the right-hand rows as
 upper bounds.
 
+The job submitted to the 4080 node asks for 16 CPUs, the middle row. Actor
+count follows `SLURM_CPUS_PER_TASK` when Slurm set it, otherwise the process
+affinity mask, and only then the machine's `os.cpu_count()`. A shared node is
+not given one actor per core it happens to have.
+
 GPU time per update, worst case (every history 32 tokens): the pre-pass runs
 2 forward passes (policy and magnet) and the epochs run 3 × (forward + backward
 ≈ 3 forward), about 11 forward-equivalents per decision, so
@@ -354,22 +359,31 @@ snapshots is progress evidence, not an exploitability bound.
 
 ## 13. The 24-hour run
 
+On the 4080 node the checkout is `~/poker` (the repo root) and the way to run
+it is the Slurm script, which uses the locked site format (partition `batch`,
+conda `base`, one GPU, 16 CPUs, 26 hours):
+
 ```bash
-pip install -r poker/train/requirements.txt   # with a CUDA build of torch
-python3 -m unittest poker.train.test_features poker.train.test_components
-bash poker/train/run_24h_4080.sh runs/cash24
-# equivalent to:
+cd ~/poker && mkdir -p runs/slurm && sbatch poker/train/train_24h_4080.sbatch
+```
+
+That script calls `bash poker/train/run_24h_4080.sh runs/cash24`, which resumes
+from `runs/cash24/latest.pt` or starts
+
+```bash
 python3 -m poker.train.train --preset full24h --run-dir runs/cash24 --device cuda
 ```
 
-The script resumes automatically if `runs/cash24/latest.pt` exists.
+`mkdir -p runs/slurm` is required before `sbatch`: Slurm opens the log files
+in the submit directory before the script runs. Details and the reason for 16
+CPUs and 26 hours are in `poker/train/README.md`.
 
 ## 14. Tests and smokes
 
 | Test | What it proves |
 | --- | --- |
 | `test_features` | Encodings are byte-identical when only hidden cards differ; own cards do change them; only documented keys are read; no state carries between hands; no trainer source touches operator-only state; shapes, finiteness, batch equals single, token fields, public replay consistency |
-| `test_components` | Fast evaluator matches `poker.sim`; preflop table landmarks (AA 0.85, 72o 0.35 heads-up); CRN equity is a pure function; discrete actions and bots are always legal; all-in EV matches enumerated `settle`; raw rewards when nothing is left to deal; masking and padding invariance; GAE matches a reference loop; stale episodes are dropped whole; schedules hit their endpoints; config round-trips |
+| `test_components` | Fast evaluator matches `poker.sim`; preflop table landmarks (AA 0.85, 72o 0.35 heads-up); CRN equity is a pure function; discrete actions and bots are always legal; all-in EV matches enumerated `settle`; raw rewards when nothing is left to deal; masking and padding invariance; GAE matches a reference loop; stale episodes are dropped whole; schedules hit their endpoints; config round-trips; a Slurm CPU request sizes the actors; the sbatch script is the locked `batch` + conda `base` format |
 | `test_trainer` | A short in-process run against fold-to-any-bet bots cuts the fold probability on probe spots by more than 4× and raises reward. A multiprocess `smoke` run writes `latest/final/best`, snapshots, logs with banners, 1000-hand blocks, and a final evaluation; refuses to overwrite a run without `--resume`; and resumes with accumulated elapsed time |
 
 ## 15. Left out, and why

@@ -20,8 +20,25 @@ from dataclasses import asdict, dataclass, fields, replace
 from poker.train.actions import DEFAULT_RAISE_FRACTIONS
 
 
+def allocated_cpus() -> int:
+    """CPUs this job should use.
+
+    Under Slurm, `SLURM_CPUS_PER_TASK` is the `--cpus-per-task` request.
+    `os.cpu_count()` is the whole machine, so it is only the last fallback:
+    using it on a shared node would start an actor per core.
+    """
+    requested = os.environ.get("SLURM_CPUS_PER_TASK", "")
+    if requested.isdigit() and int(requested) > 0:
+        return int(requested)
+    try:
+        return max(len(os.sched_getaffinity(0)), 1)
+    except (AttributeError, OSError):
+        return os.cpu_count() or 1
+
+
 def default_actors() -> int:
-    return max(1, (os.cpu_count() or 4) - 2)
+    """Actor processes: every allocated CPU except the learner and the evaluator."""
+    return max(1, allocated_cpus() - 2)
 
 
 @dataclass(frozen=True)
