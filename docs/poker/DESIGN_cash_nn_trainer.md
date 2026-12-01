@@ -277,19 +277,23 @@ actor, over 23.5 hours of training (84,600 s):
 SMT siblings deliver less than full cores, so take the right-hand rows as
 upper bounds.
 
-The job submitted to the 4080 node asks for 16 CPUs, the middle row. Actor
-count follows `SLURM_CPUS_PER_TASK` when Slurm set it, otherwise the process
-affinity mask, and only then the machine's `os.cpu_count()`. A shared node is
-not given one actor per core it happens to have.
+The job submitted to the 4080 node uses the tank resource line exactly: 4
+CPUs, 48 hours, one GPU, partition `batch`. The node rejected a 16-CPU request,
+so the rows above are a scaling model, not a request to submit. Actor count
+follows `SLURM_CPUS_PER_TASK` when Slurm set it, otherwise the process affinity
+mask, and only then the machine's `os.cpu_count()`. With 4 CPUs that is 2
+actors: about 6k learner decisions/s, about 0.5 B learner decisions, about 70 M
+hands, and about 4,000 updates in 23.5 h. The 48-hour figure is only the Slurm
+cap. The trainer still stops itself at 24 hours.
 
 GPU time per update, worst case (every history 32 tokens): the pre-pass runs
 2 forward passes (policy and magnet) and the epochs run 3 × (forward + backward
 ≈ 3 forward), about 11 forward-equivalents per decision, so
 11 × 131,072 × 9.8 MFLOP ≈ 14 TFLOP. The 4080's dense bf16 tensor peak is
 about 97 TFLOPS; at a realistic 15–25% for these narrow layers, plus launch
-overhead for 24 optimizer steps, that is **about 1–2 s per update**. At 42 k
-learner decisions/s a batch arrives every ~3.1 s, so the GPU is busy roughly
-30–60% of the time and CPU self-play is the binding resource. When there are
+overhead for 24 optimizer steps, that is **about 1–2 s per update**. At the
+submitted job's 6k learner decisions/s a batch takes about 20 s to generate, so
+the GPU is idle most of the time and CPU self-play is the binding resource. When there are
 enough actors to outrun the learner, backpressure engages: the learner holds
 at most one batch in reserve, and actors then block on the bounded queue, so
 policy lag stays within its bound.
@@ -359,15 +363,22 @@ snapshots is progress evidence, not an exploitability bound.
 
 ## 13. The 24-hour run
 
-On the 4080 node the checkout is `~/poker` (the repo root) and the way to run
-it is the Slurm script, which uses the locked site format (partition `batch`,
-conda `base`, one GPU, 16 CPUs, 26 hours):
+On the 4080 node the checkout is `~/poker` (the repo root). Submit with no
+resource override:
 
 ```bash
 cd ~/poker && mkdir -p runs/slurm && sbatch poker/train/train_24h_4080.sbatch
 ```
 
-That script calls `bash poker/train/run_24h_4080.sh runs/cash24`, which resumes
+The script's resource line is the tank line exactly:
+
+```bash
+#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL
+```
+
+4 CPUs means 2 actor processes. 48 hours is the Slurm cap; the trainer still
+stops itself at 24 hours (23.5 h of training, then the final evaluation). The
+script calls `bash poker/train/run_24h_4080.sh runs/cash24`, which resumes
 from `runs/cash24/latest.pt` or starts
 
 ```bash
@@ -375,8 +386,8 @@ python3 -m poker.train.train --preset full24h --run-dir runs/cash24 --device cud
 ```
 
 `mkdir -p runs/slurm` is required before `sbatch`: Slurm opens the log files
-in the submit directory before the script runs. Details and the reason for 16
-CPUs and 26 hours are in `poker/train/README.md`.
+in the submit directory before the script runs. Submit notes are in
+`poker/train/README.md`.
 
 ## 14. Tests and smokes
 

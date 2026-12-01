@@ -323,10 +323,13 @@ class SbatchTest(unittest.TestCase):
         directory = Path(__file__).resolve().parent
         script = (directory / "train_24h_4080.sbatch").read_text(encoding="utf-8")
         readme = (directory / "README.md").read_text(encoding="utf-8")
-        self.assertIn(
-            "#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=16 --time=26:00:00 --mail-type=ALL",
-            script,
-        )
+        resource = "#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL"
+        self.assertIn(resource, script)
+        self.assertIn(resource, readme)
+        self.assertNotIn("--cpus-per-task=16", script)
+        self.assertNotIn("--cpus-per-task=16", readme)
+        self.assertNotIn("26:00:00", script)
+        self.assertNotIn("26:00:00", readme)
         self.assertIn(". $HOME/anaconda3/etc/profile.d/conda.sh", script)
         self.assertIn("conda activate base", script)
         self.assertEqual(script.count("conda activate"), 1)
