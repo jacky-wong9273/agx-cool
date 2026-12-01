@@ -7,7 +7,8 @@ the training budget already spent, so the run is complete at 24 hours whatever
 the CPU's actor throughput turns out to be. `smoke` shrinks everything so a
 CPU-only run finishes in minutes.
 
-The budget math behind the `full24h` numbers is in `poker/train/DESIGN.md`.
+The budget math behind the `full24h` numbers is in
+`docs/poker/DESIGN_cash_nn_trainer.md`.
 """
 
 from __future__ import annotations
