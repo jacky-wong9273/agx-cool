@@ -1,6 +1,6 @@
 # tank traces
 
-`2026-12-01_08hkt/` is the fine-tune train set: official MAIN from 08:00 HKT 30 Nov through 08:00 HKT 1 Dec. Version 12 is the update. Version 11 belongs under `excluded/v11/`. The directory on this branch is a blocked scaffold until a valid MAIN key can re-fetch the bodies. How to fly is `docs/tank/FLY_v10_official_finetune.md`.
+`2026-12-01_08hkt/` is the fine-tune train set: official MAIN from 08:00 HKT 30 Nov through 08:00 HKT 1 Dec. Version 12 (231 matches, 109,650 rows) is in `jobs/` and `training/`. Version 11 is under `excluded/v11/` and is not trained. Checksums match the inventory, 272/272. How to fly is `docs/tank/FLY_v10_official_finetune.md`.
 
 `2026-11-30_oneshot_official_main/` is the earlier one-shot of the same version-12 tip. It stays on the branch and is not the sbatch default.
 

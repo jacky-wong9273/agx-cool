@@ -1,22 +1,25 @@
-# What is here, and how to fill it
+# What is on this branch
 
-On the branch right now: this note, `why.md`, and `manifest.json` with `fetch_status` `blocked`. There are no `training.jsonl` bodies. `tank/v10/finetune.py` and `finetune.sbatch` exit on that status before they train.
+Bodies came from the attached jobs and training archive of `/workspace/tank-v10-official-traces/2026-12-01_08hkt`. This checkout did not call the official API. No row was invented.
 
-When a valid official MAIN key is available:
+- `jobs/` and `training/`: 231 version-12 matches. These are the files the trainer reads.
+- `excluded/v11/jobs/` and `excluded/v11/training/`: 41 version-11 matches. Not trained.
+- `jobs_index.json`: the 272 `mine=true` list rows inside the window.
+- `manifest.json`: `fetch_status` is `complete`. Per-job sha256, the 16 missing slots, and the label pass are in it.
+- `manifest.md`: the collection note.
 
-```bash
-python3 -m tank.v10.official_fetch \
-  --out docs/tank/traces/2026-12-01_08hkt \
-  --since 2026-11-30T00:00:00+00:00 \
-  --until 2026-12-01T00:00:00+00:00 \
-  --window-name 2026-12-01_08hkt \
-  --no-replay \
-  --save-excluded \
-  --inventory /path/to/2026-12-01_08hkt_train_inventory.json
-```
+Every `training.jsonl` sha256 matches the inventory (272/272). Every job-json sha256 matches the collection manifest (272/272). There were no missing jobs and no extra jobs. Replay sha256 values are recorded and the replay files are not in git.
 
-That uses `GET /api/v1/jobs?mine=true`, then `GET /api/v1/jobs/{id}` and `GET /api/v1/jobs/{id}/training.jsonl`. It checks each training sha256 against the inventory. Version 12 files that pass the boost and fault rules land in `jobs/` and `training/` with `included_in_corpus` true. Version 11 files land in `excluded/v11/`. Replay is not downloaded. A mismatch exits after the manifest records `inventory_check`.
+Label pass of the 231 version-12 files, zero weight blob, 4 workers, place weights 1.0 / 0.35 / 0.05 / 0.0:
 
-A flat copy of the box `training.jsonl` files into `training/` is also readable: the loader drops hash `f597fd34…` and anything under a directory named `excluded`. Do not commit the 1.1 GB replay tree.
+- labelled 231, failed 0
+- decision rows 109,650
+- unsayable 0
+- positive-weight rows 89,494
+- zero-weight rows 20,156 (the place-4 rows; place 4 has weight 0)
+- rows by place 26,036 / 32,943 / 30,515 / 20,156
+- newest fifth held out: 46 matches, from `2026-11-30T19:55:06Z` through `2026-11-30T23:40:17Z` (03:55–07:40 HKT 1 Dec). 185 matches stay in the update.
 
-The 30 Nov one-shot at `docs/tank/traces/2026-11-30_oneshot_official_main/` stays on the branch. It is a subset of this window and is not the sbatch default.
+Sixteen of 288 five-minute slots have no `mine=true` job. The list is in `manifest.json` under `gaps`, including 14:20–14:35 HKT 30 Nov.
+
+The sbatch default is this directory and `runs/finetune_official_2026-12-01`. It no longer stops for a blocked manifest. It still refuses a missing or wrong `runs/main1/weights/latest.bin`, and it does not write that league directory.

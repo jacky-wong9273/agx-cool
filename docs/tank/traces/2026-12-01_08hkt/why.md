@@ -1,7 +1,7 @@
 # Why this directory is the train set
 
-The fine-tune reads this window, not the smaller 30 Nov one-shot. The window is 08:00 HKT 30 Nov 2026 through 08:00 HKT 1 Dec 2026. Live official MAIN for the train rows is version 12, code hash `0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe`. The 41 version-11 matches in the same window (hash `f597fd34…`) stay out of the update.
+The fine-tune reads the live official MAIN version-12 matches from 08:00 HKT 30 Nov 2026 through 08:00 HKT 1 Dec 2026. Version 12 is code hash `0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe`. The version changed inside the window: the last version-11 job is `2026-11-30T11:20:08+08:00`, and the first version-12 job is `2026-11-30T11:25:18+08:00`.
 
-The collection on the Grok Bot box was reported complete: 272 job, training, and replay triples, 0 HTTP failures, 129,317 decision rows, of which 231 matches and 109,650 rows are version 12 (places 50 / 64 / 66 / 51). Sixteen of 288 five-minute slots have no `mine=true` job. Those figures are the collection report. This checkout has not re-verified them.
+Version 11 is hash `f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a`: 41 matches and 19,667 rows. Those files are under `excluded/v11/` and `included_in_corpus` is false. The loader skips that directory.
 
-A re-fetch from this VM stopped before any body was saved. `GET /api/v1/me/competitions` with `agx_cool_api_key` returned HTTP 401 `invalid_api_key` (`x-request-id` `efd6a38e771d4ea5aaec7dba2b1669e4`). The inventory file was not on this VM. The box path `/workspace/tank-v10-official-traces/2026-12-01_08hkt/` is not mounted here. The TEST key still works and was not used. No rows were invented.
+The 231 version-12 matches, 109,650 rows, places 50 / 64 / 66 / 51, all passed admission: loadout boost, no seat fault, no row fault, steps in order. That is the train set. The 30 Nov one-shot is a subset of these version-12 matches and is not the sbatch default.

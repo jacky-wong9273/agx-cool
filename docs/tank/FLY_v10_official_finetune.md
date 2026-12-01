@@ -15,24 +15,16 @@ The version GET does not re-serve `request_id` or `effective`. The confirm that 
 
 ## Train set status
 
-The daily directory on this branch does not yet hold the bodies. A re-fetch on 1 Dec 2026 stopped at `GET /api/v1/me/competitions` HTTP 401 `invalid_api_key` (`x-request-id` `efd6a38e771d4ea5aaec7dba2b1669e4`) for `agx_cool_api_key`. The inventory file was not on this VM. `sbatch tank/v10/finetune.sbatch` exits on `manifest.json` `fetch_status: blocked` before it trains.
+`docs/tank/traces/2026-12-01_08hkt/` holds the window. `manifest.json` has `fetch_status: complete`, so `finetune.sbatch` does not stop for a blocked corpus. It still exits if the league weights are missing or the hash is wrong.
 
-The collection report, not re-checked here, is 272 triples, 231 version-12 matches, 109,650 rows, places 50 / 64 / 66 / 51, and 41 version-11 matches kept out of the update. Fill the directory, then fly:
+Verified against the attached inventory, 272/272 training sha256 values match. No job is missing and no extra job is present. This checkout did not call the official API; the bodies are the attached jobs and training archive.
 
-```bash
-python3 -m tank.v10.official_fetch \
-  --out docs/tank/traces/2026-12-01_08hkt \
-  --since 2026-11-30T00:00:00+00:00 \
-  --until 2026-12-01T00:00:00+00:00 \
-  --window-name 2026-12-01_08hkt \
-  --no-replay \
-  --save-excluded \
-  --inventory /path/to/2026-12-01_08hkt_train_inventory.json
-```
+- 231 version-12 matches in `jobs/` and `training/`, 109,650 rows, places 50 / 64 / 66 / 51, code hash `0330b221…`. All 231 passed the boost and fault admission.
+- 41 version-11 matches in `excluded/v11/`, 19,667 rows, hash `f597fd34…`. Not trained.
+- 16 of 288 five-minute slots have no `mine=true` job, including 14:20–14:35 HKT 30 Nov. The full list is in the manifest.
+- Replay sha256 values are recorded. Replay files are not on the branch.
 
-Version 12 training files go in `training/`. Version 11 goes in `excluded/v11/`. Do not commit replay.json. After a successful fetch, `manifest.json` no longer says `blocked`, and the sbatch proceeds. The trainer then labels the v12 files and records unsayable, positive-weight, and zero-weight counts in `finetune.json`.
-
-The one-shot label pass (77 matches, 0 unsayable, 31,534 positive-weight rows) still describes only `2026-11-30_oneshot_official_main`. It is not the daily label pass.
+Label pass of the 231 version-12 files (zero weights, 4 processes): 231/231, 0 unsayable rows, 89,494 positive-weight rows, 20,156 place-4 rows at weight 0. The newest fifth, 46 matches from `2026-11-30T19:55:06Z` through `2026-11-30T23:40:17Z`, is the holdout. 185 matches are the update. The one-shot label pass still describes only `2026-11-30_oneshot_official_main`.
 
 Official TEST was still the iteration-1100 observe export, code hash `26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a`. Those traces are not in this directory.
 
