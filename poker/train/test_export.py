@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
+import io
 import json
 import math
 import shutil
@@ -19,6 +20,7 @@ import sys
 import tempfile
 import time
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -660,9 +662,12 @@ class QuickJSInitTest(unittest.TestCase):
             with mock.patch.object(ex, "init_check", return_value={**ex.init_check(out), "pass": False, "failures": ["forced"]}):
                 with self.assertRaises(ex.ExportInitError):
                     ex.export(run_dir / "final.pt", blocked, check=0)
-                with self.assertRaisesRegex(SystemExit, "forced; nothing was written"):
+                printed = io.StringIO()
+                with self.assertRaisesRegex(SystemExit, "forced; nothing was written"), redirect_stdout(printed):
                     ex.main(["--ckpt", str(run_dir / "final.pt"), "--out", str(blocked), "--check", "0",
                              "--report", str(report)])
+            self.assertIn("against admitted poker v10", printed.getvalue())
+            self.assertIn("failures: forced", printed.getvalue())
             self.assertFalse(blocked.exists())
             self.assertEqual(json.loads(report.read_text(encoding="utf-8"))["init"]["failures"], ["forced"])
 
