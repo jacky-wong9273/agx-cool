@@ -5,9 +5,11 @@ Rules engine: `poker.sim` (4- to 6-max no-limit Hold'em, blinds 100/200, every
 stack refilled to 10000 at the start of every hand, no information carried
 between rounds or hands).
 
-This is a training stack. It does not read, edit, export to, or tip
-`poker/runscript.js`, and nothing here claims a Nash equilibrium or that a
-trained policy is ready to tip. Earlier poker data, nets, farms, CFR
+This is a training stack. It does not read, edit, or tip `poker/runscript.js`,
+and nothing here claims a Nash equilibrium or that a trained policy is ready
+to tip. A checkpoint can be exported to a separate, new AGX `act(view)` file
+for evaluation (section 14). That export is not a tip, and the exporter
+refuses to write `runscript.js`. Earlier poker data, nets, farms, CFR
 blueprints, and paradigms in the repo were not used as inputs or as a bar.
 
 Code: `poker/train/` (run commands in `poker/train/README.md`).
@@ -27,6 +29,7 @@ Code: `poker/train/` (run commands in `poker/train/README.md`).
 | Checkpoints | Atomic `latest.pt` every 10 min, hourly snapshots, `best.pt`, `final.pt`; full resume, including elapsed time |
 | Logs | JSONL: `train.jsonl` per update, `hands.jsonl` per 1000 hands per actor (first line names the version), `eval.jsonl` |
 | Budget | Wall-clock schedule: 23.5 h training + 30 min final evaluation on one RTX 4080 16 GB |
+| Export | `export_js.py`: any checkpoint → a new standalone AGX `act(view)` JS file, checked against PyTorch in Node and held to admitted poker v10's size, load, and `act` CPU in QuickJS before it is written; not a tip. The full24h network does not fit; section 17 gives the cut that does |
 
 ## 2. Why this paradigm
 
@@ -389,18 +392,238 @@ python3 -m poker.train.train --preset full24h --run-dir runs/cash24 --device cud
 in the submit directory before the script runs. Submit notes are in
 `poker/train/README.md`.
 
-## 14. Tests and smokes
+## 14. JS export (`export_js.py`)
+
+```bash
+python -m poker.train.export_js --ckpt runs/cash24/final.pt --out export/cash24_final.js
+```
+
+This takes `final.pt`, `best.pt`, `latest.pt`, or `snapshots/sNNN.pt`. A
+snapshot's config comes from the run's `config.json` or from `--config`. The
+command writes one new standalone file; `runscript.js` is refused as an output
+name. `poker/train/README.md` lists the flags.
+
+The file is a port, not a reinterpretation. `export_runtime.js` reproduces
+`features.py` (public replay, card features, CRN strength with the trainer's
+own priority table, float16 rounding as in `selfplay.quantize`), the discrete
+actions and their mask from `actions.py`, and the policy path of
+`PolicyValueNet`. That path is the scalar trunk; the pre-norm transformer over
+the action tokens with a start token, learned positions, and a masked mean;
+the fuse layer, the residual blocks, and the policy head. GELU is exact
+through an erf series. The value head is not exported. The weights are
+inlined as one base85 blob. The large Linear matrices are float32, float16, or
+int8 with a per-row scale: by default the most precise whose file is no larger
+than admitted poker v10 and passes the gate below, or int8 when none is that
+small. Everything else is float32. The full24h network is 3.4 MB even as int8,
+and the gate rejects it. An int8 row is applied as `scale * (q · x)`, and the
+reference module holds `q * scale` in float64, which is that same function.
+
+The JS runs in float64. Before writing, the exporter evaluates 1000
+`poker.sim` decisions in Node and in PyTorch with the weights exactly as the
+file stores them. The float16 inputs must be identical. The JS must match the
+module evaluated in float64 within 1e-9, which shows the port computes the
+same function; observed gaps are around 1e-14. It must match the float32
+module that self-play runs within 1e-4; observed gaps are around 1e-6. Greedy
+choices, sampled choices, decoded actions, and legality must also agree. For
+a float16 or int8 export, the exporter separately reports the drift from the
+checkpoint's float32 weights. Quantization changes the policy slightly, so
+that drift has to be read; it is not hidden inside the parity tolerances.
+
+The Node check is not admission. rsi-poker-4.1 initializes the strategy in
+QuickJS (runner `rsi-quickjs-2`) with a 2 second limit, then allows 0.2
+seconds per `act`. A QuickJS time interrupt is not a catchable exception, so
+the `try` around `cnLoad_` does not turn an overrun into the passive
+fallback. The posted full24h file (`cash24_best.js`, sha256 `730b8586…`)
+spent about 0.63 seconds in `cnLoad_` on pip quickjs 1.19.4, which is the
+local side of the 3.2× platform factor in
+`tank/scripted/engine/constants.py`. That projects to just over 2 seconds.
+Official MAIN admission rejected it `init_failed` at run 0, seed 0, step 0
+(`request_id` `bae5137d-1cb4-5c3f-a026-a51f626263c4`); the same bytes load in
+Node in about 55 ms and return a legal action, which is why the parity check
+passed. Most of the 0.63 seconds was the base64 loop, one input character at
+a time.
+
+The next export, `cash24_best_fast.js` (sha256 `c25b7c72…`, 3,635,222 bytes,
+s011 `best.pt`, int8, request `ba8525f3-9fe7-525f-b3d3-95dc95559b19`), decoded
+two base64 characters per lookup and expanded each int8 row from 256
+pre-rounded values. Official MAIN admission rejected it the same way:
+`init_failed` at run 0, seed 0, step 0. Every timing below is process CPU in
+pip quickjs 1.19.4 (QuickJS 2021-03-27) on a dev machine. None of them were
+measured on agx.cool.
+
+- The file is well-formed for admission. It defines a top-level
+  `function act(view)` like the live file and touches `module` only when it
+  exists. It peaks at 13 MiB of heap and still loads under a 24 MiB limit.
+  Parsing it without running the loader takes about 15 ms.
+- Its init is the loader. It takes 0.40–0.49 s in a fresh process on the
+  diagnosis VM (0.46–0.60 s inside a long-running one) and 0.70–0.75 s on
+  the exporting host. About 230 ms is the base64 loop, about 195 ms the
+  per-weight int8 loop, and about 18 ms the float32 reads.
+- ×3.2 did not predict the rejection. On the diagnosis VM it projects to
+  1.3–1.6 s, under 2 s; ×4.8 gives 1.9–2.4 s. So the platform charged more
+  than about 4–5 times this VM's load CPU for that file. The live
+  `runscript.js`, which was admitted, loads in about 60 ms here, which
+  bounds the factor only loosely, at under about 33.
+- One mechanism that produces such a factor shows up in pip quickjs itself.
+  `set_time_limit` reads C `clock()`, the CPU time of the whole process, and
+  `eval` releases the GIL. So contexts initializing at the same time in one
+  process are each charged for all of them. Six contexts loading
+  `c25b7c72…` at once under `set_time_limit(2)` are mostly interrupted (0–2
+  of 6 finish). Six loading the live `runscript.js` all finish. This is a
+  property of the package, not a claim about how the platform schedules
+  seats.
+
+The loader now does one base85 pass and no per-weight JavaScript loop. The
+blob is Z85-alphabet base85: 5 characters per little-endian 4-byte word, no
+quote or backslash, and a character outside the alphabet makes the word NaN,
+which throws. Float32 tensors start on 4-byte boundaries and are
+`Float32Array` views of the decoded bytes. An int8 matrix becomes
+`new Float32Array(new Int8Array(...))`, a conversion done in C. An
+`Int8Array` operand would send every multiply in `act` down QuickJS's slower
+mixed int/float path. Each row's scale multiplies that row's dot product, so
+the JS computes with `q * scale` exactly rather than with `fround(q * scale)`.
+
+Repacking the s011 tensors of `c25b7c72…` into this layout gives a 3.41 MB
+file that loads in 0.18–0.21 s on the diagnosis VM. Against `c25b7c72…` on
+the exporter's 1000 check views in Node, with the same uniform draws, it
+makes the same greedy and sampled choices and the same decoded actions on all
+1000; the largest legal-logit gap is 4.1e-7 relative. That gap is float32
+rounding of `q * scale`, which the old file did and the new one does not.
+
+### The base85 export was rejected too
+
+That export, `cash24_best_v2.js` (sha256 `71cb483c…`, 3,410,308 bytes, s011
+`best.pt`, int8, exported at `d2e7ba55`), passed the gate the exporter had
+then: load CPU at most 0.5 of the `c25b7c72…` loader's, interleaved, and
+under 2 s at ×3.2. On the exporting host it loaded in 0.288 s median, 0.355
+of that reference, and six contexts loading it at once under
+`set_time_limit(2)` finished in 1.95 s of process CPU. Official MAIN admission
+rejected it `init_failed` at run 0, seed 0, step 0 (`request_id`
+`ede4de33-415e-5bc9-b00a-652f84a8e6f4`, receipt PR #252). A gate that
+measures distance from a known failure cannot show that a file fits.
+
+The only official evidence of what fits is what admission passed. Every
+number below is pip quickjs 1.19.4 on the diagnosis VM, not agx.cool.
+Slowest `act` is over the opening view and the longest flop and river
+histories of a fixed sample; mean `act` is over 100 fixed `poker.sim` views.
+
+| File | Official outcome | Bytes | Top-level load | Compile only | Smallest heap limit that loads it | Slowest / mean `act` | 6 contexts under `set_time_limit(2 / 3.2)` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| poker v9 `c85b255a…` | admitted | 999,615 | 48–62 ms | 55 ms | 6.2 MiB | 5 / 5 ms | 6 of 6 load |
+| poker v10 `9fb1d1cd…` | admitted; hash-verified jobs with 0 decision faults through 2026-11-12 | 1,184,992 | 54–62 ms | 63 ms | 6.7 MiB | 31 / 13 ms | 6 of 6 |
+| poker v11 `94f279a8…` (live) | admitted | 215,829 | 14–16 ms | 15 ms | 1.3 MiB | 0.6 / 0.1 ms | 6 of 6 |
+| tank v13 `3f7fbae5…` (v10–v12 the same loader) | admitted | 487,860 | 4 ms; the weights decode in the first `act`, 48 ms | 5 ms | 1.3 MiB | not poker | 6 of 6 |
+| `730b8586…` | rejected `init_failed` | 3,633,257 | 612–677 ms | 25 ms | 15.6 MiB | 177 / 106 ms | 0 of 6 |
+| `c25b7c72…` | rejected `init_failed` | 3,635,222 | 413–437 ms | 24 ms | 15.6 MiB | 179 / 103 ms | 0 of 6 |
+| `71cb483c…` | rejected `init_failed` | 3,410,308 | 191–197 ms | 23 ms | 15.1 MiB | 182 / 112 ms | 0 of 6 |
+
+What the table separates:
+
+- **(A) A published cap overflowed: not supported.** All three rejected files
+  are under the 4 MiB source cap (3.25–3.47 MiB) and load under a 16 MiB heap
+  limit, an eighth of the 128 MiB cap.
+- **(B) The weights cost too much CPU at init: supported.** Each rejected
+  file spends 3.4–11.4 times admitted v10's top-level CPU, nearly all of it in
+  the loader: compiling takes 23–25 ms, less than v10's 63 ms. Every admitted
+  file spends at most v10's. The weight volume sets that cost; decoding 3.37 M
+  base85 characters alone takes about 92 ms here, more than v10's whole load.
+  If admission charges a fixed multiple of this VM's top-level CPU, these
+  outcomes put it between about 10 (2 s / 197 ms) and 32 (2 s / 62 ms). The
+  tank's 3.2, calibrated on `act` calls, is below that range.
+- **(C) Something else: no candidate found, not excluded.** The rejected
+  files define `act` as the admitted ones do and need 10 KiB of stack;
+  `71cb483c…` is pure ASCII. The receipts say only `init_failed`, so they
+  cannot rule out an unpublished limit on source bytes or line length
+  (admitted files are at most 1.18 MB with one 1.17 M-character line,
+  rejected ones at least 3.41 MB). The gate below holds a file to v10's size
+  as well as its CPU, so it covers that case too.
+
+On the seat questions:
+
+- **Parse and load per seat.** In pip quickjs each `Context` is its own
+  runtime, so every seat compiles and runs the whole file. Nothing published
+  says whether the platform shares one compiled script between seats.
+- **CPU or wall time.** pip quickjs's `set_time_limit` compares C `clock()`,
+  the CPU time of the whole process across all threads, from the start of
+  each `eval` or call, and compiling counts. `eval` releases the GIL, so
+  contexts initializing in parallel threads are charged for each other. The
+  published budget says "init 2 s" without saying CPU or wall; it calls the
+  20 s seat budget CPU.
+- **Does `set_time_limit` match admission?** Not as one context at ×3.2: that
+  predicts `c25b7c72…` at 1.3 s and `71cb483c…` at 0.6 s, both under 2 s.
+  Six contexts loading at once in one process, each under
+  `set_time_limit(2 / 3.2)`, reproduce all seven outcomes on the diagnosis
+  VM, while `c25b7c72…` and `71cb483c…` each load alone within that limit.
+  v10 takes about 0.36 s of the 0.625 s there. That fits a platform that
+  initializes a table's seats together in one process. It is a hypothesis:
+  nothing published says how seats are scheduled. On the exporting host
+  (about 1.5 times slower on `71cb483c…`), six contexts already took 1.95 s
+  of process CPU, which leaves no room for any platform factor above 1.
+
+### Gate
+
+The exporter now holds a file to admitted poker v10, the largest and
+slowest-loading poker file admission has passed. `export_admitted_v10.js` is
+a byte copy of it (sha256 `9fb1d1cd…`, the `042dbe8` blob); the exporter
+refuses to run if it changes. Both files run in pip quickjs 1.19.4 under the
+128 MiB heap limit, interleaved in one process. The file must:
+
+- be at most v10's 1,184,992 bytes;
+- load its weights and define `act` within 1.05 times v10's median top-level
+  CPU;
+- stay within 1.05 times v10's CPU on its slowest `act` over the three views
+  above, and within 1.05 times v10's mean `act` CPU over the 100 views;
+- return legal actions on all of them.
+
+The 1.05 is the spread of v10 timed against itself (0.96–1.03). A ratio of
+two files on the same machine stays roughly put when the machine is faster
+or slower. What remains host-dependent is that v10's load is mostly parsing
+number literals and a cash-nn load mostly the base85 loop, which need not
+scale the same way between CPUs. Passing means "no heavier than a file
+admission passed", not "admission will pass it". The report also prints,
+for both files, mean `act` times 270 decisions against the 20 s seat budget,
+and the six-context simulation. Neither gates. `--skip-init-check` turns the
+gate off, which is not for a file meant for posting.
+
+On the diagnosis VM, v9, v10, and v11 pass. All three rejected files fail
+every bound: 2.9–3.1 times v10's bytes, 3.4–11.4 times its load, 5.6–5.9
+times its slowest `act`, and 7.9–8.3 times its mean `act`. `--weights auto`
+keeps the formats whose file fits v10's size and writes the first that
+passes. float16 rarely helps: QuickJS converts it element by element in
+JavaScript, so it loads slower than float32 of the same weights.
+
+### Act
+
+The act side fails on its own, apart from init. The full24h forward pass
+takes 73–186 ms on the three views and 103–112 ms on average here, against
+v10's 31 and 13 ms. v10's official jobs made 266–281 decisions per seat in
+240 hands. At 270 decisions the full24h policy spends about 28–30 s of CPU on
+this VM, over the 20 s per-seat budget before any platform factor; v10 spends
+about 3.6 s. The slowest `act` is 0.58 s at ×3.2, over the 0.2 s per-action
+cap. Nearly all of it is the network, 6.7–9.8 MFLOP per decision (section 6),
+which QuickJS, an interpreter without a JIT, runs at roughly 30 ns per
+multiply-add. No loader change touches it.
+
+So no loader change brings the 2,548,186-parameter export inside what
+admission has passed. Its decode alone takes longer than v10's whole init,
+and its `act` is 6–8 times v10's. It needs a smaller, cheaper network;
+section 17 gives the cut. Re-exporting s011 `best.pt` now stops at the gate
+and writes nothing.
+
+## 15. Tests and smokes
 
 | Test | What it proves |
 | --- | --- |
 | `test_features` | Encodings are byte-identical when only hidden cards differ; own cards do change them; only documented keys are read; no state carries between hands; no trainer source touches operator-only state; shapes, finiteness, batch equals single, token fields, public replay consistency |
 | `test_components` | Fast evaluator matches `poker.sim`; preflop table landmarks (AA 0.85, 72o 0.35 heads-up); CRN equity is a pure function; discrete actions and bots are always legal; all-in EV matches enumerated `settle`; raw rewards when nothing is left to deal; masking and padding invariance; GAE matches a reference loop; stale episodes are dropped whole; schedules hit their endpoints; config round-trips; a Slurm CPU request sizes the actors; the sbatch script is the locked `batch` + conda `base` format |
 | `test_trainer` | A short in-process run against fold-to-any-bet bots cuts the fold probability on probe spots by more than 4× and raises reward. A multiprocess `smoke` run writes `latest/final/best`, snapshots, logs with banners, 1000-hand blocks, and a final evaluation; refuses to overwrite a run without `--resume`; and resumes with accumulated elapsed time |
+| `test_export` | On synthetic checkpoints (final, best, snapshot, and a full24h-shaped model), exported files match PyTorch in Node at float32, float16, and int8 within the section 14 tolerances. A 1e-3 logit nudge or an encoder change makes the check fail, and a failed check writes nothing. Output is byte-deterministic. `runscript.js` and existing files are refused, and the file runs without `module`. Hand ranks, CRN strength, float16 rounding, and erf match Python. The JS reads only the view keys the Python encoder may read. The full24h shape fits 4096 KiB as int8 and matches. With pip quickjs 1.19.4: the base85 decoder round-trips every blob length, on both byte-order paths; a bad character or length leaves `act` defined and legal. The gate's reference is byte-for-byte admitted poker v10 and an edited copy is refused; v10 passes its own gate. The full24h export fails the gate on all four bounds and nothing is written; the rejected files' blob layout fails on size and load; a small file that loads slowly fails on load only, and one that acts slowly fails on act only. The section 17 cut passes as float32 under every bound; `auto` moves to the next format when one fails; an export, and the CLI, write nothing when the gate fails, and the written file's opening action is legal |
 
-## 15. Left out, and why
+## 16. Left out, and why
 
-- **Export to `poker/runscript.js`, JS inference, tipping, agx.cool posting**:
-  out of scope. Live `runscript.js` is untouched.
+- **Writing `poker/runscript.js`, tipping, agx.cool posting**: out of scope.
+  The exporter (section 14) writes a new file only, live `runscript.js` is
+  untouched, and an exported file is not a tip.
 - **Nash or exploitability claims**: there is no tractable best response for
   4–6-max no-limit; evaluation reports panel results only.
 - **CFR-family blueprints, Deep CFR, decision-time search**: do not fit one
@@ -423,7 +646,7 @@ in the submit directory before the script runs. Submit notes are in
 - **A `poker/vN` version folder, MODEL.md, or REPORT.md changes**: this is a
   training stack, not a shipping version.
 
-## 16. Known limits
+## 17. Known limits
 
 - The throughput, FLOP, and activation numbers were measured on a CPU-only
   VM. The GPU side is computed from those measurements, not timed on a 4080.
@@ -434,3 +657,62 @@ in the submit directory before the script runs. Submit notes are in
 - CRN equity features carry a fixed Monte Carlo error per spot (64 samples,
   about ±0.06 at worst). The error is deterministic per spot, so it is a
   consistent bias the network can absorb, not per-call noise.
+- A full24h export plays int8 weights, so it is close to `final.pt`, not equal
+  to it. The int8 drift was a mean total variation of 0.017 and 97.5% greedy
+  agreement on an untrained random full24h model, and 0.0008 and 99.9% on a
+  trained `smoke` run. The 24-hour run's drift is whatever the exporter prints
+  for it.
+- The full24h network cannot be posted. Three exports of it failed admission
+  `init_failed` (section 14), and its `act` in pip quickjs 1.19.4 (73–186 ms,
+  103–112 ms on average) is 6–8 times admitted v10's. At v10's 270 decisions
+  per job it spends 28–30 s of CPU per seat on the diagnosis VM, over the 20 s
+  budget before any platform factor. In Node it took about 3.8 ms per `act`
+  (worst 12 ms); Node is not the admission engine. None of these QuickJS
+  numbers were measured on agx.cool.
+- The gate is an envelope, not a prediction. It passes only what is no
+  heavier than admitted v10 on the exporting machine, within v10's own timing
+  spread. A file just under it is as close to the limit as v10 was, and
+  nothing published shows how close that is. The host difference it does not
+  cancel is between parsing number literals (v10) and running the base85
+  loop (cash-nn). The 3.2× factor is the tank calibration against
+  rsi-quickjs-2 on `act` calls; three rejections show init is charged more.
+
+### Next cut
+
+Random-weight exports through the same runtime, each timed interleaved with
+v10 in pip quickjs 1.19.4 on the diagnosis VM, as ratios to v10. `act` cost
+does not depend on the weight values. int8 unless noted; the default 9
+actions and 64 equity samples.
+
+| Trunk width × blocks, history transformer width × layers | Parameters | Bytes | Load | Slowest `act` | Mean `act` |
+| --- | --- | --- | --- | --- | --- |
+| 512 × 3, 64 × 2 (full24h) | 2,548,186 | 3,410,019 | 3.4 | 6.0 | 7.6 |
+| 256 × 2, 64 × 2 | 621,914 | 1,086,513 | 1.04 | 3.9 | 3.5 |
+| 256 × 2, 32 × 1 | 553,178 | 802,860 | 0.78 | 1.27 | 1.83 |
+| 256 × 2, 16 × 1 | 541,690 | 745,419 | 0.72 | 0.94 | 1.57 |
+| 192 × 2, 16 × 1 | 327,898 | 486,039 | 0.47 | 0.75 | 1.14 |
+| 192 × 1, 16 × 1 | 253,402 | 387,845 | 0.35 | 0.69 | 0.95 |
+| 160 × 2, 16 × 1 | 240,970 | 426,983 | 0.41 | 0.65 | 0.96 |
+| 128 × 3, 16 × 1 | 200,634 | 363,577 | 0.34 | 0.61 | 0.86 |
+| **128 × 2, 16 × 1** | 167,354 | 318,503 | 0.28–0.31 | 0.61–0.63 | 0.80–0.85 |
+| 128 × 2, 16 × 1, float32 | 167,354 | 841,671 | 0.72–0.75 | 0.62–0.65 | 0.87–0.89 |
+| 64 × 1, 16 × 1 | 51,610 | 199,466 | 0.19 | 0.49 | 0.54 |
+
+Load would allow about 550 k int8 parameters. Mean `act` binds much sooner:
+most decisions are preflop, where the cost is the trunk. The history
+transformer sets the slowest `act`; at width 64 with 2 layers it is 3.9–6
+times v10 whatever the trunk. Cutting the equity samples to 32 or 16 saves
+1–2 ms per `act`, not worth a feature change.
+
+The cut to train next is trunk width 128 with 2 residual blocks and a
+1-layer, 16-wide history transformer with 2 heads: `TrainConfig` `width=128,
+blocks=2, token_width=16, token_layers=1, token_heads=2`, everything else as
+full24h. That is 167,354 parameters, 15 times fewer, and at most 0.89 of v10
+on every bound here as float32, which `auto` picks, with more room as int8.
+128 × 3 is the largest shape measured with similar room; 160 × 2 and 192 × 1
+sit at 0.95–0.96 on mean `act`, too close to plan a run around. The mean is
+over the fixed `poker.sim` sample, so a policy that reaches more postflop
+decisions than v10 spends more per job. The trainer has no command-line
+flags for the network shape, so that run needs a preset or these overrides,
+and section 10's throughput numbers, measured for full24h, need redoing for
+it. Passing the gate would still not show that admission passes the file.

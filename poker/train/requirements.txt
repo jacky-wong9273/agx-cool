@@ -3,3 +3,6 @@
 # Developed and tested with torch 2.15.0 (CPU) and numpy 1.26.4.
 torch>=2.4,<3
 numpy>=1.26,<3
+# Export only: export_js.py loads the file in this QuickJS build before writing it
+# (the rsi-poker-4.1 admission engine is QuickJS 1.19.4).
+quickjs==1.19.4
