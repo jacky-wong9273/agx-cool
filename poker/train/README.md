@@ -134,6 +134,7 @@ flags always produce the same bytes.
 | `--report PATH` | none | also write the summary and check report as JSON |
 | `--force` | off | replace an existing `--out` file (never `runscript.js`) |
 | `--allow-oversize` | off | allow a file above 4096 KiB |
+| `--skip-init-check` | off | write without the QuickJS init check below; admission init is then unchecked (not for a file meant for posting) |
 
 The full24h network (2.55 M parameters) only fits as int8: about 3.5 MiB.
 For a float16 or int8 export, the check also prints how far the stored
@@ -143,28 +144,43 @@ using the file. For int8 it was a mean total variation of 0.017 and 97.5%
 greedy agreement on an untrained random full24h model, and 0.0008 and 99.9%
 on a trained `smoke` run. The 24-hour run's numbers will differ.
 
-rsi-poker-4.1 initializes the script in QuickJS with a 2 second limit, then
-allows 0.2 seconds per `act` and 20 seconds of CPU per seat (also recorded in
-`poker/v8/README.md`). A time interrupt is not a catchable exception. The
-Node parity check does not run that init. On pip quickjs 1.19.4 the posted
-full24h file spent about 0.63 seconds unpacking the int8 blob, which projects
-over 2 seconds at the 3.2× rsi-quickjs-2 factor, and official admission
-rejected it `init_failed` at run 0, seed 0, step 0. `cnBytes_` now decodes
-two alphabet characters per lookup, and each int8 row is expanded from 256
-pre-rounded values (the same weights). The same file with that loader
-initializes in about 0.41 seconds here, about 1.3 seconds projected. The
-forward pass is unchanged, about 75 ms per `act` in this QuickJS, so a
-re-export is not by itself a statement that the 0.2 second act limit holds
-on the platform. Node on the dev VM still shows about 3.8 ms per `act`
-(worst 12 ms). `python3 -m unittest poker.train.test_export` covers the
-QuickJS init budget when `quickjs` is installed.
+rsi-poker-4.1 initializes the script in QuickJS 1.19.4 with a 2 second limit,
+then allows 0.2 seconds per `act` and 20 seconds of CPU per seat (also
+recorded in `poker/v8/README.md`). A time interrupt is not a catchable
+exception, neither in init nor inside `act`'s `try`. The Node parity check
+does not run that init, so the exporter also runs an init check, which needs
+`pip install quickjs==1.19.4` (in `requirements.txt`). It loads the candidate
+in that package interleaved with `export_init_reference.js`, the loader of
+the s011 file that official admission rejected, on a blob of the same size.
+It writes the file only if the candidate's median load CPU is at most half of
+the reference's, the load stays under 2 seconds at ×3.2, the weights load,
+and the 6-max opening action is legal. It also prints the ×4.8 and ×6
+projections, whether six contexts loading at once in one process all finish
+under `set_time_limit(2)`, and `act` CPU on three views with its ×3.2
+projection. Those are information, not gates. All of these are timings on
+the exporting machine, not on agx.cool. Section 14 of
+`docs/poker/DESIGN_cash_nn_trainer.md` has the diagnosis and the numbers.
+
+Two posted full24h files failed admission `init_failed` at run 0, seed 0,
+step 0: `cash24_best.js` (`730b8586…`) and the faster-loader
+`cash24_best_fast.js` (`c25b7c72…`). The second loaded in about 0.40–0.49 s
+CPU here and 0.70–0.75 s on another host; here that projects under 2 s at
+×3.2.
+The blob is now base85 (5 characters per 4 bytes, one table lookup per
+character), float32 tensors are views of the decoded bytes, and int8 matrices
+become float32 in one typed-array conversion, with each row's scale applied
+to its dot product. The same s011 tensors load in about 0.19 s here, 0.44–0.45
+of the reference. The file is about 225 KB smaller and picks the same
+actions on the 1000 check views. `act` is unchanged: 76–200 ms CPU here (0.24–0.65 s at ×3.2), which
+is over the 0.2 s cap; almost all of it is the forward pass. Node on the dev
+VM still shows about 3.8 ms per `act` (worst 12 ms).
 
 ## Smoke run and tests (CPU is fine)
 
 ```bash
 python3 -m poker.train.train --preset smoke --run-dir /tmp/poker-smoke   # about 3 minutes
 python3 -m unittest poker.train.test_features poker.train.test_components  # seconds
-python3 -m unittest poker.train.test_export                               # about 15 seconds; needs node
+python3 -m unittest poker.train.test_export                               # about 35 seconds; needs node and quickjs
 python3 -m unittest poker.train.test_trainer                              # about 3 minutes
 ```
 
