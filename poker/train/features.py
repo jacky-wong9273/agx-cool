@@ -86,6 +86,11 @@ def _one_hot(index: int, size: int) -> list[float]:
     return row
 
 
+def seat_count(obs: Mapping) -> int:
+    """`seats` on a `poker.sim` view; the published observation has no such key, only six `players` rows."""
+    return obs["seats"] if "seats" in obs else len(obs["players"])
+
+
 def replay_public(obs: Mapping) -> dict:
     """Rebuild per-action pot geometry and per-seat history from public facts.
 
@@ -93,7 +98,7 @@ def replay_public(obs: Mapping) -> dict:
     `stack + invested`, which the simulator conserves within a hand. The
     replayed `invested` must equal the observation's; a mismatch raises.
     """
-    n = obs["seats"]
+    n = seat_count(obs)
     button = obs["button"]
     players = obs["players"]
     start = [players[seat]["stack"] + players[seat]["invested"] for seat in range(n)]
@@ -393,7 +398,7 @@ class Encoder:
         return out
 
     def _encode_public(self, obs: Mapping) -> dict:
-        n = obs["seats"]
+        n = seat_count(obs)
         me = obs["seat"]
         button = obs["button"]
         players = obs["players"]
@@ -530,6 +535,8 @@ class Encoder:
             "raises_now": raises[street_id],
             "position": my_pos / (n - 1),
             "behind": behind,
+            "effective": effective,
+            "history": history,
         }
 
     def _finish(self, row: dict, strength: np.ndarray, made: int, scalar_out: np.ndarray, aux_out: np.ndarray) -> None:

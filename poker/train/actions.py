@@ -17,6 +17,9 @@ indices that submit the same action:
 
 - a sized raise whose clamped total equals a smaller fraction's total is off
 - all-in is off when calling already commits the whole stack
+
+`ban_free_fold` (the cash-rnn paradigm) also masks fold whenever checking is
+free (`toCall == 0` and check or call is offered), whatever `legal` lists.
 """
 
 from __future__ import annotations
@@ -61,11 +64,13 @@ def raise_targets(obs: Mapping, fractions: Sequence[float]) -> list[int]:
     return targets
 
 
-def legal_mask(obs: Mapping, fractions: Sequence[float]) -> np.ndarray:
+def legal_mask(obs: Mapping, fractions: Sequence[float], ban_free_fold: bool = False) -> np.ndarray:
     legal = obs["legal"]
     mask = np.zeros(num_actions(fractions), dtype=bool)
     mask[FOLD] = "fold" in legal
     mask[CHECK_CALL] = "check" in legal or "call" in legal
+    if ban_free_fold and obs["toCall"] == 0 and mask[CHECK_CALL]:
+        mask[FOLD] = False
     if obs["canRaise"]:
         seen: set[int] = set()
         for offset, total in enumerate(raise_targets(obs, fractions)):
