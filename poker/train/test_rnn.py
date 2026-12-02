@@ -471,6 +471,7 @@ class ExportRnnTest(unittest.TestCase):
             self.assertTrue(report["pass"], report["failures"])
             self.assertEqual(report["free_folds"], 0)
             self.assertGreater(report["with_recent"], 60)
+            self.assertGreaterEqual(report["long_histories"], 8)
         self.assertLessEqual(len(rendered.text.encode("utf-8")), 0.5 * export_rnn.ADMITTED_BYTES)
         self.assertIn("Not a tip", rendered.text.splitlines()[1])
 

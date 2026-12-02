@@ -20,7 +20,9 @@ for margin under those, because "no heavier than a file admission already
 passed" is not "admission will pass" (DESIGN_cash_rnn_distill.md, section 8):
 
 - bytes at most `MARGIN["bytes"]` of v10's; load CPU at most `MARGIN["init"]`
-- slowest act at most `MARGIN["act_max"]`; mean act at most `MARGIN["act_mean"]`
+- slowest act on any timing view (a 130-action min-raise war included) at
+  most `MARGIN["act_max"]` of v10's slowest ordinary view; mean act at most
+  `MARGIN["act_mean"]`
 - `seat_budget`: one seat's whole match, six fresh-context loads plus that
   player's decisions over a 240-hand, six-phase official-shaped match,
   interleaved with v10 on the same views, at most `MARGIN["seat"]` of v10's
@@ -120,6 +122,7 @@ HEAP_TARGET_BYTES = 16 * 2**20
 # 4e031932-221d-4dbb-a0d9-c6dbe91c02ce, 425 decisions over 240 hands
 # (docs/poker/traces/2026-11-12_08hkt_readonly.json; 39 jobs, 250-425, median 287).
 SEAT_DECISIONS = 425
+LONG_LABEL = "min-raise war"
 LOAD_FACTORS = {"published shared-machine load (poker guide section 9)": 1.5,
                 "repo tank calibration PLATFORM_QUICKJS_FACTOR": PLATFORM_QUICKJS_FACTOR}
 
@@ -459,6 +462,32 @@ def collect_views(count: int, seed: int = CHECK_SEED, fractions=act.DEFAULT_RAIS
     return views
 
 
+def long_history_views(count: int = 24, seed: int = CHECK_SEED) -> list[dict]:
+    """Official-shaped views with more than `MAX_TOKENS_V2` actions (min-raise wars on every
+    street), so the token window and the 48-step action GRU are checked and timed."""
+    rng = random.Random(seed + 3)
+    views: list[dict] = []
+    attempt = 0
+    while len(views) < count:
+        table = CashTable(seats=6, seed=seed + attempt, first_button=attempt % 6, blinds=(50, 100))
+        ctx = PhaseContext(6, np.random.default_rng(seed + attempt))
+        attempt += 1
+        ctx.start_hand()
+        table.start_hand()
+        war = rng.choice(("preflop", "flop", "turn", "river"))
+        while table.to_act is not None and len(views) < count:
+            obs = table.observation(table.to_act)
+            if len(obs["actions"]) > MAX_TOKENS_V2 and rng.random() < 0.25:
+                views.append(json.loads(json.dumps(official_view(obs, ctx))))
+            raise_ok = (obs["canRaise"] and obs["minRaiseTo"] < obs["maxRaiseTo"]
+                        and obs["minRaiseTo"] - obs["me"]["bet"] < obs["me"]["stack"])
+            if obs["street"] == war and raise_ok and rng.random() < 0.9:
+                table.act(table.to_act, {"type": "raise" if "raise" in obs["legal"] else "bet", "to": obs["minRaiseTo"]})
+            else:
+                table.act(table.to_act, {"type": "check" if "check" in obs["legal"] else "call"})
+    return views
+
+
 def seat_phases(seed: int = ACT_SEED, player: int = 0, fractions=act.DEFAULT_RAISE_FRACTIONS) -> list[list[dict]]:
     """One player's views over a whole 240-hand match, split into its six seating phases."""
     phases: list[list[dict]] = [[] for _ in range(ROTATIONS)]
@@ -470,7 +499,8 @@ def seat_phases(seed: int = ACT_SEED, player: int = 0, fractions=act.DEFAULT_RAI
 
 
 def timing_views(fractions=act.DEFAULT_RAISE_FRACTIONS, seed: int = CHECK_SEED) -> list[tuple[str, dict]]:
-    """The published opening view, the longest flop and river histories, and the longest history overall."""
+    """The published opening view, the longest flop and river histories of a sample, the
+    longest history of that sample, and a river view past the 48-token window."""
     views = collect_views(400, seed, fractions)
     picked = [("published opening view (preflop, hand 1)", PUBLISHED_OPENING_VIEW)]
     for street in ("flop", "river"):
@@ -481,6 +511,10 @@ def timing_views(fractions=act.DEFAULT_RAISE_FRACTIONS, seed: int = CHECK_SEED) 
     longest = max(views, key=lambda view: len(view["actions"]))
     if all(longest is not view for _, view in picked):
         picked.append((f"{longest['street']}, {len(longest['actions'])} actions (longest)", longest))
+    long = [view for view in long_history_views(24, seed) if view["street"] == "river"]
+    if long:
+        view = max(long, key=lambda view: len(view["actions"]))
+        picked.append((f"river, {len(view['actions'])} actions ({LONG_LABEL})", view))
     return picked
 
 
@@ -511,7 +545,7 @@ def check_js(js_path: str | Path, source: Source, rendered: Rendered, count: int
     """Run the exported file in Node and PyTorch on the same official-shaped views and compare."""
     node = find_node(node)
     fractions = source.cfg.raise_fractions
-    views = collect_views(count, seed, fractions)
+    views = collect_views(count, seed, fractions) + long_history_views(max(count // 20, 8), seed)
     us = np.random.default_rng(seed).random(len(views))
     batch = quantize_v2(EncoderRNN(fractions, source.cfg.mc_samples, ban_free_fold=source.cfg.ban_free_fold)
                         .encode_batch(views))
@@ -661,13 +695,22 @@ def seat_budget(js_path: str | Path, phases: list[list[dict]] | None = None) -> 
 
 
 def margins(init: dict, seat: dict) -> dict:
-    """The cash-rnn admission criteria under the admitted-v10 gate (module docstring)."""
+    """The cash-rnn admission criteria under the admitted-v10 gate (module docstring).
+
+    `act_max` is the candidate's slowest act on any timing view, the min-raise war
+    included, over v10's slowest on the ordinary views: v10 replays the whole action
+    list, so on a 130-action view it is slower than on any real decision, and a ratio
+    against that would loosen the margin.
+    """
     proxy = INIT_SEATS * init["init_s_median"] + SEAT_DECISIONS * init["act_s_mean"]
     reference_proxy = INIT_SEATS * init["reference_init_s_median"] + SEAT_DECISIONS * init["reference_act_s_mean"]
+    ordinary = [row for row in init["act"] if LONG_LABEL not in row["view"]]
+    worst = max(row["s"] for row in init["act"])
+    reference_worst = max(row["reference_s"] for row in ordinary)
     ratios = {
         "bytes": init["bytes"] / init["reference_bytes"],
         "init": init["init_ratio"],
-        "act_max": init["act_max_ratio"],
+        "act_max": worst / reference_worst,
         "act_mean": init["act_mean_ratio"],
         "seat": seat["ratio"],
         "seat_proxy": proxy / reference_proxy,
@@ -691,6 +734,7 @@ def margins(init: dict, seat: dict) -> dict:
             "reference_seat_s_at_425": reference_proxy * factor,
         }
     return {"limits": MARGIN, "ratios": ratios, "seat_proxy_s": proxy, "reference_seat_proxy_s": reference_proxy,
+            "act_s_worst": worst, "reference_act_s_worst_ordinary": reference_worst,
             "scenarios": scenarios, "failures": failures, "pass": not failures}
 
 
@@ -766,7 +810,9 @@ def format_attempt(attempt: dict) -> str:
     if init["act"]:
         lines.append("act: " + "; ".join(f"{row['view']} {row['s'] * 1000:.1f} ms (v10 {row['reference_s'] * 1000:.1f})"
                                          for row in init["act"]))
-        lines.append(f"slowest {init['act_max_ratio']:.2f}x v10; mean over {init['act_sample']} views "
+        lines.append(f"slowest {margin['act_s_worst'] * 1000:.1f} ms on any view, {margin['ratios']['act_max']:.2f}x "
+                     f"v10's slowest ordinary view ({margin['reference_act_s_worst_ordinary'] * 1000:.1f} ms; v10-gate "
+                     f"max/max {init['act_max_ratio']:.2f}x); mean over {init['act_sample']} views "
                      f"{init['act_s_mean'] * 1000:.2f} ms ({init['act_mean_ratio']:.2f}x v10's "
                      f"{init['reference_act_s_mean'] * 1000:.2f} ms)")
     lines.append(
