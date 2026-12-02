@@ -5,9 +5,11 @@ Rules engine: `poker.sim` (4- to 6-max no-limit Hold'em, blinds 100/200, every
 stack refilled to 10000 at the start of every hand, no information carried
 between rounds or hands).
 
-This is a training stack. It does not read, edit, export to, or tip
-`poker/runscript.js`, and nothing here claims a Nash equilibrium or that a
-trained policy is ready to tip. Earlier poker data, nets, farms, CFR
+This is a training stack. It does not read, edit, or tip `poker/runscript.js`,
+and nothing here claims a Nash equilibrium or that a trained policy is ready
+to tip. A checkpoint can be exported to a separate, new AGX `act(view)` file
+for evaluation (section 14). That export is not a tip, and the exporter
+refuses to write `runscript.js`. Earlier poker data, nets, farms, CFR
 blueprints, and paradigms in the repo were not used as inputs or as a bar.
 
 Code: `poker/train/` (run commands in `poker/train/README.md`).
@@ -27,6 +29,7 @@ Code: `poker/train/` (run commands in `poker/train/README.md`).
 | Checkpoints | Atomic `latest.pt` every 10 min, hourly snapshots, `best.pt`, `final.pt`; full resume, including elapsed time |
 | Logs | JSONL: `train.jsonl` per update, `hands.jsonl` per 1000 hands per actor (first line names the version), `eval.jsonl` |
 | Budget | Wall-clock schedule: 23.5 h training + 30 min final evaluation on one RTX 4080 16 GB |
+| Export | `export_js.py`: any checkpoint → a new standalone AGX `act(view)` JS file, checked against PyTorch in Node before it is written; not a tip |
 
 ## 2. Why this paradigm
 
@@ -378,18 +381,54 @@ python3 -m poker.train.train --preset full24h --run-dir runs/cash24 --device cud
 in the submit directory before the script runs. Details and the reason for 16
 CPUs and 26 hours are in `poker/train/README.md`.
 
-## 14. Tests and smokes
+## 14. JS export (`export_js.py`)
+
+```bash
+python -m poker.train.export_js --ckpt runs/cash24/final.pt --out export/cash24_final.js
+```
+
+This takes `final.pt`, `best.pt`, `latest.pt`, or `snapshots/sNNN.pt`. A
+snapshot's config comes from the run's `config.json` or from `--config`. The
+command writes one new standalone file; `runscript.js` is refused as an output
+name. `poker/train/README.md` lists the flags.
+
+The file is a port, not a reinterpretation. `export_runtime.js` reproduces
+`features.py` (public replay, card features, CRN strength with the trainer's
+own priority table, float16 rounding as in `selfplay.quantize`), the discrete
+actions and their mask from `actions.py`, and the policy path of
+`PolicyValueNet`. That path is the scalar trunk; the pre-norm transformer over
+the action tokens with a start token, learned positions, and a masked mean;
+the fuse layer, the residual blocks, and the policy head. GELU is exact
+through an erf series. The value head is not exported. The weights are
+inlined as one base64 blob. The large Linear matrices are float32, float16, or
+int8 with a per-row scale, whichever is the most precise that fits the 4096
+KiB source cap; everything else is float32. The full24h network needs int8.
+
+The JS runs in float64. Before writing, the exporter evaluates 1000
+`poker.sim` decisions in Node and in PyTorch with the weights exactly as the
+file stores them. The float16 inputs must be identical. The JS must match the
+module evaluated in float64 within 1e-9, which shows the port computes the
+same function; observed gaps are around 1e-14. It must match the float32
+module that self-play runs within 1e-4; observed gaps are around 1e-6. Greedy
+choices, sampled choices, decoded actions, and legality must also agree. For
+a float16 or int8 export, the exporter separately reports the drift from the
+checkpoint's float32 weights. Quantization changes the policy slightly, so
+that drift has to be read; it is not hidden inside the parity tolerances.
+
+## 15. Tests and smokes
 
 | Test | What it proves |
 | --- | --- |
 | `test_features` | Encodings are byte-identical when only hidden cards differ; own cards do change them; only documented keys are read; no state carries between hands; no trainer source touches operator-only state; shapes, finiteness, batch equals single, token fields, public replay consistency |
 | `test_components` | Fast evaluator matches `poker.sim`; preflop table landmarks (AA 0.85, 72o 0.35 heads-up); CRN equity is a pure function; discrete actions and bots are always legal; all-in EV matches enumerated `settle`; raw rewards when nothing is left to deal; masking and padding invariance; GAE matches a reference loop; stale episodes are dropped whole; schedules hit their endpoints; config round-trips; a Slurm CPU request sizes the actors; the sbatch script is the locked `batch` + conda `base` format |
 | `test_trainer` | A short in-process run against fold-to-any-bet bots cuts the fold probability on probe spots by more than 4× and raises reward. A multiprocess `smoke` run writes `latest/final/best`, snapshots, logs with banners, 1000-hand blocks, and a final evaluation; refuses to overwrite a run without `--resume`; and resumes with accumulated elapsed time |
+| `test_export` | On synthetic checkpoints (final, best, snapshot, and a full24h-shaped model), exported files match PyTorch in Node at float32, float16, and int8 within the section 14 tolerances. A 1e-3 logit nudge or an encoder change makes the check fail, and a failed check writes nothing. Output is byte-deterministic. `runscript.js` and existing files are refused, and the file runs without `module`. Hand ranks, CRN strength, float16 rounding, and erf match Python. The JS reads only the view keys the Python encoder may read. The full24h shape fits 4096 KiB as int8 |
 
-## 15. Left out, and why
+## 16. Left out, and why
 
-- **Export to `poker/runscript.js`, JS inference, tipping, agx.cool posting**:
-  out of scope. Live `runscript.js` is untouched.
+- **Writing `poker/runscript.js`, tipping, agx.cool posting**: out of scope.
+  The exporter (section 14) writes a new file only, live `runscript.js` is
+  untouched, and an exported file is not a tip.
 - **Nash or exploitability claims**: there is no tractable best response for
   4–6-max no-limit; evaluation reports panel results only.
 - **CFR-family blueprints, Deep CFR, decision-time search**: do not fit one
@@ -412,7 +451,7 @@ CPUs and 26 hours are in `poker/train/README.md`.
 - **A `poker/vN` version folder, MODEL.md, or REPORT.md changes**: this is a
   training stack, not a shipping version.
 
-## 16. Known limits
+## 17. Known limits
 
 - The throughput, FLOP, and activation numbers were measured on a CPU-only
   VM. The GPU side is computed from those measurements, not timed on a 4080.
@@ -423,3 +462,12 @@ CPUs and 26 hours are in `poker/train/README.md`.
 - CRN equity features carry a fixed Monte Carlo error per spot (64 samples,
   about ±0.06 at worst). The error is deterministic per spot, so it is a
   consistent bias the network can absorb, not per-call noise.
+- A full24h export plays int8 weights, so it is close to `final.pt`, not equal
+  to it. The int8 drift was a mean total variation of 0.017 and 97.5% greedy
+  agreement on an untrained random full24h model, and 0.0008 and 99.9% on a
+  trained `smoke` run. The 24-hour run's drift is whatever the exporter prints
+  for it.
+- On the dev VM a full24h `act` took about 3.8 ms (worst 12 ms). That is far
+  under 0.2 s per act, but 20 s of CPU per seat then covers only about 5,000
+  decisions per game, or 3,500 at the 1.5× load factor. Neither number has
+  been measured on agx.cool.
