@@ -1,0 +1,73 @@
+{
+ "data": "docs/tank/traces/2026-12-01_08hkt",
+ "code_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+ "matches": 231,
+ "rejected": 0,
+ "board_rejected": [],
+ "rows": 109650,
+ "train_matches": 185,
+ "holdout_matches": 46,
+ "decisions_followed_by_a_phi_change": 0.056662919602628425,
+ "u_minus_last_phi": {
+  "mean": -0.12688349991462974,
+  "std": 0.37308594777920234
+ },
+ "by_lambda": {
+  "0.98": {
+   "raw_train_mean": 0.0018504296895116568,
+   "raw_train_std": 0.17814478278160095,
+   "between_match_var": 0.0013311157235875726,
+   "within_match_var": 0.02964060939848423,
+   "by_place": {
+    "1": {
+     "rows": 26036,
+     "normalised_mean": 0.2532127797603607,
+     "share_above_0": 0.5387540328775542
+    },
+    "2": {
+     "rows": 32943,
+     "normalised_mean": 0.08355510979890823,
+     "share_above_0": 0.4969492760222202
+    },
+    "3": {
+     "rows": 30515,
+     "normalised_mean": -0.09339586645364761,
+     "share_above_0": 0.40075372767491396
+    },
+    "4": {
+     "rows": 20156,
+     "normalised_mean": -0.32502999901771545,
+     "share_above_0": 0.31325659853145466
+    }
+   }
+  },
+  "1.0": {
+   "raw_train_mean": 0.06929973512887955,
+   "raw_train_std": 0.6164442896842957,
+   "between_match_var": 0.24516193568706512,
+   "within_match_var": 0.1227683573961258,
+   "by_place": {
+    "1": {
+     "rows": 26036,
+     "normalised_mean": 0.8761157989501953,
+     "share_above_0": 0.7874865570748195
+    },
+    "2": {
+     "rows": 32943,
+     "normalised_mean": 0.29988592863082886,
+     "share_above_0": 0.6264456788999181
+    },
+    "3": {
+     "rows": 30515,
+     "normalised_mean": -0.3419710397720337,
+     "share_above_0": 0.2979190562018679
+    },
+    "4": {
+     "rows": 20156,
+     "normalised_mean": -1.079434871673584,
+     "share_above_0": 0.0
+    }
+   }
+  }
+ }
+}

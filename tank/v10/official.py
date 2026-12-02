@@ -16,7 +16,10 @@ import glob
 import json
 import os
 
+import numpy as np
+
 from .clones import parse
+from .state import potential, utility
 
 # Live official identities verified on 2026-11-30. The fine-tune config repeats
 # the MAIN hash and the loader checks the file, so a later dump of the same
@@ -259,6 +262,7 @@ def load_matches(data_dir: str, code_hash: str, loadout: str = LOADOUT) -> tuple
             "file": path,
             "seat": seat,
             "place": place_of(parsed),
+            "ranks": list(parsed["outcome"]["ranks"]),
             "rows": parsed["rows"],
             "seed": parsed["meta"].get("seed"),
             "created_at": (job or {}).get("created_at"),
@@ -271,6 +275,32 @@ def load_matches(data_dir: str, code_hash: str, loadout: str = LOADOUT) -> tuple
         })
     included.sort(key=lambda m: (m["created_at"] or "", m["job_id"]))
     return included, rejected
+
+
+def outcome_track(match: dict) -> dict:
+    """Per decision: tick and the score potential Phi; per match: the place utility u.
+
+    Phi and u are the league's reward (``state.potential``, ``state.utility``; ``ppo.py``). The
+    points of every seat come from the observation's ``board`` rows ``[seat, points, lives,
+    alive]`` (``tank.sim.arena``), so a trace yields the same reward the league trained on.
+    A board that does not list four seats, or disagrees with ``me.score``, is a ValueError.
+    """
+    seat = match["seat"]
+    ticks, phi = [], []
+    for row in match["rows"]:
+        obs = row["observation"]
+        points = [None] * 4
+        for entry in obs.get("board") or []:
+            if isinstance(entry, list) and len(entry) >= 2 and entry[0] in (0, 1, 2, 3):
+                points[entry[0]] = entry[1]
+        if any(not isinstance(p, (int, float)) or isinstance(p, bool) for p in points):
+            raise ValueError(f"step {row.get('step')}: board does not give four seats' points")
+        if obs.get("me", {}).get("score") != points[seat]:
+            raise ValueError(f"step {row.get('step')}: board points {points[seat]} are not me.score {obs.get('me', {}).get('score')}")
+        ticks.append(int(obs["tick"]))
+        phi.append(potential(points, seat))
+    ranks = match["ranks"]
+    return {"tick": np.array(ticks, np.int32), "phi": np.array(phi, np.float32), "u": float(utility(ranks, seat))}
 
 
 def split_holdout(matches: list[dict], share: float = 0.2) -> tuple[list[dict], list[dict]]:

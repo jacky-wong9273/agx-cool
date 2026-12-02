@@ -1,6 +1,8 @@
-# v10 official-trace fine-tune: first-fly review and the second-fly schedule
+# v10 official-trace fine-tune: review of the first two flies and the third-fly design
 
-This note reviews the first official-trace fine-tune and states what the second fly changes. It does not record a second fly; none has been started.
+This note reviews the first two official-trace fine-tunes and describes the third. No third fly has been started.
+
+Everything from "What the first fly was" through "What was checked in this review" was written before the second (warm) fly and is kept as written. The sections from "The warm fly" onward review that fly and describe the third. Their summary: **the warm fly is the reference case showing that NLL-only fine-tuning on our own argmax was not meaningful.** The third fly therefore changes the objective to the league's outcome advantage. It also chooses epochs by held-out advantage and by play against the league weights, and it keeps the league weights when nothing beats them.
 
 The first-fly figures are in `docs/tank/traces/2026-12-01_finetune_first/first_run.json`, copied as reported. That fly ran `tank/v10/finetune.py` at `966ea71f8598ba902556e7903667eb864016db4c`. Line numbers below marked "966ea71 L…" refer to that file at that commit. The run directory and its weights are not in git.
 
@@ -140,3 +142,166 @@ Seat bars are unchanged: 5.0 s / 50 ms / 1.0 s (`tank/v10/export.py` `LIMITS`; `
   - the sbatch defaults.
 - `run()` ran end to end on the 231-match corpus on a 4-CPU VM without a GPU. It used a **random-init stand-in actor**, because the league weights are not in this checkout. It produced 185 / 46 matches, 71,050 / 18,444 rows, 69 steps per epoch with a 394-row tail, and an 8.0 s label pass. The backoff path fired, and all the new report fields were written. A second run into the same directory was refused. `tank.v10.export` on that output passed the seat gates. None of that run's learning numbers say anything about `a9759ab1`.
 - No farm job, no GPU job and no second fly were started.
+
+## The warm fly
+
+Data: `docs/tank/traces/2026-12-02_finetune_warm/warm_run.json`. `reported` and `play` hold the figures as reported. `derived` holds arithmetic on them. The trainer was `501b9d4` with the second-fly schedule above, written to `runs/finetune_official_2026-12-01_warm/`.
+
+| | before (epoch 0) | after (epoch 3) | JSON path |
+|---|---|---|---|
+| holdout NLL | 0.384891 | 0.381260 (−0.94%) | `reported.holdout_nll_*`, `derived.holdout_nll_gain_relative` |
+| train NLL | 0.373426 | 0.348567 (−6.66%) | `reported.train_nll_*`, `derived.train_nll_gain_relative` |
+| train − holdout gap | 0.011465 | 0.032693 | `derived.train_minus_holdout_gap` |
+| holdout agreement with the league's argmax | 0.999946 | 0.97110 | `reported.holdout_agree_*` |
+| train agreement | 1.0 | 0.98229 | `reported.train_agree_*` |
+| holdout KL to `a9759ab1` | 0 | 0.003233 (108% of target, 72% of ceiling) | `reported.holdout_kl_after`, `derived.holdout_kl_over_*` |
+
+The run stopped on `kl` after 3 epochs. 5 steps were undone and the rate scale ended at 0.19753 = 1.5⁻⁴ (`reported.stop`, `kl_undone`, `lr_scale`). The run kept epoch 3 by lowest holdout NLL. The export `80bfe2b8…` passed the seat gates, and nothing was submitted.
+
+Play against the league weights (`play`):
+
+- A 4-seed smoke had 0 errors, faults and forfeits (`play.smoke_4_seeds`).
+- The first 200-seed validation chunk (`play.validation_chunk_first_0_seeds_200`, first = 0, 2209 s on 2 workers) gave delta **+0.03** (se 0.01732, lb **+0.0015**, ub 0.0585). Mean place was 1.13375 against 1.10375, win rate 0.88125 against 0.900, and mean points 36.11 against 37.05. Delta is candidate minus league mean place, so positive is worse. On those 200 seeds, the warm weights placed worse than the league at one-sided 95%.
+- The other chunks (first = 200 to 1000) were still running on gpu2gate1. **No 1200-seed result is assumed here.** The 1200-seed bar is unchanged: ub < 0 against `a9759ab1`.
+
+### What it shows
+
+1. **A longer, hotter schedule bought no holdout NLL.** The warm fly had 3.3 times the first fly's peak rate (1e-4 against 3e-5), a warmup and a backoff. It reached a holdout NLL gain of 0.94%, against 0.91% for the first fly (`derived.first_fly_holdout_nll_gain_relative`). Over the same span, the train NLL fell 6.66% and the train–holdout gap nearly tripled. The extra steps fitted the 185 train matches. They did not find anything that carried to the 46 held-out matches.
+2. **The decisions that changed were not chosen.** The labels are the league actor's own argmax (point 5 under "What the log says about learning"). The place weights are all ≥ 0. Every gradient therefore pushes the already-chosen decision up, and nothing in the loss says that any decision should change. Even so, 2.89% of held-out decisions (533 of 18,444) and 1.77% of the train decisions the update was fitting now leave the label (`derived.holdout_decisions_changed*`, `train_decisions_changed*`). A row's own gradient and the KL term both pull it toward its label. A flip can therefore only be a side effect of shared parameters, where rows weighted 1.0 tip near-ties on other rows. The loss contains no outcome that says the new choice is better.
+3. **The KL budget went to confidence.** KL reached the 0.0045 ceiling five times in three epochs while the holdout NLL moved 0.0036. The budget was spent on making the existing choices more certain on train rows, which is what point 1 measures.
+4. **The selection rule could not see play.** "Best" was the lowest holdout NLL, and on these labels NLL measures agreement with MAIN v12 (the first-fly review, point 5). The one play measurement so far leans worse.
+
+The warm fly is therefore the reference that **NLL-only fine-tuning on our own argmax is not a meaningful step**. By its own measures it succeeded: NLL went down, the gates passed, and the KL stayed under the ceiling. It still shipped a policy that differs from MAIN v12 on about 3% of decisions in no chosen direction. The first play chunk against the league is worse. A third fly with the same objective and a different schedule would repeat this. What has to change is the objective and the selection.
+
+## The third-fly objective: the league's advantage on official outcomes
+
+`tank/v10/finetune.py`, `objective: "advantage"` in `config.finetune.json`.
+
+**Reward.** This is the league's own reward (`tank/v10/ppo.py`, `tank/v10/state.py`):
+
+- the score potential \(\Phi_t = \tfrac13 \sum_{j \ne \text{me}} \tanh\big((P_\text{me} - P_j)/4\big)\) at each of our decisions (`state.potential`);
+- the place utility \(u = (\#\text{seats behind} - \#\text{seats ahead})/3\) at the end (`state.utility`, from `outcome.ranks`).
+
+Every seat's points come from the observation's `board` rows `[seat, points, lives, alive]`, which `tank/sim/arena.py` writes into every observation (`official.outcome_track`). The trainer refuses a match whose `board` does not list four seats or disagrees with `me.score`. All 231 matches and all 109,650 rows passed that check (`advantage_signal.json` `rows`, `board_rejected` = `[]`).
+
+**Advantage.** \(A\) is `ppo.gae` with the critic \(U = \Phi\):
+
+\[
+A_T = u - \Phi_T, \qquad A_t = (\Phi_{t+1} - \Phi_t) + \lambda^{\,\text{tick}_{t+1} - \text{tick}_t} A_{t+1}, \qquad \lambda = 0.98 \text{ per tick}
+\]
+
+λ is the league's `ppo.lambda` in `tank/v10/config.json`. The league critic is Φ plus a learned residual (`ppo.evaluate`). That residual reads the full simulator state (`ppo.CRITIC_KEYS` from `state.Encoder`), which an official trace does not carry, and its weights live in `runs/main1/ckpt.pt`, not in the actor bin. \(U = \Phi\) is that critic with its residual at zero. \(A\) is centred and scaled on the train rows: \(a = (A - \bar A_\text{train}) / \operatorname{sd}(A_\text{train})\).
+
+**Loss.** This is the league's clipped surrogate on the logged decision, with the league KL penalty:
+
+\[
+L = -\operatorname{mean}\big[\min(r\,a,\ \operatorname{clip}(r, 0.8, 1.2)\,a)\big] + \beta\, \mathrm{KL}(\pi \,\|\, \pi_\text{league}), \qquad r = \pi(\text{logged}) / \pi_\text{league}(\text{logged})
+\]
+
+Here \(\pi(\text{logged})\) is the likelihood of the label mask (`Actor.imitate` `ll`), and clip 0.2 is the league's `ppo.clip`. Place-4 matches stay in the update. The train rows are therefore the 71,050 rows of the earlier flies plus 16,154 place-4 rows: 87,204 in all, 85 steps per epoch with a 164-row tail (`standin_run.json` `finetune_rows`, `zero_weight_rows_in_update`, `schedule`; the label pass does not depend on the weights).
+
+**Why this objective, from the data** (`docs/tank/traces/2026-12-02_finetune_warm/advantage_signal.json`):
+
+- **It is signed.** Rows with \(a < 0\) push the logged decision down, and that is the only way a fine-tune can move an argmax on purpose. Normalised advantage by place (`by_lambda.0.98.by_place.*.normalised_mean`) is +0.253, +0.084, −0.093 and −0.325 for places 1 to 4. The share of rows above 0 (`share_above_0`) is 0.539, 0.497, 0.401 and 0.313. Losses push down more than they pull up, and wins the reverse.
+- **It is local.** With λ = 0.98, the variance inside matches is 22 times the variance between match means (`within_match_var` 0.02964 against `between_match_var` 0.001331). The signal therefore comes mostly from what happened to Φ in the ticks after each decision, not from the match's final place. With λ = 1.0 the ratio is 0.50 (`by_lambda.1.0`), so a place-only signal would be dominated by match outcome. That is the outcome-weighted NLL problem in another form, and it is why λ stays at the league's 0.98.
+- **It is sparse.** Φ changes between 5.7% of consecutive decision pairs (`decisions_followed_by_a_phi_change`). Kills, stars and lives are rare events, and most decisions get credit only through the λ-decayed trace.
+- **It brings new information.** These are outcomes of our own decisions against the official field, which the league never trained against. No other bot's actions are labels.
+
+**Limits.**
+
+- The logged decisions are argmax, not samples from \(\pi_\text{league}\). The ratio is therefore not an importance weight, and the surrogate is a trust-region policy-improvement heuristic, not an unbiased estimate of improvement.
+- On a confident decision with \(\pi_\text{league}(\text{logged}) \approx 1\), \(r\) cannot rise much, so a positive \(a\) adds little there. A negative \(a\) can lower it.
+- With 231 matches and Φ as the only critic, \(A\) carries the noise of the other seats' play: the raw sd is 0.178 (`by_lambda.0.98.raw_train_std`).
+
+This is why play decides, not the surrogate.
+
+`objective: "nll"` is still available and is the place-weighted NLL of the first two flies.
+
+## Selection and acceptance
+
+**Held-out gain.** After each epoch the trainer measures, on the 46 held-out matches (22,446 rows including place 4),
+
+\[
+G = \operatorname{mean}_\text{holdout}\big[(r - 1)\, a\big]
+\]
+
+This is the unclipped surrogate's improvement over the league weights: the first-order term of the performance-difference identity (Kakade and Langford 2002), the quantity TRPO and PPO maximise. At epoch 0, \(r = 1\), so \(G = 0\) exactly (`tests/test_finetune_outcome.py`, `test_gain_is_zero_at_the_league_weights`). It is a cheap proxy for one reason: it uses matches the update never saw. It is not an estimate of place, for the reasons under Limits above.
+
+An epoch is a **candidate** only if \(G > 0\) and its holdout NLL is not 5% above the start. The 5% cap is unchanged and is still a drift guard. At most `screen.max_candidates` (3) candidates are kept, highest \(G\) first. Holdout NLL, KL and agreement are logged as diagnostics, but none of them can make an epoch a candidate. `holdout_changed` is \(1 - \text{agree}\). `holdout_changed_adv` is the mean \(a\) of the logged decision on the rows whose argmax changed; a negative value means the changes moved away from decisions that went badly. `test_a_lower_holdout_nll_alone_is_not_a_candidate` checks the warm-fly failure directly. On rows where the holdout NLL falls but \(G < 0\), the advantage objective keeps epoch 0, and the NLL objective picks a later epoch.
+
+**Play screen.** The candidates are played against the league weights on `screen.seeds` (200) **dev** seeds in the calibration pool, with one shared league arm. The function is `finetune.screen`, which runs `evaluate.play_arms` and `evaluate.summarize`, with the estimator of `docs/tank/EVALUATION.md` section 11. The rows go to `screen_rows.jsonl` as seeds finish. The screen uses dev because `tank/v10/splits.py` marks dev "tuning … reusable, never confirmatory", and choosing among epochs is tuning. The validation seeds then confirm on seeds the choice never saw. The trainer refuses a screen on validation or test (`check_screen`).
+
+The **verdict** is `candidate` only if the lowest paired delta among candidates with 0 errors, faults and forfeits is below `screen.max_delta` (0). Then `weights/latest.bin` is that epoch and `finetune.json` `confirm` holds the 1200-seed command. Otherwise the verdict is `keep_league`. In that case there is no `latest.bin` and no export, and `finetune.sbatch` exits 0 with MAIN version 12 unchanged. A run with no candidate at all is also `keep_league`, without playing.
+
+**What the screen can and cannot do.** Data: `warm_run.json` `derived.detectable`, from the warm chunk's per-seed sd of 0.245.
+
+- At 200 seeds the se is 0.0173. A candidate as bad as the warm chunk (true delta +0.03) passes a single-candidate screen with probability about 4%.
+- A candidate equal to the league passes about half the time, and more often when three candidates are tried.
+- The screen is therefore a filter against clearly worse candidates and a play-based choice among epochs. The winning screen delta is biased low by that choice. **It is not the acceptance test.**
+
+**Acceptance is unchanged:** 1200 validation seeds against `a9759ab1`, with one-sided 95% ub < 0. At that size the se is 0.0071, ub < 0 needs an observed delta below −0.0116, and 80% power needs a true delta of about −0.0176 place. A candidate exactly as good as the league passes 5% of the time. One that is 0.005 place worse passes under 1% of the time (Φ(−2.35)). It is that bar, not the screen, that stops "slightly worse" from being tipped.
+
+## The trainer schedule
+
+The warm fly spent its run against the KL ceiling: five undos in three epochs (`warm_run.json` `reported.kl_undone`). With the penalty fixed at 0.8, the only response to KL above target was the hard ceiling, which undoes a step and cuts the rest of the schedule by 1.5. The schedule therefore shrank by a factor of five in three epochs.
+
+The third fly adds a **proportional KL controller** (Ziegler et al. 2019, "Fine-Tuning Language Models from Human Preferences", the adaptive KL coefficient). After every kept step:
+
+\[
+\beta \leftarrow \operatorname{clamp}\Big(\beta\,\big(1 + K\,\operatorname{clip}\big(\tfrac{\mathrm{KL} - \text{target}}{\text{target}}, -0.2, 0.2\big)\big),\ 0.8,\ 16\Big), \qquad K = 0.1
+\]
+
+(`finetune.kl_control`; `update.kl_adapt` 0.1, `kl_coef` 0.8 as the floor, and `kl_coef_max` 16.)
+
+- β moves by at most 2% per step, so it follows the KL trend rather than single minibatches.
+- β never drops below 0.8, so the penalty is never weaker than in the first two flies.
+- Reaching the cap of 16 would take about 150 consecutive steps at least 20% above target (1.02¹⁵⁰ ≈ 19.5).
+
+**The drift guards are unchanged:**
+
+- `kl_target` 0.003;
+- the 0.0045 ceiling with undo, ÷1.5 backoff and stop after 4 cuts;
+- the 5% holdout-NLL cap;
+- `lr` below the league's 3e-4.
+
+The controller can only add penalty, so it cannot let the actor drift further than the warm fly could.
+
+Mechanics check: `docs/tank/traces/2026-12-02_finetune_warm/standin_run.json`, a random stand-in actor on all 231 matches. In epochs 4 to 8 the holdout KL stayed at 0.0029–0.0031 while β moved between 0.87 and 1.19. Over 680 steps no step was undone (`log`, `kl_undone`). This says nothing about how `a9759ab1` will behave, which is why the hard ceiling stays.
+
+The rest of the schedule is the warm fly's:
+
+- peak 1e-4 with a one-epoch warmup;
+- a cosine to 1e-5;
+- at most 8 epochs, 1024-row full minibatches;
+- patience 2, now counted on \(G\).
+
+## What the third fly can and cannot show
+
+- `finetune.json` `verdict` is `keep_league`, `candidate`, or `screen_pending` if the screen died. Resume a dead screen with `--screen-only`; it reuses `screen_rows.jsonl`.
+- **`keep_league` is a valid outcome.** It means that either no epoch had a positive held-out gain or no candidate beat the league weights on dev seeds. MAIN version 12 stays, and the run leaves only diagnostics.
+- **`candidate` is not a tip.** It means a candidate is worth the 1200-seed validation run. Only `ub < 0` in that run says the fine-tune plays better than `a9759ab1`.
+- Whatever the verdict, `holdout_gain_after`, `holdout_changed_adv_after` and `advantage.train_by_place` describe what the update did. Holdout NLL and agreement describe how far it moved from MAIN v12.
+
+## What was checked for the third fly
+
+- `python3 -m unittest discover -s tank/v10/tests -t .` passes.
+- `tests/test_finetune_outcome.py` covers:
+  - Φ and u from boards;
+  - refusal of a board that disagrees with `me.score`;
+  - `advantages` against hand-computed `gae`;
+  - every official board in the first 12 matches;
+  - the controller's step, floor and cap;
+  - the refused objective, controller and screen settings, including a validation or test screen and `max_delta` > 0;
+  - \(G = 0\) at the league weights;
+  - candidates for better outcomes;
+  - no candidate from a lower NLL alone;
+  - place-4 rows in the update;
+  - a candidate equal to the league kept as `keep_league` after real play, with the screen resumed from its rows;
+  - the lowest clean delta below 0 becoming `latest.bin` with the `confirm` command;
+  - a tampered candidate refused;
+  - `run` end to end on six real official matches.
+- `tests/test_finetune.py` checks:
+  - the third-fly config: objective advantage, dev screen, the unchanged KL and NLL knobs, and the new `run`;
+  - that the sbatch exits before export unless the verdict is `candidate`.
+- `standin_run.json`: `run` and the screen on all 231 matches on CPU in 92 s plus 11 s for an 8-seed screen. `--screen-only` reproduced the verdict from the rows file in 1.4 s.
+- No farm job, no GPU job and no third fly were started.

@@ -15,12 +15,14 @@ Seat specs (plain dicts, so they cross process boundaries):
 from __future__ import annotations
 
 import os
+import subprocess
+import tempfile
 import time
 
 import numpy as np
 
 from tank.sim.arena import Arena
-from tank.sim.jshost import JsHost
+from tank.sim.jshost import HOST_JS, HostError, JsHost
 
 from . import spec as SP
 from .state import ITEMS, VEC, Encoder, potential, utility
@@ -59,15 +61,80 @@ def shadow_source(file: str, max_ticks: int = 1200) -> str:
     return _SOURCES[key]
 
 
-class Runner:
-    """One Node host with four persistent agent.js contexts (compiled code stays warm)."""
+class Host(JsHost):
+    """``JsHost`` whose Node stderr goes to a file, so a host that dies says how.
 
-    def __init__(self, match: dict | None = None):
+    The protocol, the replies and so the matches are those of ``JsHost``. ``tank/sim/jshost.py``
+    and ``host.js`` are engine files (``tank.sim.stamp.ENGINE_FILES``); editing them would change
+    the simulator hash that every evaluation records, so this wrapper lives here.
+    """
+
+    TAIL = 2000
+
+    def __init__(self, node: str = "node", script: str = HOST_JS):
+        self.err = tempfile.TemporaryFile()
+        self.proc = subprocess.Popen(
+            [node, script], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.err, text=True, bufsize=1 << 20
+        )
+
+    def rpc(self, msg: dict) -> dict:
+        try:
+            return super().rpc(msg)
+        except HostError as exc:
+            if str(exc) != "host.js exited":
+                raise
+            raise HostError(self.death()) from exc
+        except BrokenPipeError as exc:
+            raise HostError(self.death()) from exc
+
+    def death(self) -> str:
+        try:
+            code = self.proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            code = None
+        self.err.flush()
+        self.err.seek(0, os.SEEK_END)
+        size = self.err.tell()
+        self.err.seek(max(0, size - self.TAIL))
+        tail = self.err.read().decode("utf-8", "replace").strip()
+        return f"host.js exited (code {code}); stderr: {tail or '(empty)'}"
+
+    def close(self) -> None:
+        super().close()
+        self.err.close()
+
+
+class Runner:
+    """One Node host with four persistent agent.js contexts (compiled code stays warm).
+
+    ``retries`` and ``recycle`` are for long evaluations. A host that dies mid-match is
+    restarted and the match is played again from its seed, at most ``retries`` times per
+    match. With ``recycle`` the host is also restarted before every ``recycle``-th match.
+    Seats are reloaded from their files and seeds, so a replayed match is the match that
+    would have been played (tests/test_evaluate_robust.py). Both default to 0, which is the
+    plain host the league trains with.
+    """
+
+    def __init__(self, match: dict | None = None, retries: int = 0, recycle: int = 0):
         self.match = {"map_size": 21, "max_ticks": 1200, "lives": 3, **(match or {})}
-        self.host = JsHost()
+        self.retries = int(retries)
+        self.recycle = int(recycle)
+        self.played = 0
+        self.recycled = 0
+        self._start()
+
+    def _start(self) -> None:
+        self.host = Host() if (self.retries or self.recycle) else JsHost()
         self.shared: list[str] = []
         self.bound: dict[int, str] = {}
         self.loaded = [False] * 4
+
+    def restart(self) -> None:
+        try:
+            self.host.close()
+        except (OSError, ValueError):
+            pass
+        self._start()
 
     def close(self) -> None:
         self.host.close()
@@ -111,7 +178,29 @@ class Runner:
 
     def play(self, seed: int, seats: list[dict], collect: bool = True, variants: dict | None = None,
              times: bool = False) -> dict:  # fmt: skip
-        """One match. Returns the result summary and, for seats with ``learn``, the training rows."""
+        """One match. Returns the result summary and, for seats with ``learn``, the training rows.
+
+        When the host died and the match was played again, ``host_restarts`` lists why.
+        """
+        if self.recycle and self.played and self.played % self.recycle == 0:
+            self.restart()
+            self.recycled += 1
+        deaths = []
+        while True:
+            try:
+                out = self._play(seed, seats, collect, variants, times)
+                break
+            except HostError as exc:
+                if not str(exc).startswith("host.js exited") or len(deaths) >= self.retries:
+                    raise
+                deaths.append(str(exc)[:600])
+                self.restart()
+        self.played += 1
+        if deaths:
+            out["host_restarts"] = deaths
+        return out
+
+    def _play(self, seed: int, seats: list[dict], collect: bool, variants: dict | None, times: bool) -> dict:
         m = self.match
         arena = Arena(seed, m["map_size"], m["max_ticks"], m["lives"], record=False, variants=variants)
         slots = [self._seat(s, seats[s], seed, (seed * 4 + s) & 0x7FFFFFFF) for s in range(4)]
@@ -224,9 +313,9 @@ def concat(parts: list[dict]) -> dict:
 _RUNNER: Runner | None = None
 
 
-def _init(match: dict) -> None:
+def _init(match: dict, retries: int = 0, recycle: int = 0) -> None:
     global _RUNNER
-    _RUNNER = Runner(match)
+    _RUNNER = Runner(match, retries, recycle)
 
 
 def _play(task: dict) -> dict:
@@ -240,17 +329,17 @@ def _play(task: dict) -> dict:
 class Pool:
     """Matches in ``workers`` processes; ``workers == 0`` runs them in this process (deterministic order)."""
 
-    def __init__(self, workers: int, match: dict | None = None):
+    def __init__(self, workers: int, match: dict | None = None, retries: int = 0, recycle: int = 0):
         self.workers = workers
         self.match = match or {}
         if workers > 0:
             import multiprocessing as mp
 
-            self.pool = mp.get_context("spawn").Pool(workers, initializer=_init, initargs=(self.match,))
+            self.pool = mp.get_context("spawn").Pool(workers, initializer=_init, initargs=(self.match, retries, recycle))
             self.local = None
         else:
             self.pool = None
-            self.local = Runner(self.match)
+            self.local = Runner(self.match, retries, recycle)
 
     def run(self, tasks):
         """Yield results as they finish (in order when local)."""

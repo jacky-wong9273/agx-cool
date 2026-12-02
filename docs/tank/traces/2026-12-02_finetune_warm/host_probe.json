@@ -1,0 +1,40 @@
+{
+ "kind": "tank v10 Node host memory and restart probe, measured on the cloud-agent VM",
+ "machine": "cloud-agent VM, 4 CPUs, node v22.23.5; not gpu2gate1",
+ "code": "cursor/tank-v10-finetune-outcome-6841 (tank/v10/rollout.py Runner as committed in 65bfcef; the context-load probe uses tank.sim.jshost.JsHost unchanged)",
+ "purpose": "Look for growth of the Node host's memory over a long run, which would explain the host.js exits of the full 1200-seed evaluates in warm_run.json play.full_1200_runs, and price a host restart.",
+ "probes": [
+  {
+   "name": "context_loads",
+   "what": "one JsHost loads the sc35, v7 and hunter anchors (tank.v10.splits.ANCHORS) 3000 times each, as 3000 matches would; node VmRSS every 500",
+   "command": "PYTHONPATH=. python3 /tmp/leak_probe.py",
+   "rss_mb": [[500, 116], [1000, 116], [1500, 117], [2000, 131], [2500, 131], [3000, 131]],
+   "seconds": 3.2
+  },
+  {
+   "name": "matches_400",
+   "what": "one Runner({}) plays 100 smoke tables x 4 rotations (seed 5000 on, pool calibration), one v10 seat with random weights (Actor seed 3, boost, argmax) and three calibration opponents; node VmRSS every 40 matches",
+   "command": "PYTHONPATH=. python3 /tmp/leak_match.py 100",
+   "rss_mb_and_seconds": [[40, 95, 7], [80, 102, 15], [120, 101, 23], [160, 102, 31], [200, 101, 38], [240, 104, 46], [280, 102, 54], [320, 108, 62], [360, 110, 73], [400, 139, 80]]
+  },
+  {
+   "name": "matches_1200",
+   "what": "the same script with 300 tables",
+   "command": "PYTHONPATH=. python3 /tmp/leak_match.py 300",
+   "rss_mb_and_seconds": [[40, 105, 8], [80, 108, 15], [120, 109, 22], [160, 110, 31], [200, 110, 38], [240, 108, 46], [280, 109, 54], [320, 111, 61], [360, 111, 71], [400, 109, 78], [440, 110, 86], [480, 110, 95], [520, 109, 102], [560, 109, 111], [600, 109, 118], [640, 109, 125], [680, 108, 132], [720, 110, 141], [760, 111, 149], [800, 110, 158], [840, 110, 166], [880, 110, 174], [920, 110, 182], [960, 110, 190], [1000, 110, 198], [1040, 110, 206], [1080, 110, 215], [1120, 111, 224], [1160, 110, 233], [1200, 110, 243]]
+  },
+  {
+   "name": "restart_cost",
+   "what": "Runner({}, retries=2, recycle=400): ten times restart() and reload one v10 seat; then one match",
+   "command": "PYTHONPATH=. python3 /tmp/restart_cost.py",
+   "restart_and_v10_load_seconds": {"median": 0.027, "max": 0.030},
+   "one_match_seconds": 0.328,
+   "one_match_ticks": 938
+  }
+ ],
+ "reading": [
+  "The 1200-match probe stays at 105-111 MB, so this VM shows no steady growth of the host. The 139 MB reading at match 400 of the shorter probe is not repeated at match 400 of the longer one (109 MB).",
+  "The probes use random v10 weights, whose matches are shorter than league play, and node v22 on this VM; the farm's crash is not reproduced here and its cause is unknown.",
+  "A restart costs about 0.03 s against about 0.33 s for one short match, so replacing the host every 400 matches costs well under 0.1% of a run."
+ ]
+}

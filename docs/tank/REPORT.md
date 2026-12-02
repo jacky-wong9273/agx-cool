@@ -2,6 +2,39 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-12-02 — warm fine-tune fly reviewed, outcome-directed third fly set, evaluate made resumable (not flown, not submitted, not tipped)
+
+- **Why:** The warm fly is the reference case that NLL-only fine-tuning on our own argmax was not meaningful. It stopped on `kl` at epoch 3 after 5 undone steps. Holdout NLL fell 0.94% (0.91% in the first fly) while train NLL fell 6.66%. 2.89% of held-out decisions changed, with nothing in the loss choosing them. Its first 200 validation seeds against the league weights gave delta +0.03, lb +0.0015. Separately, full 1200-seed evaluates died with `host.js exited` and lost every seed. Jacky asked for a fine-tune that can improve place against the league or honestly keep the league weights.
+- **What changed:**
+  - `tank/v10/finetune.py`:
+    - objective `advantage`: the league reward (Φ from the observation `board`, u from ranks), A by `ppo.gae` with U = Φ and λ 0.98, the clipped surrogate against the frozen league actor, and place 4 kept;
+    - a proportional KL controller (floor 0.8, cap 16, target 0.003). The 0.0045 ceiling, the undo and the backoff are unchanged;
+    - epochs are candidates only with a positive held-out surrogate gain and no 5% NLL rise;
+    - a 200-seed dev screen against the league weights, resumable. `latest.bin` is written only when the lowest delta is below 0; otherwise the verdict is `keep_league`;
+    - `--screen-only`, `--no-screen` and `--signal`.
+  - `tank/v10/official.py`: `outcome_track` rebuilds Φ and u, and refuses a `board` that is not the score.
+  - `tank/v10/evaluate.py`, `rollout.py`:
+    - per-seed rows with resume;
+    - host restart and replay with Node stderr and exit code;
+    - recycle every 400 matches;
+    - `--merge` of chunk reports into the single-run estimator.
+
+    `host.js` and `jshost.py` are unchanged, so `sim_sha256` stays `0eee3c6f`.
+  - `config.finetune.json` runs `runs/finetune_official_2026-12-01_adv`. `finetune.sbatch` exports only on verdict `candidate`.
+  - Tests and docs. `tank/runscript.js` and `tank/v10/SPLIT_LOCK.json` were not edited. No Slurm or GPU job was started, no evaluate was started on the farm, and the running 1200-seed chunks were not touched.
+- **Data-driven results:**
+  - **Signal.** Normalised A by place is +0.253 / +0.084 / −0.093 / −0.325, and within-match variance is 22 times the between-match variance (`advantage_signal.json`). All 109,650 boards matched `me.score`.
+  - **Selection.** A held-out NLL fall with negative gain keeps epoch 0 under the new objective, and picks a later epoch under NLL (`test_a_lower_holdout_nll_alone_is_not_a_candidate`).
+  - **Controller.** On a stand-in actor over all 231 matches, KL held at 0.0029–0.0031 for epochs 4–8 with 0 undos in 680 steps (`standin_run.json`). That is mechanics only.
+  - **Host.** On this VM, RSS stayed at 105–111 MB over 1200 matches, so the farm crash did not reproduce. A restart costs 0.03 s (`host_probe.json`).
+  - **Merge.** Chunk reports of the `501b9d4` evaluate merge to exactly a single run (`merge_check.json`).
+  - **Checks run.** `python3 -m unittest discover -s tank/v10/tests -t .`: 169 tests passed. `python3 -m tank.v10.splits --check`: consistent true.
+- **Learning and next path:**
+  - Fly the third fly with `docs/tank/FLY_v10_official_finetune.md`. `keep_league` is an acceptable result.
+  - A `candidate` goes to 1200 validation seeds against `a9759ab1` in 200-seed chunks with `--merge`. The bar is still `ub` < 0.
+  - Merge the warm fly's six chunks the same way once they finish. No 1200-seed result is assumed here.
+- **Traces:** `traces/2026-12-02_finetune_warm/` (`warm_run.json`, `advantage_signal.json`, `host_probe.json`, `merge_check.json`, `standin_run.json`, `what.md`). Review: `docs/tank/V10_FINETUNE_REVIEW.md`, from "The warm fly". Protocol: `docs/tank/EVALUATION.md` section 11.
+
 ### 2026-12-01 — first fine-tune fly reviewed, second-fly schedule set, self-play assessed (not flown, not submitted, not tipped)
 
 - **Why:** The first fly ran in about 23 s and ended with stop `null` after 4 of 4 epochs and 280 steps: 71,050 rows at a constant 3e-5. Holdout NLL went from 0.384891 to 0.381379. Jacky asked for a warmed rate that is still small, minibatches and a few passes, and for a feasibility view of self-play with one frozen copy and three learning.

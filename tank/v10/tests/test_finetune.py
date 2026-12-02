@@ -15,6 +15,8 @@ from tank.v10.finetune import (
     assert_fresh,
     assert_out,
     assert_weights,
+    check_objective,
+    check_screen,
     check_update,
     lr_at,
     measure,
@@ -218,15 +220,22 @@ class Gates(unittest.TestCase):
         self.assertEqual(cfg["weights_sha256"], BASE_SHA256)
         self.assertEqual(cfg["code_hash"], MAIN_CODE_HASH)
         self.assertEqual(cfg["data"], "docs/tank/traces/2026-12-01_08hkt")
-        self.assertEqual(cfg["run"], "runs/finetune_official_2026-12-01_warm")
+        self.assertEqual(cfg["run"], "runs/finetune_official_2026-12-01_adv")
         self.assertEqual(cfg["stage"], "finetune")
         self.assertEqual(cfg["update"]["kl_target"], 0.003)
+        self.assertEqual(cfg["update"]["kl_stop"], 1.5)
+        self.assertEqual(cfg["update"]["kl_coef"], 0.8)
         self.assertEqual(cfg["holdout_nll_rise"], 0.05)
         self.assertLessEqual(cfg["update"]["epochs"], 8)
         check_update(cfg["update"])
         place_weights(cfg["place_weight"])
+        self.assertEqual(check_objective(cfg), {"objective": "advantage", "lambda": 0.98, "clip": 0.2})
+        screen = check_screen(cfg)
+        self.assertEqual(screen["split"], "dev")
+        self.assertLessEqual(screen["max_delta"], 0.0)
         self.assertNotEqual(cfg["run"], os.path.dirname(os.path.dirname(cfg["weights"])))
-        self.assertNotEqual(cfg["run"], "runs/finetune_official_2026-12-01")
+        for earlier in ("runs/finetune_official_2026-12-01", "runs/finetune_official_2026-12-01_warm"):
+            self.assertNotEqual(cfg["run"], earlier)
         sbatch = os.path.join(os.path.dirname(CONFIG), "finetune.sbatch")
         with open(sbatch) as f:
             text = f.read()
@@ -235,10 +244,12 @@ class Gates(unittest.TestCase):
         self.assertIn(BASE_SHA256, text)
         self.assertIn("--loadout boost --mode argmax", text)
         self.assertIn("docs/tank/traces/2026-12-01_08hkt", text)
-        self.assertIn('OUT="${OUT:-runs/finetune_official_2026-12-01_warm}"', text)
+        self.assertIn('OUT="${OUT:-runs/finetune_official_2026-12-01_adv}"', text)
         self.assertIn('CONFIG="${CONFIG:-tank/v10/config.finetune.json}"', text)
         self.assertIn('--config "$CONFIG"', text)
         self.assertLess(text.index("already holds a fine-tune"), text.index(". tank/v10/deps.sh"))
+        # a keep_league verdict exits before the export
+        self.assertLess(text.index('if [[ "$VERDICT" != "candidate" ]]'), text.index("python3 -m tank.v10.export"))
         self.assertNotIn("apply-workers", text)
         self.assertNotIn("require-gate", text)
         self.assertNotIn("tank.v10.train", text)
