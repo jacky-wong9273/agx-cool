@@ -102,12 +102,12 @@ The two levers are different, not competing.
 
 | | Self-play continuation | Trace fine-tune |
 |---|---|---|
-| Learning signal | On-policy RL against league opponents | Place-weighted self-imitation on the official field |
-| Data | Unlimited | 71,050 rows |
+| Learning signal | On-policy RL against league opponents | The league's advantage on official outcomes (third fly); the first two flies were place-weighted self-imitation |
+| Data | Unlimited | 87,204 rows (71,050 in the first two flies) |
 | Step size | Unbounded cumulative drift | Bounded by KL ≤ 0.0045 to the base |
 | Cost | Hours of farm time | Minutes |
 
-- **Order.** Run the trace fine-tune first. It is cheap, it is bounded, and it is already set up for its second fly.
+- **Order.** Run the trace fine-tune first. It is cheap, it is bounded, and it is set up for its third fly, which keeps the league weights unless a candidate beats them in play (`docs/tank/V10_FINETUNE_REVIEW.md`, from "The warm fly" onward).
 - **After self-play.** If a self-play actor ever goes live, the trace fine-tune should run on that actor's own official traces, with that actor as the KL base. Fine-tuning a self-play actor on `a9759ab1`'s traces would be behaviour cloning toward `a9759ab1`, which pulls the self-play gains back.
 - **Files.** The two use separate run directories, and neither writes `runs/main1`.
 

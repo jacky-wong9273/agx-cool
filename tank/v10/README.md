@@ -287,15 +287,30 @@ A small update of the finished league actor on our own official MAIN `training.j
 cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
 ```
 
-The checkpoint stays `runs/main1/weights/latest.bin`. The train set is `docs/tank/traces/2026-12-01_08hkt` (live MAIN version 12). The default output is the second fly, `runs/finetune_official_2026-12-01_warm/`. The first fly, `runs/finetune_official_2026-12-01/`, stays as the baseline, and a directory that already holds a fine-tune is refused. Loadout is boost and the export mode is argmax. Seat bars stay 5.0s / 50.0 ms / 1.0s.
+The checkpoint stays `runs/main1/weights/latest.bin`. The train set is `docs/tank/traces/2026-12-01_08hkt` (live MAIN version 12). The default output is the third fly, `runs/finetune_official_2026-12-01_adv/`. The first fly (`runs/finetune_official_2026-12-01/`) and the warm fly (`runs/finetune_official_2026-12-01_warm/`) stay where they are, and a directory that already holds a fine-tune is refused. Loadout is boost and the export mode is argmax. Seat bars stay 5.0s / 50.0 ms / 1.0s.
+
+`objective` `advantage` is the league's reward on the official outcomes:
+
+- the score potential Phi, rebuilt from every seat's points in the observation `board`, and the place utility u at the end;
+- A from `ppo.gae` with Phi as the critic and lambda 0.98;
+- the league's clipped surrogate against the frozen league actor, on every said decision including place 4.
+
+`objective` `nll` is the place-weighted likelihood of the first two flies.
 
 The `update` block of `config.finetune.json`:
 
 - a linear warmup over `warmup_epochs` from a fresh Adam, then a cosine from `lr` (under 3e-4) down to `lr_end`;
 - full `minibatch` batches only;
-- KL to the frozen league actor in the loss (`kl_coef`). A step past `kl_stop × kl_target` is undone and the rest of the schedule is divided by `kl_backoff`. The overshoot after `kl_backoffs` cuts ends the run.
+- KL to the frozen league actor in the loss. Its coefficient starts at `kl_coef` and follows a proportional controller toward `kl_target` (`kl_adapt`), never below `kl_coef` and at most `kl_coef_max`;
+- a step past `kl_stop × kl_target` is undone, and the rest of the schedule is divided by `kl_backoff`. The overshoot after `kl_backoffs` cuts ends the run.
 
-The saved weights come from the epoch with the lowest holdout NLL, epoch 0 included. `holdout_patience` stops after that many epochs without a gain, and `holdout_nll_rise` stops on a blow-up. Each epoch logs holdout argmax agreement and KL. The review of the first fly is `docs/tank/V10_FINETUNE_REVIEW.md`, and the self-play assessment is `docs/tank/V10_SELFPLAY_FEASIBILITY.md`.
+An epoch is a candidate only with a positive held-out surrogate gain and no `holdout_nll_rise` blow-up. `holdout_patience` stops after that many epochs without a better gain. The `screen` block plays up to `max_candidates` candidates against the league weights on dev seeds (`screen_rows.jsonl`, resumable with `--screen-only`). `weights/latest.bin` is written only when the lowest paired delta is below `max_delta` (0); otherwise the verdict is `keep_league` and nothing is exported.
+
+Holdout NLL, agreement and KL are diagnostics. The tip bar is 1200 validation seeds against the league weights with `ub` < 0, which `finetune.json` `confirm` spells out.
+
+`python3 -m tank.v10.finetune --signal` prints the reward signal of a trace directory without weights. The reviews of the first two flies and the third-fly design are in `docs/tank/V10_FINETUNE_REVIEW.md`. The self-play assessment is `docs/tank/V10_SELFPLAY_FEASIBILITY.md`.
+
+`evaluate.py` with `--out` appends every finished seed to `<out>.rows.jsonl` and resumes from it. It restarts a dead Node host and replays the match, and it replaces every host after `--recycle` (400) matches. `--merge` pools disjoint chunk reports into the single-run estimator (`docs/tank/EVALUATION.md` section 11).
 
 ## Sparring clones (optional, opt-in)
 

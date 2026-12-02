@@ -4,12 +4,15 @@ This job fine-tunes the finished tank-v10.0 league actor on our own official MAI
 
 The train directory is `docs/tank/traces/2026-12-01_08hkt/`. The 30 Nov one-shot under `docs/tank/traces/2026-11-30_oneshot_official_main/` stays on the branch and is not the default.
 
-There are two flies:
+There are three flies:
 
-- **First fly (done):** constant 3e-5 for 4 epochs, written to `runs/finetune_official_2026-12-01/`. Output weights sha256 `446804c9981e4ed6be6fe525ae1690c6608b17a78abf7ebf9921b62262a3ff89`. It stays where it is as the conservative baseline. Its figures are in `docs/tank/traces/2026-12-01_finetune_first/`.
-- **Second fly (not started):** warmup to a peak of 1e-4, then a cosine down to 1e-5, at most 8 epochs. The best-holdout epoch is kept, and a KL overshoot backs off the rate. Output goes to `runs/finetune_official_2026-12-01_warm/`. The reasons are in `docs/tank/V10_FINETUNE_REVIEW.md`.
+- **First fly (done):** constant 3e-5 for 4 epochs, place-weighted NLL, written to `runs/finetune_official_2026-12-01/`. Output weights sha256 `446804c9981e4ed6be6fe525ae1690c6608b17a78abf7ebf9921b62262a3ff89`. Figures: `docs/tank/traces/2026-12-01_finetune_first/`.
+- **Second (warm) fly (done):** the same place-weighted NLL with a warmup to 1e-4, a cosine, the KL backoff and best-holdout-NLL selection, written to `runs/finetune_official_2026-12-01_warm/`. It stopped on `kl` at epoch 3 after 5 undone steps, with holdout NLL −0.94%. 2.89% of held-out decisions changed. Weights `37e06b858b02b3741fd564e188bfe3a1749b194f280c24e155369d655103c8dd`, export `80bfe2b8…`. Its first 200 validation seeds against the league weights gave delta +0.03 with lb +0.0015, so it placed worse on those seeds. The other validation chunks were still running on gpu2gate1 when this was written, and no 1200-seed result is assumed. Figures: `docs/tank/traces/2026-12-02_finetune_warm/warm_run.json`.
+- **Third fly (not started):** the league's advantage objective on official outcomes. The KL penalty follows a controller. Epochs are chosen by held-out advantage gain and by a 200-seed dev screen against the league weights, and the league weights are kept when nothing beats them. Output goes to `runs/finetune_official_2026-12-01_adv/`.
 
-`finetune.sbatch` and `config.finetune.json` now default to the second fly. Both refuse an output directory that already holds `weights/latest.bin` or `finetune.json`.
+Why the third fly differs: the warm fly is the reference showing that NLL-only fine-tuning on our own argmax was not meaningful. `docs/tank/V10_FINETUNE_REVIEW.md`, from "The warm fly" onward, has the evidence and the formulas.
+
+`finetune.sbatch` and `config.finetune.json` now default to the third fly. Both refuse an output directory that already holds `weights/latest.bin` or `finetune.json`, so neither earlier fly can be overwritten.
 
 Live official MAIN, verified from `GET /api/v1/me/competitions` and `GET /api/v1/me/competitions/{tank}/versions/12` on 30 Nov 2026:
 
@@ -31,7 +34,9 @@ Verified against the attached inventory, 272/272 training sha256 values match. N
 - 16 of 288 five-minute slots have no `mine=true` job, including 14:20–14:35 HKT 30 Nov. The full list is in the manifest.
 - Replay sha256 values are recorded. Replay files are not on the branch.
 
-Label pass of the 231 version-12 files (zero weights, 4 processes): 231/231, 0 unsayable rows, 89,494 positive-weight rows, 20,156 place-4 rows at weight 0. The newest fifth, 46 matches from `2026-11-30T19:55:06Z` through `2026-11-30T23:40:17Z`, is the holdout. 185 matches are the update. The one-shot label pass still describes only `2026-11-30_oneshot_official_main`.
+Label pass of the 231 version-12 files (zero weights, 4 processes): 231/231, 0 unsayable rows, 89,494 positive-weight rows, 20,156 place-4 rows. The newest fifth, 46 matches from `2026-11-30T19:55:06Z` through `2026-11-30T23:40:17Z`, is the holdout. 185 matches are the update.
+
+The advantage objective keeps place 4, so its update has 87,204 train rows (85 steps of 1024) and 22,446 holdout rows (`docs/tank/traces/2026-12-02_finetune_warm/standin_run.json`). Every row's `board` matched `me.score`, so the reward rebuilt for all 109,650 rows (`advantage_signal.json`). The one-shot label pass still describes only `2026-11-30_oneshot_official_main`.
 
 Official TEST was still the iteration-1100 observe export, code hash `26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a`. Those traces are not in this directory.
 
@@ -50,13 +55,20 @@ On the GPU host, from the tank tree (`~/tank` is the repo root):
 
 ```bash
 cd ~/tank
-git fetch origin cursor/tank-v10-finetune-warm-selfplay-037f
-git checkout cursor/tank-v10-finetune-warm-selfplay-037f
+git fetch origin cursor/tank-v10-finetune-outcome-6841
+git checkout cursor/tank-v10-finetune-outcome-6841
 sha256sum runs/main1/weights/latest.bin
 sha256sum runs/finetune_official_2026-12-01/weights/latest.bin
+sha256sum runs/finetune_official_2026-12-01_warm/weights/latest.bin
 ```
 
-The first checksum must be `a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4`. The second is the first fly, `446804c9981e4ed6be6fe525ae1690c6608b17a78abf7ebf9921b62262a3ff89`. Leave both files where they are. The job writes `runs/finetune_official_2026-12-01_warm/`. It does not resume into `runs/main1` and does not touch the first fly.
+The three checksums must be:
+
+- `a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4` (league);
+- `446804c9…` (first fly);
+- `37e06b85…` (warm fly).
+
+Leave all three where they are. The job writes `runs/finetune_official_2026-12-01_adv/`. Do not check out this branch inside a checkout that a running evaluate is reading. The 1200-seed chunks on gpu2gate1 run the `501b9d4` code, and they are not touched by this job.
 
 Optional provenance check, on CPU. It rebuilds the boost/argmax export of the league weights and should print `487860 0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe`, the live MAIN version-12 size and code hash. A match confirms that the training labels are this actor's own argmax play. A mismatch means this checkout's `agent.js` or `export.py`, or the league `run.json`, differs from the one that built version 12.
 
@@ -64,9 +76,11 @@ Optional provenance check, on CPU. It rebuilds the boost/argmax export of the le
 python3 -c 'import hashlib,json,numpy as np; from tank.v10.export import build; w=np.fromfile("runs/main1/weights/latest.bin","<f4"); t=json.load(open("runs/main1/run.json"))["trained_decisions"]; s=build(w,{"mode":"argmax","loadout":"boost"},"trained on %d decisions (run.json)." % t).encode(); print(len(s), hashlib.sha256(s).hexdigest())'
 ```
 
+Optional, no weights: `python3 -m tank.v10.finetune --signal` prints the reward signal of the corpus. It should equal `docs/tank/traces/2026-12-02_finetune_warm/advantage_signal.json`.
+
 ## Launch
 
-Same node class as the v10 league job: HKU `gpu2gate1`, partition `batch`, one GPU, RTX 4080 SUPER, `--cpus-per-task=4`. `rollout.workers` is 4. That count is the label processes. No `bench.json` in this tree names a different winner inside the 4-CPU farm cap, so the fine-tune does not call `apply-workers`. The league config's 12 is the pre-bench initial and is not used here.
+Same node class as the v10 league job: HKU `gpu2gate1`, partition `batch`, one GPU, RTX 4080 SUPER, `--cpus-per-task=4`. `rollout.workers` is 4: the label processes and the screen processes. No `bench.json` in this tree names a different winner inside the 4-CPU farm cap, so the fine-tune does not call `apply-workers`. The league config's 12 is the pre-bench initial and is not used here.
 
 ```bash
 cd ~/tank
@@ -76,33 +90,53 @@ sbatch tank/v10/finetune.sbatch
 
 Slurm opens `runs/slurm/` relative to the directory you submit from, before the script `cd`s. Submit from `~/tank`.
 
-The script asks for 4 hours. Inside the trainer, `max_hours` is 2. `EVAL=1` (the default) then runs `export` into the fine-tune directory with `--loadout boost --mode argmax`. The export keeps the documented seat bars at 5.0s / 50.0 ms / 1.0s.
+The script asks for 4 hours. Labelling and training took 20.9 s on this node in the warm fly (`warm_run.json` `reported.seconds`), and `max_hours` 2 caps training. The screen then plays up to 3 candidates and one league arm on 200 dev seeds with 4 workers. The warm fly's first validation chunk played 2 arms on 200 seeds in 2209 s on 2 workers. Twice the arms on twice the workers is therefore an estimate of roughly 40 minutes, not a measurement.
 
-The 1200-seed validation evaluate is not in this job. Run it afterwards. The first comparison is the one that decides: the fine-tune against the league weights it started from. The labels are that actor's own play, so beating sc45 alone shows nothing new.
+The screen writes `screen_rows.jsonl` as seeds finish. Its hosts restart and recycle as in `docs/tank/EVALUATION.md` section 11. If the job dies during the screen, `finetune.json` says `verdict: "screen_pending"`, and this resumes it:
 
 ```bash
-python3 -m tank.v10.evaluate \
-  --candidate v10:runs/finetune_official_2026-12-01_warm/weights/latest.bin:boost:argmax \
-  --reference v10:runs/main1/weights/latest.bin:boost:argmax \
-  --split validation --allow-validation --seeds 1200 \
-  --pool calibration --workers 4 \
-  --out runs/finetune_official_2026-12-01_warm/val_vs_league.json
-
-python3 -m tank.v10.evaluate \
-  --candidate v10:runs/finetune_official_2026-12-01_warm/weights/latest.bin:boost:argmax \
-  --reference js:tank/scripted/candidates/sc45.js \
-  --split validation --allow-validation --seeds 1200 \
-  --pool calibration --workers 4 \
-  --out runs/finetune_official_2026-12-01_warm/val_boost.json
+python3 -m tank.v10.finetune --screen-only --out runs/finetune_official_2026-12-01_adv
 ```
 
-In each file, `delta` is candidate minus reference mean place, so negative is better, and `ub` is its one-sided 95% upper bound. Read the fine-tune as no better than the league weights unless `ub` in `val_vs_league.json` is below 0. The first fly can be compared the same way by pointing `--candidate` at `runs/finetune_official_2026-12-01/weights/latest.bin`.
+The sbatch exports only when the verdict is `candidate`. `EVAL=1` (the default) then runs `export` into the fine-tune directory with `--loadout boost --mode argmax`. With `keep_league` it prints the verdict and exits 0 without an export. The export keeps the documented seat bars at 5.0s / 50.0 ms / 1.0s.
+
+## Confirm a candidate
+
+Only a `candidate` verdict leads here. The bar is the 1200-seed paired validation of the fine-tune against the league weights it started from, with one-sided 95% `ub` < 0. `finetune.json` `confirm` holds the single-run command. Chunks of 200 survive a host death better, and each writes and resumes its own rows file:
+
+```bash
+for first in 0 200 400 600 800 1000; do
+  python3 -m tank.v10.evaluate \
+    --candidate v10:runs/finetune_official_2026-12-01_adv/weights/latest.bin:boost:argmax \
+    --reference v10:runs/main1/weights/latest.bin:boost:argmax \
+    --split validation --allow-validation --first $first --seeds 200 \
+    --pool calibration --workers 2 \
+    --out runs/finetune_official_2026-12-01_adv/val_vs_league_$first.json
+done
+python3 -m tank.v10.evaluate --merge runs/finetune_official_2026-12-01_adv/val_vs_league_{0,200,400,600,800,1000}.json \
+  --out runs/finetune_official_2026-12-01_adv/val_vs_league.json
+```
+
+Re-running a chunk after a death resumes it from `val_vs_league_<first>.json.rows.jsonl`. The merged report is the single 1200-seed estimator (`docs/tank/EVALUATION.md` section 11). In it:
+
+- `delta` is candidate minus league mean place, so negative is better.
+- `ub` is the one-sided 95% upper bound.
+- `seed_ranges` lists the six chunks, and `contiguous` must be true.
+
+Read the fine-tune as no better than the league weights unless `ub` < 0. The screen's dev delta is not this bar. It chose among epochs, so it is biased toward luck.
+
+The same `--merge` pools the warm fly's validation chunks, written by the `501b9d4` evaluate, once all six have finished (`docs/tank/traces/2026-12-02_finetune_warm/merge_check.json`).
 
 Other overrides:
 
-- `EVAL=0 sbatch tank/v10/finetune.sbatch` trains and skips the export.
+- `EVAL=0 sbatch tank/v10/finetune.sbatch` trains and screens, and skips the export.
 - `OUT=<new dir>` writes elsewhere.
-- `CONFIG=<file>` picks another schedule. `finetune.py` still refuses an `lr` of 3e-4 or more, a `kl_coef` of 0 or less, and an output directory that already holds a fine-tune.
+- `CONFIG=<file>` picks another schedule. `finetune.py` still refuses any of these:
+  - an `lr` of 3e-4 or more;
+  - a `kl_coef` of 0 or less;
+  - a config without a `screen`, or with a screen on validation or test, or with `max_delta` above 0;
+  - an output directory that already holds a fine-tune.
+- `"objective": "nll"` in a config reproduces the place-weighted NLL of the first two flies.
 
 ## Watch
 
@@ -111,64 +145,80 @@ squeue -u "$USER"
 tail -f runs/slurm/tank-v10-finetune-<jobid>.out
 ```
 
-The log starts with `VERSION tank-v10.0 official finetune`. Each epoch then prints one JSON line with these fields:
+The log starts with `VERSION tank-v10.0 official finetune (advantage)`. Each epoch then prints one JSON line with these fields:
 
 | Field | Meaning |
 |---|---|
-| `steps` | steps attempted in the epoch |
-| `undone` | steps undone for KL in the epoch |
-| `lr` | the last rate used |
-| `lr_scale` | 1.0 until the first KL backoff |
-| `train_nll`, `holdout_nll` | weighted NLL on the train and holdout rows |
-| `holdout_agree` | share of held-out decisions whose argmax is inside the label |
+| `steps`, `undone` | steps attempted, and steps undone for KL, in the epoch |
+| `lr`, `lr_scale` | the last rate used; `lr_scale` is 1.0 until the first KL backoff |
+| `kl_coef` | the KL penalty β after the controller, never below 0.8 |
+| `train_gain`, `holdout_gain` | surrogate gain mean((r − 1)·a) against the league actor; 0 at the league weights |
+| `train_nll`, `holdout_nll` | place-weighted NLL, the first two flies' measure; a diagnostic now |
+| `holdout_agree`, `holdout_changed` | share of held-out decisions whose argmax is inside the label, and 1 minus that |
+| `holdout_changed_adv` | mean a of the logged decision on held-out rows whose argmax changed; negative means the changes left decisions that went badly |
 | `holdout_kl` | mean KL to the league actor on the holdout |
-| `minibatch_kl` | KL after the epoch's last step |
-| `kl_mean`, `kl_max` | over the epoch's kept steps |
+| `minibatch_kl`, `kl_mean`, `kl_max` | KL after the last step, and over the epoch's kept steps |
 | `seconds` | elapsed time |
 
-The run directory then holds `weights/latest.bin`, `run.json`, `finetune.json`, and `log.jsonl`. `finetune.json` adds these run-level fields:
+After training, one summary line prints, and then the screen line `{"verdict": …, "selected_epoch": …, "screen": [...]}`.
 
-- `best_epoch`, `kl_undone`, `lr_scale`;
-- `schedule`, which includes `steps_per_epoch` 69 and `dropped_tail_rows` 394;
-- `holdout_agree_before` / `holdout_agree_after` and `train_agree_before` / `train_agree_after`;
-- `holdout_kl_after`;
-- `label_seconds` and `train_seconds`.
+The run directory holds:
 
-When `EVAL=1`, the directory also holds `tank_v10_finetune_export.js` and `tank_v10_finetune_export.js.check.json`. `gates_passed` is the export check. Nothing in that directory is submitted.
+- `run.json`, `finetune.json`, `log.jsonl`;
+- `weights/epoch_<k>.bin` for each candidate;
+- `screen_rows.jsonl`;
+- with `candidate` only: `weights/latest.bin` and, when `EVAL=1`, `tank_v10_finetune_export.js` and its `.check.json`.
+
+`finetune.json` adds these fields to the second fly's:
+
+- `objective`;
+- `advantage`: λ, clip, the critic, the raw mean and sd of A, and `train_by_place`;
+- `zero_weight_rows_in_update`, `holdout_gain_after`, `holdout_changed_adv_after`, `selection_score`;
+- `candidates` (epoch, file, sha256, held-out gain, NLL, agreement and KL);
+- `kl_coef_end`;
+- `screen` (every candidate's paired dev result, `chosen_epoch` and the rule);
+- `verdict`, `selected_epoch`, `latest_weights_sha256`, `confirm`.
+
+`trace_code_hash` replaces the second fly's `code_hash`. It is the MAIN export that played the traces, not the hash of any export of this fine-tune. `gates_passed` in the check file is the export check. Nothing in that directory is submitted.
 
 Reading it:
 
-- **Agreement before should be close to 1.** `holdout_agree_before` should be close to 1, because the labels are the league actor's own argmax play. If it is not, stop and find out why before reading the rest.
-- **The agreement change is how much play changed.** The fall from `holdout_agree_before` to `holdout_agree_after` is about the share of held-out decisions whose deployed choice changed. A lower holdout NLL with unchanged agreement is sharpening only, and the argmax export then plays like MAIN version 12.
-- **`best_epoch` 0 means no change.** The run kept the league weights, because no epoch beat them on the holdout.
+- **Agreement before should be close to 1.** The labels are the league actor's own argmax play, so `holdout_agree_before` should be close to 1 (0.999946 in the warm fly). If it is not, stop and find out why.
+- **A candidate needs a positive held-out gain.** An epoch counts only if `holdout_gain` > 0 and its holdout NLL is not 5% above the start. A lower holdout NLL alone does not count.
+- **`keep_league` is an honest result.** It means no epoch beat the league weights on the held-out matches, or no candidate beat them on the dev seeds. There is then no `latest.bin`, and MAIN version 12 stays.
+- **`candidate` is not a tip.** It sends the chosen epoch to "Confirm a candidate".
 
-Stop reasons in `finetune.json`. The saved weights are always those of `best_epoch`, the epoch with the lowest holdout weighted NLL. Epoch 0, the league weights, counts as a candidate.
+Stop reasons in `finetune.json`:
 
 - `null` — all configured epochs ran.
-- `holdout_plateau` — `holdout_patience` (2) epochs in a row did not improve on the best holdout NLL.
-- `holdout_nll` — an epoch raised the holdout weighted NLL by more than 5% over the league weights.
-- `kl` — a minibatch moved the actor more than 1.5 × `kl_target` (0.003) from the frozen league actor after `kl_backoffs` (4) earlier overshoots. Each overshoot undoes its step, restoring both the weights and the Adam state, and divides the rest of the schedule by 1.5. The overshoot after the fourth cut ends the run.
+- `holdout_plateau` — `holdout_patience` (2) epochs in a row did not improve on the best held-out gain.
+- `holdout_nll` — an epoch raised the holdout weighted NLL by more than 5% over the league weights. That epoch is never a candidate.
+- `kl` — a minibatch moved the actor more than 1.5 × `kl_target` (0.003) from the frozen league actor after `kl_backoffs` (4) earlier overshoots. Each overshoot undoes its step, restoring both the weights and the Adam state, and divides the rest of the schedule by 1.5.
 - `max_hours` — the 2-hour cap inside the trainer.
 
 The holdout is checked after every epoch, including a partial epoch cut short by `kl` or `max_hours`.
 
 ## What the update is
 
-Own official MAIN `training.jsonl` only, source hash `0330b221…`. Place weights are 1.0 / 0.35 / 0.05 / 0.0 for places 1–4. Place 4 does not pull. Rows the v10 option list cannot say are dropped. A KL term keeps the actor near the frozen league weights. The newest fifth of the matches, by `created_at`, is held out of the update. Opponent names stay in the manifest. Opponent actions are not labels.
+Own official MAIN `training.jsonl` only, source hash `0330b221…`. Opponent names stay in the manifest. Opponent actions are not labels, and no other bot's code or weights are read.
 
-Version 12 is the boost/argmax export of these league weights, so each label is what this actor played. The update is place-weighted self-imitation:
+The update is the league's own objective, computed from the outcomes of our decisions:
 
-- It mostly sharpens choices the actor already makes, more on rows from matches that placed well.
-- It changes argmax play only where it tips a near-tie.
+- **Reward.** The score potential Φ at each of our decisions, rebuilt from every seat's points in the observation `board`, and the place utility u at the end.
+- **Advantage.** A = `ppo.gae` with Φ as the critic and λ 0.98, centred and scaled on the train rows.
+- **Step.** The league's clipped surrogate on the logged decision, with r = π / π_league and clip 0.2, plus β × KL to the frozen league actor.
+- **Rows.** Place 4 is in the update, so losing decisions are pushed down. Rows the v10 option list cannot say are dropped.
+- **Holdout.** The newest fifth of the matches, by `created_at`, is held out.
 
-`docs/tank/V10_FINETUNE_REVIEW.md` has the first-fly evidence and the second-fly schedule.
+Schedule (`config.finetune.json` `update`):
 
-Second-fly schedule (`config.finetune.json` `update`):
-
-- 1024-row minibatches, full batches only: 69 per epoch.
-- A linear warmup over epoch 1 from 1.45e-6 to 1e-4, then a cosine to 1e-5 by the end of epoch 8.
-- `kl_coef` 0.8, `kl_target` 0.003, `kl_stop` 1.5, `kl_backoff` 1.5, `kl_backoffs` 4.
+- 1024-row minibatches, full batches only: 85 per epoch.
+- A linear warmup over epoch 1 to 1e-4, then a cosine to 1e-5 by the end of epoch 8.
+- `kl_coef` 0.8 as the floor of the controller, `kl_adapt` 0.1 and `kl_coef_max` 16.
+- `kl_target` 0.003, `kl_stop` 1.5, `kl_backoff` 1.5 and `kl_backoffs` 4.
 - `holdout_nll_rise` 0.05, `holdout_patience` 2.
+
+Screen (`config.finetune.json` `screen`): dev seeds 0–199, the calibration pool, at most 3 candidates and `max_delta` 0.
 
 The rate stays under the league actor's 3e-4, and the seat bars are unchanged.
 
@@ -181,6 +231,6 @@ python3 -m tank.v10.official_fetch --out docs/tank/traces/<window>
 DATA=docs/tank/traces/<window> OUT=runs/finetune_official_<window> sbatch tank/v10/finetune.sbatch
 ```
 
-The fetch keeps only the code hash in `config.finetune.json`. A new live official version is a change to `code_hash` and `weights_sha256` in that config, after the new entry is verified. The trainer does not need a rewrite.
+The fetch keeps only the code hash in `config.finetune.json`. A new live official version is a change to `code_hash` and `weights_sha256` in that config, after the new entry is verified. The trainer does not need a rewrite. A later dump should also move `screen.first`, so its screen does not reuse the dev seeds an earlier fly chose on.
 
-If a fine-tuned actor ever goes live, its own traces are the next train set, and it becomes the KL base (`weights`, `weights_sha256`). Do not fine-tune a different actor on these version-12 traces: the labels would then be another actor's decisions. Self-play from the league actor is assessed, and not built, in `docs/tank/V10_SELFPLAY_FEASIBILITY.md`.
+If a fine-tuned actor ever goes live, its own traces are the next train set, and it becomes the KL base (`weights`, `weights_sha256`). Do not fine-tune a different actor on these version-12 traces: the logged decisions, and so the ratio r, would then belong to another actor. Self-play from the league actor is assessed, and not built, in `docs/tank/V10_SELFPLAY_FEASIBILITY.md`.

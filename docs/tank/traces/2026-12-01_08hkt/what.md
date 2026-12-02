@@ -22,4 +22,4 @@ Label pass of the 231 version-12 files, zero weight blob, 4 workers, place weigh
 
 Sixteen of 288 five-minute slots have no `mine=true` job. The list is in `manifest.json` under `gaps`, including 14:20–14:35 HKT 30 Nov.
 
-The sbatch default data is this directory. The first fly wrote `runs/finetune_official_2026-12-01`, and the default output is now the second fly, `runs/finetune_official_2026-12-01_warm` (`docs/tank/V10_FINETUNE_REVIEW.md`). It no longer stops for a blocked manifest. It still refuses a missing or wrong `runs/main1/weights/latest.bin`, and it does not write that league directory.
+The sbatch default data is this directory. The first fly wrote `runs/finetune_official_2026-12-01` and the warm fly `runs/finetune_official_2026-12-01_warm`. The default output is now the third fly, `runs/finetune_official_2026-12-01_adv` (`docs/tank/V10_FINETUNE_REVIEW.md`). That fly rebuilds the league reward from the `board` of these files (`docs/tank/traces/2026-12-02_finetune_warm/advantage_signal.json`). It no longer stops for a blocked manifest. It still refuses a missing or wrong `runs/main1/weights/latest.bin`, and it does not write that league directory.
