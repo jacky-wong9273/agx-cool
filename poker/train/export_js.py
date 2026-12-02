@@ -10,13 +10,14 @@ The output is a new, self-contained script: the leak-free encoder from
 `features.py`, the discrete actions from `actions.py`, the strength features
 from `equity.py` and `fasteval.py`, and the policy path of `PolicyValueNet`
 (the value head is not exported), all ported to plain JavaScript in
-`export_runtime.js`, with the weights inlined as one base64 blob. It never
+`export_runtime.js`, with the weights inlined as one base85 blob. It never
 writes `runscript.js`, never posts anything, and is not a tip.
 
 Weights: `--weights auto` (default) stores everything as float32 when the file
 fits the AGX source cap (4096 KiB), otherwise the large Linear matrices as
-float16, otherwise as int8 with one float32 scale per output row. Every other
-tensor stays float32. The full24h network (2.55 M parameters) needs int8.
+float16, otherwise as int8 with one float32 scale per output row (the JS
+multiplies each row's dot product by its scale). Every other tensor stays
+float32. The full24h network (2.55 M parameters) needs int8.
 
 Policy: `--policy sample` (default) draws from the masked softmax with
 `Math.random()`, the stochastic policy that self-play and `evaluate.py` play;
@@ -25,18 +26,40 @@ Policy: `--policy sample` (default) draws from the masked softmax with
 Check (`--check N`, default 1000; needs `node`): N `poker.sim` decisions at 4,
 5, and 6 seats are encoded by `features.Encoder` + `selfplay.quantize` and run
 through `PolicyValueNet` holding exactly the weights the file stores, and
-through the exported file in Node. That check does not load the file in
-QuickJS and does not time initialization. Admission does: rsi-poker-4.1 gives
-the script 2 seconds to initialize on runner rsi-quickjs-2, and a time
-interrupt is not a catchable exception. `test_export.QuickJSInitTest` is that
-gate (pip quickjs 1.19.4, projected with the 3.2× factor). The JS runs in
-float64, so it is compared
+through the exported file in Node. The JS runs in float64, so it is compared
 with the same module evaluated in float64 (`PORT_TOL`, near machine precision)
 and in float32 as self-play runs it (`LOGIT_TOL`, `PROB_TOL`). The export is
 written only if the float16 inputs match exactly, both comparisons hold,
 greedy and sampled (same uniform) choices and their decoded actions agree, and
 every action is legal. For float16 or int8 exports the report also gives the
 drift from the checkpoint's float32 weights.
+
+Init gate (needs `pip install quickjs==1.19.4`; `--skip-init-check` skips it):
+the Node check never runs the admission engine, and a file that passes it can
+still fail rsi-poker-4.1 admission with init_failed. The gate loads the file in
+pip quickjs 1.19.4 under the 128 MiB heap limit, interleaved with the
+reference load in `export_init_reference.js`: the loader of the posted cash24
+s011 file (sha256 c25b7c72...), which official admission rejected with
+init_failed, on a blob the size of that file's. Both run on the same machine,
+so their ratio does not depend on how fast it is, while a fixed multiplier
+does. That file loaded in 0.40-0.75 s on the two hosts it was timed on, under
+2 s at x3.2 on one of them, so x3.2 alone did not predict the rejection. The
+file must:
+
+- load its weights and define `act`;
+- take at most `INIT_RATIO_MAX` (half) of the reference load's CPU, the
+  median of interleaved runs;
+- stay under 2 s at x3.2;
+- return a legal action on a 6-max opening view.
+
+The report also gives the x4.8 and x6 projections, and whether `INIT_SEATS`
+contexts loading at once in one process, each under `set_time_limit(INIT_S)`,
+all finished. That limit reads clock(), the CPU time of the whole process, so
+those contexts are charged for each other. It reports act CPU on the opening
+view and on the longest flop and river histories of a fixed sample, with the
+x3.2 projection against the 0.2 s per-action cap. None of these extras gate;
+they depend on the machine. All of them are timings on the exporting machine,
+not agx.cool measurements.
 
 The same checkpoint and flags always produce the same bytes.
 """
@@ -46,11 +69,14 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
+import importlib.metadata
+import importlib.util
 import json
 import os
 import random
 import shutil
 import subprocess
+import sys
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -79,8 +105,22 @@ from poker.train.selfplay import NET_KEYS, quantize
 from poker.train.train import make_model_config
 
 RUNTIME = Path(__file__).resolve().parent / "export_runtime.js"
-EXPORT_FORMAT = "poker.train cash-nn js v1"
+INIT_REFERENCE = Path(__file__).resolve().parent / "export_init_reference.js"
+# Tensors the posted s011 file stored: int8 rows x cols (one scale per row), u8 bytes, float32s.
+REFERENCE_SHAPE = (4608, 506, 3328, 85967)
+EXPORT_FORMAT = "poker.train cash-nn js v2"
 AGX_SOURCE_CAP = 4096 * 1024
+Z85_ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#"
+# rsi-poker-4.1 limits. PLATFORM_QUICKJS_FACTOR is what runner rsi-quickjs-2
+# charged over this quickjs package on the same calls, and LOAD_FACTOR the
+# rules' "about 1.5 times" under load (tank/scripted/engine/constants.py).
+INIT_S = 2.0
+ACT_S = 0.2
+HEAP_BYTES = 128 * 2**20
+PLATFORM_QUICKJS_FACTOR = 3.2
+LOAD_FACTOR = 1.5
+INIT_RATIO_MAX = 0.5
+INIT_SEATS = 6
 WEIGHT_CHOICES = ("auto", "f32", "f16", "int8")
 POLICY_CHOICES = ("sample", "greedy")
 COMPACT_MIN_NUMEL = 16384
@@ -132,6 +172,79 @@ for (const v of views) {
 fs.writeFileSync(outPath, JSON.stringify({loadMs, rows, acts, times}));
 """
 
+QUICKJS_DRIVER = r"""
+import json, sys, threading, time
+import quickjs
+
+path, reference_path, views_path, out_path = sys.argv[1:5]
+runs, seats, heap, limit = int(sys.argv[5]), int(sys.argv[6]), int(sys.argv[7]), float(sys.argv[8])
+source = open(path, encoding="utf-8").read()
+reference_source = open(reference_path, encoding="utf-8").read()
+views = json.load(open(views_path, encoding="utf-8"))
+LOADED = "typeof act === 'function' && CN_W !== null"
+
+
+def context(time_limit=None):
+    ctx = quickjs.Context()
+    ctx.set_memory_limit(heap)
+    if time_limit is not None:
+        ctx.set_time_limit(time_limit)
+    return ctx
+
+
+def timed_load(text):
+    ctx = context()
+    started = time.process_time()
+    ctx.eval(text)
+    return ctx, time.process_time() - started
+
+
+inits, reference, loaded = [], [], []
+for _ in range(runs):
+    ref, seconds = timed_load(reference_source)
+    if ref.eval("CN_W === null"):
+        raise SystemExit("reference load failed: " + str(ref.eval("CN_ERR")))
+    reference.append(seconds)
+    del ref
+    ctx, seconds = timed_load(source)
+    inits.append(seconds)
+    loaded.append(bool(ctx.eval(LOADED)))
+error = ctx.eval("CN_ERR")
+memory = ctx.memory()["memory_used_size"]
+ctx.eval("globalThis.__act = function (s) { return JSON.stringify(act(JSON.parse(s))); };")
+act = ctx.get("__act")
+acts = []
+for view in views:
+    payload = json.dumps(view)
+    started = time.process_time()
+    action = json.loads(act(payload))
+    acts.append({"s": time.process_time() - started, "action": action})
+
+results = [None] * seats
+barrier = threading.Barrier(seats)
+
+
+def seat(index):
+    ctx = context(limit)
+    barrier.wait()
+    try:
+        ctx.eval(source)
+        results[index] = "loaded" if ctx.eval(LOADED) else "loaded without act or weights"
+    except quickjs.JSException as exc:
+        results[index] = str(exc).splitlines()[0]
+
+
+started = time.process_time()
+threads = [threading.Thread(target=seat, args=(index,)) for index in range(seats)]
+for thread in threads:
+    thread.start()
+for thread in threads:
+    thread.join()
+with open(out_path, "w", encoding="utf-8") as handle:
+    json.dump({"inits": inits, "reference": reference, "loaded": loaded, "error": error, "memory": memory,
+               "acts": acts, "seats": results, "seats_cpu": time.process_time() - started}, handle)
+"""
+
 
 class ExportError(RuntimeError):
     pass
@@ -141,6 +254,13 @@ class ExportCheckError(ExportError):
     def __init__(self, report: dict) -> None:
         super().__init__("JS-vs-PyTorch check failed: " + "; ".join(report["failures"]))
         self.report = report
+
+
+class ExportInitError(ExportError):
+    def __init__(self, init: dict, check: dict | None) -> None:
+        super().__init__("QuickJS init check failed: " + "; ".join(init["failures"]))
+        self.init = init
+        self.check = check
 
 
 @dataclass
@@ -281,14 +401,23 @@ def priority_order(samples: int) -> np.ndarray:
 
 
 def encode_tensors(source: Source, weights: str) -> tuple[list, bytes, dict]:
-    """Blob manifest, blob bytes, and the float32 policy tensors exactly as the JS file holds them."""
+    """Blob manifest, blob bytes, and the policy tensors exactly as the JS file computes with them.
+
+    float32 data starts on a 4-byte boundary so the JS can view it in place, and the
+    blob is padded to whole 4-byte words. An int8 matrix is exported as q * scale in
+    float64, which is exact and is what the JS's per-row `scale * (q . x)` computes.
+    """
     manifest: list = []
     chunks: list[bytes] = []
     exported: dict[str, torch.Tensor] = {}
     offset = 0
 
-    def put(data: bytes) -> int:
+    def put(data: bytes, align: int = 1) -> int:
         nonlocal offset
+        pad = -offset % align
+        if pad:
+            chunks.append(b"\0" * pad)
+            offset += pad
         start = offset
         chunks.append(data)
         offset += len(data)
@@ -300,24 +429,37 @@ def encode_tensors(source: Source, weights: str) -> tuple[list, bytes, dict]:
         t = tensor.detach().cpu().float().contiguous()
         shape = list(t.shape)
         if weights == "f32" or not _compact(name, t):
-            manifest.append([name, "f32", shape, put(t.numpy().astype("<f4").tobytes())])
+            manifest.append([name, "f32", shape, put(t.numpy().astype("<f4").tobytes(), 4)])
             exported[name] = t.clone()
         elif weights == "f16":
             half = t.half()
-            manifest.append([name, "f16", shape, put(half.numpy().astype("<f2").tobytes())])
+            manifest.append([name, "f16", shape, put(half.numpy().astype("<f2").tobytes(), 2)])
             exported[name] = half.float()
         else:
             q, scale = int8_rows(t)
             start = put(q.numpy().astype("i1").tobytes())
-            manifest.append([name, "i8", shape, start, put(scale.numpy().astype("<f4").tobytes())])
-            exported[name] = q.float() * scale[:, None]
+            manifest.append([name, "i8", shape, start, put(scale.numpy().astype("<f4").tobytes(), 4)])
+            exported[name] = q.double() * scale.double()[:, None]
     preflop = equity.preflop_table().astype("<f4")
     percentile = equity.preflop_percentile().astype("<f4")
     perm = priority_order(source.cfg.mc_samples)
-    manifest.append(["table.preflop", "f32", list(preflop.shape), put(preflop.tobytes())])
-    manifest.append(["table.percentile", "f32", list(percentile.shape), put(percentile.tobytes())])
+    manifest.append(["table.preflop", "f32", list(preflop.shape), put(preflop.tobytes(), 4)])
+    manifest.append(["table.percentile", "f32", list(percentile.shape), put(percentile.tobytes(), 4)])
     manifest.append(["table.perm", "u8", list(perm.shape), put(perm.tobytes())])
+    put(b"", 4)
     return manifest, b"".join(chunks), exported
+
+
+def encode_blob(blob: bytes) -> str:
+    """Each little-endian uint32 word as 5 base-85 digits, most significant first, in the Z85 alphabet."""
+    if len(blob) % 4:
+        raise ExportError("blob length is not a whole number of 4-byte words")
+    words = np.frombuffer(blob, dtype="<u4").astype(np.uint64)
+    digits = np.empty((words.size, 5), dtype=np.uint8)
+    for place in range(4, -1, -1):
+        digits[:, place] = words % 85
+        words //= 85
+    return np.frombuffer(Z85_ALPHABET.encode("ascii"), dtype=np.uint8)[digits].tobytes().decode("ascii")
 
 
 def _runtime_text() -> str:
@@ -354,7 +496,7 @@ def render(source: Source, policy: str, weights: str) -> Rendered:
     text = (
         header
         + "const CASHNN_META = " + json.dumps(meta, sort_keys=True, separators=(",", ":")) + ";\n"
-        + 'const CASHNN_BLOB = "' + base64.b64encode(blob).decode("ascii") + '";\n'
+        + 'const CASHNN_BLOB = "' + encode_blob(blob) + '";\n'
         + _runtime_text()
     )
     return Rendered(text=text, weights=weights, exported=exported)
@@ -428,8 +570,9 @@ def collect_views(count: int, seed: int = CHECK_SEED, fractions=act.DEFAULT_RAIS
 def _policy_logits(source: Source, weights: dict, batch: dict, dtype: torch.dtype) -> np.ndarray:
     """`policy_head` output per view, one view at a time in `dtype`, before `forward` masks it and casts to float32."""
     model: PolicyValueNet = build_model(source.model_config)
+    model.to(dtype)
     model.load_state_dict(weights)
-    model.to(dtype).eval()
+    model.eval()
     rows: list[np.ndarray] = []
     hook = model.policy_head.register_forward_hook(
         lambda module, inputs, output: rows.append(output[0].detach().double().numpy().copy())
@@ -619,6 +762,146 @@ def check_js(js_path: str | Path, source: Source, rendered: Rendered, count: int
     return report
 
 
+def opening_view(button: int = 0) -> dict:
+    """First preflop decision under the rsi-poker-4.1 cash observation: 6-max, 50/100, blinds posted, no actions yet."""
+    seats = 6
+    sb, bb = 50, 100
+    stacks = [10000] * seats
+    bets = [0] * seats
+    invested = [0] * seats
+    for seat, amount in (((button + 1) % seats, sb), ((button + 2) % seats, bb)):
+        stacks[seat] -= amount
+        bets[seat] = amount
+        invested[seat] = amount
+    actor = (button + 3) % seats
+    positions = ["BTN", "SB", "BB", "UTG", "HJ", "CO"]
+    players = [
+        {
+            "seat": seat, "player": seat, "stack": stacks[seat], "bet": bets[seat],
+            "invested": invested[seat], "state": "in", "position": positions[(seat - button) % seats],
+        }
+        for seat in range(seats)
+    ]
+    return {
+        "rules": "rsi-poker-4.1", "hand": 1, "rotation": 0, "rotationHand": 1, "handsPerRotation": 40,
+        "street": "preflop", "pot": sum(invested), "toCall": bb - bets[actor],
+        "minRaiseTo": bb * 2, "maxRaiseTo": bets[actor] + stacks[actor], "canRaise": True,
+        "legal": ["fold", "call", "raise", "allin"], "board": [],
+        "me": {
+            "seat": actor, "player": actor, "cards": ["As", "Kd"], "stack": stacks[actor],
+            "bet": bets[actor], "invested": invested[actor], "position": positions[(actor - button) % seats],
+        },
+        "players": players, "actions": [], "button": button, "level": {"sb": sb, "bb": bb},
+        "startingStack": 10000, "seat": actor, "player": actor, "seats": seats,
+    }
+
+
+def timing_views(fractions=act.DEFAULT_RAISE_FRACTIONS, seed: int = CHECK_SEED) -> list[tuple[str, dict]]:
+    """The opening view plus the longest-history flop and river views of a fixed `poker.sim` sample."""
+    views = collect_views(300, seed, fractions)
+    picked = [("opening 6-max preflop", opening_view())]
+    for street in ("flop", "river"):
+        candidates = [view for view in views if view["street"] == street]
+        if candidates:
+            longest = max(candidates, key=lambda view: len(view["actions"]))
+            picked.append((f"{street}, {len(longest['actions'])} actions", longest))
+    return picked
+
+
+def find_quickjs() -> str:
+    if importlib.util.find_spec("quickjs") is None:
+        raise ExportError(
+            "the init check needs pip quickjs 1.19.4 (pip install quickjs==1.19.4); "
+            "pass --skip-init-check to write the file without it"
+        )
+    return importlib.metadata.version("quickjs")
+
+
+def reference_script() -> str:
+    """`export_init_reference.js` on a fixed blob with the posted s011 file's tensor sizes, base64 and unaligned as that file was."""
+    rows, cols, n_u8, n_f32 = REFERENCE_SHAPE
+    q = ((np.arange(rows * cols) * 13) & 255).astype(np.uint8).tobytes()
+    scales = (0.01 + (np.arange(rows) % 17) * 1e-4).astype("<f4").tobytes()
+    perm = (np.arange(n_u8) & 255).astype(np.uint8).tobytes()
+    rest = np.linspace(-1.0, 1.0, n_f32).astype("<f4").tobytes()
+    tensors = [
+        ["w", "i8", [rows, cols], 0, len(q)],
+        ["perm", "u8", [n_u8], len(q) + len(scales)],
+        ["b", "f32", [n_f32], len(q) + len(scales) + len(perm)],
+    ]
+    return (
+        "const CASHNN_META = " + json.dumps({"tensors": tensors}, separators=(",", ":")) + ";\n"
+        + 'const CASHNN_BLOB = "' + base64.b64encode(q + scales + perm + rest).decode("ascii") + '";\n'
+        + INIT_REFERENCE.read_text(encoding="utf-8")
+    )
+
+
+def init_check(js_path: str | Path, views: list[tuple[str, dict]] | None = None, runs: int = 5,
+               seats: int = INIT_SEATS) -> dict:
+    """Load the file in pip quickjs the way admission initializes it, against the reference load, and time act on a few views."""
+    version = find_quickjs()
+    views = views if views is not None else timing_views()
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        (tmp / "views.json").write_text(json.dumps([view for _, view in views]), encoding="utf-8")
+        (tmp / "reference.js").write_text(reference_script(), encoding="utf-8")
+        completed = subprocess.run(
+            [sys.executable, "-c", QUICKJS_DRIVER, str(Path(js_path).resolve()), str(tmp / "reference.js"),
+             str(tmp / "views.json"), str(tmp / "out.json"), str(runs), str(seats), str(HEAP_BYTES), str(INIT_S)],
+            capture_output=True, text=True,
+        )
+        if completed.returncode != 0 or not (tmp / "out.json").exists():
+            raise ExportError(f"quickjs init check failed to run ({completed.returncode}): {completed.stderr.strip()[-2000:]}")
+        raw = json.loads((tmp / "out.json").read_text(encoding="utf-8"))
+    init = float(np.median(raw["inits"]))
+    reference = float(np.median(raw["reference"]))
+    ratio = init / reference
+    projected = init * PLATFORM_QUICKJS_FACTOR
+    acts = [
+        {"view": label, "s": row["s"], "action": row["action"], "legal": _is_legal(view, row["action"])}
+        for (label, view), row in zip(views, raw["acts"])
+    ]
+    act_max = max(row["s"] for row in acts)
+    failures = []
+    if not all(raw["loaded"]):
+        failures.append(f"weights did not load in quickjs: {raw['error']}")
+    if ratio > INIT_RATIO_MAX:
+        failures.append(
+            f"load takes {init:.3f}s CPU, {ratio:.2f} of the {reference:.3f}s the loader that failed admission "
+            f"takes on this machine; at most {INIT_RATIO_MAX:g} is allowed"
+        )
+    if projected >= INIT_S:
+        failures.append(f"load x{PLATFORM_QUICKJS_FACTOR:g} = {projected:.2f}s is not under {INIT_S:g}s")
+    failures += [f"illegal action {row['action']} on the {row['view']} view" for row in acts if not row["legal"]]
+    return {
+        "engine": f"pip quickjs {version}, this machine (not agx.cool)",
+        "heap_limit_bytes": HEAP_BYTES,
+        "memory_used_bytes": raw["memory"],
+        "init_s": raw["inits"],
+        "init_s_median": init,
+        "reference_s": raw["reference"],
+        "reference_s_median": reference,
+        "init_ratio": ratio,
+        "init_ratio_max": INIT_RATIO_MAX,
+        "init_projected_s": {
+            f"x{PLATFORM_QUICKJS_FACTOR:g}": projected,
+            f"x{PLATFORM_QUICKJS_FACTOR * LOAD_FACTOR:g}": init * PLATFORM_QUICKJS_FACTOR * LOAD_FACTOR,
+            f"x{seats}": init * seats,
+        },
+        "seats": seats,
+        "seats_loaded": sum(result == "loaded" for result in raw["seats"]),
+        "seats_results": raw["seats"],
+        "seats_cpu_s": raw["seats_cpu"],
+        "time_limit_s": INIT_S,
+        "act": acts,
+        "act_s_max": act_max,
+        "act_projected_s": act_max * PLATFORM_QUICKJS_FACTOR,
+        "act_cap_s": ACT_S,
+        "failures": failures,
+        "pass": not failures,
+    }
+
+
 # ------------------------------------------------------------------ export
 
 
@@ -646,22 +929,30 @@ def _write(out: Path, text: str) -> None:
 
 def export(ckpt: str | Path, out: str | Path | None = None, *, config: str | Path | None = None,
            policy: str = "sample", weights: str = "auto", check: int = 1000, seed: int = CHECK_SEED,
-           force: bool = False, allow_oversize: bool = False, node: str | None = None) -> dict:
-    """Render, check (unless `check` is 0), then write the file. Nothing is written if the check fails."""
+           force: bool = False, allow_oversize: bool = False, node: str | None = None,
+           quickjs_init: bool = True) -> dict:
+    """Render, check (unless `check` is 0), run the QuickJS init check (unless `quickjs_init` is
+    False), then write the file. Nothing is written if either fails."""
     source = load_source(ckpt, config)
     out = Path(out) if out is not None else default_out(ckpt)
     _guard_out(out, force)
     if check > 0:
         find_node(node)
+    if quickjs_init:
+        find_quickjs()
     rendered = render_within_cap(source, policy, weights, allow_oversize)
-    report = None
-    if check > 0:
-        with tempfile.TemporaryDirectory() as tmp:
-            candidate = Path(tmp) / "candidate.js"
-            _write(candidate, rendered.text)
+    report = init = None
+    with tempfile.TemporaryDirectory() as tmp:
+        candidate = Path(tmp) / "candidate.js"
+        _write(candidate, rendered.text)
+        if check > 0:
             report = check_js(candidate, source, rendered, count=check, seed=seed, node=node)
-        if not report["pass"]:
-            raise ExportCheckError(report)
+            if not report["pass"]:
+                raise ExportCheckError(report)
+        if quickjs_init:
+            init = init_check(candidate, timing_views(source.cfg.raise_fractions))
+            if not init["pass"]:
+                raise ExportInitError(init, report)
     _write(out, rendered.text)
     return {
         "out": str(out),
@@ -673,7 +964,26 @@ def export(ckpt: str | Path, out: str | Path | None = None, *, config: str | Pat
         "sha256": hashlib.sha256(rendered.text.encode("utf-8")).hexdigest(),
         "source": source.provenance,
         "check": report,
+        "init": init,
     }
+
+
+def _format_init(init: dict) -> str:
+    projected = ", ".join(f"{key} = {value:.2f}s" for key, value in init["init_projected_s"].items())
+    line = (
+        f"init check ({init['engine']}): load median {init['init_s_median'] * 1000:.0f} ms CPU, "
+        f"{init['init_ratio']:.2f} of the {init['reference_s_median'] * 1000:.0f} ms load that failed admission "
+        f"(gate {init['init_ratio_max']:g}); {projected}; heap {init['memory_used_bytes'] / 2**20:.1f} MiB"
+        f"\n{init['seats_loaded']}/{init['seats']} contexts loading at once under set_time_limit({init['time_limit_s']:g}) "
+        f"finished ({init['seats_cpu_s']:.2f}s process CPU; reported, not gated)"
+    )
+    acts = "; ".join(f"{row['view']} {row['s'] * 1000:.0f} ms {row['action']}" for row in init["act"])
+    line += f"\nact CPU: {acts}; worst x{PLATFORM_QUICKJS_FACTOR:g} = {init['act_projected_s']:.2f}s"
+    if init["act_projected_s"] > init["act_cap_s"]:
+        line += f" (over the {init['act_cap_s']:g}s per-action cap; not gated)"
+    if init["failures"]:
+        line += "\nfailures: " + "; ".join(init["failures"])
+    return line
 
 
 def _format_check(report: dict) -> str:
@@ -710,17 +1020,26 @@ def main(argv: list[str] | None = None) -> dict:
     parser.add_argument("--report", help="also write the summary and check report as JSON here")
     parser.add_argument("--force", action="store_true", help="replace an existing --out file")
     parser.add_argument("--allow-oversize", action="store_true", help=f"allow a file above {AGX_SOURCE_CAP // 1024} KiB")
+    parser.add_argument("--skip-init-check", action="store_true",
+                        help="write without loading the file in pip quickjs 1.19.4 (admission init is then unchecked)")
     args = parser.parse_args(argv)
     torch.set_num_threads(1)
     try:
         summary = export(
             args.ckpt, args.out, config=args.config, policy=args.policy, weights=args.weights, check=args.check,
-            seed=args.seed, force=args.force, allow_oversize=args.allow_oversize,
+            seed=args.seed, force=args.force, allow_oversize=args.allow_oversize, quickjs_init=not args.skip_init_check,
         )
     except ExportCheckError as exc:
         print(_format_check(exc.report))
         if args.report:
             Path(args.report).write_text(json.dumps({"check": exc.report}, indent=2) + "\n", encoding="utf-8")
+        raise SystemExit(f"export_js: {exc}; nothing was written") from None
+    except ExportInitError as exc:
+        if exc.check is not None:
+            print(_format_check(exc.check))
+        print(_format_init(exc.init))
+        if args.report:
+            Path(args.report).write_text(json.dumps({"check": exc.check, "init": exc.init}, indent=2) + "\n", encoding="utf-8")
         raise SystemExit(f"export_js: {exc}; nothing was written") from None
     except ExportError as exc:
         raise SystemExit(f"export_js: {exc}") from None
@@ -734,6 +1053,10 @@ def main(argv: list[str] | None = None) -> dict:
         print(_format_check(summary["check"]))
     else:
         print("check skipped (--check 0)")
+    if summary["init"] is not None:
+        print(_format_init(summary["init"]))
+    else:
+        print("init check skipped (--skip-init-check): admission initialization was not checked")
     if args.report:
         Path(args.report).write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     return summary

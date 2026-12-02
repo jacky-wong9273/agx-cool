@@ -71,53 +71,51 @@ function cnRoundEven_(x) {
 // ------------------------------------------------------------- weight blob
 
 // rsi-poker-4.1 allows 2s to initialize, and a QuickJS time interrupt is not a
-// catchable exception (the try around cnLoad_ does not see it). A full24h int8
-// blob is about 3.6M characters. Decoding it one character at a time in
-// quickjs 1.19.4 took about 0.45s here, and the whole cnLoad_ about 0.63s;
-// the same package is the local side of the 3.2× rsi-quickjs-2 factor in
-// tank/scripted/engine/constants.py, which puts that init over 2s. Two
-// alphabet characters are one lookup. Values above 4095 are the empty-slot
-// sentinel, so a character outside the alphabet still throws.
-const CN_B64P = (function () {
-  const t = typeof Uint16Array === 'function' ? new Uint16Array(16384) : new Array(16384);
-  for (let i = 0; i < 16384; i++) t[i] = 65535;
-  const s = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-  for (let i = 0; i < 64; i++) {
-    const ca = s.charCodeAt(i);
-    for (let j = 0; j < 64; j++) t[(ca << 7) | s.charCodeAt(j)] = (i << 6) | j;
-  }
+// catchable exception (the try around cnLoad_ does not see it). The quickjs
+// time limit reads clock(), the CPU time of the whole process, so contexts
+// loading side by side in one process are charged for each other. Keep the
+// load to one base85 pass (its floor is one charCodeAt per character) plus
+// typed-array views and C-side conversions, with no per-weight JS loop;
+// export_js's init check gates this.
+//
+// Blob: 4-byte little-endian words, 5 characters each, most significant digit
+// first, Z85 alphabet (no quote or backslash). A character outside the
+// alphabet, or not ASCII, makes a word NaN, and that throws.
+const CN_Z85 = (function () {
+  const t = new Float64Array(128).fill(NaN);
+  const s = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#';
+  for (let i = 0; i < 85; i++) t[s.charCodeAt(i)] = i;
   return t;
 })();
+const CN_LE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 
 function cnBytes_(text) {
-  const n = text.length;
-  let pad = 0;
-  if (n > 0 && text.charCodeAt(n - 1) === 61) pad = n > 1 && text.charCodeAt(n - 2) === 61 ? 2 : 1;
-  const size = ((n - pad) * 3) >> 2;
-  const out = typeof Uint8Array === 'function' ? new Uint8Array(size) : new Array(size).fill(0);
-  const stop = pad ? n - 4 : n;
-  let o = 0;
-  for (let i = 0; i < stop; i += 4) {
-    const c0 = text.charCodeAt(i), c1 = text.charCodeAt(i + 1), c2 = text.charCodeAt(i + 2), c3 = text.charCodeAt(i + 3);
-    const ab = c0 < 128 && c1 < 128 ? CN_B64P[(c0 << 7) | c1] : 65535;
-    const cd = c2 < 128 && c3 < 128 ? CN_B64P[(c2 << 7) | c3] : 65535;
-    if ((ab | cd) > 4095) throw new Error('blob');
-    out[o++] = ab >>> 4;
-    out[o++] = ((ab & 15) << 4) | (cd >>> 8);
-    out[o++] = cd & 255;
+  const n = text.length, T = CN_Z85;
+  if (n % 5) throw new Error('blob');
+  const words = new Uint32Array(n / 5);
+  let check = 0, i = 0, j = 0;
+  // Two words per pass; the interpreter's loop overhead is a visible share here.
+  for (; i + 9 < n; i += 10, j += 2) {
+    const a = (((T[text.charCodeAt(i)] * 85 + T[text.charCodeAt(i + 1)]) * 85 + T[text.charCodeAt(i + 2)]) * 85
+      + T[text.charCodeAt(i + 3)]) * 85 + T[text.charCodeAt(i + 4)];
+    const b = (((T[text.charCodeAt(i + 5)] * 85 + T[text.charCodeAt(i + 6)]) * 85 + T[text.charCodeAt(i + 7)]) * 85
+      + T[text.charCodeAt(i + 8)]) * 85 + T[text.charCodeAt(i + 9)];
+    check += a + b;
+    words[j] = a;
+    words[j + 1] = b;
   }
-  if (pad === 1) {
-    const c0 = text.charCodeAt(stop), c1 = text.charCodeAt(stop + 1), c2 = text.charCodeAt(stop + 2);
-    const ab = c0 < 128 && c1 < 128 ? CN_B64P[(c0 << 7) | c1] : 65535;
-    const c = c2 < 128 ? CN_B64P[(c2 << 7) | 65] : 65535;
-    if (ab > 4095 || c > 4095) throw new Error('blob');
-    out[o++] = ab >>> 4;
-    out[o++] = ((ab & 15) << 4) | (c >>> 8);
-  } else if (pad === 2) {
-    const c0 = text.charCodeAt(stop), c1 = text.charCodeAt(stop + 1);
-    const ab = c0 < 128 && c1 < 128 ? CN_B64P[(c0 << 7) | c1] : 65535;
-    if (ab > 4095) throw new Error('blob');
-    out[o++] = ab >>> 4;
+  if (i < n) {
+    const a = (((T[text.charCodeAt(i)] * 85 + T[text.charCodeAt(i + 1)]) * 85 + T[text.charCodeAt(i + 2)]) * 85
+      + T[text.charCodeAt(i + 3)]) * 85 + T[text.charCodeAt(i + 4)];
+    check += a;
+    words[j] = a;
+  }
+  if (check !== check) throw new Error('blob');
+  if (CN_LE) return new Uint8Array(words.buffer);
+  const out = new Uint8Array(4 * words.length);
+  for (let k = 0, o = 0; k < words.length; k++, o += 4) {
+    const w = words[k];
+    out[o] = w & 255; out[o + 1] = (w >>> 8) & 255; out[o + 2] = (w >>> 16) & 255; out[o + 3] = w >>> 24;
   }
   return out;
 }
@@ -138,8 +136,17 @@ function cnReadF16_(b, o) {
   return sign * (m + 1024) * cnPow2_(e - 25);
 }
 
-// Manifest rows are [name, kind, shape, byteOffset] plus the scale offset for 'i8'
-// (one float32 scale per output row; value = fround(q * scale), as torch does in float32).
+function cnF32_(bytes, off, n) {
+  if (CN_LE && off % 4 === 0) return new Float32Array(bytes.buffer, bytes.byteOffset + off, n);
+  const arr = new Float32Array(n);
+  for (let i = 0; i < n; i++) arr[i] = cnReadF32_(bytes, off + 4 * i);
+  return arr;
+}
+
+// Manifest rows are [name, kind, shape, byteOffset] plus the scale offset for 'i8'.
+// An 'i8' matrix loads as {q, scale}: q holds the int8 values as float32 (an
+// Int8Array operand would take QuickJS's slow mixed int/float multiply in every
+// act), and cnLinear_ multiplies each row's dot product by its float32 scale.
 function cnLoad_() {
   const bytes = cnBytes_(CASHNN_BLOB), out = {};
   for (const t of CASHNN_META.tensors) {
@@ -148,26 +155,14 @@ function cnLoad_() {
     for (const d of shape) n *= d;
     let arr;
     if (kind === 'u8') {
-      arr = new Array(n);
-      for (let i = 0; i < n; i++) arr[i] = bytes[off + i];
+      arr = bytes.subarray(off, off + n);
     } else if (kind === 'f32') {
-      arr = new CN_F32(n);
-      for (let i = 0; i < n; i++) arr[i] = cnReadF32_(bytes, off + 4 * i);
+      arr = cnF32_(bytes, off, n);
     } else if (kind === 'f16') {
       arr = new CN_F32(n);
       for (let i = 0; i < n; i++) arr[i] = cnReadF16_(bytes, off + 2 * i);
     } else if (kind === 'i8') {
-      // Same value as fround((q > 127 ? q - 256 : q) * scale). One scale builds
-      // 256 entries, then each weight is a lookup. The per-byte fround made
-      // this loop another ~0.2s of init on a full24h blob.
-      arr = new CN_F32(n);
-      const rows = shape[0], cols = n / rows, scales = t[4], lut = new CN_F32(256);
-      for (let r = 0; r < rows; r++) {
-        const s = cnReadF32_(bytes, scales + 4 * r);
-        for (let q = 0; q < 256; q++) lut[q] = Math.fround((q < 128 ? q : q - 256) * s);
-        const base = off + r * cols, dst = r * cols;
-        for (let c = 0; c < cols; c++) arr[dst + c] = lut[bytes[base + c]];
-      }
+      arr = {q: new Float32Array(new Int8Array(bytes.buffer, bytes.byteOffset + off, n)), scale: cnF32_(bytes, t[4], shape[0])};
     } else throw new Error('tensor kind ' + kind);
     out[name] = arr;
   }
@@ -630,15 +625,17 @@ function encode_(v) {
 
 // ----------------------------------------------------------------- network
 
-function cnLinear_(w, b, x, rows, cols) {
-  const out = new Array(rows);
+// `weight` is a float array, or an int8 matrix {q, scale}: row r is q[r] * scale[r].
+function cnLinear_(weight, b, x, rows, cols) {
+  const scale = weight.scale, w = scale ? weight.q : weight, out = new Array(rows);
   for (let r = 0; r < rows; r++) {
     let s0 = 0, s1 = 0, s2 = 0, s3 = 0, k = r * cols, c = 0;
     for (; c + 3 < cols; c += 4, k += 4) {
       s0 += w[k] * x[c]; s1 += w[k + 1] * x[c + 1]; s2 += w[k + 2] * x[c + 2]; s3 += w[k + 3] * x[c + 3];
     }
     for (; c < cols; c++, k++) s0 += w[k] * x[c];
-    out[r] = b[r] + ((s0 + s1) + (s2 + s3));
+    const dot = (s0 + s1) + (s2 + s3);
+    out[r] = b[r] + (scale ? scale[r] * dot : dot);
   }
   return out;
 }
