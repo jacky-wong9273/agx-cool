@@ -1,5 +1,5 @@
 {
- "about": "Post-training fine-tune of the finished tank-v10.0 league actor on our own official MAIN v12 traces from the 08:00 HKT 30 Nov through 08:00 HKT 1 Dec window. Second fly: warmup over the first epoch to a peak lr of 1e-4 (under the league actor's 3e-4), cosine to 1e-5, at most 8 epochs, best-holdout epoch kept, stop after 2 epochs without a holdout gain, a KL overshoot undoes the step and cuts the rest of the schedule by 1.5 (the fifth overshoot ends the run). The first fly (constant 3e-5, 4 epochs) is runs/finetune_official_2026-12-01 and stays as it is; docs/tank/V10_FINETUNE_REVIEW.md. v11 files under excluded/ are not training data. Supplements runs/main1. Does not replace it and does not start a league. rollout.workers is the label-process count, pinned at 4 because the farm --cpus-per-task is 4 and this tree has no bench.json that names a different winner within that cap. config.json's 12 is the pre-bench league initial and is not used here. Seat bars are the documented limits; this file does not change them.",
+ "about": "Post-training fine-tune of the finished tank-v10.0 league actor on our own official MAIN v12 traces from the 08:00 HKT 30 Nov through 08:00 HKT 1 Dec window. Third fly (not started): objective advantage, the league's reward (score potential Phi and place utility u, lambda 0.98) with Phi as the critic, on every said decision including place 4, through the league's clipped surrogate (clip 0.2) against the frozen league actor. The KL penalty starts at 0.8 and follows a proportional controller toward kl_target 0.003 (kl_adapt 0.1, never below 0.8, at most 16); the 0.0045 ceiling, the undo and the 1.5 backoff are unchanged. An epoch is a candidate only with a positive held-out surrogate gain and no 5% holdout-NLL rise; at most 3 candidates are played against the league weights on 200 dev seeds, and the lowest paired delta is kept only if it is below 0, otherwise the verdict is keep_league. The tip bar stays 1200 validation seeds against a9759ab1 with ub < 0. The first fly (runs/finetune_official_2026-12-01) and the warm fly (runs/finetune_official_2026-12-01_warm) stay as they are; docs/tank/V10_FINETUNE_REVIEW.md. v11 files under excluded/ are not training data. Supplements runs/main1. Does not replace it and does not start a league. rollout.workers is the label and screen process count, pinned at 4 because the farm --cpus-per-task is 4 and this tree has no bench.json that names a different winner within that cap. Seat bars are the documented limits; this file does not change them.",
  "version": "tank-v10.0",
  "stage": "finetune",
  "seed": 1,
@@ -12,8 +12,10 @@
  "base_trained_decisions": 2000107094,
  "data": "docs/tank/traces/2026-12-01_08hkt",
  "code_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
- "run": "runs/finetune_official_2026-12-01_warm",
+ "run": "runs/finetune_official_2026-12-01_adv",
  "rollout": {"workers": 4},
+ "objective": "advantage",
+ "advantage": {"lambda": 0.98, "clip": 0.2},
  "place_weight": {"1": 1.0, "2": 0.35, "3": 0.05, "4": 0.0},
  "holdout_share": 0.2,
  "holdout_nll_rise": 0.05,
@@ -25,6 +27,8 @@
   "warmup_epochs": 1,
   "lr_end": 1e-5,
   "kl_coef": 0.8,
+  "kl_adapt": 0.1,
+  "kl_coef_max": 16,
   "kl_target": 0.003,
   "kl_stop": 1.5,
   "kl_backoff": 1.5,
@@ -32,5 +36,6 @@
   "max_grad_norm": 1.0,
   "max_hours": 2
  },
+ "screen": {"split": "dev", "first": 0, "seeds": 200, "pool": "calibration", "max_candidates": 3, "max_delta": 0.0},
  "seat_bars": {"seat_cpu_s": 5.0, "call_ms": 50.0, "init_s": 1.0}
 }

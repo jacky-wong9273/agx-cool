@@ -13,12 +13,20 @@
 #
 # The weights check runs before deps.sh, so a missing or wrong checkpoint
 # exits before any install. The hash is the finished Stage 2 latest.bin.
-# The default OUT is the second (warmup) fly. An OUT that already holds a
-# fine-tune is refused, so the first fly in runs/finetune_official_2026-12-01
-# is never overwritten. CONFIG picks the schedule file.
-# EVAL=1 (the default) exports into the fine-tune run directory with loadout
-# boost and mode argmax. EVAL=0 skips that export. The 1200-seed validation
-# evaluate is not part of this job. docs/tank/FLY_v10_official_finetune.md.
+# The default OUT is the third (advantage) fly. An OUT that already holds a
+# fine-tune is refused, so the first and warm flies in
+# runs/finetune_official_2026-12-01 and runs/finetune_official_2026-12-01_warm
+# are never overwritten. CONFIG picks the schedule file.
+# The trainer ends with a 200-seed dev screen of its candidates against the
+# league weights. Only verdict "candidate" writes weights/latest.bin; with
+# verdict "keep_league" nothing is exported and MAIN version 12 stays.
+# A screen that died leaves verdict "screen_pending"; run
+#   python3 -m tank.v10.finetune --screen-only --out "$OUT"
+# to resume it from $OUT/screen_rows.jsonl, then export by hand.
+# EVAL=1 (the default) exports a candidate into the fine-tune run directory
+# with loadout boost and mode argmax. EVAL=0 skips that export. The 1200-seed
+# validation evaluate is not part of this job; finetune.json "confirm" holds
+# the command. docs/tank/FLY_v10_official_finetune.md.
 #SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=04:00:00 --mail-type=ALL
 #SBATCH --job-name=tank-v10-finetune
 #SBATCH --output=runs/slurm/%x-%j.out
@@ -38,7 +46,7 @@ export PYTHONUNBUFFERED=1
 
 WEIGHTS="${WEIGHTS:-runs/main1/weights/latest.bin}"
 DATA="${DATA:-docs/tank/traces/2026-12-01_08hkt}"
-OUT="${OUT:-runs/finetune_official_2026-12-01_warm}"
+OUT="${OUT:-runs/finetune_official_2026-12-01_adv}"
 CONFIG="${CONFIG:-tank/v10/config.finetune.json}"
 EVAL="${EVAL:-1}"
 EXPECT=a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4
@@ -85,6 +93,13 @@ nvidia-smi -L || true
 . tank/v10/deps.sh
 
 python3 -m tank.v10.finetune --config "$CONFIG" --weights "$WEIGHTS" --data "$DATA" --out "$OUT"
+
+VERDICT="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["verdict"])' "$OUT/finetune.json")"
+echo "verdict=$VERDICT"
+if [[ "$VERDICT" != "candidate" ]]; then
+  echo "verdict $VERDICT: no fine-tune output; the league weights $EXPECT stay and nothing is exported"
+  exit 0
+fi
 
 if [[ "$EVAL" == "1" ]]; then
   python3 -m tank.v10.export --weights "$OUT/weights/latest.bin" --run "$OUT" \
