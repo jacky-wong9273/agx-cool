@@ -2,6 +2,8 @@
 
 `main` does not store match dumps. Training and match data live on the revision’s train branch, inside that version’s folder.
 
+`2026-12-02_v10_finetune_main_tip/` is the official MAIN receipt for the tank v10 advantage fine-tune. It holds the posted bytes, the export check, `finetune.json`, the job 146788 log, `tip.json`, `trace.json`, `what.md`, and `why.md`. The 1200-seed bar was skipped. The 200-dev-seed screen is recorded there and is not that bar. Platform version 13, sha256 `3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04`. It is not a match dump.
+
 Daily consolidate previously used `data/tank/` on `dev`. That path is retired for new runs.
 
 `2026-11-06_sc1_ea180f6d482e_tip.json` is the MAIN sc1 tip record: why this file was posted, the hashes, and the pre-registered keep-or-rollback rule. It is not a match dump.

@@ -1,0 +1,353 @@
+{
+ "kind": "tank v10 official-trace fine-tune",
+ "version": "tank-v10.0",
+ "stage": "finetune",
+ "objective": "advantage",
+ "advantage": {
+  "lambda": 0.98,
+  "clip": 0.2,
+  "critic": "Phi (the league critic with its residual at 0)",
+  "raw_mean": 0.0018504286417737603,
+  "raw_std": 0.17814475297927856,
+  "train_by_place": {
+   "1": {
+    "rows": 21183,
+    "mean": 0.25314486026763916,
+    "share_above_0": 0.5357598073927206
+   },
+   "2": {
+    "rows": 27589,
+    "mean": 0.08352235704660416,
+    "share_above_0": 0.499764398854616
+   },
+   "3": {
+    "rows": 22278,
+    "mean": -0.09324710071086884,
+    "share_above_0": 0.395008528593231
+   },
+   "4": {
+    "rows": 16154,
+    "mean": -0.34600141644477844,
+    "share_above_0": 0.30023523585489664
+   }
+  }
+ },
+ "loadout": "boost",
+ "mode": "argmax",
+ "base_weights": "/userhome/cs2/jacky417/tank/runs/main1/weights/latest.bin",
+ "base_weights_sha256": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4",
+ "base_trained_decisions": 2000107094,
+ "finetune_rows": 87204,
+ "trained_decisions": 2000194298,
+ "trace_code_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+ "trace_code_hash_note": "the live MAIN export that played the traces; not the hash of any export of this fine-tune",
+ "data": "/userhome/cs2/jacky417/tank/docs/tank/traces/2026-12-01_08hkt",
+ "matches": 231,
+ "place_counts": {
+  "1": 50,
+  "2": 64,
+  "3": 66,
+  "4": 51
+ },
+ "train_matches": 185,
+ "holdout_matches": 46,
+ "rejected": 0,
+ "rejected_board": [],
+ "label_failed": [],
+ "place_weight": {
+  "1": 1.0,
+  "2": 0.35,
+  "3": 0.05,
+  "4": 0.0
+ },
+ "dropped_unsaid_train": 0,
+ "dropped_zero_weight_train": 0,
+ "zero_weight_rows_in_update": 16154,
+ "holdout_rows": 22446,
+ "train_nll_before": 0.37342551372679994,
+ "train_nll_after": 0.3758415426457246,
+ "holdout_nll_before": 0.3848912328079857,
+ "holdout_nll_after": 0.3878994227833348,
+ "train_agree_before": 1.0,
+ "train_agree_after": 0.9770652722352186,
+ "holdout_agree_before": 0.999955448632273,
+ "holdout_agree_after": 0.9754076450147019,
+ "holdout_gain_after": 0.0010974783741470795,
+ "holdout_changed_adv_after": -0.12498968537302985,
+ "holdout_kl_after": 0.0025719066976088206,
+ "train_coverage": {
+  "decisions": 87204,
+  "one_step_exact": 1.0,
+  "hull_and_turret_on_offer": 1.0,
+  "flag_hull": 0.0,
+  "flag_aim": 0.0,
+  "flag_beyond": 0.0,
+  "flag_unavailable": 0.0,
+  "flag_turnOnly": 0.0,
+  "flag_fireDropped": 0.0,
+  "flag_fireUnavailable": 0.0
+ },
+ "stop": "holdout_plateau",
+ "epochs": 3,
+ "selection_score": "holdout_gain",
+ "best_epoch": 1,
+ "candidates": [
+  {
+   "epoch": 1,
+   "file": "weights/epoch_1.bin",
+   "sha256": "a4a4402fe0299a8f8b32e9fe87691860a1a8eaf250bce7654a5b1f2bc2df1a7e",
+   "holdout_score": 0.0010974783741470795,
+   "holdout_gain": 0.0010974783741470795,
+   "holdout_nll": 0.3878994227833348,
+   "holdout_agree": 0.9754076450147019,
+   "holdout_changed_adv": -0.12498968537302985,
+   "holdout_kl": 0.0025719066976088206
+  },
+  {
+   "epoch": 3,
+   "file": "weights/epoch_3.bin",
+   "sha256": "4032866fe424cf88e6421814f2c9e35213bb9ca06940e1abc592cb5a5727c947",
+   "holdout_score": 0.0007063697644821476,
+   "holdout_gain": 0.0007063697644821476,
+   "holdout_nll": 0.38900248868685433,
+   "holdout_agree": 0.9753630936469749,
+   "holdout_changed_adv": -0.12356641473649424,
+   "holdout_kl": 0.002529767387469673
+  },
+  {
+   "epoch": 2,
+   "file": "weights/epoch_2.bin",
+   "sha256": "582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a",
+   "holdout_score": 0.0006874543157032145,
+   "holdout_gain": 0.0006874543157032145,
+   "holdout_nll": 0.3878880130244813,
+   "holdout_agree": 0.9761204668983338,
+   "holdout_changed_adv": -0.1269626390578142,
+   "holdout_kl": 0.0026593359356033583
+  }
+ ],
+ "kl_undone": 0,
+ "lr_scale": 1.0,
+ "kl_coef_end": 1.598063844180581,
+ "schedule": {
+  "minibatch": 1024,
+  "steps_per_epoch": 85,
+  "dropped_tail_rows": 164,
+  "total_steps": 680,
+  "warmup_steps": 85,
+  "lr_peak": 0.0001,
+  "lr_end": 1e-05,
+  "kl_ceiling": 0.0045000000000000005,
+  "kl_backoff": 1.5,
+  "kl_backoffs": 4,
+  "holdout_patience": 2,
+  "kl_coef": 0.8,
+  "kl_adapt": 0.1,
+  "kl_coef_max": 16.0
+ },
+ "seconds": 23.514,
+ "label_seconds": 9.899,
+ "train_seconds": 8.538,
+ "device": "cuda",
+ "opponents": [
+  "20230915",
+  "Attack Only",
+  "Codex",
+  "DOU",
+  "EVA\u91cf\u7522\u6a5f001",
+  "EVA\u91cf\u7522\u6a5f002",
+  "Gian",
+  "God",
+  "Huang Haocong",
+  "Huuuuuu",
+  "Isidore Chan",
+  "Miao",
+  "Sandrone",
+  "Saul",
+  "TES.369",
+  "YU T",
+  "Yang Yuang",
+  "Yu",
+  "faker",
+  "gogogo",
+  "group50",
+  "gslfygl",
+  "ha2333ley",
+  "jay-weves",
+  "jp h",
+  "kuuounn Cre",
+  "lets go",
+  "lllliuzk",
+  "mov",
+  "qianqian xu",
+  "sdfgnhmvgn",
+  "team87",
+  "testing-jw2",
+  "tutu",
+  "xixi",
+  "xwdp",
+  "zijian chen",
+  "zwmxh",
+  "\u5143\u5b9d",
+  "\u53a6\u95e8\u5927\u5b66",
+  "\u5471\u5527\u5471\u5527",
+  "\u5c0f\u5218\u9e2d",
+  "\u5c0f\u53f7",
+  "\u5ee3\u5dde\u5e02\u7b2c\u5341\u516d\u4e2d\u5b78",
+  "\u61d2\u7f8a\u7f8a",
+  "\u6211\u4e0d\u662f\u5976\u9f99",
+  "\u6211\u800dQQ\u98de\u8f66",
+  "\u6253\u7206\u4f60",
+  "\u6784\u601d\u7262\u98de\u53c8\u5e72\u4e86",
+  "\u6881\u6587\u950b",
+  "\u83ab\u5bb6\u745e",
+  "\u891a\u5b34",
+  "\u8d4c\u602a",
+  "\u8f6f\u7cef\u4e30\u5ddd\u7965",
+  "\u957f\u5d0e\u7d20\u4e16\u7231\u4e0a\u7f51"
+ ],
+ "seat_bars": {
+  "seat_cpu_s": 5.0,
+  "call_ms": 50.0,
+  "init_s": 1.0
+ },
+ "verdict": "candidate",
+ "selected_epoch": 2,
+ "latest_weights_sha256": "582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a",
+ "confirm": "python3 -m tank.v10.evaluate --candidate v10:runs/finetune_official_2026-12-01_adv/weights/latest.bin:boost:argmax --reference v10:/userhome/cs2/jacky417/tank/runs/main1/weights/latest.bin:boost:argmax --split validation --allow-validation --seeds 1200 --pool calibration --workers 2 --out runs/finetune_official_2026-12-01_adv/val_vs_league.json",
+ "submit": "no: this tool does not post and does not write tank/runscript.js",
+ "screen": {
+  "split": "dev",
+  "first": 0,
+  "seeds": 200,
+  "pool": "calibration",
+  "max_candidates": 3,
+  "max_delta": 0.0,
+  "reference_sha256": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4",
+  "rows_file": "screen_rows.jsonl",
+  "resumed_records": 0,
+  "seconds": 323.1,
+  "candidates": [
+   {
+    "epoch": 1,
+    "sha256": "a4a4402fe0299a8f8b32e9fe87691860a1a8eaf250bce7654a5b1f2bc2df1a7e",
+    "clean": true,
+    "n_seeds": 200,
+    "delta": 0.02875,
+    "se": 0.01526333958135897,
+    "sd": 0.21585621843063935,
+    "ub": 0.05385819361133551,
+    "lb": 0.003641806388664494,
+    "place": {
+     "cand": 1.135,
+     "ref": 1.10625
+    },
+    "win_rate": {
+     "cand": 0.8775,
+     "ref": 0.90375
+    },
+    "mean_points": {
+     "cand": 36.1175,
+     "ref": 36.02
+    },
+    "errors": {
+     "cand": 0,
+     "ref": 0
+    },
+    "faults": {
+     "cand": 0,
+     "ref": 0
+    },
+    "forfeits": {
+     "cand": 0,
+     "ref": 0
+    },
+    "host_restarts": {
+     "cand": 0,
+     "ref": 0
+    }
+   },
+   {
+    "epoch": 3,
+    "sha256": "4032866fe424cf88e6421814f2c9e35213bb9ca06940e1abc592cb5a5727c947",
+    "clean": true,
+    "n_seeds": 200,
+    "delta": 0.0025,
+    "se": 0.015036596896610474,
+    "sd": 0.21264959263123726,
+    "ub": 0.02723520189492423,
+    "lb": -0.02223520189492423,
+    "place": {
+     "cand": 1.10875,
+     "ref": 1.10625
+    },
+    "win_rate": {
+     "cand": 0.905,
+     "ref": 0.90375
+    },
+    "mean_points": {
+     "cand": 36.01625,
+     "ref": 36.02
+    },
+    "errors": {
+     "cand": 0,
+     "ref": 0
+    },
+    "faults": {
+     "cand": 0,
+     "ref": 0
+    },
+    "forfeits": {
+     "cand": 0,
+     "ref": 0
+    },
+    "host_restarts": {
+     "cand": 0,
+     "ref": 0
+    }
+   },
+   {
+    "epoch": 2,
+    "sha256": "582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a",
+    "clean": true,
+    "n_seeds": 200,
+    "delta": -0.0125,
+    "se": 0.015219293164339483,
+    "sd": 0.21523330802741036,
+    "ub": 0.01253573725533845,
+    "lb": -0.03753573725533845,
+    "place": {
+     "cand": 1.09375,
+     "ref": 1.10625
+    },
+    "win_rate": {
+     "cand": 0.91375,
+     "ref": 0.90375
+    },
+    "mean_points": {
+     "cand": 36.48125,
+     "ref": 36.02
+    },
+    "errors": {
+     "cand": 0,
+     "ref": 0
+    },
+    "faults": {
+     "cand": 0,
+     "ref": 0
+    },
+    "forfeits": {
+     "cand": 0,
+     "ref": 0
+    },
+    "host_restarts": {
+     "cand": 0,
+     "ref": 0
+    }
+   }
+  ],
+  "chosen_epoch": 2,
+  "rule": "lowest paired dev delta among candidates with 0 errors, faults and forfeits; kept only if delta < 0.0",
+  "reading": "delta = candidate - league mean place on dev seeds; exploration, biased toward luck by the choice among candidates; the confirmatory bar is 1200 validation seeds"
+ }
+}

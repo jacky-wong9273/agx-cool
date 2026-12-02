@@ -1,0 +1,94 @@
+======== VERSION tank-v10.0 official finetune ========
+weights=runs/main1/weights/latest.bin data=docs/tank/traces/2026-12-01_08hkt out=runs/finetune_official_2026-12-01_adv config=tank/v10/config.finetune.json eval=1 host=gpu-4080-402 date=2026-12-02T16:55:50+08:00 job=146788
+GPU 0: NVIDIA GeForce RTX 4080 SUPER (UUID: GPU-67fa2075-5240-5a50-7df1-4808df2649d0)
+re-checking torch, cuda, numpy, quickjs, node
+deps ok: numpy 2.2.5 quickjs 1.19.4 torch 2.14.1+cu130 cuda 13.0 cuda_available True gpu NVIDIA GeForce RTX 4080 SUPER node v20.17.0
+v20.17.0
+======== VERSION tank-v10.0 official finetune (advantage) ========
+matches 231 train 185 holdout 46 label_workers 4
+{"epoch": 1, "steps": 85, "undone": 0, "lr": 0.0001, "lr_scale": 1.0, "kl_coef": 0.8, "train_nll": 0.3758415426457246, "train_gain": 0.00742386965613634, "holdout_nll": 0.3878994227833348, "holdout_gain": 0.0010974783741470795, "holdout_agree": 0.9754076450147019, "holdout_changed": 0.024592354985298104, "holdout_changed_adv": -0.12498968537302985, "holdout_kl": 0.0025719066976088206, "minibatch_kl": 0.002746948739513755, "kl_mean": 0.001072915826114909, "kl_max": 0.0030662398785352707, "seconds": 2.973}
+{"epoch": 2, "steps": 85, "undone": 0, "lr": 9.563169422289797e-05, "lr_scale": 1.0, "kl_coef": 1.082622047176374, "train_nll": 0.37521983476141807, "train_gain": 0.015063275110228916, "holdout_nll": 0.3878880130244813, "holdout_gain": 0.0006874543157032145, "holdout_agree": 0.9761204668983338, "holdout_changed": 0.02387953310166624, "holdout_changed_adv": -0.1269626390578142, "holdout_kl": 0.0026593359356033583, "minibatch_kl": 0.002937152050435543, "kl_mean": 0.003059953207369236, "kl_max": 0.0038376343436539173, "seconds": 5.756}
+{"epoch": 3, "steps": 85, "undone": 0, "lr": 8.318975160038956e-05, "lr_scale": 1.0, "kl_coef": 1.598063844180581, "train_nll": 0.37532790920440245, "train_gain": 0.018812658655430754, "holdout_nll": 0.38900248868685433, "holdout_gain": 0.0007063697644821476, "holdout_agree": 0.9753630936469749, "holdout_changed": 0.024636906353025068, "holdout_changed_adv": -0.12356641473649424, "holdout_kl": 0.002529767387469673, "minibatch_kl": 0.0031435275450348854, "kl_mean": 0.0031537863617653356, "kl_max": 0.004065089859068394, "seconds": 8.537}
+{"objective": "advantage", "stop": "holdout_plateau", "epochs": 3, "best_epoch": 1, "finetune_rows": 87204, "holdout_nll_before": 0.3848912328079857, "holdout_nll_after": 0.3878994227833348, "holdout_agree_before": 0.999955448632273, "holdout_agree_after": 0.9754076450147019, "holdout_gain_after": 0.0010974783741470795, "verdict": "screen_pending"}
+{"verdict": "candidate", "selected_epoch": 2, "screen": [{"epoch": 1, "delta": 0.02875, "se": 0.01526333958135897, "ub": 0.05385819361133551, "clean": true}, {"epoch": 3, "delta": 0.0025, "se": 0.015036596896610474, "ub": 0.02723520189492423, "clean": true}, {"epoch": 2, "delta": -0.0125, "se": 0.015219293164339483, "ub": 0.01253573725533845, "clean": true}]}
+verdict=candidate
+{
+ "kind": "tank v10 export check",
+ "version": "tank-v10.0",
+ "file": "tank_v10_finetune_export.js",
+ "bytes": 487860,
+ "sha256": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+ "weights_sha256": "582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a",
+ "trained_decisions": 2000194298,
+ "smoke_run": false,
+ "stage": "finetune",
+ "opts": {
+  "mode": "argmax",
+  "loadout": "boost"
+ },
+ "limits": {
+  "source_bytes_platform": 4194304,
+  "source_bytes_project": 2097152,
+  "seat_cpu_s": 5.0,
+  "call_ms": 50.0,
+  "init_s": 1.0
+ },
+ "equality_checked_with": "the exported file itself",
+ "recorded": {
+  "matches": 24,
+  "observations": 10211,
+  "packet_faults": 0,
+  "exceptions_caught_by_agent": 0,
+  "forfeits": 0
+ },
+ "size": {
+  "passed": true
+ },
+ "training_front_end": {
+  "observations": 10211,
+  "equal": 10211,
+  "passed": true
+ },
+ "quickjs": {
+  "ran": true,
+  "observations": 10211,
+  "equal": 10211,
+  "throws": 0,
+  "local_ms_per_call": {
+   "mean": 0.7101,
+   "p50": 0.7079,
+   "p99": 0.9987,
+   "max": 5.0445
+  },
+  "local_init_s_max": 0.0586,
+  "includes": "JSON.parse of the observation and JSON.stringify of the packet inside QuickJS",
+  "planning_factor": 4.8,
+  "calls_assumed": 600,
+  "projected_seat_cpu_s": 2.326,
+  "projected_worst_call_ms": 24.214,
+  "projected_init_s": 0.281,
+  "passed": {
+   "equal": true,
+   "no_throws": true,
+   "seat_cpu": true,
+   "worst_call": true,
+   "init": true
+  }
+ },
+ "fault_injection": {
+  "cases": 1485,
+  "throws": 0,
+  "illegal_packets": 0,
+  "passed": true
+ },
+ "cold_start": {
+  "cases": 30,
+  "with_rivals_in_view": 26,
+  "timeouts_or_throws": 0,
+  "illegal_packets": 0,
+  "errors": [],
+  "passed": true
+ },
+ "gates_passed": true,
+ "submit": "no: nothing is submitted by this tool"
+}
