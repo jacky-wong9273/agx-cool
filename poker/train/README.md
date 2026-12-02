@@ -129,14 +129,15 @@ flags always produce the same bytes.
 | Flag | Default | Meaning |
 | --- | --- | --- |
 | `--policy` | `sample` | `sample` draws from the masked softmax with `Math.random()` (what self-play and `evaluate.py` play); `greedy` plays the argmax |
-| `--weights` | `auto` | `auto` uses float32 if the file fits the 4096 KiB AGX source cap, else float16, else int8 (one float32 scale per output row) for the large Linear matrices; or force `f32`, `f16`, `int8` |
+| `--weights` | `auto` | `auto` tries float32, then float16, then int8 (one float32 scale per output row) for the large Linear matrices, keeping those whose file is no larger than admitted poker v10 (int8 alone if none is), and writes the first that passes the QuickJS gate; or force `f32`, `f16`, `int8` |
 | `--check N` | `1000` | decisions in the Node check; `0` skips it and needs no Node (not recommended) |
 | `--report PATH` | none | also write the summary and check report as JSON |
 | `--force` | off | replace an existing `--out` file (never `runscript.js`) |
 | `--allow-oversize` | off | allow a file above 4096 KiB |
-| `--skip-init-check` | off | write without the QuickJS init check below; admission init is then unchecked (not for a file meant for posting) |
+| `--skip-init-check` | off | write without the QuickJS gate below (not for a file meant for posting) |
 
-The full24h network (2.55 M parameters) only fits as int8: about 3.5 MiB.
+The full24h network (2.55 M parameters) fits the 4096 KiB source cap only as
+int8, about 3.3 MiB, and the QuickJS gate below rejects it.
 For a float16 or int8 export, the check also prints how far the stored
 weights move the policy from the checkpoint's float32 weights (logit and
 probability gaps, total variation, greedy agreement). Read that line before
@@ -148,39 +149,39 @@ rsi-poker-4.1 initializes the script in QuickJS 1.19.4 with a 2 second limit,
 then allows 0.2 seconds per `act` and 20 seconds of CPU per seat (also
 recorded in `poker/v8/README.md`). A time interrupt is not a catchable
 exception, neither in init nor inside `act`'s `try`. The Node parity check
-does not run that init, so the exporter also runs an init check, which needs
-`pip install quickjs==1.19.4` (in `requirements.txt`). It loads the candidate
-in that package interleaved with `export_init_reference.js`, the loader of
-the s011 file that official admission rejected, on a blob of the same size.
-It writes the file only if the candidate's median load CPU is at most half of
-the reference's, the load stays under 2 seconds at ×3.2, the weights load,
-and the 6-max opening action is legal. It also prints the ×4.8 and ×6
-projections, whether six contexts loading at once in one process all finish
-under `set_time_limit(2)`, and `act` CPU on three views with its ×3.2
-projection. Those are information, not gates. All of these are timings on
-the exporting machine, not on agx.cool. Section 14 of
-`docs/poker/DESIGN_cash_nn_trainer.md` has the diagnosis and the numbers.
+runs neither, so the exporter also runs a QuickJS gate, which needs
+`pip install quickjs==1.19.4` (in `requirements.txt`). It runs the candidate
+in that package interleaved with `export_admitted_v10.js`, a byte copy of
+MAIN poker version 10 (sha256 `9fb1d1cd…`), the largest and slowest-loading
+poker file official admission has passed. It writes the file only if the
+candidate is no larger than v10 (1,184,992 bytes), its weights load, and
+its median load CPU, its slowest `act` over three fixed views, and its mean
+`act` over 100 fixed `poker.sim` views are each within 1.05 times v10's (the
+spread of v10 timed against itself), with every action legal. It also
+prints, for both files, mean `act` times 270 decisions (v10's official jobs)
+against the 20 s seat budget, and whether six contexts loading at once in one
+process all finish under `set_time_limit(2 / 3.2)`. Those two do not gate.
+All of these are timings on the exporting machine, not on agx.cool, and
+passing means "no heavier than a file admission passed", not "admission will
+pass it".
 
-Two posted full24h files failed admission `init_failed` at run 0, seed 0,
-step 0: `cash24_best.js` (`730b8586…`) and the faster-loader
-`cash24_best_fast.js` (`c25b7c72…`). The second loaded in about 0.40–0.49 s
-CPU here and 0.70–0.75 s on another host; here that projects under 2 s at
-×3.2.
-The blob is now base85 (5 characters per 4 bytes, one table lookup per
-character), float32 tensors are views of the decoded bytes, and int8 matrices
-become float32 in one typed-array conversion, with each row's scale applied
-to its dot product. The same s011 tensors load in about 0.19 s here, 0.44–0.45
-of the reference. The file is about 225 KB smaller and picks the same
-actions on the 1000 check views. `act` is unchanged: 76–200 ms CPU here (0.24–0.65 s at ×3.2), which
-is over the 0.2 s cap; almost all of it is the forward pass. Node on the dev
-VM still shows about 3.8 ms per `act` (worst 12 ms).
+Three posted full24h files failed admission `init_failed` at run 0, seed 0,
+step 0: `cash24_best.js` (`730b8586…`), `cash24_best_fast.js` (`c25b7c72…`),
+and the base85 `cash24_best_v2.js` (`71cb483c…`). The last passed the
+exporter's earlier gate, a CPU ratio against the `c25b7c72…` loader. None of
+them hit a published cap: they are under 4 MiB and load in a 16 MiB heap. Each
+spends 3.4–11.4 times v10's load CPU and 6–8 times its `act` CPU, so no
+loader change fits them. The cut that does is in section 17 of
+`docs/poker/DESIGN_cash_nn_trainer.md`: trunk width 128, 2 blocks, a 1-layer
+16-wide history transformer, 167,354 parameters. Section 14 has the
+diagnosis and the numbers.
 
 ## Smoke run and tests (CPU is fine)
 
 ```bash
 python3 -m poker.train.train --preset smoke --run-dir /tmp/poker-smoke   # about 3 minutes
 python3 -m unittest poker.train.test_features poker.train.test_components  # seconds
-python3 -m unittest poker.train.test_export                               # about 35 seconds; needs node and quickjs
+python3 -m unittest poker.train.test_export                               # about 45 seconds; needs node and quickjs
 python3 -m unittest poker.train.test_trainer                              # about 3 minutes
 ```
 
