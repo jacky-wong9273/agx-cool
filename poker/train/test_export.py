@@ -9,7 +9,6 @@ Node parity run does not load the file in it.
 
 from __future__ import annotations
 
-import base64
 import dataclasses
 import hashlib
 import json
@@ -40,9 +39,9 @@ RUNSCRIPT = REPO / "poker" / "runscript.js"
 RUNTIME = REPO / "poker" / "train" / "export_runtime.js"
 NODE = shutil.which("node")
 
-# Posted cash24 blob layout: 2,331,648 int8 weights, 4,608 scales, 3,328 perm
-# bytes, 85,967 float32s. 2,697,276 bytes, base85 about 3.4M characters.
-FULL_I8_ROWS, FULL_I8_COLS, FULL_U8, FULL_F32 = ex.REFERENCE_SHAPE
+# Blob layout of the three cash24 files admission rejected: 2,331,648 int8 weights,
+# 4,608 scales, 3,328 perm bytes, 85,967 float32s. 2,697,276 bytes, base85 about 3.4M characters.
+FULL_I8_ROWS, FULL_I8_COLS, FULL_U8, FULL_F32 = 4608, 506, 3328, 85967
 
 try:
     import quickjs
@@ -284,23 +283,21 @@ class ExportParityTest(unittest.TestCase):
         self.assertEqual(ex.default_out("runs/cash24/snapshots/s012.pt"), Path("export/cash24_s012.js"))
 
     def test_cli_writes_a_script_that_runs_without_module(self):
+        # This model's two-layer history transformer acts slower than admitted poker v10, so the
+        # gate refuses it (QuickJSInitTest covers the gate); the file is written without it.
         out, report = self.root / "cli" / "s001.js", self.root / "cli" / "report.json"
         completed = subprocess.run(
             [sys.executable, "-m", "poker.train.export_js", "--ckpt", str(self.run_dir / "snapshots" / "s001.pt"),
-             "--out", str(out), "--policy", "greedy", "--check", "40", "--report", str(report)]
-            + ([] if quickjs else ["--skip-init-check"]),
+             "--out", str(out), "--policy", "greedy", "--check", "40", "--report", str(report), "--skip-init-check"],
             cwd=REPO, capture_output=True, text=True,
         )
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertIn("wrote", completed.stdout)
+        self.assertIn("init check skipped", completed.stdout)
         summary = json.loads(report.read_text(encoding="utf-8"))
         self.assert_parity(summary["check"])
         self.assertEqual(summary["policy"], "greedy")
-        if quickjs:
-            self.assertIn("init check (pip quickjs", completed.stdout)
-            self.assertTrue(summary["init"]["pass"], summary["init"]["failures"])
-        else:
-            self.assertIsNone(summary["init"])
+        self.assertIsNone(summary["init"])
 
         views = ex.collect_views(40, seed=5)
         views_path = self.root / "cli" / "views.json"
@@ -398,8 +395,25 @@ class FullSizeExportTest(unittest.TestCase):
             source = ex.load_source(run_dir / "final.pt")
             with self.assertRaisesRegex(ex.ExportError, "AGX source cap"):
                 ex.render_within_cap(source, "sample", "f32", allow_oversize=False)
-            summary = ex.export(run_dir / "final.pt", Path(tmp) / "export" / "cash24_final.js", check=60,
-                                quickjs_init=quickjs is not None)
+            options = ex.renderings(source, "sample", "auto", allow_oversize=False)
+            self.assertEqual([rendered.weights for rendered in options], ["int8"])
+            self.assertGreater(options[0].size, 2 * ex.ADMITTED_BYTES)
+            out = Path(tmp) / "export" / "cash24_final.js"
+            if quickjs:
+                with self.assertRaises(ex.ExportInitError) as caught:
+                    ex.export(run_dir / "final.pt", out, check=0)
+                self.assertFalse(out.exists())
+                init = caught.exception.init
+                self.assertFalse(init["pass"])
+                self.assertEqual(init["bytes"], options[0].size)
+                self.assertGreater(init["init_ratio"], 2.0)
+                self.assertGreater(init["act_max_ratio"], 2.0)
+                self.assertGreater(init["act_mean_ratio"], 3.0)
+                self.assertGreater(init["game_act_s"], 3 * init["reference_game_act_s"])
+                self.assertEqual(len(init["failures"]), 4, init["failures"])
+                self.assertTrue(all(row["legal"] for row in init["act"]), init["act"])
+                self.assertEqual(init["sample_illegal"], 0)
+            summary = ex.export(run_dir / "final.pt", out, check=60, quickjs_init=False)
             self.assertEqual(summary["weights"], "int8")
             self.assertLessEqual(summary["bytes"], ex.AGX_SOURCE_CAP)
             report = summary["check"]
@@ -407,11 +421,6 @@ class FullSizeExportTest(unittest.TestCase):
             self.assertEqual(report["feature_mismatches"], 0)
             self.assertLessEqual(report["port_logit_max_rel"], ex.PORT_TOL)
             self.assertLess(report["act_ms_mean"], 50.0)
-            if quickjs:
-                init = summary["init"]
-                self.assertTrue(init["pass"], init["failures"])
-                self.assertLessEqual(init["init_ratio"], ex.INIT_RATIO_MAX)
-                self.assertTrue(all(row["legal"] for row in init["act"]), init["act"])
 
 
 def _z85_decode(text: str) -> bytes:
@@ -473,32 +482,6 @@ def _full_parts() -> list:
     ]
 
 
-def _rejected_script(blob: bytes, tensors: list) -> str:
-    """The loader of the posted c25b7c72 file, which failed admission, on this blob."""
-    return (_meta(tensors) + 'const CASHNN_BLOB = "' + base64.b64encode(blob).decode("ascii") + '";\n'
-            + ex.INIT_REFERENCE.read_text(encoding="utf-8"))
-
-
-# FNV-1a over a Float32Array's bytes, and over an array of byte values.
-_HASHES = r"""
-;globalThis.__h32 = function (f) {
-  const b = new Uint8Array(f.buffer, f.byteOffset, f.byteLength);
-  let h = 2166136261;
-  for (let i = 0; i < b.length; i++) h = Math.imul(h ^ b[i], 16777619);
-  return h >>> 0;
-};
-globalThis.__h8 = function (a) {
-  let h = 2166136261;
-  for (let i = 0; i < a.length; i++) h = Math.imul(h ^ a[i], 16777619);
-  return h >>> 0;
-};
-globalThis.__dequant = function (m) {
-  const f = new Float32Array(m.q.length), cols = m.q.length / m.scale.length;
-  for (let k = 0; k < f.length; k++) f[k] = m.q[k] * m.scale[Math.floor(k / cols)];
-  return f;
-};
-"""
-
 _LE_LINE = "const CN_LE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;"
 
 
@@ -546,7 +529,7 @@ class QuickJSInitTest(unittest.TestCase):
         big_endian = RUNTIME.read_text(encoding="utf-8").replace(_LE_LINE, "const CN_LE = false;")
         seen = []
         for runtime in (None, big_endian):
-            ctx, _ = _eval(_script(blob, tensors, runtime) + _HASHES)
+            ctx, _ = _eval(_script(blob, tensors, runtime))
             self.assertIsNone(ctx.eval("CN_ERR"))
             got = json.loads(ctx.eval(
                 "JSON.stringify({q: Array.from(CN_W.m.q), s: Array.from(CN_W.m.scale), p: Array.from(CN_W.p), "
@@ -578,81 +561,110 @@ class QuickJSInitTest(unittest.TestCase):
             action = json.loads(ctx.eval(f"JSON.stringify(act({json.dumps(view)}))"))
             self.assertTrue(ex._is_legal(view, action), action)
 
-    def test_full_size_load_reproduces_the_rejected_loader_at_a_fraction_of_its_cpu(self):
-        parts = _full_parts()
-        blob, tensors = _layout(parts)
-        self.assertEqual(len(blob), 2_331_648 + FULL_I8_ROWS * 4 + FULL_U8 + FULL_F32 * 4)
-        new_src, old_src = _script(blob, tensors) + _HASHES, _rejected_script(*_layout(parts, aligned=False)) + _HASHES
-        new_s, old_s = [], []
-        for _ in range(3):
-            ctx, seconds = _eval(new_src)
-            new_s.append(seconds)
-            old, seconds = _eval(old_src)
-            old_s.append(seconds)
-        new_s, old_s = sorted(new_s)[1], sorted(old_s)[1]
-        self.assertIsNone(ctx.eval("CN_ERR"), ctx.eval("CN_ERR"))
-        self.assertIsNone(old.eval("CN_ERR"), old.eval("CN_ERR"))
-        self.assertEqual(ctx.eval("typeof act"), "function")
-        self.assertLess(
-            new_s, 0.6 * old_s,
-            f"load {new_s * 1000:.0f} ms is not well under the rejected loader's {old_s * 1000:.0f} ms on this machine",
-        )
-        self.assertEqual(ctx.eval("__h32(__dequant(CN_W.w))"), old.eval("__h32(CN_W.w)"))
-        self.assertEqual(ctx.eval("__h32(CN_W.b)"), old.eval("__h32(CN_W.b)"))
-        self.assertEqual(ctx.eval("__h8(CN_W.perm)"), old.eval("__h8(CN_W.perm)"))
-
-    def test_reference_is_the_rejected_loader_on_the_posted_blob_size(self):
-        reference = ex.reference_script()
-        blob = base64.b64decode(reference.split('const CASHNN_BLOB = "', 1)[1].split('"', 1)[0])
-        self.assertEqual(len(blob), 2_697_276)
-        self.assertEqual(blob, _layout(_full_parts(), aligned=False)[0])
-        self.assertTrue(reference.endswith(ex.INIT_REFERENCE.read_text(encoding="utf-8")))
-        ctx, _ = _eval(reference)
-        self.assertIsNone(ctx.eval("CN_ERR"))
-        self.assertEqual(ctx.eval("CN_W.w.length"), FULL_I8_ROWS * FULL_I8_COLS)
-
-    def test_full_size_load_passes_the_init_check(self):
+    def _gate(self, source: str, views: int = 1, sample: int = 20, runs: int = 3) -> dict:
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "full.js"
-            path.write_text(_script(*_layout(_full_parts())), encoding="utf-8")
-            init = ex.init_check(path, [("opening", ex.opening_view())])
+            path = Path(tmp) / "candidate.js"
+            path.write_text(source, encoding="utf-8")
+            return ex.init_check(path, ex.timing_views()[:views], ex.collect_views(sample, ex.ACT_SEED), runs=runs)
+
+    def test_reference_is_admitted_poker_v10(self):
+        self.assertEqual(ex.admitted_reference(), ex.ADMITTED_REFERENCE)
+        data = ex.ADMITTED_REFERENCE.read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), ex.ADMITTED_SHA256)
+        self.assertEqual(len(data), ex.ADMITTED_BYTES)
+        ctx, _ = _eval(data.decode("utf-8"))
+        view = ex.opening_view()
+        self.assertTrue(ex._is_legal(view, json.loads(ctx.eval(f"JSON.stringify(act({json.dumps(view)}))"))))
+        with tempfile.TemporaryDirectory() as tmp:
+            edited = Path(tmp) / "v10.js"
+            edited.write_bytes(data.replace(b"NOT A TIP", b"NOT A TIQ", 1))
+            with mock.patch.object(ex, "ADMITTED_REFERENCE", edited):
+                with self.assertRaisesRegex(ex.ExportError, "not admitted poker v10"):
+                    ex.admitted_reference()
+
+    def test_admitted_v10_passes_its_own_gate(self):
+        init = self._gate(ex.ADMITTED_REFERENCE.read_text(encoding="utf-8"), views=3, sample=ex.ACT_SAMPLE, runs=5)
         self.assertTrue(init["pass"], init["failures"])
-        self.assertLessEqual(init["init_ratio"], ex.INIT_RATIO_MAX)
-        self.assertLess(init["init_projected_s"][f"x{ex.PLATFORM_QUICKJS_FACTOR:g}"], ex.INIT_S / 2)
-        self.assertLess(init["memory_used_bytes"], ex.HEAP_BYTES / 4)
-        self.assertEqual(len(init["seats_results"]), ex.INIT_SEATS)
+        for key in ("init_ratio", "act_max_ratio", "act_mean_ratio"):
+            self.assertAlmostEqual(init[key], 1.0, delta=ex.ADMITTED_RATIO_MAX - 1.0 + 0.1, msg=key)
+        self.assertEqual(init["seats_results"], ["loaded"] * ex.INIT_SEATS)
 
-    def test_init_check_rejects_a_file_that_loads_like_the_rejected_one(self):
-        # Same new runtime, plus the rejected load run once more inside a function scope.
-        slow = _script(*_layout([["t", "u8", [4], b"\1\2\3\4"]])) + ";(function () {\n" + ex.reference_script() + "\n})();\n"
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "slow.js"
-            path.write_text(slow, encoding="utf-8")
-            init = ex.init_check(path, [("opening", ex.opening_view())], runs=3)
+    def test_gate_rejects_the_rejected_files_blob(self):
+        # The blob size and loader of the three cash24 files admission rejected.
+        blob, tensors = _layout(_full_parts())
+        self.assertEqual(len(blob), 2_331_648 + FULL_I8_ROWS * 4 + FULL_U8 + FULL_F32 * 4)
+        init = self._gate(_script(blob, tensors))
         self.assertFalse(init["pass"])
-        self.assertGreater(init["init_ratio"], ex.INIT_RATIO_MAX)
-        self.assertTrue(any("failed admission" in failure for failure in init["failures"]), init["failures"])
-        self.assertTrue(all(row["legal"] for row in init["act"]))
+        self.assertGreater(init["bytes"], 2 * ex.ADMITTED_BYTES)
+        self.assertGreater(init["init_ratio"], 2.0)
+        self.assertLess(init["memory_used_bytes"], ex.HEAP_BYTES / 4)
+        self.assertEqual(len(init["failures"]), 2, init["failures"])
+        self.assertIn("more than admitted poker v10's", init["failures"][0])
+        self.assertIn("load takes", init["failures"][1])
 
-    def test_export_runs_the_init_check_and_writes_nothing_when_it_fails(self):
+    def test_gate_rejects_a_small_file_that_loads_slowly(self):
+        slow = _script(*_layout([["t", "u8", [4], b"\1\2\3\4"]])) + ';cnBytes_("0".repeat(5000000));\n'
+        init = self._gate(slow)
+        self.assertFalse(init["pass"])
+        self.assertLess(init["bytes"], ex.ADMITTED_BYTES)
+        self.assertGreater(init["init_ratio"], 1.5)
+        self.assertEqual(len(init["failures"]), 1, init["failures"])
+        self.assertIn("load takes", init["failures"][0])
+
+    def test_gate_rejects_a_file_that_acts_slowly(self):
+        slow = _script(*_layout([["t", "u8", [4], b"\1\2\3\4"]])) + (
+            ';var __slow = "0".repeat(2500000), __inner = act;\n'
+            "act = function (view) { cnBytes_(__slow); return __inner(view); };\n"
+        )
+        init = self._gate(slow, views=3)
+        self.assertFalse(init["pass"])
+        self.assertLess(init["init_ratio"], ex.ADMITTED_RATIO_MAX)
+        self.assertGreater(init["act_max_ratio"], 1.5)
+        self.assertGreater(init["act_mean_ratio"], 2.0)
+        self.assertEqual(len(init["failures"]), 2, init["failures"])
+        self.assertIn("slowest act", init["failures"][0])
+        self.assertIn("on average", init["failures"][1])
+        self.assertTrue(all(row["legal"] for row in init["act"]), init["act"])
+
+    def test_export_runs_the_gate_and_writes_nothing_when_it_fails(self):
         torch.set_num_threads(2)
         with tempfile.TemporaryDirectory() as tmp:
             run_dir = Path(tmp) / "cash-test"
-            make_run(run_dir, "smoke", seed=3, blocks=2, token_layers=2, token_heads=4, mc_samples=64)
-            out = Path(tmp) / "smoke.js"
-            summary = ex.export(run_dir / "final.pt", out, check=0, weights="int8", policy="greedy")
+            # The cut docs/poker/DESIGN_cash_nn_trainer.md section 17 recommends: width 128, 2 blocks,
+            # a 1-layer 16-wide history transformer.
+            make_run(run_dir, "smoke", seed=3, blocks=2, token_width=16, token_layers=1, token_heads=2, mc_samples=64)
+            out = Path(tmp) / "cut.js"
+            summary = ex.export(run_dir / "final.pt", out, check=0, policy="greedy")
+            self.assertEqual(summary["weights"], "f32")
             init = summary["init"]
             self.assertTrue(init["pass"], init["failures"])
-            self.assertLess(init["init_ratio"], 0.1)
+            for key in ("init_ratio", "act_max_ratio", "act_mean_ratio"):
+                self.assertLess(init[key], ex.ADMITTED_RATIO_MAX, key)
+            self.assertLess(init["bytes"], ex.ADMITTED_BYTES)
+            self.assertEqual(init["sample_illegal"], 0)
+            self.assertEqual(init["act_sample"], ex.ACT_SAMPLE)
             self.assertTrue(all(row["legal"] for row in init["act"]), init["act"])
             self.assertEqual([row["view"].split(",")[0] for row in init["act"]], ["opening 6-max preflop", "flop", "river"])
 
-            blocked = Path(tmp) / "blocked.js"
-            failing = {"pass": False, "failures": ["forced"]}
-            with mock.patch.object(ex, "init_check", return_value=failing):
+            passing, failing = {"pass": True, "failures": []}, {"pass": False, "failures": ["forced"]}
+            second = Path(tmp) / "second.js"
+            with mock.patch.object(ex, "init_check", side_effect=[failing, passing]) as gate:
+                summary = ex.export(run_dir / "final.pt", second, check=0)
+            self.assertEqual(gate.call_count, 2)
+            self.assertEqual(summary["weights"], "f16")
+            with mock.patch.object(ex, "init_check", side_effect=[passing]):
+                self.assertEqual(ex.export(run_dir / "final.pt", Path(tmp) / "int8.js", check=0, weights="int8")["weights"],
+                                 "int8")
+
+            blocked, report = Path(tmp) / "blocked.js", Path(tmp) / "blocked.json"
+            with mock.patch.object(ex, "init_check", return_value={**ex.init_check(out), "pass": False, "failures": ["forced"]}):
                 with self.assertRaises(ex.ExportInitError):
                     ex.export(run_dir / "final.pt", blocked, check=0)
+                with self.assertRaisesRegex(SystemExit, "forced; nothing was written"):
+                    ex.main(["--ckpt", str(run_dir / "final.pt"), "--out", str(blocked), "--check", "0",
+                             "--report", str(report)])
             self.assertFalse(blocked.exists())
+            self.assertEqual(json.loads(report.read_text(encoding="utf-8"))["init"]["failures"], ["forced"])
 
             probe = r"""
 ;globalThis.__probe = function(view) {

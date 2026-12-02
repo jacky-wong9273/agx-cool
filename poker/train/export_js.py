@@ -13,11 +13,13 @@ from `equity.py` and `fasteval.py`, and the policy path of `PolicyValueNet`
 `export_runtime.js`, with the weights inlined as one base85 blob. It never
 writes `runscript.js`, never posts anything, and is not a tip.
 
-Weights: `--weights auto` (default) stores everything as float32 when the file
-fits the AGX source cap (4096 KiB), otherwise the large Linear matrices as
-float16, otherwise as int8 with one float32 scale per output row (the JS
-multiplies each row's dot product by its scale). Every other tensor stays
-float32. The full24h network (2.55 M parameters) needs int8.
+Weights: float32, the large Linear matrices as float16, or the large Linear
+matrices as int8 with one float32 scale per output row (the JS multiplies each
+row's dot product by its scale). Every other tensor stays float32. `--weights
+auto` (default) keeps the choices no larger than admitted poker v10 (below),
+in that order, or int8 alone when none is, and writes the first that passes
+the gate. The full24h network (2.55 M parameters) is 3.4 MB even as int8; the
+gate rejects it.
 
 Policy: `--policy sample` (default) draws from the masked softmax with
 `Math.random()`, the stochastic policy that self-play and `evaluate.py` play;
@@ -34,32 +36,37 @@ greedy and sampled (same uniform) choices and their decoded actions agree, and
 every action is legal. For float16 or int8 exports the report also gives the
 drift from the checkpoint's float32 weights.
 
-Init gate (needs `pip install quickjs==1.19.4`; `--skip-init-check` skips it):
-the Node check never runs the admission engine, and a file that passes it can
-still fail rsi-poker-4.1 admission with init_failed. The gate loads the file in
-pip quickjs 1.19.4 under the 128 MiB heap limit, interleaved with the
-reference load in `export_init_reference.js`: the loader of the posted cash24
-s011 file (sha256 c25b7c72...), which official admission rejected with
-init_failed, on a blob the size of that file's. Both run on the same machine,
-so their ratio does not depend on how fast it is, while a fixed multiplier
-does. That file loaded in 0.40-0.75 s on the two hosts it was timed on, under
-2 s at x3.2 on one of them, so x3.2 alone did not predict the rejection. The
-file must:
+Gate (needs `pip install quickjs==1.19.4`; `--skip-init-check` skips it): the
+Node check never runs the admission engine. Three cash24 files passed it and
+failed rsi-poker-4.1 admission with init_failed (sha256 730b8586..., c25b7c72...,
+71cb483c...); the last also passed this exporter's earlier gate, a CPU ratio
+against the c25b7c72 loader. The gate now holds the file to what official
+admission has passed: `export_admitted_v10.js`, a byte copy of MAIN poker
+version 10 (sha256 9fb1d1cd..., `ADMITTED_SHA256`), the largest and
+slowest-loading poker file admitted, which then played official jobs with 0
+decision faults. Both files run in pip quickjs under the 128 MiB heap limit,
+interleaved on the same machine, so the comparison does not depend on how fast
+it is. Each CPU bound is `ADMITTED_RATIO_MAX` (1.05) times v10's, the spread of
+v10 timed against itself. The file must:
 
-- load its weights and define `act`;
-- take at most `INIT_RATIO_MAX` (half) of the reference load's CPU, the
-  median of interleaved runs;
-- stay under 2 s at x3.2;
-- return a legal action on a 6-max opening view.
+- be no larger than v10 (`ADMITTED_BYTES`);
+- load its weights and define `act` within v10's top-level CPU, the median of
+  interleaved loads;
+- stay within v10's CPU on its slowest `act` among the 6-max opening view and
+  the longest flop and river histories of a fixed sample, and within v10's
+  mean CPU per `act` over a fixed sample of `poker.sim` views;
+- return legal actions on all of them.
 
-The report also gives the x4.8 and x6 projections, and whether `INIT_SEATS`
-contexts loading at once in one process, each under `set_time_limit(INIT_S)`,
-all finished. That limit reads clock(), the CPU time of the whole process, so
-those contexts are charged for each other. It reports act CPU on the opening
-view and on the longest flop and river histories of a fixed sample, with the
-x3.2 projection against the 0.2 s per-action cap. None of these extras gate;
-they depend on the machine. All of them are timings on the exporting machine,
-not agx.cool measurements.
+The report adds, for both files, mean act CPU times `GAME_DECISIONS` (v10's
+official jobs made 266-281 decisions per 240 hands) against the 20 s per-seat
+CPU budget, and whether `INIT_SEATS` contexts loading at once in one process,
+each under `set_time_limit(INIT_S / PLATFORM_QUICKJS_FACTOR)`, all finished.
+That limit reads clock(), the CPU of the whole process, so concurrent contexts
+are charged for each other. On the machine the gate was written on, that
+simulation finished admitted poker v9, v10, and v11 and none of the three
+rejected files, though c25b7c72 and 71cb483c each loaded alone within it. It is a
+hypothesis about admission, not a measurement of it, and does not gate. All
+timings are on the exporting machine, not agx.cool.
 
 The same checkpoint and flags always produce the same bytes.
 """
@@ -67,7 +74,6 @@ The same checkpoint and flags always produce the same bytes.
 from __future__ import annotations
 
 import argparse
-import base64
 import hashlib
 import importlib.metadata
 import importlib.util
@@ -105,22 +111,26 @@ from poker.train.selfplay import NET_KEYS, quantize
 from poker.train.train import make_model_config
 
 RUNTIME = Path(__file__).resolve().parent / "export_runtime.js"
-INIT_REFERENCE = Path(__file__).resolve().parent / "export_init_reference.js"
-# Tensors the posted s011 file stored: int8 rows x cols (one scale per row), u8 bytes, float32s.
-REFERENCE_SHAPE = (4608, 506, 3328, 85967)
+# MAIN poker version 10 (poker/runscript.js at 042dbe8), byte for byte. It must not be edited.
+ADMITTED_REFERENCE = Path(__file__).resolve().parent / "export_admitted_v10.js"
+ADMITTED_SHA256 = "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc"
+ADMITTED_BYTES = 1_184_992
+# v10 timed against itself lands within 0.96-1.03.
+ADMITTED_RATIO_MAX = 1.05
 EXPORT_FORMAT = "poker.train cash-nn js v2"
 AGX_SOURCE_CAP = 4096 * 1024
 Z85_ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#"
 # rsi-poker-4.1 limits. PLATFORM_QUICKJS_FACTOR is what runner rsi-quickjs-2
-# charged over this quickjs package on the same calls, and LOAD_FACTOR the
-# rules' "about 1.5 times" under load (tank/scripted/engine/constants.py).
+# charged over this quickjs package on the same calls (tank/scripted/engine/constants.py).
 INIT_S = 2.0
 ACT_S = 0.2
+SEAT_CPU_S = 20.0
 HEAP_BYTES = 128 * 2**20
 PLATFORM_QUICKJS_FACTOR = 3.2
-LOAD_FACTOR = 1.5
-INIT_RATIO_MAX = 0.5
 INIT_SEATS = 6
+GAME_DECISIONS = 270
+ACT_SAMPLE = 100
+ACT_SEED = 20261203
 WEIGHT_CHOICES = ("auto", "f32", "f16", "int8")
 POLICY_CHOICES = ("sample", "greedy")
 COMPACT_MIN_NUMEL = 16384
@@ -173,15 +183,16 @@ fs.writeFileSync(outPath, JSON.stringify({loadMs, rows, acts, times}));
 """
 
 QUICKJS_DRIVER = r"""
-import json, sys, threading, time
+import json, statistics, sys, threading, time
 import quickjs
 
-path, reference_path, views_path, out_path = sys.argv[1:5]
-runs, seats, heap, limit = int(sys.argv[5]), int(sys.argv[6]), int(sys.argv[7]), float(sys.argv[8])
-source = open(path, encoding="utf-8").read()
-reference_source = open(reference_path, encoding="utf-8").read()
+path, reference_path, views_path, sample_path, out_path = sys.argv[1:6]
+runs, heap, seats, seat_limit = int(sys.argv[6]), int(sys.argv[7]), int(sys.argv[8]), float(sys.argv[9])
+# Index 0 is admitted poker v10, index 1 the candidate.
+sources = [open(reference_path, encoding="utf-8").read(), open(path, encoding="utf-8").read()]
+LOADED = ["typeof act === 'function'", "typeof act === 'function' && (typeof CN_W === 'undefined' || CN_W !== null)"]
 views = json.load(open(views_path, encoding="utf-8"))
-LOADED = "typeof act === 'function' && CN_W !== null"
+sample = json.load(open(sample_path, encoding="utf-8"))
 
 
 def context(time_limit=None):
@@ -192,57 +203,78 @@ def context(time_limit=None):
     return ctx
 
 
-def timed_load(text):
-    ctx = context()
-    started = time.process_time()
-    ctx.eval(text)
-    return ctx, time.process_time() - started
-
-
-inits, reference, loaded = [], [], []
+loads, contexts = [[], []], [None, None]
 for _ in range(runs):
-    ref, seconds = timed_load(reference_source)
-    if ref.eval("CN_W === null"):
-        raise SystemExit("reference load failed: " + str(ref.eval("CN_ERR")))
-    reference.append(seconds)
-    del ref
-    ctx, seconds = timed_load(source)
-    inits.append(seconds)
-    loaded.append(bool(ctx.eval(LOADED)))
-error = ctx.eval("CN_ERR")
-memory = ctx.memory()["memory_used_size"]
-ctx.eval("globalThis.__act = function (s) { return JSON.stringify(act(JSON.parse(s))); };")
-act = ctx.get("__act")
-acts = []
-for view in views:
-    payload = json.dumps(view)
-    started = time.process_time()
-    action = json.loads(act(payload))
-    acts.append({"s": time.process_time() - started, "action": action})
+    for index, text in enumerate(sources):
+        ctx = context()
+        started = time.process_time()
+        ctx.eval(text)
+        loads[index].append(time.process_time() - started)
+        contexts[index] = ctx
+loaded = [bool(ctx.eval(check)) for ctx, check in zip(contexts, LOADED)]
+out = {"loads": loads, "loaded": loaded, "error": contexts[1].eval("typeof CN_ERR === 'undefined' ? null : CN_ERR"),
+       "memory": contexts[1].memory()["memory_used_size"]}
 
-results = [None] * seats
-barrier = threading.Barrier(seats)
+if all(loaded):
+    calls = []
+    for ctx in contexts:
+        ctx.eval("globalThis.__exportGateAct = function (s) { return JSON.stringify(act(JSON.parse(s))); };")
+        calls.append(ctx.get("__exportGateAct"))
+
+    def timed(index, payload):
+        started = time.process_time()
+        try:
+            action = json.loads(calls[index](payload))
+        except quickjs.JSException as exc:
+            action = {"threw": str(exc).splitlines()[0]}
+        return time.process_time() - started, action
+
+    worst, actions = [[], []], []
+    for view in views:
+        payload = json.dumps(view)
+        seconds = [[], []]
+        for _ in range(3):
+            for index in (0, 1):
+                spent, action = timed(index, payload)
+                seconds[index].append(spent)
+        worst[0].append(statistics.median(seconds[0]))
+        worst[1].append(statistics.median(seconds[1]))
+        actions.append(action)
+    totals, sample_actions = [0.0, 0.0], []
+    for view in sample:
+        payload = json.dumps(view)
+        for index in (0, 1):
+            spent, action = timed(index, payload)
+            totals[index] += spent
+        sample_actions.append(action)
+    out.update({"acts": worst, "actions": actions, "means": [total / len(sample) for total in totals],
+                "sample_actions": sample_actions})
 
 
-def seat(index):
-    ctx = context(limit)
-    barrier.wait()
-    try:
-        ctx.eval(source)
-        results[index] = "loaded" if ctx.eval(LOADED) else "loaded without act or weights"
-    except quickjs.JSException as exc:
-        results[index] = str(exc).splitlines()[0]
+def simulate(text, check):
+    results = [None] * seats
+    barrier = threading.Barrier(seats)
+
+    def seat(index):
+        ctx = context(seat_limit)
+        barrier.wait()
+        try:
+            ctx.eval(text)
+            results[index] = "loaded" if ctx.eval(check) else "loaded without act or weights"
+        except quickjs.JSException as exc:
+            results[index] = str(exc).splitlines()[0]
+
+    threads = [threading.Thread(target=seat, args=(index,)) for index in range(seats)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    return results
 
 
-started = time.process_time()
-threads = [threading.Thread(target=seat, args=(index,)) for index in range(seats)]
-for thread in threads:
-    thread.start()
-for thread in threads:
-    thread.join()
+out["seats"] = [simulate(text, check) for text, check in zip(sources, LOADED)]
 with open(out_path, "w", encoding="utf-8") as handle:
-    json.dump({"inits": inits, "reference": reference, "loaded": loaded, "error": error, "memory": memory,
-               "acts": acts, "seats": results, "seats_cpu": time.process_time() - started}, handle)
+    json.dump(out, handle)
 """
 
 
@@ -502,24 +534,32 @@ def render(source: Source, policy: str, weights: str) -> Rendered:
     return Rendered(text=text, weights=weights, exported=exported)
 
 
-def render_within_cap(source: Source, policy: str, weights: str, allow_oversize: bool) -> Rendered:
+def renderings(source: Source, policy: str, weights: str, allow_oversize: bool) -> list[Rendered]:
+    """The files `export` may write, most precise first: for `auto`, every choice no larger than
+    admitted poker v10, or int8 alone when none is."""
     if weights not in WEIGHT_CHOICES:
         raise ExportError(f"weights must be one of {WEIGHT_CHOICES}")
     if weights == "auto":
         if allow_oversize:
-            return render(source, policy, "f32")
-        for choice in ("f32", "f16", "int8"):
-            rendered = render(source, policy, choice)
-            if rendered.size <= AGX_SOURCE_CAP:
-                return rendered
-        raise ExportError(f"even int8 weights give {rendered.size / 1024:.0f} KiB > {AGX_SOURCE_CAP // 1024} KiB")
+            return [render(source, policy, "f32")]
+        options = [render(source, policy, choice) for choice in ("f32", "f16", "int8")]
+        within = [rendered for rendered in options if rendered.size <= ADMITTED_BYTES]
+        if within:
+            return within
+        if options[-1].size <= AGX_SOURCE_CAP:
+            return options[-1:]
+        raise ExportError(f"even int8 weights give {options[-1].size / 1024:.0f} KiB > {AGX_SOURCE_CAP // 1024} KiB")
     rendered = render(source, policy, weights)
     if rendered.size > AGX_SOURCE_CAP and not allow_oversize:
         raise ExportError(
             f"{weights} export is {rendered.size / 1024:.0f} KiB > the {AGX_SOURCE_CAP // 1024} KiB AGX source cap; "
             "use --weights auto or int8, or pass --allow-oversize"
         )
-    return rendered
+    return [rendered]
+
+
+def render_within_cap(source: Source, policy: str, weights: str, allow_oversize: bool) -> Rendered:
+    return renderings(source, policy, weights, allow_oversize)[0]
 
 
 # ------------------------------------------------------------------- check
@@ -817,89 +857,105 @@ def find_quickjs() -> str:
     return importlib.metadata.version("quickjs")
 
 
-def reference_script() -> str:
-    """`export_init_reference.js` on a fixed blob with the posted s011 file's tensor sizes, base64 and unaligned as that file was."""
-    rows, cols, n_u8, n_f32 = REFERENCE_SHAPE
-    q = ((np.arange(rows * cols) * 13) & 255).astype(np.uint8).tobytes()
-    scales = (0.01 + (np.arange(rows) % 17) * 1e-4).astype("<f4").tobytes()
-    perm = (np.arange(n_u8) & 255).astype(np.uint8).tobytes()
-    rest = np.linspace(-1.0, 1.0, n_f32).astype("<f4").tobytes()
-    tensors = [
-        ["w", "i8", [rows, cols], 0, len(q)],
-        ["perm", "u8", [n_u8], len(q) + len(scales)],
-        ["b", "f32", [n_f32], len(q) + len(scales) + len(perm)],
-    ]
-    return (
-        "const CASHNN_META = " + json.dumps({"tensors": tensors}, separators=(",", ":")) + ";\n"
-        + 'const CASHNN_BLOB = "' + base64.b64encode(q + scales + perm + rest).decode("ascii") + '";\n'
-        + INIT_REFERENCE.read_text(encoding="utf-8")
-    )
+def admitted_reference() -> Path:
+    data = ADMITTED_REFERENCE.read_bytes()
+    if hashlib.sha256(data).hexdigest() != ADMITTED_SHA256 or len(data) != ADMITTED_BYTES:
+        raise ExportError(f"{ADMITTED_REFERENCE.name} is not admitted poker v10 (sha256 {ADMITTED_SHA256[:12]}...)")
+    return ADMITTED_REFERENCE
 
 
-def init_check(js_path: str | Path, views: list[tuple[str, dict]] | None = None, runs: int = 5,
-               seats: int = INIT_SEATS) -> dict:
-    """Load the file in pip quickjs the way admission initializes it, against the reference load, and time act on a few views."""
+def init_check(js_path: str | Path, views: list[tuple[str, dict]] | None = None, sample: list[dict] | None = None,
+               runs: int = 5, seats: int = INIT_SEATS) -> dict:
+    """Load and play the file in pip quickjs next to admitted poker v10, and hold it to v10's size, load, and act CPU."""
     version = find_quickjs()
+    reference_path = admitted_reference()
     views = views if views is not None else timing_views()
+    sample = sample if sample is not None else collect_views(ACT_SAMPLE, ACT_SEED)
+    js_path = Path(js_path).resolve()
+    seat_limit = INIT_S / PLATFORM_QUICKJS_FACTOR
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         (tmp / "views.json").write_text(json.dumps([view for _, view in views]), encoding="utf-8")
-        (tmp / "reference.js").write_text(reference_script(), encoding="utf-8")
+        (tmp / "sample.json").write_text(json.dumps(sample), encoding="utf-8")
         completed = subprocess.run(
-            [sys.executable, "-c", QUICKJS_DRIVER, str(Path(js_path).resolve()), str(tmp / "reference.js"),
-             str(tmp / "views.json"), str(tmp / "out.json"), str(runs), str(seats), str(HEAP_BYTES), str(INIT_S)],
+            [sys.executable, "-c", QUICKJS_DRIVER, str(js_path), str(reference_path), str(tmp / "views.json"),
+             str(tmp / "sample.json"), str(tmp / "out.json"), str(runs), str(HEAP_BYTES), str(seats), str(seat_limit)],
             capture_output=True, text=True,
         )
         if completed.returncode != 0 or not (tmp / "out.json").exists():
             raise ExportError(f"quickjs init check failed to run ({completed.returncode}): {completed.stderr.strip()[-2000:]}")
         raw = json.loads((tmp / "out.json").read_text(encoding="utf-8"))
-    init = float(np.median(raw["inits"]))
-    reference = float(np.median(raw["reference"]))
-    ratio = init / reference
-    projected = init * PLATFORM_QUICKJS_FACTOR
-    acts = [
-        {"view": label, "s": row["s"], "action": row["action"], "legal": _is_legal(view, row["action"])}
-        for (label, view), row in zip(views, raw["acts"])
-    ]
-    act_max = max(row["s"] for row in acts)
-    failures = []
-    if not all(raw["loaded"]):
-        failures.append(f"weights did not load in quickjs: {raw['error']}")
-    if ratio > INIT_RATIO_MAX:
-        failures.append(
-            f"load takes {init:.3f}s CPU, {ratio:.2f} of the {reference:.3f}s the loader that failed admission "
-            f"takes on this machine; at most {INIT_RATIO_MAX:g} is allowed"
-        )
-    if projected >= INIT_S:
-        failures.append(f"load x{PLATFORM_QUICKJS_FACTOR:g} = {projected:.2f}s is not under {INIT_S:g}s")
-    failures += [f"illegal action {row['action']} on the {row['view']} view" for row in acts if not row["legal"]]
-    return {
+    if not raw["loaded"][0]:
+        raise ExportError("admitted poker v10 did not load in quickjs on this machine")
+    size = js_path.stat().st_size
+    init, reference = float(np.median(raw["loads"][1])), float(np.median(raw["loads"][0]))
+    report = {
         "engine": f"pip quickjs {version}, this machine (not agx.cool)",
+        "reference": f"admitted poker v10, sha256 {ADMITTED_SHA256[:12]}",
+        "bytes": size,
+        "reference_bytes": ADMITTED_BYTES,
         "heap_limit_bytes": HEAP_BYTES,
         "memory_used_bytes": raw["memory"],
-        "init_s": raw["inits"],
+        "init_s": raw["loads"][1],
+        "reference_init_s": raw["loads"][0],
         "init_s_median": init,
-        "reference_s": raw["reference"],
-        "reference_s_median": reference,
-        "init_ratio": ratio,
-        "init_ratio_max": INIT_RATIO_MAX,
-        "init_projected_s": {
-            f"x{PLATFORM_QUICKJS_FACTOR:g}": projected,
-            f"x{PLATFORM_QUICKJS_FACTOR * LOAD_FACTOR:g}": init * PLATFORM_QUICKJS_FACTOR * LOAD_FACTOR,
-            f"x{seats}": init * seats,
-        },
+        "reference_init_s_median": reference,
+        "init_ratio": init / reference,
+        "ratio_max": ADMITTED_RATIO_MAX,
         "seats": seats,
-        "seats_loaded": sum(result == "loaded" for result in raw["seats"]),
-        "seats_results": raw["seats"],
-        "seats_cpu_s": raw["seats_cpu"],
-        "time_limit_s": INIT_S,
-        "act": acts,
-        "act_s_max": act_max,
-        "act_projected_s": act_max * PLATFORM_QUICKJS_FACTOR,
-        "act_cap_s": ACT_S,
-        "failures": failures,
-        "pass": not failures,
+        "seat_time_limit_s": seat_limit,
+        "seats_loaded": sum(result == "loaded" for result in raw["seats"][1]),
+        "reference_seats_loaded": sum(result == "loaded" for result in raw["seats"][0]),
+        "seats_results": raw["seats"][1],
+        "act": [],
     }
+    failures = []
+    if size > ADMITTED_BYTES:
+        failures.append(f"file is {size:,} bytes, more than admitted poker v10's {ADMITTED_BYTES:,}")
+    if not raw["loaded"][1]:
+        failures.append(f"weights or act did not load in quickjs: {raw['error']}")
+    if report["init_ratio"] > ADMITTED_RATIO_MAX:
+        failures.append(
+            f"load takes {init * 1000:.0f} ms CPU, {report['init_ratio']:.2f}x the {reference * 1000:.0f} ms admitted "
+            f"poker v10 takes on this machine (at most {ADMITTED_RATIO_MAX:g}x)"
+        )
+    if "acts" in raw:
+        report["act"] = [
+            {"view": label, "s": seconds, "reference_s": reference_s, "action": action, "legal": _is_legal(view, action)}
+            for (label, view), seconds, reference_s, action in zip(views, raw["acts"][1], raw["acts"][0], raw["actions"])
+        ]
+        worst, reference_worst = max(raw["acts"][1]), max(raw["acts"][0])
+        mean, reference_mean = raw["means"][1], raw["means"][0]
+        report.update({
+            "act_s_max": worst,
+            "reference_act_s_max": reference_worst,
+            "act_max_ratio": worst / reference_worst,
+            "act_sample": len(sample),
+            "act_s_mean": mean,
+            "reference_act_s_mean": reference_mean,
+            "act_mean_ratio": mean / reference_mean,
+            "game_decisions": GAME_DECISIONS,
+            "game_act_s": mean * GAME_DECISIONS,
+            "reference_game_act_s": reference_mean * GAME_DECISIONS,
+            "seat_cpu_s": SEAT_CPU_S,
+            "sample_illegal": sum(not _is_legal(view, action) for view, action in zip(sample, raw["sample_actions"])),
+        })
+        if report["act_max_ratio"] > ADMITTED_RATIO_MAX:
+            failures.append(
+                f"slowest act takes {worst * 1000:.0f} ms CPU, {report['act_max_ratio']:.2f}x admitted poker v10's "
+                f"{reference_worst * 1000:.0f} ms on the same views (at most {ADMITTED_RATIO_MAX:g}x)"
+            )
+        if report["act_mean_ratio"] > ADMITTED_RATIO_MAX:
+            failures.append(
+                f"act takes {mean * 1000:.1f} ms CPU on average, {report['act_mean_ratio']:.2f}x admitted poker v10's "
+                f"{reference_mean * 1000:.1f} ms over the same {len(sample)} views (at most {ADMITTED_RATIO_MAX:g}x)"
+            )
+        failures += [f"illegal action {row['action']} on the {row['view']} view" for row in report["act"] if not row["legal"]]
+        if report["sample_illegal"]:
+            failures.append(f"{report['sample_illegal']} illegal actions over {len(sample)} sampled views")
+    report["failures"] = failures
+    report["pass"] = not failures
+    return report
 
 
 # ------------------------------------------------------------------ export
@@ -931,8 +987,8 @@ def export(ckpt: str | Path, out: str | Path | None = None, *, config: str | Pat
            policy: str = "sample", weights: str = "auto", check: int = 1000, seed: int = CHECK_SEED,
            force: bool = False, allow_oversize: bool = False, node: str | None = None,
            quickjs_init: bool = True) -> dict:
-    """Render, check (unless `check` is 0), run the QuickJS init check (unless `quickjs_init` is
-    False), then write the file. Nothing is written if either fails."""
+    """Render, gate against admitted poker v10 (unless `quickjs_init` is False), check (unless
+    `check` is 0), then write the file. Nothing is written if either fails."""
     source = load_source(ckpt, config)
     out = Path(out) if out is not None else default_out(ckpt)
     _guard_out(out, force)
@@ -940,19 +996,27 @@ def export(ckpt: str | Path, out: str | Path | None = None, *, config: str | Pat
         find_node(node)
     if quickjs_init:
         find_quickjs()
-    rendered = render_within_cap(source, policy, weights, allow_oversize)
-    report = init = None
+        admitted_reference()
+    options = renderings(source, policy, weights, allow_oversize)
+    rendered, report, init = options[0], None, None
     with tempfile.TemporaryDirectory() as tmp:
         candidate = Path(tmp) / "candidate.js"
-        _write(candidate, rendered.text)
+        if quickjs_init:
+            fractions = source.cfg.raise_fractions
+            views, sample = timing_views(fractions), collect_views(ACT_SAMPLE, ACT_SEED, fractions)
+            for rendered in options:
+                _write(candidate, rendered.text)
+                init = init_check(candidate, views, sample)
+                if init["pass"]:
+                    break
+            else:
+                raise ExportInitError(init, None)
+        else:
+            _write(candidate, rendered.text)
         if check > 0:
             report = check_js(candidate, source, rendered, count=check, seed=seed, node=node)
             if not report["pass"]:
                 raise ExportCheckError(report)
-        if quickjs_init:
-            init = init_check(candidate, timing_views(source.cfg.raise_fractions))
-            if not init["pass"]:
-                raise ExportInitError(init, report)
     _write(out, rendered.text)
     return {
         "out": str(out),
@@ -969,18 +1033,30 @@ def export(ckpt: str | Path, out: str | Path | None = None, *, config: str | Pat
 
 
 def _format_init(init: dict) -> str:
-    projected = ", ".join(f"{key} = {value:.2f}s" for key, value in init["init_projected_s"].items())
     line = (
-        f"init check ({init['engine']}): load median {init['init_s_median'] * 1000:.0f} ms CPU, "
-        f"{init['init_ratio']:.2f} of the {init['reference_s_median'] * 1000:.0f} ms load that failed admission "
-        f"(gate {init['init_ratio_max']:g}); {projected}; heap {init['memory_used_bytes'] / 2**20:.1f} MiB"
-        f"\n{init['seats_loaded']}/{init['seats']} contexts loading at once under set_time_limit({init['time_limit_s']:g}) "
-        f"finished ({init['seats_cpu_s']:.2f}s process CPU; reported, not gated)"
+        f"init check ({init['engine']}) against {init['reference']}, each at most {init['ratio_max']:g}x v10: "
+        f"{init['bytes']:,} bytes (v10 {init['reference_bytes']:,}); load median {init['init_s_median'] * 1000:.0f} ms CPU, "
+        f"{init['init_ratio']:.2f}x v10's {init['reference_init_s_median'] * 1000:.0f} ms; "
+        f"heap {init['memory_used_bytes'] / 2**20:.1f} MiB"
     )
-    acts = "; ".join(f"{row['view']} {row['s'] * 1000:.0f} ms {row['action']}" for row in init["act"])
-    line += f"\nact CPU: {acts}; worst x{PLATFORM_QUICKJS_FACTOR:g} = {init['act_projected_s']:.2f}s"
-    if init["act_projected_s"] > init["act_cap_s"]:
-        line += f" (over the {init['act_cap_s']:g}s per-action cap; not gated)"
+    extras = []
+    if init["act"]:
+        acts = "; ".join(
+            f"{row['view']} {row['s'] * 1000:.1f} ms (v10 {row['reference_s'] * 1000:.1f}) {row['action']}" for row in init["act"]
+        )
+        line += (
+            f"\nact CPU: {acts}; slowest {init['act_max_ratio']:.2f}x v10; mean over {init['act_sample']} views "
+            f"{init['act_s_mean'] * 1000:.1f} ms, {init['act_mean_ratio']:.2f}x v10's {init['reference_act_s_mean'] * 1000:.1f} ms"
+        )
+        extras.append(
+            f"mean act x {init['game_decisions']} decisions (v10's official jobs) = {init['game_act_s']:.1f}s CPU here "
+            f"(v10 {init['reference_game_act_s']:.1f}s; per-seat budget {init['seat_cpu_s']:g}s)"
+        )
+    extras.append(
+        f"{init['seats_loaded']}/{init['seats']} contexts loading at once under "
+        f"set_time_limit({init['seat_time_limit_s']:.3f}) finished (v10 {init['reference_seats_loaded']}/{init['seats']})"
+    )
+    line += "\nreported, not gated: " + "; ".join(extras)
     if init["failures"]:
         line += "\nfailures: " + "; ".join(init["failures"])
     return line
@@ -1021,7 +1097,7 @@ def main(argv: list[str] | None = None) -> dict:
     parser.add_argument("--force", action="store_true", help="replace an existing --out file")
     parser.add_argument("--allow-oversize", action="store_true", help=f"allow a file above {AGX_SOURCE_CAP // 1024} KiB")
     parser.add_argument("--skip-init-check", action="store_true",
-                        help="write without loading the file in pip quickjs 1.19.4 (admission init is then unchecked)")
+                        help="write without the pip quickjs 1.19.4 gate against admitted poker v10 (not for posting)")
     args = parser.parse_args(argv)
     torch.set_num_threads(1)
     try:
