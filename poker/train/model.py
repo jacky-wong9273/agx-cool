@@ -131,8 +131,21 @@ class PolicyValueNet(nn.Module):
         return logits, value
 
 
-def build_model(config: ModelConfig) -> PolicyValueNet:
+def build_model(config) -> nn.Module:
+    """`PolicyValueNet` for a `ModelConfig`; `model_rnn.RecurrentPolicyNet` for a `RecurrentConfig`."""
+    if getattr(config, "arch", "mlp") == "rnn":
+        from poker.train.model_rnn import RecurrentPolicyNet
+
+        return RecurrentPolicyNet(config)
     return PolicyValueNet(config)
+
+
+def model_config_from_dict(payload: dict):
+    if payload.get("arch") == "rnn":
+        from poker.train.model_rnn import RecurrentConfig
+
+        return RecurrentConfig(**payload)
+    return ModelConfig(**payload)
 
 
 def count_parameters(model: nn.Module) -> int:
