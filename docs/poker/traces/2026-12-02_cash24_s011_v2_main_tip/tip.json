@@ -1,0 +1,135 @@
+{
+  "kind": "poker cash-nn s011 base85-loader official-MAIN tip",
+  "account": "MAIN",
+  "key": "AGX_COOL_API_KEY from agx_cool_api_key",
+  "test_key_used": false,
+  "tank_posted": false,
+  "tank_runscript_edited": false,
+  "competition_id": "b70f410e-2e0b-5136-8883-2e81f340cb7e",
+  "rules": "rsi-poker-4.1",
+  "notes": "252",
+  "file": "poker/runscript.js",
+  "file_bytes": 3410308,
+  "file_sha256": "71cb483c54453fe5206a8f54badf5accd38b1edf53934539fe721a8014e114b5",
+  "weights_sha256": "729309bd0fb4c2feea8a4e005199b148b65cf128c583610045b8f463d07c0a0f",
+  "pr": "https://github.com/jacky-wong9273/agx-cool/pull/252",
+  "pr_merged": false,
+  "base": "bf7f57c370a27b06306fcccabb8b688919493db5",
+  "copy_commit": "c0204cff12d53b9b6ed03f21ff672c0029c61bc5",
+  "precheck": {
+    "http": 200,
+    "x_request_id": "c58c6535ca964e88a94608ebd376e01e",
+    "poker_version": 11,
+    "poker_code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+    "poker_code_hash_short": "94f279a8c5f8",
+    "poker_created_at": "2026-11-13T05:15:22.159709+00:00",
+    "poker_rank": 306,
+    "poker_rating": 1020.45,
+    "poker_games": 7029,
+    "poker_win_rate_percent": 21,
+    "queue": {
+      "state": "idle",
+      "pending": 0
+    },
+    "round_match": {
+      "round_id": "638e4707-e165-4cf2-b401-7410f71a4a78",
+      "round_start_at": "2026-12-02T12:00:00+00:00",
+      "round_end_at": "2026-12-02T12:10:00+00:00",
+      "round_state": "completed",
+      "job_id": "1b7da69f-aa05-4872-9786-2b4a21162718",
+      "assigned_version": 11,
+      "assigned_code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8"
+    },
+    "next_round_start_at": "2026-12-02T12:10:00+00:00",
+    "next_round_end_at": "2026-12-02T12:20:00+00:00",
+    "tank_version": 13,
+    "tank_code_hash": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+    "tank_created_at": "2026-12-02T09:41:24.734075+00:00",
+    "tank_note": "Read only. tank/runscript.js was not edited and tank was not posted."
+  },
+  "version11_source_check": {
+    "http": 200,
+    "url": "/api/v1/me/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/versions/11",
+    "x_request_id": "8a4424decee1455cad0a09cb3a3fab0c",
+    "source_sha256": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+    "source_bytes": 215829,
+    "notes": "MAIN tip GUI-MOCK-1 faea8d788e3422dd6b4318ba472dc7ca0f22d38a Jacky GO 2026-11-13 unchanged policy",
+    "created_at": "2026-11-13T05:15:22.159709+00:00"
+  },
+  "post": {
+    "http": 202,
+    "code": "admission_checking",
+    "message_en": "The competition strategy is being checked.",
+    "x_request_id": "5fb5e67f1fc74c7caaed925ff1239c3c",
+    "request_id": "ede4de33-415e-5bc9-b00a-652f84a8e6f4",
+    "source_sha256": "71cb483c54453fe5206a8f54badf5accd38b1edf53934539fe721a8014e114b5",
+    "status_url": "/api/v1/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/submission-check?source_sha256=71cb483c54453fe5206a8f54badf5accd38b1edf53934539fe721a8014e114b5",
+    "retry_after": 3,
+    "notes": "252",
+    "idempotency_key": "bd06aa0e-adbe-439d-a9be-7a8b642675e6",
+    "at": "2026-12-02T12:08:07.712814+00:00"
+  },
+  "status_poll": [
+    {
+      "http": 200,
+      "x_request_id": "53b1dbf9ec734708b65b07aae50a815c",
+      "status": "rejected",
+      "detail": {
+        "run": 0,
+        "kind": "init_failed",
+        "seed": 0,
+        "step": 0,
+        "message_en": "The competition strategy failed initialization.",
+        "message_zh": "参赛策略未通过初始化检查。"
+      }
+    },
+    {
+      "http": 200,
+      "x_request_id": "47e0109324984243bc3235635240351d",
+      "status": "rejected",
+      "note": "Later read of the same status URL. Same init_failed detail. Not a new submission.",
+      "detail": {
+        "run": 0,
+        "kind": "init_failed",
+        "seed": 0,
+        "step": 0,
+        "message_en": "The competition strategy failed initialization.",
+        "message_zh": "参赛策略未通过初始化检查。"
+      }
+    }
+  ],
+  "confirm": null,
+  "confirm_note": "Not sent. Admission status was rejected, so there is no official version, no confirm code_hash, no created time, and no effective or target round for a new version.",
+  "me_after_rejection": {
+    "http": 200,
+    "x_request_id": "456e994b88b9457694470174683108de",
+    "poker_version": 11,
+    "poker_code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+    "poker_code_hash_short": "94f279a8c5f8",
+    "poker_created_at": "2026-11-13T05:15:22.159709+00:00",
+    "poker_rank": 306,
+    "poker_rating": 1020.45,
+    "poker_games": 7029,
+    "in_flight_round": {
+      "round_id": "638e4707-e165-4cf2-b401-7410f71a4a78",
+      "round_start_at": "2026-12-02T12:00:00+00:00",
+      "round_end_at": "2026-12-02T12:10:00+00:00",
+      "round_state": "completed",
+      "job_id": "1b7da69f-aa05-4872-9786-2b4a21162718",
+      "assigned_version": 11,
+      "assigned_code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8"
+    },
+    "next_round_start_at": "2026-12-02T12:10:00+00:00",
+    "next_round_end_at": "2026-12-02T12:20:00+00:00",
+    "effective_round": null,
+    "target_round": null,
+    "tank_version": 13,
+    "tank_code_hash": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+    "tank_note": "Unchanged by this tip. tank/runscript.js was not edited and tank was not posted.",
+    "finished_at": "2026-12-02T12:08:30.328255+00:00"
+  },
+  "official_version": null,
+  "confirm_sent": false,
+  "export_edited_after_rejection": false,
+  "retried": false
+}
