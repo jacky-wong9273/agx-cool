@@ -24,7 +24,8 @@ classical 6-max, blinds 50/100, no ante, and a hard reset to 10000 at every
 hand. `docs/poker/INTENT_v10_rnn_constant_fold.md` likewise treats one big
 blind as 100 chips. Jacky's brief for this simulator is blinds 100/200 and the
 same 10000 refill. The conflict is real. This simulator follows 100/200 and
-10000, so the refill is 50 big blinds. It does not add a 50/100 switch.
+10000 by default, so the refill is 50 big blinds. An opt-in `blinds=(50, 100)`
+argument plays the published level (100 big blinds); see the README.
 
 The betting, dealing, and settlement rules that do not fight those constants
 are taken from `poker/v8/poker.py` and the matching `poker/v10/poker.py`

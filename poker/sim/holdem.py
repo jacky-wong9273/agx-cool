@@ -9,8 +9,10 @@ Session rules for this simulator, from Jacky's brief:
 Conflict with the in-repo platform notes: `poker/v8/DESIGN.md` and the
 v8/v10 engines describe `rsi-poker-4.1` / `poker-4-cash` as blinds 50/100,
 no ante, with the same 10000 refill (100 big blinds). This module follows
-the 100/200 and 10000 constants. 10000 chips is therefore 50 big blinds
-here. There is no 50/100 mode.
+the 100/200 and 10000 constants by default. 10000 chips is therefore 50 big
+blinds here. `Hand(..., blinds=(50, 100))` and `CashTable(blinds=(50, 100))`
+play the published rsi-poker-4.1 level instead (100 big blinds); nothing
+else changes, and the default stays 100/200.
 
 Table shape, streets, showdown, side pots, and the legal-action vocabulary
 follow those in-repo engines where they do not fight the constants above.
@@ -56,6 +58,19 @@ def _check_seats(seats: int) -> int:
     if isinstance(seats, bool) or not isinstance(seats, int) or seats not in SUPPORTED_SEATS:
         raise ValueError(f"seats must be one of {SUPPORTED_SEATS}")
     return seats
+
+
+def _check_blinds(blinds: Sequence[int]) -> tuple[int, int]:
+    try:
+        sb, bb = blinds
+    except (TypeError, ValueError) as exc:
+        raise ValueError("blinds must be (small, big)") from exc
+    for value in (sb, bb):
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError("blinds must be ints")
+    if not 0 < sb <= bb:
+        raise ValueError("blinds must satisfy 0 < small <= big")
+    return sb, bb
 
 
 def _as_chips(value: object, label: str) -> int:
@@ -141,10 +156,12 @@ class Hand:
         rng: random.Random,
         starting_stacks: Sequence[int] | None = None,
         deck: Sequence[int | str] | None = None,
+        blinds: Sequence[int] = (SB, BB),
     ) -> None:
         self.n = _check_seats(seats)
         if isinstance(button, bool) or not isinstance(button, int) or not 0 <= button < self.n:
             raise ValueError("button out of range")
+        self.sb, self.bb = _check_blinds(blinds)
         self.button = button
         self.sb_seat = (button + 1) % self.n
         self.bb_seat = (button + 2) % self.n
@@ -172,16 +189,16 @@ class Hand:
         self.status = "acting"
         self.to_act: int | None = None
         self.curbet = 0
-        self.last_raise = BB
+        self.last_raise = self.bb
         self.raise_ok = [True] * self.n
         self.pending: set[int] = set()
         self.ptr = 0
         self.delta: list[int] | None = None
         self.layers: list[dict] | None = None
-        self._post_blind(self.sb_seat, SB)
-        self._post_blind(self.bb_seat, BB)
+        self._post_blind(self.sb_seat, self.sb)
+        self._post_blind(self.bb_seat, self.bb)
         self.curbet = max(self.bet)
-        self.last_raise = BB
+        self.last_raise = self.bb
         self.ptr = (self.bb_seat + 1) % self.n
         self.raise_ok = [True] * self.n
         self.pending = {seat for seat in range(self.n) if self.state[seat] == "in"}
@@ -209,7 +226,7 @@ class Hand:
             "street": STREET_NAMES[self.street],
             "button": self.button,
             "pot": sum(self.invested),
-            "level": {"sb": SB, "bb": BB},
+            "level": {"sb": self.sb, "bb": self.bb},
             "startingStack": STACK,
             "me": self._me(seat),
             "board": [card_str(card) for card in self.board],
@@ -517,7 +534,7 @@ class Hand:
             self.board.append(self._draw())
         self.bet = [0] * self.n
         self.curbet = 0
-        self.last_raise = BB
+        self.last_raise = self.bb
         self.ptr = (self.button + 1) % self.n
         self.raise_ok = [True] * self.n
         self.pending = {seat for seat in range(self.n) if self.state[seat] == "in"}
@@ -577,11 +594,14 @@ class CashTable:
 
     4- and 5-seat tables use the same blind and position rules as the in-repo
     engines and are not the live `poker-4-cash` table. Stacks are always
-    10000 at the start of a hand. Won chips are not dealt back.
+    10000 at the start of a hand. Won chips are not dealt back. `blinds` is
+    read when each hand starts, so it may be changed between hands.
     """
 
-    def __init__(self, seats: int = 6, seed: int = 0, first_button: int = 0) -> None:
+    def __init__(self, seats: int = 6, seed: int = 0, first_button: int = 0,
+                 blinds: Sequence[int] = (SB, BB)) -> None:
         self.n = _check_seats(seats)
+        self.blinds = _check_blinds(blinds)
         if isinstance(seed, bool) or not isinstance(seed, int):
             raise ValueError("seed must be an int")
         if isinstance(first_button, bool) or not isinstance(first_button, int):
@@ -622,7 +642,7 @@ class CashTable:
         button = self._next_button
         self._next_button = (button + 1) % self.n
         self.hand_index += 1
-        self._hand = Hand(self.n, button, self.rng, deck=deck)
+        self._hand = Hand(self.n, button, self.rng, deck=deck, blinds=_check_blinds(self.blinds))
         return self.to_act
 
     def observation(self, seat: int) -> dict:

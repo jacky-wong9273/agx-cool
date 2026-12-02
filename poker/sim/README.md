@@ -23,7 +23,10 @@ The notes on other engines and papers are in [REFERENCE.md](REFERENCE.md).
 same competition as blinds 50/100 with the same 10000 refill, so 10000 is 100
 big blinds there. `docs/poker/INTENT_v10_rnn_constant_fold.md` also treats 1
 big blind as 100 chips. This simulator follows Jacky's 100/200 and 10000
-constants. 10000 chips is 50 big blinds here. There is no 50/100 mode.
+constants by default. 10000 chips is 50 big blinds here. The published
+rules (agx.cool `/docs/poker.en.md`, section 1 and the constants table) are
+50/100 with the 10000 refill, so `CashTable(blinds=(50, 100))` and
+`Hand(..., blinds=(50, 100))` play that level; the default is unchanged.
 
 `docs/poker/traces/README.md` says `main` does not store match dumps. Deal
 order and the absence of a burn card are taken from the in-repo engines, not
