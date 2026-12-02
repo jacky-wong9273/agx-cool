@@ -2,6 +2,8 @@
 
 `main` does not store match dumps. Training and match data live on the revision’s train branch, inside that version’s folder.
 
+`2026-12-02_cash24_s011_main_tip/` is the unmerged receipt for the official MAIN tip of cash-nn snapshot s011. `poker/runscript.js` in that receipt is the byte copy of `cash24_best.js`. The directory records that there is no official-trace comparison and no live v11 comparison, and that the self-play composite is inflated by the station panel. It does not claim a G1, G2, or G3 official-window pass.
+
 `2026-11-06_20hkt_readonly.json` is the 20:32 HKT read-only health snapshot for MAIN v10 and the TEST fold/check tip. It is not a match dump.
 
 `2026-11-07_12hkt_readonly.json` is the 12:40 HKT read-only health snapshot for the same MAIN v10 hash and the same TEST tip. It is not a match dump.

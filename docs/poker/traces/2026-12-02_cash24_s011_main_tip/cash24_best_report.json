@@ -1,0 +1,73 @@
+{
+  "out": "export\\cash24_best.js",
+  "bytes": 3633257,
+  "kib": 3548.1,
+  "cap_kib": 4096,
+  "weights": "int8",
+  "policy": "sample",
+  "sha256": "730b85861181ceed6ea05fc2d33e1f6fbc133e0c73c956ac8a7bfbb2e7e83750",
+  "source": {
+    "file": "best.pt",
+    "kind": "checkpoint",
+    "config_from": "checkpoint meta",
+    "preset": "full24h",
+    "parameters": 2548186,
+    "weights_sha256": "729309bd0fb4c2feea8a4e005199b148b65cf128c583610045b8f463d07c0a0f",
+    "updates": 1097,
+    "version": 1097,
+    "hands": 18635077,
+    "decisions": 145647981,
+    "elapsed_hours": 11.0006,
+    "best_eval": {
+      "name": "s011",
+      "score": 4989.303
+    }
+  },
+  "check": {
+    "views": 1000,
+    "seats": {
+      "4": 157,
+      "5": 258,
+      "6": 585
+    },
+    "streets": {
+      "preflop": 400,
+      "flop": 233,
+      "turn": 216,
+      "river": 151
+    },
+    "long_histories": 12,
+    "feature_mismatches": 0,
+    "feature_max_abs": 0.0,
+    "js_errors": 0,
+    "port_logit_max_rel": 1.9345636204093353e-14,
+    "port_prob_max_abs": 4.107825191113079e-15,
+    "logit_max_abs": 4.953568279120191e-06,
+    "logit_max_rel": 4.014632535298546e-06,
+    "prob_max_abs": 1.2329404984745551e-06,
+    "greedy_mismatches": 0,
+    "greedy_near_ties": 0,
+    "sampled_mismatches": 0,
+    "sampled_near_boundary": 0,
+    "action_mismatches": 0,
+    "illegal_actions": 0,
+    "act_ms_mean": 3.5020094,
+    "act_ms_max": 8.0084,
+    "load_ms": 54.6451,
+    "tolerances": {
+      "features": "exact float16",
+      "port_float64": 1e-09,
+      "float32_logit_rel": 0.0001,
+      "float32_prob_abs": 0.0001
+    },
+    "drift_vs_float32": {
+      "logit_max_abs": 0.22924041748046875,
+      "prob_max_abs": 0.04310329634415,
+      "tv_mean": 0.0017794090944225913,
+      "tv_max": 0.04310329634414999,
+      "greedy_agreement": 1.0
+    },
+    "failures": [],
+    "pass": true
+  }
+}
