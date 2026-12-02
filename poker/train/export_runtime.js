@@ -70,25 +70,54 @@ function cnRoundEven_(x) {
 
 // ------------------------------------------------------------- weight blob
 
-const CN_B64 = (function () {
-  const t = new Array(128).fill(-1);
+// rsi-poker-4.1 allows 2s to initialize, and a QuickJS time interrupt is not a
+// catchable exception (the try around cnLoad_ does not see it). A full24h int8
+// blob is about 3.6M characters. Decoding it one character at a time in
+// quickjs 1.19.4 took about 0.45s here, and the whole cnLoad_ about 0.63s;
+// the same package is the local side of the 3.2× rsi-quickjs-2 factor in
+// tank/scripted/engine/constants.py, which puts that init over 2s. Two
+// alphabet characters are one lookup. Values above 4095 are the empty-slot
+// sentinel, so a character outside the alphabet still throws.
+const CN_B64P = (function () {
+  const t = typeof Uint16Array === 'function' ? new Uint16Array(16384) : new Array(16384);
+  for (let i = 0; i < 16384; i++) t[i] = 65535;
   const s = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-  for (let i = 0; i < 64; i++) t[s.charCodeAt(i)] = i;
+  for (let i = 0; i < 64; i++) {
+    const ca = s.charCodeAt(i);
+    for (let j = 0; j < 64; j++) t[(ca << 7) | s.charCodeAt(j)] = (i << 6) | j;
+  }
   return t;
 })();
 
 function cnBytes_(text) {
-  let n = text.length;
-  while (n > 0 && text.charCodeAt(n - 1) === 61) n--;
-  const size = (n * 3) >> 2;
+  const n = text.length;
+  let pad = 0;
+  if (n > 0 && text.charCodeAt(n - 1) === 61) pad = n > 1 && text.charCodeAt(n - 2) === 61 ? 2 : 1;
+  const size = ((n - pad) * 3) >> 2;
   const out = typeof Uint8Array === 'function' ? new Uint8Array(size) : new Array(size).fill(0);
-  let o = 0, acc = 0, bits = 0;
-  for (let i = 0; i < n; i++) {
-    const code = text.charCodeAt(i), v = code < 128 ? CN_B64[code] : -1;
-    if (v < 0) throw new Error('blob');
-    acc = ((acc << 6) | v) & 0xffffff;
-    bits += 6;
-    if (bits >= 8) { bits -= 8; out[o++] = (acc >> bits) & 255; }
+  const stop = pad ? n - 4 : n;
+  let o = 0;
+  for (let i = 0; i < stop; i += 4) {
+    const c0 = text.charCodeAt(i), c1 = text.charCodeAt(i + 1), c2 = text.charCodeAt(i + 2), c3 = text.charCodeAt(i + 3);
+    const ab = c0 < 128 && c1 < 128 ? CN_B64P[(c0 << 7) | c1] : 65535;
+    const cd = c2 < 128 && c3 < 128 ? CN_B64P[(c2 << 7) | c3] : 65535;
+    if ((ab | cd) > 4095) throw new Error('blob');
+    out[o++] = ab >>> 4;
+    out[o++] = ((ab & 15) << 4) | (cd >>> 8);
+    out[o++] = cd & 255;
+  }
+  if (pad === 1) {
+    const c0 = text.charCodeAt(stop), c1 = text.charCodeAt(stop + 1), c2 = text.charCodeAt(stop + 2);
+    const ab = c0 < 128 && c1 < 128 ? CN_B64P[(c0 << 7) | c1] : 65535;
+    const c = c2 < 128 ? CN_B64P[(c2 << 7) | 65] : 65535;
+    if (ab > 4095 || c > 4095) throw new Error('blob');
+    out[o++] = ab >>> 4;
+    out[o++] = ((ab & 15) << 4) | (c >>> 8);
+  } else if (pad === 2) {
+    const c0 = text.charCodeAt(stop), c1 = text.charCodeAt(stop + 1);
+    const ab = c0 < 128 && c1 < 128 ? CN_B64P[(c0 << 7) | c1] : 65535;
+    if (ab > 4095) throw new Error('blob');
+    out[o++] = ab >>> 4;
   }
   return out;
 }
@@ -128,14 +157,16 @@ function cnLoad_() {
       arr = new CN_F32(n);
       for (let i = 0; i < n; i++) arr[i] = cnReadF16_(bytes, off + 2 * i);
     } else if (kind === 'i8') {
+      // Same value as fround((q > 127 ? q - 256 : q) * scale). One scale builds
+      // 256 entries, then each weight is a lookup. The per-byte fround made
+      // this loop another ~0.2s of init on a full24h blob.
       arr = new CN_F32(n);
-      const rows = shape[0], cols = n / rows, scales = t[4];
+      const rows = shape[0], cols = n / rows, scales = t[4], lut = new CN_F32(256);
       for (let r = 0; r < rows; r++) {
         const s = cnReadF32_(bytes, scales + 4 * r);
-        for (let c = 0; c < cols; c++) {
-          const q = bytes[off + r * cols + c];
-          arr[r * cols + c] = Math.fround((q > 127 ? q - 256 : q) * s);
-        }
+        for (let q = 0; q < 256; q++) lut[q] = Math.fround((q < 128 ? q : q - 256) * s);
+        const base = off + r * cols, dst = r * cols;
+        for (let c = 0; c < cols; c++) arr[dst + c] = lut[bytes[base + c]];
       }
     } else throw new Error('tensor kind ' + kind);
     out[name] = arr;

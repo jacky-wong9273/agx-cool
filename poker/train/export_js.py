@@ -25,7 +25,12 @@ Policy: `--policy sample` (default) draws from the masked softmax with
 Check (`--check N`, default 1000; needs `node`): N `poker.sim` decisions at 4,
 5, and 6 seats are encoded by `features.Encoder` + `selfplay.quantize` and run
 through `PolicyValueNet` holding exactly the weights the file stores, and
-through the exported file in Node. The JS runs in float64, so it is compared
+through the exported file in Node. That check does not load the file in
+QuickJS and does not time initialization. Admission does: rsi-poker-4.1 gives
+the script 2 seconds to initialize on runner rsi-quickjs-2, and a time
+interrupt is not a catchable exception. `test_export.QuickJSInitTest` is that
+gate (pip quickjs 1.19.4, projected with the 3.2× factor). The JS runs in
+float64, so it is compared
 with the same module evaluated in float64 (`PORT_TOL`, near machine precision)
 and in float32 as self-play runs it (`LOGIT_TOL`, `PROB_TOL`). The export is
 written only if the float16 inputs match exactly, both comparisons hold,

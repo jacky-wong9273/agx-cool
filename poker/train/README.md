@@ -143,11 +143,21 @@ using the file. For int8 it was a mean total variation of 0.017 and 97.5%
 greedy agreement on an untrained random full24h model, and 0.0008 and 99.9%
 on a trained `smoke` run. The 24-hour run's numbers will differ.
 
-On the CPU-only dev VM a full24h export took about 3.8 ms per `act` (worst
-12 ms; 75 ms to load). The live limits recorded in `poker/v8/README.md` are
-0.2 s per act and 20 s of CPU per seat, cumulative over a game. At this speed
-those 20 s cover roughly 5,000 decisions, or 3,500 at the 1.5× load factor.
-None of this has been run on agx.cool.
+rsi-poker-4.1 initializes the script in QuickJS with a 2 second limit, then
+allows 0.2 seconds per `act` and 20 seconds of CPU per seat (also recorded in
+`poker/v8/README.md`). A time interrupt is not a catchable exception. The
+Node parity check does not run that init. On pip quickjs 1.19.4 the posted
+full24h file spent about 0.63 seconds unpacking the int8 blob, which projects
+over 2 seconds at the 3.2× rsi-quickjs-2 factor, and official admission
+rejected it `init_failed` at run 0, seed 0, step 0. `cnBytes_` now decodes
+two alphabet characters per lookup, and each int8 row is expanded from 256
+pre-rounded values (the same weights). The same file with that loader
+initializes in about 0.41 seconds here, about 1.3 seconds projected. The
+forward pass is unchanged, about 75 ms per `act` in this QuickJS, so a
+re-export is not by itself a statement that the 0.2 second act limit holds
+on the platform. Node on the dev VM still shows about 3.8 ms per `act`
+(worst 12 ms). `python3 -m unittest poker.train.test_export` covers the
+QuickJS init budget when `quickjs` is installed.
 
 ## Smoke run and tests (CPU is fine)
 

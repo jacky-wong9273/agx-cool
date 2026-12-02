@@ -415,6 +415,26 @@ a float16 or int8 export, the exporter separately reports the drift from the
 checkpoint's float32 weights. Quantization changes the policy slightly, so
 that drift has to be read; it is not hidden inside the parity tolerances.
 
+The Node check is not admission. rsi-poker-4.1 initializes the strategy in
+QuickJS (runner `rsi-quickjs-2`) with a 2 second limit, then allows 0.2
+seconds per `act`. A QuickJS time interrupt is not a catchable exception, so
+the `try` around `cnLoad_` does not turn an overrun into the passive
+fallback. The posted full24h file (`cash24_best.js`, sha256 `730b8586…`)
+spent about 0.63 seconds in `cnLoad_` on pip quickjs 1.19.4, which is the
+local side of the 3.2× platform factor in
+`tank/scripted/engine/constants.py`. That projects to just over 2 seconds.
+Official MAIN admission rejected it `init_failed` at run 0, seed 0, step 0
+(`request_id` `bae5137d-1cb4-5c3f-a026-a51f626263c4`); the same bytes load in
+Node in about 55 ms and return a legal action, which is why the parity check
+passed. Most of the 0.63 seconds was the base64 loop, one input character at
+a time. `cnBytes_` now looks up two alphabet characters at once, and each
+int8 row is expanded from 256 pre-rounded scales, the same `fround(q * scale)`
+values as before. On the same interpreter the spliced file initializes in
+about 0.41 seconds, which projects to about 1.3 seconds. A re-export is what
+carries that loader. The forward pass was not changed (about 75 ms per `act`
+in this QuickJS, which projects near the 0.2 second act limit), so a faster
+init is not a claim that a new file is ready to tip.
+
 ## 15. Tests and smokes
 
 | Test | What it proves |
@@ -422,7 +442,7 @@ that drift has to be read; it is not hidden inside the parity tolerances.
 | `test_features` | Encodings are byte-identical when only hidden cards differ; own cards do change them; only documented keys are read; no state carries between hands; no trainer source touches operator-only state; shapes, finiteness, batch equals single, token fields, public replay consistency |
 | `test_components` | Fast evaluator matches `poker.sim`; preflop table landmarks (AA 0.85, 72o 0.35 heads-up); CRN equity is a pure function; discrete actions and bots are always legal; all-in EV matches enumerated `settle`; raw rewards when nothing is left to deal; masking and padding invariance; GAE matches a reference loop; stale episodes are dropped whole; schedules hit their endpoints; config round-trips; a Slurm CPU request sizes the actors; the sbatch script is the locked `batch` + conda `base` format |
 | `test_trainer` | A short in-process run against fold-to-any-bet bots cuts the fold probability on probe spots by more than 4× and raises reward. A multiprocess `smoke` run writes `latest/final/best`, snapshots, logs with banners, 1000-hand blocks, and a final evaluation; refuses to overwrite a run without `--resume`; and resumes with accumulated elapsed time |
-| `test_export` | On synthetic checkpoints (final, best, snapshot, and a full24h-shaped model), exported files match PyTorch in Node at float32, float16, and int8 within the section 14 tolerances. A 1e-3 logit nudge or an encoder change makes the check fail, and a failed check writes nothing. Output is byte-deterministic. `runscript.js` and existing files are refused, and the file runs without `module`. Hand ranks, CRN strength, float16 rounding, and erf match Python. The JS reads only the view keys the Python encoder may read. The full24h shape fits 4096 KiB as int8 |
+| `test_export` | On synthetic checkpoints (final, best, snapshot, and a full24h-shaped model), exported files match PyTorch in Node at float32, float16, and int8 within the section 14 tolerances. A 1e-3 logit nudge or an encoder change makes the check fail, and a failed check writes nothing. Output is byte-deterministic. `runscript.js` and existing files are refused, and the file runs without `module`. Hand ranks, CRN strength, float16 rounding, and erf match Python. The JS reads only the view keys the Python encoder may read. The full24h shape fits 4096 KiB as int8. With pip quickjs installed, a full24h-sized int8 blob initializes inside the projected 2 second admission budget, and a smoke export's first 50/100 action is legal there |
 
 ## 16. Left out, and why
 
@@ -467,7 +487,10 @@ that drift has to be read; it is not hidden inside the parity tolerances.
   agreement on an untrained random full24h model, and 0.0008 and 99.9% on a
   trained `smoke` run. The 24-hour run's drift is whatever the exporter prints
   for it.
-- On the dev VM a full24h `act` took about 3.8 ms (worst 12 ms). That is far
-  under 0.2 s per act, but 20 s of CPU per seat then covers only about 5,000
-  decisions per game, or 3,500 at the 1.5× load factor. Neither number has
-  been measured on agx.cool.
+- On the dev VM a full24h `act` took about 3.8 ms in Node (worst 12 ms). That
+  figure is not the admission engine. In pip quickjs 1.19.4 the same forward
+  pass took about 75 ms, and loading the int8 blob took about 0.63 seconds
+  before the loader change in section 14 (about 0.41 seconds after it). The
+  20 second seat account then covers far fewer decisions than the Node timing
+  suggests. None of these QuickJS numbers were measured on agx.cool; the 3.2×
+  factor is the tank calibration against rsi-quickjs-2.
