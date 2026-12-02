@@ -48,7 +48,9 @@ from poker.train.checkpoint import atomic_save, cpu_state, load, load_weights
 from poker.train.config import TrainConfig, allocated_cpus, preset
 from poker.train.evaluate import evaluate_weights
 from poker.train.features import ENCODING_VERSION, MAX_TOKENS, SCALAR_DIM, TOKEN_DIM
-from poker.train.model import ModelConfig, build_model, count_parameters
+from poker.train.features_rnn import ENCODING_VERSION_V2, MAX_TOKENS_V2, SCALAR_DIM_V2, TOKEN_DIM_V2
+from poker.train.model import ModelConfig, build_model, count_parameters, model_config_from_dict
+from poker.train.model_rnn import RecurrentConfig
 from poker.train.ppo import PPOLearner, assemble, gpu_memory_probe
 from poker.train.selfplay import SelfPlayWorker
 
@@ -61,7 +63,19 @@ def resolve_device(name: str) -> torch.device:
     return torch.device(name)
 
 
-def make_model_config(cfg: TrainConfig) -> ModelConfig:
+def make_model_config(cfg: TrainConfig):
+    if cfg.arch == "rnn":
+        return RecurrentConfig(
+            scalar_dim=SCALAR_DIM_V2,
+            token_dim=TOKEN_DIM_V2,
+            max_tokens=MAX_TOKENS_V2,
+            num_actions=act.num_actions(cfg.raise_fractions),
+            width=cfg.width,
+            blocks=cfg.blocks,
+            token_embed=cfg.rnn_token_embed,
+            action_hidden=cfg.rnn_action_hidden,
+            street_hidden=cfg.rnn_street_hidden,
+        )
     return ModelConfig(
         scalar_dim=SCALAR_DIM,
         token_dim=TOKEN_DIM,
