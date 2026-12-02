@@ -1,0 +1,107 @@
+{
+  "kind": "poker cash-nn s011 official-MAIN tip trace",
+  "timezone": "Asia/Hong_Kong",
+  "date": "2026-12-02",
+  "competition_id": "b70f410e-2e0b-5136-8883-2e81f340cb7e",
+  "account": "MAIN",
+  "test_posted": false,
+  "tank_posted": false,
+  "tank_runscript_edited": false,
+  "pr_merged": false,
+  "base": "bf7f57c370a27b06306fcccabb8b688919493db5",
+  "started_from_open_prs": false,
+  "exporter_tree_not_used_as_base": {
+    "pr": 247,
+    "sha": "8cecec3f9858eb460863b033b5208c47d077d015",
+    "stacked_on": [
+      244,
+      243
+    ],
+    "note": "The exporter that wrote cash24_best.js is that unmerged tree. This receipt branch does not start from it."
+  },
+  "authority": {
+    "first": "Jacky, Poker Game Expert chat, 16:50:33 HKT Asia/Hong_Kong 2 Dec 2026: training completed; check the validity and tip to main.",
+    "held": "16:52:34 HKT and again 17:41:38 HKT: the Expert held the live MAIN tip. No official-trace comparison, no live v11 comparison, not a Nash claim, self-play composite inflated by the station panel, s011 stronger than final.pt.",
+    "after_warning": "Jacky, same chat, 17:45:15 HKT Asia/Hong_Kong 2 Dec 2026: Tip the best first, now. Traces to be pulled 2026-12-03 08:00 HKT, as communicated with agx PA.",
+    "scope": "Official MAIN only. TEST stays unposted by this tip. Git main is not merged by this receipt."
+  },
+  "honesty": {
+    "official_trace_comparison": false,
+    "live_main_v11_comparison": false,
+    "official_traces_planned": "2026-12-03T08:00:00+08:00",
+    "g1_g2_g3_official_window_claimed": false,
+    "g1_g2_g3_bars_edited": false,
+    "proven_improvement_versus_live_main_v11": false,
+    "nash_equilibrium_claimed": false,
+    "self_play_composites": "The Expert reported these to Jacky and said the station panel inflates them. This receipt did not recompute them.",
+    "s011_panel_composite_reported": "+4989 on 1000 decks",
+    "final_pt_panel_composite_reported": "+4093 mbb/hand on a 4000-deck eval",
+    "final_pt_posted": false
+  },
+  "checkpoint": {
+    "file": "runs/cash24/best.pt",
+    "snapshot": "s011",
+    "preset": "full24h",
+    "parameters": 2548186,
+    "weights_sha256": "729309bd0fb4c2feea8a4e005199b148b65cf128c583610045b8f463d07c0a0f",
+    "updates": 1097,
+    "version": 1097,
+    "hands": 18635077,
+    "decisions": 145647981,
+    "elapsed_hours": 11.0006,
+    "best_eval_score": 4989.303,
+    "weights": "int8",
+    "policy": "sample"
+  },
+  "export": {
+    "posted_as": "poker/runscript.js",
+    "source_name": "cash24_best.js",
+    "bytes": 3633257,
+    "kib": 3548.1,
+    "cap_kib": 4096,
+    "sha256": "730b85861181ceed6ea05fc2d33e1f6fbc133e0c73c956ac8a7bfbb2e7e83750",
+    "comment_still_says": "Not a tip. No Nash-equilibrium or exploitability claim. Bytes were not edited.",
+    "not_posted_sha256": "9ab0c1ff48fe7b5e4bb84f1db8077305f0edcd18ec6253b6d21bd6913b042ce3",
+    "check_file": "docs/poker/traces/2026-12-02_cash24_s011_main_tip/cash24_best_report.json",
+    "check_pass": true,
+    "views": 1000,
+    "feature_mismatches": 0,
+    "greedy_mismatches": 0,
+    "sampled_mismatches": 0,
+    "action_mismatches": 0,
+    "illegal_actions": 0,
+    "drift_vs_float32": {
+      "logit_max_abs": 0.22924041748046875,
+      "prob_max_abs": 0.04310329634415,
+      "tv_mean": 0.0017794090944225913,
+      "tv_max": 0.04310329634414999,
+      "greedy_agreement": 1.0
+    },
+    "act_ms_mean": 3.5020094,
+    "act_ms_max": 8.0084,
+    "load_ms": 54.6451
+  },
+  "git_main_file_before_copy": {
+    "path": "poker/runscript.js",
+    "sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+    "bytes": 1184992,
+    "note": "The file on git main at the starting commit. It is the old v10 bytes. It is not the live MAIN v11 source."
+  },
+  "official_post": {
+    "posted": true,
+    "account": "MAIN",
+    "notes": "250",
+    "admission": "rejected",
+    "kind": "init_failed",
+    "request_id": "bae5137d-1cb4-5c3f-a026-a51f626263c4",
+    "confirm_sent": false,
+    "official_version": null,
+    "still_live_version": 11,
+    "still_live_code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+    "tip": "docs/poker/traces/2026-12-02_cash24_s011_main_tip/tip.json"
+  },
+  "pr": "https://github.com/jacky-wong9273/agx-cool/pull/250",
+  "pr_number": 250,
+  "copy_commit": "3ae365f033a7d01fcc56673038013d1bd2ba5217",
+  "notes": "250"
+}
