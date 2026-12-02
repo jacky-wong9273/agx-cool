@@ -365,6 +365,8 @@ def load_source(ckpt: str | Path, config: str | Path | None = None) -> Source:
             "pass --config runs/<run>/config.json (or a final.pt / latest.pt of the same run)"
         )
     cfg = TrainConfig.from_dict(cfg_dict)
+    if cfg.arch != "mlp":
+        raise ExportError(f"{path} is a cash-rnn ({cfg.arch}) checkpoint; export it with python -m poker.train.export_rnn")
     model_config = ModelConfig(**model_dict) if model_dict else make_model_config(cfg)
 
     if meta.get("encoding_version", ENCODING_VERSION) != ENCODING_VERSION:
