@@ -95,10 +95,12 @@ class PolicyBank:
 class HandStats:
     """Learner-seat behavior and results, emitted every `block` table hands."""
 
-    def __init__(self, worker: int, block: int, num_actions: int) -> None:
+    def __init__(self, worker: int, block: int, num_actions: int, bb: int = BB, level: str | None = None) -> None:
         self.worker = worker
         self.block = block
         self.num_actions = num_actions
+        self.bb = bb
+        self.level = level
         self.blocks_emitted = 0
         self.ready: list[dict] = []
         self._reset()
@@ -149,10 +151,12 @@ class HandStats:
 
     def _emit(self) -> None:
         per = max(self.seat_hands, 1)
-        mbb = 1000.0 / BB
+        mbb = 1000.0 / self.bb
         total_actions = max(int(self.action_counts.sum()), 1)
+        level = {} if self.level is None else {"level": self.level}
         self.ready.append(
             {
+                **level,
                 "worker": self.worker,
                 "block": self.blocks_emitted,
                 "hands": self.hands,

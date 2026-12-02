@@ -93,7 +93,7 @@ import torch
 from poker.sim import CashTable
 from poker.train import actions as act
 from poker.train import equity
-from poker.train.checkpoint import load
+from poker.train.checkpoint import load, weights_sha256
 from poker.train.config import TrainConfig
 from poker.train.features import (
     ENCODING_VERSION,
@@ -400,15 +400,6 @@ def load_source(ckpt: str | Path, config: str | Path | None = None) -> Source:
     if isinstance(best, dict) and "score" in best:
         provenance["best_eval"] = {"name": best.get("name"), "score": round(float(best["score"]), 3)}
     return Source(path, weights, cfg, model_config, provenance)
-
-
-def weights_sha256(weights: dict) -> str:
-    """sha256 over each tensor's name and little-endian float32 bytes, in state_dict order."""
-    digest = hashlib.sha256()
-    for name, tensor in weights.items():
-        digest.update(name.encode("utf-8"))
-        digest.update(np.ascontiguousarray(tensor.detach().cpu().float().numpy(), dtype="<f4").tobytes())
-    return digest.hexdigest()
 
 
 # ---------------------------------------------------------------- encoding

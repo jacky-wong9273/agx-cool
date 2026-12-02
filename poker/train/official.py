@@ -31,7 +31,6 @@ about the engine, and are listed in `docs/poker/DESIGN_cash_rnn_distill.md`:
 
 from __future__ import annotations
 
-import copy
 import json
 import re
 from collections import deque
@@ -86,9 +85,11 @@ class PhaseContext:
     identities to other seats. After hand 240 the next match starts.
     """
 
-    def __init__(self, seats: int, rng: np.random.Generator, rotation: int = 0) -> None:
+    def __init__(self, seats: int, rng: np.random.Generator, rotation: int = 0,
+                 hands_per_rotation: int = HANDS_PER_ROTATION) -> None:
         self.seats = seats
         self.rng = rng
+        self.hands_per_rotation = hands_per_rotation
         self.rotation = rotation % ROTATIONS
         self.rotation_hand = 0
         self.recent: deque = deque(maxlen=RECENT_MAX)
@@ -100,12 +101,12 @@ class PhaseContext:
 
     @property
     def hand(self) -> int:
-        return HANDS_PER_ROTATION * self.rotation + self.rotation_hand
+        return self.hands_per_rotation * self.rotation + self.rotation_hand
 
     def start_hand(self) -> bool:
         """Advance the counters. Returns True when this hand opens a new seating phase."""
         self.phase_started = False
-        if self.rotation_hand >= HANDS_PER_ROTATION:
+        if self.rotation_hand >= self.hands_per_rotation:
             self.rotation = (self.rotation + 1) % ROTATIONS
             self.rotation_hand = 0
             self.recent.clear()
@@ -118,7 +119,7 @@ class PhaseContext:
 
     def finish_hand(self, result: Mapping) -> dict:
         summary = hand_summary(result, self.hand, self.players)
-        if self.hand < TOTAL_HANDS:
+        if self.hand < ROTATIONS * self.hands_per_rotation:
             self.recent.append(summary)
         return summary
 
@@ -151,7 +152,11 @@ def hand_summary(result: Mapping, hand: int, players: Sequence[int]) -> dict:
 
 
 def official_view(obs: Mapping, ctx: PhaseContext) -> dict:
-    """The published observation for the acting seat of a simulator view."""
+    """The published observation for the acting seat of a simulator view.
+
+    `recent` entries are the context's own summaries, shared between views; readers
+    must not modify them (`json.loads(json.dumps(view))` gives an independent copy).
+    """
     seat = obs["seat"]
     players = ctx.players
     bb = obs["level"]["bb"]
@@ -162,7 +167,7 @@ def official_view(obs: Mapping, ctx: PhaseContext) -> dict:
         "hand": ctx.hand,
         "rotation": ctx.rotation,
         "rotationHand": ctx.rotation_hand,
-        "handsPerRotation": HANDS_PER_ROTATION,
+        "handsPerRotation": ctx.hands_per_rotation,
         "seat": seat,
         "player": int(players[seat]),
         "street": obs["street"],
@@ -186,7 +191,7 @@ def official_view(obs: Mapping, ctx: PhaseContext) -> dict:
              "type": kind, "to": action["to"]}
             for action, kind in zip(obs["actions"], types)
         ],
-        "recent": copy.deepcopy(list(ctx.recent)),
+        "recent": list(ctx.recent),
         "toCall": obs["toCall"],
         "minRaiseTo": obs["minRaiseTo"],
         "maxRaiseTo": obs["maxRaiseTo"],
