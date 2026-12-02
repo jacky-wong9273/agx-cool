@@ -16,6 +16,15 @@ so the adjusted deltas still sum to zero.
 The runout is drawn uniformly from cards that are not shown and not on the
 board, so folded hole cards are treated as unseen. That ignores the small
 card-removal effect of folded hands; it is the usual all-in-EV approximation.
+
+Street chip-flow rewards (`street_rewards`, the cash-rnn paradigm): every
+decision is charged the chips it puts in when it is made, and the seat's last
+decision receives the chips the seat takes back (adjusted net plus everything
+it invested, so uncalled chips coming back count). Over a hand they sum to the
+adjusted net plus the blind already posted, a per-seat constant that no
+decision can change. A decision's return-to-go is therefore only future chip
+flow; chips put in earlier are never charged again. A constant `fold_reward`
+lands on a fold and `check_bonus` on a check.
 """
 
 from __future__ import annotations
@@ -93,3 +102,44 @@ def hand_rewards(
         expected[eligible] += layer["amount"] * share.mean(axis=0)
     invested = realized - deltas
     return expected - invested
+
+
+STEP_FOLD, STEP_CHECK, STEP_OTHER = 0, 1, 2
+
+
+def hand_invested(result: Mapping) -> np.ndarray:
+    """Chips each seat put in over the hand: blinds, bets, and uncalled chips that came back."""
+    deltas = np.array(result["deltas"], dtype=np.float64)
+    realized = np.zeros(len(deltas), dtype=np.float64)
+    for layer in result["layers"]:
+        for paid in layer["paid"]:
+            realized[paid["seat"]] += paid["chips"]
+    return realized - deltas
+
+
+def chips_added(obs: Mapping, action: Mapping) -> tuple[int, int]:
+    """Chips a simulator action adds from the acting seat's stack, and its step kind."""
+    kind = action["type"]
+    me = obs["me"]
+    if kind == "fold":
+        return 0, STEP_FOLD
+    if kind == "check":
+        return 0, STEP_CHECK
+    if kind == "call":
+        return min(int(obs["toCall"]), int(me["stack"])), STEP_OTHER
+    if kind in ("bet", "raise"):
+        return int(action["to"]) - int(me["bet"]), STEP_OTHER
+    if kind == "allin":
+        return int(me["stack"]), STEP_OTHER
+    raise ValueError(f"unknown action type {kind!r}")
+
+
+def street_rewards(added: Sequence[int], kinds: Sequence[int], payout: float, scale: float,
+                   fold_reward: float = 0.0, check_bonus: float = 0.0) -> np.ndarray:
+    """Per-decision rewards of one seat's hand (module docstring), in units of `scale` chips."""
+    kinds = np.asarray(kinds)
+    rewards = -np.asarray(added, dtype=np.float64) / scale
+    rewards[kinds == STEP_FOLD] += fold_reward
+    rewards[kinds == STEP_CHECK] += check_bonus
+    rewards[-1] += payout / scale
+    return rewards

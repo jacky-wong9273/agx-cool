@@ -1,0 +1,636 @@
+{
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "rules",
+  "hand",
+  "rotation",
+  "rotationHand",
+  "handsPerRotation",
+  "seat",
+  "player",
+  "street",
+  "board",
+  "button",
+  "pot",
+  "level",
+  "me",
+  "players",
+  "actions",
+  "recent",
+  "toCall",
+  "minRaiseTo",
+  "maxRaiseTo",
+  "canRaise",
+  "legal",
+  "startingStack"
+ ],
+ "properties": {
+  "rules": {
+   "type": "string",
+   "maxLength": 13,
+   "minLength": 1,
+   "description": "Fixed identifier string for this competition’s rules; unchanged throughout the match. The strategy does not need to parse it."
+  },
+  "hand": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 240
+  },
+  "rotation": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 5
+  },
+  "rotationHand": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 40
+  },
+  "handsPerRotation": {
+   "type": "integer",
+   "minimum": 40,
+   "maximum": 40,
+   "const": 40
+  },
+  "seat": {
+   "$ref": "#/$defs/seat"
+  },
+  "player": {
+   "$ref": "#/$defs/seat"
+  },
+  "street": {
+   "$ref": "#/$defs/street"
+  },
+  "board": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/card"
+   },
+   "minItems": 0,
+   "maxItems": 5,
+   "uniqueItems": true
+  },
+  "button": {
+   "$ref": "#/$defs/seat"
+  },
+  "pot": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 60000
+  },
+  "level": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "sb",
+    "bb"
+   ],
+   "properties": {
+    "sb": {
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 50,
+     "const": 50
+    },
+    "bb": {
+     "type": "integer",
+     "minimum": 100,
+     "maximum": 100,
+     "const": 100
+    }
+   }
+  },
+  "me": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "seat",
+    "player",
+    "cards",
+    "stack",
+    "bet",
+    "invested",
+    "position"
+   ],
+   "properties": {
+    "seat": {
+     "$ref": "#/$defs/seat"
+    },
+    "player": {
+     "$ref": "#/$defs/seat"
+    },
+    "cards": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/card"
+     },
+     "minItems": 2,
+     "maxItems": 2,
+     "uniqueItems": true
+    },
+    "stack": {
+     "$ref": "#/$defs/chips"
+    },
+    "bet": {
+     "$ref": "#/$defs/chips"
+    },
+    "invested": {
+     "$ref": "#/$defs/chips"
+    },
+    "position": {
+     "$ref": "#/$defs/position"
+    }
+   }
+  },
+  "players": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/player"
+   },
+   "minItems": 6,
+   "maxItems": 6,
+   "prefixItems": [
+    {
+     "allOf": [
+      {
+       "$ref": "#/$defs/player"
+      },
+      {
+       "properties": {
+        "seat": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 5,
+         "const": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "allOf": [
+      {
+       "$ref": "#/$defs/player"
+      },
+      {
+       "properties": {
+        "seat": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 5,
+         "const": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "allOf": [
+      {
+       "$ref": "#/$defs/player"
+      },
+      {
+       "properties": {
+        "seat": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 5,
+         "const": 2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "allOf": [
+      {
+       "$ref": "#/$defs/player"
+      },
+      {
+       "properties": {
+        "seat": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 5,
+         "const": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "allOf": [
+      {
+       "$ref": "#/$defs/player"
+      },
+      {
+       "properties": {
+        "seat": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 5,
+         "const": 4
+        }
+       }
+      }
+     ]
+    },
+    {
+     "allOf": [
+      {
+       "$ref": "#/$defs/player"
+      },
+      {
+       "properties": {
+        "seat": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 5,
+         "const": 5
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "actions": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/history"
+   },
+   "minItems": 0,
+   "maxItems": 518
+  },
+  "recent": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/recent"
+   },
+   "minItems": 0,
+   "maxItems": 3
+  },
+  "toCall": {
+   "$ref": "#/$defs/chips"
+  },
+  "minRaiseTo": {
+   "$ref": "#/$defs/chips"
+  },
+  "maxRaiseTo": {
+   "$ref": "#/$defs/chips"
+  },
+  "canRaise": {
+   "type": "boolean"
+  },
+  "legal": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "enum": [
+     "fold",
+     "check",
+     "call",
+     "bet",
+     "raise",
+     "allin"
+    ],
+    "maxLength": 5
+   },
+   "minItems": 1,
+   "maxItems": 6,
+   "uniqueItems": true
+  },
+  "startingStack": {
+   "type": "integer",
+   "minimum": 10000,
+   "maximum": 10000,
+   "const": 10000
+  }
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "/docs/schema/poker.observation.schema.json",
+ "title": "Multiplayer Texas Hold’em participant observation",
+ "$defs": {
+  "seat": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 5
+  },
+  "chips": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 10000
+  },
+  "card": {
+   "type": "string",
+   "minLength": 2,
+   "maxLength": 2,
+   "pattern": "^[23456789TJQKA][cdhs]$"
+  },
+  "street": {
+   "type": "string",
+   "enum": [
+    "preflop",
+    "flop",
+    "turn",
+    "river"
+   ],
+   "maxLength": 7
+  },
+  "position": {
+   "type": "string",
+   "enum": [
+    "BTN",
+    "SB",
+    "BB",
+    "UTG",
+    "HJ",
+    "CO"
+   ],
+   "maxLength": 3
+  },
+  "player": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "seat",
+    "player",
+    "stack",
+    "bet",
+    "invested",
+    "state",
+    "position"
+   ],
+   "properties": {
+    "seat": {
+     "$ref": "#/$defs/seat"
+    },
+    "player": {
+     "$ref": "#/$defs/seat"
+    },
+    "stack": {
+     "$ref": "#/$defs/chips"
+    },
+    "bet": {
+     "$ref": "#/$defs/chips"
+    },
+    "invested": {
+     "$ref": "#/$defs/chips"
+    },
+    "state": {
+     "type": "string",
+     "enum": [
+      "in",
+      "folded",
+      "allin"
+     ],
+     "maxLength": 6
+    },
+    "position": {
+     "$ref": "#/$defs/position"
+    }
+   }
+  },
+  "history": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "seat",
+    "player",
+    "street",
+    "type",
+    "to"
+   ],
+   "properties": {
+    "seat": {
+     "$ref": "#/$defs/seat"
+    },
+    "player": {
+     "$ref": "#/$defs/seat"
+    },
+    "street": {
+     "$ref": "#/$defs/street"
+    },
+    "type": {
+     "type": "string",
+     "enum": [
+      "fold",
+      "check",
+      "call",
+      "bet",
+      "raise"
+     ],
+     "maxLength": 5
+    },
+    "to": {
+     "$ref": "#/$defs/chips"
+    }
+   }
+  },
+  "winner": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "seat",
+    "player",
+    "amount"
+   ],
+   "properties": {
+    "seat": {
+     "$ref": "#/$defs/seat"
+    },
+    "player": {
+     "$ref": "#/$defs/seat"
+    },
+    "amount": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 60000
+    }
+   }
+  },
+  "shown": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "seat",
+    "player",
+    "cards",
+    "rank"
+   ],
+   "properties": {
+    "seat": {
+     "$ref": "#/$defs/seat"
+    },
+    "player": {
+     "$ref": "#/$defs/seat"
+    },
+    "cards": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/card"
+     },
+     "minItems": 2,
+     "maxItems": 2,
+     "uniqueItems": true
+    },
+    "rank": {
+     "type": "string",
+     "enum": [
+      "high_card",
+      "pair",
+      "two_pair",
+      "trips",
+      "straight",
+      "flush",
+      "full_house",
+      "quads",
+      "straight_flush"
+     ],
+     "maxLength": 14
+    }
+   }
+  },
+  "recent": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "hand",
+    "board",
+    "winners",
+    "shown"
+   ],
+   "properties": {
+    "hand": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 239
+    },
+    "board": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/card"
+     },
+     "minItems": 0,
+     "maxItems": 5,
+     "uniqueItems": true
+    },
+    "winners": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/winner"
+     },
+     "minItems": 1,
+     "maxItems": 6
+    },
+    "shown": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/shown"
+     },
+     "minItems": 0,
+     "maxItems": 6
+    }
+   }
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "street": {
+      "const": "preflop"
+     }
+    },
+    "required": [
+     "street"
+    ]
+   },
+   "then": {
+    "properties": {
+     "board": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/card"
+      },
+      "minItems": 0,
+      "maxItems": 0
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "street": {
+      "const": "flop"
+     }
+    },
+    "required": [
+     "street"
+    ]
+   },
+   "then": {
+    "properties": {
+     "board": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/card"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "street": {
+      "const": "turn"
+     }
+    },
+    "required": [
+     "street"
+    ]
+   },
+   "then": {
+    "properties": {
+     "board": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/card"
+      },
+      "minItems": 4,
+      "maxItems": 4
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "street": {
+      "const": "river"
+     }
+    },
+    "required": [
+     "street"
+    ]
+   },
+   "then": {
+    "properties": {
+     "board": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/card"
+      },
+      "minItems": 5,
+      "maxItems": 5
+     }
+    }
+   }
+  }
+ ]
+}

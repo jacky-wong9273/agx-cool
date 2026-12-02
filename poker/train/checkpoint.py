@@ -14,9 +14,11 @@ interrupted run never leaves a truncated checkpoint.
 
 from __future__ import annotations
 
+import hashlib
 import os
 from pathlib import Path
 
+import numpy as np
 import torch
 
 
@@ -42,3 +44,12 @@ def load_weights(path: str | Path) -> dict:
 
 def cpu_state(model: torch.nn.Module) -> dict:
     return {key: value.detach().to("cpu").clone() for key, value in model.state_dict().items()}
+
+
+def weights_sha256(weights: dict) -> str:
+    """sha256 over each tensor's name and little-endian float32 bytes, in state_dict order."""
+    digest = hashlib.sha256()
+    for name, tensor in weights.items():
+        digest.update(name.encode("utf-8"))
+        digest.update(np.ascontiguousarray(tensor.detach().cpu().float().numpy(), dtype="<f4").tobytes())
+    return digest.hexdigest()

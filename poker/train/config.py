@@ -9,6 +9,15 @@ CPU-only run finishes in minutes.
 
 The budget math behind the `full24h` numbers is in
 `docs/poker/DESIGN_cash_nn_trainer.md`.
+
+`rnn-distill` is the cash-rnn paradigm (`docs/poker/DESIGN_cash_rnn_distill.md`):
+the recurrent network of `model_rnn.py` on the published observation
+(`official.py`, `features_rnn.py`) at blinds 50/100, street chip-flow rewards
+with a constant fold reward and the free-check fold ban, and a decaying
+distillation term from a frozen cash-nn v1 teacher (`teacher`, normally the
+full24h `best.pt`) on tables dealt at the teacher's 100/200 level.
+`rnn-smoke` is its CPU-sized shape check. Every field below the `paradigm`
+marker defaults to the v1 behavior, so `full24h` and `smoke` are unchanged.
 """
 
 from __future__ import annotations
@@ -110,6 +119,43 @@ class TrainConfig:
     final_eval_decks: int = 4000
     eval_parallel_hands: int = 96
 
+    # paradigm: "mlp" is cash-nn v1; "rnn" is cash-rnn (model_rnn.py, features_rnn.py, official views)
+    arch: str = "mlp"
+    table_seats: int = 0  # > 0 deals every self-play table at this size instead of seat_weights
+    blinds: tuple[int, int] = (100, 200)
+    phase_hands: int = 40  # rnn: hands per seating phase (opponents, player ids, `recent`)
+    rnn_token_embed: int = 16
+    rnn_action_hidden: int = 24
+    rnn_street_hidden: int = 24
+
+    # rewards. "terminal" is v1 (hand result / 10000 on the last decision);
+    # "street" charges each decision its own chips and pays the settled pot on the last one.
+    reward_mode: str = "terminal"
+    reward_scale: float = 10000.0
+    fold_reward: float = 0.0
+    check_bonus: float = 0.0
+    ban_free_fold: bool = False
+    street_lambda: float = -1.0  # < 0: same as gae_lambda; else the lambda across a street boundary
+    street_adv_norm: bool = False
+    fold_abort_share: float = 0.0  # > 0: stop when the learner folds this share of decisions ...
+    fold_abort_after: int = 5_000_000  # ... after this many learner decisions ...
+    fold_abort_blocks: int = 3  # ... in this many consecutive hands.jsonl blocks
+
+    # distillation from a frozen cash-nn v1 teacher checkpoint (rnn only)
+    teacher: str = ""
+    teacher_sha256: str = ""
+    teacher_blinds: tuple[int, int] = (100, 200)
+    teacher_share_start: float = 0.0  # share of seating phases dealt at teacher_blinds
+    teacher_share_end: float = 0.0
+    teacher_share_until: float = 1.0  # progress at which the share reaches its end value
+    teacher_opponents: float = 0.0  # share of non-learner seats the teacher plays in teacher-level phases
+    distill_start: float = 0.0  # weight of KL(teacher || student) on teacher-level decisions
+    distill_end: float = 0.0
+    distill_until: float = 1.0
+    teacher_value_start: float = 0.0  # weight of the value loss toward the teacher's value
+    teacher_value_end: float = 0.0
+    teacher_value_until: float = 1.0
+
     def resolved_actors(self) -> int:
         return self.actors if self.actors > 0 else default_actors()
 
@@ -176,6 +222,67 @@ PRESETS: dict[str, TrainConfig] = {
     ),
 }
 
+PRESETS["rnn-distill"] = TrainConfig(
+    preset="rnn-distill",
+    arch="rnn",
+    table_seats=6,
+    seat_weights=((6, 1.0),),
+    blinds=(50, 100),
+    width=128,
+    blocks=2,
+    reward_mode="street",
+    reward_scale=1000.0,
+    fold_reward=-0.02,
+    check_bonus=0.0,
+    ban_free_fold=True,
+    gae_lambda=0.9,
+    street_lambda=0.0,
+    street_adv_norm=True,
+    fold_abort_share=0.85,
+    fold_abort_after=5_000_000,
+    fold_abort_blocks=3,
+    # export_js.weights_sha256 of full24h best.pt (s011, job 146369), from the PR #252 receipt
+    teacher_sha256="729309bd0fb4c2feea8a4e005199b148b65cf128c583610045b8f463d07c0a0f",
+    teacher_opponents=0.25,
+    teacher_share_start=0.5,
+    teacher_share_end=0.0,
+    teacher_share_until=0.6,
+    distill_start=1.0,
+    distill_end=0.0,
+    distill_until=0.5,
+    teacher_value_start=0.5,
+    teacher_value_end=0.0,
+    teacher_value_until=0.3,
+)
+PRESETS["rnn-smoke"] = replace(
+    PRESETS["rnn-distill"],
+    preset="rnn-smoke",
+    budget_hours=3.0 / 60.0,
+    final_eval_reserve_minutes=0.5,
+    actors=2,
+    tables_per_actor=16,
+    mc_samples=32,
+    allin_samples=128,
+    chunk_decisions=256,
+    snapshot_minutes=0.5,
+    league_size=4,
+    max_loaded_snapshots=2,
+    phase_hands=8,
+    batch_decisions=2048,
+    minibatch=512,
+    epochs=2,
+    lr=1e-3,
+    lr_final=1e-4,
+    magnet_minutes=1.0,
+    checkpoint_minutes=0.5,
+    status_seconds=10.0,
+    eval_decks=12,
+    final_eval_decks=24,
+    eval_parallel_hands=32,
+    fold_abort_after=0,
+    teacher_sha256="",
+)
+
 
 def preset(name: str) -> TrainConfig:
     if name not in PRESETS:
@@ -186,3 +293,8 @@ def preset(name: str) -> TrainConfig:
 def lerp(start: float, end: float, progress: float) -> float:
     progress = min(max(progress, 0.0), 1.0)
     return start + (end - start) * progress
+
+
+def ramp(start: float, end: float, until: float, progress: float) -> float:
+    """`start` at progress 0, linear to `end` at `until`, then held."""
+    return lerp(start, end, progress / until if until > 0 else 1.0)

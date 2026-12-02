@@ -296,6 +296,29 @@ class TestSessionConstants(unittest.TestCase):
             for player in table.observation(table.to_act)["players"]:
                 self.assertEqual(player["stack"] + player["invested"], 10000)
 
+    def test_published_level_is_opt_in(self):
+        table = CashTable(seed=1, blinds=(50, 100))
+        seat = table.start_hand()
+        view = table.observation(seat)
+        self.assertEqual(view["level"], {"sb": 50, "bb": 100})
+        self.assertEqual((view["pot"], view["toCall"], view["minRaiseTo"]), (150, 100, 200))
+        table.act(seat, "call")
+        while table.to_act is not None and table.observation(table.to_act)["street"] == "preflop":
+            legal = table.observation(table.to_act)["legal"]
+            table.act(table.to_act, "check" if "check" in legal else "call")
+        flop = table.observation(table.to_act)
+        self.assertEqual(flop["street"], "flop")
+        self.assertEqual(flop["minRaiseTo"], 100)
+        table.blinds = (100, 200)
+        while table.to_act is not None:
+            table.act(table.to_act, "check" if "check" in table.observation(table.to_act)["legal"] else "fold")
+        table.start_hand()
+        self.assertEqual(table.observation(table.to_act)["level"], {"sb": 100, "bb": 200})
+        self.assertEqual(CashTable(seed=1).blinds, (SB, BB))
+        for bad in ((0, 100), (200, 100), (50.0, 100), (50,)):
+            with self.assertRaises(ValueError):
+                CashTable(blinds=bad)
+
     def test_cash_table_cannot_carry_stacks_in(self):
         parameters = inspect.signature(CashTable.start_hand).parameters
         self.assertNotIn("starting_stacks", parameters)
