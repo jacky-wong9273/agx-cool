@@ -80,6 +80,32 @@ Progress is printed every minute and logged to:
 | `latest.pt`, `final.pt`, `best.pt`, `snapshots/sNNN.pt` | checkpoints (`final.pt` is the run's output) |
 | `final_report.json` | summary and final evaluation |
 
+## The cash-rnn run (`rnn-distill`)
+
+The second paradigm, `docs/poker/DESIGN_cash_rnn_distill.md`, trains a small
+recurrent student on the published observation at 50/100 and distills it
+from the full24h `best.pt` (s011; the trainer checks its weights sha256
+`729309bd…`). With that file at `runs/cash24/best.pt` on the 4080 node:
+
+```bash
+cd ~/poker && mkdir -p runs/slurm && sbatch poker/train/train_rnn_4080.sbatch
+```
+
+That sbatch uses the tank resource line (4 CPUs, 2 actors) and runs
+`poker/train/run_rnn_4080.sh`, which resumes `runs/cashrnn` or starts
+
+```bash
+python3 -m poker.train.train --preset rnn-distill --device cuda --seats 6 \
+    --teacher runs/cash24/best.pt --run-dir runs/cashrnn
+```
+
+`--dry-run` prints the plan and writes nothing. Export with
+`python3 -m poker.train.export_rnn --ckpt runs/cashrnn/best.pt --out export/cashrnn_best.js`.
+It runs the same Node parity check and admitted-v10 gate as `export_js`,
+plus the tighter margins of the design's section 8.
+`--random-weights SEED` in place of `--ckpt` is a size and timing smoke,
+never a posting candidate. `rnn-smoke` is the CPU-sized shape of the preset.
+
 ## Evaluate a checkpoint
 
 ```bash
@@ -182,6 +208,7 @@ diagnosis and the numbers.
 python3 -m poker.train.train --preset smoke --run-dir /tmp/poker-smoke   # about 3 minutes
 python3 -m unittest poker.train.test_features poker.train.test_components  # seconds
 python3 -m unittest poker.train.test_export                               # about 45 seconds; needs node and quickjs
+python3 -m unittest poker.train.test_rnn                                  # about 7 seconds; needs node
 python3 -m unittest poker.train.test_trainer                              # about 3 minutes
 ```
 
@@ -208,3 +235,9 @@ one with the full24h shape. It needs no trained weights.
 | `export_runtime.js` | the JS encoder, strength features, network, and policy that `export_js.py` fills with weights |
 | `train_24h_4080.sbatch` | Slurm submission for the 24-hour job on the 4080 node |
 | `run_24h_4080.sh` | what that sbatch runs: resume, or start `full24h` |
+| `official.py`, `data/rsi-poker-4.1.*.schema.json` | cash-rnn: published observation from `poker.sim` views, seating phases, `recent`, the guide's schemas |
+| `features_rnn.py`, `model_rnn.py` | cash-rnn encoder (version 2) and recurrent policy-value network |
+| `selfplay_rnn.py` | cash-rnn actor: 6-max phase tables, street rewards, teacher phases |
+| `export_rnn.py`, `export_runtime_rnn.js` | cash-rnn checkpoint → AGX `act(view)` JS, parity check, v10 gate, margins |
+| `train_rnn_4080.sbatch`, `run_rnn_4080.sh` | the 24-hour `rnn-distill` job on the 4080 node |
+| `test_rnn.py` | cash-rnn tests |

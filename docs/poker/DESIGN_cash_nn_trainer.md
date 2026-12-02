@@ -705,3 +705,9 @@ decisions than v10 spends more per job. The trainer has no command-line
 flags for the network shape, so that run needs a preset or these overrides,
 and section 10's throughput numbers, measured for full24h, need redoing for
 it. Passing the gate would still not show that admission passes the file.
+
+A different paradigm, sized to the published run-time limits rather than cut
+down from this network, is in `DESIGN_cash_rnn_distill.md` (preset
+`rnn-distill`). It uses a recurrent student on the published observation at
+50/100 with street chip-flow rewards, distilled from s011 `best.pt`. It also
+lists the published, calibrated, and inferred limits with their sources.
