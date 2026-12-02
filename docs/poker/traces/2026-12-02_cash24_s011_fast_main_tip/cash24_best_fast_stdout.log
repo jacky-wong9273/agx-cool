@@ -1,0 +1,10 @@
+START 2026-12-02T18:48:06+08:00
+python: 3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]
+torch: 2.15.0+cpu
+node: v24.22.1
+exporter HEAD files: export_js.py=1172ea6b9b5f531faa83cf989292c48584278237 export_runtime.js=a795f4f1cf2e38232f29863eb784a193aabd206c
+command: python -m poker.train.export_js --ckpt /workspace/poker-cash24-export-inspect/best.pt --out /workspace/poker-cash24-export-inspect/cash24_best_fast.js --report /workspace/poker-cash24-export-inspect/cash24_best_fast_report.json
+wrote /workspace/poker-cash24-export-inspect/cash24_best_fast.js (3550 KiB of the 4096 KiB AGX source cap; weights int8; policy sample; sha256 c25b7c72f733932d) from best.pt (checkpoint, 2548186 parameters, config from checkpoint meta)
+check over 1000 poker.sim views (12 with > 32 actions): float16 inputs 0 mismatches; vs PyTorch float64 legal-logit max rel 1.70e-14, prob max abs 4.11e-15 (tol 1e-09); vs PyTorch float32 legal-logit max abs 6.44e-06 (rel 3.39e-06, tol 0.0001), prob max abs 1.24e-06 (tol 0.0001); greedy mismatches 0 (near ties 0), sampled mismatches 0 (near boundary 0), decode mismatches 0, illegal 0, JS act mean 3.76 ms worst 14.69 ms, load 56 ms
+drift of the stored weights from the float32 checkpoint: logit max abs 0.229, prob max abs 0.0431, TV mean 0.00178 max 0.0431, greedy agreement 1.0000
+EXIT 0  END 2026-12-02T18:48:20+08:00
