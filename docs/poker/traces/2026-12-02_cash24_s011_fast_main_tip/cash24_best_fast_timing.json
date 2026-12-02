@@ -1,0 +1,163 @@
+{
+  "factor": 3.2,
+  "init_cap_s": 2.0,
+  "act_cap_s": 0.2,
+  "runs": [
+    {
+      "init_process_s": 0.738661173,
+      "init_wall_s": 0.7387097019964131,
+      "act_process_s": 0.163251052,
+      "act_wall_s": 0.16325241701269988,
+      "typeof_act": "function",
+      "ready_after_eval": true,
+      "cn_err": null,
+      "probe": {
+        "ready": true,
+        "err": null,
+        "typeofAct": "function",
+        "threw": null,
+        "action": {
+          "type": "call"
+        },
+        "actDateMs": 163
+      }
+    },
+    {
+      "init_process_s": 0.7111122799999999,
+      "init_wall_s": 0.7111304870049935,
+      "act_process_s": 0.16422082100000002,
+      "act_wall_s": 0.16423898799985182,
+      "typeof_act": "function",
+      "ready_after_eval": true,
+      "cn_err": null,
+      "probe": {
+        "ready": true,
+        "err": null,
+        "typeofAct": "function",
+        "threw": null,
+        "action": {
+          "type": "call"
+        },
+        "actDateMs": 164
+      }
+    },
+    {
+      "init_process_s": 0.7220151369999999,
+      "init_wall_s": 0.7220283849892439,
+      "act_process_s": 0.16397410200000007,
+      "act_wall_s": 0.164006323000649,
+      "typeof_act": "function",
+      "ready_after_eval": true,
+      "cn_err": null,
+      "probe": {
+        "ready": true,
+        "err": null,
+        "typeofAct": "function",
+        "threw": null,
+        "action": {
+          "type": "raise",
+          "to": 725
+        },
+        "actDateMs": 164
+      }
+    }
+  ],
+  "view": {
+    "rules": "rsi-poker-4.1",
+    "hand": 1,
+    "rotation": 0,
+    "rotationHand": 1,
+    "handsPerRotation": 40,
+    "street": "preflop",
+    "pot": 150,
+    "toCall": 100,
+    "minRaiseTo": 200,
+    "maxRaiseTo": 10000,
+    "canRaise": true,
+    "legal": [
+      "fold",
+      "call",
+      "raise",
+      "allin"
+    ],
+    "board": [],
+    "me": {
+      "seat": 3,
+      "player": 3,
+      "cards": [
+        "As",
+        "Kd"
+      ],
+      "stack": 10000,
+      "bet": 0,
+      "invested": 0,
+      "position": "UTG"
+    },
+    "players": [
+      {
+        "seat": 0,
+        "player": 0,
+        "stack": 10000,
+        "bet": 0,
+        "invested": 0,
+        "state": "in",
+        "position": "BTN"
+      },
+      {
+        "seat": 1,
+        "player": 1,
+        "stack": 9950,
+        "bet": 50,
+        "invested": 50,
+        "state": "in",
+        "position": "SB"
+      },
+      {
+        "seat": 2,
+        "player": 2,
+        "stack": 9900,
+        "bet": 100,
+        "invested": 100,
+        "state": "in",
+        "position": "BB"
+      },
+      {
+        "seat": 3,
+        "player": 3,
+        "stack": 10000,
+        "bet": 0,
+        "invested": 0,
+        "state": "in",
+        "position": "UTG"
+      },
+      {
+        "seat": 4,
+        "player": 4,
+        "stack": 10000,
+        "bet": 0,
+        "invested": 0,
+        "state": "in",
+        "position": "HJ"
+      },
+      {
+        "seat": 5,
+        "player": 5,
+        "stack": 10000,
+        "bet": 0,
+        "invested": 0,
+        "state": "in",
+        "position": "CO"
+      }
+    ],
+    "actions": [],
+    "button": 0,
+    "level": {
+      "sb": 50,
+      "bb": 100
+    },
+    "startingStack": 10000,
+    "seat": 3,
+    "player": 3,
+    "seats": 6
+  }
+}

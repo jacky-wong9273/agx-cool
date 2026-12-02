@@ -1,0 +1,73 @@
+{
+  "out": "/workspace/poker-cash24-export-inspect/cash24_best_fast.js",
+  "bytes": 3635222,
+  "kib": 3550.0,
+  "cap_kib": 4096,
+  "weights": "int8",
+  "policy": "sample",
+  "sha256": "c25b7c72f733932db5779bf19898e954b338ebe7bf1e0563f8e0589c89e1c8da",
+  "source": {
+    "file": "best.pt",
+    "kind": "checkpoint",
+    "config_from": "checkpoint meta",
+    "preset": "full24h",
+    "parameters": 2548186,
+    "weights_sha256": "729309bd0fb4c2feea8a4e005199b148b65cf128c583610045b8f463d07c0a0f",
+    "updates": 1097,
+    "version": 1097,
+    "hands": 18635077,
+    "decisions": 145647981,
+    "elapsed_hours": 11.0006,
+    "best_eval": {
+      "name": "s011",
+      "score": 4989.303
+    }
+  },
+  "check": {
+    "views": 1000,
+    "seats": {
+      "4": 157,
+      "5": 258,
+      "6": 585
+    },
+    "streets": {
+      "preflop": 400,
+      "flop": 233,
+      "turn": 216,
+      "river": 151
+    },
+    "long_histories": 12,
+    "feature_mismatches": 0,
+    "feature_max_abs": 0.0,
+    "js_errors": 0,
+    "port_logit_max_rel": 1.6958656701149266e-14,
+    "port_prob_max_abs": 4.107825191113079e-15,
+    "logit_max_abs": 6.4408239488500385e-06,
+    "logit_max_rel": 3.3907273959687956e-06,
+    "prob_max_abs": 1.2383873915222665e-06,
+    "greedy_mismatches": 0,
+    "greedy_near_ties": 0,
+    "sampled_mismatches": 0,
+    "sampled_near_boundary": 0,
+    "action_mismatches": 0,
+    "illegal_actions": 0,
+    "act_ms_mean": 3.7621083239999997,
+    "act_ms_max": 14.686083,
+    "load_ms": 55.564539,
+    "tolerances": {
+      "features": "exact float16",
+      "port_float64": 1e-09,
+      "float32_logit_rel": 0.0001,
+      "float32_prob_abs": 0.0001
+    },
+    "drift_vs_float32": {
+      "logit_max_abs": 0.22923755645751953,
+      "prob_max_abs": 0.043103904765971035,
+      "tv_mean": 0.0017794008499214904,
+      "tv_max": 0.04310390476597099,
+      "greedy_agreement": 1.0
+    },
+    "failures": [],
+    "pass": true
+  }
+}
