@@ -148,6 +148,7 @@ class TrainConfig:
     teacher_share_start: float = 0.0  # share of seating phases dealt at teacher_blinds
     teacher_share_end: float = 0.0
     teacher_share_until: float = 1.0  # progress at which the share reaches its end value
+    teacher_opponents: float = 0.0  # share of non-learner seats the teacher plays in teacher-level phases
     distill_start: float = 0.0  # weight of KL(teacher || student) on teacher-level decisions
     distill_end: float = 0.0
     distill_until: float = 1.0
@@ -240,6 +241,9 @@ PRESETS["rnn-distill"] = TrainConfig(
     fold_abort_share=0.85,
     fold_abort_after=5_000_000,
     fold_abort_blocks=3,
+    # export_js.weights_sha256 of full24h best.pt (s011, job 146369), from the PR #252 receipt
+    teacher_sha256="729309bd0fb4c2feea8a4e005199b148b65cf128c583610045b8f463d07c0a0f",
+    teacher_opponents=0.25,
     teacher_share_start=0.5,
     teacher_share_end=0.0,
     teacher_share_until=0.6,
@@ -278,6 +282,7 @@ PRESETS["rnn-smoke"] = replace(
     final_eval_decks=24,
     eval_parallel_hands=32,
     fold_abort_after=0,
+    teacher_sha256="",
 )
 
 

@@ -19,6 +19,17 @@ is comparable across the run; snapshot panels are reported beside it.
 Decks for each panel come from their own seed, so two checkpoints evaluated
 with the same `seed` play identical deals.
 
+cash-rnn checkpoints (`arch` "rnn") play duplicate sessions instead of single
+hands, so the published `recent` summaries fill as they do in an official
+phase: a session is `SESSION_HANDS` consecutive decks dealt at the published
+50/100 level on official-shaped views (`official.py`), replayed once with the
+candidate in each of the six seats against the same opponents in the same
+relative order. Panels are 6-max only (the official table): every scripted
+style, the mixed field, the league snapshots, and `6max_teacher`, five seats
+of the frozen cash-nn v1 teacher dealt at its own 100/200 level. `score` is
+the mean adjusted mbb/hand over the scripted panels, in big blinds of the
+level each panel is dealt at.
+
 CLI:
 
     python -m poker.train.evaluate --checkpoint runs/cash24/final.pt --decks 2000 \
@@ -45,7 +56,8 @@ from poker.train import actions as act
 from poker.train.checkpoint import load, load_weights
 from poker.train.config import TrainConfig
 from poker.train.features import Encoder
-from poker.train.model import ModelConfig, PolicyValueNet, build_model
+from poker.train.features_rnn import quantize_v2
+from poker.train.model import ModelConfig, PolicyValueNet, build_model, model_config_from_dict
 from poker.train.rewards import hand_rewards
 from poker.train.selfplay import PolicyBank, quantize
 
@@ -145,6 +157,8 @@ def evaluate_weights(
     seed: int,
     greedy: bool = False,
 ) -> dict:
+    if getattr(model_config, "arch", "mlp") == "rnn":
+        return evaluate_weights_rnn(cfg, model_config, candidate_state, snapshots, decks, seed, greedy)
     started = time.time()
     rng = np.random.default_rng(seed)
     encoder = Encoder(cfg.raise_fractions, cfg.mc_samples)
@@ -165,6 +179,140 @@ def evaluate_weights(
         panels.append(row)
     score = float(np.mean([row["mbb_adjusted"] for row in panels if row["fixed"]]))
     return {"score": score, "panels": panels, "decks": decks, "greedy": greedy, "seconds": time.time() - started}
+
+
+SESSION_HANDS = 10
+TEACHER_PANEL = Panel("6max_teacher", 6, ("teacher",))
+
+
+def rnn_panels(snapshots: Sequence[str] = (), teacher: bool = False) -> list[Panel]:
+    panels = [panel for panel in fixed_panels() if panel.seats == 6]
+    panels += [Panel(f"6max_snap_{name}", 6, (f"snap:{name}",)) for name in snapshots]
+    if teacher:
+        panels.append(TEACHER_PANEL)
+    return panels
+
+
+def run_panel_rnn(bank, encoder, teacher_encoder, panel: Panel, decks: int, rng: np.random.Generator,
+                  blinds: tuple[int, int], parallel: int = 96, greedy: bool = False, allin_samples: int = 512,
+                  deck_rng: np.random.Generator | None = None) -> dict:
+    """Duplicate sessions of `SESSION_HANDS` decks; about `decks * seats` candidate hands."""
+    from poker.train.official import PhaseContext, official_view
+    from poker.train.selfplay_rnn import TEACHER
+
+    seats = panel.seats
+    deck_rng = rng if deck_rng is None else deck_rng
+    sessions = max(1, math.ceil(decks / SESSION_HANDS))
+    jobs = []
+    for session in range(sessions):
+        session_decks = [deck_rng.permutation(52).tolist() for _ in range(SESSION_HANDS)]
+        button = int(deck_rng.integers(seats))
+        players_seed = int(deck_rng.integers(2**31 - 1))
+        opponents = [panel.field[(session + k) % len(panel.field)] for k in range(seats - 1)]
+        for rotation in range(seats):
+            assign = [""] * seats
+            assign[rotation] = CANDIDATE
+            for k, policy in enumerate(opponents):
+                assign[(rotation + 1 + k) % seats] = policy
+            jobs.append({"session": session, "rotation": rotation, "decks": session_decks, "button": button,
+                         "assign": assign, "ctx": PhaseContext(seats, np.random.default_rng(players_seed)),
+                         "next": 0, "hand": None})
+    raw = np.zeros((sessions, seats))
+    adjusted = np.zeros((sessions, seats))
+    dummy = random.Random(0)
+
+    def deal(job) -> bool:
+        if job["next"] >= SESSION_HANDS:
+            return False
+        job["ctx"].start_hand()
+        k = job["next"]
+        job["hand"] = Hand(seats, (job["button"] + k) % seats, dummy, deck=job["decks"][k], blinds=blinds)
+        job["next"] += 1
+        return True
+
+    pending = list(reversed(jobs))
+    active: list[dict] = []
+    while pending or active:
+        while pending and len(active) < parallel:
+            job = pending.pop()
+            if deal(job):
+                active.append(job)
+        observations = [job["hand"].observation(job["hand"].to_act) for job in active]
+        views = [official_view(obs, job["ctx"]) for obs, job in zip(observations, active)]
+        policies = [job["assign"][job["hand"].to_act] for job in active]
+        batch = quantize_v2(encoder.encode_batch(views))
+        teacher_batch, teacher_rows = None, {}
+        wanted = [i for i, policy in enumerate(policies) if policy == TEACHER]
+        if wanted:
+            teacher_batch = quantize(teacher_encoder.encode_batch([observations[i] for i in wanted]))
+            teacher_rows = {index: row for row, index in enumerate(wanted)}
+        chosen, _ = bank.decide(policies, batch, teacher_batch, teacher_rows, greedy=greedy)
+        still = []
+        for job, obs, choice in zip(active, observations, chosen):
+            hand = job["hand"]
+            hand.act(hand.to_act, act.decode(int(choice), obs, encoder.fractions))
+            if hand.to_act is not None:
+                still.append(job)
+                continue
+            result = hand.result()
+            rewards = hand_rewards(result, hand.observation(0)["actions"], seats, rng=rng, samples=allin_samples)
+            hero = job["rotation"]
+            raw[job["session"], hero] += result["deltas"][hero]
+            adjusted[job["session"], hero] += rewards[hero]
+            job["ctx"].finish_hand(result)
+            if deal(job):
+                still.append(job)
+        active = still
+    scale = 1000.0 / blinds[1] / SESSION_HANDS
+    per_session_raw = raw.mean(axis=1) * scale
+    per_session_adj = adjusted.mean(axis=1) * scale
+    stderr = lambda values: float(values.std(ddof=1) / math.sqrt(len(values))) if len(values) > 1 else float("nan")
+    return {
+        "panel": panel.name,
+        "seats": seats,
+        "blinds": list(blinds),
+        "decks": sessions * SESSION_HANDS,
+        "sessions": sessions,
+        "hands": sessions * SESSION_HANDS * seats,
+        "mbb_raw": float(per_session_raw.mean()),
+        "se_raw": stderr(per_session_raw),
+        "mbb_adjusted": float(per_session_adj.mean()),
+        "se_adjusted": stderr(per_session_adj),
+    }
+
+
+def evaluate_weights_rnn(cfg: TrainConfig, model_config, candidate_state: dict, snapshots: dict[str, str | Path],
+                         decks: int, seed: int, greedy: bool = False) -> dict:
+    from poker.train.features_rnn import EncoderRNN
+    from poker.train.selfplay_rnn import RecurrentBank, load_teacher
+
+    started = time.time()
+    rng = np.random.default_rng(seed)
+    encoder = EncoderRNN(cfg.raise_fractions, cfg.mc_samples, ban_free_fold=cfg.ban_free_fold)
+    bank = RecurrentBank(encoder.fractions, rng)
+    candidate = build_model(model_config)
+    candidate.load_state_dict(candidate_state)
+    bank.set_net(CANDIDATE, candidate)
+    for name, path in snapshots.items():
+        model = build_model(model_config)
+        model.load_state_dict(load_weights(path))
+        bank.set_net(f"snap:{name}", model)
+    teacher_encoder = None
+    if cfg.teacher:
+        bank.teacher = load_teacher(cfg.teacher, cfg.teacher_sha256)[0]
+        teacher_encoder = Encoder(cfg.raise_fractions, cfg.mc_samples)
+    fixed = {panel.name for panel in fixed_panels()}
+    panels = []
+    for panel in rnn_panels(list(snapshots), teacher=bank.teacher is not None):
+        deck_rng = np.random.default_rng([seed, zlib.crc32(panel.name.encode())])
+        blinds = tuple(cfg.teacher_blinds) if panel is TEACHER_PANEL else tuple(cfg.blinds)
+        row = run_panel_rnn(bank, encoder, teacher_encoder, panel, decks, rng, blinds, cfg.eval_parallel_hands,
+                            greedy, cfg.allin_samples, deck_rng)
+        row["fixed"] = panel.name in fixed
+        panels.append(row)
+    score = float(np.mean([row["mbb_adjusted"] for row in panels if row["fixed"]]))
+    return {"score": score, "panels": panels, "decks": decks, "greedy": greedy, "seconds": time.time() - started,
+            "format": f"duplicate {SESSION_HANDS}-hand sessions on official views"}
 
 
 def format_table(report: dict) -> str:
@@ -191,7 +339,7 @@ def main(argv: list[str] | None = None) -> dict:
     payload = load(args.checkpoint)
     meta = payload["meta"]
     cfg = TrainConfig.from_dict(meta["config"])
-    model_config = ModelConfig(**meta["model_config"])
+    model_config = model_config_from_dict(meta["model_config"])
     snapshots = dict(item.split("=", 1) for item in args.snapshot)
     report = evaluate_weights(cfg, model_config, payload["learner"]["model"], snapshots, args.decks, args.seed, args.greedy)
     print(format_table(report))

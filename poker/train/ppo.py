@@ -19,6 +19,19 @@ Objective per minibatch (all terms averaged over decisions):
 Values and magnet log-probabilities are recomputed by the learner on the whole
 batch before the epochs start, so GAE uses the current critic rather than the
 actor's stale copy.
+
+cash-rnn (`arch` "rnn", DESIGN_cash_rnn_distill.md) adds, on the same loop:
+
+- per-decision street chip-flow rewards (`selfplay_rnn.py`), and GAE whose
+  lambda across a street boundary is `street_lambda` (0: a street's last
+  decision bootstraps from the critic at the seat's next decision instead of
+  taking later streets' realized results)
+- advantages normalized per street when `street_adv_norm` is set
+- on decisions from teacher-level phases, `distill_coef * KL(teacher || pi)`
+  with the frozen cash-nn v1 teacher's policy renormalized on the learner's
+  legal mask, and `teacher_value_coef * huber(V, V_teacher)` with the
+  teacher's value moved to the learner's return-to-go units. The teacher runs
+  once per batch in the prepass, on the v1 inputs the actors stored.
 """
 
 from __future__ import annotations
@@ -31,15 +44,22 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from poker.train.config import TrainConfig, lerp
+from poker.train.config import TrainConfig, lerp, ramp
 from poker.train.model import ModelConfig, build_model
 
 DATA_KEYS = ("scalars", "hand_class", "tokens", "token_mask", "legal", "action", "logp", "version", "reward", "last")
+RNN_DATA_KEYS = ("scalars", "hand_class", "street", "tokens", "token_mask", "legal", "action", "logp", "version",
+                 "reward", "last", "cut", "invested", "teacher")
+TEACHER_KEYS = ("t_scalars", "t_hand_class", "t_tokens", "t_token_mask", "t_legal")
 
 
-def assemble(chunks: list[dict], current_version: int, max_lag: int) -> tuple[dict, dict]:
-    """Concatenate actor chunks and drop episodes that are too far behind the learner."""
-    arrays = {key: np.concatenate([chunk[key] for chunk in chunks]) for key in DATA_KEYS}
+def assemble(chunks: list[dict], current_version: int, max_lag: int, keys: tuple = DATA_KEYS) -> tuple[dict, dict]:
+    """Concatenate actor chunks and drop episodes that are too far behind the learner.
+
+    With `teacher` among `keys`, the teacher arrays (`t_*`, one row per `teacher` row,
+    in row order) are concatenated and filtered the same way.
+    """
+    arrays = {key: np.concatenate([chunk[key] for chunk in chunks]) for key in keys}
     total = arrays["action"].shape[0]
     last = arrays["last"]
     starts = np.flatnonzero(np.concatenate([[True], last[:-1]]))
@@ -55,11 +75,23 @@ def assemble(chunks: list[dict], current_version: int, max_lag: int) -> tuple[di
         "dropped_episodes": int((~keep_episode).sum()),
         "mean_lag": float(np.mean(current_version - arrays["version"])) if total else 0.0,
     }
+    if "teacher" in arrays:
+        parts = [chunk for chunk in chunks if chunk.get("t_legal") is not None]
+        if parts:
+            teacher_keep = keep[arrays["teacher"]]
+            for key in TEACHER_KEYS:
+                data[key] = np.concatenate([chunk[key] for chunk in parts])[teacher_keep]
+        info["teacher_steps"] = int(data["teacher"].sum())
     return data, info
 
 
-def gae(values: np.ndarray, rewards: np.ndarray, last: np.ndarray, lam: float) -> tuple[np.ndarray, np.ndarray]:
-    """GAE(lambda), gamma = 1, for contiguous episodes. `last` marks each episode's final step."""
+def gae(values: np.ndarray, rewards: np.ndarray, last: np.ndarray, lam) -> tuple[np.ndarray, np.ndarray]:
+    """GAE(lambda), gamma = 1, for contiguous episodes. `last` marks each episode's final step.
+
+    `lam` is one lambda or one per step; step t's entry scales the advantage carried
+    back from step t + 1.
+    """
+    lam = np.broadcast_to(np.asarray(lam, dtype=np.float64), values.shape)
     total = values.shape[0]
     next_values = np.concatenate([values[1:], [0.0]]).astype(np.float64)
     next_values[last] = 0.0
@@ -72,7 +104,7 @@ def gae(values: np.ndarray, rewards: np.ndarray, last: np.ndarray, lam: float) -
     advantages[finals] = deltas[finals]
     for distance in range(1, int(from_end.max(initial=0)) + 1):
         index = np.flatnonzero(from_end == distance)
-        advantages[index] = deltas[index] + lam * advantages[index + 1]
+        advantages[index] = deltas[index] + lam[index] * advantages[index + 1]
     returns = advantages + values
     return advantages.astype(np.float32), returns.astype(np.float32)
 
@@ -84,17 +116,25 @@ def schedule(cfg: TrainConfig, progress: float) -> dict:
     else:
         span = (progress - cfg.warmup_fraction) / max(1.0 - cfg.warmup_fraction, 1e-9)
         lr = cfg.lr_final + 0.5 * (cfg.lr - cfg.lr_final) * (1.0 + math.cos(math.pi * min(span, 1.0)))
-    return {
+    coefs = {
         "lr": lr,
         "entropy_coef": lerp(cfg.entropy_start, cfg.entropy_end, progress),
         "magnet_coef": lerp(cfg.magnet_start, cfg.magnet_end, progress),
     }
+    if cfg.arch == "rnn":
+        coefs["distill_coef"] = ramp(cfg.distill_start, cfg.distill_end, cfg.distill_until, progress)
+        coefs["teacher_value_coef"] = ramp(cfg.teacher_value_start, cfg.teacher_value_end, cfg.teacher_value_until,
+                                           progress)
+    return coefs
 
 
 class PPOLearner:
-    def __init__(self, cfg: TrainConfig, model_config: ModelConfig, device: torch.device) -> None:
+    def __init__(self, cfg: TrainConfig, model_config: ModelConfig, device: torch.device, teacher=None) -> None:
         self.cfg = cfg
         self.device = device
+        self.arch = getattr(model_config, "arch", "mlp")
+        self.inputs = RNN_NET_INPUTS if self.arch == "rnn" else NET_INPUTS
+        self.teacher = teacher.to(device) if teacher is not None else None
         self.model = build_model(model_config).to(device)
         self.magnet = build_model(model_config).to(device)
         self.magnet.load_state_dict(self.model.state_dict())
@@ -151,21 +191,71 @@ class PPOLearner:
             magnet_logp[index] = torch.log_softmax(magnet_logits.float(), dim=-1)
         return values, magnet_logp
 
+    @torch.no_grad()
+    def _teacher_prepass(self, data: dict) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor] | None:
+        """Row -> teacher position (-1 off teacher rows), teacher log-probs on the learner's
+        legal mask, and the teacher's value in return-to-go units, for every teacher row."""
+        if self.teacher is None or "t_legal" not in data or not data["teacher"].any():
+            return None
+        from poker.train.selfplay_rnn import reward_unit
+
+        rows = np.flatnonzero(data["teacher"])
+        position = np.full(data["teacher"].shape[0], -1, dtype=np.int64)
+        position[rows] = np.arange(rows.size)
+        student_legal = torch.as_tensor(data["legal"][rows], device=self.device).bool()
+        logp = torch.zeros(rows.size, student_legal.shape[1], device=self.device)
+        target = torch.zeros(rows.size, device=self.device)
+        unit = reward_unit(self.cfg, self.cfg.teacher_blinds[1])
+        invested = torch.as_tensor(data["invested"][rows], device=self.device).float()
+        step = self.cfg.minibatch
+        for start in range(0, rows.size, step):
+            index = slice(start, min(start + step, rows.size))
+            inputs = {
+                "scalars": torch.as_tensor(data["t_scalars"][index], device=self.device).float(),
+                "hand_class": torch.as_tensor(data["t_hand_class"][index], device=self.device).long(),
+                "tokens": torch.as_tensor(data["t_tokens"][index], device=self.device).float(),
+                "token_mask": torch.as_tensor(data["t_token_mask"][index], device=self.device).bool(),
+                "legal": torch.as_tensor(data["t_legal"][index], device=self.device).bool(),
+            }
+            with self.autocast():
+                logits, value = self.teacher(**inputs)
+            logits = torch.where(student_legal[index], logits.float(), torch.full_like(logits.float(), -1e9))
+            logp[index] = torch.log_softmax(logits, dim=-1)
+            target[index] = value.float() * STACK_CHIPS / unit + invested[index]
+        return torch.as_tensor(position, device=self.device), logp, target
+
+    def _normalize(self, advantages: np.ndarray, data: dict) -> tuple[np.ndarray, float, float]:
+        adv_mean, adv_std = float(advantages.mean()), float(advantages.std() + 1e-8)
+        if not (self.cfg.street_adv_norm and "street" in data):
+            return (advantages - adv_mean) / adv_std, adv_mean, adv_std
+        out = np.zeros_like(advantages)
+        for street in np.unique(data["street"]):
+            mask = data["street"] == street
+            part = advantages[mask]
+            out[mask] = (part - part.mean()) / (part.std() + 1e-8)
+        return out, adv_mean, adv_std
+
     def update(self, data: dict, progress: float) -> dict:
         started = time.time()
         coefs = schedule(self.cfg, progress)
         for group in self.optimizer.param_groups:
             group["lr"] = coefs["lr"]
         total = data["action"].shape[0]
-        resident = resident_inputs(data, self.device)
+        resident = resident_inputs(data, self.device, self.inputs)
         values, magnet_logp = self._prepass(resident)
-        advantages, returns = gae(values, data["reward"], data["last"], self.cfg.gae_lambda)
-        adv_mean, adv_std = float(advantages.mean()), float(advantages.std() + 1e-8)
-        norm_adv = torch.as_tensor((advantages - adv_mean) / adv_std, device=self.device)
+        lam = self.cfg.gae_lambda
+        if "cut" in data and self.cfg.street_lambda >= 0:
+            lam = np.where(data["cut"], self.cfg.street_lambda, self.cfg.gae_lambda)
+        advantages, returns = gae(values, data["reward"], data["last"], lam)
+        normalized, adv_mean, adv_std = self._normalize(advantages, data)
+        norm_adv = torch.as_tensor(normalized, device=self.device)
         returns_t = torch.as_tensor(returns, device=self.device)
         actions_t = torch.as_tensor(data["action"].astype(np.int64), device=self.device)
         old_logp_t = torch.as_tensor(data["logp"], device=self.device)
+        taught = self._teacher_prepass(data)
         sums = {key: 0.0 for key in ("policy_loss", "value_loss", "entropy", "magnet_kl", "approx_kl", "clip_frac", "grad_norm")}
+        if self.arch == "rnn":
+            sums.update(distill_kl=0.0, teacher_value_loss=0.0)
         steps = 0
         self.model.train()
         generator = torch.Generator().manual_seed(int(time.time() * 1000) % (2**31))
@@ -198,6 +288,19 @@ class PPOLearner:
                     - coefs["entropy_coef"] * entropy
                     + coefs["magnet_coef"] * magnet_kl
                 )
+                if taught is not None:
+                    where = taught[0][index_t]
+                    hit = where >= 0
+                    if bool(hit.any()):
+                        rows = where[hit]
+                        teacher_logp = taught[1][rows]
+                        distill_kl = torch.where(
+                            legal[hit], teacher_logp.exp() * (teacher_logp - log_probs[hit]), torch.zeros_like(teacher_logp)
+                        ).sum(dim=1).mean()
+                        teacher_value_loss = F.huber_loss(value.float()[hit], taught[2][rows], delta=self.cfg.huber_delta)
+                        loss = loss + coefs["distill_coef"] * distill_kl + coefs["teacher_value_coef"] * teacher_value_loss
+                        sums["distill_kl"] += distill_kl.item()
+                        sums["teacher_value_loss"] += teacher_value_loss.item()
                 self.optimizer.zero_grad(set_to_none=True)
                 loss.backward()
                 grad_norm = torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.cfg.max_grad_norm)
@@ -233,21 +336,26 @@ class PPOLearner:
 
 
 NET_INPUTS = ("scalars", "hand_class", "tokens", "token_mask", "legal")
+RNN_NET_INPUTS = ("scalars", "hand_class", "street", "tokens", "token_mask", "legal")
+STACK_CHIPS = 10000.0  # the v1 teacher's value unit (terminal chips / STACK)
 
 
-def resident_inputs(data: dict, device: torch.device) -> dict:
+def resident_inputs(data: dict, device: torch.device, keys: tuple = NET_INPUTS) -> dict:
     """The whole batch on the learner device; float16 features stay float16 until a minibatch is taken."""
-    return {key: torch.as_tensor(data[key]).to(device) for key in NET_INPUTS}
+    return {key: torch.as_tensor(data[key]).to(device) for key in keys}
 
 
 def _take(resident: dict, index: torch.Tensor | slice) -> dict:
-    return {
+    out = {
         "scalars": resident["scalars"][index].float(),
         "hand_class": resident["hand_class"][index].long(),
         "tokens": resident["tokens"][index].float(),
         "token_mask": resident["token_mask"][index].bool(),
         "legal": resident["legal"][index].bool(),
     }
+    if "street" in resident:
+        out["street"] = resident["street"][index].long()
+    return out
 
 
 def gpu_memory_probe(learner: PPOLearner, scalar_dim: int, token_shape: tuple[int, int], num_actions: int) -> float:
@@ -265,7 +373,21 @@ def gpu_memory_probe(learner: PPOLearner, scalar_dim: int, token_shape: tuple[in
         "token_mask": torch.ones(rows, token_shape[0], dtype=torch.bool, device=device),
         "legal": torch.ones(rows, num_actions, dtype=torch.bool, device=device),
     }
+    if learner.arch == "rnn":
+        resident["street"] = torch.randint(0, 4, (rows,), device=device)
     magnet_logp = torch.zeros(rows, num_actions, device=device)
+    if learner.teacher is not None:
+        from poker.train.features import MAX_TOKENS, SCALAR_DIM, TOKEN_DIM
+
+        count = min(learner.cfg.minibatch, rows)
+        with torch.no_grad(), learner.autocast():
+            learner.teacher(
+                scalars=torch.rand(count, SCALAR_DIM, device=device),
+                hand_class=torch.randint(0, 169, (count,), device=device),
+                tokens=torch.rand(count, MAX_TOKENS, TOKEN_DIM, device=device),
+                token_mask=torch.ones(count, MAX_TOKENS, dtype=torch.bool, device=device),
+                legal=torch.ones(count, num_actions, dtype=torch.bool, device=device),
+            )
     inputs = _take(resident, torch.arange(min(learner.cfg.minibatch, rows), device=device))
     learner.model.train()
     with learner.autocast():
