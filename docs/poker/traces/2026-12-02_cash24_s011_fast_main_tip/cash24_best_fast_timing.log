@@ -1,0 +1,31 @@
+file=/workspace/poker-cash24-export-inspect/cash24_best_fast.js
+file_bytes=3635222
+quickjs_package=pip quickjs==1.19.4 (CONFIG_VERSION 2021-03-27 inside the package build)
+memory_limit_bytes=134217728
+PLATFORM_QUICKJS_FACTOR=3.2 from tank/scripted/engine/constants.py at 1bfb3de1
+init_cap_s=2.0 act_cap_s=0.2
+opening_view=6-max preflop UTG, button=0, blinds posted, hole As Kd, legal fold/call/raise/allin
+init timing uses time.process_time() around ctx.eval(full script), same as poker.train.test_export._eval
+run1: init_process=0.738661s (738.66 ms) init_wall=0.738710s init_x3.2=2.363716s vs_init_cap_2.0s=OVER
+run1: act_process=0.163251s (163.25 ms) act_wall=0.163252s act_js_Date_ms=163 act_x3.2=0.522403s (522.40 ms) vs_act_cap_0.2s=OVER
+run1: typeof_act=function ready=True CN_ERR=None probe_ready=True threw=None action={'type': 'call'}
+run2: init_process=0.711112s (711.11 ms) init_wall=0.711130s init_x3.2=2.275559s vs_init_cap_2.0s=OVER
+run2: act_process=0.164221s (164.22 ms) act_wall=0.164239s act_js_Date_ms=164 act_x3.2=0.525507s (525.51 ms) vs_act_cap_0.2s=OVER
+run2: typeof_act=function ready=True CN_ERR=None probe_ready=True threw=None action={'type': 'call'}
+run3: init_process=0.722015s (722.02 ms) init_wall=0.722028s init_x3.2=2.310448s vs_init_cap_2.0s=OVER
+run3: act_process=0.163974s (163.97 ms) act_wall=0.164006s act_js_Date_ms=164 act_x3.2=0.524717s (524.72 ms) vs_act_cap_0.2s=OVER
+run3: typeof_act=function ready=True CN_ERR=None probe_ready=True threw=None action={'type': 'raise', 'to': 725}
+
+===== same-box comparison (pip quickjs 1.19.4, this box, after the primary 3 runs above) =====
+CPU: Intel(R) Xeon(R) Processor, 8 cores, loadavg 0.33 0.62 0.67
+These old-file numbers are comparison only. Required timing is the new file above.
+OLD cash24_best.js (rejected sha 730b8586..., 3633257 bytes):
+  run1 init_process=1.280940s (1280.94 ms) init_x3.2=4.099007s act_process=0.161408s (161.41 ms) act_x3.2=0.516504s action=call
+  run2 init_process=1.218230s (1218.23 ms) init_x3.2=3.898335s act_process=0.160704s (160.70 ms) act_x3.2=0.514253s action=call
+  run3 init_process=1.242472s (1242.47 ms) init_x3.2=3.975909s act_process=0.162652s (162.65 ms) act_x3.2=0.520487s action=call
+NEW cash24_best_fast.js (repeat in the same process):
+  run1 init_process=0.717254s (717.25 ms) init_x3.2=2.295213s act_process=0.159737s (159.74 ms) act_x3.2=0.511158s action=call
+  run2 init_process=0.747592s (747.59 ms) init_x3.2=2.392293s act_process=0.158557s (158.56 ms) act_x3.2=0.507383s action=call
+  run3 init_process=0.699144s (699.14 ms) init_x3.2=2.237262s act_process=0.155472s (155.47 ms) act_x3.2=0.497510s action=call
+On this box the new loader is faster at init than the rejected file; act is unchanged (as expected).
+This box is slower than the host that reported 0.63s (old) / 0.41s (new) init and ~75ms act: old init here is ~1.22-1.28s and act ~160ms, about 2x those figures.
