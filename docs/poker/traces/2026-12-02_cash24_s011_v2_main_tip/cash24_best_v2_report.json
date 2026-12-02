@@ -1,0 +1,144 @@
+{
+  "out": "/workspace/poker-cash24-export-inspect/cash24_best_v2.js",
+  "bytes": 3410308,
+  "kib": 3330.4,
+  "cap_kib": 4096,
+  "weights": "int8",
+  "policy": "sample",
+  "sha256": "71cb483c54453fe5206a8f54badf5accd38b1edf53934539fe721a8014e114b5",
+  "source": {
+    "file": "best.pt",
+    "kind": "checkpoint",
+    "config_from": "checkpoint meta",
+    "preset": "full24h",
+    "parameters": 2548186,
+    "weights_sha256": "729309bd0fb4c2feea8a4e005199b148b65cf128c583610045b8f463d07c0a0f",
+    "updates": 1097,
+    "version": 1097,
+    "hands": 18635077,
+    "decisions": 145647981,
+    "elapsed_hours": 11.0006,
+    "best_eval": {
+      "name": "s011",
+      "score": 4989.303
+    }
+  },
+  "check": {
+    "views": 1000,
+    "seats": {
+      "4": 157,
+      "5": 258,
+      "6": 585
+    },
+    "streets": {
+      "preflop": 400,
+      "flop": 233,
+      "turn": 216,
+      "river": 151
+    },
+    "long_histories": 12,
+    "feature_mismatches": 0,
+    "feature_max_abs": 0.0,
+    "js_errors": 0,
+    "port_logit_max_rel": 1.6852653520172007e-14,
+    "port_prob_max_abs": 5.218048215738236e-15,
+    "logit_max_abs": 5.896857990350668e-06,
+    "logit_max_rel": 3.5389872435898084e-06,
+    "prob_max_abs": 1.2707330127037508e-06,
+    "greedy_mismatches": 0,
+    "greedy_near_ties": 0,
+    "sampled_mismatches": 0,
+    "sampled_near_boundary": 0,
+    "action_mismatches": 0,
+    "illegal_actions": 0,
+    "act_ms_mean": 4.068864326,
+    "act_ms_max": 12.554813,
+    "load_ms": 86.211072,
+    "tolerances": {
+      "features": "exact float16",
+      "port_float64": 1e-09,
+      "float32_logit_rel": 0.0001,
+      "float32_prob_abs": 0.0001
+    },
+    "drift_vs_float32": {
+      "logit_max_abs": 0.22923755645751953,
+      "prob_max_abs": 0.043103904765971035,
+      "tv_mean": 0.0017794008499214904,
+      "tv_max": 0.04310390476597099,
+      "greedy_agreement": 1.0
+    },
+    "failures": [],
+    "pass": true
+  },
+  "init": {
+    "engine": "pip quickjs 1.19.4, this machine (not agx.cool)",
+    "heap_limit_bytes": 134217728,
+    "memory_used_bytes": 15594612,
+    "init_s": [
+      0.2880450109999999,
+      0.28951496499999996,
+      0.27956190999999997,
+      0.3409716060000001,
+      0.26695573199999956
+    ],
+    "init_s_median": 0.2880450109999999,
+    "reference_s": [
+      0.811744435,
+      0.8524712239999999,
+      0.755459267,
+      0.8769340159999999,
+      0.7393293850000004
+    ],
+    "reference_s_median": 0.811744435,
+    "init_ratio": 0.35484691804508633,
+    "init_ratio_max": 0.5,
+    "init_projected_s": {
+      "x3.2": 0.9217440351999997,
+      "x4.8": 1.3826160527999996,
+      "x6": 1.7282700659999994
+    },
+    "seats": 6,
+    "seats_loaded": 6,
+    "seats_results": [
+      "loaded",
+      "loaded",
+      "loaded",
+      "loaded",
+      "loaded",
+      "loaded"
+    ],
+    "seats_cpu_s": 1.952683186999999,
+    "time_limit_s": 2.0,
+    "act": [
+      {
+        "view": "opening 6-max preflop",
+        "s": 0.17889979100000009,
+        "action": {
+          "type": "call"
+        },
+        "legal": true
+      },
+      {
+        "view": "flop, 21 actions",
+        "s": 0.3082890160000007,
+        "action": {
+          "type": "allin"
+        },
+        "legal": true
+      },
+      {
+        "view": "river, 35 actions",
+        "s": 0.38167721499999985,
+        "action": {
+          "type": "allin"
+        },
+        "legal": true
+      }
+    ],
+    "act_s_max": 0.38167721499999985,
+    "act_projected_s": 1.2213670879999996,
+    "act_cap_s": 0.2,
+    "failures": [],
+    "pass": true
+  }
+}

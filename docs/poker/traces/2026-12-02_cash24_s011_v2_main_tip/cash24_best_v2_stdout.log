@@ -1,0 +1,14 @@
+START 2026-12-02T20:00:24+08:00
+python: 3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]
+torch: 2.15.0+cpu
+node: v24.22.1
+exporter SHA: export_js.py= export_runtime.js= export_init_reference.js=
+source commit: d2e7ba55eeaeef7705c14bdd1e6c418b9de9df9f
+command: python -m poker.train.export_js --ckpt /workspace/poker-cash24-export-inspect/best.pt --out /workspace/poker-cash24-export-inspect/cash24_best_v2.js --report /workspace/poker-cash24-export-inspect/cash24_best_v2_report.json
+wrote /workspace/poker-cash24-export-inspect/cash24_best_v2.js (3330 KiB of the 4096 KiB AGX source cap; weights int8; policy sample; sha256 71cb483c54453fe5) from best.pt (checkpoint, 2548186 parameters, config from checkpoint meta)
+check over 1000 poker.sim views (12 with > 32 actions): float16 inputs 0 mismatches; vs PyTorch float64 legal-logit max rel 1.69e-14, prob max abs 5.22e-15 (tol 1e-09); vs PyTorch float32 legal-logit max abs 5.90e-06 (rel 3.54e-06, tol 0.0001), prob max abs 1.27e-06 (tol 0.0001); greedy mismatches 0 (near ties 0), sampled mismatches 0 (near boundary 0), decode mismatches 0, illegal 0, JS act mean 4.07 ms worst 12.55 ms, load 86 ms
+drift of the stored weights from the float32 checkpoint: logit max abs 0.229, prob max abs 0.0431, TV mean 0.00178 max 0.0431, greedy agreement 1.0000
+init check (pip quickjs 1.19.4, this machine (not agx.cool)): load median 288 ms CPU, 0.35 of the 812 ms load that failed admission (gate 0.5); x3.2 = 0.92s, x4.8 = 1.38s, x6 = 1.73s; heap 14.9 MiB
+6/6 contexts loading at once under set_time_limit(2) finished (1.95s process CPU; reported, not gated)
+act CPU: opening 6-max preflop 179 ms {'type': 'call'}; flop, 21 actions 308 ms {'type': 'allin'}; river, 35 actions 382 ms {'type': 'allin'}; worst x3.2 = 1.22s (over the 0.2s per-action cap; not gated)
+EXIT 0  END 2026-12-02T20:00:48+08:00
