@@ -19,7 +19,16 @@ Before this copy, `poker/runscript.js` on git main `bf7f57c370a27b06306fcccabb8b
 
 ## Platform
 
-The notes field sent to agx.cool is this receipt PR's number and nothing else. `scripts/submit.sh` was not used, because its notes include a git SHA. The platform version, `code_hash`, request id, created time, and effective round are recorded in `tip.json` after confirm, on this same unmerged branch.
+The notes field sent to agx.cool is `250` and nothing else. `scripts/submit.sh` was not used, because its notes include a git SHA.
+
+Admission did not pass. No confirming POST was sent. No official version was created. Live MAIN poker stayed version **11**.
+
+- POST 202 `admission_checking`, `x-request-id` `54bc52b139194bdd8faea00daf11c21e`, `request_id` `bae5137d-1cb4-5c3f-a026-a51f626263c4`, `source_sha256` `730b85861181ceed6ea05fc2d33e1f6fbc133e0c73c956ac8a7bfbb2e7e83750`
+- status still `checking`, `x-request-id` `2209298b57514de89a9f6f2f99c45407`
+- status `rejected`, `x-request-id` `f522d05aec3a4513af7a79aeeaf23243`. Detail: run 0, kind `init_failed`, seed 0, step 0. Message: "The competition strategy failed initialization." A later read of the same status URL (`x-request-id` `69919d8ddf2841e3862eaa5e9e727f35`) returned the same rejection.
+- After that rejection, `GET /me/competitions` (`x-request-id` `64d689d562254d18865d837a3a088989`) still shows poker version **11**, `code_hash` `94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8`, created `2026-11-13T05:15:22.159709+00:00`. Rank 306, rating 1001.89, games 7016. The in-flight round `a91e050d-63c2-4fed-b45e-6402a0dfcbaf` (job `8bcf613b-70cb-4f50-b0ab-1b28a082fbe2`, window `2026-12-02T09:50:00+00:00` to `2026-12-02T10:00:00+00:00`) stayed on version 11. There is no new effective round and no new created time, because confirm did not run.
+
+In this environment, Node loaded the same bytes in 64 ms, `ready_` was true, and `loadError_` was null. That local load is not the platform admission check. The platform check is the one that rejected initialization. The file was not edited after that rejection. TEST was not tried.
 
 ## What the evidence is
 

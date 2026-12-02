@@ -2,6 +2,12 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-12-02 — cash-nn s011 MAIN post rejected at admission (no version)
+
+- **Why:** Jacky, 17:45:15 HKT Asia/Hong_Kong on 2 Dec 2026, after the Expert held the tip: tip the best snapshot now, and pull official traces at 08:00 HKT on 3 Dec 2026. The Expert had already said there is no official-trace comparison, no live v11 comparison, no Nash claim, and that the station panel inflates the self-play composite. s011 (+4,989 on 1,000 decks; report score 4989.303) was the file. `final.pt` (+4,093 mbb/hand on 4,000 decks, as reported) was not posted.
+- **What changed:** `poker/runscript.js` on this unmerged branch is the byte copy of `cash24_best.js`, sha256 `730b85861181ceed6ea05fc2d33e1f6fbc133e0c73c956ac8a7bfbb2e7e83750`, 3,633,257 bytes. Git main before the copy was the old v10 file `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc`, 1,184,992 bytes, which is not live v11. `tank/runscript.js` was not edited. No G1, G2, or G3 bar was edited.
+- **Data-driven results:** MAIN key only. Notes `250`. POST 202 `admission_checking` (`x-request-id` `54bc52b139194bdd8faea00daf11c21e`, `request_id` `bae5137d-1cb4-5c3f-a026-a51f626263c4`, `source_sha256` `730b85861181ceed6ea05fc2d33e1f6fbc133e0c73c956ac8a7bfbb2e7e83750`). Status `rejected` (`x-request-id` `f522d05aec3a4513af7a79aeeaf23243`): `init_failed`, run 0, seed 0, step 0, "The competition strategy failed initialization." Confirm was not sent. `GET /me/competitions` after the rejection (`x-request-id` `64d689d562254d18865d837a3a088989`) still shows poker version **11**, `code_hash` `94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8`, created `2026-11-13T05:15:22.159709+00:00`. No new version, no new created time, no new effective round. The 1000-view exporter check passed and is not a G1/G2/G3 official-window pass. No proven improvement versus live MAIN v11 is claimed. No Nash equilibrium is claimed. Detail: `docs/poker/traces/2026-12-02_cash24_s011_main_tip/`.
+
 ### 2026-11-13 08:00 HKT — read-only snapshot (no tip)
 
 - **Why:** This cycle watches MAIN v10. It does not train, merge, or post poker. Autonomy for a new poker tip stays gated until an initial v11 is verifiably live on MAIN. v11 is not live. A draft or TEST-only v11 is not activation.

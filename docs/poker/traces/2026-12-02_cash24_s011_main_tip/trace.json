@@ -13,7 +13,10 @@
   "exporter_tree_not_used_as_base": {
     "pr": 247,
     "sha": "8cecec3f9858eb460863b033b5208c47d077d015",
-    "stacked_on": [244, 243],
+    "stacked_on": [
+      244,
+      243
+    ],
     "note": "The exporter that wrote cash24_best.js is that unmerged tree. This receipt branch does not start from it."
   },
   "authority": {
@@ -84,5 +87,21 @@
     "bytes": 1184992,
     "note": "The file on git main at the starting commit. It is the old v10 bytes. It is not the live MAIN v11 source."
   },
-  "official_post": null
+  "official_post": {
+    "posted": true,
+    "account": "MAIN",
+    "notes": "250",
+    "admission": "rejected",
+    "kind": "init_failed",
+    "request_id": "bae5137d-1cb4-5c3f-a026-a51f626263c4",
+    "confirm_sent": false,
+    "official_version": null,
+    "still_live_version": 11,
+    "still_live_code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+    "tip": "docs/poker/traces/2026-12-02_cash24_s011_main_tip/tip.json"
+  },
+  "pr": "https://github.com/jacky-wong9273/agx-cool/pull/250",
+  "pr_number": 250,
+  "copy_commit": "3ae365f033a7d01fcc56673038013d1bd2ba5217",
+  "notes": "250"
 }

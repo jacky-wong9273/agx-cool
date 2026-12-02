@@ -34,3 +34,7 @@ The 1000-view Node versus PyTorch check in `cash24_best_report.json` passed: 0 f
 The export comment at the top of the file still says "Not a tip" and "No Nash-equilibrium or exploitability claim." The bytes were not edited to change that comment.
 
 The exporter lives on unmerged PR #247 (head `8cecec3f9858eb460863b033b5208c47d077d015`, stacked on #244 / #243). This receipt is the JS file and these docs. The branch starts from git main `bf7f57c370a27b06306fcccabb8b688919493db5`. It does not start from #247, #244, #243, or any other open branch.
+
+## What the platform returned
+
+The MAIN post of these exact bytes was rejected at admission. Status `init_failed` at run 0, seed 0, step 0: "The competition strategy failed initialization." No confirm was sent. Official MAIN poker stayed version 11, `code_hash` `94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8`. There is no new official version number. The export was not changed to chase that check, and the G1, G2, and G3 bars were not touched.

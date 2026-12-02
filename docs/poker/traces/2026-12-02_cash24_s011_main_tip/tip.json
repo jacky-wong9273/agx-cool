@@ -11,8 +11,8 @@
   "tool": "direct POST /api/v1/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/submissions",
   "tool_note": "scripts/submit.sh was not used. Its default notes include a git SHA. The posted notes are the receipt PR number only.",
   "competition_id": "b70f410e-2e0b-5136-8883-2e81f340cb7e",
-  "notes": null,
-  "pr_number": null,
+  "notes": "250",
+  "pr_number": 250,
   "pr_merged": false,
   "base": "bf7f57c370a27b06306fcccabb8b688919493db5",
   "branch_started_from_open_prs": false,
@@ -57,5 +57,74 @@
     "next_round_start_at": "2026-12-02T10:00:00+00:00",
     "next_round_end_at": "2026-12-02T10:10:00+00:00"
   },
-  "submission": null
+  "submission": {
+    "post": {
+      "http": 202,
+      "code": "admission_checking",
+      "x_request_id": "54bc52b139194bdd8faea00daf11c21e",
+      "request_id": "bae5137d-1cb4-5c3f-a026-a51f626263c4",
+      "source_sha256": "730b85861181ceed6ea05fc2d33e1f6fbc133e0c73c956ac8a7bfbb2e7e83750",
+      "status_url": "/api/v1/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/submission-check?source_sha256=730b85861181ceed6ea05fc2d33e1f6fbc133e0c73c956ac8a7bfbb2e7e83750",
+      "retry_after": 3,
+      "notes": "250"
+    },
+    "status_poll": [
+      {
+        "http": 200,
+        "x_request_id": "2209298b57514de89a9f6f2f99c45407",
+        "status": "checking"
+      },
+      {
+        "http": 200,
+        "x_request_id": "f522d05aec3a4513af7a79aeeaf23243",
+        "status": "rejected",
+        "detail": {
+          "run": 0,
+          "kind": "init_failed",
+          "seed": 0,
+          "step": 0,
+          "message_en": "The competition strategy failed initialization.",
+          "message_zh": "\u53c2\u8d5b\u7b56\u7565\u672a\u901a\u8fc7\u521d\u59cb\u5316\u68c0\u67e5\u3002"
+        }
+      },
+      {
+        "http": 200,
+        "x_request_id": "69919d8ddf2841e3862eaa5e9e727f35",
+        "status": "rejected",
+        "note": "Later read of the same status URL. Same init_failed detail."
+      }
+    ],
+    "confirm": null,
+    "confirm_note": "Not sent. Admission status was rejected, so there is no official version, no confirm code_hash, no created time, and no effective or target round for a new version.",
+    "local_node_load": {
+      "require_ms": 64,
+      "ready": true,
+      "load_error": null,
+      "note": "Node in this environment loaded the same bytes. That is not the platform admission check, which rejected initialization."
+    },
+    "me_after_rejection": {
+      "http": 200,
+      "x_request_id": "64d689d562254d18865d837a3a088989",
+      "poker_version": 11,
+      "poker_code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+      "poker_created_at": "2026-11-13T05:15:22.159709+00:00",
+      "poker_rank": 306,
+      "poker_rating": 1001.89,
+      "poker_games": 7016,
+      "in_flight_round": {
+        "round_id": "a91e050d-63c2-4fed-b45e-6402a0dfcbaf",
+        "round_start_at": "2026-12-02T09:50:00+00:00",
+        "round_end_at": "2026-12-02T10:00:00+00:00",
+        "job_id": "8bcf613b-70cb-4f50-b0ab-1b28a082fbe2",
+        "assigned_version": 11,
+        "assigned_code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8"
+      },
+      "tank_version": 13,
+      "tank_note": "Unchanged by this tip. tank/runscript.js was not edited and tank was not posted."
+    }
+  },
+  "pr": "https://github.com/jacky-wong9273/agx-cool/pull/250",
+  "copy_commit": "3ae365f033a7d01fcc56673038013d1bd2ba5217",
+  "official_version": null,
+  "confirm_sent": false
 }
