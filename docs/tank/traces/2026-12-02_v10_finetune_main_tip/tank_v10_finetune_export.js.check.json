@@ -1,0 +1,80 @@
+{
+ "kind": "tank v10 export check",
+ "version": "tank-v10.0",
+ "file": "tank_v10_finetune_export.js",
+ "bytes": 487860,
+ "sha256": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+ "weights_sha256": "582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a",
+ "trained_decisions": 2000194298,
+ "smoke_run": false,
+ "stage": "finetune",
+ "opts": {
+  "mode": "argmax",
+  "loadout": "boost"
+ },
+ "limits": {
+  "source_bytes_platform": 4194304,
+  "source_bytes_project": 2097152,
+  "seat_cpu_s": 5.0,
+  "call_ms": 50.0,
+  "init_s": 1.0
+ },
+ "equality_checked_with": "the exported file itself",
+ "recorded": {
+  "matches": 24,
+  "observations": 10211,
+  "packet_faults": 0,
+  "exceptions_caught_by_agent": 0,
+  "forfeits": 0
+ },
+ "size": {
+  "passed": true
+ },
+ "training_front_end": {
+  "observations": 10211,
+  "equal": 10211,
+  "passed": true
+ },
+ "quickjs": {
+  "ran": true,
+  "observations": 10211,
+  "equal": 10211,
+  "throws": 0,
+  "local_ms_per_call": {
+   "mean": 0.7101,
+   "p50": 0.7079,
+   "p99": 0.9987,
+   "max": 5.0445
+  },
+  "local_init_s_max": 0.0586,
+  "includes": "JSON.parse of the observation and JSON.stringify of the packet inside QuickJS",
+  "planning_factor": 4.8,
+  "calls_assumed": 600,
+  "projected_seat_cpu_s": 2.326,
+  "projected_worst_call_ms": 24.214,
+  "projected_init_s": 0.281,
+  "passed": {
+   "equal": true,
+   "no_throws": true,
+   "seat_cpu": true,
+   "worst_call": true,
+   "init": true
+  }
+ },
+ "fault_injection": {
+  "cases": 1485,
+  "throws": 0,
+  "illegal_packets": 0,
+  "passed": true
+ },
+ "cold_start": {
+  "cases": 30,
+  "with_rivals_in_view": 26,
+  "timeouts_or_throws": 0,
+  "illegal_packets": 0,
+  "errors": [],
+  "passed": true
+ },
+ "gates_passed": true,
+ "submit": "no: nothing is submitted by this tool"
+}
