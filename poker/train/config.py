@@ -253,8 +253,6 @@ PRESETS["rnn-distill"] = TrainConfig(
     teacher_value_start=0.5,
     teacher_value_end=0.0,
     teacher_value_until=0.3,
-    entropy_start=0.01,
-    entropy_end=0.003,
 )
 PRESETS["rnn-smoke"] = replace(
     PRESETS["rnn-distill"],
