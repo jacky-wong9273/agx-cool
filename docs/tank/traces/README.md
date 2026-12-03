@@ -1,5 +1,9 @@
 # tank traces
 
+`2026-12-03_08hkt/` is official MAIN from 08:00 HKT 2 Dec through 08:00 HKT 3 Dec, collected with the MAIN key. Version 13 (`3f7fbae5…`, 171 matches, 83,145 rows, from 17:45 HKT 2 Dec) is in `jobs/` and `training/`. Version 12 (117 matches, 55,609 rows) is under `excluded/v12/`. Replays were not copied; their sha256 values are in `manifest.json`. These are v13 traces, played by the weights `582b829e…`; `docs/tank/V10_FINETUNE_PARADIGM.md` explains why they are audited, not trained on.
+
+`2026-12-03_finetune_review/` is the evidence of `docs/tank/V10_FINETUNE_PARADIGM.md`: `review.py` and its output `review.json` (the three windows, the live power, the outcome signal of the third fly, and arithmetic on the three flies), and `adv_fly.json` (the third fly as reported). It is not a match dump.
+
 `2026-12-01_08hkt/` is the fine-tune train set: official MAIN from 08:00 HKT 30 Nov through 08:00 HKT 1 Dec. Version 12 (231 matches, 109,650 rows) is in `jobs/` and `training/`. Version 11 is under `excluded/v11/` and is not trained. Checksums match the inventory, 272/272. How to fly is `docs/tank/FLY_v10_official_finetune.md`.
 
 `2026-11-30_oneshot_official_main/` is the earlier one-shot of the same version-12 tip. It stays on the branch and is not the sbatch default.
