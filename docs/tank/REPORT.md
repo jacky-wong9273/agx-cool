@@ -2,6 +2,46 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-12-03 (later) — second pass: fine-tune knobs cannot identify an update, terrain is not a weakness, and the frozen-seat continuation is next under an in-run check (research; not flown, not submitted, not tipped)
+
+- **Why:** Jacky read the paradigm review and asked three questions:
+  - why the fine-tune barely changed the actor, and whether a little more warmup, batching or weight on the official traces would help;
+  - whether to continue self-play for more decisions (four copies, freeze one, learn three);
+  - whether the actor gets weaker as terrain gets more complicated.
+
+  He skipped M0 and did not ask for M1 or M2 first.
+- **What changed (research, committed before any code):**
+  - `docs/tank/V10_FINETUNE_PARADIGM.md` Part 2, sections 9–13. Pointers were added in sections 6.5 and 7, `V10_SELFPLAY_FEASIBILITY.md` and `FLY_v10_official_finetune.md`.
+  - `traces/2026-12-03_knobs_selfplay/` (`evidence.py`, `evidence.json`, `what.md`).
+  - `traces/2026-12-03_terrain_review/`:
+    - `PREREG.md` was committed alone first (`22e770f`);
+    - `terrain.py` and the maps-only `maps.json` came next (`f63a97e`);
+    - then `terrain.json` and `explore.json`.
+- **Data-driven results:**
+  - **Knobs.**
+    - The three flies already spanned warmup (none, against one epoch), lr (3e-5, against 1e-4 with a cosine decay) and trace weight (plain, place-weighted and advantage losses; a fixed KL and a controlled one). All used minibatch 1,024.
+    - They stopped on over-fitting, the KL ceiling and a held-out plateau that peaked in the warmup epoch (`evidence.json` `flies`).
+    - A 1,024-row minibatch is already 37% of the 2,794 independent train rows (autocorrelation time 31.2).
+    - The four play readings average +0.012 place, with a one-sided lb of −0.0008. Two of the four are significantly worse; with no effect that would happen 1.4% of the time (`readings`).
+    - Every logged decision is the base's argmax, so the knobs scale the step but cannot set its sign (paradigm section 10).
+  - **More decisions.**
+    - Live MAIN v11 was the same league at iteration 2123 (576,038,551 decisions; `why.md` on `origin/cursor/tank-v10-wall-2123-main-tip-4b88`).
+    - Live, v11 placed 2.488 (se 0.185, 41 matches) and v12 2.549 (se 0.058, 348 matches). v12 − v11 = +0.061, se 0.194 (`live_scaling`).
+    - That is not better, but the comparison is too weak to show anything below about 0.48 place.
+  - **Terrain** (pre-declared; `terrain.json`).
+    - 519 of 519 official maps are `mapgen.generate(seed)`.
+    - Blocked share C has the same distribution in 4,000 Stage 2 train maps (KS p 0.976).
+    - The slope of place on z(C) is −0.0014 (se 0.046, 95% [−0.091, +0.089]); v12 +0.002, v13 −0.009.
+    - High minus low tercile: place −0.041 ± 0.117, deaths +0.042 ± 0.055, stars +0.28 ± 0.27.
+    - There are 0 `blocked_terrain` rejections in 248,404 decision rows.
+    - Stalled `go` rows rise from 6.1% to 7.5% (+0.0064 per sd, se 0.0010). Nearly all of them (9,657 of 9,693) are turn-backs (`explore.json`).
+- **Learning and next path:**
+  - No knob change and no terrain lever.
+  - Implement the continuation from `a9759ab1…`: three learning seats and one frozen seat, a critic warm-up, no KL to the start, and Gaussian critic initialisation.
+  - It stops at iteration 240 unless the frozen seat's utility has fallen by 1.645 se from its warm-up baseline (about −0.041). This replaces M2 as the gate.
+  - The bar is unchanged: 1200 seeds, `ub` < 0 against `a9759ab1…`. v13 is not proven better than v12 or the league.
+- **Traces:** `traces/2026-12-03_knobs_selfplay/`, `traces/2026-12-03_terrain_review/`. Review: `docs/tank/V10_FINETUNE_PARADIGM.md` Part 2.
+
 ### 2026-12-03 — fine-tune paradigm reviewed on the v13 traces: official traces are audited, not trained on, and the next step is measured first (not flown, not submitted, not tipped)
 
 - **Why:** Jacky said the training is not good for fine-tuning and has produced no improvements. MAIN version 13 went live at 17:41 HKT on 2 Dec with the 1200-seed bar skipped. It is export `3f7fbae5…` of `582b829e…`, the third fly's epoch 2 (`traces/2026-12-03_08hkt/manifest.json` `live_main`; `traces/2026-12-03_finetune_review/adv_fly.json`). The 2 Dec 08:00 to 3 Dec 08:00 HKT window arrived with 171 v13 matches and 117 v12 matches.

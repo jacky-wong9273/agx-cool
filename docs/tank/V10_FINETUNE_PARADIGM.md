@@ -2,6 +2,11 @@
 
 3 December 2026. Written on `cursor/tank-v10-finetune-paradigm-review-1ea0`, which starts at `71d5d7c` (the tip of PR #246). This document was committed before any trainer or evaluate change on that branch. Nothing here was trained, exported, tipped or played on the farm.
 
+**Part 2 (sections 9–13), later on 3 December 2026,** answers Jacky's follow-up on fine-tune knobs, self-play and terrain. Its answers:
+- warmup, batch size and trace weight cannot identify an update (section 10);
+- implement the frozen-seat continuation now and run it only under an in-run check that replaces M2 as a gate (section 11);
+- the terrain observation does not hold on 519 official matches (section 12).
+
 ## Answer first
 
 1. **The three flies could not have improved the actor, because the official traces hold no information about any decision other than the one the actor made.**
@@ -264,6 +269,8 @@ The exact commands are in `docs/tank/FLY_v10_official_finetune.md`.
   - If neither does, more of the same league is not expected to help. The next lever has to change what the simulator trains against, and that needs its own review.
 - **Stage 2 (only after M2 passes; not on this branch).** The continuation, judged by section 6.4.
 
+Part 2 revises this order: M0–M2 are no longer gates, and the continuation's own frozen-seat check replaces M2 (section 11.2).
+
 ### 6.6 What would make trace fine-tuning identifiable, and why it is not recommended now
 
 If MAIN played a stochastic export (`--mode sample`, or a mix of argmax and sampling) with each decision's probability logged, every alternative would have a known probability above zero. An importance-corrected or advantage-weighted update would then estimate a real improvement (Precup et al. 2000). The trainer keeps that path, and it opens only for an export registered as `sample` (section 8). It is not recommended now:
@@ -280,7 +287,7 @@ Whether to change what MAIN plays is Jacky's decision. It is recorded here as th
 - **This review settles condition 2 of `V10_SELFPLAY_FEASIBILITY.md`** ("the cheaper lever has been read first"). On argmax traces the trace lever is unidentified (section 4.1), and its play readings were not better (section 4.2).
 - **The case for continuation is stronger than for trace fine-tuning:** it is the only lever with counterfactual support.
 - **Condition 1 (Stage 2 still improving) is unmeasured, and it decides whether continuation can help.** The calibration pool is near its ceiling (1.10), so the comparison must also be read head-to-head. M2 does this with `evaluate` and the new `--field` option.
-- **Verdict.** Self-play is not implemented on this branch. Implement it after M2 passes. The implementation must then meet these requirements:
+- **Verdict (superseded by section 11).** Self-play is not implemented in Part 1. Implement it after M2 passes. The implementation must then meet these requirements:
   - the six changes in `V10_SELFPLAY_FEASIBILITY.md` ("What would have to change");
   - a weights-only load of an exported net at a curriculum boundary;
   - Gaussian initialisation (never zeros), with a documented std, for any matrix that is created fresh. Today `model.py` `Critic` zero-initialises its value head (lines 170–171), which a fresh critic would have to change;
@@ -305,6 +312,302 @@ Each item follows from a section above.
 5. **Config and sbatch.** These default to the v13 pairing (`582b829e…` on `docs/tank/traces/2026-12-03_08hkt`) and a new run directory. The sbatch reads the expected hash from the config. Its header, partition and conda lines are unchanged. A `candidate`'s `confirm` command keeps `a9759ab1…` (`runs/main1/weights/latest.bin`) as the reference when the fine-tune started from other weights, so the tip bar does not move with the start.
 
 Not implemented: a new training objective; self-play or warm-start continuation (section 7); a stochastic export (section 6.6); any change to the tip bar, the seat bars, the lr cap or `SPLIT_LOCK.json`.
+
+## Part 2. Second pass: knobs, self-play, terrain
+
+Jacky read Part 1 and asked three questions:
+- why the fine-tune barely changed the actor, and whether a little more warmup, larger batches or more weight on the official traces would help;
+- whether to continue self-play for more decisions;
+- whether the actor is weaker on more complicated terrain.
+
+He skipped M0 and did not ask for M1 or M2 first. Part 2 was committed before any trainer, evaluate or self-play code of this pass. The terrain test was pre-declared, and committed before its outcomes were read.
+
+| Short name | Path |
+|---|---|
+| `evidence.json` | `docs/tank/traces/2026-12-03_knobs_selfplay/evidence.json`, written by `evidence.py` in the same directory |
+| `PREREG.md` | `docs/tank/traces/2026-12-03_terrain_review/PREREG.md`, committed alone (`22e770f`) |
+| `maps.json` | same directory; maps only, committed with `terrain.py` (`f63a97e`) before any outcome was read |
+| `terrain.json` | same directory; the pre-declared analysis, with one record per match in `matches_table` |
+| `explore.json` | same directory; follow-ups that were not pre-declared |
+
+Line numbers in trace pointers count the metadata record as line 1, so decision row `i` (0-based) is line `i + 2`.
+
+### 9. Answers
+
+1. **Fine-tune knobs.** No setting of warmup, batch size, epochs or trace weight gives an identified update from these traces.
+   - The three flies already spanned these knobs: no warmup at 3e-5 against a one-epoch warmup to 1e-4 with a cosine decay; plain, place-weighted and advantage-weighted losses; a fixed KL penalty and a controlled one (section 10.1).
+   - Each stopped on a different constraint: over-fitting (first), the KL ceiling after five undone steps (warm), a held-out plateau whose best epoch was the first (advantage).
+   - None of these knobs adds a counterfactual. They set how far the actor moves, not which way. On argmax traces the data do not say which way (section 4.1).
+   - Moving further did not help. Of four play readings, none was better and two were significantly worse; with no effect, two or more would read worse 1.4% of the time (section 10.3).
+   - What would change play is counterfactual data: from the simulator (section 11), or from logged stochastic play (section 6.6).
+2. **Self-play.** Implement the continuation now (four seats: three learning copies and one frozen copy of the start). Run it only under a stop rule that is fixed here and read inside the run.
+   - "More decisions" alone is not supported. Live MAIN v11 was the same league at 576 million decisions, and v12 at 2.0×10⁹ places +0.06 ± 0.19 against it: not better (section 11.1).
+   - The frozen seat measures, inside the run, whether the learners beat their start head-to-head. That is M2's question, asked of the continuation itself. The run ends after about 6×10⁷ decisions if the answer is no (section 11.4).
+   - The tip bar does not change.
+3. **Terrain.** Not supported on 519 official matches.
+   - The pre-declared slope of place on blocked share is −0.001 place per sd, 95% interval [−0.091, +0.089]. v12 and v13 differ in sign.
+   - No secondary map measure or outcome is significant, except one mechanical effect: the tank turns back more on blocked maps, without a measurable cost in place, deaths or stars (section 12).
+   - Training already played the official map distribution: the same generator and the same quantiles, KS p 0.98.
+   - By the pre-declared rule, no terrain lever is implemented.
+
+### 10. Fine-tune knobs: warmup, batch size, weight on the traces
+
+#### 10.1 What the three flies already varied
+
+`evidence.json` `flies`:
+
+| | First | Warm | Advantage |
+|---|---|---|---|
+| Learning rate | 3e-5 constant | 1e-4 after a one-epoch warmup, cosine to 1e-5 | as warm |
+| Minibatch | 1,024 | 1,024 | 1,024 |
+| Epochs planned / run | 4 / 4 | 8 / 3 | 8 / 3 |
+| Loss on the traces | NLL, every row weight 1 | NLL, place weights 1 / 0.35 / 0.05 / 0 | clipped advantage surrogate on Φ-GAE |
+| Counterweight | KL 0.8 to the base | KL 0.8, lr back-off on a breach | KL 0.8 → 1.598 (controller) |
+| What stopped it | the epoch count; held-out NLL best at epoch 3; train − held-out gap 0.0176 → 0.0305 | the KL ceiling, after 5 undone steps (lr cut to 0.198×) | held-out plateau; held-out gain best at epoch 1 |
+| KL after (share of one league iteration's 0.01) | 0.0034 (0.34) | 0.0032 (0.32) | 0.0026 (0.26) |
+| Held-out decisions changed | not recorded | 2.89% | 2.46% |
+| Play, 200 seeds (Δ place, lower is better) | not played | +0.030 | +0.029, −0.0125, +0.0025 (epochs 1–3) |
+
+#### 10.2 Why each knob cannot help
+
+- **Warmup** shapes the first steps, not where the run ends.
+  - The warm and advantage flies already warmed up for a full epoch.
+  - The warm fly still hit the KL ceiling. The ceiling is a distance from the base, so a slower start reaches the same distance later.
+  - The advantage fly's held-out gain peaked in its first epoch, during the warmup. More warmup would delay the same peak.
+- **Batch size** trades minibatch noise against the number of steps. It cannot add information beyond the data set's.
+  - The advantage target's integrated autocorrelation time is 31.2 decisions. The 87,204 train rows therefore hold about 2,794 independent ones (`evidence.json` `information.train_effective_rows`).
+  - Rows in a shuffled minibatch come from many matches. A 1,024-row minibatch already carries about 37% of the set's independent information, and each epoch passes over each independent row about 31 times.
+  - A larger batch estimates the full-data gradient more precisely. Section 4.1 showed what that gradient points at: Φ's error, a function of the state, not a contrast between options. A sharper estimate of that direction is not a better update.
+- **More weight on the traces** means a smaller KL coefficient, a higher lr, more epochs or steeper place weights.
+  - The only counterweight in the loss is the KL to the actor that played the traces. More trace weight therefore means more movement and nothing else. The direction still comes from the same unidentified signal.
+  - More traces do not fix it either. Argmax logging gives one option per state, about 140,000 decisions and 4,700 independent ones a day (section 6.6).
+- **The common reason.** Every logged decision is the base's own argmax (agreement 0.99995–1.0). For any setting of the knobs, the update's expected component along "this option rather than that one" is zero (section 4.1). The knobs scale the step; the traces cannot set its sign.
+
+#### 10.3 What moving further did in play
+
+`evidence.json` `readings`:
+- The four 200-seed readings are +0.030 (warm) and +0.02875, −0.0125, +0.0025 (advantage epochs 1–3). Their mean is +0.0122.
+- If the readings were independent, the mean's se would be 0.0079. The one-sided 95% bound is then −0.0008, which rules out an average improvement larger than 0.001 place.
+- Two of the four are significantly worse at one-sided 95% (warm z 1.73; advantage epoch 1 z 1.89). None is better. With no effect and independence, two or more would read worse 1.4% of the time.
+- The three advantage screens share seeds and the reference arm, so these figures overstate the precision. The direction is still clear: moving the actor along the trace signal has not helped, and may have hurt.
+- The warm fly moved most (2.89% of held-out decisions changed) and read significantly worse.
+
+#### 10.4 "Nearly no changes"
+
+- The flies did change the actor: 2.89% of held-out decisions for the warm fly and 2.46% for the advantage fly. That is about 14 and 12 decisions per match (`information.decisions_changed_per_match`). Their KL was a quarter to a third of one league iteration's.
+- The live action shares of v13 and v12 differ by at most 0.0035 per command type (`review.json` `action_rates`). The changes are scattered single decisions, not a new behaviour.
+- Moving three to four times further would reach one league iteration's KL, in a direction the data do not identify. Section 10.3 says that direction has not paid.
+
+#### 10.5 What would change play
+
+- **Counterfactual data from the simulator.** A continuation from a live-league actor tries other options in the states it reaches and scores them against opponents (section 11). This is the only lever that does not change what MAIN plays.
+- **Logged stochastic play** (section 6.6). It is identified, but it changes what MAIN plays. Jacky's decision; not recommended now.
+- **Not:** more warmup, larger batches, more epochs, more trace weight, or more days of argmax traces.
+
+### 11. Self-play, re-evaluated
+
+#### 11.1 What more decisions have shown
+
+- **v11 was the same league.** Live MAIN v11 (export `f597fd34…`, created 20 Nov 2026) is the Stage 2 run at iteration 2123: 576,038,551 decisions, weights `786d222c…`.
+  - Source: `docs/tank/traces/tank-v10-wall-2123-2026-11-20-main/why.md` on `origin/cursor/tank-v10-wall-2123-main-tip-4b88`, commit `b6ba4e5`; `evidence.json` `live_scaling.actors`.
+  - Its 41 official matches are in `docs/tank/traces/2026-12-01_08hkt/excluded/v11/`.
+- **Live.** v11 placed 2.488 (se 0.185, 41 matches). v12, after 3.5 times as many decisions, placed 2.549 (se 0.058, 348 matches).
+  - v12 − v11 = +0.061, se 0.194, 95% interval [−0.32, +0.44] (`live_scaling.v12_minus_v11`).
+  - That is not better. But this comparison could only have detected about 0.48 place at 80% power.
+  - v11's matches are one morning and v12's three days, so field drift is in the difference.
+- **Offline.** No validation of the iteration-2123 weights exists: its post-train evaluate was killed by the time limit (same `why.md`).
+  - The 2×10⁹ weights place 1.110 against 1.619 for sc45 on 1200 validation seeds (`docs/tank/traces/tank-v10-2e9-2026-11-30-main/why.md` on `origin/cursor/tank-v10-2e9-main-tip-26f0`).
+  - They place 1.106 on the calibration pool in the advantage screen.
+- **So:** no evidence shows that more decisions of the same league improved the actor where it matters, and the one live comparison is too weak to show that they did not. The calibration pool leaves about 0.1 place for a gain to show.
+
+#### 11.2 M2, re-evaluated
+
+- **What M2 was for.** Part 1 gated the continuation on M2: is the league still improving?
+  - M2 compares `a9759ab1…` with a snapshot at least 500 iterations older, on the bar and head-to-head, and reads the `log.jsonl` trend.
+  - If the league had stopped improving, the continuation would not be built.
+- **What M2 costs, and what it cannot see.**
+  - It is two 1200-seed evaluations, about 3.7 hours each at two workers (`warm_run.json`: 2,209 s per 200 seeds).
+  - It measures the league's past rate of improvement, not what a continuation from here would do.
+  - The live v11–v12 comparison (section 11.1) is the only M2-like reading in the repository, and it is too weak.
+- **The frozen seat answers the same question inside the run.**
+  - In a table of three learner seats and one frozen copy of the start, the frozen seat's utility falls exactly when the learners beat their start head-to-head.
+  - Measured from the continuation's first iterations, this answers "does more training from here help?", which is the question M2 stands in for.
+  - It costs no separate job, and it ends the run early when the answer is no.
+- **Revised gate.** The in-run check (section 11.4) replaces "M2 first". M2 stays a useful reading, but it is no longer a gate.
+
+#### 11.3 Recommendation
+
+**Implement the continuation now, as reading A of `docs/tank/V10_SELFPLAY_FEASIBILITY.md`: one network in three seats, and a frozen copy of the start in the fourth. Run it only with the in-run check. The tip bar is unchanged.**
+
+- **Why now.**
+  - The trace lever is closed for any knob setting (section 10).
+  - The terrain lever is not supported (section 12).
+  - Simulator continuation is the only remaining lever with counterfactual support.
+  - Its own first hours are the cheapest valid test of whether more training helps.
+- **Why not "more decisions" on hope:** section 11.1. The run stops itself when the learners do not beat their start.
+- **Conditions.**
+  1. **Start.** `a9759ab1…` by a weights-only load of `runs/main1/weights/latest.bin`, with the league critic's weights from `runs/main1/ckpt.pt`. Why `a9759ab1…`:
+     - it is the tip bar's reference, so the frozen seat and the bar measure a gain over the same actor;
+     - its critic matches it;
+     - v13's change from it is unidentified, and its play readings lean worse (section 10.3).
+
+     The code also accepts v13 (`582b829e…`) with an explicit critic choice, but that is not the default. This is a simulator continuation, not a trace fine-tune, so section 6.1 rule 2 (v13 traces with v13 weights) does not bind it.
+  2. **Frozen seat.** A copy of the start weights in the new run directory (a real file, sha256 checked), played with `boost` and `argmax`, never added to the snapshot pool.
+  3. **Mix.** `self` 0.35, `frozen` 0.15, `past` 0.25, `anchors` 0.2, `farm` 0.05 (`V10_SELFPLAY_FEASIBILITY.md`, "Suggested mix"). The snapshot pool starts empty, in the new run directory.
+  4. **Learning.**
+     - Entropy constant at 0.002, the league's final value.
+     - Actor lr 1e-4, adaptive between 1e-5 and 2.5e-4; critic lr 2.5e-4. Every lr is below the 3e-4 cap.
+     - Seed 3 of the train stream, indices 7,500,000 onward (Stage 2 used seed 1, the probe seed 2).
+  5. **No KL to the start.** This replaces "under a bounded KL to that actor" in section 6.3.
+     - That KL was there to stop movement in a direction the data do not identify. Simulator updates have an identified direction.
+     - Each PPO step is still bounded by the league's per-iteration KL target of 0.01.
+     - Drift from the start is measured, not penalised: the frozen tables measure it, and the bar judges it.
+  6. **Budget.** At most 3×10⁸ decisions in one 48-hour job, about 25 hours at the farm's 3,330 decisions per second.
+  7. **In-run check:** section 11.4.
+  8. **Acceptance.** The unchanged bar: 1200 validation seeds, calibration pool, `ub < 0` against `a9759ab1…`, with no errors, faults or forfeits. The head-to-head reading (`--field`) is reported next to it. No tip without the bar.
+  9. **Jacky's requirements.**
+     - A weights-only load at every curriculum boundary.
+     - Gaussian initialisation, never zeros, for any matrix created fresh. The critic's value head is zero today (`tank/v10/model.py` lines 170–171).
+     - Training samples (the `train.log` lines) at most one per 100 rounds in the first 1,000 rounds, then one per 1,000.
+     - Real directories and files in the run tree, no symlinks.
+
+#### 11.4 The in-run check (fixed here, before any code)
+
+- **Phases.**
+  - Phase 1 is a critic warm-up of 40 iterations. The actor is not updated, so every learner seat plays the start weights.
+  - Phase 2 updates both, with a fresh actor optimizer.
+  - Curriculum boundaries are weights-only: a phase or a new run starts from exported weights (and, optionally, a checkpoint's critic weights), never from another run's optimizer, league or RNG state.
+- **Measure.** `u_frozen` is the frozen seat's pairwise utility (`state.utility`) at each `frozen` table. It is logged every iteration.
+- **Baseline.** The mean of `u_frozen` over phase 1 (iterations 1–40). The learners play the start in sample mode with random loadouts, and the frozen seat plays it argmax with boost, so the baseline need not be 0.
+- **Check.**
+  - At iteration 240 (200 phase-2 iterations; about 6.3×10⁷ decisions and 5.2 hours), take the mean of `u_frozen` over iterations 141–240.
+  - Continue only if (window − baseline) < −1.645 × se, with se from the per-table variances of the two periods.
+  - Otherwise stop, write `check_failed` to `run.json`, and skip the evaluation and the export.
+- **Size.** The mix above gives about 32 frozen tables per iteration.
+  - At the per-table sd of uniform places, the se of the difference is about 0.025, and the threshold about −0.041 in utility.
+  - That is the frozen seat placing about 0.06 worse, or each learner about 0.02 better, head-to-head (`evidence.json` `continuation_check`). The 480 decisions per seat are an assumption, taken from the official exports.
+- **What a pass means.** Only that the learners beat their start head-to-head in training. Two caveats:
+  - the learners sample and the frozen seat plays argmax, so part of a gain can be sharpening;
+  - beating one fixed copy need not carry over to the field.
+
+  The bar decides.
+- **What a failure means.** More of the same league is not improving this actor. The next lever has to change what the simulator trains against, and that needs its own review. Do not resubmit the same continuation.
+
+#### 11.5 Risks that stay
+
+The risks in `V10_SELFPLAY_FEASIBILITY.md` ("Risks") stay:
+- cycling;
+- a diluted signal: two thirds of each learner's pairwise signal at a `frozen` table comes from its own copies;
+- cumulative drift;
+- over-fitting to the frozen copy;
+- detectability on the bar.
+
+The check bounds the cost of a continuation that does not learn to about 5 hours. The bar bounds the cost of one that learns the wrong thing.
+
+### 12. Terrain complexity
+
+#### 12.1 Plan and data
+
+- **Plan.** `PREREG.md` fixes the measure, the bins, the outcomes, the tests and the decision rule.
+  - It was committed alone (`22e770f`), before the script existed.
+  - The script and the maps-only pass followed (`f63a97e`) before any outcome was read against a measure.
+  - The script was debugged on the v11 corpus, which `PREREG.md` puts out of scope.
+- **Primary measure, C.** The share of the 361 interior cells that block tanks (steel, brick, mound, water) on the first observation's map.
+- **Secondary measures.**
+  - Detour: BFS route length over Manhattan distance, all pairs.
+  - Sight clutter: the `bms` share.
+  - The route from spawn to centre.
+  - Grass share.
+- **Data.** Official MAIN v12 (`2026-12-01_08hkt`, 231 matches; `2026-12-03_08hkt/excluded/v12`, 117) and v13 (`2026-12-03_08hkt`, 171). That is 519 matches, all admitted. There is no `2026-12-02_08hkt` corpus on any branch.
+
+#### 12.2 Training saw the official maps
+
+- Every official map is the generator's map for its seed: 519 of 519 (`maps.json` `map_matches_generator`). Every split's maps come from the same generator.
+- On 4,000 seeds of the Stage 2 train range, C has mean 0.2680, against 0.2684 on the official maps.
+  - The q25, q50, q75, q90 and q99 are the same: 0.2438, 0.2659, 0.2992, 0.3213 and 0.3657.
+  - KS D 0.022, p 0.976 (`maps.json` `training`, `official`, `official_vs_training_ks.C`).
+- The secondary measures agree (KS p 0.33–0.999).
+- Three official maps lie above the training 99th percentile of C, against about 5 expected.
+- So the league did not under-sample complex maps. It played them at the official rate, over about 2×10⁹ decisions.
+
+#### 12.3 Primary result
+
+`terrain.json` `primary` and `per_actor`. A positive slope means worse places on more blocked maps.
+
+| Model | Slope of place per sd of C | se | 95% interval |
+|---|---|---|---|
+| Pooled, with an actor indicator (519) | −0.0014 | 0.0459 | [−0.091, +0.089] |
+| v12 (348) | +0.0024 | 0.058 | [−0.112, +0.117] |
+| v13 (171) | −0.0089 | 0.074 | [−0.153, +0.135] |
+
+- **Not supported.** The two actors differ in sign.
+- **Power.** The interval rules out a loss of more than 0.09 place per sd of C. Maps are drawn from the seed, independent of who is seated, so the field does not confound the slope.
+- **Secondary measures** (`secondary_measures`, Holm-adjusted over four): detour +0.008, sight clutter +0.004, spawn route −0.019, grass +0.078 (unadjusted p 0.089, Holm p 0.36). None is significant.
+
+#### 12.4 Outcomes by tercile of C
+
+`terrain.json` `terciles.pooled` (mean ± se; cuts at C 0.2438 and 0.2881):
+
+| | Low C (185) | Middle (187) | High C (147) | High − low |
+|---|---|---|---|---|
+| Mean C | 0.224 | 0.271 | 0.320 | |
+| Place | 2.551 ± 0.077 | 2.556 ± 0.083 | 2.510 ± 0.088 | −0.041 ± 0.117 |
+| Win rate | 0.195 | 0.241 | 0.211 | +0.016 ± 0.045 |
+| Deaths | 1.714 | 1.733 | 1.755 | +0.042 ± 0.055 |
+| Eliminated | 0.400 | 0.412 | 0.408 | +0.008 ± 0.054 |
+| Stars | 5.39 | 5.75 | 5.67 | +0.28 ± 0.27 |
+| First-star tick | 248 | 235 | 256 | +7.5 ± 18.8 |
+| Stalled-go share | 0.061 | 0.068 | 0.075 | +0.014 ± 0.0026 |
+
+- **Per actor** the picture is the same (`terciles.v12`, `terciles.v13`). In v13, high minus low is +0.008 ± 0.199 place.
+- **The most blocked tenth** (45 matches, C above 0.321; not pre-declared, `explore.json` `most_blocked_tenth`) places 2.644, against 2.532 for the rest: +0.11 ± 0.16, not significant.
+- **Examples** (`matches_table`; each map is on line 2 of its export):
+  - Most blocked: job `67810ee2-0261-4c2b-bdfe-f997305b6c0c` (v13, C 0.410). Place 3, 6 stars, 2 deaths, the first at tick 570 (line 242).
+  - Second most blocked, and the longest detour (2.25): job `3a1acd2b-83f0-41cc-b3ef-34f96776f639` (v12, C 0.377). Place 1, 9 stars.
+  - Least blocked: job `bdbc70b2-ded3-4141-a270-b87cb3084b28` (v13, C 0.144). Place 3.
+
+#### 12.5 Stuck and path failures
+
+- **No wall bumps.** There are 0 `blocked_terrain` rejections in 248,404 decision rows (`path.rejected_go_total`). The actor's hull options are routed in code (`docs/tank/V10_DESIGN.md` section 4), so it does not drive into terrain.
+- **Tank blocks.** There are 717 `blocked_tank` rejections, about 0.29 per 100 rows, flat across terciles.
+  - Example: job `0b67065b-d14a-439a-9585-cfd2ba983ce7`, line 365, tick 828, cell (17, 10).
+- **Stalled go:** a `go` after which our cell is the same 8 or more ticks later, with no death in between.
+  - It is 6.7% of alive `go` rows, rising from 6.1% in the low tercile to 7.5% in the high one. The slope is +0.0064 per sd, se 0.0010 (`outcome_slopes_on_zC.stalled_go_share`).
+  - Example: job `67810ee2…`, line 27, tick 65, cell (6, 9). The cell is the same at line 30, tick 73 (`path.first_stall_examples`).
+- **Most stalls are turn-backs** (not pre-declared; `explore.json` `stall_kinds`).
+  - 9,657 of the 9,693 stalled rows are reversals: the tank left the cell and came back within 8 ticks.
+  - 36 are static, and each of those has a `blocked_tank` rejection.
+  - The reversal share of `go` rows rises 6.0% → 6.8% → 7.4% over the terciles.
+- **Stalls and place.** Matches with more stalls place worse: +0.17 place per sd of stall share, se 0.05 (`place_on_stall_and_C`).
+  - That is an association: reversals also come from dodging in hard fights.
+  - With the stall share held fixed, C's own slope is −0.048 ± 0.048. C's total effect on place (section 12.3) is nil.
+
+#### 12.6 Verdict
+
+- Test 1 does not support the observation, so by `PREREG.md` no terrain lever is implemented: no curriculum, no map weighting, no feature or route change.
+- The data rule out a loss larger than about 0.09 place per sd of blocked share, and training already played these maps at the official rate.
+- The one terrain effect, more turn-backs on blocked maps, costs no measurable place. It stays as a diagnostic in `terrain.py`.
+- Single losses on dense maps are memorable; across 519 matches they are not more frequent.
+
+### 13. What Part 2 implements
+
+Each item follows from a section above. This list is updated in the commit that lands the code.
+
+1. **Weights-only start of a training run** (sections 11.3 and 11.4).
+   - A run can start from an exported actor blob, checked by sha256, and optionally from the critic weights of a checkpoint.
+   - No optimizer, iteration, league or RNG state is carried over, and the source run directory is never written.
+2. **The `frozen` table kind**, with the per-iteration `u_frozen` record (section 11.3, condition 2; section 11.4).
+3. **The critic warm-up phase and the in-run check**, with `check_failed` written to `run.json` (section 11.4).
+4. **Gaussian critic initialisation.** He-normal weights and a Gaussian value head (std 0.01) replace PyTorch's uniform default and the zero value head (`model.py` lines 170–171).
+5. **Sample cadence** in `train.log`: one line per 100 rounds up to round 1,000, then one per 1,000.
+6. **No symlinks.** The trainer refuses a symlinked run or weights directory, and copies the frozen weights as a real file.
+7. **`config.continue.json` and `continue.sbatch`.** They use the same locked site format. The evaluation is the unchanged bar plus the head-to-head reading. Nothing is submitted.
+
+Not implemented:
+- any fine-tune knob change (section 10);
+- any terrain lever (section 12);
+- a stochastic export (section 6.6);
+- any change to the tip bar, the seat bars, the lr cap or `SPLIT_LOCK.json`.
 
 ## References
 

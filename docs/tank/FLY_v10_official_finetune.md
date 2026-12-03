@@ -21,14 +21,21 @@ These are the exact farm commands that follow the 3 Dec review, `docs/tank/V10_F
   - The live export is `--mode argmax`, so a trace shows only the option the actor took. No objective on those traces can tell a better policy from a worse one (paradigm section 4.1).
   - The flies' four play readings average +0.012 place, which is worse, and only one of the four is below 0 (`review.json` `flies.play_readings_*`).
   - The change from the paradigm review: official traces now serve provenance, monitoring and diagnosis. Learning moves to the simulator once M2 below shows the league can still improve (section 6).
+- **What the second pass found** (paradigm sections 9–13).
+  - No setting of warmup, batch size, epochs or trace weight identifies an update from argmax traces (section 10). No new trace fine-tune is flown.
+  - The terrain observation does not hold on 519 official matches (section 12). No terrain lever is flown.
+  - The continuation from `a9759ab1…`, with three learning seats and one frozen seat, is the next training job (section 11). Its own in-run check replaces M2 as the gate.
 
 ## Order of work
 
-1. **M0**, the provenance audit of v13.
-2. **M1**, v13 against `a9759ab1…`.
-3. **M2**, whether the league is still improving.
+Revised by paradigm section 11.2:
+1. **The continuation** (last section of this page). It stops itself at iteration 240 unless the learners beat the frozen start head-to-head.
+2. **M0, M1, M2** are optional readings, not gates. They do not depend on each other or on the continuation:
+   - **M0** is the provenance audit of v13;
+   - **M1** is v13 against `a9759ab1…`;
+   - **M2** asks whether the league is still improving.
 
-M1 and M2 do not depend on each other and can run side by side after M0. Section 6.5 of the paradigm doc holds the decision rules, and they are repeated below each step.
+Section 6.5 of the paradigm doc holds their decision rules, and they are repeated below each step.
 
 ## Weights on the GPU host
 
@@ -277,3 +284,13 @@ The trainer keeps the third fly's update. It runs only when the traces come from
 - a 200-seed dev screen against the starting weights.
 
 The epoch log fields, stop reasons and the reading of `finetune.json` are as the third fly documented them. See `docs/tank/V10_FINETUNE_REVIEW.md` from "The warm fly" onward, and this file at commit `71d5d7c`. The seat bars stay 5.0s / 50.0 ms / 1.0s, and the rate stays under the league's 3e-4.
+
+## Continuation from the league weights: three learning, one frozen
+
+Planned in paradigm section 11. The commands are added in the commit that adds `tank/v10/continue.sbatch` and `tank/v10/config.continue.json`. Until then there is nothing to submit.
+
+- **Start.** A weights-only load of `runs/main1/weights/latest.bin` (`a9759ab1…`) and of the critic weights in `runs/main1/ckpt.pt`. `runs/main1` is read, never written.
+- **Tables.** `self` 0.35, `frozen` 0.15 (three learner seats and the start, frozen, boost, argmax), `past` 0.25, `anchors` 0.2, `farm` 0.05.
+- **Learning.** Entropy 0.002, lr below 3e-4, seed 3 of the train stream, at most 3×10⁸ decisions in one 48-hour job.
+- **Check.** 40 critic-only iterations set the baseline of the frozen seat's utility. At iteration 240 the mean over iterations 141–240 must be below the baseline by 1.645 se. Otherwise the job stops with `check_failed`, and evaluates and exports nothing.
+- **Bar.** The unchanged 1200-seed validation against `a9759ab1…`, with the `--field` reading next to it. No tip without `ub` < 0.
