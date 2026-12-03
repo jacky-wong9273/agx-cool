@@ -28,6 +28,9 @@ from .state import potential, utility
 MAIN_CODE_HASH = "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe"
 PREVIOUS_MAIN_CODE_HASH = "f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a"
 TEST_CODE_HASH = "26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a"
+# MAIN version 13, live from the 17:45 HKT round of 2026-12-02
+# (docs/tank/traces/2026-12-03_08hkt/manifest.json live_main).
+V13_CODE_HASH = "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04"
 LOADOUT = "boost"
 
 # Place 1 is upweighted. Place 4 does not pull the policy. Losses are not a
@@ -228,19 +231,31 @@ def opponents(job: dict | None, seat: int) -> list[dict]:
     return out
 
 
+def manifest_ids(manifest: dict, code_hash: str) -> set[str]:
+    """Job ids a collection manifest admits for ``code_hash``.
+
+    A manifest that marks its jobs with ``included_in_corpus`` admits the marked ones. A daily
+    collection that inventories every version in its window (2026-12-03_08hkt) marks none and
+    admits the jobs it lists under ``code_hash``.
+    """
+    jobs = [row for row in manifest.get("jobs") or [] if isinstance(row, dict)]
+    if any("included_in_corpus" in row for row in jobs):
+        return {row["id"] for row in jobs if row.get("included_in_corpus")}
+    return {row["id"] for row in jobs if row.get("source_hash") == code_hash}
+
+
 def load_matches(data_dir: str, code_hash: str, loadout: str = LOADOUT) -> tuple[list[dict], list[dict]]:
     """Included matches and the rejects. Reads training files and, when present, job json.
 
-    A ``manifest.json`` in ``data_dir`` limits the corpus to ``included_in_corpus``
-    job ids. A directory with no manifest is every non-excluded training file
-    that passes ``admission``.
+    A ``manifest.json`` in ``data_dir`` limits the corpus to the job ids of ``manifest_ids``.
+    A directory with no manifest is every non-excluded training file that passes ``admission``.
     """
     wanted = None
     manifest_path = os.path.join(data_dir, "manifest.json")
     if os.path.isfile(manifest_path):
         with open(manifest_path) as f:
             manifest = json.load(f)
-        wanted = {row["id"] for row in manifest.get("jobs") or [] if row.get("included_in_corpus")}
+        wanted = manifest_ids(manifest, code_hash)
     included, rejected = [], []
     for path in training_paths(data_dir):
         with open(path, "rb") as f:

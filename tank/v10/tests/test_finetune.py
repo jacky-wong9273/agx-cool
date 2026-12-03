@@ -28,14 +28,16 @@ from tank.v10.model import Actor
 from tank.v10.official import (
     MAIN_CODE_HASH,
     TEST_CODE_HASH,
+    V13_CODE_HASH,
     admission,
     compare_inventory,
     corpus_blocker,
     load_matches,
+    manifest_ids,
     place_weights,
     split_holdout,
 )
-from tank.v10.spec import Layout, load
+from tank.v10.spec import REPO, Layout, load
 
 SPEC = load()
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -125,6 +127,35 @@ class Corpus(unittest.TestCase):
             included, rejected = load_matches(tmp, MAIN_CODE_HASH)
         self.assertEqual([m["job_id"] for m in included], ["job-main"])
         self.assertEqual(rejected, [])
+
+    def test_a_manifest_without_corpus_marks_admits_the_jobs_of_its_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "training"))
+            for name, source in (("job-v13", V13_CODE_HASH), ("job-unlisted", V13_CODE_HASH), ("job-v12", MAIN_CODE_HASH)):
+                with open(os.path.join(tmp, "training", name + "_training.jsonl"), "wb") as f:
+                    f.write(_export(name, source))
+            jobs = [{"id": "job-v13", "source_hash": V13_CODE_HASH, "version": 13},
+                    {"id": "job-v12", "source_hash": MAIN_CODE_HASH, "version": 12}]  # fmt: skip
+            with open(os.path.join(tmp, "manifest.json"), "w") as f:
+                json.dump({"jobs": jobs}, f)
+            self.assertEqual(manifest_ids({"jobs": jobs}, V13_CODE_HASH), {"job-v13"})
+            included, rejected = load_matches(tmp, V13_CODE_HASH)
+            self.assertEqual([m["job_id"] for m in included], ["job-v13"])
+            self.assertEqual({r["job_id"]: r["why"] for r in rejected}, {"job-unlisted": "not_in_manifest", "job-v12": "not_in_manifest"})
+            # a manifest that marks its jobs keeps the marks, whatever the hash
+            marked = [{**jobs[0], "included_in_corpus": False}, {**jobs[1], "included_in_corpus": True}]
+            self.assertEqual(manifest_ids({"jobs": marked}, V13_CODE_HASH), {"job-v12"})
+
+    def test_the_3_dec_corpus_is_171_v13_matches(self):
+        data = os.path.join(REPO, "docs", "tank", "traces", "2026-12-03_08hkt")
+        included, rejected = load_matches(data, V13_CODE_HASH)
+        self.assertEqual(rejected, [])
+        self.assertEqual(len(included), 171)
+        self.assertEqual(sum(len(m["rows"]) for m in included), 83145)
+        self.assertEqual([sum(m["place"] == p for m in included) for p in (1, 2, 3, 4)], [37, 48, 45, 41])
+        self.assertTrue(all(m["source_hash"] == V13_CODE_HASH for m in included))
+        # the v12 part of the window is under excluded/ and never read
+        self.assertEqual(load_matches(data, MAIN_CODE_HASH)[0], [])
 
     def test_inventory_checksums_and_a_blocked_manifest(self):
         report = compare_inventory(
