@@ -10,7 +10,9 @@ import torch
 
 from tank.v10.export import LIMITS
 from tank.v10.finetune import (
+    BASE_DECISIONS,
     BASE_SHA256,
+    PROVENANCE_MIN_AGREE,
     assert_bars,
     assert_fresh,
     assert_out,
@@ -18,14 +20,19 @@ from tank.v10.finetune import (
     check_objective,
     check_screen,
     check_update,
+    identification,
+    live_actor,
     lr_at,
     measure,
     policy_kl,
+    provenance,
     train_loop,
     weighted_nll,
 )
+from tank.v10.fit import NOT_SAID
 from tank.v10.model import Actor
 from tank.v10.official import (
+    LIVE_ACTORS,
     MAIN_CODE_HASH,
     TEST_CODE_HASH,
     V13_CODE_HASH,
@@ -310,6 +317,58 @@ class Gates(unittest.TestCase):
             np.zeros(4, "<f4").tofile(os.path.join(tmp, "weights", "latest.bin"))
             with self.assertRaises(SystemExit):
                 assert_fresh(tmp)
+
+
+class Pairing(unittest.TestCase):
+    def test_each_live_export_is_paired_with_the_weights_it_plays(self):
+        self.assertEqual(LIVE_ACTORS[MAIN_CODE_HASH]["weights_sha256"], BASE_SHA256)
+        self.assertEqual(LIVE_ACTORS[MAIN_CODE_HASH]["trained_decisions"], BASE_DECISIONS)
+        v13 = LIVE_ACTORS[V13_CODE_HASH]
+        self.assertEqual(v13["version"], 13)
+        self.assertEqual(v13["weights_sha256"], "582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a")
+        self.assertEqual(v13["trained_decisions"], 2000194298)
+        for entry in LIVE_ACTORS.values():
+            self.assertEqual((entry["mode"], entry["loadout"]), ("argmax", "boost"))
+        self.assertNotIn(TEST_CODE_HASH, LIVE_ACTORS)
+
+    def test_a_base_that_did_not_play_the_traces_is_refused(self):
+        good = {"code_hash": V13_CODE_HASH, "weights_sha256": LIVE_ACTORS[V13_CODE_HASH]["weights_sha256"], "loadout": "boost",
+                "base_trained_decisions": 2000194298}  # fmt: skip
+        played_by = live_actor(good)
+        self.assertEqual((played_by["version"], played_by["code_hash"]), (13, V13_CODE_HASH))
+        self.assertEqual(live_actor({k: v for k, v in good.items() if k != "base_trained_decisions"})["trained_decisions"], 2000194298)
+        # the league weights on v13 traces, v12 traces under the v13 weights, TEST, another loadout, another count
+        for change in ({"weights_sha256": BASE_SHA256}, {"code_hash": MAIN_CODE_HASH}, {"code_hash": TEST_CODE_HASH},
+                       {"loadout": "shield"}, {"base_trained_decisions": BASE_DECISIONS}):  # fmt: skip
+            with self.assertRaises(SystemExit, msg=str(change)):
+                live_actor({**good, **change})
+
+    def test_argmax_traces_are_not_identified_and_other_weights_are_refused(self):
+        argmax = {"code_hash": V13_CODE_HASH, "mode": "argmax"}
+        ident = identification(argmax, {"agree_all": 0.99995, "rows": 20000})
+        self.assertFalse(ident["identified"])
+        self.assertTrue(os.path.isfile(os.path.join(REPO, ident["doc"])))
+        for agree in (PROVENANCE_MIN_AGREE - 1e-4, 0.5, None):
+            with self.assertRaises(SystemExit, msg=str(agree)):
+                identification(argmax, {"agree_all": agree, "rows": 20000})
+        # a sampled export plays other options with known probabilities; its own argmax agrees less
+        self.assertTrue(identification({**argmax, "mode": "sample"}, {"agree_all": 0.7, "rows": 20000})["identified"])
+
+    def test_provenance_counts_the_base_argmax_per_head(self):
+        base = Actor(SPEC, seed=14)
+        with torch.no_grad():
+            base.bu.fill_(-10.0)  # both coins stay down: the base's argmax never throws
+        rec, lab = _blank(8)
+        rec[5:, Layout(SPEC).tail + 3] = 1  # decisions 5-7 threw the skill coin
+        lab[7, 2] = NOT_SAID  # decision 7 is one the option list cannot say
+        audit = provenance(base, [{"job_id": "j", "rec": rec, "lab": lab}], torch.device("cpu"))
+        self.assertEqual((audit["matches"], audit["rows"], audit["disagree_rows"]), (1, 7, 2))
+        self.assertAlmostEqual(audit["agree_all"], 5 / 7)
+        self.assertAlmostEqual(audit["agree_skill"], 5 / 7)
+        self.assertEqual((audit["agree_hull"], audit["agree_turret"], audit["agree_bomb"]), (1.0, 1.0, 1.0))
+        self.assertEqual(audit["first_disagreements"], [{"job_id": "j", "decision": 5}, {"job_id": "j", "decision": 6}])
+        self.assertEqual(provenance(base, [{"job_id": "j", "rec": rec, "lab": lab}], torch.device("cpu"), keep=1)["first_disagreements"],
+                         [{"job_id": "j", "decision": 5}])  # fmt: skip
 
 
 UPDATE = {"epochs": 3, "minibatch": 4, "lr": 1e-4, "warmup_epochs": 1, "lr_end": 1e-5, "kl_coef": 0.8,

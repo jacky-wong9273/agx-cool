@@ -11,7 +11,7 @@ from unittest import mock
 import numpy as np
 import torch
 
-from tank.v10 import evaluate
+from tank.v10 import evaluate, finetune
 from tank.v10.finetune import (
     advantages,
     assert_fresh,
@@ -29,7 +29,7 @@ from tank.v10.finetune import (
     stack,
     train_loop,
 )
-from tank.v10.official import MAIN_CODE_HASH, load_matches, outcome_track, place_weights
+from tank.v10.official import LIVE_ACTORS, MAIN_CODE_HASH, load_matches, outcome_track, place_weights
 from tank.v10.spec import REPO, Layout, load
 from tank.v10.state import potential, utility
 from tank.v10.tests.util import weights_file
@@ -365,23 +365,39 @@ def _small_corpus(tmp, n=6):
     return data
 
 
+def _standin_cfg(weights: str) -> dict:
+    """The fine-tune config on the v12 window with a stand-in actor as the base."""
+    with open(CONFIG) as f:
+        cfg = json.load(f)
+    cfg["code_hash"] = MAIN_CODE_HASH
+    cfg["weights"] = weights
+    cfg["weights_sha256"] = sha256_file(weights)
+    cfg["update"] = {**cfg["update"], "epochs": 3, "minibatch": 256}
+    cfg["screen"] = {**cfg["screen"], "split": "smoke", "seeds": 2, "max_candidates": 2}
+    return cfg
+
+
+def _register(cfg: dict, mode: str) -> dict:
+    """``LIVE_ACTORS`` with the stand-in as the actor that played the v12 window, in ``mode``."""
+    return {cfg["code_hash"]: {"version": 12, "weights_sha256": cfg["weights_sha256"], "trained_decisions": cfg["base_trained_decisions"],
+                               "loadout": "boost", "mode": mode}}  # fmt: skip
+
+
 class EndToEnd(unittest.TestCase):
-    """``run`` on six real official matches with a stand-in actor; the league weights are not in git."""
+    """``run`` on six real official matches with a stand-in actor; the league weights are not in git.
+
+    The stand-in did not play these traces, so it is registered as a sampled export: that is the
+    one case in which the trainer updates."""
 
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp()
         cls.data = _small_corpus(cls.tmp)
         cls.weights = weights_file(cls.tmp, 7, "standin.bin")
-        with open(CONFIG) as f:
-            cfg = json.load(f)
-        cfg["weights"] = cls.weights
-        cfg["weights_sha256"] = sha256_file(cls.weights)
-        cfg["update"] = {**cfg["update"], "epochs": 3, "minibatch": 256}
-        cfg["screen"] = {**cfg["screen"], "split": "smoke", "seeds": 2, "max_candidates": 2}
+        cfg = _standin_cfg(cls.weights)
         cls.cfg = cfg
         cls.out = os.path.join(cls.tmp, "run")
-        with mock.patch.dict(os.environ, {"TANK_FINETUNE_WORKERS": "0"}):
+        with mock.patch.dict(os.environ, {"TANK_FINETUNE_WORKERS": "0"}), mock.patch.dict(LIVE_ACTORS, _register(cfg, "sample")):
             cls.report = run(cfg, cls.weights, cls.data, cls.out, screen_now=False)
         cls.latest_after_run = os.path.exists(os.path.join(cls.out, "weights", "latest.bin"))
 
@@ -407,6 +423,17 @@ class EndToEnd(unittest.TestCase):
         self.assertFalse(self.latest_after_run)
         with open(os.path.join(self.out, "log.jsonl")) as f:
             self.assertEqual(len(f.readlines()), r["epochs"])
+
+    def test_a_sampled_export_is_audited_then_trained(self):
+        r = self.report
+        self.assertTrue(r["identification"]["identified"])
+        self.assertEqual(r["trace_actor"]["mode"], "sample")
+        # every said row of the update and the holdout is audited; a stand-in does not reproduce the logged play
+        self.assertEqual(r["audit"]["rows"], r["finetune_rows"] + r["holdout_rows"])
+        self.assertLess(r["audit"]["agree_all"], 0.999)
+        self.assertEqual(r["audit"]["disagree_rows"], round(r["audit"]["rows"] * (1 - r["audit"]["agree_all"])))
+        self.assertEqual(r["live_place"]["matches"], 6)
+        self.assertEqual(r["base_trained_decisions"], self.cfg["base_trained_decisions"])
 
     def test_candidates_are_written_and_screened(self):
         r = self.report
@@ -434,6 +461,63 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(sorted(rep["by_lambda"]), ["0.98", "1.0"])
         for block in rep["by_lambda"].values():
             self.assertEqual(sum(v["rows"] for v in block["by_place"].values()), rep["rows"])
+
+
+class ArgmaxAudit(unittest.TestCase):
+    """``run`` on traces of an argmax export: refused when the base did not play them, else audited with no update."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        cls.data = _small_corpus(cls.tmp, n=3)
+        cls.weights = weights_file(cls.tmp, 9, "standin.bin")
+        cls.cfg = _standin_cfg(cls.weights)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def _run(self, name: str, **patches):
+        out = os.path.join(self.tmp, name)
+        with mock.patch.dict(os.environ, {"TANK_FINETUNE_WORKERS": "0"}), mock.patch.dict(LIVE_ACTORS, _register(self.cfg, "argmax")):
+            if patches:
+                with mock.patch.multiple(finetune, **patches):
+                    return out, run(self.cfg, self.weights, self.data, out, screen_now=False)
+            return out, run(self.cfg, self.weights, self.data, out, screen_now=False)
+
+    def test_weights_that_did_not_play_the_traces_are_refused(self):
+        with self.assertRaises(SystemExit) as ctx:
+            self._run("refused")
+        self.assertIn("were not played by these weights", str(ctx.exception))
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "refused", "finetune.json")))
+
+    def test_the_traces_of_the_base_are_audited_and_not_trained(self):
+        real = finetune.provenance
+
+        def reproduced(base, labeled, device, **kw):
+            audit = real(base, labeled, device, **kw)
+            return {**audit, "agree_all": 1.0, "disagree_rows": 0, "first_disagreements": []}
+
+        with mock.patch.object(finetune, "train_loop", side_effect=AssertionError("argmax traces must not be trained on")):
+            out, report = self._run("audit", provenance=mock.Mock(side_effect=reproduced))
+        self.assertEqual(report["verdict"], "unidentified")
+        self.assertFalse(report["identification"]["identified"])
+        self.assertEqual(report["identification"]["doc"], "docs/tank/V10_FINETUNE_PARADIGM.md")
+        self.assertEqual((report["audit"]["matches"], report["audit"]["agree_all"]), (3, 1.0))
+        self.assertGreater(report["audit"]["rows"], 0)
+        self.assertEqual(report["trace_actor"]["mode"], "argmax")
+        self.assertEqual((report["finetune_rows"], report["candidates"]), (0, []))
+        self.assertEqual(report["trained_decisions"], self.cfg["base_trained_decisions"])
+        self.assertIsNone(report["latest_weights_sha256"])
+        self.assertIsNone(report["confirm"])
+        self.assertEqual(report["live_place"]["matches"], 3)
+        with open(os.path.join(out, "finetune.json")) as f:
+            self.assertEqual(json.load(f)["verdict"], "unidentified")
+        with open(os.path.join(out, "run.json")) as f:
+            self.assertIsNone(json.load(f)["latest_weights_sha256"])
+        self.assertFalse(os.path.exists(os.path.join(out, "weights")))
+        with self.assertRaises(SystemExit):
+            assert_fresh(out)
 
 
 if __name__ == "__main__":

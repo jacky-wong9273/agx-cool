@@ -33,6 +33,16 @@ TEST_CODE_HASH = "26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea
 V13_CODE_HASH = "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04"
 LOADOUT = "boost"
 
+# The weights each live MAIN export plays. Every export so far is ``--mode argmax``, so each
+# logged decision is that actor's own top option and its traces belong to it alone: a fine-tune
+# of other weights on them reads another policy's decisions (docs/tank/V10_FINETUNE_PARADIGM.md).
+LIVE_ACTORS = {
+    MAIN_CODE_HASH: {"version": 12, "weights_sha256": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4",
+                     "trained_decisions": 2000107094, "loadout": "boost", "mode": "argmax"},
+    V13_CODE_HASH: {"version": 13, "weights_sha256": "582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a",
+                    "trained_decisions": 2000194298, "loadout": "boost", "mode": "argmax"},
+}  # fmt: skip
+
 # Place 1 is upweighted. Place 4 does not pull the policy. Losses are not a
 # negative push: every weight is >= 0, and the worse place is never heavier.
 DEFAULT_PLACE_WEIGHT = {"1": 1.0, "2": 0.35, "3": 0.05, "4": 0.0}
