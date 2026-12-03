@@ -16,6 +16,12 @@ python3 docs/tank/traces/2026-12-03_knobs_selfplay/evidence.py > docs/tank/trace
 | `live_scaling` | Live MAIN v11 (the same Stage 2 league at iteration 2123, 576,038,551 decisions) against v12 (iteration 7340, 2,000,107,094 decisions): mean place, se, difference, detectable difference |
 | `continuation_check` | Arithmetic for the in-run frozen-seat check of the continuation; the assumptions are named in the record |
 
+`critic_init.py` (added with the code, after the analysis) measures what a fresh critic reads before training under the shipped Gaussian initialisation, He-normal, and the earlier uniform layers with a zero value head. It plays three smoke matches with a random actor and needs no GPU (paradigm section 13 item 4).
+
+```bash
+PYTHONPATH=. python3 docs/tank/traces/2026-12-03_knobs_selfplay/critic_init.py > docs/tank/traces/2026-12-03_knobs_selfplay/critic_init.json
+```
+
 The v11 facts come from `docs/tank/traces/tank-v10-wall-2123-2026-11-20-main/why.md` on
 `origin/cursor/tank-v10-wall-2123-main-tip-4b88`, commit `b6ba4e5`. That receipt is not on this branch.
 Its export hash `f597fd34…` is the `source_hash` of the 41 v11 exports in

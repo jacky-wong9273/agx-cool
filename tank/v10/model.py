@@ -19,6 +19,17 @@ from . import state as S
 from .spec import Layout
 
 NEG = -1e9
+# Value head of a fresh critic: small, so that U starts close to the potential Phi.
+CRITIC_VALUE_STD = 0.01
+
+
+def critic_std(fan_in: int) -> float:
+    """Std of the Gaussian a fresh critic weight is drawn from (every layer but the value head).
+
+    1 / sqrt(3 * fan_in) is the variance of PyTorch's default uniform initialisation, which
+    trained the league critic; ``fan_in`` is in_channels * 9 for a 3x3 convolution.
+    """
+    return 1.0 / math.sqrt(3.0 * fan_in)
 
 
 class Actor(nn.Module):
@@ -167,8 +178,16 @@ class Critic(nn.Module):
         self.value = nn.Linear(hidden, 1)
         self.place = nn.Linear(hidden, 4)
         self.points = nn.Linear(hidden, 1)
-        nn.init.zeros_(self.value.weight)
-        nn.init.zeros_(self.value.bias)
+        self.reset_parameters()
+
+    def reset_parameters(self) -> None:
+        """Gaussian weights and zero biases; no weight matrix starts at zero. Draws from torch's global RNG."""
+        with torch.no_grad():
+            for m in self.modules():
+                if isinstance(m, (nn.Conv2d, nn.Linear)):
+                    std = CRITIC_VALUE_STD if m is self.value else critic_std(m.weight[0].numel())
+                    m.weight.normal_(0.0, std)
+                    m.bias.zero_()
 
     def planes(self, grid, cells, planes, vals):
         B, m = grid.shape
