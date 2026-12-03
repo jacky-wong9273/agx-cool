@@ -462,12 +462,12 @@ Line numbers in trace pointers count the metadata record as line 1, so decision 
      - That KL was there to stop movement in a direction the data do not identify. Simulator updates have an identified direction.
      - Each PPO step is still bounded by the league's per-iteration KL target of 0.01.
      - Drift from the start is measured, not penalised: the frozen tables measure it, and the bar judges it.
-  6. **Budget.** At most 3×10⁸ decisions in one 48-hour job, about 25 hours at the farm's 3,330 decisions per second.
+  6. **Budget.** At most 3×10⁸ decisions, about 25 hours at the farm's 3,330 decisions per second, and at most 36 hours of training, so that the evaluation fits in the same 48-hour job.
   7. **In-run check:** section 11.4.
   8. **Acceptance.** The unchanged bar: 1200 validation seeds, calibration pool, `ub < 0` against `a9759ab1…`, with no errors, faults or forfeits. The head-to-head reading (`--field`) is reported next to it. No tip without the bar.
   9. **Jacky's requirements.**
      - A weights-only load at every curriculum boundary.
-     - Gaussian initialisation, never zeros, for any matrix created fresh. The critic's value head is zero today (`tank/v10/model.py` lines 170–171).
+     - Gaussian initialisation, never zeros, for any matrix created fresh. Before this pass the critic's value head was zero (`tank/v10/model.py` lines 170–171 at `8c11ca8`); section 13 item 4.
      - Training samples (the `train.log` lines) at most one per 100 rounds in the first 1,000 rounds, then one per 1,000.
      - Real directories and files in the run tree, no symlinks.
 
@@ -568,7 +568,7 @@ The check bounds the cost of a continuation that does not learn to about 5 hours
 
 #### 12.5 Stuck and path failures
 
-- **No wall bumps.** There are 0 `blocked_terrain` rejections in 248,404 decision rows (`path.rejected_go_total`). The actor's hull options are routed in code (`docs/tank/V10_DESIGN.md` section 4), so it does not drive into terrain.
+- **No wall bumps.** There are 0 `blocked_terrain` rejections in 248,404 decision rows (`path.rejected_go_total`). The actor's hull options are routed in code (`docs/tank/V10_DESIGN.md` section 3.5), so it does not drive into terrain.
 - **Tank blocks.** There are 717 `blocked_tank` rejections, about 0.29 per 100 rows, flat across terciles.
   - Example: job `0b67065b-d14a-439a-9585-cfd2ba983ce7`, line 365, tick 828, cell (17, 10).
 - **Stalled go:** a `go` after which our cell is the same 8 or more ticks later, with no death in between.
@@ -591,17 +591,32 @@ The check bounds the cost of a continuation that does not learn to about 5 hours
 
 ### 13. What Part 2 implements
 
-Each item follows from a section above. This list is updated in the commit that lands the code.
+Each item follows from a section above. The research above was committed (`8c11ca8`) before any of this code. Tests: `tank/v10/tests/test_continue.py`.
 
-1. **Weights-only start of a training run** (sections 11.3 and 11.4).
-   - A run can start from an exported actor blob, checked by sha256, and optionally from the critic weights of a checkpoint.
-   - No optimizer, iteration, league or RNG state is carried over, and the source run directory is never written.
-2. **The `frozen` table kind**, with the per-iteration `u_frozen` record (section 11.3, condition 2; section 11.4).
-3. **The critic warm-up phase and the in-run check**, with `check_failed` written to `run.json` (section 11.4).
-4. **Gaussian critic initialisation.** He-normal weights and a Gaussian value head (std 0.01) replace PyTorch's uniform default and the zero value head (`model.py` lines 170–171).
-5. **Sample cadence** in `train.log`: one line per 100 rounds up to round 1,000, then one per 1,000.
-6. **No symlinks.** The trainer refuses a symlinked run or weights directory, and copies the frozen weights as a real file.
-7. **`config.continue.json` and `continue.sbatch`.** They use the same locked site format. The evaluation is the unchanged bar plus the head-to-head reading. Nothing is submitted.
+1. **Weights-only start of a training run** (sections 11.3 and 11.4). `config` `init_from`, `guard.check_continuation` and `check_start`, `Trainer.start_from`.
+   - A run starts from an exported actor blob, checked by sha256, and from the critic weights of a checkpoint whose saved actor has the sha256 the config names, or from a fresh critic.
+   - No optimizer, iteration, league, snapshot or RNG state is carried over. `run.json` `initialization` records the source files, their sha256 and what was not carried.
+   - The run directory must not overlap the run it reads, and the source files are never written.
+   - `trained_decisions` counts from the start's count. `run.max_decisions` caps this run's own decisions.
+   - Every lr of such a run must lie in (0, 3e-4) (`guard.LR_CAP`).
+2. **The `frozen` table kind** (`league.py`): three learner seats and the frozen copy, played with boost and argmax, never in the snapshot pool. The per-iteration `frozen_utility` [mean, tables] is in `log.jsonl` (section 11.3, condition 2; section 11.4).
+3. **The critic warm-up phase and the in-run check** (`continuation.py`; `ppo.update(train_actor=False)`).
+   - During the warm-up the actor and its optimizer do not move, and no snapshot is taken.
+   - At `check.at_iteration` the window is compared with the warm-up baseline. A failure writes `check_failed` to `run.json` and stops the run, and a failed run is never resumed (section 11.4).
+4. **Gaussian critic initialisation** (`model.Critic.reset_parameters`).
+   - Weights are N(0, 1/(3·fan_in)), the same variance as PyTorch's uniform default, which trained the league critic. The value head is N(0, 0.01²), replacing the zero value head (`model.py` lines 170–171). Biases are 0.
+   - He-normal was tried and rejected. On 582 rows of three smoke matches, at the shipped critic size and over five seeds, a fresh He-normal critic reads mean |v| 0.025–0.19 (max 0.27), against a Φ sd of 0.46. With this initialisation it reads 0.002–0.007 (max 0.016), so U still starts near Φ (`docs/tank/traces/2026-12-03_knobs_selfplay/critic_init.json`).
+   - The continuation loads the league critic, so this matters only for a `"fresh"` critic and for runs from random initialisation.
+   - The actor's initialisation is unchanged and documented in `tank/v10/README.md` ("Networks: inputs and initialisation"). A continuation loads the actor and never initialises it.
+5. **Sample cadence** in `train.log` (`train.log_due`): at most one line per 100 rounds up to round 1,000, then one per 1,000.
+6. **No symlinks.**
+   - The trainer refuses a symlink among the run directory, its `weights/` and their parent, and among the source files and their directories. It copies the frozen weights as a real file, checked by sha256 on every start and resume.
+   - A test checks that `tank/v10` holds no symlink on disk or in git.
+7. **`config.continue.json` and `continue.sbatch`.**
+   - They use the same locked site format.
+   - Before `deps.sh` the job checks the gates, the bench, the start and reference sha256, and that the run directory is not inside the source run.
+   - The evaluation is the unchanged bar plus the head-to-head reading, in six resumable chunks each. The export is written only on a bar pass, and nothing is tipped or submitted.
+8. **Network documentation.** `tank/v10/README.md` groups the critic's inputs (planes, vector, per-seat block) and the actor's record by purpose with index ranges, and states every initialisation and its std. `NetworkDoc` in `test_continue.py` checks the ranges against `state.py`, `spec.Layout` and an encoded state.
 
 Not implemented:
 - any fine-tune knob change (section 10);

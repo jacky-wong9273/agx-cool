@@ -2,6 +2,41 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-12-03 (latest) — the frozen-seat continuation is implemented from the second-pass research (code and tests; not flown, not submitted, not tipped)
+
+- **Why:** the research entry below, committed first (`8c11ca8`), supports one implementation: the continuation of paradigm section 11. It supports no knob change and no terrain lever, so neither was built.
+- **What changed** (paradigm section 13 has the full list):
+  - **Start.**
+    - `config` `init_from` gives a weights-only start: an actor blob checked by sha256, and the critic weights of a checkpoint whose saved actor has the named sha256 (or a fresh critic).
+    - No optimizer, iteration, league, snapshot or RNG state is carried over. The source run is never written.
+    - `run.json` `initialization` records the provenance. `trained_decisions` counts from the start's 2,000,107,094.
+  - **Tables and learning.**
+    - `league.py` has a `frozen` table kind: three learner seats and a real-file copy of the start, played boost and argmax.
+    - `ppo.update(train_actor=False)` gives a 40-iteration critic-only warm-up with no snapshots.
+  - **Check.** `continuation.py` runs the in-run check at iteration 240: the window 141–240 against the warm-up baseline, z 1.645. A failure writes `check_failed` to `run.json` and stops the run, and a failed run is never resumed.
+  - **Guard.**
+    - `guard.check_continuation` and `check_start`: every lr of such a run in (0, 3e-4), the frozen share only with `init_from`, sha256 checks before anything is written.
+    - It also refuses a run directory that overlaps the source run, and symlinks.
+  - **Critic initialisation.**
+    - Gaussian N(0, 1/(3·fan_in)) weights, a N(0, 0.01²) value head instead of zeros, and zero biases.
+    - A fresh critic reads mean |v| 0.002–0.007, against 0.025–0.19 under He-normal (`traces/2026-12-03_knobs_selfplay/critic_init.json`).
+  - **Logging.** `train.log` gets at most one line per 100 matches up to match 1,000, then one per 1,000.
+  - **Job.** `config.continue.json` and `continue.sbatch`:
+    - the locked header, partition and conda lines;
+    - at most 3×10⁸ decisions and 36 training hours;
+    - the unchanged 1200-seed bar against `a9759ab1…` plus the `--field` reading, in resumable chunks;
+    - an export only on a bar pass.
+  - **Docs.**
+    - The v10 README groups the critic's and actor's inputs by purpose with index ranges and documents every initialisation and its std, and a test checks the ranges.
+    - `FLY_v10_official_finetune.md` has the submit command, the readings and the decision.
+  - Not edited: `tank/runscript.js`, `SPLIT_LOCK.json`, the seat bars, the lr cap, the tip bar. No Slurm or GPU job was started and nothing was tipped or posted.
+- **Tests:**
+  - `python3 -m unittest discover -s tank/v10/tests -t .`: 210 passed, 185 before plus 25 in `test_continue.py`;
+  - `python3 -m tank.v10.splits --check`: match;
+  - a local `preflight` of `config.continue.json`: no config problem. CUDA, bench and gates are missing on the CPU VM, as expected.
+  - No hosted workflow has run on this tip.
+- **Next:** `sbatch tank/v10/continue.sbatch` on the farm when Jacky decides. It stops itself after about 5 hours unless the learners beat the frozen start head-to-head.
+
 ### 2026-12-03 (later) — second pass: fine-tune knobs cannot identify an update, terrain is not a weakness, and the frozen-seat continuation is next under an in-run check (research; not flown, not submitted, not tipped)
 
 - **Why:** Jacky read the paradigm review and asked three questions:

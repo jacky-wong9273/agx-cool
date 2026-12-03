@@ -1,6 +1,6 @@
 # Fly the official-MAIN audit and the measurements before any new training
 
-These are the exact farm commands that follow the 3 Dec review, `docs/tank/V10_FINETUNE_PARADIGM.md`. Nothing on this page tips, posts or writes `tank/runscript.js`. Nothing starts the league or overwrites `runs/main1` or the three fine-tune runs. None of it has been run yet: the branch that wrote this page ran only local tests on a CPU VM.
+These are the exact farm commands that follow the 3 Dec review, `docs/tank/V10_FINETUNE_PARADIGM.md`. Nothing on this page tips, posts or writes `tank/runscript.js`. Nothing resumes the Stage 2 league in `runs/main1` or writes into it or the three fine-tune runs; the continuation writes a new directory. None of it has been run yet: the branch that wrote this page ran only local tests on a CPU VM.
 
 ## Where things stand
 
@@ -220,7 +220,7 @@ Neither series is a fixed yardstick. `past` plays against a pool that changes as
 
 **Decision** (paradigm section 6.5).
 
-- If `val.json` or `field.json` has `ub` < 0, the final league weights beat the older snapshot. Condition 1 of `docs/tank/V10_SELFPLAY_FEASIBILITY.md` then holds, and the warm-start continuation of paradigm section 7 is the next implementation.
+- If `val.json` or `field.json` has `ub` < 0, the final league weights beat the older snapshot. Condition 1 of `docs/tank/V10_SELFPLAY_FEASIBILITY.md` then holds. The continuation is already built (last section of this page), and its own in-run check gates it whatever M2 says (paradigm section 11.2).
 - If neither does, more of the same league is not expected to help. The next lever has to change what the simulator trains against, and that needs its own review.
 
 ## Confirm a future candidate
@@ -287,10 +287,55 @@ The epoch log fields, stop reasons and the reading of `finetune.json` are as the
 
 ## Continuation from the league weights: three learning, one frozen
 
-Planned in paradigm section 11. The commands are added in the commit that adds `tank/v10/continue.sbatch` and `tank/v10/config.continue.json`. Until then there is nothing to submit.
+Paradigm section 11. `tank/v10/continue.sbatch` with `tank/v10/config.continue.json`. Not submitted by the branch that added them.
 
 - **Start.** A weights-only load of `runs/main1/weights/latest.bin` (`a9759ab1…`) and of the critic weights in `runs/main1/ckpt.pt`. `runs/main1` is read, never written.
 - **Tables.** `self` 0.35, `frozen` 0.15 (three learner seats and the start, frozen, boost, argmax), `past` 0.25, `anchors` 0.2, `farm` 0.05.
-- **Learning.** Entropy 0.002, lr below 3e-4, seed 3 of the train stream, at most 3×10⁸ decisions in one 48-hour job.
+- **Learning.** Entropy 0.002, actor lr 1e-4 (adaptive within 1e-5 to 2.5e-4), critic lr 2.5e-4, all below 3e-4. Seed 3 of the train stream. At most 3×10⁸ decisions and 36 hours of training, which leaves 12 of the job's 48 hours for the evaluation.
 - **Check.** 40 critic-only iterations set the baseline of the frozen seat's utility. At iteration 240 the mean over iterations 141–240 must be below the baseline by 1.645 se. Otherwise the job stops with `check_failed`, and evaluates and exports nothing.
 - **Bar.** The unchanged 1200-seed validation against `a9759ab1…`, with the `--field` reading next to it. No tip without `ub` < 0.
+
+**Submit** (after the checkout section above; the two Stage 1 gates and `runs/bench.json` from the league job must be in place):
+
+```bash
+cd ~/tank && mkdir -p runs/slurm
+sha256sum runs/main1/weights/latest.bin   # a9759ab1…
+ls -l runs/main1/ckpt.pt                  # the league's last checkpoint; its saved actor must be a9759ab1…
+sbatch tank/v10/continue.sbatch
+```
+
+The job writes `runs/continue_2026-12-03/`. Submitting the same file again resumes training from its `ckpt.pt`, or continues the evaluation chunks, and does nothing once `run.json` says `check_failed`.
+
+Before `deps.sh` the job exits on:
+- a missing gate or bench;
+- start or reference weights with the wrong sha256, or that are symlinks;
+- a run directory inside `runs/main1`.
+
+At start the trainer also refuses:
+- a critic checkpoint whose saved actor is not `a9759ab1…`;
+- any symlink among the run directory, its `weights/` and their parent, or among the source files and their directories. If `~/tank/runs` is a symlink on the host, use `CONT=` and a real directory.
+
+**Read while it runs** (`runs/continue_2026-12-03/`):
+
+- `train.log`. The first line has `init_from=a9759ab1ae81`. After that there is one line per 100 matches up to match 1,000, then one per 1,000. Each line ends with `phase` (`critic_warmup` for iterations 1–40, then `learn`) and the frozen seat's `frozen_utility` mean and table count for that iteration.
+- `log.jsonl`. One row per iteration with `phase` and `frozen_utility` [mean, tables]. Iteration 240 also has `check`.
+- `run.json`:
+  - `initialization`: the weights-only provenance, with the start's path and sha256, the critic's checkpoint and sha256, the frozen copy, and what was not carried;
+  - `trained_decisions` (2,000,107,094 plus `run_decisions`);
+  - after iteration 240, `check`, with `baseline`, `window`, `diff`, `se`, `z` and `passed`.
+
+**Decision.**
+
+- **`check.passed` false.** The job stops at iteration 240 (about 5 hours) with nothing evaluated. More of the same league is not improving this actor head-to-head. Do not resubmit the same continuation. The next lever has to change what the simulator trains against, and that needs its own review (paradigm section 11.4).
+- **`check.passed` true.** Training goes on to the cap, and the job then writes:
+  - `val_vs_league.json`: the bar, six 200-seed chunks merged;
+  - `field_vs_league.json`: the same seeds with every opponent `a9759ab1…`;
+  - `tank_v10_export.js`, only if the bar passed with `ub` < 0 and no errors, faults or forfeits.
+
+  A pass of the in-run check is not the bar. Read the candidate as no better than the league weights unless `val_vs_league.json` has `ub` < 0. The job tips nothing.
+
+**Overrides.**
+- `CONT=<new dir>` writes elsewhere.
+- `EVAL=0` stops after training.
+- `CONFIG=<file>` picks another config, which must pass `guard.check_continuation`: every lr in (0, 3e-4), a frozen share only with `init_from`, the warm-up and the window before the check, and the check inside the run.
+- `REF` must stay the league weights. The job refuses another file.
