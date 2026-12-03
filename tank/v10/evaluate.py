@@ -11,6 +11,13 @@ reference; negative is better. SE is clustered by seed; UB = Delta + 1.645 SE.
 A player is ``v10:<weights.bin>[:loadout[:sample|argmax]]`` or ``js:<file>``.
 The test split needs ``--prereg FILE`` and a block number; validation needs ``--allow-validation``.
 
+``--field PLAYER`` (repeatable) replaces the scripted pool: the three opponents of each table
+are drawn from these players by the same seeded draw, and their bytes enter the identity of the
+rows file and of the report, so a resume or a merge never mixes two fields. With one player
+every opponent is that player; with the reference's own weights as the field, the reference
+places 2.5 when no ranks tie, and the candidate is read head-to-head against it
+(docs/tank/V10_FINETUNE_PARADIGM.md, section 6.4).
+
 With ``--out``, every finished seed is appended to ``<out>.rows.jsonl`` (``--rows`` names
 another file). The same command run again skips the seeds already in that file, so a run that
 died keeps what it had played. A dying Node host is restarted and its match replayed from the
@@ -102,6 +109,11 @@ def opponent(name: str) -> dict:
     return {"kind": "js", "file": os.path.join(REPO, files[name]), "name": name}
 
 
+def field_roster(texts: list[str]) -> dict:
+    """``{"f0": player, "f1": player, ...}``: the opponents of ``--field`` under the names the tables draw."""
+    return {f"f{i}": player(text) for i, text in enumerate(texts)}
+
+
 def tables(split: str, first: int, seeds: int, pool: list[str]):
     """(seed, [o1, o2, o3]) per table; the opponents depend on the seed only."""
     for i in range(first, first + seeds):
@@ -110,15 +122,20 @@ def tables(split: str, first: int, seeds: int, pool: list[str]):
         yield seed, [rng.choice(pool) for _ in range(3)]
 
 
+def _who(x: dict) -> dict:
+    path = x["weights"] if x["kind"] == "v10" else x["file"]
+    return {"kind": x["kind"], "sha256": file_sha(path), "loadout": x.get("loadout"), "mode": x.get("mode")}
+
+
 def identity(arms: dict, split: str, first: int, seeds: int, pool: list[str], match: dict | None,
-             variants: dict | None) -> dict:  # fmt: skip
-    """What a rows file belongs to: every arm's bytes, the seeds, the pool and the engine."""
-    who = {}
-    for arm, x in arms.items():
-        path = x["weights"] if x["kind"] == "v10" else x["file"]
-        who[arm] = {"kind": x["kind"], "sha256": file_sha(path), "loadout": x.get("loadout"), "mode": x.get("mode")}
-    return {"arms": who, "split": split, "first": first, "seeds": seeds, "pool": list(pool), "match": match or {},
-            "variants": variants or {}, "sim_sha256": sim_sha(), "agent_js_sha256": file_sha(AGENT_JS)}  # fmt: skip
+             variants: dict | None, field: dict | None = None) -> dict:  # fmt: skip
+    """What a rows file belongs to: every arm's bytes, the seeds, the pool or field, and the engine."""
+    ident = {"arms": {arm: _who(x) for arm, x in arms.items()}, "split": split, "first": first, "seeds": seeds,
+             "pool": list(pool), "match": match or {}, "variants": variants or {}, "sim_sha256": sim_sha(),
+             "agent_js_sha256": file_sha(AGENT_JS)}  # fmt: skip
+    if field:
+        ident["field"] = {name: _who(x) for name, x in field.items()}
+    return ident
 
 
 def load_rows(path: str, ident: dict) -> dict:
@@ -164,14 +181,17 @@ def _append(f, doc: dict) -> None:
 
 def play_arms(arms: dict, split: str, first: int, seeds: int, pool: list[str], workers: int = 0,
               match: dict | None = None, variants: dict | None = None, rows: str | None = None,
-              retries: int = RETRIES, recycle: int = RECYCLE) -> dict:  # fmt: skip
+              retries: int = RETRIES, recycle: int = RECYCLE, field: dict | None = None) -> dict:  # fmt: skip
     """Every arm on the same tables. Returns ``{"records": {(seed, arm): record}, ...}``.
 
     One record is one arm on one seed: its place in each of the four rotations and the
     counts the report needs. With ``rows`` each record is appended to that file when its
-    four matches are in, and records already there are not played again.
+    four matches are in, and records already there are not played again. With ``field``
+    (``field_roster``) the names in ``pool`` are its players instead of scripted bots.
     """
-    ident = identity(arms, split, first, seeds, pool, match, variants)
+    if field and not set(pool) <= set(field):
+        raise ValueError(f"pool {sorted(set(pool) - set(field))} is not in the field {sorted(field)}")
+    ident = identity(arms, split, first, seeds, pool, match, variants, field)
     recs = load_rows(rows, ident) if rows else {}
     resumed = len(recs)
     tasks = []
@@ -180,7 +200,7 @@ def play_arms(arms: dict, split: str, first: int, seeds: int, pool: list[str], w
             if (seed, arm) in recs:
                 continue
             for rot in range(4):
-                seats = [opponent(o) for o in opp]
+                seats = [dict(field[o]) if field else opponent(o) for o in opp]
                 seats.insert(rot, dict(x))
                 tasks.append({"seed": seed, "seats": seats, "collect": False, "variants": variants, "tag": [arm, rot, opp]})
     t0 = time.time()
@@ -258,15 +278,17 @@ def summarize(recs: dict, cand: str = "cand", ref: str = "ref") -> dict:
 
 def paired(cand: dict, ref: dict, split: str, first: int, seeds: int, pool: list[str], workers: int = 0,
            match: dict | None = None, variants: dict | None = None, rows: str | None = None,
-           retries: int = RETRIES, recycle: int = RECYCLE) -> dict:  # fmt: skip
-    played = play_arms({"cand": cand, "ref": ref}, split, first, seeds, pool, workers, match, variants, rows, retries, recycle)
+           retries: int = RETRIES, recycle: int = RECYCLE, field: dict | None = None) -> dict:  # fmt: skip
+    played = play_arms({"cand": cand, "ref": ref}, split, first, seeds, pool, workers, match, variants, rows, retries, recycle,
+                       field=field)  # fmt: skip
     res = summarize(played["records"])
     res["resumed_records"] = played["resumed"]
     res["seconds"] = played["seconds"]
     return res
 
 
-MERGE_SAME = ("kind", "version", "split", "pool", "sha256", "sim_sha256", "agent_js_sha256", "variants", "prereg", "block")
+MERGE_SAME = ("kind", "version", "split", "pool", "field", "sha256", "sim_sha256", "agent_js_sha256", "variants", "prereg",
+              "block")  # fmt: skip
 
 
 def merge(reports: list[dict]) -> dict:
@@ -312,6 +334,8 @@ def merge(reports: list[dict]) -> dict:
         by_opp[arm] = {o: [round(s / k, 4), k] for o, (s, k) in sorted(pooled.items())}
     out = {k: head.get(k) for k in ("kind", "version", "split", "pool", "candidate", "reference", "sha256", "sim_sha256",
                                     "agent_js_sha256", "prereg", "block", "variants", "reading")}  # fmt: skip
+    if head.get("field"):
+        out["field"] = head["field"]
     out.update({
         "first": spans[0][0], "seed_ranges": [list(s) for s in spans],
         "contiguous": all(a1 == b0 for (_, a1), (b0, _) in zip(spans, spans[1:])),
@@ -337,7 +361,9 @@ def main() -> None:
     ap.add_argument("--split", default="dev", choices=["dev", "validation", "test", "smoke"])
     ap.add_argument("--first", type=int, default=0, help="first index inside the split")
     ap.add_argument("--seeds", type=int, default=200)
-    ap.add_argument("--pool", default="anchors", choices=sorted(POOLS))
+    ap.add_argument("--pool", choices=sorted(POOLS), help="scripted opponents (default anchors)")
+    ap.add_argument("--field", action="append", default=[], metavar="PLAYER",
+                    help="draw the opponents from these players instead of a pool (repeatable); replaces --pool")
     ap.add_argument("--workers", type=int, default=0)
     ap.add_argument("--allow-validation", action="store_true")
     ap.add_argument("--prereg", help="preregistration file; required for the test split")
@@ -371,6 +397,9 @@ def main() -> None:
         return
     if not args.candidate or not args.reference:
         raise SystemExit("--candidate and --reference are needed (or --merge)")
+    if args.field and args.pool:
+        raise SystemExit("--field replaces --pool; pass one of them")
+    args.pool = "field" if args.field else args.pool or "anchors"
     variants = {}
     for item in args.variant:
         key, _, value = item.partition("=")
@@ -393,16 +422,20 @@ def main() -> None:
     if args.pool == "holdout" and args.split in ("dev", "smoke"):
         raise SystemExit("held-out opponents are not played on dev or smoke seeds")
     cand, ref = player(args.candidate), player(args.reference)
+    field = field_roster(args.field) if args.field else None
     rows = None if args.no_rows else args.rows or (args.out + ".rows.jsonl" if args.out else None)
-    res = paired(cand, ref, args.split, first, seeds, POOLS[args.pool], args.workers, variants=variants or None, rows=rows,
-                 retries=args.retries, recycle=args.recycle)  # fmt: skip
+    res = paired(cand, ref, args.split, first, seeds, list(field) if field else POOLS[args.pool], args.workers,
+                 variants=variants or None, rows=rows, retries=args.retries, recycle=args.recycle, field=field)  # fmt: skip
     res["rows_file"] = os.path.basename(rows) if rows else None
+    sha = {k: _who(p)["sha256"] for k, p in (("candidate", cand), ("reference", ref))}
+    if field:
+        sha["field"] = [_who(p)["sha256"] for p in field.values()]
     report = {
         "kind": "tank v10 paired evaluation", "version": VERSION, "split": args.split, "first": first, "pool": args.pool,
-        "candidate": args.candidate, "reference": args.reference,
-        "sha256": {k: file_sha(p["weights"] if p["kind"] == "v10" else p["file"]) for k, p in (("candidate", cand), ("reference", ref))},
+        **({"field": args.field} if field else {}),
+        "candidate": args.candidate, "reference": args.reference, "sha256": sha,
         "sim_sha256": sim_sha(), "agent_js_sha256": file_sha(AGENT_JS), "prereg": args.prereg, "block": args.block, "variants": variants,
-        "reading": "delta = candidate - reference mean place; negative is better; offline place against this pool only",
+        "reading": f"delta = candidate - reference mean place; negative is better; offline place against this {'field' if field else 'pool'} only",
         **res,
     }  # fmt: skip
     if args.gate:

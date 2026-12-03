@@ -16,10 +16,18 @@ A step that then runs out of memory frees the cache and stops the run.
 Resume restores it and later steps add to it. The decision cap is separate and
 still ends the run. The exit summary reports both: ``seconds`` and ``job_wall_s``.
 
-Files in the run directory: ``train.log`` (first line names the version; one line per 100
-rounds, a round being one match), ``log.jsonl`` (one object per iteration), ``run.json``
-(what was run, and how many decisions the weights have been trained on), ``ckpt.pt`` and
-``weights/*.bin``.
+Files in the run directory: ``train.log`` (first line names the version; then one line per
+100 rounds up to round 1,000 and one per 1,000 rounds after, a round being one match),
+``log.jsonl`` (one object per iteration), ``run.json`` (what was run, and how many decisions
+the weights have been trained on), ``ckpt.pt`` and ``weights/*.bin``.
+
+A config with ``init_from`` starts from exported weights instead of a random actor
+(``guard.check_continuation``): the actor blob and, unless ``critic`` is ``"fresh"``, the
+critic weights of a checkpoint, nothing else. The frozen weights are copied to
+``weights/frozen.bin``. The first ``critic_warmup_iterations`` train the critic only and give
+the baseline of the in-run check (``continuation.py``); a failed check stops the run, writes
+``check_failed`` to ``run.json``, and the run cannot be resumed. ``trained_decisions`` in
+``run.json`` adds the start's count; the decision cap counts this run's decisions.
 """
 
 from __future__ import annotations
@@ -45,8 +53,9 @@ import torch
 from tank.sim import stamp
 
 from . import VERSION, guard, mem, ppo, splits
-from .league import League
-from .model import Actor, Critic, count
+from .continuation import frozen_check
+from .league import FROZEN, League
+from .model import CRITIC_VALUE_STD, Actor, Critic, count
 from .rollout import Pool, concat
 from .spec import AGENT_JS, HERE, REPO, load
 from .state import utility
@@ -149,6 +158,16 @@ def load_config(path: str) -> dict:
         return json.load(f)
 
 
+def log_due(logged_round: int, matches: int) -> int | None:
+    """The round a new ``train.log`` line stands for, or None: at most one line per 100 rounds up to round 1,000, then per 1,000."""
+    every = 100 if logged_round < 1000 else 1000
+    return matches - matches % every if matches - logged_round >= every else None
+
+
+def blob_sha(actor: Actor) -> str:
+    return hashlib.sha256(actor.blob().tobytes()).hexdigest()
+
+
 def cpu_byte_rng(state: torch.Tensor) -> torch.Tensor:
     """Contiguous CPU ``torch.ByteTensor`` of the same bytes, for ``torch.set_rng_state``.
 
@@ -175,6 +194,8 @@ class Trainer:
         nw = cfg["rollout"]["workers"] if workers is None else workers
         # refuse before anything is written or started
         admitted = guard.admit(cfg, run_dir, device.type)
+        init = cfg.get("init_from")
+        start = guard.check_start(cfg, run_dir) if init else None
         busy = gpu_busy(device)
         if busy:
             raise guard.Refused(busy)
@@ -182,27 +203,49 @@ class Trainer:
             # with several threads the CPU update differs in the last bits from run to run; one thread makes it repeat exactly
             torch.set_num_threads(cfg["torch_threads"])
         changes: list[dict] = []
+        initialization = None
         if resume:
             new = guard.check_resume(cfg, run_dir, nw, accept_change)
             with open(os.path.join(run_dir, "run.json")) as f:
-                changes = json.load(f).get("changes", []) + new
+                old = json.load(f)
+            if old.get("check_failed"):
+                raise guard.Refused(f"{run_dir}: the in-run check failed at iteration {old['check']['at_iteration']}. "
+                                    "This continuation is not resumed (docs/tank/V10_FINETUNE_PARADIGM.md section 11.4)")  # fmt: skip
+            changes = old.get("changes", []) + new
+            initialization = old.get("initialization") if init else None
         elif os.path.exists(os.path.join(run_dir, "ckpt.pt")):
             raise guard.Refused(f"{run_dir} holds a checkpoint: pass --resume to continue it, or use a new run directory")
         os.makedirs(os.path.join(run_dir, "weights"), exist_ok=True)
+        links = [p for p in guard.run_tree(os.path.join(run_dir, "weights")) if os.path.islink(p)]
+        if links:
+            raise guard.Refused(f"symlinks in the run tree: {links}. Use real directories")
         seed = cfg["seed"]
         torch.manual_seed(seed)
         self.np_rng = np.random.default_rng(seed)
         self.rng = random.Random(seed)
         self.actor = Actor(self.spec, seed=seed).to(device)
         self.critic = Critic(cfg["match"]["map_size"], **cfg["critic"]).to(device)
+        self.base_decisions = init["trained_decisions"] if init else 0
+        self.frozen = self.weights_path("frozen") if init else None
+        cont = cfg.get("continuation") or {}
+        self.warmup = cont.get("critic_warmup_iterations", 0)
+        self.check_cfg = cont.get("check")
+        self.frozen_log: list[list[float]] = []  # [iteration, tables, sum, sum of squares] of the frozen seat's utility
+        self.check: dict | None = None
+        if init:
+            if not resume:
+                shutil.copyfile(start["frozen"]["path"], self.frozen)
+                initialization = self.start_from(start)
+            if os.path.islink(self.frozen) or file_sha(self.frozen) != start["frozen"]["sha256"]:
+                raise guard.Refused(f"{self.frozen} is not a real copy of the frozen weights {start['frozen']['sha256']}")
         p = cfg["ppo"]
         self.opt_a = torch.optim.Adam(self.actor.parameters(), lr=p["lr_actor"], eps=1e-5)
         self.opt_c = torch.optim.Adam(self.critic.parameters(), lr=p["lr_critic"], eps=1e-5)
         self.scaler = torch.amp.GradScaler("cuda") if p.get("amp") and device.type == "cuda" else None
         require_minibatch(device, cfg)
-        self.league = League(cfg["league"])
+        self.league = League(cfg["league"], frozen=self.frozen)
         self.iteration = 0
-        self.decisions = 0
+        self.decisions = 0  # this run's; trained_decisions in run.json adds base_decisions
         self.matches = 0
         self.seconds = 0.0  # total trained step time; max_hours does not read this
         self.logged_round = 0
@@ -214,38 +257,79 @@ class Trainer:
         self.meta = {
             "version": VERSION, "stage": cfg["stage"], "config": cfg, "host": host_info(device), "workers": nw,
             **guard.hashes(cfg), "admitted": admitted, "changes": changes, "actor_parameters": count(self.actor),
-            "critic_parameters": count(self.critic), "initialization": "random (seed %d); no weights from any earlier model" % seed,
+            "critic_parameters": count(self.critic),
+            "initialization": initialization or "random (seed %d); no weights from any earlier model" % seed,
         }  # fmt: skip
         if not resume or not os.path.exists(os.path.join(run_dir, "train.log")):
+            start_note = f" init_from={init['weights_sha256'][:12]}" if init else ""
             with open(os.path.join(run_dir, "train.log"), "w") as f:
                 f.write(f"{VERSION} run={os.path.basename(os.path.abspath(run_dir))} seed={seed} device={device} "
-                        f"workers={nw} agent_js={self.meta['agent_js_sha256'][:12]} sim={self.meta['sim_sha256'][:12]}\n")  # fmt: skip
+                        f"workers={nw} agent_js={self.meta['agent_js_sha256'][:12]} sim={self.meta['sim_sha256'][:12]}{start_note}\n")  # fmt: skip
+
+    def start_from(self, start: dict) -> dict:
+        """Weights-only load of ``init_from``: the actor blob and the critic weights. Returns the provenance record."""
+        init = self.cfg["init_from"]
+        blob = np.fromfile(start["weights"]["path"], dtype="<f4")
+        if blob.size != self.spec["params"]:
+            raise guard.Refused(f"init_from weights: {blob.size} floats, this agent.js reads {self.spec['params']}")
+        self.actor.load_blob(blob)
+        if blob_sha(self.actor) != start["weights"]["sha256"]:
+            raise guard.Refused("init_from weights: the loaded actor does not give back the bytes of the file")
+        critic: dict = {"fresh": f"Gaussian, model.critic_std, value head std {CRITIC_VALUE_STD}, torch seed {self.cfg['seed']}"}
+        if init["critic"] != "fresh":
+            path = start["critic"]["path"]
+            ck = torch.load(path, map_location="cpu", weights_only=False)
+            if ck.get("version") != VERSION:
+                raise guard.Refused(f"init_from critic: {path} is {ck.get('version')}, this code is {VERSION}")
+            saved = Actor(self.spec)
+            saved.load_state_dict(ck["actor"])
+            got = blob_sha(saved)
+            if got != init["critic"]["actor_sha256"]:
+                raise guard.Refused(f"init_from critic: the actor saved with {path} has sha256 {got}; "
+                                    f"the config expects {init['critic']['actor_sha256']}")  # fmt: skip
+            self.critic.load_state_dict(ck["critic"])
+            critic = {**start["critic"], "actor_sha256": got, "iteration": ck.get("iteration")}
+            del ck, saved
+        return {
+            "from": "weights-only", "weights": {**start["weights"], "trained_decisions": init["trained_decisions"]},
+            "critic": critic, "frozen": {**start["frozen"], "copy": os.path.relpath(self.frozen, self.run_dir)},
+            "carried": "the actor blob and the critic weights; no optimizer, iteration, league, snapshot or RNG state",
+        }  # fmt: skip
 
     # ---- persistence
     def weights_path(self, name: str) -> str:
         return os.path.join(self.run_dir, "weights", name + ".bin")
 
+    def check_failed(self) -> bool:
+        return self.check is not None and not self.check["passed"]
+
     def save(self) -> None:
         tmp = os.path.join(self.run_dir, "ckpt.pt.tmp")
-        torch.save({
+        ck = {
             "version": VERSION, "iteration": self.iteration, "decisions": self.decisions, "matches": self.matches,
             "seconds": self.seconds, "logged_round": self.logged_round,
             "actor": self.actor.state_dict(), "critic": self.critic.state_dict(),
             "opt_a": self.opt_a.state_dict(), "opt_c": self.opt_c.state_dict(), "league": self.league.state(),
             "rng": self.rng.getstate(), "np_rng": self.np_rng.bit_generator.state, "torch_rng": torch.get_rng_state(),
-        }, tmp)  # fmt: skip
+        }  # fmt: skip
+        if self.frozen:
+            ck["continuation"] = {"frozen": self.frozen_log, "check": self.check}
+        torch.save(ck, tmp)
         os.replace(tmp, os.path.join(self.run_dir, "ckpt.pt"))
         self.actor.blob().tofile(self.weights_path("latest"))
+        extra = {"check": self.check, "check_failed": self.check_failed()} if self.frozen else {}
         tmp = os.path.join(self.run_dir, "run.json.tmp")
         with open(tmp, "w") as f:
-            json.dump({**self.meta, "iteration": self.iteration, "trained_decisions": self.decisions,
-                       "matches": self.matches, "train_seconds": round(self.seconds, 1),
-                       "latest_weights_sha256": file_sha(self.weights_path("latest"))}, f, indent=1)  # fmt: skip
+            json.dump({**self.meta, "iteration": self.iteration, "trained_decisions": self.base_decisions + self.decisions,
+                       "run_decisions": self.decisions, "matches": self.matches, "train_seconds": round(self.seconds, 1),
+                       "latest_weights_sha256": file_sha(self.weights_path("latest")), **extra}, f, indent=1)  # fmt: skip
             f.write("\n")
         os.replace(tmp, os.path.join(self.run_dir, "run.json"))
 
     def load(self) -> None:
         ck = torch.load(os.path.join(self.run_dir, "ckpt.pt"), map_location=self.device, weights_only=False)
+        if self.frozen:
+            self.frozen_log, self.check = ck["continuation"]["frozen"], ck["continuation"]["check"]
         self.actor.load_state_dict(ck["actor"])
         self.critic.load_state_dict(ck["critic"])
         self.opt_a.load_state_dict(ck["opt_a"])
@@ -302,6 +386,7 @@ class Trainer:
         errors = faults = 0
         kills = stars = deaths = seats_n = 0
         ticks = 0
+        frozen = [0, 0.0, 0.0]
         for s in summaries:
             seats = tables[s["seed"]]
             self.league.record(seats, s["placement"])
@@ -311,6 +396,9 @@ class Trainer:
                 rejected[k] = rejected.get(k, 0) + v
             names = sorted({x["name"] for x in seats if x["kind"] == "js" or x["name"].startswith("clone:")})
             for seat, x in enumerate(seats):
+                if x["name"] == FROZEN:
+                    u = utility(s["placement"], seat)
+                    frozen = [frozen[0] + 1, frozen[1] + u, frozen[2] + u * u]
                 if not x.get("learn"):
                     continue
                 u = utility(s["placement"], seat)
@@ -324,7 +412,7 @@ class Trainer:
                 for a in names:
                     anchors.setdefault(a, []).append(1 + s["placement"][seat])
         mean = lambda v: round(sum(v) / len(v), 4)  # noqa: E731
-        return {
+        out = {
             "iteration_matches": len(summaries), "ticks": ticks, "learner_seats": seats_n, "errors": errors, "learner_faults": faults,
             "utility_by_table": {k: [mean(v), len(v)] for k, v in sorted(kinds.items())},
             "place_with_anchor": {k: [mean(v), len(v)] for k, v in sorted(anchors.items())},
@@ -333,6 +421,10 @@ class Trainer:
                          "deaths": round(deaths / max(seats_n, 1), 3)},
             "rejected": dict(sorted(rejected.items())),
         }  # fmt: skip
+        if self.frozen:
+            out["frozen_seat"] = {"tables": frozen[0], "sum": frozen[1], "sumsq": frozen[2],
+                                  "utility": round(frozen[1] / frozen[0], 4) if frozen[0] else None}  # fmt: skip
+        return out
 
     def step(self) -> dict:
         cfg = self.cfg
@@ -345,8 +437,10 @@ class Trainer:
         e0, e1 = p["entropy"]
         frac = min(1.0, self.iteration / max(1, p.get("entropy_decay_iterations", 1)))
         ent = e0 + (e1 - e0) * frac
+        train_actor = self.iteration >= self.warmup
         try:
-            stats = ppo.update(self.actor, self.critic, self.opt_a, self.opt_c, data, p, self.device, self.np_rng, ent, self.scaler)
+            stats = ppo.update(self.actor, self.critic, self.opt_a, self.opt_c, data, p, self.device, self.np_rng, ent, self.scaler,
+                               train_actor=train_actor)  # fmt: skip
         except RuntimeError as exc:
             text = str(exc)
             oom = self.device.type == "cuda" and "out of memory" in text.lower()
@@ -363,13 +457,15 @@ class Trainer:
         self.iteration += 1
         self.seconds += t2 - t0
         lg = cfg["league"]
-        if self.iteration % lg.get("snapshot_every", 10) == 0:
+        # during the critic warm-up the actor does not change, so there is nothing new to snapshot
+        if self.iteration > self.warmup and self.iteration % lg.get("snapshot_every", 10) == 0:
             key = f"snap_{self.iteration:06d}"
             shutil.copyfile(current, self.weights_path(key))
             for old in self.league.add_snapshot(key, self.weights_path(key), self.iteration):
                 if os.path.exists(old):
                     os.remove(old)
         os.remove(current)
+        frozen = summary.pop("frozen_seat", None)
         row = {
             "iteration": self.iteration, "decisions": self.decisions, "matches": self.matches,
             "rollout_s": round(t1 - t0, 2), "learn_s": round(t2 - t1, 2),
@@ -378,17 +474,27 @@ class Trainer:
             "entropy_coef": round(ent, 5), "snapshots": len(self.league.snapshots), **summary,
             **{k: (float(f"{v:.6g}") if isinstance(v, float) else v) for k, v in stats.items()},
         }  # fmt: skip
+        if frozen is not None:
+            self.frozen_log.append([self.iteration, frozen["tables"], frozen["sum"], frozen["sumsq"]])
+            row["phase"] = "learn" if train_actor else "critic_warmup"
+            row["frozen_utility"] = [frozen["utility"], frozen["tables"]]
+            if self.check_cfg and self.check is None and self.iteration >= self.check_cfg["at_iteration"]:
+                self.check = frozen_check(self.frozen_log, self.warmup, self.check_cfg)
+                row["check"] = self.check
         with open(os.path.join(self.run_dir, "log.jsonl"), "a") as f:
             f.write(json.dumps(row) + "\n")
         self.window.append(row)
-        if self.matches - self.logged_round >= 100:
-            self.logged_round = self.matches - self.matches % 100
+        due = log_due(self.logged_round, self.matches)
+        if due is not None:
+            self.logged_round = due
             w = self.window
             self.window = []
             line = (f"round {self.logged_round} iteration {self.iteration} decisions {self.decisions} "
                     f"dps {sum(r['decisions_per_s'] for r in w) / len(w):.0f} kl {w[-1]['kl']:.4f} ent {w[-1]['ent']:.3f} "
                     f"value_explained {w[-1]['value_explained']:.3f} utility_by_table {json.dumps(w[-1]['utility_by_table'])} "
                     f"place_with_anchor {json.dumps(w[-1]['place_with_anchor'])}")  # fmt: skip
+            if frozen is not None:
+                line += f" phase {w[-1]['phase']} frozen_utility {json.dumps(w[-1]['frozen_utility'])}"
             with open(os.path.join(self.run_dir, "train.log"), "a") as f:
                 f.write(line + "\n")
         return row
@@ -428,17 +534,23 @@ def run(cfg: dict, run_dir: str, device: torch.device, workers: int | None = Non
                 break
             row = tr.step()
             if not quiet:
-                print(json.dumps({k: row[k] for k in ("iteration", "decisions", "matches", "decisions_per_s", "kl", "ent",
-                                                      "value_explained", "utility_by_table", "logp_js_torch_max_abs")}), flush=True)  # fmt: skip
+                keys = ("iteration", "decisions", "matches", "decisions_per_s", "kl", "ent", "value_explained", "utility_by_table",
+                        "logp_js_torch_max_abs", "phase", "frozen_utility", "check")  # fmt: skip
+                print(json.dumps({k: row[k] for k in keys if k in row}), flush=True)
+            if tr.check_failed():
+                break
             if tr.iteration % lim.get("checkpoint_every", 10) == 0:
                 tr.save()
         tr.save()
     finally:
         tr.close()
-    return {
+    out = {
         "iteration": tr.iteration, "decisions": tr.decisions, "matches": tr.matches,
         "seconds": round(tr.seconds, 1), "job_wall_s": round(_monotonic() - started, 1), "last": row,
-    }
+    }  # fmt: skip
+    if tr.frozen:
+        out.update(trained_decisions=tr.base_decisions + tr.decisions, check=tr.check, stopped="check_failed" if tr.check_failed() else None)
+    return out
 
 
 def main() -> None:

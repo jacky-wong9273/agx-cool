@@ -1,0 +1,25 @@
+# Official MAIN tank traces — 2026-12-03 08:00 HKT daily collection
+
+- Window (HKT Asia/Hong_Kong): 2026-12-02T08:00:00+08:00 inclusive to 2026-12-03T08:00:00+08:00 exclusive
+- Collection timestamp: 2026-12-03T08:16:03.830970+08:00 HKT
+- Save path: /workspace/tank-v10-official-traces/2026-12-03_08hkt
+- Live official MAIN: version 13, code_hash 3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04, created 2026-12-02T17:41:24.734075+08:00, effective next_round 2026-12-02T17:45:00+08:00, version GET request_id a4ba9b8b03d940d78006b31c8da2942c
+- Mid-window version change: True (v12 last job 2026-12-02T17:40:06.415568+08:00; v13 first job 2026-12-02T17:45:06.300210+08:00)
+- v12 code_hash 0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe created None
+- Jobs / matches in window: 288
+- Complete job+training+replay triples: 288 / 288
+- Decision rows: 138754
+- Places: {1: 62, 2: 78, 3: 71, 4: 77}
+- By version: {"v12": {"matches": 117, "decision_rows": 55609, "places": {"1": 25, "2": 30, "3": 26, "4": 36}, "code_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe"}, "v13": {"matches": 171, "decision_rows": 83145, "places": {"1": 37, "2": 48, "3": 45, "4": 41}, "code_hash": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04"}}
+- Gaps: 0 of 288 expected 5-minute slots missing
+- HTTP failures / incomplete files: 0
+- Oldest edge jobs:
+  - 666a9328-e3fa-4ce3-a271-6e239dd30819 2026-12-02T08:00:14.431758+08:00 place=4 v12 rows=429
+  - a31ffa14-e571-4a1e-ab6d-d91b0125dbb8 2026-12-02T08:05:04.039249+08:00 place=4 v12 rows=406
+  - 8a6c8966-9755-4b93-b34c-69f50d7d285f 2026-12-02T08:10:11.628469+08:00 place=2 v12 rows=539
+- Newest edge jobs:
+  - b5637fd4-02d7-42c6-8ccb-e9675dd5583a 2026-12-03T07:45:03.858558+08:00 place=2 v13 rows=468
+  - ecea95be-6472-4069-b8aa-5ec106988c99 2026-12-03T07:50:09.536883+08:00 place=2 v13 rows=523
+  - ede3e037-0aa1-47c0-9a2a-19c40edac463 2026-12-03T07:55:03.645974+08:00 place=2 v13 rows=533
+- This MAIN key's GET /api/v1/me/competitions returned only MAIN tank (4e549814-238e-529f-a048-6dc71fadd109) and these other competitions: ["Multiplayer Texas Hold\u2019em"]; official TEST was not present and no TEST bodies were saved.
+- No API keys, tokens, or Authorization header values were written.

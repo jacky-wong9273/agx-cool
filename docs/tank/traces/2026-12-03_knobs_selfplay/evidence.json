@@ -1,0 +1,257 @@
+{
+ "kind": "tank v10 second-pass evidence: fine-tune knobs and self-play",
+ "flies": {
+  "first": {
+   "objective": "NLL",
+   "lr": 3e-05,
+   "warmup_epochs": 0,
+   "lr_end": 3e-05,
+   "minibatch": 1024,
+   "epochs_planned": 4,
+   "epochs_run": 4,
+   "stop": null,
+   "steps": 280,
+   "kl_after": 0.003437,
+   "holdout_nll": [
+    0.384891,
+    0.381379
+   ],
+   "holdout_nll_by_epoch": [
+    0.382681,
+    0.381684,
+    0.381299,
+    0.381379
+   ],
+   "holdout_minus_train_nll_by_epoch": [
+    0.017601,
+    0.022211,
+    0.02635,
+    0.030484
+   ],
+   "holdout_decisions_changed": null,
+   "play": null
+  },
+  "warm": {
+   "objective": "place-weighted NLL",
+   "place_weight": {
+    "1": 1.0,
+    "2": 0.35,
+    "3": 0.05,
+    "4": 0.0
+   },
+   "lr": 0.0001,
+   "warmup_epochs": 1,
+   "lr_end": 1e-05,
+   "minibatch": 1024,
+   "epochs_planned": 8,
+   "epochs_run": 3,
+   "stop": "kl",
+   "kl_undone": 5,
+   "lr_scale_at_stop": 0.19753,
+   "steps": 207,
+   "kl_after": 0.003233,
+   "holdout_nll": [
+    0.384891,
+    0.38126
+   ],
+   "holdout_decisions_changed": 0.0289,
+   "play": {
+    "delta": 0.03,
+    "se": 0.01732,
+    "seeds": "validation 0-199"
+   }
+  },
+  "adv": {
+   "objective": "advantage",
+   "lr": 0.0001,
+   "warmup_epochs": 1,
+   "lr_end": 1e-05,
+   "minibatch": 1024,
+   "epochs_planned": 8,
+   "epochs_run": 3,
+   "stop": "holdout_plateau",
+   "best_epoch_by_holdout_gain": 1,
+   "kl_undone": 0,
+   "kl_coef": [
+    0.8,
+    1.598
+   ],
+   "steps": 255,
+   "kl_after": 0.002572,
+   "holdout_nll": [
+    0.384891,
+    0.387899
+   ],
+   "holdout_decisions_changed": 0.024591999999999947,
+   "play": {
+    "1": {
+     "delta": 0.02875,
+     "se": 0.015219,
+     "se_note": "not reported for this epoch; the epoch-2 se of the same 200 dev seeds is used"
+    },
+    "2": {
+     "delta": -0.0125,
+     "se": 0.015219,
+     "se_note": null
+    },
+    "3": {
+     "delta": 0.0025,
+     "se": 0.015219,
+     "se_note": "not reported for this epoch; the epoch-2 se of the same 200 dev seeds is used"
+    }
+   }
+  }
+ },
+ "readings": {
+  "each": {
+   "warm": {
+    "delta": 0.03,
+    "se": 0.01732,
+    "z": 1.7321016166281755,
+    "one_sided_p_worse": 0.04162773570877154,
+    "lb_above_0": true
+   },
+   "adv_epoch_1": {
+    "delta": 0.02875,
+    "se": 0.015219,
+    "z": 1.8890860109074183,
+    "one_sided_p_worse": 0.029440152299822886,
+    "lb_above_0": true
+   },
+   "adv_epoch_2": {
+    "delta": -0.0125,
+    "se": 0.015219,
+    "z": -0.8213417438727907,
+    "one_sided_p_worse": 0.7942741817750333,
+    "lb_above_0": false
+   },
+   "adv_epoch_3": {
+    "delta": 0.0025,
+    "se": 0.015219,
+    "z": 0.16426834877455812,
+    "one_sided_p_worse": 0.4347599486064019,
+    "lb_above_0": false
+   }
+  },
+  "mean": 0.0121875,
+  "se_if_independent": 0.007885256348876681,
+  "lb95_one_sided": -0.0007825925048919324,
+  "ub95_one_sided": 0.025157592504891933,
+  "significantly_worse": 2,
+  "significantly_better": 0,
+  "chance_two_or_more_significantly_worse_if_no_effect_and_independent": 0.014018750000000135,
+  "note": "delta = candidate - reference mean place on 200 seeds (lower is better). The three adv screens share seeds and the reference arm, so they are not independent; the se and the chance above treat them as if they were."
+ },
+ "information": {
+  "integrated_autocorrelation_decisions_v12": 31.206962904434114,
+  "train_rows": {
+   "first_and_warm": 71050,
+   "adv": 87204
+  },
+  "train_effective_rows": {
+   "first_and_warm": 2276.7354906524624,
+   "adv": 2794.376378984621
+  },
+  "minibatch": 1024,
+  "minibatch_over_adv_effective_rows": 0.3664502776723606,
+  "passes_over_each_independent_row_per_epoch": 31.206962904434114,
+  "kl_after_over_league_kl_target": {
+   "first": 0.3437,
+   "warm": 0.32330000000000003,
+   "adv": 0.2572
+  },
+  "decisions_changed_per_match": {
+   "warm_v12": 13.718116883116883,
+   "adv_v13": 11.95732070175436
+  },
+  "note": "effective rows = rows / integrated autocorrelation time of the advantage target (review.json advantage.v12_1dec)"
+ },
+ "live_scaling": {
+  "v11": {
+   "matches": 41,
+   "mean_place": 2.4878048780487805,
+   "sd": 1.1857898468850245,
+   "se": 0.18518926119734846,
+   "places": {
+    "1": 12,
+    "2": 8,
+    "3": 10,
+    "4": 11
+   },
+   "corpora": [
+    "2026-12-01_08hkt/excluded/v11"
+   ]
+  },
+  "v12": {
+   "matches": 348,
+   "mean_place": 2.5488505747126435,
+   "sd": 1.0872188301000698,
+   "se": 0.058281046793098375,
+   "places": {
+    "1": 75,
+    "2": 94,
+    "3": 92,
+    "4": 87
+   },
+   "corpora": [
+    "2026-12-01_08hkt/",
+    "2026-12-03_08hkt/excluded/v12"
+   ]
+  },
+  "v12_minus_v11": {
+   "diff": 0.06104569666386306,
+   "se": 0.19414361405443928,
+   "ci95": [
+    -0.3194757868828379,
+    0.441567180210564
+   ],
+   "diff_detectable_at_80pct_power_one_sided_5pct": 0.48273321567771216
+  },
+  "actors": {
+   "v11": {
+    "iteration": 2123,
+    "trained_decisions": 576038551,
+    "weights_sha256": "786d222c945927ebb19e209f52bb9058275ed3314955d879dd98d6bac675fdbe",
+    "source": "origin/cursor/tank-v10-wall-2123-main-tip-4b88 (commit b6ba4e5), docs/tank/traces/tank-v10-wall-2123-2026-11-20-main/why.md"
+   },
+   "v12": {
+    "iteration": 7340,
+    "trained_decisions": 2000107094,
+    "weights_sha256": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4",
+    "source": "docs/tank/FLY_v10_official_finetune.md"
+   }
+  },
+  "note": "v11 is the same Stage 2 league at iteration 2123, live 30 Nov 08:00-11:20 HKT only; v12 is all-day 30 Nov-2 Dec. Different hours and days of the field, so the difference also carries field drift."
+ },
+ "continuation_check": {
+  "assumed_rows_per_learner_seat_per_match": 480,
+  "assumption_source": "official v12/v13 decisions per match, review.json corpora.*.decisions_per_match (475-486); simulator matches are assumed similar",
+  "shares": {
+   "self": 0.35,
+   "frozen": 0.15,
+   "past": 0.25,
+   "anchors": 0.2,
+   "farm": 0.05
+  },
+  "learner_seats_per_table": {
+   "self": 4,
+   "frozen": 3,
+   "past": 1.5,
+   "anchors": 1.5,
+   "farm": 1
+  },
+  "decisions_per_iteration": 262144,
+  "rows_per_table": 1236.0,
+  "tables_per_iteration": 212.0906148867314,
+  "frozen_tables_per_iteration": 31.813592233009707,
+  "frozen_utility_sd_per_table": 0.7453559924999299,
+  "sd_note": "u is in {+1, +1/3, -1/3, -1} for places 1-4 without ties; sd at uniform places",
+  "baseline_iterations": 40,
+  "window_iterations": 100,
+  "se_of_difference": 0.024722444721416048,
+  "threshold_frozen_utility_change": -0.040664802867128466,
+  "threshold_as_frozen_place_change": 0.0609972043006927,
+  "threshold_as_learner_place_change_per_seat": -0.020332401433564233,
+  "seconds_per_iteration_at_farm_rate": 78.72192192192192
+ }
+}

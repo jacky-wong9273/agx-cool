@@ -1,0 +1,49 @@
+{
+ "kind": "tank v10 official-trace fine-tune, third (advantage) fly and its dev screen, figures as reported",
+ "source": "Transcribed from the 3 Dec 2026 review brief (FINE_TUNE_REVIEW_BRIEF.md), which reports runs/finetune_official_2026-12-01_adv/finetune.json from job 146788 on gpu-4080-402. The run directory, its weights and its screen rows are not in git.",
+ "code": "cursor/tank-v10-finetune-outcome-6841 (PR #246), tank/v10/finetune.py and tank/v10/config.finetune.json",
+ "job": {"slurm_job": 146788, "host": "gpu-4080-402", "started": "2026-12-02T16:55:50+08:00"},
+ "config": {
+  "objective": "advantage",
+  "advantage": {"lambda": 0.98, "clip": 0.2},
+  "lr": 0.0001, "warmup_epochs": 1, "lr_end": 1e-05, "epochs": 8, "minibatch": 1024,
+  "kl_coef": 0.8, "kl_adapt": 0.1, "kl_coef_max": 16, "kl_target": 0.003, "kl_stop": 1.5,
+  "kl_backoff": 1.5, "kl_backoffs": 4, "max_grad_norm": 1.0,
+  "screen": {"split": "dev", "first": 0, "seeds": 200, "pool": "calibration", "max_candidates": 3, "max_delta": 0.0}
+ },
+ "base_weights_sha256": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4",
+ "trace_code_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+ "reported": {
+  "matches": 231, "train_matches": 185, "holdout_matches": 46,
+  "finetune_rows": 87204, "steps_per_epoch": 85, "dropped_tail_rows": 164, "holdout_rows": 22446, "rejected": 0,
+  "stop": "holdout_plateau", "epochs": 3, "best_epoch_by_holdout_gain": 1,
+  "kl_undone": 0, "lr_scale": 1.0, "kl_coef_end": 1.598,
+  "holdout_nll_before": 0.384891, "holdout_nll_after": 0.387899,
+  "holdout_agree_before": 0.999955, "holdout_agree_after": 0.975408,
+  "holdout_gain_after": 0.001097, "holdout_kl_after": 0.002572,
+  "candidates_epochs": [1, 2, 3],
+  "screen": {
+   "1": {"delta": 0.02875, "lb_above_0": true, "sha256_prefix": "a4a4402f"},
+   "2": {"delta": -0.0125, "se": 0.015219, "ub": 0.012536, "lb": -0.037536,
+         "place": {"cand": 1.09375, "ref": 1.10625}, "win_rate": {"cand": 0.91375, "ref": 0.90375},
+         "mean_points": {"cand": 36.48125, "ref": 36.02}, "errors": 0, "faults": 0, "forfeits": 0, "host_restarts": 0,
+         "sha256": "582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a"},
+   "3": {"delta": 0.0025, "ci_crosses_0": true, "sha256_prefix": "4032866f"}
+  },
+  "verdict": "candidate", "selected_epoch": 2,
+  "latest_weights_sha256": "582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a",
+  "trained_decisions": 2000194298,
+  "export": {
+   "sha256": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04", "bytes": 487860,
+   "gates_passed": true, "projected": {"seat_cpu_s": 2.326, "call_ms": 24.214, "init_s": 0.281},
+   "loadout": "boost", "mode": "argmax"
+  },
+  "validation_1200": null,
+  "validation_1200_note": "No 1200-seed validation evaluate was run for this export. Jacky tipped it as official MAIN version 13 at 17:41:24 HKT on 2 Dec 2026 with the bar explicitly overridden."
+ },
+ "live": {
+  "version": 13, "created_at": "2026-12-02T09:41:24.734075+00:00",
+  "code_hash": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+  "manifest": "docs/tank/traces/2026-12-03_08hkt/manifest.json live_main"
+ }
+}

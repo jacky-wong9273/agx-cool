@@ -8,6 +8,10 @@ worst against. Held-out opponents can never be drawn here.
 ``clones`` (share 0 unless set) seats sparring clones from ``clone_dirs``: one or two
 current seats, the rest clones and anchors. A clone is checked when the league is built
 (``clones.check_clone``); one fitted with another agent.js is refused.
+
+``frozen`` (share 0 unless set) seats three current seats and the weights a continuation
+started from, played as MAIN plays them (boost, argmax). That file is passed in as
+``frozen`` and is never in the snapshot pool, so eviction cannot reach it.
 """
 
 from __future__ import annotations
@@ -19,12 +23,20 @@ from . import splits
 from .spec import REPO, load
 
 SKILLS = load()["skills"]
-KINDS = ("self", "past", "anchors", "farm", "clones")
+KINDS = ("self", "past", "anchors", "farm", "clones", "frozen")
+FROZEN = "frozen"
+
+
+def frozen_seat(path: str) -> dict:
+    return {"kind": "v10", "weights": path, "loadout": "boost", "mode": "argmax", "name": FROZEN}
 
 
 class League:
-    def __init__(self, cfg: dict):
+    def __init__(self, cfg: dict, frozen: str | None = None):
         self.cfg = cfg
+        self.frozen = frozen
+        if cfg.get("frozen", 0) > 0 and not frozen:
+            raise ValueError("league.frozen > 0 needs the weights the run started from (init_from)")
         names = cfg.get("anchor_names") or list(splits.ANCHORS)
         bad = [n for n in names if n in splits.HOLDOUT or n not in splits.ANCHORS]
         if bad:
@@ -80,6 +92,8 @@ class League:
 
         if kind == "self":
             seats = [me() for _ in range(4)]
+        elif kind == "frozen":
+            seats = [me() for _ in range(3)] + [frozen_seat(self.frozen)]
         elif kind == "past":
             n = rng.choice((1, 2))
             seats = [me() for _ in range(n)]

@@ -10,7 +10,10 @@ import torch
 
 from tank.v10.export import LIMITS
 from tank.v10.finetune import (
+    BASE_DECISIONS,
     BASE_SHA256,
+    LEAGUE_WEIGHTS,
+    PROVENANCE_MIN_AGREE,
     assert_bars,
     assert_fresh,
     assert_out,
@@ -18,24 +21,32 @@ from tank.v10.finetune import (
     check_objective,
     check_screen,
     check_update,
+    confirm_command,
+    identification,
+    live_actor,
     lr_at,
     measure,
     policy_kl,
+    provenance,
     train_loop,
     weighted_nll,
 )
+from tank.v10.fit import NOT_SAID
 from tank.v10.model import Actor
 from tank.v10.official import (
+    LIVE_ACTORS,
     MAIN_CODE_HASH,
     TEST_CODE_HASH,
+    V13_CODE_HASH,
     admission,
     compare_inventory,
     corpus_blocker,
     load_matches,
+    manifest_ids,
     place_weights,
     split_holdout,
 )
-from tank.v10.spec import Layout, load
+from tank.v10.spec import REPO, Layout, load
 
 SPEC = load()
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -125,6 +136,35 @@ class Corpus(unittest.TestCase):
             included, rejected = load_matches(tmp, MAIN_CODE_HASH)
         self.assertEqual([m["job_id"] for m in included], ["job-main"])
         self.assertEqual(rejected, [])
+
+    def test_a_manifest_without_corpus_marks_admits_the_jobs_of_its_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "training"))
+            for name, source in (("job-v13", V13_CODE_HASH), ("job-unlisted", V13_CODE_HASH), ("job-v12", MAIN_CODE_HASH)):
+                with open(os.path.join(tmp, "training", name + "_training.jsonl"), "wb") as f:
+                    f.write(_export(name, source))
+            jobs = [{"id": "job-v13", "source_hash": V13_CODE_HASH, "version": 13},
+                    {"id": "job-v12", "source_hash": MAIN_CODE_HASH, "version": 12}]  # fmt: skip
+            with open(os.path.join(tmp, "manifest.json"), "w") as f:
+                json.dump({"jobs": jobs}, f)
+            self.assertEqual(manifest_ids({"jobs": jobs}, V13_CODE_HASH), {"job-v13"})
+            included, rejected = load_matches(tmp, V13_CODE_HASH)
+            self.assertEqual([m["job_id"] for m in included], ["job-v13"])
+            self.assertEqual({r["job_id"]: r["why"] for r in rejected}, {"job-unlisted": "not_in_manifest", "job-v12": "not_in_manifest"})
+            # a manifest that marks its jobs keeps the marks, whatever the hash
+            marked = [{**jobs[0], "included_in_corpus": False}, {**jobs[1], "included_in_corpus": True}]
+            self.assertEqual(manifest_ids({"jobs": marked}, V13_CODE_HASH), {"job-v12"})
+
+    def test_the_3_dec_corpus_is_171_v13_matches(self):
+        data = os.path.join(REPO, "docs", "tank", "traces", "2026-12-03_08hkt")
+        included, rejected = load_matches(data, V13_CODE_HASH)
+        self.assertEqual(rejected, [])
+        self.assertEqual(len(included), 171)
+        self.assertEqual(sum(len(m["rows"]) for m in included), 83145)
+        self.assertEqual([sum(m["place"] == p for m in included) for p in (1, 2, 3, 4)], [37, 48, 45, 41])
+        self.assertTrue(all(m["source_hash"] == V13_CODE_HASH for m in included))
+        # the v12 part of the window is under excluded/ and never read
+        self.assertEqual(load_matches(data, MAIN_CODE_HASH)[0], [])
 
     def test_inventory_checksums_and_a_blocked_manifest(self):
         report = compare_inventory(
@@ -217,10 +257,13 @@ class Gates(unittest.TestCase):
         self.assertLess(cfg["update"]["lr"], 3e-4)
         self.assertEqual(cfg["loadout"], "boost")
         self.assertEqual(cfg["mode"], "argmax")
-        self.assertEqual(cfg["weights_sha256"], BASE_SHA256)
-        self.assertEqual(cfg["code_hash"], MAIN_CODE_HASH)
-        self.assertEqual(cfg["data"], "docs/tank/traces/2026-12-01_08hkt")
-        self.assertEqual(cfg["run"], "runs/finetune_official_2026-12-01_adv")
+        # the live actor on its own traces: v13 weights on the v13 corpus
+        self.assertEqual(cfg["code_hash"], V13_CODE_HASH)
+        self.assertEqual(cfg["weights_sha256"], LIVE_ACTORS[V13_CODE_HASH]["weights_sha256"])
+        self.assertEqual(live_actor(cfg)["version"], 13)
+        self.assertEqual(cfg["weights"], "runs/finetune_official_2026-12-01_adv/weights/latest.bin")
+        self.assertEqual(cfg["data"], "docs/tank/traces/2026-12-03_08hkt")
+        self.assertEqual(cfg["run"], "runs/finetune_official_2026-12-03_audit")
         self.assertEqual(cfg["stage"], "finetune")
         self.assertEqual(cfg["update"]["kl_target"], 0.003)
         self.assertEqual(cfg["update"]["kl_stop"], 1.5)
@@ -234,21 +277,27 @@ class Gates(unittest.TestCase):
         self.assertEqual(screen["split"], "dev")
         self.assertLessEqual(screen["max_delta"], 0.0)
         self.assertNotEqual(cfg["run"], os.path.dirname(os.path.dirname(cfg["weights"])))
-        for earlier in ("runs/finetune_official_2026-12-01", "runs/finetune_official_2026-12-01_warm"):
+        for earlier in ("runs/finetune_official_2026-12-01", "runs/finetune_official_2026-12-01_warm",
+                        "runs/finetune_official_2026-12-01_adv"):  # fmt: skip
             self.assertNotEqual(cfg["run"], earlier)
         sbatch = os.path.join(os.path.dirname(CONFIG), "finetune.sbatch")
         with open(sbatch) as f:
             text = f.read()
         self.assertIn("#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=04:00:00 --mail-type=ALL", text)
         self.assertIn(". $HOME/anaconda3/etc/profile.d/conda.sh\nconda activate base", text)
-        self.assertIn(BASE_SHA256, text)
         self.assertIn("--loadout boost --mode argmax", text)
-        self.assertIn("docs/tank/traces/2026-12-01_08hkt", text)
-        self.assertIn('OUT="${OUT:-runs/finetune_official_2026-12-01_adv}"', text)
+        self.assertIn(f'WEIGHTS="${{WEIGHTS:-{cfg["weights"]}}}"', text)
+        self.assertIn(f'DATA="${{DATA:-{cfg["data"]}}}"', text)
+        self.assertIn(f'OUT="${{OUT:-{cfg["run"]}}}"', text)
         self.assertIn('CONFIG="${CONFIG:-tank/v10/config.finetune.json}"', text)
         self.assertIn('--config "$CONFIG"', text)
+        # the expected hash is the config's, read before the weights are checked
+        self.assertNotRegex(text, r"\nEXPECT=[0-9a-f]{64}")
+        self.assertLess(text.index('["weights_sha256"]'), text.index('GOT="$('))
+        self.assertLess(text.index('if [[ ! -f "$CONFIG" ]]'), text.index("EXPECT="))
         self.assertLess(text.index("already holds a fine-tune"), text.index(". tank/v10/deps.sh"))
-        # a keep_league verdict exits before the export
+        # unidentified and keep_league verdicts exit before the export
+        self.assertLess(text.index('if [[ "$VERDICT" == "unidentified" ]]'), text.index("python3 -m tank.v10.export"))
         self.assertLess(text.index('if [[ "$VERDICT" != "candidate" ]]'), text.index("python3 -m tank.v10.export"))
         self.assertNotIn("apply-workers", text)
         self.assertNotIn("require-gate", text)
@@ -279,6 +328,65 @@ class Gates(unittest.TestCase):
             np.zeros(4, "<f4").tofile(os.path.join(tmp, "weights", "latest.bin"))
             with self.assertRaises(SystemExit):
                 assert_fresh(tmp)
+
+
+class Pairing(unittest.TestCase):
+    def test_each_live_export_is_paired_with_the_weights_it_plays(self):
+        self.assertEqual(LIVE_ACTORS[MAIN_CODE_HASH]["weights_sha256"], BASE_SHA256)
+        self.assertEqual(LIVE_ACTORS[MAIN_CODE_HASH]["trained_decisions"], BASE_DECISIONS)
+        v13 = LIVE_ACTORS[V13_CODE_HASH]
+        self.assertEqual(v13["version"], 13)
+        self.assertEqual(v13["weights_sha256"], "582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a")
+        self.assertEqual(v13["trained_decisions"], 2000194298)
+        for entry in LIVE_ACTORS.values():
+            self.assertEqual((entry["mode"], entry["loadout"]), ("argmax", "boost"))
+        self.assertNotIn(TEST_CODE_HASH, LIVE_ACTORS)
+
+    def test_a_base_that_did_not_play_the_traces_is_refused(self):
+        good = {"code_hash": V13_CODE_HASH, "weights_sha256": LIVE_ACTORS[V13_CODE_HASH]["weights_sha256"], "loadout": "boost",
+                "base_trained_decisions": 2000194298}  # fmt: skip
+        played_by = live_actor(good)
+        self.assertEqual((played_by["version"], played_by["code_hash"]), (13, V13_CODE_HASH))
+        self.assertEqual(live_actor({k: v for k, v in good.items() if k != "base_trained_decisions"})["trained_decisions"], 2000194298)
+        # the league weights on v13 traces, v12 traces under the v13 weights, TEST, another loadout, another count
+        for change in ({"weights_sha256": BASE_SHA256}, {"code_hash": MAIN_CODE_HASH}, {"code_hash": TEST_CODE_HASH},
+                       {"loadout": "shield"}, {"base_trained_decisions": BASE_DECISIONS}):  # fmt: skip
+            with self.assertRaises(SystemExit, msg=str(change)):
+                live_actor({**good, **change})
+
+    def test_argmax_traces_are_not_identified_and_other_weights_are_refused(self):
+        argmax = {"code_hash": V13_CODE_HASH, "mode": "argmax"}
+        ident = identification(argmax, {"agree_all": 0.99995, "rows": 20000})
+        self.assertFalse(ident["identified"])
+        self.assertTrue(os.path.isfile(os.path.join(REPO, ident["doc"])))
+        for agree in (PROVENANCE_MIN_AGREE - 1e-4, 0.5, None):
+            with self.assertRaises(SystemExit, msg=str(agree)):
+                identification(argmax, {"agree_all": agree, "rows": 20000})
+        # a sampled export plays other options with known probabilities; its own argmax agrees less
+        self.assertTrue(identification({**argmax, "mode": "sample"}, {"agree_all": 0.7, "rows": 20000})["identified"])
+
+    def test_the_tip_bar_is_the_league_weights_whatever_the_start(self):
+        on_league = confirm_command("o", "/x/league.bin", BASE_SHA256, "boost", "argmax")
+        self.assertIn("--reference v10:/x/league.bin:boost:argmax --split validation --allow-validation --seeds 1200", on_league)
+        on_v13 = confirm_command("o", "/x/v13.bin", LIVE_ACTORS[V13_CODE_HASH]["weights_sha256"], "boost", "argmax")
+        self.assertIn(f"--reference v10:{LEAGUE_WEIGHTS}:boost:argmax", on_v13)
+        self.assertEqual(LEAGUE_WEIGHTS, "runs/main1/weights/latest.bin")
+
+    def test_provenance_counts_the_base_argmax_per_head(self):
+        base = Actor(SPEC, seed=14)
+        with torch.no_grad():
+            base.bu.fill_(-10.0)  # both coins stay down: the base's argmax never throws
+        rec, lab = _blank(8)
+        rec[5:, Layout(SPEC).tail + 3] = 1  # decisions 5-7 threw the skill coin
+        lab[7, 2] = NOT_SAID  # decision 7 is one the option list cannot say
+        audit = provenance(base, [{"job_id": "j", "rec": rec, "lab": lab}], torch.device("cpu"))
+        self.assertEqual((audit["matches"], audit["rows"], audit["disagree_rows"]), (1, 7, 2))
+        self.assertAlmostEqual(audit["agree_all"], 5 / 7)
+        self.assertAlmostEqual(audit["agree_skill"], 5 / 7)
+        self.assertEqual((audit["agree_hull"], audit["agree_turret"], audit["agree_bomb"]), (1.0, 1.0, 1.0))
+        self.assertEqual(audit["first_disagreements"], [{"job_id": "j", "decision": 5}, {"job_id": "j", "decision": 6}])
+        self.assertEqual(provenance(base, [{"job_id": "j", "rec": rec, "lab": lab}], torch.device("cpu"), keep=1)["first_disagreements"],
+                         [{"job_id": "j", "decision": 5}])  # fmt: skip
 
 
 UPDATE = {"epochs": 3, "minibatch": 4, "lr": 1e-4, "warmup_epochs": 1, "lr_end": 1e-5, "kl_coef": 0.8,

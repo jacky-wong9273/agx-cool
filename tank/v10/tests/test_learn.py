@@ -146,7 +146,7 @@ class CriticState(unittest.TestCase):
         v, place, points = critic(*args)
         self.assertEqual(tuple(v.shape), (len(idx),))
         self.assertEqual(tuple(place.shape), (len(idx), 4))
-        self.assertEqual(float(v.detach().abs().max()), 0.0)  # U = Phi at initialization
+        self.assertLess(float(v.detach().abs().max()), 0.05)  # U is close to Phi at initialization (model.CRITIC_VALUE_STD)
         target = torch.from_numpy(d["u"][idx] - d["phi"][idx])
         opt = torch.optim.Adam(critic.parameters(), lr=3e-3)
         first = None

@@ -50,9 +50,10 @@ validation evaluate and the export then run once training has returned.
 | `model.py` | the actor (same arithmetic as `agent.js`), its imitation likelihood, and the training-only critic |
 | `state.py` | full simulator state for the critic; potential and place utility |
 | `rollout.py` | matches on `tank.sim` with persistent JS contexts; worker pool; shadow seats that label a scripted strategy while it plays |
-| `league.py` | tables: self, past snapshots, scripted anchors, farm, and (opt-in) sparring clones |
-| `ppo.py`, `train.py` | advantages, update, run loop, checkpoints, resume, logs |
-| `guard.py` | config validation, stage caps, what a run needs before it starts or resumes |
+| `league.py` | tables: self, past snapshots, scripted anchors, farm, a frozen copy of the start, and (opt-in) sparring clones |
+| `ppo.py`, `train.py` | advantages, update, run loop, checkpoints, resume, logs; the weights-only start of a continuation |
+| `continuation.py` | the in-run check of a continuation: the frozen seat's utility against its warm-up baseline |
+| `guard.py` | config validation, stage caps, what a run needs before it starts or resumes, the files a continuation starts from |
 | `preflight.py` | the checks a `probe` or `main` run must pass on the training host; writes `preflight.json` |
 | `fit.py`, `probe.py` | maximum-likelihood fit of the actor to labelled decisions; the Stage 1 capacity probe against sc45 |
 | `clones.py` | sparring clones from official exports: manifest, lock, fit, check |
@@ -63,9 +64,10 @@ validation evaluate and the export then run once training has returned.
 | `deps.sh`, `deps.py` | install numpy, quickjs 1.19.4, the cu124 torch wheel and Node 20+ into conda base when missing or wrong; both sbatch files source `deps.sh` |
 | `probe.sbatch` | Stage 0 through the Stage 1 learning gate, one Slurm job |
 | `train.sbatch` | Stage 2, a second submit, after that gate has passed |
+| `continue.sbatch`, `config.continue.json` | the continuation from the league weights (three learning seats, one frozen), its in-run check, the bar and an export only on a pass |
 | `splits.py`, `SPLIT_LOCK.json` | seed streams, anchors, held-out opponents |
 | `config.smoke.json`, `config.probe.json`, `config.json` | stage `smoke`, `probe`, `main` |
-| `tests/` | 119 tests |
+| `tests/` | 210 tests |
 
 ## What stops a run that should not start
 
@@ -80,7 +82,10 @@ A config names its `stage`. `train.py` refuses, before it writes anything, when
   this host for exactly this config, `agent.js`, `spec.json`, engine and split lock;
 - a run is resumed with another `agent.js` (never allowed), or with another config, engine,
   split lock or worker count without `--accept-change "reason"` (the reason is written into
-  `run.json`).
+  `run.json`);
+- a run from exported weights (`init_from`) names a file that is missing, has another sha256,
+  or is a symlink; its run directory overlaps the run it reads; a learning rate lies outside
+  (0, 3e-4); or its in-run check already failed (`guard.check_continuation`, `check_start`).
 
 On CUDA it also refuses before the first training step when another process already holds most of
 the GPU, or when the configured minibatch does not fit in the free memory with headroom. The message
@@ -99,7 +104,7 @@ Stage `smoke` needs no preflight, plays smoke seeds only and stops at 400,000 de
 
 ## What the job activates
 
-Both sbatch files run these two lines, then `cd "$HOME/tank"`, then `. tank/v10/deps.sh`:
+Every sbatch file here runs these two lines, then `cd "$HOME/tank"`, then `. tank/v10/deps.sh`:
 
 ```bash
 . $HOME/anaconda3/etc/profile.d/conda.sh
@@ -252,7 +257,8 @@ A player is `v10:<weights>[:loadout[:mode]]` or `js:<file>`. The mode is `sample
 `argmax` is given; `export.py` writes `argmax` unless `--mode sample` is given. The validation
 command above is the mode the export writes.
 
-`train.log` starts with the version and gets one line per 100 matches; `log.jsonl` has one
+`train.log` starts with the version, then gets at most one line per 100 matches up to match
+1,000 and one per 1,000 matches after that; `log.jsonl` has one
 row per iteration (each iteration once, also after a resume); `run.json` records the stage,
 config, hashes, host, the preflight that admitted the run, accepted changes,
 `trained_decisions` and `train_seconds` (the total trained step time). The trainer's
@@ -281,19 +287,23 @@ decisions per second.
 
 ## Official-trace fine-tune
 
-A small update of the finished league actor on our own official MAIN `training.jsonl` exports. It is not a new league and it does not call `fit`. The fly commands, the weights hash, and the Slurm script are in `docs/tank/FLY_v10_official_finetune.md`.
+A small update of a live actor on our own official MAIN `training.jsonl` exports, and the audit that decides whether those exports can train it. It is not a new league and it does not call `fit`. The fly commands, the weights hashes and the Slurm script are in `docs/tank/FLY_v10_official_finetune.md`.
 
 ```bash
 cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
 ```
 
-The checkpoint stays `runs/main1/weights/latest.bin`. The train set is `docs/tank/traces/2026-12-01_08hkt` (live MAIN version 12). The default output is the third fly, `runs/finetune_official_2026-12-01_adv/`. The first fly (`runs/finetune_official_2026-12-01/`) and the warm fly (`runs/finetune_official_2026-12-01_warm/`) stay where they are, and a directory that already holds a fine-tune is refused. Loadout is boost and the export mode is argmax. Seat bars stay 5.0s / 50.0 ms / 1.0s.
+The default is the live MAIN version 13 actor on its own traces. The weights are `runs/finetune_official_2026-12-01_adv/weights/latest.bin` (`582b829e…`), the traces are `docs/tank/traces/2026-12-03_08hkt`, and the output is `runs/finetune_official_2026-12-03_audit/`.
+
+`official.LIVE_ACTORS` pairs each live export with the weights it plays, and the trainer refuses any other pairing. After labelling, it measures how often the base actor's argmax is the logged decision. Every live export so far is argmax, so the run ends with verdict `unidentified` and trains nothing: argmax traces show no option other than the one taken (`docs/tank/V10_FINETUNE_PARADIGM.md`). The update below runs only for an export registered as `sample`.
+
+The three 1 Dec flies (`runs/finetune_official_2026-12-01/`, `_warm/` and `_adv/`) stay where they are, and a directory that already holds a fine-tune is refused. Loadout is boost and the export mode is argmax. Seat bars stay 5.0s / 50.0 ms / 1.0s.
 
 `objective` `advantage` is the league's reward on the official outcomes:
 
 - the score potential Phi, rebuilt from every seat's points in the observation `board`, and the place utility u at the end;
 - A from `ppo.gae` with Phi as the critic and lambda 0.98;
-- the league's clipped surrogate against the frozen league actor, on every said decision including place 4.
+- the league's clipped surrogate against the frozen starting actor, on every said decision including place 4.
 
 `objective` `nll` is the place-weighted likelihood of the first two flies.
 
@@ -301,16 +311,101 @@ The `update` block of `config.finetune.json`:
 
 - a linear warmup over `warmup_epochs` from a fresh Adam, then a cosine from `lr` (under 3e-4) down to `lr_end`;
 - full `minibatch` batches only;
-- KL to the frozen league actor in the loss. Its coefficient starts at `kl_coef` and follows a proportional controller toward `kl_target` (`kl_adapt`), never below `kl_coef` and at most `kl_coef_max`;
+- KL to the frozen starting actor in the loss. Its coefficient starts at `kl_coef` and follows a proportional controller toward `kl_target` (`kl_adapt`), never below `kl_coef` and at most `kl_coef_max`;
 - a step past `kl_stop × kl_target` is undone, and the rest of the schedule is divided by `kl_backoff`. The overshoot after `kl_backoffs` cuts ends the run.
 
-An epoch is a candidate only with a positive held-out surrogate gain and no `holdout_nll_rise` blow-up. `holdout_patience` stops after that many epochs without a better gain. The `screen` block plays up to `max_candidates` candidates against the league weights on dev seeds (`screen_rows.jsonl`, resumable with `--screen-only`). `weights/latest.bin` is written only when the lowest paired delta is below `max_delta` (0); otherwise the verdict is `keep_league` and nothing is exported.
+An epoch is a candidate only with a positive held-out surrogate gain and no `holdout_nll_rise` blow-up. `holdout_patience` stops after that many epochs without a better gain. The `screen` block plays up to `max_candidates` candidates against the starting weights on dev seeds (`screen_rows.jsonl`, resumable with `--screen-only`). `weights/latest.bin` is written only when the lowest paired delta is below `max_delta` (0); otherwise the verdict is `keep_league` and nothing is exported.
 
-Holdout NLL, agreement and KL are diagnostics. The tip bar is 1200 validation seeds against the league weights with `ub` < 0, which `finetune.json` `confirm` spells out.
+Holdout NLL, agreement and KL are diagnostics. The tip bar is 1200 validation seeds against the league weights `a9759ab1…` with `ub` < 0, whatever the start, and `finetune.json` `confirm` spells it out.
 
-`python3 -m tank.v10.finetune --signal` prints the reward signal of a trace directory without weights. The reviews of the first two flies and the third-fly design are in `docs/tank/V10_FINETUNE_REVIEW.md`. The self-play assessment is `docs/tank/V10_SELFPLAY_FEASIBILITY.md`.
+`python3 -m tank.v10.finetune --signal` prints the reward signal of a trace directory without weights. The reviews of the first two flies and the third-fly design are in `docs/tank/V10_FINETUNE_REVIEW.md`. The 3 Dec review of all three flies and the v13 traces, with the revised paradigm, is `docs/tank/V10_FINETUNE_PARADIGM.md`. The self-play assessment is `docs/tank/V10_SELFPLAY_FEASIBILITY.md`.
 
-`evaluate.py` with `--out` appends every finished seed to `<out>.rows.jsonl` and resumes from it. It restarts a dead Node host and replays the match, and it replaces every host after `--recycle` (400) matches. `--merge` pools disjoint chunk reports into the single-run estimator (`docs/tank/EVALUATION.md` section 11).
+`evaluate.py` with `--out` appends every finished seed to `<out>.rows.jsonl` and resumes from it. It restarts a dead Node host and replays the match, and it replaces every host after `--recycle` (400) matches. `--merge` pools disjoint chunk reports into the single-run estimator (`docs/tank/EVALUATION.md` section 11). `--field PLAYER` (repeatable) draws the opponents from the given players instead of a scripted pool; with the league actor as the only player it reads a candidate head-to-head.
+
+## Continuation from exported weights
+
+The league continued from the weights it ended at, with three learner seats and a frozen copy of the start at `frozen` tables (`docs/tank/V10_FINETUNE_PARADIGM.md` section 11). The fly commands are in `docs/tank/FLY_v10_official_finetune.md`.
+
+```bash
+cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/continue.sbatch
+```
+
+- **Start.** `config.continue.json` `init_from` names an actor blob and its sha256, the decisions it was trained on, and the critic: a checkpoint plus the sha256 of the actor saved with it, or `"fresh"`.
+  - The trainer loads the blob and that checkpoint's `critic` weights only. No optimizer, iteration, league, snapshot or RNG state is carried.
+  - The run directory must be new and outside the run that holds those files. No directory or file of the run tree may be a symlink.
+  - The frozen weights (the start unless `init_from.frozen` names others) are copied to `weights/frozen.bin` and checked by sha256 on every start and resume.
+- **Learning.** Every learning rate stays in 0 < lr < 3e-4 (`guard.LR_CAP`). The first `critic_warmup_iterations` train the critic only: the actor and its optimizer do not move, and no snapshot is taken.
+- **Check.** `log.jsonl` has `phase` and `frozen_utility` per iteration.
+  - At `check.at_iteration` the trainer compares the frozen seat's mean utility over the last `window` iterations with its warm-up mean (`continuation.py`).
+  - Unless the window is lower by `z` standard errors, the run stops. `run.json` then says `check_failed`, and the run is never resumed.
+- **Counts.** `run.json` `trained_decisions` is the start's count plus `run_decisions`. `run.max_decisions` caps `run_decisions`.
+- **Job.** `continue.sbatch` reads the same Stage 1 gates and bench as `train.sbatch`, and refuses start or reference weights with the wrong sha256 before `deps.sh`.
+  - When the check passed, it runs the unchanged bar (1200 validation seeds against `a9759ab1…`, calibration pool) and the `--field` reading, each in six resumable chunks.
+  - It exports only when the bar passes. It tips nothing.
+
+## Networks: inputs and initialisation
+
+`tests/test_continue.py` (`NetworkDoc`) checks the ranges in this section against `state.py` and `spec.Layout`.
+
+**Critic planes** (`state.py`; the stem's input, `TERRAIN + PLANES` = 22 channels over the 21×21 board in the seat's canonical frame):
+
+| Channels | Group | Contents |
+|---|---|---|
+| 0–6 | terrain | one-hot: `.`, `g`, `w`, brick, damaged brick, mound, steel |
+| 7–8 | own tank | own cell, own destination while moving |
+| 9–11 | rival tanks | the cell of the rival at relative seat 1, 2, 3 |
+| 12 | rival destinations | destination of any moving rival |
+| 13–15 | pickups | star, ammo, repair |
+| 16–17 | bombs | own bomb, other bombs (value: fuse left) |
+| 18–21 | shells | own shell, other shells, shell dx, shell dy |
+
+**Critic vector** (`vec`, `VEC` = 112): one block of `TANK_V` = 27 values per seat, own seat first, then the rivals by relative seat, then the clocks.
+
+| Index | Group | Contents |
+|---|---|---|
+| 0–26 | own seat | the block below |
+| 27–53 | rival 1 | the block below |
+| 54–80 | rival 2 | the block below |
+| 81–107 | rival 3 | the block below |
+| 108–111 | clocks | tick share, ticks-left share, star phase, crate phase |
+
+| Offset in a seat block | Group | Contents |
+|---|---|---|
+| 0–5 | status | alive, hp/3, lives/3, ammo/4, fire cooldown/5, reload/12 |
+| 6–10 | skill | one-hot: shield, boost, cloak, repair, pierce |
+| 11–12 | cooldowns | skill/150, bomb/40 |
+| 13–18 | effects | shield/30, boost/40, cloak/40, pierce/60, spawn guard/20, shield hp/2 |
+| 19–21 | score | kills/5, stars/5, points/30 |
+| 22–26 | lifecycle | moving, respawn wait/30, left, eliminated, damage/10 |
+
+The critic also reads the features of the board at the own cell (`own`).
+
+**Actor record** (`spec.Layout`, `rec` = 843 columns per decision; agent.js `record`):
+
+| Columns | Group | Contents |
+|---|---|---|
+| 0–1 | bookkeeping | tick, number of active features (not network inputs) |
+| 2–129 | active features | up to `maxActive` = 128 row ids into `E` (1,099 rows); −1 pads |
+| 130–209 | dense | 80 dense features |
+| 210 | hull count | number of hull options |
+| 211–522 | hull options | 12 options × 26 features |
+| 523 | turret count | number of turret options |
+| 524–835 | turret options | 12 options × 26 features |
+| 836–842 | taken | hull option, turret option, skill legal, skill, bomb legal, bomb, log-probability (not inputs) |
+
+The features are described in `docs/tank/V10_DESIGN.md` sections 3.4 and 3.5. The counts there are the proposal's, and the shipped ones are in `spec.json`.
+
+**Initialisation.** Weight matrices are never initialised to zero.
+
+| Network | Weights | Std | Biases |
+|---|---|---|---|
+| Critic: every convolution and linear layer but the value head | Gaussian | `model.critic_std(fan_in)` = 1/√(3·fan_in), with fan_in = in_channels × 9 for a 3×3 convolution. This is the variance of PyTorch's default uniform initialisation, which trained the league critic | 0 |
+| Critic value head | Gaussian | `model.CRITIC_VALUE_STD` = 0.01, so that a fresh critic's U starts near Φ | 0 |
+| Actor `E` | Gaussian | 0.1 | |
+| Actor `wh`, `wt`, `Wu` | Gaussian | 0.01 | `b0`, `b1`, `bh`, `bt` 0; `bu` −2.2 |
+| Actor `Wd`, `W1`, `Wh`, `Wt`, `Woh`, `Wot` | orthogonal, gain √2 | | |
+
+A run from exported weights (`init_from`) never initialises the actor: it loads the blob. The orthogonal matrices therefore only start a run from random initialisation (the probe and Stage 2). Changing them would change that procedure, and nothing here calls for it.
 
 ## Sparring clones (optional, opt-in)
 
@@ -326,7 +421,7 @@ as "a public projection without source or account identity". Whether to use such
 Jacky's decision, and their format has not been seen here (`clones.parse` reads the player
 from the metadata and would reject a file without one).
 
-These steps sit outside `probe.sbatch` and `train.sbatch`.
+These steps sit outside `probe.sbatch`, `train.sbatch` and `continue.sbatch`.
 
 ```
 python3 -m tank.v10.clones manifest --dir exports/ --created-at created.json --out runs/clones/manifest.json
@@ -347,6 +442,7 @@ creation time, so `--created-at` takes it from the platform's job list.
 - No trained weights, no GPU measurement, no platform timing, no submission. No Slurm job
   was started by the change that added these scripts.
 - The 2026-11-23 job-wall change submitted no Slurm job and did not read or rewrite `runs/main1`.
+- The 2026-12-03 continuation change submitted no Slurm job; `continue.sbatch` has not run.
 - No clone of any rival (no rival export exists in the repository).
 - Not built: larger clone networks on the GPU, turn-aware routes, the full exploit counters,
   a held-out v10 agent from an independent training seed, a distillation fallback. Each is

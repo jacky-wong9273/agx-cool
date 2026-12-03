@@ -1,13 +1,23 @@
-"""Outcome-directed fine-tune of the finished tank v10 actor on our official MAIN traces.
+"""Outcome-directed fine-tune of a live tank v10 actor on our official MAIN traces, and the
+audit that decides whether those traces can train it.
 
-The starting weights are the league checkpoint (``runs/main1/weights/latest.bin``,
-sha256 ``a9759ab1…``). The update is actor-only. A frozen copy of that checkpoint
-is the KL reference, so the step stays near the league policy. It supplements
-the finished self-play run: it does not start a new league, does not call
-``fit``, and does not read another bot's actions or weights.
+The starting weights must be the actor that played the traces. ``official.LIVE_ACTORS``
+maps each live MAIN export to the weights it plays (v12 ``0330b221…`` plays ``a9759ab1…``,
+v13 ``3f7fbae5…`` plays ``582b829e…``); a config that pairs other weights with the traces
+is refused. After the label pass, ``provenance`` compares the base actor's argmax with every
+logged decision. Every live export so far is ``--mode argmax``. For those, an agreement below
+``PROVENANCE_MIN_AGREE`` is refused (these weights did not play the traces), and otherwise the
+run writes the audit with verdict ``unidentified`` and does not update: argmax traces show
+no option other than the one taken, so no objective on them can tell a better policy from a
+worse one (docs/tank/V10_FINETUNE_PARADIGM.md section 4.1). The update below runs only for
+an export registered as ``sample``, whose logged options have probabilities above 0.
 
-The labels are the league export's own argmax play (MAIN version 12 is that
-export), so likelihood alone only sharpens choices the actor already makes; the
+The update is actor-only. A frozen copy of the starting weights is the KL reference, so the
+step stays near them. It does not start a new league, does not call ``fit``, and does not
+read another bot's actions or weights.
+
+The labels of an argmax export are the actor's own play, so likelihood alone only sharpens
+choices the actor already makes; the
 second fly (docs/tank/V10_FINETUNE_REVIEW.md) lowered holdout NLL by 0.9% and
 changed 2.9% of held-out decisions with nothing pointing those changes at better
 play. The default ``objective`` is therefore ``advantage``:
@@ -27,15 +37,15 @@ play. The default ``objective`` is therefore ``advantage``:
 
 ``objective: "nll"`` is the place-weighted likelihood of the first two flies.
 
-An epoch is a candidate only when it beats the league weights on held-out
+An epoch is a candidate only when it beats its starting weights on held-out
 official matches: a positive held-out surrogate gain ``mean((r - 1) A)`` for
 ``advantage`` (lower NLL for ``nll``), without a 5% holdout-NLL rise. The best
-``screen.max_candidates`` are then played against the league weights on dev seeds
-(``screen``), sharing one league arm. The one with the lowest paired place delta
+``screen.max_candidates`` are then played against the starting weights on dev seeds
+(``screen``), sharing one arm. The one with the lowest paired place delta
 becomes ``weights/latest.bin`` only when that delta is below ``screen.max_delta``
 (0); otherwise the verdict is ``keep_league`` and nothing is written as the
 output. The tip bar is outside this tool: 1200 validation seeds against the
-league weights with ``ub < 0`` (``finetune.json`` ``confirm``).
+league weights ``a9759ab1…`` with ``ub < 0``, whatever the start (``finetune.json`` ``confirm``).
 
     python3 -m tank.v10.finetune --config tank/v10/config.finetune.json
     python3 -m tank.v10.finetune --screen-only --out <run>    # resume a screen that died
@@ -67,12 +77,18 @@ from . import VERSION
 from .export import FORBIDDEN, LIMITS
 from .fit import NOT_SAID, coverage
 from .model import Actor
-from .official import LOADOUT, corpus_blocker, load_matches, outcome_track, place_weights, split_holdout
+from .official import LIVE_ACTORS, LOADOUT, corpus_blocker, load_matches, outcome_track, place_weights, split_holdout
 from .ppo import gae
 from .spec import AGENT_JS, REPO, load
 
+# the league weights: the reference of the tip bar
 BASE_SHA256 = "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4"
 BASE_DECISIONS = 2000107094
+LEAGUE_WEIGHTS = "runs/main1/weights/latest.bin"
+# an argmax export of the base agrees with its traces on every row up to float ties
+# (0.999946 held-out and 1.0 train for a9759ab1 on the v12 traces, docs/tank/traces/2026-12-02_finetune_warm)
+PROVENANCE_MIN_AGREE = 0.999
+PARADIGM_DOC = "docs/tank/V10_FINETUNE_PARADIGM.md"
 BARS = {"seat_cpu_s": 5.0, "call_ms": 50.0, "init_s": 1.0}
 # config.json ppo.lr_actor, the league actor's starting rate
 LEAGUE_LR = 3e-4
@@ -214,14 +230,32 @@ def assert_weights(path: str, expect: str) -> np.ndarray:
     if not os.path.isfile(path):
         raise SystemExit(
             f"missing {path}\nexpected sha256 {expect}\n"
-            "The finished Stage 2 file is $HOME/tank/runs/main1/weights/latest.bin "
-            "from the 2e9 run. It is not in git."
+            "The league file (a9759ab1…, MAIN v12) is $HOME/tank/runs/main1/weights/latest.bin from the 2e9 run; "
+            "the MAIN v13 file (582b829e…) is $HOME/tank/runs/finetune_official_2026-12-01_adv/weights/latest.bin. "
+            "Neither is in git."
         )
     digest = sha256_file(path)
     if digest != expect:
         raise SystemExit(f"weights sha256 {digest}\nexpected {expect}")
     blob = np.fromfile(path, dtype="<f4")
     return blob
+
+
+def live_actor(cfg: dict) -> dict:
+    """The registered actor that played the traces of ``cfg["code_hash"]``; the base must be it."""
+    played_by = LIVE_ACTORS.get(cfg["code_hash"])
+    if played_by is None:
+        raise SystemExit(f"code_hash {cfg['code_hash']} is not a live MAIN export in official.LIVE_ACTORS; "
+                         "register the export and the weights it plays before reading its traces")  # fmt: skip
+    if cfg["weights_sha256"] != played_by["weights_sha256"]:
+        raise SystemExit(f"the traces of export {cfg['code_hash'][:12]}… were played by weights {played_by['weights_sha256'][:12]}…, "
+                         f"not by the base {cfg['weights_sha256'][:12]}…: a fine-tune reads the decisions of the actor it starts from")  # fmt: skip
+    if cfg.get("loadout", LOADOUT) != played_by["loadout"]:
+        raise SystemExit(f"loadout {cfg.get('loadout', LOADOUT)!r} is not the live export's {played_by['loadout']!r}")
+    trained = cfg.get("base_trained_decisions", played_by["trained_decisions"])
+    if int(trained) != played_by["trained_decisions"]:
+        raise SystemExit(f"base_trained_decisions {trained} is not the live actor's {played_by['trained_decisions']}")
+    return {"code_hash": cfg["code_hash"], **played_by}
 
 
 def advantages(track: dict, lam: float) -> np.ndarray:
@@ -421,6 +455,61 @@ def measure(actor: Actor, rows: dict, device: torch.device, base: Actor | None =
         out["gain"] = gain / n
         out["changed_adv"] = changed_a / changed if changed else None
     return out
+
+
+def provenance(base: Actor, labeled: list[dict], device: torch.device, batch: int = 4096, keep: int = 20) -> dict:
+    """How often the base actor's own argmax is the logged decision, on every said row, per head.
+
+    The first ``keep`` rows where it is not are listed by job and decision index (the
+    ``training.jsonl`` line is the index + 2).
+    """
+    heads = ("agree_all", "agree_hull", "agree_turret", "agree_skill", "agree_bomb")
+    hits = dict.fromkeys(heads, 0)
+    rows, first = 0, []
+    base.eval()
+    with torch.no_grad():
+        for m in labeled:
+            said = np.nonzero((m["lab"][:, 2].astype(np.int64) & NOT_SAID) == 0)[0]
+            for i in range(0, len(said), batch):
+                idx = said[i : i + batch]
+                res = base.imitate(torch.from_numpy(m["rec"][idx]).to(device), torch.from_numpy(m["lab"][idx]).to(device))
+                for h in heads:
+                    hits[h] += int(res[h].sum())
+                for k in idx[~res["agree_all"].cpu().numpy()][: max(0, keep - len(first))]:
+                    first.append({"job_id": m["job_id"], "decision": int(k)})
+            rows += len(said)
+    return {"matches": len(labeled), "rows": rows, **{h: hits[h] / rows if rows else None for h in heads},
+            "disagree_rows": rows - hits["agree_all"], "first_disagreements": first}  # fmt: skip
+
+
+def identification(played_by: dict, audit: dict) -> dict:
+    """Whether the traces can tell the base actor's options apart. Refuses traces the base did not play.
+
+    An argmax export logs only its own top option. No other option appears in any logged state,
+    the true advantage of every logged decision is 0, and the behaviour probability of every
+    other option is 0, so no update on these rows is identified. A sampled export logs options
+    with probabilities above 0, and the surrogate's ratio is then an importance weight.
+    """
+    agree = audit["agree_all"]
+    if played_by["mode"] == "argmax":
+        if agree is None or agree < PROVENANCE_MIN_AGREE:
+            raise SystemExit(f"the base weights choose the logged decision on {agree} of {audit['rows']} rows; their argmax export "
+                             f"{played_by['code_hash'][:12]}… would on at least {PROVENANCE_MIN_AGREE}. These traces were not played "
+                             "by these weights with this agent.js")  # fmt: skip
+        return {"identified": False, "mode": "argmax",
+                "reason": "every logged decision is the base actor's own argmax: no other option was played in any logged state, "
+                          "so the traces cannot say whether any change of the policy is better; no update is made",
+                "doc": PARADIGM_DOC}  # fmt: skip
+    return {"identified": True, "mode": played_by["mode"],
+            "reason": "the export samples its options, so every option has a logged probability above 0", "doc": PARADIGM_DOC}  # fmt: skip
+
+
+def _live_place(matches: list[dict]) -> dict:
+    places = np.array([m["place"] for m in matches], float)
+    n = len(places)
+    sd = float(places.std(ddof=1)) if n > 1 else None
+    return {"matches": n, "mean": float(places.mean()) if n else None, "se": sd / math.sqrt(n) if sd is not None else None,
+            "win_rate": float((places == 1).mean()) if n else None}  # fmt: skip
 
 
 def _cpu_state(actor: Actor) -> dict:
@@ -640,17 +729,21 @@ def signal_report(data: str, code_hash: str, loadout: str = LOADOUT, lambdas=(LE
     return report
 
 
-def confirm_command(out: str, weights: str, loadout: str, mode: str) -> str:
-    """The tip bar: 1200 validation seeds against the league weights; read ``ub`` < 0."""
+def confirm_command(out: str, weights: str, sha256: str, loadout: str, mode: str) -> str:
+    """The tip bar: 1200 validation seeds against the league weights; read ``ub`` < 0.
+
+    A start other than ``a9759ab1…`` is the screen's reference, not the bar's.
+    """
+    ref = weights if sha256 == BASE_SHA256 else LEAGUE_WEIGHTS
     return (f"python3 -m tank.v10.evaluate --candidate v10:{os.path.join(out, 'weights', 'latest.bin')}:{loadout}:{mode} "
-            f"--reference v10:{weights}:{loadout}:{mode} --split validation --allow-validation --seeds 1200 "
+            f"--reference v10:{ref}:{loadout}:{mode} --split validation --allow-validation --seeds 1200 "
             f"--pool calibration --workers 2 --out {os.path.join(out, 'val_vs_league.json')}")  # fmt: skip
 
 
 def screen(out: str, *, workers: int | None = None) -> dict:
-    """Play the candidates of ``out`` against the league weights on the screen seeds; write the verdict.
+    """Play the candidates of ``out`` against their starting weights on the screen seeds; write the verdict.
 
-    One league arm serves every candidate. Records go to ``screen_rows.jsonl`` as seeds
+    One arm of the starting weights (``league``) serves every candidate. Records go to ``screen_rows.jsonl`` as seeds
     finish, so a screen that died is resumed by running this again.
     """
     from .evaluate import POOLS, play_arms, summarize
@@ -699,7 +792,7 @@ def screen(out: str, *, workers: int | None = None) -> dict:
         report["selected_epoch"] = chosen["epoch"]
         report["latest_weights_sha256"] = sha256_file(latest)
         report["trained_decisions"] = report["base_trained_decisions"] + report["finetune_rows"]
-        report["confirm"] = confirm_command(out, weights, loadout, mode)
+        report["confirm"] = confirm_command(out, weights, report["base_weights_sha256"], loadout, mode)
     else:
         if os.path.exists(latest):
             os.remove(latest)
@@ -730,6 +823,7 @@ def run(cfg: dict, weights: str, data: str, out: str, screen_now: bool = True) -
         _whole(patience, "holdout_patience", 1)
     spec = load()
     expect = cfg["weights_sha256"]
+    played_by = live_actor(cfg)
     blob = assert_weights(weights, expect)
     if blob.size != spec["params"]:
         raise SystemExit(f"{weights} has {blob.size} floats, the actor has {spec['params']}")
@@ -780,6 +874,61 @@ def run(cfg: dict, weights: str, data: str, out: str, screen_now: bool = True) -
     base.eval()
     for p in base.parameters():
         p.requires_grad_(False)
+    audit = provenance(base, train_lab + hold_lab, device)
+    ident = identification(played_by, audit)
+    base_trained = int(played_by["trained_decisions"])
+    common = {
+        "kind": "tank v10 official-trace fine-tune",
+        "version": VERSION,
+        "stage": "finetune",
+        "objective": obj["objective"],
+        "loadout": cfg.get("loadout", LOADOUT),
+        "mode": cfg.get("mode", "argmax"),
+        "base_weights": os.path.abspath(weights),
+        "base_weights_sha256": expect,
+        "base_trained_decisions": base_trained,
+        "trace_code_hash": cfg["code_hash"],
+        "trace_code_hash_note": "the live MAIN export that played the traces; not the hash of any export of this fine-tune",
+        "trace_actor": {k: played_by[k] for k in ("version", "weights_sha256", "mode", "loadout")},
+        "identification": ident,
+        "audit": audit,
+        "live_place": _live_place(matches),
+        "data": os.path.abspath(data),
+        "matches": len(matches),
+        "place_counts": {str(place): sum(1 for m in matches if m["place"] == place) for place in (1, 2, 3, 4)},
+        "train_matches": len(train_m),
+        "holdout_matches": len(hold_m),
+        "rejected": len(rejected),
+        "rejected_board": [r for r in rejected if str(r.get("why", "")).startswith("board")],
+        "label_failed": failed,
+    }
+    if not ident["identified"]:
+        report = {
+            **common,
+            "verdict": "unidentified",
+            "finetune_rows": 0,
+            "trained_decisions": base_trained,
+            "candidates": [],
+            "selected_epoch": None,
+            "latest_weights_sha256": None,
+            "confirm": None,
+            "seconds": round(time.monotonic() - t0, 3),
+            "label_seconds": label_seconds,
+            "device": str(device),
+            "opponents": sorted({p["display_name"] for m in matches for p in m["opponents"] if p.get("display_name")}),
+            "seat_bars": {k: LIMITS[k] for k in BARS},
+            "submit": "no: this tool does not post and does not write tank/runscript.js",
+        }
+        os.makedirs(out, exist_ok=True)
+        _write(os.path.join(out, "run.json"), {
+            "version": VERSION, "stage": "finetune", "trained_decisions": base_trained, "base_trained_decisions": base_trained,
+            "finetune_rows": 0, "latest_weights_sha256": None, "config": {**cfg, "seed_stream": cfg.get("seed_stream", "official_main")},
+            "seed_stream_note": "official MAIN traces, not the smoke stream",
+        })  # fmt: skip
+        _write(os.path.join(out, "finetune.json"), report)
+        print(json.dumps({"verdict": report["verdict"], "matches": report["matches"], "live_place": report["live_place"],
+                          **{k: audit[k] for k in ("rows", "agree_all", "disagree_rows")}}), flush=True)  # fmt: skip
+        return report
     for rows in (train_rows, hold_rows):
         if "a" in rows:
             rows["ll0"] = base_ll(base, rows, device)
@@ -804,34 +953,15 @@ def run(cfg: dict, weights: str, data: str, out: str, screen_now: bool = True) -
                       "holdout_score": c["score"], "holdout_gain": h["gain"], "holdout_nll": h["nll"],
                       "holdout_agree": h["agree"], "holdout_changed_adv": h["changed_adv"], "holdout_kl": h["kl"]})  # fmt: skip
     finetune_rows = int(len(train_rows["w"]))
-    base_trained = int(cfg.get("base_trained_decisions", BASE_DECISIONS))
     if adv_stats:
         for m in train_lab:
             m["a"] = (np.asarray(m["adv"], np.float32) - adv_stats["raw_mean"]) / (adv_stats["raw_std"] + 1e-8)
     report = {
-        "kind": "tank v10 official-trace fine-tune",
-        "version": VERSION,
-        "stage": "finetune",
-        "objective": obj["objective"],
+        **common,
         "advantage": {"lambda": obj["lambda"], "clip": obj["clip"], "critic": "Phi (the league critic with its residual at 0)",
                       **adv_stats, "train_by_place": _place_means(train_lab) if adv_stats else {}},  # fmt: skip
-        "loadout": cfg.get("loadout", LOADOUT),
-        "mode": cfg.get("mode", "argmax"),
-        "base_weights": os.path.abspath(weights),
-        "base_weights_sha256": expect,
-        "base_trained_decisions": base_trained,
         "finetune_rows": finetune_rows,
         "trained_decisions": base_trained,
-        "trace_code_hash": cfg["code_hash"],
-        "trace_code_hash_note": "the live MAIN export that played the traces; not the hash of any export of this fine-tune",
-        "data": os.path.abspath(data),
-        "matches": len(matches),
-        "place_counts": {str(place): sum(1 for m in matches if m["place"] == place) for place in (1, 2, 3, 4)},
-        "train_matches": len(train_m),
-        "holdout_matches": len(hold_m),
-        "rejected": len(rejected),
-        "rejected_board": [r for r in rejected if str(r.get("why", "")).startswith("board")],
-        "label_failed": failed,
         "place_weight": {str(k): v for k, v in table.items()},
         "dropped_unsaid_train": train_rows["unsaid"],
         "dropped_zero_weight_train": train_rows["zero_weight"],

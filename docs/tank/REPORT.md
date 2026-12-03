@@ -2,6 +2,128 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-12-03 (latest) — the frozen-seat continuation is implemented from the second-pass research (code and tests; not flown, not submitted, not tipped)
+
+- **Why:** the research entry below, committed first (`8c11ca8`), supports one implementation: the continuation of paradigm section 11. It supports no knob change and no terrain lever, so neither was built.
+- **What changed** (paradigm section 13 has the full list):
+  - **Start.**
+    - `config` `init_from` gives a weights-only start: an actor blob checked by sha256, and the critic weights of a checkpoint whose saved actor has the named sha256 (or a fresh critic).
+    - No optimizer, iteration, league, snapshot or RNG state is carried over. The source run is never written.
+    - `run.json` `initialization` records the provenance. `trained_decisions` counts from the start's 2,000,107,094.
+  - **Tables and learning.**
+    - `league.py` has a `frozen` table kind: three learner seats and a real-file copy of the start, played boost and argmax.
+    - `ppo.update(train_actor=False)` gives a 40-iteration critic-only warm-up with no snapshots.
+  - **Check.** `continuation.py` runs the in-run check at iteration 240: the window 141–240 against the warm-up baseline, z 1.645. A failure writes `check_failed` to `run.json` and stops the run, and a failed run is never resumed.
+  - **Guard.**
+    - `guard.check_continuation` and `check_start`: every lr of such a run in (0, 3e-4), the frozen share only with `init_from`, sha256 checks before anything is written.
+    - It also refuses a run directory that overlaps the source run, and symlinks.
+  - **Critic initialisation.**
+    - Gaussian N(0, 1/(3·fan_in)) weights, a N(0, 0.01²) value head instead of zeros, and zero biases.
+    - A fresh critic reads mean |v| 0.002–0.007, against 0.025–0.19 under He-normal (`traces/2026-12-03_knobs_selfplay/critic_init.json`).
+  - **Logging.** `train.log` gets at most one line per 100 matches up to match 1,000, then one per 1,000.
+  - **Job.** `config.continue.json` and `continue.sbatch`:
+    - the locked header, partition and conda lines;
+    - at most 3×10⁸ decisions and 36 training hours;
+    - the unchanged 1200-seed bar against `a9759ab1…` plus the `--field` reading, in resumable chunks;
+    - an export only on a bar pass.
+  - **Docs.**
+    - The v10 README groups the critic's and actor's inputs by purpose with index ranges and documents every initialisation and its std, and a test checks the ranges.
+    - `FLY_v10_official_finetune.md` has the submit command, the readings and the decision.
+  - Not edited: `tank/runscript.js`, `SPLIT_LOCK.json`, the seat bars, the lr cap, the tip bar. No Slurm or GPU job was started and nothing was tipped or posted.
+- **Tests:**
+  - `python3 -m unittest discover -s tank/v10/tests -t .`: 210 passed, 185 before plus 25 in `test_continue.py`;
+  - `python3 -m tank.v10.splits --check`: match;
+  - a local `preflight` of `config.continue.json`: no config problem. CUDA, bench and gates are missing on the CPU VM, as expected.
+  - No hosted workflow has run on this tip.
+- **Next:** `sbatch tank/v10/continue.sbatch` on the farm when Jacky decides. It stops itself after about 5 hours unless the learners beat the frozen start head-to-head.
+
+### 2026-12-03 (later) — second pass: fine-tune knobs cannot identify an update, terrain is not a weakness, and the frozen-seat continuation is next under an in-run check (research; not flown, not submitted, not tipped)
+
+- **Why:** Jacky read the paradigm review and asked three questions:
+  - why the fine-tune barely changed the actor, and whether a little more warmup, batching or weight on the official traces would help;
+  - whether to continue self-play for more decisions (four copies, freeze one, learn three);
+  - whether the actor gets weaker as terrain gets more complicated.
+
+  He skipped M0 and did not ask for M1 or M2 first.
+- **What changed (research, committed before any code):**
+  - `docs/tank/V10_FINETUNE_PARADIGM.md` Part 2, sections 9–13. Pointers were added in sections 6.5 and 7, `V10_SELFPLAY_FEASIBILITY.md` and `FLY_v10_official_finetune.md`.
+  - `traces/2026-12-03_knobs_selfplay/` (`evidence.py`, `evidence.json`, `what.md`).
+  - `traces/2026-12-03_terrain_review/`:
+    - `PREREG.md` was committed alone first (`22e770f`);
+    - `terrain.py` and the maps-only `maps.json` came next (`f63a97e`);
+    - then `terrain.json` and `explore.json`.
+- **Data-driven results:**
+  - **Knobs.**
+    - The three flies already spanned warmup (none, against one epoch), lr (3e-5, against 1e-4 with a cosine decay) and trace weight (plain, place-weighted and advantage losses; a fixed KL and a controlled one). All used minibatch 1,024.
+    - They stopped on over-fitting, the KL ceiling and a held-out plateau that peaked in the warmup epoch (`evidence.json` `flies`).
+    - A 1,024-row minibatch is already 37% of the 2,794 independent train rows (autocorrelation time 31.2).
+    - The four play readings average +0.012 place, with a one-sided lb of −0.0008. Two of the four are significantly worse; with no effect that would happen 1.4% of the time (`readings`).
+    - Every logged decision is the base's argmax, so the knobs scale the step but cannot set its sign (paradigm section 10).
+  - **More decisions.**
+    - Live MAIN v11 was the same league at iteration 2123 (576,038,551 decisions; `why.md` on `origin/cursor/tank-v10-wall-2123-main-tip-4b88`).
+    - Live, v11 placed 2.488 (se 0.185, 41 matches) and v12 2.549 (se 0.058, 348 matches). v12 − v11 = +0.061, se 0.194 (`live_scaling`).
+    - That is not better, but the comparison is too weak to show anything below about 0.48 place.
+  - **Terrain** (pre-declared; `terrain.json`).
+    - 519 of 519 official maps are `mapgen.generate(seed)`.
+    - Blocked share C has the same distribution in 4,000 Stage 2 train maps (KS p 0.976).
+    - The slope of place on z(C) is −0.0014 (se 0.046, 95% [−0.091, +0.089]); v12 +0.002, v13 −0.009.
+    - High minus low tercile: place −0.041 ± 0.117, deaths +0.042 ± 0.055, stars +0.28 ± 0.27.
+    - There are 0 `blocked_terrain` rejections in 248,404 decision rows.
+    - Stalled `go` rows rise from 6.1% to 7.5% (+0.0064 per sd, se 0.0010). Nearly all of them (9,657 of 9,693) are turn-backs (`explore.json`).
+- **Learning and next path:**
+  - No knob change and no terrain lever.
+  - Implement the continuation from `a9759ab1…`: three learning seats and one frozen seat, a critic warm-up, no KL to the start, and Gaussian critic initialisation.
+  - It stops at iteration 240 unless the frozen seat's utility has fallen by 1.645 se from its warm-up baseline (about −0.041). This replaces M2 as the gate.
+  - The bar is unchanged: 1200 seeds, `ub` < 0 against `a9759ab1…`. v13 is not proven better than v12 or the league.
+- **Traces:** `traces/2026-12-03_knobs_selfplay/`, `traces/2026-12-03_terrain_review/`. Review: `docs/tank/V10_FINETUNE_PARADIGM.md` Part 2.
+
+### 2026-12-03 — fine-tune paradigm reviewed on the v13 traces: official traces are audited, not trained on, and the next step is measured first (not flown, not submitted, not tipped)
+
+- **Why:** Jacky said the training is not good for fine-tuning and has produced no improvements. MAIN version 13 went live at 17:41 HKT on 2 Dec with the 1200-seed bar skipped. It is export `3f7fbae5…` of `582b829e…`, the third fly's epoch 2 (`traces/2026-12-03_08hkt/manifest.json` `live_main`; `traces/2026-12-03_finetune_review/adv_fly.json`). The 2 Dec 08:00 to 3 Dec 08:00 HKT window arrived with 171 v13 matches and 117 v12 matches.
+- **What changed:**
+  - `docs/tank/V10_FINETUNE_PARADIGM.md` was committed before any code. It covers the traces, the three flies, why none improved, a survey of methods, the revised paradigm with its success test, and self-play revisited.
+  - Traces: `traces/2026-12-03_08hkt/` (the official window, as real files) and `traces/2026-12-03_finetune_review/` (`review.py`, a deterministic `review.json`, and `adv_fly.json`).
+  - `tank/v10/official.py`:
+    - when no manifest job carries `included_in_corpus`, the allow-list is the jobs of the requested `source_hash`. The 3 Dec manifest carries none;
+    - new `LIVE_ACTORS`: v12 `0330b221…` plays `a9759ab1…`, and v13 `3f7fbae5…` plays `582b829e…`, both boost and argmax.
+  - `tank/v10/finetune.py`:
+    - the base must be the registered player of the traces;
+    - after labelling, a provenance audit compares the base's argmax with every said decision, per head;
+    - on argmax traces, agreement below 0.999 is refused. Otherwise the run writes the verdict `unidentified`, the audit and the live place, and makes no update;
+    - the update path stays for an export registered as `sample`;
+    - `confirm` keeps `a9759ab1…` as the reference whatever the start.
+  - `config.finetune.json` and `finetune.sbatch` now default to the v13 pairing, with output `runs/finetune_official_2026-12-03_audit`. `EXPECT` is read from the config, and `unidentified` exits 0 before any export. The header, partition and conda lines are unchanged.
+  - `tank/v10/evaluate.py`: `--field PLAYER` draws the opponents from given players. The field's bytes enter the rows identity and the merge check.
+  - Docs: `FLY_v10_official_finetune.md` was rewritten with checkout, M0, M1, M2 and confirm commands. `EVALUATION.md` gains section 12. The v10 README is updated, and pointers were added in `V10_FINETUNE_REVIEW.md` and `V10_SELFPLAY_FEASIBILITY.md`.
+  - Not edited: `tank/runscript.js`, `tank/v10/SPLIT_LOCK.json`, the seat bars (5.0 s / 50 ms / 1.0 s) and the 3e-4 rate cap. No Slurm or GPU job was started, no evaluate ran on the farm, and nothing was tipped. No network was trained or initialised, so the input-grouping, initialisation, cadence and resume rules had nothing to apply to.
+- **Data-driven results:**
+  - **Live place.**
+    - v13 has 171 matches, mean place 2.526 (se 0.083) and win rate 0.216 (`review.json` `corpora.v13_2dec`).
+    - v13 minus v12 over both v12 windows is −0.023, se 0.101: no resolved difference (`place_differences.v13_minus_v12_both`).
+    - Resolving 0.1 place takes 1,445 matches per arm, about five days of MAIN (`live_power`).
+  - **Identification.**
+    - The flies' starting actor chose the logged decision on 0.999946 (warm) and 0.999955 (advantage) of held-out rows (`flies.base_argmax_agreement_before`). The traces are argmax play, and no other option appears in any logged state.
+    - So the true advantage of every logged decision is 0, and the trained advantage measures how far Φ misses the value. On v13, a state-only fit explains 0.117 of it on held-out rows (`advantage.v13_2dec.state_only_r2_on_holdout`).
+    - The advantage means by place are +0.259 / +0.096 / −0.097 / −0.310 (`advantage.v13_2dec.by_place`).
+    - The autocorrelation time is 29.6 decisions, which leaves 569 effective held-out rows of 16,862.
+  - **Flies.**
+    - The four play readings average +0.012 place (worse), and only one is below 0 (`flies.play_readings_*`).
+    - The advantage fly's chosen dev Δ −0.0125 equals the expected minimum of three null screens, −0.0129, with p 0.50 (`flies.adv_selection`).
+    - Its 87,204 rows are 0.33 of one league iteration.
+  - **Where places go.** 29 of v13's 41 fourth places ran out of lives (`corpora.v13_2dec.elimination.by_place.4`).
+  - **Checks run.**
+    - `python3 -m unittest discover -s tank/v10/tests -t .`: 185 tests passed, 169 before this branch.
+    - `python3 -m tank.v10.splits --check`: consistent true.
+    - The sbatch was dry-run on this VM with a stub conda. A missing file and wrong weights both stop before `deps.sh`, with `EXPECT` read from the config.
+    - Only local tests ran. No hosted CI result is claimed.
+- **Learning and next path:**
+  - Official traces are now for provenance, monitoring and diagnosis. Learning belongs in the simulator.
+  - **M0:** audit v13 with `sbatch tank/v10/finetune.sbatch`. Expect `unidentified` with agreement ≥ 0.999.
+  - **M1:** v13 against `a9759ab1…` on the unchanged 1200-seed bar, plus the pre-registered `--field` mirror.
+  - **M2:** `a9759ab1…` against a snapshot at least 500 iterations older, on the bar and head-to-head. Warm-start continuation is built only if M2 shows `ub` < 0.
+  - The commands are in `docs/tank/FLY_v10_official_finetune.md`. v13 is not proven better than `a9759ab1…`.
+- **Traces:** `traces/2026-12-03_08hkt/` (`manifest.json`, `what.md`, `why.md`) and `traces/2026-12-03_finetune_review/` (`review.json`, `adv_fly.json`, `what.md`). Review: `docs/tank/V10_FINETUNE_PARADIGM.md`.
+
 ### 2026-12-02 — warm fine-tune fly reviewed, outcome-directed third fly set, evaluate made resumable (not flown, not submitted, not tipped)
 
 - **Why:** The warm fly is the reference case that NLL-only fine-tuning on our own argmax was not meaningful. It stopped on `kl` at epoch 3 after 5 undone steps. Holdout NLL fell 0.94% (0.91% in the first fly) while train NLL fell 6.66%. 2.89% of held-out decisions changed, with nothing in the loss choosing them. Its first 200 validation seeds against the league weights gave delta +0.03, lb +0.0015. Separately, full 1200-seed evaluates died with `host.js exited` and lost every seed. Jacky asked for a fine-tune that can improve place against the league or honestly keep the league weights.
