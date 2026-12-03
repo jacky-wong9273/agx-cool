@@ -2,6 +2,53 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
+### 2026-12-03 — fine-tune paradigm reviewed on the v13 traces: official traces are audited, not trained on, and the next step is measured first (not flown, not submitted, not tipped)
+
+- **Why:** Jacky said the training is not good for fine-tuning and has produced no improvements. MAIN version 13 went live at 17:41 HKT on 2 Dec with the 1200-seed bar skipped. It is export `3f7fbae5…` of `582b829e…`, the third fly's epoch 2 (`traces/2026-12-03_08hkt/manifest.json` `live_main`; `traces/2026-12-03_finetune_review/adv_fly.json`). The 2 Dec 08:00 to 3 Dec 08:00 HKT window arrived with 171 v13 matches and 117 v12 matches.
+- **What changed:**
+  - `docs/tank/V10_FINETUNE_PARADIGM.md` was committed before any code. It covers the traces, the three flies, why none improved, a survey of methods, the revised paradigm with its success test, and self-play revisited.
+  - Traces: `traces/2026-12-03_08hkt/` (the official window, as real files) and `traces/2026-12-03_finetune_review/` (`review.py`, a deterministic `review.json`, and `adv_fly.json`).
+  - `tank/v10/official.py`:
+    - when no manifest job carries `included_in_corpus`, the allow-list is the jobs of the requested `source_hash`. The 3 Dec manifest carries none;
+    - new `LIVE_ACTORS`: v12 `0330b221…` plays `a9759ab1…`, and v13 `3f7fbae5…` plays `582b829e…`, both boost and argmax.
+  - `tank/v10/finetune.py`:
+    - the base must be the registered player of the traces;
+    - after labelling, a provenance audit compares the base's argmax with every said decision, per head;
+    - on argmax traces, agreement below 0.999 is refused. Otherwise the run writes the verdict `unidentified`, the audit and the live place, and makes no update;
+    - the update path stays for an export registered as `sample`;
+    - `confirm` keeps `a9759ab1…` as the reference whatever the start.
+  - `config.finetune.json` and `finetune.sbatch` now default to the v13 pairing, with output `runs/finetune_official_2026-12-03_audit`. `EXPECT` is read from the config, and `unidentified` exits 0 before any export. The header, partition and conda lines are unchanged.
+  - `tank/v10/evaluate.py`: `--field PLAYER` draws the opponents from given players. The field's bytes enter the rows identity and the merge check.
+  - Docs: `FLY_v10_official_finetune.md` was rewritten with checkout, M0, M1, M2 and confirm commands. `EVALUATION.md` gains section 12. The v10 README is updated, and pointers were added in `V10_FINETUNE_REVIEW.md` and `V10_SELFPLAY_FEASIBILITY.md`.
+  - Not edited: `tank/runscript.js`, `tank/v10/SPLIT_LOCK.json`, the seat bars (5.0 s / 50 ms / 1.0 s) and the 3e-4 rate cap. No Slurm or GPU job was started, no evaluate ran on the farm, and nothing was tipped. No network was trained or initialised, so the input-grouping, initialisation, cadence and resume rules had nothing to apply to.
+- **Data-driven results:**
+  - **Live place.**
+    - v13 has 171 matches, mean place 2.526 (se 0.083) and win rate 0.216 (`review.json` `corpora.v13_2dec`).
+    - v13 minus v12 over both v12 windows is −0.023, se 0.101: no resolved difference (`place_differences.v13_minus_v12_both`).
+    - Resolving 0.1 place takes 1,445 matches per arm, about five days of MAIN (`live_power`).
+  - **Identification.**
+    - The flies' starting actor chose the logged decision on 0.999946 (warm) and 0.999955 (advantage) of held-out rows (`flies.base_argmax_agreement_before`). The traces are argmax play, and no other option appears in any logged state.
+    - So the true advantage of every logged decision is 0, and the trained advantage measures how far Φ misses the value. On v13, a state-only fit explains 0.117 of it on held-out rows (`advantage.v13_2dec.state_only_r2_on_holdout`).
+    - The advantage means by place are +0.259 / +0.096 / −0.097 / −0.310 (`advantage.v13_2dec.by_place`).
+    - The autocorrelation time is 29.6 decisions, which leaves 569 effective held-out rows of 16,862.
+  - **Flies.**
+    - The four play readings average +0.012 place (worse), and only one is below 0 (`flies.play_readings_*`).
+    - The advantage fly's chosen dev Δ −0.0125 equals the expected minimum of three null screens, −0.0129, with p 0.50 (`flies.adv_selection`).
+    - Its 87,204 rows are 0.33 of one league iteration.
+  - **Where places go.** 29 of v13's 41 fourth places ran out of lives (`corpora.v13_2dec.elimination.by_place.4`).
+  - **Checks run.**
+    - `python3 -m unittest discover -s tank/v10/tests -t .`: 185 tests passed, 169 before this branch.
+    - `python3 -m tank.v10.splits --check`: consistent true.
+    - The sbatch was dry-run on this VM with a stub conda. A missing file and wrong weights both stop before `deps.sh`, with `EXPECT` read from the config.
+    - Only local tests ran. No hosted CI result is claimed.
+- **Learning and next path:**
+  - Official traces are now for provenance, monitoring and diagnosis. Learning belongs in the simulator.
+  - **M0:** audit v13 with `sbatch tank/v10/finetune.sbatch`. Expect `unidentified` with agreement ≥ 0.999.
+  - **M1:** v13 against `a9759ab1…` on the unchanged 1200-seed bar, plus the pre-registered `--field` mirror.
+  - **M2:** `a9759ab1…` against a snapshot at least 500 iterations older, on the bar and head-to-head. Warm-start continuation is built only if M2 shows `ub` < 0.
+  - The commands are in `docs/tank/FLY_v10_official_finetune.md`. v13 is not proven better than `a9759ab1…`.
+- **Traces:** `traces/2026-12-03_08hkt/` (`manifest.json`, `what.md`, `why.md`) and `traces/2026-12-03_finetune_review/` (`review.json`, `adv_fly.json`, `what.md`). Review: `docs/tank/V10_FINETUNE_PARADIGM.md`.
+
 ### 2026-12-02 — warm fine-tune fly reviewed, outcome-directed third fly set, evaluate made resumable (not flown, not submitted, not tipped)
 
 - **Why:** The warm fly is the reference case that NLL-only fine-tuning on our own argmax was not meaningful. It stopped on `kl` at epoch 3 after 5 undone steps. Holdout NLL fell 0.94% (0.91% in the first fly) while train NLL fell 6.66%. 2.89% of held-out decisions changed, with nothing in the loss choosing them. Its first 200 validation seeds against the league weights gave delta +0.03, lb +0.0015. Separately, full 1200-seed evaluates died with `host.js exited` and lost every seed. Jacky asked for a fine-tune that can improve place against the league or honestly keep the league weights.

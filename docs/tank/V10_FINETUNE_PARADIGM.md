@@ -175,7 +175,7 @@ The same holds for every v13 trace. The new loader and audit check this on the h
 
 - **Data.** The third fly's 87,204 rows are 0.33 of one league iteration, which plays at least 262,144 decisions (`flies.adv_finetune_rows_over_one_league_iteration`; `tank/v10/config.json` `rollout.decisions_per_iteration`).
 - **Movement.** Its held-out KL of 0.0026 is a quarter of the league's per-iteration KL target of 0.01 (`config.json` `ppo.kl_target`).
-- **Scale of the league.** The league took about 7,600 such iterations (2,000,107,094 decisions, `finetune.BASE_DECISIONS`), each with fresh samples and a full-state critic.
+- **Scale of the league.** The league took 7,340 such iterations (2,000,107,094 decisions at iteration 7340, `docs/tank/FLY_v10_official_finetune.md`; `finetune.BASE_DECISIONS`), each with fresh samples and a full-state critic.
 - **Detectability.** The 1200-seed bar has 80% power at Δ = −0.0176 (`warm_run.json` `derived.detectable.seeds_1200.delta_for_80pct_power`). A step of this size, even with a correct signal, would be hard to see on the bar. This is an inference from sizes; it was not measured.
 
 ### 4.4 The bar does not see the field
@@ -242,7 +242,7 @@ Learning happens in the simulator, where any option can be tried in any state. I
   - The run is six 200-seed chunks merged with `evaluate --merge`.
   - It passes only if `ub < 0` with 0 errors, faults and forfeits in both arms.
 - **Secondary reading (pre-registered, reported next to the primary; not a gate unless Jacky adopts it).**
-  - The same seeds with `--field v10:runs/main1/weights/latest.bin:boost:argmax`: every opponent seat is the league actor. The reference arm then places 2.5 by construction, which is the live level the calibration pool misses.
+  - The same seeds with `--field v10:runs/main1/weights/latest.bin:boost:argmax`: every opponent seat is the league actor. The reference arm then places 2.5 when no ranks tie, which is the live level the calibration pool misses. Tied seats share the better rank (`tank/sim/arena.py` `placement`), so ties pull it below 2.5; Δ is the reading.
   - Report Δ and ub.
   - A candidate that passes the primary while the secondary has `lb > 0` (worse head-to-head) is flagged for Jacky's decision.
 - **Live monitor.** The new version's live place is reported against the previous version's with se. At about 360 matches per arm it resolves 0.2 place (section 2.2).
@@ -302,7 +302,7 @@ Each item follows from a section above.
    - Otherwise it writes `finetune.json` with verdict `unidentified` and the audit, and does not update.
    - The training path stays for an export registered as `sample` (section 6.6).
 4. **`evaluate --field`** (section 6.4 secondary; M1, M2). Opponent seats are drawn from the given players instead of a scripted pool. Their sha256 enters the identity of the rows file and of the report, so resume and `--merge` refuse a different field.
-5. **Config and sbatch.** These default to the v13 pairing (`582b829e…` on `docs/tank/traces/2026-12-03_08hkt`) and a new run directory. The sbatch reads the expected hash from the config. Its header, partition and conda lines are unchanged.
+5. **Config and sbatch.** These default to the v13 pairing (`582b829e…` on `docs/tank/traces/2026-12-03_08hkt`) and a new run directory. The sbatch reads the expected hash from the config. Its header, partition and conda lines are unchanged. A `candidate`'s `confirm` command keeps `a9759ab1…` (`runs/main1/weights/latest.bin`) as the reference when the fine-tune started from other weights, so the tip bar does not move with the start.
 
 Not implemented: a new training objective; self-play or warm-start continuation (section 7); a stochastic export (section 6.6); any change to the tip bar, the seat bars, the lr cap or `SPLIT_LOCK.json`.
 

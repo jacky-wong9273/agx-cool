@@ -2,6 +2,8 @@
 
 This is a written feasibility assessment. No self-play trainer was built and no job was started.
 
+**Revisited on 3 Dec 2026** in `docs/tank/V10_FINETUNE_PARADIGM.md` section 7. Condition 2 below, that the cheaper trace lever is read first, is now settled: on argmax traces that lever is unidentified. Condition 1, that Stage 2 was still improving, is still unmeasured. Its measurement is step M2 of `docs/tank/FLY_v10_official_finetune.md`, and the continuation is built only if M2 passes.
+
 ## Verdict
 
 **Not worth it yet. Worth trying later only under the conditions below.**

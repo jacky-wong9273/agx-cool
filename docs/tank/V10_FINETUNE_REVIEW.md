@@ -2,6 +2,8 @@
 
 This note reviews the first two official-trace fine-tunes and describes the third. No third fly has been started.
 
+**Superseded on 3 Dec 2026.** The third fly ran as job 146788, and its epoch 2 (`582b829e…`) went live as MAIN version 13 without the 1200-seed bar. The review of all three flies and the v13 traces is `docs/tank/V10_FINETUNE_PARADIGM.md`. Its finding is that argmax traces cannot identify a better policy, so official traces are now audited and not trained on. This note is kept as written.
+
 Everything from "What the first fly was" through "What was checked in this review" was written before the second (warm) fly and is kept as written. The sections from "The warm fly" onward review that fly and describe the third. Their summary: **the warm fly is the reference case showing that NLL-only fine-tuning on our own argmax was not meaningful.** The third fly therefore changes the objective to the league's outcome advantage. It also chooses epochs by held-out advantage and by play against the league weights, and it keeps the league weights when nothing beats them.
 
 The first-fly figures are in `docs/tank/traces/2026-12-01_finetune_first/first_run.json`, copied as reported. That fly ran `tank/v10/finetune.py` at `966ea71f8598ba902556e7903667eb864016db4c`. Line numbers below marked "966ea71 L…" refer to that file at that commit. The run directory and its weights are not in git.

@@ -259,7 +259,7 @@ On a 4-CPU VM, node v22, one host's RSS stayed at 105–111 MB over 1200 matches
 - `host_restarts` in the report counts both kinds. An error reply from a live host is a match error, not a restart.
 - `tank/sim/host.js` and `tank/sim/jshost.py` are not edited, so `sim_sha256` stays `0eee3c6f…` (`test_the_engine_files_are_unchanged`).
 
-**Chunk merge.** `python3 -m tank.v10.evaluate --merge A.json B.json … --out M.json` pools reports of disjoint seed ranges of one comparison. Every report must agree on `kind`, `version`, `split`, `pool`, `sha256`, `sim_sha256`, `agent_js_sha256`, `variants`, `prereg` and `block`. With \(n_i\), \(\Delta_i\) and \(\text{sd}_i\) of each report and \(N = \sum n_i\):
+**Chunk merge.** `python3 -m tank.v10.evaluate --merge A.json B.json … --out M.json` pools reports of disjoint seed ranges of one comparison. Every report must agree on `kind`, `version`, `split`, `pool`, `field`, `sha256`, `sim_sha256`, `agent_js_sha256`, `variants`, `prereg` and `block`. With \(n_i\), \(\Delta_i\) and \(\text{sd}_i\) of each report and \(N = \sum n_i\):
 
 \[
 \Delta = \frac{\sum n_i \Delta_i}{N}, \qquad
@@ -274,3 +274,13 @@ This is the exact pooled mean and pooled n − 1 variance, so Δ, sd, SE, UB and
 - Reports written by `evaluate.py` at `501b9d4`, the code of the chunks now on gpu2gate1, merge to the same values as one run of this branch over the union (`docs/tank/traces/2026-12-02_finetune_warm/merge_check.json`, `equal` true). Tests: `test_merged_chunks_are_the_single_run`, `test_merge_refuses_overlaps_and_other_comparisons`.
 
 The 1200-seed validation bar is read on a report, single or merged, that covers validation seeds 0 to 1199 for the candidate and reference it names: `first` 0 and `n_seeds` 1200, and for a merged report `contiguous` true.
+
+## 12. v10 head-to-head field
+
+`--field PLAYER` (repeatable, `v10:<weights>[:loadout[:mode]]` or `js:<file>`) replaces the scripted pool. It does not change the estimator of section 11.
+
+- **Tables.** The three opponents of each table are drawn from the given players by the same seeded draw as a pool. With one player, all three opponents are that player. The candidate and the reference rotate through the same tables.
+- **Identity.** The field's players, with their file sha256, loadout and mode, enter the identity of the rows file (`evaluate.identity` `field`). A resume with another field, or with a pool, is refused. The report carries `pool` `"field"`, the `field` texts and `sha256.field`, and `--merge` refuses reports with different fields.
+- **Why.** The calibration pool is near its ceiling for the league actor: 1.106 in the third fly's screen, against 2.53 live (`docs/tank/V10_FINETUNE_PARADIGM.md` section 4.4). With the league actor as the field, the reference arm plays four copies of one actor, so its place is 2.5 when no ranks tie. Tied seats share the better rank (`tank/sim/arena.py` `placement`), so ties pull it below 2.5, and Δ is the reading.
+- **Status.** The field reading is the pre-registered secondary of the tip bar, reported next to the primary and not a gate unless Jacky adopts it (paradigm section 6.4). Commands: `docs/tank/FLY_v10_official_finetune.md`, M1 and M2.
+- **Tests.** `tank/v10/tests/test_evaluate_robust.py` `Field`.

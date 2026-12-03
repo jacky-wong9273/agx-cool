@@ -281,19 +281,23 @@ decisions per second.
 
 ## Official-trace fine-tune
 
-A small update of the finished league actor on our own official MAIN `training.jsonl` exports. It is not a new league and it does not call `fit`. The fly commands, the weights hash, and the Slurm script are in `docs/tank/FLY_v10_official_finetune.md`.
+A small update of a live actor on our own official MAIN `training.jsonl` exports, and the audit that decides whether those exports can train it. It is not a new league and it does not call `fit`. The fly commands, the weights hashes and the Slurm script are in `docs/tank/FLY_v10_official_finetune.md`.
 
 ```bash
 cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
 ```
 
-The checkpoint stays `runs/main1/weights/latest.bin`. The train set is `docs/tank/traces/2026-12-01_08hkt` (live MAIN version 12). The default output is the third fly, `runs/finetune_official_2026-12-01_adv/`. The first fly (`runs/finetune_official_2026-12-01/`) and the warm fly (`runs/finetune_official_2026-12-01_warm/`) stay where they are, and a directory that already holds a fine-tune is refused. Loadout is boost and the export mode is argmax. Seat bars stay 5.0s / 50.0 ms / 1.0s.
+The default is the live MAIN version 13 actor on its own traces. The weights are `runs/finetune_official_2026-12-01_adv/weights/latest.bin` (`582b829e…`), the traces are `docs/tank/traces/2026-12-03_08hkt`, and the output is `runs/finetune_official_2026-12-03_audit/`.
+
+`official.LIVE_ACTORS` pairs each live export with the weights it plays, and the trainer refuses any other pairing. After labelling, it measures how often the base actor's argmax is the logged decision. Every live export so far is argmax, so the run ends with verdict `unidentified` and trains nothing: argmax traces show no option other than the one taken (`docs/tank/V10_FINETUNE_PARADIGM.md`). The update below runs only for an export registered as `sample`.
+
+The three 1 Dec flies (`runs/finetune_official_2026-12-01/`, `_warm/` and `_adv/`) stay where they are, and a directory that already holds a fine-tune is refused. Loadout is boost and the export mode is argmax. Seat bars stay 5.0s / 50.0 ms / 1.0s.
 
 `objective` `advantage` is the league's reward on the official outcomes:
 
 - the score potential Phi, rebuilt from every seat's points in the observation `board`, and the place utility u at the end;
 - A from `ppo.gae` with Phi as the critic and lambda 0.98;
-- the league's clipped surrogate against the frozen league actor, on every said decision including place 4.
+- the league's clipped surrogate against the frozen starting actor, on every said decision including place 4.
 
 `objective` `nll` is the place-weighted likelihood of the first two flies.
 
@@ -301,16 +305,16 @@ The `update` block of `config.finetune.json`:
 
 - a linear warmup over `warmup_epochs` from a fresh Adam, then a cosine from `lr` (under 3e-4) down to `lr_end`;
 - full `minibatch` batches only;
-- KL to the frozen league actor in the loss. Its coefficient starts at `kl_coef` and follows a proportional controller toward `kl_target` (`kl_adapt`), never below `kl_coef` and at most `kl_coef_max`;
+- KL to the frozen starting actor in the loss. Its coefficient starts at `kl_coef` and follows a proportional controller toward `kl_target` (`kl_adapt`), never below `kl_coef` and at most `kl_coef_max`;
 - a step past `kl_stop × kl_target` is undone, and the rest of the schedule is divided by `kl_backoff`. The overshoot after `kl_backoffs` cuts ends the run.
 
-An epoch is a candidate only with a positive held-out surrogate gain and no `holdout_nll_rise` blow-up. `holdout_patience` stops after that many epochs without a better gain. The `screen` block plays up to `max_candidates` candidates against the league weights on dev seeds (`screen_rows.jsonl`, resumable with `--screen-only`). `weights/latest.bin` is written only when the lowest paired delta is below `max_delta` (0); otherwise the verdict is `keep_league` and nothing is exported.
+An epoch is a candidate only with a positive held-out surrogate gain and no `holdout_nll_rise` blow-up. `holdout_patience` stops after that many epochs without a better gain. The `screen` block plays up to `max_candidates` candidates against the starting weights on dev seeds (`screen_rows.jsonl`, resumable with `--screen-only`). `weights/latest.bin` is written only when the lowest paired delta is below `max_delta` (0); otherwise the verdict is `keep_league` and nothing is exported.
 
-Holdout NLL, agreement and KL are diagnostics. The tip bar is 1200 validation seeds against the league weights with `ub` < 0, which `finetune.json` `confirm` spells out.
+Holdout NLL, agreement and KL are diagnostics. The tip bar is 1200 validation seeds against the league weights `a9759ab1…` with `ub` < 0, whatever the start, and `finetune.json` `confirm` spells it out.
 
-`python3 -m tank.v10.finetune --signal` prints the reward signal of a trace directory without weights. The reviews of the first two flies and the third-fly design are in `docs/tank/V10_FINETUNE_REVIEW.md`. The self-play assessment is `docs/tank/V10_SELFPLAY_FEASIBILITY.md`.
+`python3 -m tank.v10.finetune --signal` prints the reward signal of a trace directory without weights. The reviews of the first two flies and the third-fly design are in `docs/tank/V10_FINETUNE_REVIEW.md`. The 3 Dec review of all three flies and the v13 traces, with the revised paradigm, is `docs/tank/V10_FINETUNE_PARADIGM.md`. The self-play assessment is `docs/tank/V10_SELFPLAY_FEASIBILITY.md`.
 
-`evaluate.py` with `--out` appends every finished seed to `<out>.rows.jsonl` and resumes from it. It restarts a dead Node host and replays the match, and it replaces every host after `--recycle` (400) matches. `--merge` pools disjoint chunk reports into the single-run estimator (`docs/tank/EVALUATION.md` section 11).
+`evaluate.py` with `--out` appends every finished seed to `<out>.rows.jsonl` and resumes from it. It restarts a dead Node host and replays the match, and it replaces every host after `--recycle` (400) matches. `--merge` pools disjoint chunk reports into the single-run estimator (`docs/tank/EVALUATION.md` section 11). `--field PLAYER` (repeatable) draws the opponents from the given players instead of a scripted pool; with the league actor as the only player it reads a candidate head-to-head.
 
 ## Sparring clones (optional, opt-in)
 
