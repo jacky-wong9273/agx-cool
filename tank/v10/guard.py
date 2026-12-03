@@ -11,6 +11,13 @@ on this host for exactly this config, front end, engine and split lock
 (``python3 -m tank.v10.preflight``). A resumed run must have the front end, engine, pinned
 config and worker count it was started with; anything else needs a stated reason, which is
 written into ``run.json``.
+
+``init_from`` starts a ``smoke`` or ``main`` run from exported weights: a weights-only load of
+an actor blob, and of the critic weights of a checkpoint (or a fresh critic). No optimizer,
+iteration, league or RNG state is carried. Such a run seats its start in ``frozen`` tables,
+keeps every learning rate in 0 < lr < ``LR_CAP``, and carries the in-run check of
+``continuation`` (docs/tank/V10_FINETUNE_PARADIGM.md section 11.4). The files it reads are
+checked before anything is written (``check_start``).
 """
 
 from __future__ import annotations
@@ -37,6 +44,9 @@ PPO_KEYS = ("epochs", "minibatch", "lr_actor", "lr_critic", "clip", "kl_target",
 WAIVABLE = ("environment", "bench", "gates")
 GATES = {"smoke": (), "probe": ("stage1_capacity",), "main": ("stage1_capacity", "stage1_learning")}
 PREFLIGHT = "preflight.json"
+LR_CAP = 3e-4  # a run from trained weights, like the fine-tune: every rate strictly below the league's first rate
+LR_KEYS = ("lr_actor", "lr_critic", "lr_min", "lr_max")
+FROZEN_FILE = "frozen.bin"
 
 
 def match_index(stream: str, seed: int, n: int, size: int) -> int:
@@ -151,7 +161,107 @@ def check_config(cfg: dict) -> list[str]:
     c = cfg["critic"]
     if any(not isinstance(c.get(k), int) or c[k] < 1 for k in ("channels", "blocks", "hidden")):
         bad.append("critic: channels, blocks and hidden are integers >= 1")
+    return bad + check_continuation(cfg)
+
+
+def _sha(v) -> bool:
+    return isinstance(v, str) and len(v) == 64 and all(ch in "0123456789abcdef" for ch in v)
+
+
+def _int(v, low: int) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool) and v >= low
+
+
+def check_continuation(cfg: dict) -> list[str]:
+    """What is wrong with ``init_from``, ``continuation`` and the ``frozen`` share of a config."""
+    init, cont = cfg.get("init_from"), cfg.get("continuation")
+    frozen = cfg["league"].get("frozen", 0)
+    if init is None:
+        bad = ["league.frozen > 0 needs init_from: the frozen seat is the weights the run starts from"] if frozen else []
+        return bad + (["continuation needs init_from"] if cont is not None else [])
+    if cfg["stage"] == "probe":
+        return ["init_from: the probe starts from random initialization"]
+    if not isinstance(init, dict):
+        return ["init_from: an object with weights, weights_sha256, trained_decisions and critic"]
+    bad = []
+    if not isinstance(init.get("weights"), str) or not _sha(init.get("weights_sha256")):
+        bad.append("init_from: weights (an exported actor blob) and its weights_sha256")
+    if not _int(init.get("trained_decisions"), 0):
+        bad.append("init_from.trained_decisions: the decisions the start weights were trained on, an integer >= 0")
+    critic = init.get("critic")
+    if critic != "fresh" and not (isinstance(critic, dict) and isinstance(critic.get("checkpoint"), str) and _sha(critic.get("actor_sha256"))):
+        bad.append('init_from.critic: "fresh", or {"checkpoint": <ckpt.pt>, "actor_sha256": <sha256 of the actor saved with that critic>}')
+    fz = init.get("frozen")
+    if fz is not None and not (isinstance(fz, dict) and isinstance(fz.get("weights"), str) and _sha(fz.get("weights_sha256"))):
+        bad.append("init_from.frozen: leave it out to freeze the start weights, or give weights and weights_sha256")
+    p = cfg["ppo"]
+    rates = {k: p.get(k) for k in LR_KEYS}
+    wrong = [k for k, v in rates.items() if not isinstance(v, (int, float)) or isinstance(v, bool) or not 0 < v < LR_CAP]
+    if wrong:
+        bad.append(f"ppo {wrong}: a run from trained weights keeps every rate in 0 < lr < {LR_CAP} ({rates})")
+    elif not rates["lr_min"] <= rates["lr_actor"] <= rates["lr_max"]:
+        bad.append(f"ppo: lr_min <= lr_actor <= lr_max ({rates})")
+    if not frozen > 0:
+        bad.append("league.frozen: a run from trained weights seats its start in frozen tables, which the in-run check reads")
+    check = cont.get("check") if isinstance(cont, dict) else None
+    warmup = cont.get("critic_warmup_iterations") if isinstance(cont, dict) else None
+    if not _int(warmup, 1) or not isinstance(check, dict):
+        return bad + ["continuation: {critic_warmup_iterations >= 1, check: {at_iteration, window, z}}"]
+    at, window, z = check.get("at_iteration"), check.get("window"), check.get("z")
+    if not (_int(at, 1) and _int(window, 2) and isinstance(z, (int, float)) and not isinstance(z, bool) and z > 0):
+        bad.append("continuation.check: at_iteration and window (>= 2) are integers, z > 0")
+    elif warmup + window > at:
+        bad.append(f"continuation.check: the window (iterations {at - window + 1}-{at}) must start after the critic warm-up (1-{warmup})")
+    elif at > cfg["run"].get("iterations", 0):
+        bad.append(f"continuation.check.at_iteration {at}: after run.iterations")
     return bad
+
+
+def _links(paths: list[str]) -> list[str]:
+    return [p for p in paths if os.path.islink(p)]
+
+
+def run_tree(path: str) -> list[str]:
+    """A file or directory and the two directories above it: what must not be a symlink in a run tree."""
+    a = os.path.abspath(path)
+    return [a, os.path.dirname(a), os.path.dirname(os.path.dirname(a))]
+
+
+def source_run(path: str) -> str:
+    """The run directory a weights file or checkpoint belongs to."""
+    d = os.path.dirname(os.path.abspath(path))
+    return os.path.dirname(d) if os.path.basename(d) == "weights" else d
+
+
+def _nested(a: str, b: str) -> bool:
+    a, b = os.path.realpath(a), os.path.realpath(b)
+    return a == b or a.startswith(b + os.sep) or b.startswith(a + os.sep)
+
+
+def check_start(cfg: dict, run_dir: str) -> dict:
+    """The files ``init_from`` names, checked before anything is written. Raises ``Refused``."""
+    init = cfg["init_from"]
+    links = _links(run_tree(os.path.join(run_dir, "weights")))
+    files = {"weights": (init["weights"], init["weights_sha256"])}
+    fz = init.get("frozen") or {"weights": init["weights"], "weights_sha256": init["weights_sha256"]}
+    files["frozen"] = (fz["weights"], fz["weights_sha256"])
+    if init["critic"] != "fresh":
+        files["critic"] = (init["critic"]["checkpoint"], None)
+    out: dict = {}
+    for name, (path, want) in files.items():
+        links += _links(run_tree(path))
+        if not os.path.isfile(path):
+            raise Refused(f"init_from {name}: {path} is not a file")
+        if _nested(run_dir, source_run(path)):
+            raise Refused(f"run directory {run_dir} and the run that holds {path} overlap: a run from exported weights "
+                          "writes a new directory and never into the one it reads")  # fmt: skip
+        got = file_sha(path)
+        if want is not None and got != want:
+            raise Refused(f"init_from {name}: {path} has sha256 {got}, the config expects {want}")
+        out[name] = {"path": os.path.abspath(path), "sha256": got}
+    if links:
+        raise Refused(f"symlinks in the run tree: {sorted(set(links))}. Use real directories and files")
+    return out
 
 
 def decision_cap(cfg: dict) -> float:

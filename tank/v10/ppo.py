@@ -58,10 +58,11 @@ def evaluate(actor, critic, data: dict, device, potential: bool, chunk: int = 81
 
 
 def update(actor, critic, opt_a, opt_c, data: dict, cfg: dict, device, rng: np.random.Generator, entropy_coef: float,
-           scaler=None) -> dict:  # fmt: skip
+           scaler=None, train_actor: bool = True) -> dict:  # fmt: skip
     """One PPO iteration over ``data`` (from rollout.concat). Returns statistics.
 
     ``scaler`` (a torch GradScaler) turns on mixed precision for the critic; it is only meant for CUDA.
+    ``train_actor`` False trains the critic only: the actor, its optimizer and its learning rate are left as they are.
     """
     potential = cfg.get("potential", True)
     n = len(data["tick"])
@@ -90,7 +91,7 @@ def update(actor, critic, opt_a, opt_c, data: dict, cfg: dict, device, rng: np.r
     critic.train()
     sums = {"pi": 0.0, "v": 0.0, "ent": 0.0, "kl": 0.0, "clipfrac": 0.0, "aux_place": 0.0, "aux_points": 0.0}
     steps = actor_steps = 0
-    stop_actor = False
+    stop_actor = not train_actor
     for epoch in range(cfg["epochs"]):
         perm = rng.permutation(n)
         for s in range(0, n - mb + 1, mb):
@@ -150,12 +151,12 @@ def update(actor, critic, opt_a, opt_c, data: dict, cfg: dict, device, rng: np.r
         stats[k] = sums[k] / max(actor_steps, 1)
     stats["critic_steps"] = steps
     stats["actor_steps"] = actor_steps
-    stats["actor_stopped_on_kl"] = stop_actor
+    stats["actor_stopped_on_kl"] = stop_actor and train_actor
     # learning-rate rule: shrink after an early stop, grow when the policy barely moved
     lr = opt_a.param_groups[0]["lr"]
-    if stop_actor:
+    if train_actor and stop_actor:
         lr = max(lr / 1.5, cfg.get("lr_min", 1e-5))
-    elif stats["kl"] < kl_target / 2:
+    elif train_actor and stats["kl"] < kl_target / 2:
         lr = min(lr * 1.1, cfg.get("lr_max", 1e-3))
     for g in opt_a.param_groups:
         g["lr"] = lr
