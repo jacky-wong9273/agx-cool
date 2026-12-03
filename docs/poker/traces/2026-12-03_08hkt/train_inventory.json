@@ -1,0 +1,23 @@
+{
+  "fetch_status": "complete",
+  "train_set_version": 11,
+  "train_set_code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+  "train_set_matches": 143,
+  "train_set_decision_rows": 49093,
+  "excluded_versions": {
+    "unknown": {
+      "matches": 1,
+      "decision_rows": 417,
+      "places": {
+        "4": 1
+      },
+      "code_hash": null,
+      "job_id": "ade76086-ce72-4739-9ccb-ea4f6f4b1667",
+      "reason": "training export omitted source_hash"
+    }
+  },
+  "complete_triples": 144,
+  "jobs_in_window": 144,
+  "game": "poker",
+  "notes": "Version 11 created 2026-11-13T13:15:22+08:00; no mid-window version change. One own-entry match excluded from the train set because source_hash was omitted."
+}
