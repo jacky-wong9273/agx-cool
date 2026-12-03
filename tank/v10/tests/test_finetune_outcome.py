@@ -13,6 +13,7 @@ import torch
 
 from tank.v10 import evaluate, finetune
 from tank.v10.finetune import (
+    LEAGUE_WEIGHTS,
     advantages,
     assert_fresh,
     base_ll,
@@ -323,7 +324,8 @@ class Screen(unittest.TestCase):
             self.assertEqual(report["latest_weights_sha256"], sha256_file(other))
             self.assertEqual(report["trained_decisions"], 107)
             self.assertIn("--split validation --allow-validation --seeds 1200", report["confirm"])
-            self.assertIn(f"--reference v10:{league}:boost:argmax", report["confirm"])
+            # the stand-in start is the screen's reference; the tip bar stays the league weights
+            self.assertIn(f"--reference v10:{LEAGUE_WEIGHTS}:boost:argmax", report["confirm"])
             self.assertEqual([c["clean"] for c in report["screen"]["candidates"]], [True, False, True])
             with open(os.path.join(out, "run.json")) as f:
                 self.assertEqual(json.load(f)["latest_weights_sha256"], sha256_file(other))

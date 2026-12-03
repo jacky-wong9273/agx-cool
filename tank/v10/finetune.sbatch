@@ -12,21 +12,30 @@
 #   cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
 #
 # The weights check runs before deps.sh, so a missing or wrong checkpoint
-# exits before any install. The hash is the finished Stage 2 latest.bin.
-# The default OUT is the third (advantage) fly. An OUT that already holds a
-# fine-tune is refused, so the first and warm flies in
-# runs/finetune_official_2026-12-01 and runs/finetune_official_2026-12-01_warm
-# are never overwritten. CONFIG picks the schedule file.
-# The trainer ends with a 200-seed dev screen of its candidates against the
-# league weights. Only verdict "candidate" writes weights/latest.bin; with
-# verdict "keep_league" nothing is exported and MAIN version 12 stays.
+# exits before any install. The expected sha256 is CONFIG's weights_sha256.
+# The default is the live MAIN version 13 actor (582b829e, the advantage fly's
+# latest.bin) on its own official traces docs/tank/traces/2026-12-03_08hkt.
+# The trainer refuses weights that did not play the traces (LIVE_ACTORS in
+# tank/v10/official.py, then a provenance audit of every logged decision).
+# v13 is an argmax export, so the run ends with verdict "unidentified":
+# finetune.json holds the audit and the live place, nothing is trained and
+# nothing is exported. docs/tank/V10_FINETUNE_PARADIGM.md.
+# An OUT that already holds a fine-tune is refused, so the three 1 Dec flies in
+# runs/finetune_official_2026-12-01, runs/finetune_official_2026-12-01_warm and
+# runs/finetune_official_2026-12-01_adv are never overwritten.
+# CONFIG picks the schedule file.
+# For an export registered as "sample", the trainer ends with a 200-seed dev
+# screen of its candidates against the starting weights. Only verdict
+# "candidate" writes weights/latest.bin; with any other verdict nothing is
+# exported and the live MAIN stays.
 # A screen that died leaves verdict "screen_pending"; run
 #   python3 -m tank.v10.finetune --screen-only --out "$OUT"
 # to resume it from $OUT/screen_rows.jsonl, then export by hand.
 # EVAL=1 (the default) exports a candidate into the fine-tune run directory
 # with loadout boost and mode argmax. EVAL=0 skips that export. The 1200-seed
-# validation evaluate is not part of this job; finetune.json "confirm" holds
-# the command. docs/tank/FLY_v10_official_finetune.md.
+# validation evaluate against the league weights a9759ab1 is not part of this
+# job; finetune.json "confirm" holds the command.
+# docs/tank/FLY_v10_official_finetune.md.
 #SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=04:00:00 --mail-type=ALL
 #SBATCH --job-name=tank-v10-finetune
 #SBATCH --output=runs/slurm/%x-%j.out
@@ -44,15 +53,20 @@ mkdir -p runs/slurm
 
 export PYTHONUNBUFFERED=1
 
-WEIGHTS="${WEIGHTS:-runs/main1/weights/latest.bin}"
-DATA="${DATA:-docs/tank/traces/2026-12-01_08hkt}"
-OUT="${OUT:-runs/finetune_official_2026-12-01_adv}"
+WEIGHTS="${WEIGHTS:-runs/finetune_official_2026-12-01_adv/weights/latest.bin}"
+DATA="${DATA:-docs/tank/traces/2026-12-03_08hkt}"
+OUT="${OUT:-runs/finetune_official_2026-12-03_audit}"
 CONFIG="${CONFIG:-tank/v10/config.finetune.json}"
 EVAL="${EVAL:-1}"
-EXPECT=a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4
 
 python3 -c 'from tank.v10 import VERSION; print("======== VERSION %s official finetune ========" % VERSION)'
 echo "weights=$WEIGHTS data=$DATA out=$OUT config=$CONFIG eval=$EVAL host=$(hostname) date=$(date -Is) job=${SLURM_JOB_ID:-local}"
+
+if [[ ! -f "$CONFIG" ]]; then
+  echo "missing $CONFIG" >&2
+  exit 1
+fi
+EXPECT="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["weights_sha256"])' "$CONFIG")"
 
 python3 -c 'import json,os,sys
 p=os.path.join(sys.argv[1],"manifest.json")
@@ -65,8 +79,9 @@ if os.path.isfile(p):
 
 if [[ ! -f "$WEIGHTS" ]]; then
   echo "missing $WEIGHTS" >&2
-  echo "expected sha256 $EXPECT" >&2
-  echo "The finished Stage 2 file is \$HOME/tank/runs/main1/weights/latest.bin from the 2e9 run (job 144362). It is not in git." >&2
+  echo "expected sha256 $EXPECT ($CONFIG weights_sha256)" >&2
+  echo "MAIN v13 plays 582b829e: \$HOME/tank/runs/finetune_official_2026-12-01_adv/weights/latest.bin (the advantage fly's epoch 2)." >&2
+  echo "The league weights a9759ab1 are \$HOME/tank/runs/main1/weights/latest.bin from the 2e9 run (job 144362). Neither is in git." >&2
   exit 1
 fi
 GOT="$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$WEIGHTS")"
@@ -76,15 +91,11 @@ if [[ "$GOT" != "$EXPECT" ]]; then
   exit 1
 fi
 if [[ "$(readlink -f "$OUT")" == "$(readlink -f "$(dirname "$(dirname "$WEIGHTS")")")" ]]; then
-  echo "refusing to write the fine-tune into the league run $OUT" >&2
+  echo "refusing to write the fine-tune into $OUT, the run that holds its starting weights" >&2
   exit 1
 fi
 if [[ -e "$OUT/weights/latest.bin" || -e "$OUT/finetune.json" ]]; then
   echo "$OUT already holds a fine-tune; set OUT to a new directory" >&2
-  exit 1
-fi
-if [[ ! -f "$CONFIG" ]]; then
-  echo "missing $CONFIG" >&2
   exit 1
 fi
 
@@ -96,8 +107,13 @@ python3 -m tank.v10.finetune --config "$CONFIG" --weights "$WEIGHTS" --data "$DA
 
 VERDICT="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["verdict"])' "$OUT/finetune.json")"
 echo "verdict=$VERDICT"
+if [[ "$VERDICT" == "unidentified" ]]; then
+  echo "verdict unidentified: the traces are argmax play of $EXPECT; $OUT/finetune.json holds the audit and the live place."
+  echo "Nothing is trained or exported. docs/tank/V10_FINETUNE_PARADIGM.md"
+  exit 0
+fi
 if [[ "$VERDICT" != "candidate" ]]; then
-  echo "verdict $VERDICT: no fine-tune output; the league weights $EXPECT stay and nothing is exported"
+  echo "verdict $VERDICT: no fine-tune output; the starting weights $EXPECT stay and nothing is exported"
   exit 0
 fi
 

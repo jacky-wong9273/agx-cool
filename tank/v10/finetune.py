@@ -37,15 +37,15 @@ play. The default ``objective`` is therefore ``advantage``:
 
 ``objective: "nll"`` is the place-weighted likelihood of the first two flies.
 
-An epoch is a candidate only when it beats the league weights on held-out
+An epoch is a candidate only when it beats its starting weights on held-out
 official matches: a positive held-out surrogate gain ``mean((r - 1) A)`` for
 ``advantage`` (lower NLL for ``nll``), without a 5% holdout-NLL rise. The best
-``screen.max_candidates`` are then played against the league weights on dev seeds
-(``screen``), sharing one league arm. The one with the lowest paired place delta
+``screen.max_candidates`` are then played against the starting weights on dev seeds
+(``screen``), sharing one arm. The one with the lowest paired place delta
 becomes ``weights/latest.bin`` only when that delta is below ``screen.max_delta``
 (0); otherwise the verdict is ``keep_league`` and nothing is written as the
 output. The tip bar is outside this tool: 1200 validation seeds against the
-league weights with ``ub < 0`` (``finetune.json`` ``confirm``).
+league weights ``a9759ab1…`` with ``ub < 0``, whatever the start (``finetune.json`` ``confirm``).
 
     python3 -m tank.v10.finetune --config tank/v10/config.finetune.json
     python3 -m tank.v10.finetune --screen-only --out <run>    # resume a screen that died
@@ -84,6 +84,7 @@ from .spec import AGENT_JS, REPO, load
 # the league weights: the reference of the tip bar
 BASE_SHA256 = "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4"
 BASE_DECISIONS = 2000107094
+LEAGUE_WEIGHTS = "runs/main1/weights/latest.bin"
 # an argmax export of the base agrees with its traces on every row up to float ties
 # (0.999946 held-out and 1.0 train for a9759ab1 on the v12 traces, docs/tank/traces/2026-12-02_finetune_warm)
 PROVENANCE_MIN_AGREE = 0.999
@@ -728,17 +729,21 @@ def signal_report(data: str, code_hash: str, loadout: str = LOADOUT, lambdas=(LE
     return report
 
 
-def confirm_command(out: str, weights: str, loadout: str, mode: str) -> str:
-    """The tip bar: 1200 validation seeds against the league weights; read ``ub`` < 0."""
+def confirm_command(out: str, weights: str, sha256: str, loadout: str, mode: str) -> str:
+    """The tip bar: 1200 validation seeds against the league weights; read ``ub`` < 0.
+
+    A start other than ``a9759ab1…`` is the screen's reference, not the bar's.
+    """
+    ref = weights if sha256 == BASE_SHA256 else LEAGUE_WEIGHTS
     return (f"python3 -m tank.v10.evaluate --candidate v10:{os.path.join(out, 'weights', 'latest.bin')}:{loadout}:{mode} "
-            f"--reference v10:{weights}:{loadout}:{mode} --split validation --allow-validation --seeds 1200 "
+            f"--reference v10:{ref}:{loadout}:{mode} --split validation --allow-validation --seeds 1200 "
             f"--pool calibration --workers 2 --out {os.path.join(out, 'val_vs_league.json')}")  # fmt: skip
 
 
 def screen(out: str, *, workers: int | None = None) -> dict:
-    """Play the candidates of ``out`` against the league weights on the screen seeds; write the verdict.
+    """Play the candidates of ``out`` against their starting weights on the screen seeds; write the verdict.
 
-    One league arm serves every candidate. Records go to ``screen_rows.jsonl`` as seeds
+    One arm of the starting weights (``league``) serves every candidate. Records go to ``screen_rows.jsonl`` as seeds
     finish, so a screen that died is resumed by running this again.
     """
     from .evaluate import POOLS, play_arms, summarize
@@ -787,7 +792,7 @@ def screen(out: str, *, workers: int | None = None) -> dict:
         report["selected_epoch"] = chosen["epoch"]
         report["latest_weights_sha256"] = sha256_file(latest)
         report["trained_decisions"] = report["base_trained_decisions"] + report["finetune_rows"]
-        report["confirm"] = confirm_command(out, weights, loadout, mode)
+        report["confirm"] = confirm_command(out, weights, report["base_weights_sha256"], loadout, mode)
     else:
         if os.path.exists(latest):
             os.remove(latest)
