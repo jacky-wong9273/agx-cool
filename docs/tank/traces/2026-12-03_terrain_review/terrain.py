@@ -4,6 +4,7 @@ Reads own-seat ``training.jsonl`` exports and job json only. No weights, no netw
 
     python3 docs/tank/traces/2026-12-03_terrain_review/terrain.py maps > maps.json
     python3 docs/tank/traces/2026-12-03_terrain_review/terrain.py outcomes > terrain.json
+    python3 docs/tank/traces/2026-12-03_terrain_review/terrain.py explore > explore.json   # not pre-declared
     python3 docs/tank/traces/2026-12-03_terrain_review/terrain.py debug     # v11 only; not evidence
 
 ``maps`` reads the first observation of each export and the training seeds; it computes no outcome.
@@ -361,8 +362,78 @@ def outcome_report(ms: list[dict], skipped: dict) -> dict:
     }  # fmt: skip
 
 
+def stall_kinds(p: dict) -> Counter:
+    """Exploratory, not in PREREG.md: each stalled-go row as ``reversal`` (the cell changed and came back before t + 8)
+    or ``static`` (it never left), and static rows with a ``blocked_tank`` rejection in the window."""
+    rows, seat = p["rows"], p["seat"]
+    obs = [r["observation"] for r in rows]
+    out: Counter = Counter()
+    j = 0
+    for i, o in enumerate(obs):
+        if not (_alive(o, seat) and _has(rows[i], "go")):
+            continue
+        j = max(j, i + 1)
+        while j < len(obs) and obs[j]["tick"] < o["tick"] + STALL_TICKS:
+            j += 1
+        if j >= len(obs):
+            break
+        if obs[j]["me"]["cell"] != o["me"]["cell"] or obs[j]["me"]["deaths"] != o["me"]["deaths"]:
+            continue
+        moved = any(obs[k]["me"]["cell"] != o["me"]["cell"] for k in range(i + 1, j))
+        if moved:
+            out["reversal"] += 1
+        else:
+            out["static"] += 1
+            if any(e[:3] == ["rejected", "go", "blocked_tank"] for k in range(i + 1, j + 1) for e in obs[k].get("events") or []):
+                out["static_blocked_tank"] += 1
+    return out
+
+
+def explore() -> dict:
+    """Exploratory follow-ups to the pre-declared result (PREREG.md lists none of them)."""
+    ms = []
+    for name, spec in CORPORA.items():
+        root, sub, code_hash, actor = spec
+        base = os.path.join(REPO, root, sub)
+        for fname in sorted(os.listdir(os.path.join(base, "training"))):
+            with open(os.path.join(base, "training", fname), "rb") as f:
+                p = parse(f.read())
+            if p.get("problem") or (p.get("who") or {}).get("source_hash") != code_hash:
+                continue
+            o = outcomes(p, "")
+            ms.append({"actor": actor, "C": measures(p["rows"][0]["observation"]["map"])["C"], "place": o["place"],
+                       "stall": o["stalled_go_share"], "kinds": stall_kinds(p), "go_rows": o["go_rows"]})  # fmt: skip
+    zc = (np.array([m["C"] for m in ms]) - np.mean([m["C"] for m in ms])) / np.std([m["C"] for m in ms], ddof=1)
+    st = np.array([m["stall"] for m in ms], float)
+    zs = (st - st.mean()) / st.std(ddof=1)
+    v13 = [int(m["actor"] == "v13") for m in ms]
+    kinds = sum((m["kinds"] for m in ms), Counter())
+    cut = np.quantile([m["C"] for m in ms], [1 / 3, 2 / 3])
+    by_bin = {}
+    for b in (0, 1, 2):
+        g = [m for m in ms if tercile(m["C"], tuple(cut)) == b]
+        k = sum((m["kinds"] for m in g), Counter())
+        go = sum(m["go_rows"] for m in g)
+        by_bin[str(b)] = {"go_rows": go, **{key: k[key] / go for key in ("reversal", "static", "static_blocked_tank")}}
+    q90 = float(np.quantile([m["C"] for m in ms], 0.9))
+    top = [m["place"] for m in ms if m["C"] > q90]
+    rest = [m["place"] for m in ms if m["C"] <= q90]
+    return {
+        "kind": "tank terrain review (explore)", "prereg": "docs/tank/traces/2026-12-03_terrain_review/PREREG.md",
+        "not_preregistered": True, "matches": len(ms),
+        "most_blocked_tenth": {"C_above": q90, "place": mean_se(top), "rest_place": mean_se(rest), "top_minus_rest": diff(top, rest)},
+        "stall_kinds": dict(kinds), "stall_kind_share_of_go_rows_by_C_tercile": by_bin,
+        "place_on_stall_and_C": ols_hc1([m["place"] for m in ms], {"zStall": zs, "zC": zc, "v13": v13}),
+        "stall_sd": float(st.std(ddof=1)), "stall_mean": float(st.mean()),
+    }  # fmt: skip
+
+
 def main() -> None:
     mode = sys.argv[1] if len(sys.argv) > 1 else "maps"
+    if mode == "explore":
+        json.dump(explore(), sys.stdout, indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o))
+        print()
+        return
     corpora = DEBUG if mode == "debug" else CORPORA
     ms, skipped = [], {}
     if mode == "debug":
