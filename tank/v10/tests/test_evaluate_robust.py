@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from tank.sim import stamp
 from tank.sim.jshost import HostError
@@ -224,6 +225,110 @@ class Rows(unittest.TestCase):
         self.assertAlmostEqual(m["sd"], (ss / 399) ** 0.5)
         self.assertAlmostEqual(m["ub"], 0.01 + 1.645 * (ss / 399) ** 0.5 / 20)
         self.assertEqual([x["file"] for x in m["merged_files"]], ["chunk0.json", "chunk200.json"])
+
+
+class _Tables:
+    """A stand-in ``Pool`` that records the tables it is given and ranks seat order as the result."""
+
+    tasks: list = []
+
+    def __init__(self, *args, **kwargs):
+        pass
+
+    def run(self, tasks):
+        _Tables.tasks = list(tasks)
+        for t in tasks:
+            yield {"tag": t["tag"], "seed": t["seed"], "placement": [0, 1, 2, 3], "errors": [], "faults": [0] * 4,
+                   "left": [False] * 4, "points": [0] * 4}  # fmt: skip
+
+    def close(self):
+        pass
+
+
+class Field(unittest.TestCase):
+    """``--field``: the opponents are given players, and their bytes belong to the comparison."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.a = evaluate.player(f"v10:{weights_file(cls.tmp.name, 1)}:boost:argmax")
+        cls.b = evaluate.player(f"v10:{weights_file(cls.tmp.name, 2)}:boost:argmax")
+        cls.mirror = evaluate.field_roster([f"v10:{cls.b['weights']}:boost:argmax"])
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_one_player_fills_every_opponent_seat(self):
+        self.assertEqual(self.mirror, {"f0": self.b})
+        with mock.patch.object(evaluate, "Pool", _Tables):
+            res = evaluate.paired(self.a, self.b, "smoke", 700, 3, ["f0"], field=self.mirror)
+        self.assertEqual(len(_Tables.tasks), 3 * 2 * 4)
+        for t in _Tables.tasks:
+            arm, rot, opp = t["tag"]
+            self.assertEqual(opp, ["f0"] * 3)
+            self.assertEqual(t["seats"][rot], self.a if arm == "cand" else self.b)
+            self.assertEqual([s for i, s in enumerate(t["seats"]) if i != rot], [self.b] * 3)
+        self.assertEqual(res["place_by_opponent_present"]["cand"], {"f0": [2.5, 12]})
+
+    def test_two_players_are_drawn_like_a_pool(self):
+        two = evaluate.field_roster([f"v10:{self.a['weights']}:boost:argmax", f"v10:{self.b['weights']}:boost:argmax"])
+        with mock.patch.object(evaluate, "Pool", _Tables):
+            evaluate.play_arms({"cand": self.a}, "smoke", 700, 4, list(two), field=two)
+        for (seed, opp), t in zip(evaluate.tables("smoke", 700, 4, ["f0", "f1"]), _Tables.tasks[::4]):
+            self.assertEqual(t["tag"][2], opp)
+            self.assertEqual([s["weights"] for i, s in enumerate(t["seats"]) if i != 0], [two[o]["weights"] for o in opp])
+        with self.assertRaisesRegex(ValueError, "not in the field"):
+            evaluate.play_arms({"cand": self.a}, "smoke", 700, 1, ["controller"], field=two)
+
+    def test_rows_of_another_field_or_a_pool_are_refused(self):
+        rows = os.path.join(self.tmp.name, "field.rows.jsonl")
+        with mock.patch.object(evaluate, "Pool", _Tables):
+            evaluate.paired(self.a, self.b, "smoke", 700, 2, ["f0"], rows=rows, field=self.mirror)
+            again = evaluate.paired(self.a, self.b, "smoke", 700, 2, ["f0"], rows=rows, field=self.mirror)
+            self.assertEqual(again["resumed_records"], 4)
+            other = evaluate.field_roster([f"v10:{self.a['weights']}:boost:argmax"])
+            with self.assertRaisesRegex(SystemExit, "another evaluation"):
+                evaluate.paired(self.a, self.b, "smoke", 700, 2, ["f0"], rows=rows, field=other)
+            argmax_b_as_sample = evaluate.field_roster([f"v10:{self.b['weights']}:boost:sample"])
+            with self.assertRaisesRegex(SystemExit, "another evaluation"):
+                evaluate.paired(self.a, self.b, "smoke", 700, 2, ["f0"], rows=rows, field=argmax_b_as_sample)
+        pool_rows = os.path.join(self.tmp.name, "pool.rows.jsonl")
+        with mock.patch.object(evaluate, "Pool", _Tables):
+            evaluate.paired(self.a, self.b, "smoke", 700, 2, POOL, rows=pool_rows)
+        with open(pool_rows) as f:
+            self.assertNotIn("field", json.loads(f.readline())["identity"])
+
+    def test_a_mirror_of_one_actor_against_itself_is_zero(self):
+        res = evaluate.paired(self.b, self.b, "smoke", 700, 2, ["f0"], field=self.mirror)
+        self.assertEqual((res["delta"], res["sd"]), (0.0, 0.0))
+        self.assertEqual(res["place"]["cand"], res["place"]["ref"])
+        # four copies of one argmax actor: every rotation is the same match, so a seed's value is its mean place
+        self.assertLessEqual(res["place"]["ref"], 2.5)
+        self.assertEqual(res["errors"], {"cand": 0, "ref": 0})
+
+    def test_merge_refuses_another_field_and_keeps_the_field(self):
+        res = {"n_seeds": 2, "matches_per_arm": 8, "delta": 0.0, "sd": 0.1, "se": 0.07, "ub": 0.1, "lb": -0.1,
+               "place": {"cand": 2.5, "ref": 2.5}, "win_rate": {"cand": 0.25, "ref": 0.25}, "mean_points": {"cand": 1, "ref": 1},
+               "errors": {"cand": 0, "ref": 0}, "faults": {"cand": 0, "ref": 0}, "forfeits": {"cand": 0, "ref": 0},
+               "place_by_opponent_present": {"cand": {}, "ref": {}}}  # fmt: skip
+        head = {"kind": "tank v10 paired evaluation", "version": "v", "split": "validation", "pool": "field",
+                "field": ["v10:league.bin:boost:argmax"], "sha256": {"candidate": "c", "reference": "r", "field": ["r"]},
+                "sim_sha256": ENGINE_SHA, "agent_js_sha256": "j", "variants": {}, "prereg": None, "block": None, **res}  # fmt: skip
+        merged = evaluate.merge([{**head, "first": 0}, {**head, "first": 2}])
+        self.assertEqual(merged["field"], head["field"])
+        with self.assertRaisesRegex(ValueError, "field"):
+            evaluate.merge([{**head, "first": 0}, {**head, "first": 2, "field": ["v10:snap.bin:boost:argmax"]}])
+        with self.assertRaisesRegex(ValueError, "sha256"):
+            evaluate.merge([{**head, "first": 0}, {**head, "first": 2, "sha256": {**head["sha256"], "field": ["s"]}}])
+        with self.assertRaisesRegex(ValueError, "pool"):
+            evaluate.merge([{**head, "first": 0}, {**head, "first": 2, "pool": "calibration", "field": None}])
+
+    def test_the_command_refuses_a_field_and_a_pool_together(self):
+        p = subprocess.run([sys.executable, "-m", "tank.v10.evaluate", "--candidate", "js:a.js", "--reference", "js:b.js",
+                            "--field", "js:c.js", "--pool", "anchors"], cwd=REPO, capture_output=True, text=True)  # fmt: skip
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("--field replaces --pool", p.stderr)
 
 
 if __name__ == "__main__":
