@@ -19,3 +19,13 @@ These are local measurements. They are not agx.cool admission results.
 `it191_cashrnn_best_report.json` is the IT-191 report (`it191-export/cashrnn_best_report.json`). The same int8 size passed the admitted-v10 load gate (`init.pass` true, init failures empty). Tighter load missed: init ratio 0.75, failure line "init ratio 0.750 > 0.5". The other tighter margins passed there: act_max 0.5 (limit 0.6), act_mean 0.4259259259259259 (stated 0.426, limit 0.65), seat 0.4359838274932615 (stated 0.436, limit 0.65).
 
 `REPORT.md` is the 2026-12-04 inspection note. Its export section quotes the box int8 ratios above and says the margin result is machine-dependent. It is not a platform measurement.
+
+## What agx.cool returned
+
+Submission notes were `257` only. POST 202 `admission_checking` at `2026-12-04T03:00:40.183269+00:00`, `x-request-id` `4a0d969d78d04463a8b5ecfcf5629be9`, `request_id` `bd3920fd-ac65-5b2e-93b7-e6967f0a09c5`, `source_sha256` `4dcd1948c957eb77327cf1acec19aacb6916eb96bc8e0a7e09338cb30f825f2c`. Six polls were `checking`. The seventh was `passed` (`x-request-id` `0925a2afc2024436a8aadc38e32a35c3`). There is no reject detail.
+
+Confirm POST 201 at `2026-12-04T03:01:21.858420+00:00`, `x-request-id` `dbb7edd9099a4fbdaa1aa0823f6423bd`. Official poker version 12, `code_hash` `4dcd1948c957eb77327cf1acec19aacb6916eb96bc8e0a7e09338cb30f825f2c`, `code_hash_short` `4dcd1948c957`, `created_at` `2026-12-04T03:01:21.688371+00:00`, entry `active`, `effective` `next_round`. `GET /me/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/versions/12` (`x-request-id` `cb5025142a234166b56a43a59e8b43bb`) returns the same sha256, 443,741 bytes, notes `257`.
+
+After the attempt, authenticated `GET /api/v1/me` is 404 (`x-request-id` `87a8e1a7cb10415fa481324e9576bf51`). Authenticated `GET /me/competitions` (`x-request-id` `3e968debf7e949f5ae257b9a89f09946`) shows poker version 12 `4dcd1948c957`. Public entries for `jacky-wong9273` (`x-request-id` `8211b013a13b42c29e1a2900cda6b08f`) show version 12, `code_hash_short` `4dcd1948c957`. The public entries row does not include the full hash. The full hash is the version `code_hash` above.
+
+Tank stayed version 13, `code_hash_short` `3f7fbae51da5`, `created_at` `2026-12-02T09:41:24.734075+00:00`. `tank/runscript.js` was not edited and was not posted.

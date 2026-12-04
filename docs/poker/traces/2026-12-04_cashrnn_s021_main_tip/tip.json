@@ -10,7 +10,7 @@
  "competition_id": "b70f410e-2e0b-5136-8883-2e81f340cb7e",
  "tank_competition_id_unused": "4e549814-238e-529f-a048-6dc71fadd109",
  "base_sha": "bf7f57c370a27b06306fcccabb8b688919493db5",
- "notes": null,
+ "notes": "257",
  "notes_rule": "Submission notes are the receipt PR number only. Filled after the PR exists, before POST.",
  "authorization": {
   "who": "Jacky",
@@ -120,9 +120,149 @@
    "code_hash_short": "94f279a8c5f8"
   }
  },
- "post": null,
- "status_poll": null,
- "admission": null,
- "confirm": null,
- "after": null
+ "post": {
+  "http": 202,
+  "at": "2026-12-04T03:00:40.183269+00:00",
+  "code": "admission_checking",
+  "message_en": "The competition strategy is being checked.",
+  "x_request_id": "4a0d969d78d04463a8b5ecfcf5629be9",
+  "request_id": "bd3920fd-ac65-5b2e-93b7-e6967f0a09c5",
+  "source_sha256": "4dcd1948c957eb77327cf1acec19aacb6916eb96bc8e0a7e09338cb30f825f2c",
+  "status_url": "/api/v1/competitions/b70f410e-2e0b-5136-8883-2e81f340cb7e/submission-check?source_sha256=4dcd1948c957eb77327cf1acec19aacb6916eb96bc8e0a7e09338cb30f825f2c",
+  "retry_after": 3
+ },
+ "status_poll": [
+  {
+   "http": 200,
+   "status": "checking",
+   "x_request_id": "85a9bc2564b141c293b86f45f5a206da",
+   "at": "2026-12-04T03:00:45.831906+00:00"
+  },
+  {
+   "http": 200,
+   "status": "checking",
+   "x_request_id": "73e42b0183c044bda6b84eeab0ad85d0",
+   "at": "2026-12-04T03:00:51.486665+00:00"
+  },
+  {
+   "http": 200,
+   "status": "checking",
+   "x_request_id": "8d65447886184a01a2b757014df68bed",
+   "at": "2026-12-04T03:00:57.163612+00:00"
+  },
+  {
+   "http": 200,
+   "status": "checking",
+   "x_request_id": "ec71f1cad39a4f129202f9033a2780a8",
+   "at": "2026-12-04T03:01:02.840701+00:00"
+  },
+  {
+   "http": 200,
+   "status": "checking",
+   "x_request_id": "87e64c19e24f4bea9be83790f348dc81",
+   "at": "2026-12-04T03:01:08.490726+00:00"
+  },
+  {
+   "http": 200,
+   "status": "checking",
+   "x_request_id": "95ec2db7d7894c34a91541708d07a645",
+   "at": "2026-12-04T03:01:14.139366+00:00"
+  },
+  {
+   "http": 200,
+   "status": "passed",
+   "x_request_id": "0925a2afc2024436a8aadc38e32a35c3",
+   "at": "2026-12-04T03:01:19.779908+00:00"
+  }
+ ],
+ "admission": {
+  "status": "passed",
+  "http": 200,
+  "x_request_id": "0925a2afc2024436a8aadc38e32a35c3",
+  "request_id": "bd3920fd-ac65-5b2e-93b7-e6967f0a09c5",
+  "reject_detail": null
+ },
+ "confirm": {
+  "sent": true,
+  "http": 201,
+  "at": "2026-12-04T03:01:21.858420+00:00",
+  "x_request_id": "dbb7edd9099a4fbdaa1aa0823f6423bd",
+  "version": 12,
+  "code_hash": "4dcd1948c957eb77327cf1acec19aacb6916eb96bc8e0a7e09338cb30f825f2c",
+  "code_hash_short": "4dcd1948c957",
+  "created_at": "2026-12-04T03:01:21.688371+00:00",
+  "entry": {
+   "state": "active",
+   "auto_match": true,
+   "effective": "next_round",
+   "role": null
+  },
+  "request_id": "bd3920fd-ac65-5b2e-93b7-e6967f0a09c5",
+  "notes": "257"
+ },
+ "after": {
+  "me": {
+   "http": 404,
+   "x_request_id": "87a8e1a7cb10415fa481324e9576bf51",
+   "path": "/api/v1/me"
+  },
+  "me_competitions": {
+   "http": 200,
+   "x_request_id": "3e968debf7e949f5ae257b9a89f09946",
+   "poker": {
+    "competition_id": "b70f410e-2e0b-5136-8883-2e81f340cb7e",
+    "game_id": "poker",
+    "version": 12,
+    "code_hash_short": "4dcd1948c957",
+    "created_at": "2026-12-04T03:01:21.688371+00:00",
+    "rank": 318,
+    "rating": 892.31,
+    "games": 7261
+   },
+   "tank_observed_not_posted": {
+    "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+    "game_id": "tank",
+    "version": 13,
+    "code_hash_short": "3f7fbae51da5",
+    "created_at": "2026-12-02T09:41:24.734075+00:00",
+    "rank": 71,
+    "rating": 3291.66,
+    "games": 14474
+   }
+  },
+  "poker_version_source": {
+   "http": 200,
+   "x_request_id": "cb5025142a234166b56a43a59e8b43bb",
+   "version": 12,
+   "notes": "257",
+   "source_bytes": 443741,
+   "source_sha256": "4dcd1948c957eb77327cf1acec19aacb6916eb96bc8e0a7e09338cb30f825f2c",
+   "code_hash_short": "4dcd1948c957",
+   "created_at": "2026-12-04T03:01:21.688371+00:00",
+   "equals_posted_file": true
+  },
+  "public_entries": {
+   "http": 200,
+   "x_request_id": "8211b013a13b42c29e1a2900cda6b08f",
+   "display_name": "jacky-wong9273",
+   "entry_id": "f92cec8b-0753-4df0-81db-eeace0504d94",
+   "version": 12,
+   "code_hash_short": "4dcd1948c957"
+  },
+  "tank_runscript_sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+  "tank_runscript_bytes": 17631,
+  "tank_posted": false
+ },
+ "copy_commit": "905909621942656e4c84d1342506b08b7e97ed2b",
+ "official_result": {
+  "admit": "passed",
+  "reject_detail": null,
+  "confirm_sent": true,
+  "official_version": 12,
+  "code_hash": "4dcd1948c957eb77327cf1acec19aacb6916eb96bc8e0a7e09338cb30f825f2c",
+  "code_hash_short": "4dcd1948c957",
+  "proven_improvement_versus_live_official_poker_v11": false,
+  "g1_g2_g3_official_window_pass": false,
+  "nash_claim": false
+ }
 }
