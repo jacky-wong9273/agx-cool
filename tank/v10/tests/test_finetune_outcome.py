@@ -1,5 +1,6 @@
 """Outcome-directed fine-tune: the league reward from official boards, the advantage step, the KL
-controller, selection by held-out gain, and the play screen that keeps or rejects a candidate."""
+controller, selection by held-out gain, and the pre-registered play check that keeps or rejects
+the candidate."""
 
 import json
 import os
@@ -11,20 +12,20 @@ from unittest import mock
 import numpy as np
 import torch
 
-from tank.v10 import evaluate, finetune
+from tank.v10 import finetune, playcheck
 from tank.v10.finetune import (
     LEAGUE_WEIGHTS,
     advantages,
     assert_fresh,
     base_ll,
+    check,
     check_objective,
-    check_screen,
+    check_plan,
     check_update,
     kl_control,
     measure,
     normalize,
     run,
-    screen,
     sha256_file,
     signal_report,
     stack,
@@ -155,15 +156,21 @@ class Controller(unittest.TestCase):
                 check_objective(cfg)
         self.assertEqual(check_objective({}), {"objective": "nll", "lambda": 0.98, "clip": 0.2})
 
-    def test_a_screen_is_required_and_never_on_validation_or_test(self):
-        good = {"split": "dev", "first": 0, "seeds": 200, "pool": "calibration", "max_candidates": 3, "max_delta": 0.0}
-        self.assertEqual(check_screen({"screen": good}), good)
+    def test_a_check_is_required_read_once_and_never_on_validation_or_test(self):
+        good = {"split": "dev", "z": 1.645, "head_to_head": {"first": 17000, "seeds": 600},
+                "pool": {"first": 18000, "seeds": 400, "pool": "calibration"}}  # fmt: skip
+        self.assertEqual(check_plan({"check": good}), good)
         with self.assertRaises(SystemExit):
-            check_screen({})
-        for change in ({"split": "validation"}, {"split": "test"}, {"pool": "nope"}, {"seeds": 1}, {"first": -1},
-                       {"max_candidates": 0}, {"max_delta": 0.01}, {"max_delta": True}):  # fmt: skip
+            check_plan({})
+        for change in ({"split": "validation"}, {"split": "test"}, {"z": 1.0}, {"looks": [3]},
+                       {"pool": {"first": 17100, "seeds": 400, "pool": "calibration"}}, {"head_to_head": {"first": 0, "seeds": 1}}):  # fmt: skip
             with self.assertRaises(SystemExit, msg=str(change)):
-                check_screen({"screen": {**good, **change}})
+                check_plan({"check": {**good, **change}})
+        # the best-of-three screen is retired, also next to a check
+        old = {"split": "dev", "first": 0, "seeds": 200, "pool": "calibration", "max_candidates": 3, "max_delta": 0.0}
+        with self.assertRaises(SystemExit) as ctx:
+            check_plan({"screen": old, "check": good})
+        self.assertIn("retired", str(ctx.exception))
 
 
 class Selection(unittest.TestCase):
@@ -256,7 +263,11 @@ def _write_json(path, doc):
         json.dump(doc, f)
 
 
-def _fake_run(tmp, candidates, league_seed=30, screen_cfg=None):
+SMOKE_CHECK = {"split": "smoke", "z": 1.645, "head_to_head": {"first": 9200, "seeds": 2},
+               "pool": {"first": 9300, "seeds": 2, "pool": "calibration"}}  # fmt: skip
+
+
+def _fake_run(tmp, candidates, league_seed=30, plan=None, cfg=None):
     """A run directory as ``run`` leaves it: candidate files, finetune.json and run.json."""
     out = os.path.join(tmp, "run")
     os.makedirs(os.path.join(out, "weights"))
@@ -266,91 +277,111 @@ def _fake_run(tmp, candidates, league_seed=30, screen_cfg=None):
         name = os.path.join("weights", f"epoch_{epoch}.bin")
         shutil.copyfile(source if source else league, os.path.join(out, name))
         cands.append({"epoch": epoch, "file": name, "sha256": sha256_file(os.path.join(out, name))})
-    scfg = screen_cfg or {"split": "smoke", "first": 0, "seeds": 2, "pool": "calibration", "max_candidates": 3, "max_delta": 0.0}
     _write_json(os.path.join(out, "finetune.json"), {
-        "verdict": "screen_pending", "candidates": cands, "base_weights": league, "base_weights_sha256": sha256_file(league),
+        "verdict": "check_pending", "candidates": cands, "base_weights": league, "base_weights_sha256": sha256_file(league),
         "loadout": "boost", "mode": "argmax", "base_trained_decisions": 100, "finetune_rows": 7, "trained_decisions": 100,
     })  # fmt: skip
     _write_json(os.path.join(out, "run.json"), {"trained_decisions": 100, "latest_weights_sha256": None,
-                                                "config": {"rollout": {"workers": 4}, "screen": scfg}})  # fmt: skip
+                                                "config": cfg or {"rollout": {"workers": 4}, "check": plan or SMOKE_CHECK}})  # fmt: skip
     return out, league
 
 
-def _summary(delta, errors=0):
+def _reading(delta, se=0.01, clean=True):
     zero = {"cand": 0, "ref": 0}
-    return {"n_seeds": 2, "delta": delta, "se": 0.01, "sd": 0.014, "ub": delta + 0.0165, "lb": delta - 0.0165,
-            "place": {"cand": 1.0 + delta, "ref": 1.0}, "win_rate": {"cand": 0.5, "ref": 0.5},
-            "mean_points": {"cand": 30.0, "ref": 30.0}, "errors": {"cand": errors, "ref": 0}, "faults": zero,
-            "forfeits": zero, "host_restarts": 0}  # fmt: skip
+    return {"split": "smoke", "first": 0, "seeds": 2, "opponents": "start", "clean": clean, "n_seeds": 2, "delta": delta,
+            "se": se, "sd": se * 1.41, "ub": delta + 1.645 * se, "lb": delta - 1.645 * se, "place": {"cand": 2.5 + delta, "ref": 2.5},
+            "win_rate": {"cand": 0.25, "ref": 0.25}, "mean_points": {"cand": 20.0, "ref": 20.0}, "errors": zero,
+            "faults": zero, "forfeits": zero, "host_restarts": zero, "seconds": 0.0, "resumed_records": 0}  # fmt: skip
 
 
-class Screen(unittest.TestCase):
+class Check(unittest.TestCase):
     def test_a_candidate_equal_to_the_league_is_not_kept(self):
         with tempfile.TemporaryDirectory() as tmp:
             out, league = _fake_run(tmp, [(1, None)])
             np.zeros(4, "<f4").tofile(os.path.join(out, "weights", "latest.bin"))
-            report = screen(out, workers=0)
+            with mock.patch.object(playcheck, "reading", side_effect=_short):
+                report = check(out, workers=0)
+            c = report["check"]
             self.assertEqual(report["verdict"], "keep_league")
-            self.assertEqual(report["screen"]["candidates"][0]["delta"], 0.0)
-            self.assertTrue(report["screen"]["candidates"][0]["clean"])
-            self.assertIsNone(report["screen"]["chosen_epoch"])
+            self.assertEqual((c["decision"], c["final"], c["epoch"]), ("fail", True, 1))
+            for name in playcheck.READINGS:
+                self.assertEqual((c["readings"][name]["delta"], c["readings"][name]["sd"]), (0.0, 0.0), name)
+                self.assertTrue(c["readings"][name]["clean"])
+            self.assertEqual(c["weights_sha256"], c["start_sha256"])
+            self.assertIsNone(report["selected_epoch"])
             self.assertIsNone(report["latest_weights_sha256"])
             self.assertIsNone(report["confirm"])
             self.assertEqual(report["trained_decisions"], 100)
             self.assertFalse(os.path.exists(os.path.join(out, "weights", "latest.bin")))
             with open(os.path.join(out, "run.json")) as f:
                 self.assertIsNone(json.load(f)["latest_weights_sha256"])
-            # the rows file resumes the whole screen
-            again = screen(out, workers=0)
-            self.assertEqual(again["screen"]["resumed_records"], 4)
-            self.assertEqual(again["screen"]["candidates"], report["screen"]["candidates"])
+            # the rows in check/ resume the whole check
+            with mock.patch.object(playcheck, "reading", side_effect=_short):
+                again = check(out, workers=0)
+            self.assertEqual([again["check"]["readings"][n]["resumed_records"] for n in playcheck.READINGS], [4, 4])
+            self.assertEqual(again["check"]["decision"], "fail")
 
-    def test_the_lowest_clean_delta_below_zero_becomes_latest(self):
+    def test_a_head_to_head_gain_with_no_pool_harm_becomes_latest(self):
         with tempfile.TemporaryDirectory() as tmp:
             other = weights_file(tmp, 31, "e1.bin")
-            dirty = weights_file(tmp, 32, "e2.bin")
-            out, league = _fake_run(tmp, [(1, other), (2, dirty), (3, None)])
-            fake = {"e1": _summary(-0.05), "e2": _summary(-0.10, errors=1), "e3": _summary(0.0)}
-            with mock.patch.object(evaluate, "play_arms", return_value={"records": [], "resumed": 0, "seconds": 0.0}) as play, \
-                 mock.patch.object(evaluate, "summarize", side_effect=lambda recs, cand, ref: fake[cand]):  # fmt: skip
-                report = screen(out, workers=0)
-            arms = play.call_args.args[0]
-            self.assertEqual(sorted(arms), ["e1", "e2", "e3", "league"])
-            self.assertEqual(arms["league"]["weights"], league)
+            out, league = _fake_run(tmp, [(4, other)])
+            fake = {"head_to_head": _reading(-0.08, 0.02), "pool": _reading(0.005, 0.01)}
+            with mock.patch.object(playcheck, "reading", side_effect=lambda plan, name, start, cand, *a, **kw: fake[name]) as rd:
+                report = check(out, workers=0)
+            start, cand = rd.call_args.args[2], rd.call_args.args[3]
+            self.assertEqual((start["weights"], cand["weights"]), (league, os.path.join(out, "weights", "epoch_4.bin")))
+            self.assertEqual((cand["loadout"], cand["mode"]), ("boost", "argmax"))
             self.assertEqual(report["verdict"], "candidate")
-            self.assertEqual(report["selected_epoch"], 1)
+            self.assertEqual(report["selected_epoch"], 4)
             latest = os.path.join(out, "weights", "latest.bin")
             self.assertEqual(sha256_file(latest), sha256_file(other))
             self.assertEqual(report["latest_weights_sha256"], sha256_file(other))
             self.assertEqual(report["trained_decisions"], 107)
             self.assertIn("--split validation --allow-validation --seeds 1200", report["confirm"])
-            # the stand-in start is the screen's reference; the tip bar stays the league weights
+            # the stand-in start is the check's reference; the tip bar stays the league weights
             self.assertIn(f"--reference v10:{LEAGUE_WEIGHTS}:boost:argmax", report["confirm"])
-            self.assertEqual([c["clean"] for c in report["screen"]["candidates"]], [True, False, True])
             with open(os.path.join(out, "run.json")) as f:
                 self.assertEqual(json.load(f)["latest_weights_sha256"], sha256_file(other))
 
-    def test_no_delta_below_max_delta_keeps_the_league(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            out, _ = _fake_run(tmp, [(1, weights_file(tmp, 33, "e1.bin"))],
-                               screen_cfg={"split": "dev", "first": 0, "seeds": 200, "pool": "calibration", "max_delta": -0.02})  # fmt: skip
-            with mock.patch.object(evaluate, "play_arms", return_value={"records": [], "resumed": 0, "seconds": 0.0}), \
-                 mock.patch.object(evaluate, "summarize", return_value=_summary(-0.01)):  # fmt: skip
-                report = screen(out, workers=0)
-            self.assertEqual(report["verdict"], "keep_league")
-            self.assertFalse(os.path.exists(os.path.join(out, "weights", "latest.bin")))
+    def test_no_head_to_head_gain_or_a_worse_pool_keeps_the_league(self):
+        for fake in ({"head_to_head": _reading(-0.02, 0.02), "pool": _reading(-0.05, 0.01)},
+                     {"head_to_head": _reading(-0.2, 0.02), "pool": _reading(0.03, 0.01)},
+                     {"head_to_head": _reading(-0.2, 0.02, clean=False), "pool": _reading(0.0, 0.01)}):  # fmt: skip
+            with tempfile.TemporaryDirectory() as tmp:
+                out, _ = _fake_run(tmp, [(1, weights_file(tmp, 33, "e1.bin"))])
+                with mock.patch.object(playcheck, "reading", side_effect=lambda plan, name, *a, **kw: fake[name]):
+                    report = check(out, workers=0)
+                self.assertEqual((report["verdict"], report["check"]["decision"]), ("keep_league", "fail"))
+                self.assertFalse(os.path.exists(os.path.join(out, "weights", "latest.bin")))
 
-    def test_a_changed_candidate_or_a_validation_screen_is_refused(self):
+    def test_a_changed_candidate_two_candidates_or_a_validation_check_are_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             out, _ = _fake_run(tmp, [(1, weights_file(tmp, 34, "e1.bin"))])
             with open(os.path.join(out, "weights", "epoch_1.bin"), "r+b") as f:
                 f.write(b"\0\0\0\1")
             with self.assertRaises(SystemExit):
-                screen(out, workers=0)
+                check(out, workers=0)
         with tempfile.TemporaryDirectory() as tmp:
-            out, _ = _fake_run(tmp, [(1, None)], screen_cfg={"split": "validation", "first": 0, "seeds": 200, "pool": "calibration"})
+            out, _ = _fake_run(tmp, [(1, weights_file(tmp, 35, "e1.bin")), (2, None)])
             with self.assertRaises(SystemExit):
-                screen(out, workers=0)
+                check(out, workers=0)
+        with tempfile.TemporaryDirectory() as tmp:
+            out, _ = _fake_run(tmp, [(1, None)], plan={**SMOKE_CHECK, "split": "validation"})
+            with self.assertRaises(SystemExit):
+                check(out, workers=0)
+        with tempfile.TemporaryDirectory() as tmp:
+            screen = {"split": "dev", "first": 0, "seeds": 200, "pool": "calibration", "max_candidates": 3, "max_delta": 0.0}
+            out, _ = _fake_run(tmp, [(1, None)], cfg={"rollout": {"workers": 4}, "screen": screen})
+            with self.assertRaises(SystemExit):
+                check(out, workers=0)
+
+
+real_reading = playcheck.reading
+SHORT = {"map_size": 21, "max_ticks": 300, "lives": 3}
+
+
+def _short(plan, name, start, cand, out, tag, workers=0, match=None):
+    return real_reading(plan, name, start, cand, out, tag, workers, SHORT)
 
 
 def _small_corpus(tmp, n=6):
@@ -375,7 +406,7 @@ def _standin_cfg(weights: str) -> dict:
     cfg["weights"] = weights
     cfg["weights_sha256"] = sha256_file(weights)
     cfg["update"] = {**cfg["update"], "epochs": 3, "minibatch": 256}
-    cfg["screen"] = {**cfg["screen"], "split": "smoke", "seeds": 2, "max_candidates": 2}
+    cfg["check"] = SMOKE_CHECK
     return cfg
 
 
@@ -400,7 +431,7 @@ class EndToEnd(unittest.TestCase):
         cls.cfg = cfg
         cls.out = os.path.join(cls.tmp, "run")
         with mock.patch.dict(os.environ, {"TANK_FINETUNE_WORKERS": "0"}), mock.patch.dict(LIVE_ACTORS, _register(cfg, "sample")):
-            cls.report = run(cfg, cls.weights, cls.data, cls.out, screen_now=False)
+            cls.report = run(cfg, cls.weights, cls.data, cls.out, check_now=False)
         cls.latest_after_run = os.path.exists(os.path.join(cls.out, "weights", "latest.bin"))
 
     @classmethod
@@ -437,21 +468,20 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(r["live_place"]["matches"], 6)
         self.assertEqual(r["base_trained_decisions"], self.cfg["base_trained_decisions"])
 
-    def test_candidates_are_written_and_screened(self):
+    def test_the_best_held_out_epoch_is_written_and_checked(self):
         r = self.report
-        self.assertEqual(r["verdict"], "screen_pending" if r["candidates"] else "keep_league")
-        self.assertTrue(r["candidates"], "the stand-in run is expected to leave a candidate to screen")
-        for c in r["candidates"]:
-            self.assertGreater(c["holdout_gain"], 0)
-            self.assertEqual(sha256_file(os.path.join(self.out, c["file"])), c["sha256"])
-        with mock.patch.dict(os.environ, {"TANK_FINETUNE_WORKERS": "0"}):
-            done = screen(self.out)
+        self.assertEqual(r["verdict"], "check_pending" if r["candidates"] else "keep_league")
+        self.assertTrue(r["candidates"], "the stand-in run is expected to leave a candidate to check")
+        (c,) = r["candidates"]
+        self.assertEqual(c["epoch"], r["best_epoch"])
+        self.assertGreater(c["holdout_gain"], 0)
+        self.assertEqual(sha256_file(os.path.join(self.out, c["file"])), c["sha256"])
+        with mock.patch.dict(os.environ, {"TANK_FINETUNE_WORKERS": "0"}), mock.patch.object(playcheck, "reading", side_effect=_short):
+            done = check(self.out)
         self.assertIn(done["verdict"], ("candidate", "keep_league"))
-        results = done["screen"]["candidates"]
-        self.assertEqual(len(results), len(r["candidates"]))
-        clean = [x for x in results if x["clean"]]
-        best = min(clean, key=lambda x: (x["delta"], x["epoch"])) if clean else None
-        self.assertEqual(done["verdict"] == "candidate", best is not None and best["delta"] < 0)
+        self.assertEqual(done["verdict"] == "candidate", done["check"]["decision"] == "pass")
+        h = done["check"]["readings"]["head_to_head"]
+        self.assertEqual(done["check"]["decision"] == "pass", h["delta"] + 1.645 * h["se"] < 0 and done["check"]["readings"]["pool"]["lb"] <= 0)
         latest = os.path.join(self.out, "weights", "latest.bin")
         self.assertEqual(os.path.exists(latest), done["verdict"] == "candidate")
         with self.assertRaises(SystemExit):
@@ -484,8 +514,8 @@ class ArgmaxAudit(unittest.TestCase):
         with mock.patch.dict(os.environ, {"TANK_FINETUNE_WORKERS": "0"}), mock.patch.dict(LIVE_ACTORS, _register(self.cfg, "argmax")):
             if patches:
                 with mock.patch.multiple(finetune, **patches):
-                    return out, run(self.cfg, self.weights, self.data, out, screen_now=False)
-            return out, run(self.cfg, self.weights, self.data, out, screen_now=False)
+                    return out, run(self.cfg, self.weights, self.data, out, check_now=False)
+            return out, run(self.cfg, self.weights, self.data, out, check_now=False)
 
     def test_weights_that_did_not_play_the_traces_are_refused(self):
         with self.assertRaises(SystemExit) as ctx:

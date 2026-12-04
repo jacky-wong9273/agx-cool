@@ -1,7 +1,7 @@
-"""Continuation from exported weights: weights-only start, frozen seat, critic warm-up, in-run check.
+"""Continuation from exported weights: weights-only start, frozen seat, critic warm-up, the play check.
 
-docs/tank/V10_FINETUNE_PARADIGM.md sections 11.3 and 11.4. The integration runs are smoke-sized
-on CPU; they check the plumbing, not learning.
+docs/tank/V10_FINETUNE_PARADIGM.md section 11.3 and docs/tank/V10_CONTINUATION_CHECK.md. The
+integration runs are smoke-sized on CPU; they check the plumbing, not learning.
 """
 
 import copy
@@ -20,7 +20,7 @@ import numpy as np
 import torch
 
 from tank.sim.arena import Arena
-from tank.v10 import guard, splits, state
+from tank.v10 import guard, playcheck, splits, state
 from tank.v10.continuation import frozen_check, pooled
 from tank.v10.league import FROZEN, League
 from tank.v10.model import CRITIC_VALUE_STD, Critic, critic_std
@@ -55,35 +55,87 @@ def links(d):
     return found
 
 
-class ShippedConfig(unittest.TestCase):
-    def setUp(self):
-        self.cfg = load_config(os.path.join(HERE, "config.continue.json"))
+FAILED_RUN = "runs/continue_2026-12-03"
+# dev indices this review played (docs/tank/traces/2026-12-04_continuation_check/measure.json); a check never reuses them
+RESEARCH_DEV = range(10_000, 13_400)
 
-    def test_it_passes_the_guard_and_starts_from_the_league_weights(self):
-        cfg = self.cfg
-        self.assertEqual(guard.check_config(cfg), [])
-        self.assertEqual(cfg["stage"], "main")
-        init = cfg["init_from"]
+
+DOC = os.path.join(REPO, "docs", "tank", "V10_CONTINUATION_CHECK.md")
+
+
+def doc_plan() -> dict:
+    """The play_check plan of V10_CONTINUATION_CHECK.md: the JSON block after ``<!-- play_check plan -->``."""
+    with open(DOC, encoding="utf-8") as f:
+        text = f.read()
+    at = text.index("```json", text.index("<!-- play_check plan -->")) + len("```json")
+    return json.loads(text[at : text.index("```", at)])
+
+
+class ShippedConfig(unittest.TestCase):
+    """No continuation config is fly-ready (V10_CONTINUATION_CHECK.md section 9). The failed run's config stays as
+    the record of what flew; the documented plan is what the next continuation carries."""
+
+    def setUp(self):
+        self.old = load_config(os.path.join(HERE, "config.continue.json"))
+        self.plan = doc_plan()
+        # the failed run's recipe with the documented plan, on a seed no run has used
+        cfg = copy.deepcopy(self.old)
+        cfg["continuation"] = {"critic_warmup_iterations": 40}
+        cfg["play_check"] = self.plan
+        cfg["seed"] = 0
+        cfg["run"]["iterations"] = 1000
+        self.cfg = cfg
+
+    def test_the_failed_run_started_from_the_league_weights(self):
+        init = self.old["init_from"]
+        self.assertEqual(self.old["stage"], "main")
         self.assertEqual((init["weights"], init["weights_sha256"]), ("runs/main1/weights/latest.bin", LEAGUE_SHA))
         self.assertEqual(init["trained_decisions"], 2000107094)
         self.assertEqual(init["critic"], {"checkpoint": "runs/main1/ckpt.pt", "actor_sha256": LEAGUE_SHA})
         self.assertNotIn("frozen", init)  # the frozen seat is the start
-
-    def test_mix_learning_and_budget_are_the_documented_ones(self):
-        cfg = self.cfg
-        lg = cfg["league"]
+        lg = self.old["league"]
         self.assertEqual({k: lg[k] for k in ("self", "frozen", "past", "anchors", "farm")},
                          {"self": 0.35, "frozen": 0.15, "past": 0.25, "anchors": 0.2, "farm": 0.05})  # fmt: skip
-        self.assertEqual(cfg["ppo"]["entropy"], [0.002, 0.002])
+        self.assertEqual(self.old["ppo"]["entropy"], [0.002, 0.002])
         for k in guard.LR_KEYS:
-            self.assertTrue(0 < cfg["ppo"][k] < 3e-4, k)
-        self.assertEqual(cfg["continuation"], {"critic_warmup_iterations": 40, "check": {"at_iteration": 240, "window": 100, "z": 1.645}})
-        self.assertEqual(cfg["run"]["max_decisions"], 300_000_000)
-        self.assertLessEqual(cfg["run"]["max_hours"], 36)
-        self.assertEqual(cfg["seed"], 3)  # Stage 2 trained on seed 1, the probe on seed 2
-        self.assertNotEqual(cfg["seed"], load_config(os.path.join(HERE, "config.json"))["seed"])
-        self.assertNotEqual(cfg["seed"], load_config(os.path.join(HERE, "config.probe.json"))["seed"])
-        self.assertEqual(cfg["critic"], load_config(os.path.join(HERE, "config.json"))["critic"])
+            self.assertTrue(0 < self.old["ppo"][k] < 3e-4, k)
+        self.assertEqual(self.old["run"]["max_decisions"], 300_000_000)
+        self.assertLessEqual(self.old["run"]["max_hours"], 36)
+        self.assertEqual(self.old["critic"], load_config(os.path.join(HERE, "config.json"))["critic"])
+        self.assertFalse(os.path.exists(os.path.join(HERE, "config.continue2.json")))
+
+    def test_the_documented_plan_is_valid_and_its_seeds_are_its_own(self):
+        p = self.plan
+        self.assertEqual(guard.check_config(self.cfg), [])
+        self.assertEqual(playcheck.check_plan(p, 1000, 40), [])
+        self.assertEqual((p["split"], p["z"], p["harm_z"]), ("dev", 1.645, 2.576))
+        self.assertEqual(p["looks"], [240, 480, 720])
+        self.assertEqual(p["futility_from"], 720)
+        self.assertEqual(p["head_to_head"], {"first": 15000, "seeds": 1000})
+        self.assertEqual(p["pool"], {"first": 16000, "seeds": 400, "pool": "calibration"})
+        fine = load_config(os.path.join(HERE, "config.finetune.json"))["check"]
+        for name in playcheck.READINGS:
+            seeds = set(range(p[name]["first"], p[name]["first"] + p[name]["seeds"]))
+            self.assertFalse(seeds & set(RESEARCH_DEV), name)
+            self.assertFalse(seeds & set(range(0, 200)), name)  # the fine-tune screens and the stage-1 gate
+            for other in playcheck.READINGS:
+                self.assertFalse(seeds & set(range(fine[other]["first"], fine[other]["first"] + fine[other]["seeds"])), (name, other))
+        for name in playcheck.READINGS:
+            seeds = set(range(fine[name]["first"], fine[name]["first"] + fine[name]["seeds"]))
+            self.assertFalse(seeds & set(RESEARCH_DEV), name)
+        # 1000 iterations at the failed run's 273,562 decisions per iteration stay under the cap, so the end is iteration 1000
+        self.assertLess(1000 * 273_562, self.cfg["run"]["max_decisions"])
+        for other in ("config.json", "config.probe.json", "config.continue.json"):
+            self.assertNotEqual(self.cfg["seed"], load_config(os.path.join(HERE, other))["seed"], other)
+
+    def test_the_failed_runs_config_is_kept_and_refused(self):
+        old = self.old
+        self.assertEqual(old["continuation"], {"critic_warmup_iterations": 40, "check": {"at_iteration": 240, "window": 100, "z": 1.645}})
+        self.assertEqual(old["seed"], 3)
+        errors = guard.check_config(old)
+        self.assertTrue(errors)
+        self.assertTrue(all("check" in e for e in errors), errors)
+        self.assertTrue(any("retired" in e for e in errors), errors)
 
     def test_the_guard_refuses_what_the_paradigm_rules_out(self):
         def bad(change):
@@ -95,7 +147,12 @@ class ShippedConfig(unittest.TestCase):
             self.assertTrue(bad(lambda c: c["ppo"].__setitem__(key, value)), key)
         self.assertTrue(bad(lambda c: c["league"].__setitem__("frozen", 0)))
         self.assertTrue(bad(lambda c: c.pop("continuation")))
-        self.assertTrue(bad(lambda c: c["continuation"]["check"].__setitem__("at_iteration", 120)))
+        self.assertTrue(bad(lambda c: c.pop("play_check")))
+        self.assertTrue(bad(lambda c: c["continuation"].__setitem__("check", {"at_iteration": 240, "window": 100, "z": 1.645})))
+        self.assertTrue(bad(lambda c: c["play_check"].__setitem__("split", "validation")))
+        self.assertTrue(bad(lambda c: c["play_check"].__setitem__("z", 1.28)))
+        self.assertTrue(bad(lambda c: c["play_check"].__setitem__("looks", [20, 480])))
+        self.assertTrue(bad(lambda c: c["play_check"].__setitem__("looks", [240, 1000])))
         self.assertTrue(bad(lambda c: c["continuation"].__setitem__("critic_warmup_iterations", 0)))
         self.assertTrue(bad(lambda c: c["init_from"].__setitem__("weights_sha256", "a9759ab1")))
         self.assertTrue(bad(lambda c: c["init_from"].__setitem__("critic", {"checkpoint": "runs/main1/ckpt.pt"})))
@@ -104,6 +161,9 @@ class ShippedConfig(unittest.TestCase):
         main = load_config(os.path.join(HERE, "config.json"))
         self.assertEqual(guard.check_config(main), [])
         main["league"]["frozen"] = 0.1
+        self.assertTrue(guard.check_config(main))
+        main["league"]["frozen"] = 0
+        main["play_check"] = copy.deepcopy(self.cfg["play_check"])
         self.assertTrue(guard.check_config(main))
 
 
@@ -351,6 +411,11 @@ class Sbatch(unittest.TestCase):
         self.assertIn('--field "v10:$REF:boost:argmax"', text)
         self.assertIn('r["ub"] < 0 and clean', text)
         self.assertLess(text.index('if [[ "$CHECK" != "passed" ]]'), text.index("tank.v10.evaluate"))
+        # the bar reads only a run whose final look passed on the bytes of latest.bin
+        self.assertIn('c = d.get("play_check")', text)
+        self.assertIn('final["final"] and hashlib.sha256(open(latest, "rb").read()).hexdigest() == final["weights_sha256"]', text)
+        self.assertIn(f'CONT="${{CONT:-{FAILED_RUN}}}"', text)
+        self.assertLess(text.index('.get("check_failed")'), text.index(". tank/v10/deps.sh"))
         self.assertNotIn("runscript", text.replace("Does not edit tank/runscript.js or poker/runscript.js.", ""))
         self.assertNotIn("agx.cool", text)
 
@@ -376,14 +441,17 @@ class Continuation(unittest.TestCase):
         cfg = copy.deepcopy(base)
         cfg["init_from"] = {"weights": cls.start, "weights_sha256": cls.start_sha, "trained_decisions": 12345,
                             "critic": {"checkpoint": cls.ckpt, "actor_sha256": cls.start_sha}}  # fmt: skip
-        cfg["continuation"] = {"critic_warmup_iterations": 1, "check": {"at_iteration": 3, "window": 2, "z": 1e9}}
+        cfg["continuation"] = {"critic_warmup_iterations": 1}
+        cfg["play_check"] = {"split": "smoke", "z": 1.645, "looks": [2], "head_to_head": {"first": 9000, "seeds": 2},
+                             "pool": {"first": 9100, "seeds": 2, "pool": "calibration"}}  # fmt: skip
         cfg["league"] = {"frozen": 1.0, "snapshot_every": 1, "max_snapshots": 4, "anchor_names": ANCHORS}
         cfg["ppo"].update(lr_actor=1e-4, lr_critic=2e-4, lr_min=1e-5, lr_max=2e-4, entropy=[0.002, 0.002])
-        cfg["run"] = {"iterations": 5, "checkpoint_every": 1}
+        cfg["run"] = {"iterations": 3, "checkpoint_every": 1}
         cls.cfg = cfg
-        # z = 1e9: the frozen seat cannot fall that far, so the check fails at iteration 3
+        # the readings are real; the decision at the interim look is made to stop the run
         cls.failed = os.path.join(cls.tmp.name, "failed")
-        cls.res = run(cfg, cls.failed, torch.device("cpu"), workers=0, quiet=True)
+        with mock.patch("tank.v10.playcheck.decide", return_value=("stop", "made to stop")):
+            cls.res = run(cfg, cls.failed, torch.device("cpu"), workers=0, quiet=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -417,20 +485,36 @@ class Continuation(unittest.TestCase):
     def test_the_source_run_is_read_and_never_written(self):
         self.assertEqual(tree(self.src), self.src_before)
 
-    def test_a_failed_check_stops_the_run_and_it_is_not_resumed(self):
-        self.assertEqual(self.res["iteration"], 3)
+    def test_a_stopped_check_ends_the_run_and_it_is_not_resumed(self):
+        self.assertEqual(self.res["iteration"], 2)
         self.assertEqual(self.res["stopped"], "check_failed")
         meta = json.loads(self.read(self.failed, "run.json"))
         self.assertTrue(meta["check_failed"])
-        self.assertFalse(meta["check"]["passed"])
-        self.assertEqual(meta["check"]["at_iteration"], 3)
-        self.assertEqual(meta["check"]["baseline"]["iterations"], [1, 1])
-        self.assertEqual(meta["check"]["window"]["iterations"], [2, 3])
+        pc = meta["play_check"]
+        self.assertEqual(pc["status"], "stopped")
+        (look,) = pc["looks"]
+        self.assertEqual((look["iteration"], look["final"], look["decision"], look["reason"]), (2, False, "stop", "made to stop"))
+        self.assertEqual(look["start_sha256"], self.start_sha)
+        self.assertEqual((look["loadout"], look["mode"]), ("boost", "argmax"))
+        weights = os.path.join(self.failed, "weights", "look_000002.bin")
+        self.assertEqual(sha(weights), look["weights_sha256"])
+        self.assertNotEqual(look["weights_sha256"], self.start_sha)  # one actor update after the warm-up
+        self.assertEqual(sha(os.path.join(self.failed, "weights", "latest.bin")), look["weights_sha256"])
+        for name in playcheck.READINGS:
+            r = look["readings"][name]
+            self.assertEqual((r["split"], r["n_seeds"]), ("smoke", 2), name)
+            self.assertTrue(r["clean"], name)
+        diag = look["frozen_seat_diagnostic"]
+        self.assertFalse(diag["decides"])
+        self.assertEqual((diag["baseline"]["iterations"], diag["window"]["iterations"]), ([1, 1], [2, 2]))
+        self.assertEqual(sorted(os.listdir(os.path.join(self.failed, "check"))),
+                         ["head_to_head_000002.rows.jsonl", "head_to_head_start.rows.jsonl", "look_000002.json",
+                          "pool_000002.rows.jsonl", "pool_start.rows.jsonl"])  # fmt: skip
+        self.assertIn("look iteration 2 head_to_head", self.read(self.failed, "train.log"))
         rows = [json.loads(x) for x in self.read(self.failed, "log.jsonl").splitlines()]
-        self.assertEqual([r["phase"] for r in rows], ["critic_warmup", "learn", "learn"])
+        self.assertEqual([r["phase"] for r in rows], ["critic_warmup", "learn"])
         self.assertEqual(rows[0]["actor_steps"], 0)
         self.assertGreater(rows[1]["actor_steps"], 0)
-        self.assertEqual("check" in rows[2], True)
         tables = sum(r["frozen_utility"][1] for r in rows)
         self.assertEqual(tables, sum(r["iteration_matches"] for r in rows))  # every table here is a frozen table
         with self.assertRaises(guard.Refused):
@@ -445,19 +529,60 @@ class Continuation(unittest.TestCase):
         src = torch.load(self.ckpt, map_location="cpu", weights_only=False)
         self.assertTrue(any(not torch.equal(mine["critic"][k], src["critic"][k]) for k in src["critic"]))
         self.assertEqual(mine["opt_a"]["state"], {})  # the actor's optimizer has not stepped
-        self.assertEqual(mine["continuation"]["check"], None)
+        self.assertEqual(mine["continuation"]["play_check"], {"status": "running", "looks": []})
         self.assertEqual(len(mine["continuation"]["frozen"]), 1)
+        self.assertFalse(os.path.exists(os.path.join(d, "check")))  # --iterations 1 is not the end of the run
         self.assertEqual(sorted(n for n in os.listdir(os.path.join(self.failed, "weights")) if n.startswith("snap_")),
-                         ["snap_000002.bin", "snap_000003.bin"])  # fmt: skip
+                         ["snap_000002.bin"])  # fmt: skip
 
-    def test_a_passed_check_lets_the_run_go_on(self):
+    def test_only_the_final_look_passes_the_run(self):
         d = os.path.join(self.tmp.name, "passed")
-        passed = {"at_iteration": 3, "passed": True}
-        with mock.patch("tank.v10.train.frozen_check", return_value=passed):
-            res = run(self.cfg, d, torch.device("cpu"), workers=0, iterations=4, quiet=True)
-        self.assertEqual((res["iteration"], res["stopped"], res["check"]), (4, None, passed))
+
+        def rule(plan, readings, final, futility=False):
+            return ("pass", "made to pass") if final else ("continue", "made to continue")
+
+        with mock.patch("tank.v10.playcheck.decide", side_effect=rule):
+            res = run(self.cfg, d, torch.device("cpu"), workers=0, quiet=True)
+        self.assertEqual((res["iteration"], res["stopped"], res["check"]["status"]), (3, None, "passed"))
+        self.assertEqual([(x["iteration"], x["final"]) for x in res["check"]["looks"]], [(2, False), (3, True)])
         meta = json.loads(self.read(d, "run.json"))
         self.assertFalse(meta["check_failed"])
+        final = meta["play_check"]["looks"][-1]
+        self.assertEqual(final["weights_sha256"], meta["latest_weights_sha256"])
+        self.assertEqual(sha(os.path.join(d, "weights", "look_000003.bin")), final["weights_sha256"])
+        # the start's arm was played at the first look only
+        self.assertEqual(final["readings"]["head_to_head"]["resumed_records"], 2)
+        # a finished run resumed again plays nothing more
+        again = run(self.cfg, d, torch.device("cpu"), workers=0, resume=True, quiet=True)
+        self.assertEqual((again["iteration"], again["check"]["status"], len(again["check"]["looks"])), (3, "passed", 2))
+
+    def test_a_job_that_dies_in_a_look_plays_the_rest_of_it_on_resume(self):
+        d = os.path.join(self.tmp.name, "died")
+        real = playcheck.reading
+        calls = []
+
+        def dies(plan, name, *a, **kw):
+            calls.append(name)
+            if len(calls) == 2:
+                raise KeyboardInterrupt("the job ended")
+            return real(plan, name, *a, **kw)
+
+        with mock.patch("tank.v10.playcheck.reading", side_effect=dies), self.assertRaises(KeyboardInterrupt):
+            run(self.cfg, d, torch.device("cpu"), workers=0, quiet=True)
+        meta = json.loads(self.read(d, "run.json"))
+        self.assertEqual((meta["iteration"], meta["play_check"]["looks"]), (2, []))
+
+        def rule(plan, readings, final, futility=False):
+            return ("fail", "made to fail") if final else ("continue", "made to continue")
+
+        with mock.patch("tank.v10.playcheck.decide", side_effect=rule):
+            res = run(self.cfg, d, torch.device("cpu"), workers=0, resume=True, quiet=True)
+        looks = json.loads(self.read(d, "run.json"))["play_check"]["looks"]
+        self.assertEqual([x["iteration"] for x in looks], [2, 3])
+        self.assertEqual(looks[0]["readings"]["head_to_head"]["resumed_records"], 4)  # the head-to-head reading finished before
+        self.assertEqual((res["iteration"], res["stopped"], res["check"]["status"]), (3, "check_failed", "failed"))
+        with self.assertRaises(guard.Refused):
+            run(self.cfg, d, torch.device("cpu"), workers=0, resume=True, quiet=True)
 
     def test_a_fresh_critic_is_gaussian_and_the_actor_is_the_start(self):
         cfg = copy.deepcopy(self.cfg)

@@ -19,7 +19,7 @@ from tank.v10.finetune import (
     assert_out,
     assert_weights,
     check_objective,
-    check_screen,
+    check_plan,
     check_update,
     confirm_command,
     identification,
@@ -273,9 +273,12 @@ class Gates(unittest.TestCase):
         check_update(cfg["update"])
         place_weights(cfg["place_weight"])
         self.assertEqual(check_objective(cfg), {"objective": "advantage", "lambda": 0.98, "clip": 0.2})
-        screen = check_screen(cfg)
-        self.assertEqual(screen["split"], "dev")
-        self.assertLessEqual(screen["max_delta"], 0.0)
+        plan = check_plan(cfg)
+        self.assertNotIn("screen", cfg)
+        self.assertEqual((plan["split"], plan["z"]), ("dev", 1.645))
+        self.assertEqual(plan["head_to_head"], {"first": 17000, "seeds": 600})
+        self.assertEqual(plan["pool"], {"first": 18000, "seeds": 400, "pool": "calibration"})
+        self.assertNotIn("looks", plan)
         self.assertNotEqual(cfg["run"], os.path.dirname(os.path.dirname(cfg["weights"])))
         for earlier in ("runs/finetune_official_2026-12-01", "runs/finetune_official_2026-12-01_warm",
                         "runs/finetune_official_2026-12-01_adv"):  # fmt: skip
