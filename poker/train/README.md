@@ -106,6 +106,35 @@ plus the tighter margins of the design's section 8.
 `--random-weights SEED` in place of `--ckpt` is a size and timing smoke,
 never a posting candidate. `rnn-smoke` is the CPU-sized shape of the preset.
 
+## Fine-tune on official traces (`rnn-trace-ft`)
+
+`docs/poker/DESIGN_cash_rnn_trace_ft.md` fine-tunes a cash-rnn checkpoint
+(by default only the live v12 weights, `runs/cashrnn/best.pt`, sha256
+`631283ea…`) offline on collected official MAIN matches. The official
+corpus folders (`manifest.json`, `jobs/`, `training/`, `replay/`) go under
+`~/poker-official-traces/` on the 4080 node. Then:
+
+```bash
+cd ~/poker && mkdir -p runs/slurm && sbatch poker/train/train_trace_ft_4080.sbatch
+```
+
+It runs `run_trace_ft_4080.sh`:
+
+```bash
+python3 -m poker.train.trace_ft build --traces ~/poker-official-traces --init runs/cashrnn/best.pt \
+    --out runs/trace_ft/data --require-manifest --workers 4
+python3 -m poker.train.trace_ft train --data runs/trace_ft/data --init runs/cashrnn/best.pt \
+    --out runs/trace_ft/run --device cuda
+```
+
+Only our own decisions from matches whose behavior policy is identified
+train the policy. v11-era corpora give tendency tables only, so `train`
+stops with "no usable own decisions" until a corpus with v12 matches
+exists. Export `runs/trace_ft/run/best.pt` with `export_rnn` as above.
+`python3 -m poker.train.trace_ft fixture --out /tmp/trace_ft_fixture` writes
+synthetic official-format files and prints a CPU dry run. Those files are
+not official data, and everything built from them says so.
+
 ## Evaluate a checkpoint
 
 ```bash
@@ -209,6 +238,7 @@ python3 -m poker.train.train --preset smoke --run-dir /tmp/poker-smoke   # about
 python3 -m unittest poker.train.test_features poker.train.test_components  # seconds
 python3 -m unittest poker.train.test_export                               # about 45 seconds; needs node and quickjs
 python3 -m unittest poker.train.test_rnn                                  # about 7 seconds; needs node
+python3 -m unittest poker.train.test_traces                               # about 10 seconds
 python3 -m unittest poker.train.test_trainer                              # about 3 minutes
 ```
 
@@ -241,3 +271,9 @@ one with the full24h shape. It needs no trained weights.
 | `export_rnn.py`, `export_runtime_rnn.js` | cash-rnn checkpoint → AGX `act(view)` JS, parity check, v10 gate, margins |
 | `train_rnn_4080.sbatch`, `run_rnn_4080.sh` | the 24-hour `rnn-distill` job on the 4080 node |
 | `test_rnn.py` | cash-rnn tests |
+| `traces.py` | official trace loader: attribution, integrity, replay re-simulation, own-view parity, leak guard |
+| `trace_data.py` | trace fine-tune dataset: labels, street rewards, behavior identification, tendency tables |
+| `trace_ft.py` | `build` / `train` / `fixture` entrypoint for `rnn-trace-ft` |
+| `trace_fixture.py` | synthetic official-format matches for tests and the dry run (not official data) |
+| `train_trace_ft_4080.sbatch`, `run_trace_ft_4080.sh` | the trace fine-tune job on the 4080 node |
+| `test_traces.py` | trace fine-tune tests |

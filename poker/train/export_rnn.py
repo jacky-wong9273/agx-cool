@@ -37,6 +37,10 @@ exporting machine, not agx.cool.
 `--random-weights SEED` exports a freshly initialized network of the
 `rnn-distill` shape instead of a checkpoint: a size and timing smoke, never a
 posting candidate (the METHOD header says so).
+
+A checkpoint fine-tuned by `trace_ft.py` exports the same way; its METHOD
+"Data & training" line and `CASHRNN_META.source.trace_ft` name the init
+weights, the dataset, and the decision and match counts it used.
 """
 
 from __future__ import annotations
@@ -116,6 +120,8 @@ RUNTIME = Path(__file__).resolve().parent / "export_runtime_rnn.js"
 EXPORT_FORMAT = "poker.train cash-rnn js v1"
 NOT_EXPORTED = ("value_heads.",)
 TRANSPOSED = ("trunk_in.weight",)
+TRACE_FT_PROVENANCE = ("init_weights_sha256", "dataset_sha256", "jobs", "decisions", "updates", "selected",
+                       "synthetic", "dry_run")
 MARGIN = {"bytes": 0.5, "init": 0.5, "act_max": 0.6, "act_mean": 0.65, "seat": 0.65}
 HEAP_TARGET_BYTES = 16 * 2**20
 # Most decisions one seat made in a hash-verified admitted-v10 official job: job
@@ -297,6 +303,8 @@ def load_source(ckpt: str | Path, config: str | Path | None = None) -> Source:
         provenance["elapsed_hours"] = round(float(state["elapsed"]) / 3600.0, 4)
     if meta.get("teacher"):
         provenance["teacher"] = meta["teacher"]
+    if meta.get("trace_ft"):
+        provenance["trace_ft"] = {key: meta["trace_ft"][key] for key in TRACE_FT_PROVENANCE if key in meta["trace_ft"]}
     return Source(path, weights, cfg, model_config, provenance)
 
 
@@ -389,6 +397,15 @@ def render(source: Source, policy: str, weights: str) -> Rendered:
     }
     if source.provenance["kind"] == "random":
         training = "none: random initial weights for a size and timing smoke (not trained, not a posting candidate)"
+    elif source.provenance.get("trace_ft"):
+        ft = source.provenance["trace_ft"]
+        matches = ("SYNTHETIC trace_fixture matches (test data, not official traces, not a posting candidate)"
+                   if ft.get("synthetic") else "official poker-4-cash matches")
+        training = ("league self-play PPO on poker.sim at the published 50/100 level with street chip-flow rewards and "
+                    "decaying cash-nn v1 distillation, then offline trust-region PPO (rnn-trace-ft"
+                    f"{', dry run' if ft.get('dry_run') else ''}) on {ft['decisions']} of its own decisions from "
+                    f"{ft['jobs']} {matches}, weighted by the recorded behavior policy and KL-anchored to the init "
+                    f"weights {ft['init_weights_sha256'][:12]}; no other external data")
     else:
         training = ("league self-play PPO on poker.sim at the published 50/100 level with street chip-flow rewards, "
                     "plus decaying distillation from a frozen cash-nn v1 checkpoint; no external data")
