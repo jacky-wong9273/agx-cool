@@ -1,0 +1,74 @@
+# Official MAIN tank traces — 2026-12-02 08:00 HKT daily collection
+
+- Window (HKT Asia/Hong_Kong): 2026-12-01T08:00:00+08:00 inclusive to 2026-12-02T08:00:00+08:00 exclusive
+- Collection timestamp: 2026-12-02T08:21:53.380612+08:00 HKT
+- Save path: /workspace/tank-v10-official-traces/2026-12-02_08hkt
+- Live official MAIN: version 12, code_hash 0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe, created 2026-11-30T11:22:33.382754+08:00, effective next_round 2026-11-30T11:25:00+08:00, version GET request_id bdc605618e6b40e4b6d055192e6356c5
+- Mid-window version change: False
+- Jobs / matches in window: 239
+- Complete job+training+replay triples: 239 / 239
+- Decision rows: 116603
+- Places: {1: 60, 2: 60, 3: 61, 4: 58}
+- By version: {"v12": {"matches": 239, "decision_rows": 116603, "places": {"1": 60, "2": 60, "3": 61, "4": 58}, "code_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe"}}
+- Gaps: 49 of 288 expected 5-minute slots missing
+- Missing slots (HKT):
+  - 2026-12-01T08:00:00+08:00
+  - 2026-12-01T08:05:00+08:00
+  - 2026-12-01T08:10:00+08:00
+  - 2026-12-01T08:15:00+08:00
+  - 2026-12-01T08:20:00+08:00
+  - 2026-12-01T08:25:00+08:00
+  - 2026-12-01T08:30:00+08:00
+  - 2026-12-01T08:35:00+08:00
+  - 2026-12-01T08:40:00+08:00
+  - 2026-12-01T08:45:00+08:00
+  - 2026-12-01T08:50:00+08:00
+  - 2026-12-01T08:55:00+08:00
+  - 2026-12-01T09:00:00+08:00
+  - 2026-12-01T09:05:00+08:00
+  - 2026-12-01T09:10:00+08:00
+  - 2026-12-01T09:15:00+08:00
+  - 2026-12-01T09:20:00+08:00
+  - 2026-12-01T09:25:00+08:00
+  - 2026-12-01T09:30:00+08:00
+  - 2026-12-01T09:35:00+08:00
+  - 2026-12-01T09:40:00+08:00
+  - 2026-12-01T09:45:00+08:00
+  - 2026-12-01T09:50:00+08:00
+  - 2026-12-01T09:55:00+08:00
+  - 2026-12-01T10:00:00+08:00
+  - 2026-12-01T10:05:00+08:00
+  - 2026-12-01T10:10:00+08:00
+  - 2026-12-01T10:15:00+08:00
+  - 2026-12-01T10:20:00+08:00
+  - 2026-12-01T11:00:00+08:00
+  - 2026-12-01T11:05:00+08:00
+  - 2026-12-01T11:10:00+08:00
+  - 2026-12-01T12:05:00+08:00
+  - 2026-12-01T12:10:00+08:00
+  - 2026-12-01T12:15:00+08:00
+  - 2026-12-01T12:20:00+08:00
+  - 2026-12-01T12:25:00+08:00
+  - 2026-12-01T12:30:00+08:00
+  - 2026-12-01T12:35:00+08:00
+  - 2026-12-01T12:40:00+08:00
+  - 2026-12-01T12:45:00+08:00
+  - 2026-12-01T12:50:00+08:00
+  - 2026-12-01T12:55:00+08:00
+  - 2026-12-01T13:00:00+08:00
+  - 2026-12-01T13:05:00+08:00
+  - 2026-12-01T13:10:00+08:00
+  - 2026-12-01T13:15:00+08:00
+  - 2026-12-01T13:20:00+08:00
+  - 2026-12-01T13:25:00+08:00
+- HTTP failures / incomplete files: 0
+- Oldest edge jobs:
+  - b393d368-65b8-426b-876d-1da8c2ebc41f 2026-12-01T10:25:14.358190+08:00 place=3 v12 rows=459
+  - ce5cb291-997c-41cf-a393-c7127e8547df 2026-12-01T10:30:17.975366+08:00 place=3 v12 rows=548
+  - dde828e7-346f-43fd-a469-e8c3d0a44e71 2026-12-01T10:35:12.730924+08:00 place=1 v12 rows=547
+- Newest edge jobs:
+  - bff26349-f200-44e0-a309-bd220c173525 2026-12-02T07:45:06.123300+08:00 place=1 v12 rows=560
+  - a572f97f-a8fa-49bc-b782-25f3d1e8b9c4 2026-12-02T07:50:11.102168+08:00 place=2 v12 rows=560
+  - e7150dba-690a-42e5-99e4-a42eb56f3625 2026-12-02T07:55:03.766952+08:00 place=3 v12 rows=393
+- This MAIN key's GET /api/v1/me/competitions returned only MAIN tank (4e549814-238e-529f-a048-6dc71fadd109) and these other competitions: ["Multiplayer Texas Hold\u2019em"]; official TEST was not present and no TEST bodies were saved.
+- No API keys, tokens, or Authorization header values were written.

@@ -6,13 +6,46 @@
 - `design.json` derives every number of the review and of the play check that replaces the old one.
 - `what.md` lists the actors, the dev indices and how to reproduce.
 
+`2026-12-04_08hkt/` is official MAIN from 08:00 HKT 3 Dec through 08:00 HKT 4 Dec, collected with the MAIN key. The window is entirely version 13 (`3f7fbae5…`, weights `582b829e…`): 288 matches, 139,316 decision rows, places 70/77/78/63, `gap_count` 0, `version_changed_mid_window` false. `jobs/` and `training/` are the train-set files, and `excluded_versions` is empty. Replays were not copied; their sha256 values are in `manifest.json`. Rules version on every training file is `rsi-tank-3.1`. These rows sit with the v13 slice of `2026-12-03_08hkt`. `docs/tank/V10_FINETUNE_PARADIGM.md` explains why an argmax export's traces stay an audit.
+
 `2026-12-03_08hkt/` is official MAIN from 08:00 HKT 2 Dec through 08:00 HKT 3 Dec, collected with the MAIN key. Version 13 (`3f7fbae5…`, 171 matches, 83,145 rows, from 17:45 HKT 2 Dec) is in `jobs/` and `training/`. Version 12 (117 matches, 55,609 rows) is under `excluded/v12/`. Replays were not copied; their sha256 values are in `manifest.json`. These are v13 traces, played by the weights `582b829e…`; `docs/tank/V10_FINETUNE_PARADIGM.md` explains why they are audited, not trained on.
 
 `2026-12-03_finetune_review/` is the evidence of `docs/tank/V10_FINETUNE_PARADIGM.md`: `review.py` and its output `review.json` (the three windows, the live power, the outcome signal of the third fly, and arithmetic on the three flies), and `adv_fly.json` (the third fly as reported). It is not a match dump.
 
-`2026-12-01_08hkt/` is the fine-tune train set: official MAIN from 08:00 HKT 30 Nov through 08:00 HKT 1 Dec. Version 12 (231 matches, 109,650 rows) is in `jobs/` and `training/`. Version 11 is under `excluded/v11/` and is not trained. Checksums match the inventory, 272/272. How to fly is `docs/tank/FLY_v10_official_finetune.md`.
+`2026-12-02_08hkt/` is official MAIN from 08:00 HKT 1 Dec through 08:00 HKT 2 Dec, collected with the MAIN key. The window is entirely version 12 (`0330b221…`, weights `a9759ab1…`): 239 matches, 116,603 decision rows, places 60/60/61/58, `gap_count` 49, `version_changed_mid_window` false. `jobs/` and `training/` are the train-set files, and `excluded_versions` is empty. Replays were not copied; their sha256 values are in `manifest.json`. Rules version on every training file is `rsi-tank-3.1`. These rows sit with the other v12 slices: the version-12 files of `2026-12-01_08hkt/` and `2026-12-03_08hkt/excluded/v12/`.
 
-`2026-11-30_oneshot_official_main/` is the earlier one-shot of the same version-12 tip. It stays on the branch and is not the sbatch default.
+`2026-12-01_08hkt/` is the already-flown v12 train set: official MAIN from 08:00 HKT 30 Nov through 08:00 HKT 1 Dec. Version 12 (231 matches, 109,650 rows) is in `jobs/` and `training/`. Version 11 is under `excluded/v11/` and is not trained. Checksums match the inventory, 272/272. The three flies that already ran read this directory (`docs/tank/FLY_v10_official_finetune.md`).
+
+`2026-11-30_oneshot_official_main/` is the earlier one-shot of the same version-12 tip: 77 matches, 37,303 rows, places 17/25/21/14, from 11:25 HKT through 18:05 HKT 30 Nov. Every included job is already inside the version-12 slice of `2026-12-01_08hkt/`. It stays on the branch and is not the sbatch default, and its rows are not added again in the totals below.
+
+## Official MAIN trainable inventory through 08:00 HKT 4 Dec
+
+Same competition as the earlier official MAIN tank windows (`4e549814-238e-529f-a048-6dc71fadd109`). Training files in the two new windows record `game_id` `tank` and `rules_version` `rsi-tank-3.1`. Receipts, manifests, and `train_inventory.json` for `2026-12-02_08hkt` and `2026-12-04_08hkt` match the counts below. Every job json and every `training.jsonl` sha256 in those two manifests matches the file in git. Replay files for these two windows stay off this branch.
+
+| Window (HKT, start inclusive, end exclusive) | Actor | Train files | Matches | Decision rows | Places 1/2/3/4 | Excluded from that window's train set |
+| --- | --- | --- | --- | --- | --- | --- |
+| `2026-11-30_oneshot_official_main/` (11:25–18:05 on 30 Nov; not a daily window) | v12 | `jobs/`, `training/` (and `replay/`, this directory only) | 77 | 37,303 | 17/25/21/14 | version 11 listed in the manifest, bodies not stored |
+| `2026-12-01_08hkt/` 30 Nov 08:00 – 1 Dec 08:00 | v12 | `jobs/`, `training/` | 231 | 109,650 | 50/64/66/51 | v11 under `excluded/v11/`: 41 matches, 19,667 rows, places 12/8/10/11, code `f597fd34ab5c361be54e17ff405deb2eb003d89cc36c535aea1a6f7a5b870c9a` (weights unknown here). Mid-window change. 16 of 288 slots empty |
+| `2026-12-02_08hkt/` 1 Dec 08:00 – 2 Dec 08:00 | v12 | `jobs/`, `training/` | 239 | 116,603 | 60/60/61/58 | none (`excluded_versions` {}). No mid-window change. 49 of 288 slots empty |
+| `2026-12-03_08hkt/` 2 Dec 08:00 – 3 Dec 08:00 | v13 | `jobs/`, `training/` | 171 | 83,145 | 37/48/45/41 | v12 under `excluded/v12/`: 117 matches, 55,609 rows, places 25/30/26/36, code `0330b221…`. Mid-window change at 17:45 HKT 2 Dec. 0 gaps |
+| `2026-12-04_08hkt/` 3 Dec 08:00 – 4 Dec 08:00 | v13 | `jobs/`, `training/` | 288 | 139,316 | 70/77/78/63 | none (`excluded_versions` {}). No mid-window change. 0 gaps |
+
+Hashes:
+
+- v12 code `0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe`, weights `a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4` (league export, iteration 7340, `trained_decisions` 2,000,107,094).
+- v13 code `3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04`, weights `582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a` (live actor, `trained_decisions` 2,000,194,298).
+
+Train-eligibility. v12 rows are the version-12 files of `2026-12-01_08hkt`, all of `2026-12-02_08hkt`, and `2026-12-03_08hkt/excluded/v12/`: 587 matches, 281,862 decision rows, places 135/154/153/145. The 30 Nov one-shot is already inside the 231 and is not added again. v13 rows are the train files of `2026-12-03_08hkt` and all of `2026-12-04_08hkt`: 459 matches, 222,461 decision rows, places 107/125/123/104. A v12 row stays in a v12 set. A v13 row stays in a v13 set. The two sets are different actors.
+
+Default train set for each path:
+
+- Already-flown v12 path: `docs/tank/traces/2026-12-01_08hkt` (`jobs/` and `training/` only). 231 matches, 109,650 rows, code `0330b221…`, weights `a9759ab1…`. That is the directory the three flies read. The other v12 slices are the same actor and are eligible beside it; they were not in those flies.
+- Later live-actor (v13) path, if a fine-tune is ever justified: the v13 rows above, code `3f7fbae5…`, weights `582b829e…`. That path uses those weights on those traces. It does not use v12 traces and it does not use weights `a9759ab1…`.
+
+`tank/v10/config.finetune.json` and `tank/v10/finetune.sbatch` still name `docs/tank/traces/2026-12-03_08hkt` as their data directory. This index does not retarget them, and it does not edit the trainer, the play check, `continue.sbatch`, `config.continue.json`, `guard.py`, `train.py`, `finetune.py`, `SPLIT_LOCK.json`, or `tank/runscript.js`.
+
+Official-trace fine-tuning of an argmax export remains unidentified (`docs/tank/V10_FINETUNE_PARADIGM.md`). Including these traces does not authorize a new official-trace fly, does not invent a gradient, and is not a tip go. The seat bars stay 5.0 s / 50 ms / 1.0 s, the tip bar stays 1200 validation seeds with `ub < 0` against league `a9759ab1…`, and the learning-rate cap stays `0 < lr < 3e-4`.
+
 
 `2026-12-01_finetune_first/` holds the first fine-tune fly's figures as reported (`first_run.json`) and the arithmetic derived from them. It is not a match dump. The run directory and its weights, sha256 `446804c9…`, are on the GPU host and not in git. The review that reads it is `docs/tank/V10_FINETUNE_REVIEW.md`.
 
