@@ -24,13 +24,16 @@
 # runs/finetune_official_2026-12-01, runs/finetune_official_2026-12-01_warm and
 # runs/finetune_official_2026-12-01_adv are never overwritten.
 # CONFIG picks the schedule file.
-# For an export registered as "sample", the trainer ends with a 200-seed dev
-# screen of its candidates against the starting weights. Only verdict
-# "candidate" writes weights/latest.bin; with any other verdict nothing is
-# exported and the live MAIN stays.
-# A screen that died leaves verdict "screen_pending"; run
-#   python3 -m tank.v10.finetune --screen-only --out "$OUT"
-# to resume it from $OUT/screen_rows.jsonl, then export by hand.
+# For an export registered as "sample", the trainer keeps one candidate (the
+# best held-out epoch) and ends with the pre-registered play check of
+# config.finetune.json "check" against the starting weights: head to head and
+# against the calibration pool on dev seeds (tank/v10/playcheck.py,
+# docs/tank/V10_CONTINUATION_CHECK.md). Only verdict "candidate" writes
+# weights/latest.bin; with any other verdict nothing is exported and the live
+# MAIN stays.
+# A check that died leaves verdict "check_pending"; run
+#   python3 -m tank.v10.finetune --check-only --out "$OUT"
+# to resume it from the rows in $OUT/check, then export by hand.
 # EVAL=1 (the default) exports a candidate into the fine-tune run directory
 # with loadout boost and mode argmax. EVAL=0 skips that export. The 1200-seed
 # validation evaluate against the league weights a9759ab1 is not part of this

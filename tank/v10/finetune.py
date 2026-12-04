@@ -39,16 +39,21 @@ play. The default ``objective`` is therefore ``advantage``:
 
 An epoch is a candidate only when it beats its starting weights on held-out
 official matches: a positive held-out surrogate gain ``mean((r - 1) A)`` for
-``advantage`` (lower NLL for ``nll``), without a 5% holdout-NLL rise. The best
-``screen.max_candidates`` are then played against the starting weights on dev seeds
-(``screen``), sharing one arm. The one with the lowest paired place delta
-becomes ``weights/latest.bin`` only when that delta is below ``screen.max_delta``
-(0); otherwise the verdict is ``keep_league`` and nothing is written as the
-output. The tip bar is outside this tool: 1200 validation seeds against the
-league weights ``a9759ab1…`` with ``ub < 0``, whatever the start (``finetune.json`` ``confirm``).
+``advantage`` (lower NLL for ``nll``), without a 5% holdout-NLL rise. The one
+candidate is the best of them on that held-out score, chosen before any play.
+The pre-registered ``check`` (``playcheck.py``, docs/tank/V10_CONTINUATION_CHECK.md)
+then reads it once against the starting weights on dev seeds, as it would be
+exported: head to head and against the calibration pool. It becomes
+``weights/latest.bin`` only when the check passes (head-to-head ``ub < 0``, pool
+not significantly worse, every match clean); otherwise the verdict is
+``keep_league`` and nothing is written as the output. The best-of-three dev
+screen that came before it (``screen``) is retired: it chose among epochs on
+the seeds that judged them. The tip bar is outside this tool: 1200 validation
+seeds against the league weights ``a9759ab1…`` with ``ub < 0``, whatever the
+start (``finetune.json`` ``confirm``).
 
     python3 -m tank.v10.finetune --config tank/v10/config.finetune.json
-    python3 -m tank.v10.finetune --screen-only --out <run>    # resume a screen that died
+    python3 -m tank.v10.finetune --check-only --out <run>     # resume a check that died
     python3 -m tank.v10.finetune --signal --data <traces>      # the reward signal, no weights
 
 A later official dump is the same command with ``--data`` pointed at the new
@@ -73,7 +78,7 @@ import numpy as np
 import torch
 import torch.nn.functional as Fn
 
-from . import VERSION
+from . import VERSION, playcheck
 from .export import FORBIDDEN, LIMITS
 from .fit import NOT_SAID, coverage
 from .model import Actor
@@ -96,8 +101,6 @@ LEAGUE_LR = 3e-4
 LEAGUE_LAMBDA = 0.98
 LEAGUE_CLIP = 0.2
 OBJECTIVES = ("advantage", "nll")
-# validation is the confirmatory bar and test is preregistered; a screen that picks among epochs is tuning
-SCREEN_SPLITS = ("dev", "smoke")
 
 
 def sha256_file(path: str) -> str:
@@ -186,25 +189,16 @@ def check_objective(cfg: dict) -> dict:
     return {"objective": objective, "lambda": float(adv["lambda"]), "clip": float(adv["clip"])}
 
 
-def check_screen(cfg: dict) -> dict:
-    """The play screen against the league weights. A fine-tune without one is refused."""
-    from .evaluate import POOLS
-
-    s = cfg.get("screen")
-    if not isinstance(s, dict):
-        raise SystemExit("config has no screen: a fine-tune is chosen by play against the league weights, not by NLL")
-    if s.get("split") not in SCREEN_SPLITS:
-        raise SystemExit(f"screen split {s.get('split')!r}: one of {list(SCREEN_SPLITS)}; validation is the confirmatory bar")
-    if s.get("pool") not in POOLS:
-        raise SystemExit(f"screen pool {s.get('pool')!r}: one of {sorted(POOLS)}")
-    _whole(s.get("seeds"), "screen seeds", 2)
-    _whole(s.get("first", 0), "screen first", 0)
-    _whole(s.get("max_candidates", 3), "screen max_candidates", 1)
-    delta = s.get("max_delta", 0.0)
-    if isinstance(delta, bool) or not isinstance(delta, (int, float)) or delta > 0:
-        raise SystemExit(f"screen max_delta {delta!r} must be a number <= 0: a candidate no better than the league is not kept")
-    return {"split": s["split"], "first": int(s.get("first", 0)), "seeds": int(s["seeds"]), "pool": s["pool"],
-            "max_candidates": int(s.get("max_candidates", 3)), "max_delta": float(delta)}  # fmt: skip
+def check_plan(cfg: dict) -> dict:
+    """The pre-registered play check of the candidate (``playcheck``). A fine-tune without one is refused."""
+    if "screen" in cfg:
+        raise SystemExit("config.screen is retired: the best of three epochs on 200 dev seeds chose on the seeds that judged it "
+                         "(docs/tank/V10_CONTINUATION_CHECK.md). The candidate is the best held-out epoch; config.check reads it")  # fmt: skip
+    plan = cfg.get("check")
+    bad = playcheck.check_plan(plan, interim=False)
+    if bad:
+        raise SystemExit("config.check: " + "; ".join(bad))
+    return plan
 
 
 def lr_at(step: int, total: int, warmup: int, peak: float, end: float) -> float:
@@ -668,7 +662,7 @@ def _device(name: str) -> torch.device:
 
 
 def _workers(cfg: dict) -> int:
-    # unit tests label and screen in-process; the sbatch does not set this
+    # unit tests label and check in-process; the sbatch does not set this
     if os.environ.get("TANK_FINETUNE_WORKERS") == "0":
         return 0
     return int(cfg["rollout"]["workers"])
@@ -732,7 +726,7 @@ def signal_report(data: str, code_hash: str, loadout: str = LOADOUT, lambdas=(LE
 def confirm_command(out: str, weights: str, sha256: str, loadout: str, mode: str) -> str:
     """The tip bar: 1200 validation seeds against the league weights; read ``ub`` < 0.
 
-    A start other than ``a9759ab1…`` is the screen's reference, not the bar's.
+    A start other than ``a9759ab1…`` is the check's reference, not the bar's.
     """
     ref = weights if sha256 == BASE_SHA256 else LEAGUE_WEIGHTS
     return (f"python3 -m tank.v10.evaluate --candidate v10:{os.path.join(out, 'weights', 'latest.bin')}:{loadout}:{mode} "
@@ -740,56 +734,42 @@ def confirm_command(out: str, weights: str, sha256: str, loadout: str, mode: str
             f"--pool calibration --workers 2 --out {os.path.join(out, 'val_vs_league.json')}")  # fmt: skip
 
 
-def screen(out: str, *, workers: int | None = None) -> dict:
-    """Play the candidates of ``out`` against their starting weights on the screen seeds; write the verdict.
+def check(out: str, *, workers: int | None = None) -> dict:
+    """Read the candidate of ``out`` against its starting weights with the plan of ``config.check``; write the verdict.
 
-    One arm of the starting weights (``league``) serves every candidate. Records go to ``screen_rows.jsonl`` as seeds
-    finish, so a screen that died is resumed by running this again.
+    One final look (``playcheck.look``): rows go to ``check/`` as seeds finish, so a check that died is resumed by
+    running this again.
     """
-    from .evaluate import POOLS, play_arms, summarize
-
     with open(os.path.join(out, "finetune.json")) as f:
         report = json.load(f)
     with open(os.path.join(out, "run.json")) as f:
         run_doc = json.load(f)
     cfg = run_doc["config"]
-    scfg = check_screen(cfg)
-    if report.get("verdict") not in ("screen_pending", "candidate", "keep_league") or not report.get("candidates"):
-        raise SystemExit(f"{out} has no candidates to screen (verdict {report.get('verdict')})")
+    plan = check_plan(cfg)
+    if report.get("verdict") not in ("check_pending", "candidate", "keep_league") or len(report.get("candidates") or []) != 1:
+        raise SystemExit(f"{out} has no single candidate to check (verdict {report.get('verdict')})")
     weights = report["base_weights"]
     assert_weights(weights, report["base_weights_sha256"])
     loadout, mode = report["loadout"], report["mode"]
-    arms = {"league": {"kind": "v10", "weights": weights, "loadout": loadout, "mode": mode, "name": "league"}}
-    for c in report["candidates"]:
-        path = os.path.join(out, c["file"])
-        if sha256_file(path) != c["sha256"]:
-            raise SystemExit(f"{path} is not the candidate the trainer wrote")
-        arms[f"e{c['epoch']}"] = {"kind": "v10", "weights": path, "loadout": loadout, "mode": mode, "name": f"epoch {c['epoch']}"}
-    played = play_arms(arms, scfg["split"], scfg["first"], scfg["seeds"], POOLS[scfg["pool"]],
-                       _workers(cfg) if workers is None else workers, rows=os.path.join(out, "screen_rows.jsonl"))  # fmt: skip
-    results = []
-    for c in report["candidates"]:
-        res = summarize(played["records"], f"e{c['epoch']}", "league")
-        clean = all(res[k]["cand"] == 0 and res[k]["ref"] == 0 for k in ("errors", "faults", "forfeits"))
-        results.append({"epoch": c["epoch"], "sha256": c["sha256"], "clean": clean,
-                        **{k: res[k] for k in ("n_seeds", "delta", "se", "sd", "ub", "lb", "place", "win_rate", "mean_points",
-                                               "errors", "faults", "forfeits", "host_restarts")}})  # fmt: skip
-    eligible = [r for r in results if r["clean"]]
-    chosen = min(eligible, key=lambda r: (r["delta"], r["epoch"])) if eligible else None
-    keep = chosen is not None and chosen["delta"] < scfg["max_delta"]
-    report["screen"] = {
-        **scfg, "reference_sha256": report["base_weights_sha256"], "rows_file": "screen_rows.jsonl",
-        "resumed_records": played["resumed"], "seconds": played["seconds"], "candidates": results,
-        "chosen_epoch": chosen["epoch"] if keep else None,
-        "rule": f"lowest paired dev delta among candidates with 0 errors, faults and forfeits; kept only if delta < {scfg['max_delta']}",
-        "reading": "delta = candidate - league mean place on dev seeds; exploration, biased toward luck by the choice among "
-                   "candidates; the confirmatory bar is 1200 validation seeds",
+    (c,) = report["candidates"]
+    path = os.path.join(out, c["file"])
+    if sha256_file(path) != c["sha256"]:
+        raise SystemExit(f"{path} is not the candidate the trainer wrote")
+    rec = playcheck.look(plan, playcheck.arm(weights, loadout, mode, "start"), playcheck.arm(path, loadout, mode, f"epoch {c['epoch']}"),
+                         os.path.join(out, "check"), "final", final=True,
+                         workers=_workers(cfg) if workers is None else workers)  # fmt: skip
+    keep = rec["decision"] == "pass"
+    report["check"] = {
+        **rec, "epoch": c["epoch"], "plan": plan, "rows_dir": "check",
+        "rule": "head_to_head ub < 0, pool lb <= 0, every match clean (playcheck.decide, final look)",
+        "reading": "delta = candidate - start mean place on dev seeds, the candidate fixed before any play; "
+                   "a pass is not the tip bar, which is 1200 validation seeds against the league weights",
     }  # fmt: skip
     latest = os.path.join(out, "weights", "latest.bin")
     if keep:
-        shutil.copyfile(os.path.join(out, "weights", f"epoch_{chosen['epoch']}.bin"), latest)
+        shutil.copyfile(path, latest)
         report["verdict"] = "candidate"
-        report["selected_epoch"] = chosen["epoch"]
+        report["selected_epoch"] = c["epoch"]
         report["latest_weights_sha256"] = sha256_file(latest)
         report["trained_decisions"] = report["base_trained_decisions"] + report["finetune_rows"]
         report["confirm"] = confirm_command(out, weights, report["base_weights_sha256"], loadout, mode)
@@ -805,19 +785,20 @@ def screen(out: str, *, workers: int | None = None) -> dict:
     run_doc["trained_decisions"] = report["trained_decisions"]
     _write(os.path.join(out, "run.json"), run_doc)
     _write(os.path.join(out, "finetune.json"), report)
-    print(json.dumps({"verdict": report["verdict"], "selected_epoch": report["selected_epoch"],
-                      "screen": [{k: r[k] for k in ("epoch", "delta", "se", "ub", "clean")} for r in results]}), flush=True)  # fmt: skip
+    print(json.dumps({"verdict": report["verdict"], "selected_epoch": report["selected_epoch"], "decision": rec["decision"],
+                      "reason": rec["reason"], **{n: {k: r[k] for k in ("delta", "se", "ub", "lb", "clean")}
+                                                  for n, r in rec["readings"].items()}}), flush=True)  # fmt: skip
     return report
 
 
-def run(cfg: dict, weights: str, data: str, out: str, screen_now: bool = True) -> dict:
+def run(cfg: dict, weights: str, data: str, out: str, check_now: bool = True) -> dict:
     assert_bars()
     assert_out(out, weights)
     assert_fresh(out)
     update = cfg["update"]
     check_update(update)
     obj = check_objective(cfg)
-    scfg = check_screen(cfg)
+    check_plan(cfg)
     patience = cfg.get("holdout_patience")
     if patience is not None:
         _whole(patience, "holdout_patience", 1)
@@ -936,7 +917,7 @@ def run(cfg: dict, weights: str, data: str, out: str, screen_now: bool = True) -
     result = train_loop(actor, base, train_rows, hold_rows, update, device, seed=int(cfg["seed"]),
                         rise=float(cfg["holdout_nll_rise"]), patience=patience,
                         deadline=t0 + float(update["max_hours"]) * 3600.0, objective=obj["objective"],
-                        clip=obj["clip"], keep=scfg["max_candidates"])  # fmt: skip
+                        clip=obj["clip"], keep=1)  # fmt: skip
     hold_before = result["holdout_before"]
     hold_after = measure(actor, hold_rows, device, base)
     train_after = measure(actor, train_rows, device)
@@ -994,7 +975,7 @@ def run(cfg: dict, weights: str, data: str, out: str, screen_now: bool = True) -
         "device": str(device),
         "opponents": sorted({p["display_name"] for m in matches for p in m["opponents"] if p.get("display_name")}),
         "seat_bars": {k: LIMITS[k] for k in BARS},
-        "verdict": "screen_pending" if cands else "keep_league",
+        "verdict": "check_pending" if cands else "keep_league",
         "selected_epoch": None,
         "latest_weights_sha256": None,
         "confirm": None,
@@ -1019,8 +1000,8 @@ def run(cfg: dict, weights: str, data: str, out: str, screen_now: bool = True) -
     print(json.dumps({k: report[k] for k in ("objective", "stop", "epochs", "best_epoch", "finetune_rows", "holdout_nll_before",
                                              "holdout_nll_after", "holdout_agree_before", "holdout_agree_after",
                                              "holdout_gain_after", "verdict")}), flush=True)  # fmt: skip
-    if cands and screen_now:
-        report = screen(out)
+    if cands and check_now:
+        report = check(out)
     return report
 
 
@@ -1030,8 +1011,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--weights")
     ap.add_argument("--data")
     ap.add_argument("--out")
-    ap.add_argument("--no-screen", action="store_true", help="train and write candidates; screen later with --screen-only")
-    ap.add_argument("--screen-only", action="store_true", help="screen the candidates of --out (resumes screen_rows.jsonl)")
+    ap.add_argument("--no-check", action="store_true", help="train and write the candidate; check it later with --check-only")
+    ap.add_argument("--check-only", action="store_true", help="check the candidate of --out (resumes the rows in <out>/check)")
     ap.add_argument("--signal", action="store_true", help="print the reward signal of --data; no weights, no training")
     args = ap.parse_args(argv)
     with open(args.config) as f:
@@ -1043,11 +1024,11 @@ def main(argv: list[str] | None = None) -> None:
         print(json.dumps(signal_report(data, cfg["code_hash"], cfg.get("loadout", LOADOUT), (lam, 1.0),
                                        cfg.get("holdout_share", 0.2)), indent=1))  # fmt: skip
         return
-    if args.screen_only:
-        screen(out)
+    if args.check_only:
+        check(out)
         return
     weights = args.weights or cfg["weights"]
-    run(cfg, weights, data, out, screen_now=not args.no_screen)
+    run(cfg, weights, data, out, check_now=not args.no_check)
 
 
 if __name__ == "__main__":

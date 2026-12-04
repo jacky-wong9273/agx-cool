@@ -9,8 +9,10 @@
 #
 #   cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/continue.sbatch
 #
-# docs/tank/V10_FINETUNE_PARADIGM.md section 11; commands and readings in
-# docs/tank/FLY_v10_official_finetune.md.
+# docs/tank/V10_FINETUNE_PARADIGM.md section 11 and docs/tank/V10_CONTINUATION_CHECK.md;
+# commands and readings in docs/tank/FLY_v10_official_finetune.md. With its
+# defaults (CONT runs/continue_2026-12-03, whose check failed) it exits 0 at once.
+# No continuation config is fly-ready: V10_CONTINUATION_CHECK.md section 9.
 #
 # Before deps.sh, it exits on missing Stage 1 gates or bench, on start weights or a
 # league reference whose sha256 is not the expected one, and on a run directory
@@ -23,9 +25,13 @@
 #   2. preflight with the capacity gate and the learning gate
 #   3. train, --resume when a checkpoint is there. The config caps it at 3e8
 #      decisions and 36 hours of this train process, which leaves the rest of
-#      the 48 hours for step 4. The run stops itself at iteration 240 when the
-#      in-run check fails; run.json then says check_failed, and the job exits 0
-#      with nothing evaluated or exported. A failed run is never resumed.
+#      the 48 hours for step 4. The run reads itself with its play_check
+#      (tank/v10/playcheck.py, docs/tank/V10_CONTINUATION_CHECK.md) at each
+#      look and at its end; a look that stops it or a final look that fails
+#      writes check_failed to run.json, and the job exits 0 with nothing
+#      evaluated or exported. A failed run is never resumed. The frozen-seat
+#      check of config.continue.json is retired, so the guard refuses that
+#      config for any new CONT.
 #   4. when EVAL=1 (the default) and the check passed: the tip bar, unchanged
 #      (1200 validation seeds against the league weights, calibration pool), and
 #      the same seeds with every opponent the league actor (--field). Each is six
@@ -126,10 +132,23 @@ else
   python3 -m tank.v10.train --config "$CONT/config.json" --run "$CONT"
 fi
 
-CHECK="$(python3 -c 'import json,sys; c=json.load(open(sys.argv[1])).get("check"); print("none" if c is None else ("passed" if c["passed"] else "failed"))' "$CONT/run.json")"
+CHECK="$(python3 -c 'import hashlib,json,os,sys
+d = json.load(open(sys.argv[1]))
+c = d.get("play_check")
+if c is None or c["status"] != "passed":
+    print("none" if c is None else c["status"])
+    raise SystemExit
+final = c["looks"][-1]
+latest = os.path.join(os.path.dirname(sys.argv[1]), "weights", "latest.bin")
+same = final["final"] and hashlib.sha256(open(latest, "rb").read()).hexdigest() == final["weights_sha256"]
+print("passed" if same else "latest.bin is not the weights of the final look")' "$CONT/run.json")"
 echo "in-run check: $CHECK"
+if [[ "$CHECK" == "running" ]]; then
+  echo "the run has not reached its end (max_hours): submit this file again to resume it and its looks"
+  exit 0
+fi
 if [[ "$CHECK" != "passed" ]]; then
-  echo "the check did not pass: nothing is evaluated or exported. run.json and log.jsonl hold the frozen-seat readings."
+  echo "the play check did not pass: nothing is evaluated or exported. run.json play_check and $CONT/check hold the looks."
   exit 0
 fi
 
