@@ -1,0 +1,128 @@
+{
+ "kind": "poker_main_tip",
+ "date": "2026-12-04",
+ "timezone": "Asia/Hong_Kong",
+ "account": "MAIN",
+ "key_env": "AGX_COOL_API_KEY",
+ "key_source": "agx_cool_api_key",
+ "test_key_used": false,
+ "tank_posted": false,
+ "competition_id": "b70f410e-2e0b-5136-8883-2e81f340cb7e",
+ "tank_competition_id_unused": "4e549814-238e-529f-a048-6dc71fadd109",
+ "base_sha": "bf7f57c370a27b06306fcccabb8b688919493db5",
+ "notes": null,
+ "notes_rule": "Submission notes are the receipt PR number only. Filled after the PR exists, before POST.",
+ "authorization": {
+  "who": "Jacky",
+  "at": "2026-12-04T10:49:06+08:00",
+  "timezone": "Asia/Hong_Kong",
+  "purpose": "Observe admission, including the official timer, on agx.cool."
+ },
+ "honesty": {
+  "g1_g2_g3_official_window_pass": false,
+  "proven_improvement_versus_live_official_poker_v11": false,
+  "nash_claim": false,
+  "live_official_poker_v11_code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+  "local_tighter_margins": "missed on the export machines; reference only; not platform measurements; do not predict official admission",
+  "inspection_recommendation": "REPORT.md recommended not tipping. Jacky authorized the official tip anyway."
+ },
+ "file": {
+  "path": "poker/runscript.js",
+  "sha256": "4dcd1948c957eb77327cf1acec19aacb6916eb96bc8e0a7e09338cb30f825f2c",
+  "bytes": 443741,
+  "byte_copy": true,
+  "reexported": false,
+  "edited": false,
+  "header_stock_sentence": "Not a tip.",
+  "header_left_unchanged": true,
+  "snapshot": "s021",
+  "job": "146966",
+  "export": "int8 of the #253 rnn-distill student",
+  "weights_sha256": "631283eabfcbb227b7f344a79d8feb7c4b736deed3b0ca782db36ef8fcd44a03",
+  "teacher": "cash24 s011",
+  "teacher_weights_sha256": "729309bd0fb4c2feea8a4e005199b148b65cf128c583610045b8f463d07c0a0f"
+ },
+ "tank_runscript_untouched": {
+  "path": "tank/runscript.js",
+  "sha256": "15409f8c0d5f07daa2069363491ca83290fe37278a1723b0b83ff5b8586428a9",
+  "bytes": 17631
+ },
+ "seat_or_time_bars_loosened": false,
+ "local_reference": {
+  "box_report": "docs/poker/traces/2026-12-04_cashrnn_s021_main_tip/box_cashrnn_best_report.json",
+  "it191_report": "docs/poker/traces/2026-12-04_cashrnn_s021_main_tip/it191_cashrnn_best_report.json",
+  "inspection": "docs/poker/traces/2026-12-04_cashrnn_s021_main_tip/REPORT.md",
+  "box": {
+   "bytes": 443741,
+   "admitted_v10_gate": "pass",
+   "tighter_margins": "miss",
+   "load": 0.549,
+   "load_limit": 0.5,
+   "slowest_act": 0.696,
+   "slowest_act_limit": 0.6,
+   "mean_act": 0.796,
+   "mean_act_limit": 0.65,
+   "whole_seat": 0.75,
+   "whole_seat_limit": 0.65
+  },
+  "it191": {
+   "bytes": 443741,
+   "admitted_v10_gate": "pass",
+   "tighter_load": 0.75,
+   "tighter_load_limit": 0.5,
+   "tighter_load_result": "miss",
+   "slowest_act": 0.5,
+   "mean_act": 0.426,
+   "whole_seat": 0.436,
+   "other_tighter_margins": "pass"
+  }
+ },
+ "precheck": {
+  "me": {
+   "http": 404,
+   "x_request_id": "35885b187ca04bb89dffd7530bf3f4aa",
+   "path": "/api/v1/me"
+  },
+  "me_competitions": {
+   "http": 200,
+   "x_request_id": "3acee648b4874d0095330d2642888612",
+   "poker": {
+    "competition_id": "b70f410e-2e0b-5136-8883-2e81f340cb7e",
+    "version": 11,
+    "code_hash_short": "94f279a8c5f8",
+    "created_at": "2026-11-13T05:15:22.159709+00:00",
+    "rank": 318,
+    "rating": 892.31,
+    "games": 7261
+   },
+   "tank_observed_not_posted": {
+    "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+    "version": 13,
+    "code_hash_short": "3f7fbae51da5",
+    "created_at": "2026-12-02T09:41:24.734075+00:00"
+   }
+  },
+  "poker_version_source": {
+   "http": 200,
+   "x_request_id": "e7c98e1f04bf42b39e814c1864de2ee0",
+   "version": 11,
+   "source_sha256": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+   "source_bytes": 215829,
+   "code_hash_short": "94f279a8c5f8",
+   "created_at": "2026-11-13T05:15:22.159709+00:00"
+  },
+  "public_entries": {
+   "http": 200,
+   "x_request_id": "f2a5fe05887c4a6bac00cbf8ec0593d5",
+   "display_name": "jacky-wong9273",
+   "entry_id": "f92cec8b-0753-4df0-81db-eeace0504d94",
+   "version": 11,
+   "code_hash_short": "94f279a8c5f8"
+  }
+ },
+ "post": null,
+ "status_poll": null,
+ "admission": null,
+ "confirm": null,
+ "after": null
+}

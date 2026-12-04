@@ -1,0 +1,590 @@
+{
+  "attempts": [
+    {
+      "weights": "f32",
+      "bytes": 918070,
+      "init": {
+        "engine": "pip quickjs 1.19.4, this machine (not agx.cool)",
+        "reference": "admitted poker v10, sha256 9fb1d1cdee0b",
+        "bytes": 918070,
+        "reference_bytes": 1184992,
+        "heap_limit_bytes": 134217728,
+        "memory_used_bytes": 1785968,
+        "init_s": [
+          0.09375,
+          0.078125,
+          0.078125,
+          0.078125,
+          0.078125
+        ],
+        "reference_init_s": [
+          0.078125,
+          0.0625,
+          0.046875,
+          0.0625,
+          0.0625
+        ],
+        "init_s_median": 0.078125,
+        "reference_init_s_median": 0.0625,
+        "init_ratio": 1.25,
+        "ratio_max": 1.05,
+        "seats": 6,
+        "seat_time_limit_s": 0.625,
+        "seats_loaded": 6,
+        "reference_seats_loaded": 6,
+        "seats_results": [
+          "loaded",
+          "loaded",
+          "loaded",
+          "loaded",
+          "loaded",
+          "loaded"
+        ],
+        "act": [
+          {
+            "view": "published opening view (preflop, hand 1)",
+            "s": 0.015625,
+            "reference_s": 0.015625,
+            "action": {
+              "type": "call"
+            },
+            "legal": true
+          },
+          {
+            "view": "flop, 18 actions",
+            "s": 0.015625,
+            "reference_s": 0.046875,
+            "action": {
+              "type": "call"
+            },
+            "legal": true
+          },
+          {
+            "view": "river, 33 actions",
+            "s": 0.015625,
+            "reference_s": 0.0625,
+            "action": {
+              "type": "bet",
+              "to": 5279
+            },
+            "legal": true
+          },
+          {
+            "view": "river, 130 actions (min-raise war)",
+            "s": 0.03125,
+            "reference_s": 0.21875,
+            "action": {
+              "type": "check"
+            },
+            "legal": true
+          }
+        ],
+        "act_s_max": 0.03125,
+        "reference_act_s_max": 0.21875,
+        "act_max_ratio": 0.14285714285714285,
+        "act_sample": 100,
+        "act_s_mean": 0.01125,
+        "reference_act_s_mean": 0.0246875,
+        "act_mean_ratio": 0.45569620253164556,
+        "game_decisions": 270,
+        "game_act_s": 3.0375,
+        "reference_game_act_s": 6.665625,
+        "seat_cpu_s": 20.0,
+        "sample_illegal": 0,
+        "failures": [
+          "load takes 78 ms CPU, 1.25x the 62 ms admitted poker v10 takes on this machine (at most 1.05x)"
+        ],
+        "pass": false
+      },
+      "seat_budget": {
+        "decisions": 791,
+        "decisions_per_phase": [
+          122,
+          134,
+          153,
+          125,
+          130,
+          127
+        ],
+        "init_s": [
+          0.078125,
+          0.09375,
+          0.09375,
+          0.078125,
+          0.09375,
+          0.078125
+        ],
+        "reference_init_s": [
+          0.046875,
+          0.078125,
+          0.046875,
+          0.078125,
+          0.0625,
+          0.078125
+        ],
+        "act_s": [
+          1.4375,
+          1.75,
+          2.03125,
+          1.546875,
+          1.5625,
+          1.59375
+        ],
+        "reference_act_s": [
+          3.234375,
+          4.046875,
+          4.8125,
+          3.5625,
+          3.53125,
+          3.53125
+        ],
+        "act_max_s": 0.046875,
+        "reference_act_max_s": 0.078125,
+        "total_s": 10.4375,
+        "reference_total_s": 23.109375,
+        "ratio": 0.45165652467883705,
+        "illegal": 0,
+        "free_folds": 0
+      },
+      "margins": {
+        "limits": {
+          "bytes": 0.5,
+          "init": 0.5,
+          "act_max": 0.6,
+          "act_mean": 0.65,
+          "seat": 0.65
+        },
+        "ratios": {
+          "bytes": 0.774747846398963,
+          "init": 1.25,
+          "act_max": 0.5,
+          "act_mean": 0.45569620253164556,
+          "seat": 0.45165652467883705,
+          "seat_proxy": 0.4831056793673616
+        },
+        "seat_proxy_s": 5.25,
+        "reference_seat_proxy_s": 10.8671875,
+        "act_s_worst": 0.03125,
+        "reference_act_s_worst_ordinary": 0.0625,
+        "scenarios": {
+          "published shared-machine load (poker guide section 9)": {
+            "factor": 1.5,
+            "init_s": 0.1171875,
+            "init_cap_s": 2.0,
+            "slowest_act_s": 0.046875,
+            "act_cap_s": 0.2,
+            "seat_s_at_425": 7.875,
+            "seat_s_simulated": 15.65625,
+            "seat_cap_s": 20.0,
+            "reference_seat_s_at_425": 16.30078125
+          },
+          "repo tank calibration PLATFORM_QUICKJS_FACTOR": {
+            "factor": 3.2,
+            "init_s": 0.25,
+            "init_cap_s": 2.0,
+            "slowest_act_s": 0.1,
+            "act_cap_s": 0.2,
+            "seat_s_at_425": 16.8,
+            "seat_s_simulated": 33.4,
+            "seat_cap_s": 20.0,
+            "reference_seat_s_at_425": 34.775
+          }
+        },
+        "failures": [
+          "bytes ratio 0.775 > 0.5",
+          "init ratio 1.250 > 0.5"
+        ],
+        "pass": false
+      }
+    },
+    {
+      "weights": "f16",
+      "bytes": 599685,
+      "init": {
+        "engine": "pip quickjs 1.19.4, this machine (not agx.cool)",
+        "reference": "admitted poker v10, sha256 9fb1d1cdee0b",
+        "bytes": 599685,
+        "reference_bytes": 1184992,
+        "heap_limit_bytes": 134217728,
+        "memory_used_bytes": 1723088,
+        "init_s": [
+          0.078125,
+          0.09375,
+          0.078125,
+          0.09375,
+          0.09375
+        ],
+        "reference_init_s": [
+          0.0625,
+          0.046875,
+          0.0625,
+          0.0625,
+          0.046875
+        ],
+        "init_s_median": 0.09375,
+        "reference_init_s_median": 0.0625,
+        "init_ratio": 1.5,
+        "ratio_max": 1.05,
+        "seats": 6,
+        "seat_time_limit_s": 0.625,
+        "seats_loaded": 6,
+        "reference_seats_loaded": 6,
+        "seats_results": [
+          "loaded",
+          "loaded",
+          "loaded",
+          "loaded",
+          "loaded",
+          "loaded"
+        ],
+        "act": [
+          {
+            "view": "published opening view (preflop, hand 1)",
+            "s": 0.0,
+            "reference_s": 0.015625,
+            "action": {
+              "type": "call"
+            },
+            "legal": true
+          },
+          {
+            "view": "flop, 18 actions",
+            "s": 0.015625,
+            "reference_s": 0.046875,
+            "action": {
+              "type": "call"
+            },
+            "legal": true
+          },
+          {
+            "view": "river, 33 actions",
+            "s": 0.015625,
+            "reference_s": 0.0625,
+            "action": {
+              "type": "allin"
+            },
+            "legal": true
+          },
+          {
+            "view": "river, 130 actions (min-raise war)",
+            "s": 0.03125,
+            "reference_s": 0.21875,
+            "action": {
+              "type": "check"
+            },
+            "legal": true
+          }
+        ],
+        "act_s_max": 0.03125,
+        "reference_act_s_max": 0.21875,
+        "act_max_ratio": 0.14285714285714285,
+        "act_sample": 100,
+        "act_s_mean": 0.011875,
+        "reference_act_s_mean": 0.02453125,
+        "act_mean_ratio": 0.4840764331210191,
+        "game_decisions": 270,
+        "game_act_s": 3.20625,
+        "reference_game_act_s": 6.6234375000000005,
+        "seat_cpu_s": 20.0,
+        "sample_illegal": 0,
+        "failures": [
+          "load takes 94 ms CPU, 1.50x the 62 ms admitted poker v10 takes on this machine (at most 1.05x)"
+        ],
+        "pass": false
+      },
+      "seat_budget": {
+        "decisions": 791,
+        "decisions_per_phase": [
+          122,
+          134,
+          153,
+          125,
+          130,
+          127
+        ],
+        "init_s": [
+          0.078125,
+          0.078125,
+          0.078125,
+          0.078125,
+          0.078125,
+          0.078125
+        ],
+        "reference_init_s": [
+          0.046875,
+          0.0625,
+          0.0625,
+          0.046875,
+          0.0625,
+          0.0625
+        ],
+        "act_s": [
+          1.453125,
+          1.75,
+          2.078125,
+          1.46875,
+          1.640625,
+          1.46875
+        ],
+        "reference_act_s": [
+          3.1875,
+          4.03125,
+          4.8125,
+          3.609375,
+          3.5625,
+          3.515625
+        ],
+        "act_max_s": 0.03125,
+        "reference_act_max_s": 0.078125,
+        "total_s": 10.328125,
+        "reference_total_s": 23.0625,
+        "ratio": 0.4478319783197832,
+        "illegal": 0,
+        "free_folds": 0
+      },
+      "margins": {
+        "limits": {
+          "bytes": 0.5,
+          "init": 0.5,
+          "act_max": 0.6,
+          "act_mean": 0.65,
+          "seat": 0.65
+        },
+        "ratios": {
+          "bytes": 0.5060667076233426,
+          "init": 1.5,
+          "act_max": 0.5,
+          "act_mean": 0.4840764331210191,
+          "seat": 0.4478319783197832,
+          "seat_proxy": 0.5193490054249548
+        },
+        "seat_proxy_s": 5.609375,
+        "reference_seat_proxy_s": 10.80078125,
+        "act_s_worst": 0.03125,
+        "reference_act_s_worst_ordinary": 0.0625,
+        "scenarios": {
+          "published shared-machine load (poker guide section 9)": {
+            "factor": 1.5,
+            "init_s": 0.140625,
+            "init_cap_s": 2.0,
+            "slowest_act_s": 0.046875,
+            "act_cap_s": 0.2,
+            "seat_s_at_425": 8.4140625,
+            "seat_s_simulated": 15.4921875,
+            "seat_cap_s": 20.0,
+            "reference_seat_s_at_425": 16.201171875
+          },
+          "repo tank calibration PLATFORM_QUICKJS_FACTOR": {
+            "factor": 3.2,
+            "init_s": 0.30000000000000004,
+            "init_cap_s": 2.0,
+            "slowest_act_s": 0.1,
+            "act_cap_s": 0.2,
+            "seat_s_at_425": 17.95,
+            "seat_s_simulated": 33.050000000000004,
+            "seat_cap_s": 20.0,
+            "reference_seat_s_at_425": 34.5625
+          }
+        },
+        "failures": [
+          "bytes ratio 0.506 > 0.5",
+          "init ratio 1.500 > 0.5"
+        ],
+        "pass": false
+      }
+    },
+    {
+      "weights": "int8",
+      "bytes": 443741,
+      "init": {
+        "engine": "pip quickjs 1.19.4, this machine (not agx.cool)",
+        "reference": "admitted poker v10, sha256 9fb1d1cdee0b",
+        "bytes": 443741,
+        "reference_bytes": 1184992,
+        "heap_limit_bytes": 134217728,
+        "memory_used_bytes": 1443701,
+        "init_s": [
+          0.046875,
+          0.046875,
+          0.03125,
+          0.046875,
+          0.03125
+        ],
+        "reference_init_s": [
+          0.046875,
+          0.046875,
+          0.0625,
+          0.078125,
+          0.0625
+        ],
+        "init_s_median": 0.046875,
+        "reference_init_s_median": 0.0625,
+        "init_ratio": 0.75,
+        "ratio_max": 1.05,
+        "seats": 6,
+        "seat_time_limit_s": 0.625,
+        "seats_loaded": 6,
+        "reference_seats_loaded": 6,
+        "seats_results": [
+          "loaded",
+          "loaded",
+          "loaded",
+          "loaded",
+          "loaded",
+          "loaded"
+        ],
+        "act": [
+          {
+            "view": "published opening view (preflop, hand 1)",
+            "s": 0.015625,
+            "reference_s": 0.015625,
+            "action": {
+              "type": "call"
+            },
+            "legal": true
+          },
+          {
+            "view": "flop, 18 actions",
+            "s": 0.015625,
+            "reference_s": 0.046875,
+            "action": {
+              "type": "call"
+            },
+            "legal": true
+          },
+          {
+            "view": "river, 33 actions",
+            "s": 0.015625,
+            "reference_s": 0.0625,
+            "action": {
+              "type": "allin"
+            },
+            "legal": true
+          },
+          {
+            "view": "river, 130 actions (min-raise war)",
+            "s": 0.03125,
+            "reference_s": 0.21875,
+            "action": {
+              "type": "check"
+            },
+            "legal": true
+          }
+        ],
+        "act_s_max": 0.03125,
+        "reference_act_s_max": 0.21875,
+        "act_max_ratio": 0.14285714285714285,
+        "act_sample": 100,
+        "act_s_mean": 0.01078125,
+        "reference_act_s_mean": 0.0253125,
+        "act_mean_ratio": 0.4259259259259259,
+        "game_decisions": 270,
+        "game_act_s": 2.9109374999999997,
+        "reference_game_act_s": 6.8343750000000005,
+        "seat_cpu_s": 20.0,
+        "sample_illegal": 0,
+        "failures": [],
+        "pass": true
+      },
+      "seat_budget": {
+        "decisions": 791,
+        "decisions_per_phase": [
+          122,
+          134,
+          153,
+          125,
+          130,
+          127
+        ],
+        "init_s": [
+          0.0625,
+          0.03125,
+          0.03125,
+          0.03125,
+          0.046875,
+          0.046875
+        ],
+        "reference_init_s": [
+          0.046875,
+          0.046875,
+          0.0625,
+          0.0625,
+          0.078125,
+          0.0625
+        ],
+        "act_s": [
+          1.40625,
+          1.71875,
+          2.125,
+          1.53125,
+          1.5625,
+          1.515625
+        ],
+        "reference_act_s": [
+          3.546875,
+          4.0,
+          4.75,
+          3.5,
+          3.515625,
+          3.515625
+        ],
+        "act_max_s": 0.03125,
+        "reference_act_max_s": 0.078125,
+        "total_s": 10.109375,
+        "reference_total_s": 23.1875,
+        "ratio": 0.4359838274932615,
+        "illegal": 0,
+        "free_folds": 0
+      },
+      "margins": {
+        "limits": {
+          "bytes": 0.5,
+          "init": 0.5,
+          "act_max": 0.6,
+          "act_mean": 0.65,
+          "seat": 0.65
+        },
+        "ratios": {
+          "bytes": 0.37446750695363346,
+          "init": 0.75,
+          "act_max": 0.5,
+          "act_mean": 0.4259259259259259,
+          "seat": 0.4359838274932615,
+          "seat_proxy": 0.4368421052631579
+        },
+        "seat_proxy_s": 4.86328125,
+        "reference_seat_proxy_s": 11.1328125,
+        "act_s_worst": 0.03125,
+        "reference_act_s_worst_ordinary": 0.0625,
+        "scenarios": {
+          "published shared-machine load (poker guide section 9)": {
+            "factor": 1.5,
+            "init_s": 0.0703125,
+            "init_cap_s": 2.0,
+            "slowest_act_s": 0.046875,
+            "act_cap_s": 0.2,
+            "seat_s_at_425": 7.294921875,
+            "seat_s_simulated": 15.1640625,
+            "seat_cap_s": 20.0,
+            "reference_seat_s_at_425": 16.69921875
+          },
+          "repo tank calibration PLATFORM_QUICKJS_FACTOR": {
+            "factor": 3.2,
+            "init_s": 0.15000000000000002,
+            "init_cap_s": 2.0,
+            "slowest_act_s": 0.1,
+            "act_cap_s": 0.2,
+            "seat_s_at_425": 15.5625,
+            "seat_s_simulated": 32.35,
+            "seat_cap_s": 20.0,
+            "reference_seat_s_at_425": 35.625
+          }
+        },
+        "failures": [
+          "init ratio 0.750 > 0.5"
+        ],
+        "pass": false
+      }
+    }
+  ]
+}
