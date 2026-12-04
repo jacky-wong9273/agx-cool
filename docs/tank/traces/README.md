@@ -1,5 +1,10 @@
 # tank traces
 
+`2026-12-04_continuation_resume/` derives the budget, the play-check plan and the jobs of the funded continuation in `docs/tank/V10_CONTINUATION_RESUME.md`. It is not a match dump.
+- `budget.py` reuses the plan simulation of `2026-12-04_continuation_check/design.py` and the throughput in its `run_reported.json`.
+- `budget.json` holds bar power by length, the budget, five candidate plans, the chosen one and the hours per job.
+- `what.md` lists the sources and how to reproduce.
+
 `2026-12-04_continuation_check/` is the evidence of `docs/tank/V10_CONTINUATION_CHECK.md`, the review of the continuation's in-run check. It is not a match dump.
 - `run_reported.json` holds the failed run `runs/continue_2026-12-03` as reported from the farm's snapshot, and the arithmetic on it.
 - `measure.json` holds the matches played for the review, on dev 10000–13399, with our own league exports only. These are frozen tables under the conditions that separate loadout, sampling and temperature, plus paired export-form readings across the league's history.

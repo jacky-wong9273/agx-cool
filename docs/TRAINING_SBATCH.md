@@ -97,4 +97,17 @@ cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/train.sbatch
 cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
 ```
 
-After `conda activate base` and `cd "$HOME/tank"`, both scripts source `tank/v10/deps.sh`. That installs numpy, quickjs==1.19.4, the cu124 torch wheel and Node 20 or newer into base when they are missing or wrong, then re-checks them. The host submit line stays the two commands above. The main job reads the learning gate before the install.
+`tank/v10/continue.sbatch` is the continuation from the league weights `a9759ab1…`. It uses the same partition, the same conda lines, 4 CPUs, one GPU and a 48-hour wall. One run spans several jobs in one directory. Each job's train process stops itself at `run.max_hours`, 36 for `config.continue_funded.json`. The other 12 hours hold a look in flight, the final look and the bar.
+
+Every job runs `python3 -m tank.v10.status` before preflight, then does only what the run has left. Job 1 names the config; every later job is the same line without it. `CONT` must be a real directory, not a symlink. With no variables set, the job reads the failed `runs/continue_2026-12-03` and exits 0.
+
+The budget, the jobs and the data behind them are in `docs/tank/V10_CONTINUATION_RESUME.md`. The fly page is `docs/tank/FLY_v10_official_finetune.md`.
+
+```bash
+cd ~/tank && mkdir -p runs/slurm && CONFIG=tank/v10/config.continue_funded.json CONT=runs/continue_funded1 sbatch tank/v10/continue.sbatch
+cd ~/tank && mkdir -p runs/slurm && CONT=runs/continue_funded1 sbatch tank/v10/continue.sbatch
+```
+
+The first line is job 1. The second is job 2 and every job after it, submitted once the previous job has ended.
+
+After `conda activate base` and `cd "$HOME/tank"`, every v10 script sources `tank/v10/deps.sh`. That installs numpy, quickjs==1.19.4, the cu124 torch wheel and Node 20 or newer into base when they are missing or wrong, then re-checks them. The host submit line stays the two commands above. The main job reads the learning gate before the install.

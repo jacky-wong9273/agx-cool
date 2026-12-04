@@ -100,7 +100,7 @@ The split is the one `continue.sbatch` already documented, and the data gives no
 | 142551 | Resumed, then broke on the restored `seconds`, 172,868.1, which was past `48 × 3600` | The job-wall change: `max_hours` reads `_monotonic()` of this process. `Trainer.seconds` stays the total |
 | … 144362 | The league's end, iteration 7340, 2,000,107,094 decisions: `a9759ab1…` | The bar's reference. `REF` cannot move |
 
-The continuation adds what the league did not have: looks that must not be replayed, a final look, and a bar and an export that depend on that look. Job 1 is a weights-only load at the league's boundary: `init_from` names `runs/main1/weights/latest.bin` and the critic weights of `runs/main1/ckpt.pt`, both checked by sha256 and only read. Every later job loads the full `ckpt.pt` of its own run directory: actor, critic, both optimizers, league snapshots, the three RNGs, iteration, decisions, matches, trained seconds, the frozen seat's log and the play-check state. Nothing is warm-started from another run's checkpoint, and v10 has no `checkpoints/last`. `ckpt.pt` is replaced atomically every 10 iterations and on both sides of each look.
+The continuation adds what the league did not have: looks that must not be replayed, a final look, and a bar and an export that depend on that look. Job 1 is a weights-only load at the league's boundary: `init_from` names `runs/main1/weights/latest.bin` and the critic weights of `runs/main1/ckpt.pt`, both checked by sha256 and only read. Every later job loads the full `ckpt.pt` of its own run directory: actor, critic, both optimizers, league snapshots (each read as `weights/<key>.bin` of this run directory, not from the path the job that took it saved), the three RNGs, iteration, decisions, matches, trained seconds, the frozen seat's log and the play-check state. Nothing is warm-started from another run's checkpoint, and v10 has no `checkpoints/last`. `ckpt.pt` is replaced atomically every 10 iterations and on both sides of each look.
 
 ## 6. What each job does
 
@@ -119,7 +119,7 @@ The continuation adds what the league did not have: looks that must not be repla
    - `done`: the bar and the field reading are merged. Print them.
    - `failed`: the check stopped or failed. Exit 0.
    - `refused`: exit 1 with the problems.
-8. **After training, `status` again.** Still `train` means `max_hours` ended this job: it prints the resubmit command and exits 0. `failed` exits 0. `evaluate` continues.
+8. **After training, `status` again.** Still `train` means `max_hours` ended this job: it prints the resubmit command and exits 0. `failed` exits 0. `evaluate` continues. `done` prints the merged bar and field reading and exits 0.
 9. **The bar and the field reading**, six resumable chunks each, unchanged. A chunk that is already complete replays nothing. Then the export, only if ub < 0 and clean.
 
 **What `status` inspects:**
@@ -139,6 +139,7 @@ The continuation adds what the league did not have: looks that must not be repla
   - Iteration, decisions, matches and trained seconds.
   - Not older than `run.json`. Newer by up to one save is a job that ended between the two writes, which the resume repairs.
   - `run.json`'s looks are a prefix of the checkpoint's.
+  - Every league snapshot it lists is a file in `CONT/weights`. A missing one would quietly shrink the past tables, so it is refused.
 - **`weights/frozen.bin`:** a real file with the start's sha256.
 - **The play check.**
   - Its status and every look done: iteration, decision, both deltas.
@@ -158,9 +159,12 @@ The trainer re-checks all of this itself on `--resume`: the preflight on this ho
 - A job that dies after a look, but before the save after it, recomputes the same record from the complete rows and plays no match.
 
 **A kill between saves.**
-- A job killed between saves resumes from the last `ckpt.pt` and plays at most nine iterations again, with the same RNG.
-- Snapshots evicted from the league are deleted only after the next save, so the replayed iterations draw the same tables.
+- A job killed between saves resumes from the last `ckpt.pt` and plays at most ten iterations again, with the same RNG.
+- Snapshots evicted from the league are deleted only after the next save, so the replayed iterations draw the same tables. `test_resume.py` kills a job after an iteration that evicted a snapshot the last checkpoint lists. With the deletion at eviction time, as before, that test fails.
+- The league reads each snapshot from the run directory it was given. A `CONT` spelled another way in a later job (relative or absolute) still finds its own files and never another run's.
 - `latest.bin` and `look_<it>.bin` are written to a temporary file and renamed, so a kill cannot leave them torn.
+
+**The end.** The run ends at `run.iterations` or at `run.max_decisions`, whichever comes first, and the final look is read there. If the decision cap ends the run on the iteration of an interim look, that look is not played as an interim one. The final look is read in its place, so the run always has a final look.
 
 ## 7. Commands
 
@@ -201,7 +205,8 @@ The job's own reading is `runs/continue_funded1/status.json`, written before tra
 - `runs/continue_2026-12-03/`: `check_failed`. It exits 0 before `deps.sh`, `status` reads `failed`, and the trainer refuses `--resume`. It is never resubmitted or exported, and no new bar is applied to it.
 - A config with `continuation.check`: refused by the guard, and by `status`.
 - A new run without `CONFIG`; a `CONFIG` that is not the run's config; a changed `run.iterations`, `run.max_decisions` or `play_check` on resume (no override); and a changed pinned config, simulator, split lock or worker count without `--accept-change`.
-- A checkpoint without `run.json` or without the run-local config; a `ckpt.pt` older than `run.json`; a `frozen.bin` that is not the start; and a passed final look whose weights are not `latest.bin`.
+- A checkpoint without `run.json` or without the run-local config; a `ckpt.pt` older than `run.json`; a checkpoint whose league snapshots are not all in `weights/`; a `frozen.bin` that is not the start; and a passed final look whose weights are not `latest.bin`.
+- Run files without a checkpoint, such as a snapshot from a job 1 that died before its first save at iteration 10. Use a new directory, or move them away, and submit job 1 again.
 - A second job holding the same `CONT`.
 - Symlinks anywhere in the run tree.
 
@@ -216,6 +221,8 @@ Changed:
 - `train.py`:
   - atomic weight files;
   - eviction after the save;
+  - league snapshots read from the run's own `weights/` on resume;
+  - the final look when the decision cap ends the run on an interim look's iteration;
   - the `jobs` record in `run.json`.
 - Tests: `tank/v10/tests/test_resume.py`.
 - The FLY, TRAINING_SBATCH and README pages, and section 9 of the check review.

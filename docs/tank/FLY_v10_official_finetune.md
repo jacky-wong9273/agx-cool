@@ -1,6 +1,6 @@
 # Fly the official-MAIN audit and the measurements before any new training
 
-These are the exact farm commands that follow the 3 Dec review, `docs/tank/V10_FINETUNE_PARADIGM.md`. Nothing on this page tips, posts or writes `tank/runscript.js`. Nothing resumes the Stage 2 league in `runs/main1` or writes into it or the three fine-tune runs; the continuation writes a new directory. Of these, only the continuation has run on the farm: `runs/continue_2026-12-03` stopped at iteration 240 on its in-run check (last section). The branches that wrote this page ran only local tests on a CPU VM.
+These are the exact farm commands that follow the 3 Dec review, `docs/tank/V10_FINETUNE_PARADIGM.md`. Nothing on this page tips, posts or writes `tank/runscript.js`. Nothing resumes the Stage 2 league in `runs/main1` or writes into it or the three fine-tune runs; the continuation writes a new directory. Of these, only the continuation has run on the farm: `runs/continue_2026-12-03` stopped at iteration 240 on its in-run check (last section). The funded continuation, in a new directory over three 48-hour jobs, has its commands in the last section and has not run. The branches that wrote this page ran only local tests on a CPU VM.
 
 ## Where things stand
 
@@ -29,11 +29,17 @@ These are the exact farm commands that follow the 3 Dec review, `docs/tank/V10_F
   - The continuation ran and stopped at iteration 240 on its frozen-seat check. The check was applied correctly, but it read sampling learners on random loadouts against an in-run baseline, and it had about 7% power at the league's late rate. It is retired, and the failed run stays failed.
   - A pre-registered play check replaces it, on the training path: the weights as exported against the start, head to head and on the calibration pool, on dev seeds.
   - No continuation is fly-ready: within 3×10⁸ decisions the unchanged bar has about 15% power at the late league's rate on its pool.
+- **The funded continuation** (`docs/tank/V10_CONTINUATION_RESUME.md`).
+  - Jacky funded the length the review named for 80% power.
+  - 4,000 iterations: 40 critic-only, then 3,960 actor updates. The unchanged bar has 80.3% power at the late league's pool rate.
+  - About 84 hours of training and 1.09×10⁹ decisions at the failed run's throughput, in three 48-hour jobs on one run directory (`docs/tank/traces/2026-12-04_continuation_resume/budget.json`).
+  - The play check's rules, readings and seeds are kept. Its looks move to 240, 1000, 2000 and 3000, with futility from 2000, and the final look is at the end. The tip bar, the seat bars and the lr cap are unchanged.
+  - It has not flown.
 
 ## Order of work
 
 Revised by paradigm section 11.2:
-1. **The continuation** (last section of this page). It ran on 3 Dec and failed its check at iteration 240. It is not resubmitted, and no new continuation is fly-ready.
+1. **The funded continuation** (last section of this page), in a new directory, `runs/continue_funded1`. The 3 Dec run failed its check at iteration 240 and is not resubmitted.
 2. **M0, M1, M2** are optional readings, not gates. They do not depend on each other or on the continuation:
    - **M0** is the provenance audit of v13;
    - **M1** is v13 against `a9759ab1…`;
@@ -60,14 +66,14 @@ On the GPU host (`~/tank` is the repo root):
 
 ```bash
 cd ~/tank
-git fetch origin cursor/tank-v10-continuation-check-b5e0
-git checkout cursor/tank-v10-continuation-check-b5e0
+git fetch origin cursor/tank-v10-continuation-resume-b5e0
+git checkout cursor/tank-v10-continuation-resume-b5e0
 sha256sum runs/main1/weights/latest.bin
 sha256sum runs/finetune_official_2026-12-01_adv/weights/latest.bin
 sha256sum runs/finetune_official_2026-12-01_adv/tank_v10_finetune_export.js
 ```
 
-The checksums must be `a9759ab1…`, `582b829e…` and, for the export the sbatch wrote, `3f7fbae5…`, the live v13 file. Leave the first, warm and advantage fine-tune directories where they are. Do not check out this branch inside a checkout that a running evaluate is reading.
+The checksums must be `a9759ab1…`, `582b829e…` and, for the export the sbatch wrote, `3f7fbae5…`, the live v13 file. Leave the first, warm and advantage fine-tune directories where they are. Do not check out this branch inside a checkout that a running evaluate or a running continuation job is reading. Keep `~/tank` at one commit for the length of the continuation unless a fix is needed.
 
 Optional, on CPU: check that this checkout rebuilds v13 byte for byte. It should print `2000194298 487860 3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04`. A mismatch means this checkout's `agent.js` or `export.py` is not the program that played v13, and M0 would audit a different program.
 
@@ -294,12 +300,52 @@ The epoch log fields, stop reasons and the reading of `finetune.json` are as the
 
 Paradigm section 11, and the 4 Dec review `docs/tank/V10_CONTINUATION_CHECK.md`. `tank/v10/continue.sbatch`.
 
-**Status: it ran once, failed its check, and nothing is fly-ready.**
+**Status: one run failed its check, and the funded continuation has not flown.**
 
 - `runs/continue_2026-12-03/` ran `tank/v10/config.continue.json` at `a7547537` on `gpu-4080-401`. It stopped at iteration 240 with `check_failed`: z −1.593 against the −1.645 required (`docs/tank/traces/2026-12-04_continuation_check/run_reported.json` `run.check`). Nothing was evaluated or exported.
-- It is never resumed or resubmitted. With its defaults `continue.sbatch` exits 0 at once, and the trainer refuses `--resume`.
+- It is never resumed or resubmitted, and no new bar is applied to it. With its defaults `continue.sbatch` exits 0 at once, `tank.v10.status` reads it as `failed`, and the trainer refuses `--resume`.
 - The frozen-seat check it carried is retired, and the guard refuses `config.continue.json` for any new run directory. The file stays as the record of what flew. Why: the review, sections 2–5.
-- No continuation config ships, so there is no submit command on this page. On the bar's pool, the late league's rate gives a continuation within 3×10⁸ decisions about 15% power on the unchanged bar (review section 9). What would justify a fly is in the same section, and it needs its own review.
+- `tank/v10/config.continue_funded.json` is the funded continuation. It is `config.continue.json` as flown, with these changes:
+  - train-stream seed 0, never used before;
+  - the play check in place of the retired check;
+  - an end at 4,000 iterations or 1.2×10⁹ decisions;
+  - `max_hours` 36 per train process.
+  Its budget, plan and jobs are derived in `docs/tank/V10_CONTINUATION_RESUME.md` from `docs/tank/traces/2026-12-04_continuation_resume/budget.json`.
+
+**Submit.** Three 48-hour jobs on one run directory, `runs/continue_funded1`, which must be a real directory and not a symlink. Each job's train process stops itself at 36 hours. The other 12 hours hold a look in flight, the final look and the bar: three jobs either way, and the reserve covers that work at 3.4 times the measured time (resume doc section 4).
+
+Job 1 names the config:
+
+```bash
+cd ~/tank && mkdir -p runs/slurm && CONFIG=tank/v10/config.continue_funded.json CONT=runs/continue_funded1 sbatch tank/v10/continue.sbatch
+```
+
+Job 2 and every job after it, once the previous job has ended:
+
+```bash
+cd ~/tank && mkdir -p runs/slurm && CONT=runs/continue_funded1 sbatch tank/v10/continue.sbatch
+```
+
+To queue a job behind the running one, add `--dependency=afterany:<job id>` after `sbatch`. A job that starts after the run has ended reads `done` or `failed` and exits 0. A slower node needs a fourth job, which is the same job-2 line.
+
+**What every job reads first.** Before preflight it runs:
+
+```bash
+python3 -m tank.v10.status --run runs/continue_funded1
+```
+
+The job writes that reading to `runs/continue_funded1/status.json`, before training and again after it. Run by hand, the same command reads the run without a GPU and writes nothing. It names one phase:
+
+| Phase | What the job does |
+|---|---|
+| `new` | Write the run-local config with the bench's workers, preflight, then train from `init_from`: a weights-only load of `a9759ab1…` and the league critic |
+| `train` | Preflight, then `train.py --resume` from the run's own `ckpt.pt`: weights, optimizers, league, the three RNGs, counts, and the play check. A look in flight continues from the rows on disk, and a finished look is not played again |
+| `evaluate` | The final look passed on `latest.bin`: the bar and the field reading, then the export only if the bar passes |
+| `done` | Print the merged bar and field reading and exit 0 |
+| `failed` | The check stopped or failed the run: exit 0, with nothing evaluated or exported |
+| `refused` | Exit 1 with the problems, before preflight |
+
+The full list of what `status` checks is in section 6 of the resume doc, and the meaning of each log ending is in its section 7.
 
 **What flew** (the record):
 
@@ -308,20 +354,25 @@ Paradigm section 11, and the 4 Dec review `docs/tank/V10_CONTINUATION_CHECK.md`.
 - **Learning.** Entropy 0.002, actor lr 1e-4 (adaptive within 1e-5 to 2.5e-4), critic lr 2.5e-4, all below 3e-4. Seed 3 of the train stream. At most 3×10⁸ decisions and 36 hours of training.
 - **Check (retired).** 40 critic-only iterations set the baseline of the frozen seat's utility, and at iteration 240 the mean over iterations 141–240 had to be below it by 1.645 se.
 
-**What a future continuation carries** (review sections 6 and 7). This applies only after a review ships a config.
+**What the funded continuation carries** (review sections 6 and 7, resume doc section 3).
 
-- **Play check.** A `play_check` plan, fixed in the config before the run and required by `guard.check_continuation`. The documented plan is in section 6.6 of the review:
-  - looks at 240, 480 and 720 and at the end of the run;
+- **The same start, tables and learning as what flew**, on train-stream seed 0.
+- **Play check.** A `play_check` plan, fixed in the config before the run and required by `guard.check_continuation`. Readings, seeds, z 1.645 and harm z 2.576 are those of section 6.6 of the review. Only the looks moved, to cover 4,000 iterations:
+  - looks at 240, 1000, 2000 and 3000, with futility from 2000, and the final look at the end;
   - head to head on dev 15000–15999;
   - the calibration pool on dev 16000–16399.
+
+  Interim looks can only stop the run; only the final look can pass it. On resume, the plan and the run's end (`run.iterations`, `run.max_decisions`) cannot change, with or without `--accept-change`.
 - **Files.** Each look writes:
   - `weights/look_<iteration>.bin`;
   - the rows and `look_<iteration>.json` in `check/`;
   - a `look iteration …` line in `train.log`;
   - an entry in `run.json` `play_check.looks`, with both readings, the decision, the reason, and `frozen_seat_diagnostic` (`"decides": false`).
+
+  `run.json` `jobs` records each job's Slurm id, host, start iteration and module hashes.
 - **Decisions.**
   - `play_check.status` `stopped` or `failed`: `check_failed`, nothing is evaluated or exported, and the run is never resumed.
-  - `running` after the job: the train step hit `max_hours` before the run's end. Submit the same file again; it resumes training and any look in progress.
+  - `running` after a job: the train process hit `max_hours` before the run's end. Submit the job-2 line; it resumes training and any look in flight.
   - `passed`: the job checks that `latest.bin` is the final look's weights, then writes:
     - `val_vs_league.json`: the bar, six 200-seed chunks merged;
     - `field_vs_league.json`: the same seeds with every opponent `a9759ab1…`;
@@ -331,18 +382,20 @@ Paradigm section 11, and the 4 Dec review `docs/tank/V10_CONTINUATION_CHECK.md`.
 
 Before `deps.sh` the job exits on:
 - a missing gate or bench;
+- a `CONT` whose `run.json` says `check_failed` (exit 0);
+- a `CONT` without a checkpoint when no `CONFIG` is given, or one with a checkpoint but no `config.json`;
 - start or reference weights with the wrong sha256, or that are symlinks;
 - a run directory inside `runs/main1`;
-- a `CONT` whose `run.json` says `check_failed`.
+- a `CONT` that another job holds (`flock` on `CONT/job.lock`).
 
 At start the trainer also refuses:
 - a critic checkpoint whose saved actor is not `a9759ab1…`;
 - any symlink among the run directory, its `weights/` and their parent, or among the source files and their directories. If `~/tank/runs` is a symlink on the host, use `CONT=` and a real directory.
 
 **Overrides.**
-- `CONT=<new dir>` writes elsewhere.
+- `CONT=<dir>` names the run. A new run uses a new directory.
 - `EVAL=0` stops after training.
-- `CONFIG=<file>` picks another config. It must pass `guard.check_continuation`:
+- `CONFIG=<file>` names job 1's config. On a resume it may be left out; if it is given, it must equal the run's `config.json` apart from `rollout.workers`. It must pass `guard.check_continuation`:
   - every lr in (0, 3e-4);
   - a frozen share only with `init_from`;
   - a critic warm-up of at least one iteration;
