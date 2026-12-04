@@ -18,6 +18,10 @@ distillation term from a frozen cash-nn v1 teacher (`teacher`, normally the
 full24h `best.pt`) on tables dealt at the teacher's 100/200 level.
 `rnn-smoke` is its CPU-sized shape check. Every field below the `paradigm`
 marker defaults to the v1 behavior, so `full24h` and `smoke` are unchanged.
+
+`rnn-trace-ft` is the offline fine-tune of a cash-rnn checkpoint on official
+match traces (`trace_ft.py`, `docs/poker/DESIGN_cash_rnn_trace_ft.md`). Only
+its `TRACE_FT_FIELDS` are used; the rest comes from the init checkpoint.
 """
 
 from __future__ import annotations
@@ -156,6 +160,15 @@ class TrainConfig:
     teacher_value_end: float = 0.0
     teacher_value_until: float = 1.0
 
+    # offline fine-tune on official traces (trace_ft.py, rnn-trace-ft only)
+    trace_updates: int = 0  # PPO passes over the training jobs' own decisions
+    trace_val_fraction: float = 0.25  # share of jobs held out for selection and the KL stop
+    trace_max_kl: float = 0.02  # stop once mean KL(pi || behavior) on held-out decisions passes this
+    trace_critic_warmup: int = 8  # value-head-only passes before any policy step
+    trace_critic_lr: float = 1e-4
+    trace_ratio_cap: float = 2.0  # importance ratios in the held-out gain estimate are capped here
+    trace_lcb_z: float = 1.645  # best.pt needs a held-out gain whose lower bound beats the init's 0
+
     def resolved_actors(self) -> int:
         return self.actors if self.actors > 0 else default_actors()
 
@@ -281,6 +294,43 @@ PRESETS["rnn-smoke"] = replace(
     eval_parallel_hands=32,
     fold_abort_after=0,
     teacher_sha256="",
+)
+PRESETS["rnn-trace-ft"] = replace(
+    PRESETS["rnn-distill"],
+    preset="rnn-trace-ft",
+    budget_hours=1.0,
+    final_eval_reserve_minutes=0.0,
+    minibatch=4096,
+    epochs=2,
+    lr=3e-5,
+    lr_final=1e-5,
+    warmup_fraction=0.05,
+    clip=0.1,
+    entropy_start=0.002,
+    entropy_end=0.002,
+    magnet_start=0.05,
+    magnet_end=0.05,
+    fold_abort_share=0.0,
+    teacher_sha256="",
+    teacher_opponents=0.0,
+    teacher_share_start=0.0,
+    teacher_share_end=0.0,
+    distill_start=0.0,
+    distill_end=0.0,
+    teacher_value_start=0.0,
+    teacher_value_end=0.0,
+    trace_updates=40,
+)
+# The fields trace_ft.py takes from rnn-trace-ft (and the command line). Everything else,
+# including the encoder, the action set, the rewards, and the model shape, comes from the
+# init checkpoint's own config, so the fine-tuned net exports through the same export_rnn path.
+TRACE_FT_FIELDS = (
+    "preset", "seed", "device", "amp", "minibatch", "epochs", "lr", "lr_final", "warmup_fraction", "weight_decay",
+    "clip", "dual_clip", "value_coef", "huber_delta", "entropy_start", "entropy_end", "magnet_start", "magnet_end",
+    "max_grad_norm", "teacher", "teacher_sha256", "teacher_opponents", "teacher_share_start", "teacher_share_end",
+    "distill_start", "distill_end", "teacher_value_start", "teacher_value_end", "fold_abort_share",
+    "trace_updates", "trace_val_fraction", "trace_max_kl", "trace_critic_warmup", "trace_critic_lr",
+    "trace_ratio_cap", "trace_lcb_z",
 )
 
 

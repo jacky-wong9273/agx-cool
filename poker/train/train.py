@@ -659,6 +659,9 @@ def build_config(args: argparse.Namespace) -> TrainConfig:
         cfg = TrainConfig.from_dict(saved)
     else:
         cfg = preset(args.preset)
+    if cfg.preset == "rnn-trace-ft":
+        raise SystemExit("rnn-trace-ft fine-tunes a cash-rnn checkpoint on official traces, not self-play from "
+                         "random weights: use python -m poker.train.trace_ft")
     overrides = {
         "device": args.device,
         "actors": args.actors,
