@@ -2,7 +2,28 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
-### 2026-12-03 (latest) — the frozen-seat continuation is implemented from the second-pass research (code and tests; not flown, not submitted, not tipped)
+### 2026-12-04 (latest) — the continuation's in-run check reviewed: applied correctly, misspecified and underpowered, replaced by a pre-registered play check on the training path (research, code and tests; not flown, not submitted, not tipped)
+
+- **Why:** `runs/continue_2026-12-03` stopped at iteration 240 on its frozen-seat check, z −1.593 against −1.645 (`traces/2026-12-04_continuation_check/run_reported.json` `run.check`). Jacky asked for a review, and for a play check that is a first-class, pre-registered part of training. The review is `V10_CONTINUATION_CHECK.md`. Its research, `traces/2026-12-04_continuation_check/`, was committed first (`56f63a3`).
+- **Findings:**
+  - **Applied correctly.** Recomputing the run's record gives the same diff and z, and the run stopped as designed.
+  - **Misspecified.** About 99% of the frozen seat's lead at the start is boost against the learners' random loadouts: −0.336 in `u`, z −15 (`measure.json` `E1_contrasts.loadout_boost`). Switching the learners to argmax with the same weights moves the statistic −0.037, the size of the failed run's −0.038 (`sampling_off`). 76% of se² came from the in-run baseline.
+  - **Underpowered.** At the late league's rate the check had about 7% power (`design.json` `old_check_power_at_the_late_league_rate`).
+  - **The near miss is no evidence of a gain.** On 2,000 independent dev tables the window sits at the start's own value (−0.006, z −0.28), and the baseline read +1.25 se high. This is not applied to the failed run, which stays failed and is not resumed or exported.
+- **What changed:**
+  - **Check.** `playcheck.py` plays the weights as exported (boost, argmax) against the start, paired on dev seeds. Head to head is the primary reading and the calibration pool the harm guard. Interim looks only stop (harm at 2.576 se, unclean matches, futility at 720); only the final look passes (head-to-head `ub` < 0, pool `lb` ≤ 0, clean). False passes stay at or below 5%.
+  - **Training path.** `train.py` runs the check at the plan's looks and at the end, and resumes inside a look. `guard.py` requires it for any run from trained weights and refuses the retired `continuation.check`. `continue.sbatch` evaluates only the final look's weights.
+  - **Fine-tune path.** `finetune.py` keeps one candidate and reads it with the same check; the best-of-three screen is retired. Argmax traces stay unidentified, so the check sits where the policy can move.
+  - **The plan** (review section 6.6). Head to head on dev 15000–15999: 81% power at the late league's head-to-head rate over 960 updates, and 75% for the whole plan. Pool on dev 16000–16399. Fine-tune: dev 17000–17599 and 18000–18399.
+  - **Docs.** Paradigm 11.4 is marked superseded. The FLY page and the v10 README say no continuation is fly-ready.
+  - **Not edited:** `config.continue.json`, which is kept and refused; `runs/continue_2026-12-03`; `tank/runscript.js`; `SPLIT_LOCK.json`; the seat bars; the lr cap; the tip bar; model initialisation. No Slurm or GPU job was started and nothing was tipped or posted.
+- **No fly.** On the bar's pool the late league's rate gives a continuation within 3×10⁸ decisions about 15% power on the unchanged bar. 80% power needs about 3,900 late-league iterations (`design.json` `revised_check_and_bar.bar`). No new continuation config or sbatch default is shipped.
+- **Tests:**
+  - `python3 -m unittest discover -s tank/v10/tests -t .`: 220 passed, 210 before plus 8 in the new `test_playcheck.py` and 2 more in `test_continue.py`;
+  - `python3 -m tank.v10.splits --check`: consistent.
+- **Next:** a review of either a continuation budget long enough for the bar to see the late rate, or a lever that changes what the simulator trains against (`V10_CONTINUATION_CHECK.md` section 9). Jacky decides.
+
+### 2026-12-03 — the frozen-seat continuation is implemented from the second-pass research (code and tests; not flown, not submitted, not tipped)
 
 - **Why:** the research entry below, committed first (`8c11ca8`), supports one implementation: the continuation of paradigm section 11. It supports no knob change and no terrain lever, so neither was built.
 - **What changed** (paradigm section 13 has the full list):
