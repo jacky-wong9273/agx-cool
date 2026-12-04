@@ -19,7 +19,9 @@ still ends the run. The exit summary reports both: ``seconds`` and ``job_wall_s`
 Files in the run directory: ``train.log`` (first line names the version; then one line per
 100 rounds up to round 1,000 and one per 1,000 rounds after, a round being one match),
 ``log.jsonl`` (one object per iteration), ``run.json`` (what was run, and how many decisions
-the weights have been trained on), ``ckpt.pt`` and ``weights/*.bin``.
+the weights have been trained on; ``jobs`` lists each process that trained it, with its Slurm
+job, host, first iteration and the sha256 of the tank/v10 modules), ``ckpt.pt`` and
+``weights/*.bin``.
 
 A config with ``init_from`` starts from exported weights instead of a random actor
 (``guard.check_continuation``): the actor blob and, unless ``critic`` is ``"fresh"``, the
@@ -176,6 +178,13 @@ def blob_sha(actor: Actor) -> str:
     return hashlib.sha256(actor.blob().tobytes()).hexdigest()
 
 
+def write_blob(actor: Actor, path: str) -> None:
+    """The actor's weights to ``path`` through a rename: a job killed while writing leaves the previous file whole."""
+    tmp = path + ".tmp"
+    actor.blob().tofile(tmp)
+    os.replace(tmp, path)
+
+
 def cpu_byte_rng(state: torch.Tensor) -> torch.Tensor:
     """Contiguous CPU ``torch.ByteTensor`` of the same bytes, for ``torch.set_rng_state``.
 
@@ -212,6 +221,7 @@ class Trainer:
             torch.set_num_threads(cfg["torch_threads"])
         changes: list[dict] = []
         initialization = None
+        old: dict = {}
         if resume:
             new = guard.check_resume(cfg, run_dir, nw, accept_change)
             with open(os.path.join(run_dir, "run.json")) as f:
@@ -258,14 +268,18 @@ class Trainer:
         self.seconds = 0.0  # total trained step time; max_hours does not read this
         self.logged_round = 0
         self.window: list[dict] = []
+        self.evicted: list[str] = []  # snapshot files deleted at the next save, once no checkpoint lists them
         if resume:
             self.load()
         self.pool = Pool(nw, cfg["match"])
         self.workers = nw
+        job = {"slurm_job_id": os.environ.get("SLURM_JOB_ID"), "host": platform.node(),
+               "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "from_iteration": self.iteration,
+               "code_sha256": guard.code_files()}  # fmt: skip
         self.meta = {
             "version": VERSION, "stage": cfg["stage"], "config": cfg, "host": host_info(device), "workers": nw,
-            **guard.hashes(cfg), "admitted": admitted, "changes": changes, "actor_parameters": count(self.actor),
-            "critic_parameters": count(self.critic),
+            **guard.hashes(cfg), "admitted": admitted, "changes": changes, "jobs": old.get("jobs", []) + [job],
+            "actor_parameters": count(self.actor), "critic_parameters": count(self.critic),
             "initialization": initialization or "random (seed %d); no weights from any earlier model" % seed,
         }  # fmt: skip
         if not resume or not os.path.exists(os.path.join(run_dir, "train.log")):
@@ -323,7 +337,7 @@ class Trainer:
         """Play the weights of this iteration against the start (``playcheck.look``) and record the decision."""
         plan, it = self.plan, self.iteration
         path = self.weights_path(f"look_{it:06d}")
-        self.actor.blob().tofile(path)
+        write_blob(self.actor, path)
         fut = plan.get("futility_from")
         futility = not final and fut is not None and it >= fut
         rec = playcheck.look(plan, playcheck.arm(self.frozen, name="start"), playcheck.arm(path, name="run"),
@@ -355,7 +369,7 @@ class Trainer:
             ck["continuation"] = {"frozen": self.frozen_log, "play_check": self.check}
         torch.save(ck, tmp)
         os.replace(tmp, os.path.join(self.run_dir, "ckpt.pt"))
-        self.actor.blob().tofile(self.weights_path("latest"))
+        write_blob(self.actor, self.weights_path("latest"))
         extra = {"play_check": self.check, "check_failed": self.check_failed()} if self.frozen else {}
         tmp = os.path.join(self.run_dir, "run.json.tmp")
         with open(tmp, "w") as f:
@@ -364,6 +378,10 @@ class Trainer:
                        "latest_weights_sha256": file_sha(self.weights_path("latest")), **extra}, f, indent=1)  # fmt: skip
             f.write("\n")
         os.replace(tmp, os.path.join(self.run_dir, "run.json"))
+        for path in self.evicted:
+            if os.path.exists(path):
+                os.remove(path)
+        self.evicted = []
 
     def load(self) -> None:
         ck = torch.load(os.path.join(self.run_dir, "ckpt.pt"), map_location=self.device, weights_only=False)
@@ -373,7 +391,10 @@ class Trainer:
         self.critic.load_state_dict(ck["critic"])
         self.opt_a.load_state_dict(ck["opt_a"])
         self.opt_c.load_state_dict(ck["opt_c"])
-        self.league.load_state(ck["league"])
+        # a snapshot is weights/<key>.bin of this run; the saved path is spelled as the job that took it named the run
+        # directory, and load_state drops a path that does not exist, so read each one from this directory
+        league = {**ck["league"], "snapshots": [{**s, "path": self.weights_path(s["key"])} for s in ck["league"]["snapshots"]]}
+        self.league.load_state(league)
         self.iteration, self.decisions, self.matches = ck["iteration"], ck["decisions"], ck["matches"]
         self.seconds, self.logged_round = ck["seconds"], ck["logged_round"]
         self.rng.setstate(ck["rng"])
@@ -500,9 +521,8 @@ class Trainer:
         if self.iteration > self.warmup and self.iteration % lg.get("snapshot_every", 10) == 0:
             key = f"snap_{self.iteration:06d}"
             shutil.copyfile(current, self.weights_path(key))
-            for old in self.league.add_snapshot(key, self.weights_path(key), self.iteration):
-                if os.path.exists(old):
-                    os.remove(old)
+            # a job killed before the next save resumes from a checkpoint that still lists these
+            self.evicted += self.league.add_snapshot(key, self.weights_path(key), self.iteration)
         os.remove(current)
         frozen = summary.pop("frozen_seat", None)
         row = {
@@ -569,8 +589,13 @@ def run(cfg: dict, run_dir: str, device: torch.device, workers: int | None = Non
         if not quiet:
             print(json.dumps({"look": rec["iteration"], "final": final, "decision": rec["decision"], "reason": rec["reason"]}), flush=True)
 
+    def at_end() -> bool:
+        # the end of the run is the config's iterations or the decision cap, not --iterations or max_hours;
+        # a look that falls there is the final one (the cap can stop the run at an interim look's iteration)
+        return tr.iteration >= lim["iterations"] or tr.decisions >= cap
+
     try:
-        if tr.look_due(final=False):
+        if not at_end() and tr.look_due(final=False):
             look(final=False)
         while tr.iteration < total and not tr.check_failed():
             # This process only. Restored tr.seconds is the total trained time
@@ -582,12 +607,11 @@ def run(cfg: dict, run_dir: str, device: torch.device, workers: int | None = Non
                 keys = ("iteration", "decisions", "matches", "decisions_per_s", "kl", "ent", "value_explained", "utility_by_table",
                         "logp_js_torch_max_abs", "phase", "frozen_utility")  # fmt: skip
                 print(json.dumps({k: row[k] for k in keys if k in row}), flush=True)
-            if tr.look_due(final=False):
+            if not at_end() and tr.look_due(final=False):
                 look(final=False)
             elif tr.iteration % lim.get("checkpoint_every", 10) == 0:
                 tr.save()
-        # the end of the run is the config's iterations or the decision cap, not --iterations or max_hours
-        if (tr.iteration >= lim["iterations"] or tr.decisions >= cap) and tr.look_due(final=True):
+        if at_end() and tr.look_due(final=True):
             look(final=True)
         tr.save()
     finally:

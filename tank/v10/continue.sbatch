@@ -7,37 +7,40 @@
 # Site format is locked (Jacky 2026-11-02, gpu2gate1). Do not change the
 # partition or the conda lines. docs/TRAINING_SBATCH.md.
 #
-#   cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/continue.sbatch
+# Job 1 names the config and a new run directory; every later job names only the directory:
+#   cd ~/tank && mkdir -p runs/slurm && CONFIG=tank/v10/config.continue_funded.json CONT=runs/continue_funded1 sbatch tank/v10/continue.sbatch
+#   cd ~/tank && mkdir -p runs/slurm && CONT=runs/continue_funded1 sbatch tank/v10/continue.sbatch
 #
-# docs/tank/V10_FINETUNE_PARADIGM.md section 11 and docs/tank/V10_CONTINUATION_CHECK.md;
-# commands and readings in docs/tank/FLY_v10_official_finetune.md. With its
-# defaults (CONT runs/continue_2026-12-03, whose check failed) it exits 0 at once.
-# No continuation config is fly-ready: V10_CONTINUATION_CHECK.md section 9.
+# docs/tank/V10_CONTINUATION_RESUME.md (the funded run, its jobs and what each job reads),
+# docs/tank/V10_CONTINUATION_CHECK.md (the play check), docs/tank/FLY_v10_official_finetune.md.
+# With its defaults (CONT runs/continue_2026-12-03, whose check failed) it exits 0 at once.
 #
-# Before deps.sh, it exits on missing Stage 1 gates or bench, on start weights or a
-# league reference whose sha256 is not the expected one, and on a run directory
-# that is the source run. The start weights and the critic checkpoint are read,
-# never written; the trainer copies the frozen weights into the run directory.
+# Before deps.sh, it exits on missing Stage 1 gates or bench, on a CONT whose run.json says
+# check_failed (exit 0), on a new CONT without CONFIG, on start weights or a league reference
+# whose sha256 is not the expected one, on a run directory that is the source run, and on a
+# CONT another job holds (flock CONT/job.lock). The start weights and the critic checkpoint are
+# read, never written; the trainer copies the frozen weights into the run directory.
 #
 # Then:
-#   1. rollout.workers from runs/bench.json into a run-local copy of CONFIG.
-#      A checkpoint already in CONT keeps the config it started with.
-#   2. preflight with the capacity gate and the learning gate
-#   3. train, --resume when a checkpoint is there. The config caps it at 3e8
-#      decisions and 36 hours of this train process, which leaves the rest of
-#      the 48 hours for step 4. The run reads itself with its play_check
-#      (tank/v10/playcheck.py, docs/tank/V10_CONTINUATION_CHECK.md) at each
-#      look and at its end; a look that stops it or a final look that fails
-#      writes check_failed to run.json, and the job exits 0 with nothing
-#      evaluated or exported. A failed run is never resumed. The frozen-seat
-#      check of config.continue.json is retired, so the guard refuses that
-#      config for any new CONT.
-#   4. when EVAL=1 (the default) and the check passed: the tip bar, unchanged
-#      (1200 validation seeds against the league weights, calibration pool), and
-#      the same seeds with every opponent the league actor (--field). Each is six
-#      resumable 200-seed chunks and a merge, so submitting this file again
-#      continues them. The export is written only when the bar passes (ub < 0 and
-#      no errors, faults or forfeits). Nothing is tipped.
+#   1. python3 -m tank.v10.status reads CONT (and CONFIG, if given) and writes CONT/status.json:
+#      new, train, evaluate, done, failed (exit 0) or refused (exit 1). tank/v10/status.py.
+#   2. new: rollout.workers from runs/bench.json into the run-local CONT/config.json. A run with
+#      a checkpoint keeps the config it started with; CONFIG must then match it or be left unset.
+#   3. new or train: preflight with the capacity gate and the learning gate, then train,
+#      --resume when a checkpoint is there. Each train process stops itself after 36 hours
+#      (run.max_hours, this process only), which leaves the rest of the 48 hours for a look in
+#      flight, the final look and step 5. The run reads itself with its play_check
+#      (tank/v10/playcheck.py) at each look and at its end; a look that stops it or a final look
+#      that fails writes check_failed to run.json, and the job exits 0 with nothing evaluated or
+#      exported. A failed run is never resumed. A run the train step did not finish (status
+#      train after it) exits 0: submit the job-2 line again. Evaluate and done skip this step.
+#   4. status again, into CONT/status.json.
+#   5. when EVAL=1 (the default) and the check passed: the tip bar, unchanged (1200 validation
+#      seeds against the league weights, calibration pool), and the same seeds with every
+#      opponent the league actor (--field). Each is six resumable 200-seed chunks and a merge,
+#      so submitting this file again continues them. The export is written only when the bar
+#      passes (ub < 0 and no errors, faults or forfeits). Nothing is tipped. A run whose bar
+#      and field reading are already merged (phase done) prints them and exits 0.
 #
 # Tell the system the resources you need. This farm accepts --cpus-per-task=4.
 # rollout.workers stays within SLURM_CPUS_PER_TASK.
@@ -61,7 +64,7 @@ export PYTHONUNBUFFERED=1
 BENCH="${BENCH:-runs/bench.json}"
 CAPACITY="${CAPACITY:-runs/capacity}"
 PROBE="${PROBE:-runs/probe1}"
-CONFIG="${CONFIG:-tank/v10/config.continue.json}"
+CONFIG="${CONFIG:-}"
 CONT="${CONT:-runs/continue_2026-12-03}"
 REF="${REF:-runs/main1/weights/latest.bin}"
 LEAGUE_SHA=a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4
@@ -69,7 +72,7 @@ CPUS="${SLURM_CPUS_PER_TASK}"
 EVAL="${EVAL:-1}"
 
 python3 -c 'from tank.v10 import VERSION; print("======== VERSION %s continuation ========" % VERSION)'
-echo "config=$CONFIG cont=$CONT ref=$REF eval=$EVAL cpus=$CPUS host=$(hostname) date=$(date -Is) job=${SLURM_JOB_ID:-local}"
+echo "config=${CONFIG:-(the run's own)} cont=$CONT ref=$REF eval=$EVAL cpus=$CPUS host=$(hostname) date=$(date -Is) job=${SLURM_JOB_ID:-local}"
 
 python3 -m tank.v10.job require-gate --file "$PROBE/gate_learning.json" --name stage1_learning
 python3 -m tank.v10.job require-gate --file "$CAPACITY/probe.json" --name stage1_capacity
@@ -78,13 +81,31 @@ if [[ ! -f "$BENCH" ]]; then
   exit 1
 fi
 
+if [[ -f "$CONT/run.json" && "$(python3 -c 'import json,sys; print(bool(json.load(open(sys.argv[1])).get("check_failed")))' "$CONT/run.json")" == "True" ]]; then
+  echo "$CONT: the in-run check failed (run.json check_failed). Not resumed, not evaluated, not exported."
+  exit 0
+fi
+
 sha() { python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$1"; }
 field() { python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))
 for k in sys.argv[2].split("."): d=d[k]
 print(d)' "$1" "$2"; }
 
-START="$(field "$CONFIG" init_from.weights)"
-EXPECT="$(field "$CONFIG" init_from.weights_sha256)"
+if [[ -f "$CONT/ckpt.pt" ]]; then
+  RUNCFG="$CONT/config.json"
+  if [[ ! -f "$RUNCFG" ]]; then
+    echo "$CONT has a checkpoint but no config.json: a run resumes with the config it started with" >&2
+    exit 1
+  fi
+  echo "checkpoint in $CONT: job 2 or later, with its run-local config"
+elif [[ -n "$CONFIG" ]]; then
+  RUNCFG="$CONFIG"
+else
+  echo "$CONT has no checkpoint: job 1 names CONFIG (docs/tank/V10_CONTINUATION_RESUME.md section 7)" >&2
+  exit 1
+fi
+START="$(field "$RUNCFG" init_from.weights)"
+EXPECT="$(field "$RUNCFG" init_from.weights_sha256)"
 for f in "$START" "$REF"; do
   if [[ ! -f "$f" || -L "$f" ]]; then
     echo "missing, or a symlink: $f" >&2
@@ -92,7 +113,7 @@ for f in "$START" "$REF"; do
   fi
 done
 if [[ "$(sha "$START")" != "$EXPECT" ]]; then
-  echo "$START is not $EXPECT ($CONFIG init_from.weights_sha256)" >&2
+  echo "$START is not $EXPECT ($RUNCFG init_from.weights_sha256)" >&2
   exit 1
 fi
 if [[ "$(sha "$REF")" != "$LEAGUE_SHA" ]]; then
@@ -105,31 +126,48 @@ if [[ "$(realpath "$CONT")" == "$SRC" || "$(realpath "$CONT")" == "$SRC"/* ]]; t
   echo "$CONT is inside the source run $SRC: a continuation writes a new directory" >&2
   exit 1
 fi
-if [[ -f "$CONT/run.json" && "$(python3 -c 'import json,sys; print(bool(json.load(open(sys.argv[1])).get("check_failed")))' "$CONT/run.json")" == "True" ]]; then
-  echo "$CONT: the in-run check failed (run.json check). Not resumed, not evaluated, not exported."
-  exit 0
+
+# one job at a time on a run directory; the lock goes with this job's processes
+if command -v flock >/dev/null 2>&1; then
+  exec 9>>"$CONT/job.lock"
+  if ! flock -n 9; then
+    echo "$CONT is held by another job (flock $CONT/job.lock). Submit the next job after that one ends" >&2
+    exit 1
+  fi
+else
+  echo "flock not found: make sure no other job uses $CONT"
 fi
 
 nvidia-smi -L || true
 # Install into this conda base only what is missing or wrong, then re-check.
 . tank/v10/deps.sh
 
-if [[ -f "$CONT/ckpt.pt" && -f "$CONT/config.json" ]]; then
-  echo "checkpoint in $CONT: keeping its run-local config and workers"
-else
+python3 -m tank.v10.status --run "$CONT" ${CONFIG:+--config "$CONFIG"} --out "$CONT/status.json"
+PHASE="$(field "$CONT/status.json" phase)"
+if [[ "$PHASE" == "failed" ]]; then
+  echo "$CONT: the play check ended the run. Not resumed, not evaluated, not exported."
+  exit 0
+fi
+
+if [[ "$PHASE" == "new" ]]; then
   python3 -m tank.v10.job apply-workers --bench "$BENCH" --config "$CONFIG" --out "$CONT/config.json" --cpus "$CPUS"
 fi
 WORKERS="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["rollout"]["workers"])' "$CONT/config.json")"
 echo "rollout.workers=$WORKERS"
 
-python3 -m tank.v10.preflight --config "$CONT/config.json" --run "$CONT" \
-  --bench "$BENCH" --gate "$CAPACITY/probe.json" --gate "$PROBE/gate_learning.json"
-
-if [[ -f "$CONT/ckpt.pt" ]]; then
-  echo "resuming the continuation in $CONT"
-  python3 -m tank.v10.train --config "$CONT/config.json" --run "$CONT" --resume
+if [[ "$PHASE" == "new" || "$PHASE" == "train" ]]; then
+  python3 -m tank.v10.preflight --config "$CONT/config.json" --run "$CONT" \
+    --bench "$BENCH" --gate "$CAPACITY/probe.json" --gate "$PROBE/gate_learning.json"
+  if [[ -f "$CONT/ckpt.pt" ]]; then
+    echo "resuming the continuation in $CONT"
+    python3 -m tank.v10.train --config "$CONT/config.json" --run "$CONT" --resume
+  else
+    python3 -m tank.v10.train --config "$CONT/config.json" --run "$CONT"
+  fi
+  python3 -m tank.v10.status --run "$CONT" --out "$CONT/status.json"
+  PHASE="$(field "$CONT/status.json" phase)"
 else
-  python3 -m tank.v10.train --config "$CONT/config.json" --run "$CONT"
+  echo "phase $PHASE: training is done, the final look passed"
 fi
 
 CHECK="$(python3 -c 'import hashlib,json,os,sys
@@ -143,12 +181,18 @@ latest = os.path.join(os.path.dirname(sys.argv[1]), "weights", "latest.bin")
 same = final["final"] and hashlib.sha256(open(latest, "rb").read()).hexdigest() == final["weights_sha256"]
 print("passed" if same else "latest.bin is not the weights of the final look")' "$CONT/run.json")"
 echo "in-run check: $CHECK"
-if [[ "$CHECK" == "running" ]]; then
-  echo "the run has not reached its end (max_hours): submit this file again to resume it and its looks"
+if [[ "$CHECK" == "running" || "$PHASE" == "train" ]]; then
+  echo "the run has not reached its end (max_hours): submit again to resume it and its looks:"
+  echo "  cd ~/tank && mkdir -p runs/slurm && CONT=$CONT sbatch tank/v10/continue.sbatch"
   exit 0
 fi
 if [[ "$CHECK" != "passed" ]]; then
   echo "the play check did not pass: nothing is evaluated or exported. run.json play_check and $CONT/check hold the looks."
+  exit 0
+fi
+if [[ "$PHASE" == "done" ]]; then
+  echo "phase done: the bar and the field reading are merged, nothing is played again:"
+  python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["bar"]))' "$CONT/status.json"
   exit 0
 fi
 
@@ -181,3 +225,4 @@ if [[ "$BAR" == "passed" ]]; then
 else
   echo "no export: the candidate is not shown better than the league weights"
 fi
+python3 -m tank.v10.status --run "$CONT" --out "$CONT/status.json"

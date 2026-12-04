@@ -275,6 +275,7 @@ The frozen-seat statistic stays in `log.jsonl` and in each look's record, as `fr
 - **What would justify a fly**, each needing its own review:
   1. A decision to fund a continuation long enough for the bar to see the late rate, about 4,000 iterations or more. That is several 48-hour jobs resuming one run directory, with this plan's looks spread over it. This is a budget decision, not a statistical one.
   2. A lever that changes what the simulator trains against, with evidence that it moves the pool reading (paradigm 11.4). The knob and terrain levers stay closed (paradigm sections 10 and 12); nothing here overturns them.
+- **Since this review.** Jacky funded the first option. `docs/tank/V10_CONTINUATION_RESUME.md` fixes its budget (4,000 iterations, 80.3% bar power at the late pool rate), this plan's looks spread over the longer run, and its 48-hour jobs. It ships `tank/v10/config.continue_funded.json`. The tip bar, the play check's z and harm z, and its rules are unchanged.
 
 ## 10. What changed, and what did not
 

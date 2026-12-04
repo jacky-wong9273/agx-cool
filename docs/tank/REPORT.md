@@ -2,7 +2,44 @@
 
 Per-competition shipping + evidence log. **Do not** mix the other game into this file.
 
-### 2026-12-04 (latest) — the continuation's in-run check reviewed: applied correctly, misspecified and underpowered, replaced by a pre-registered play check on the training path (research, code and tests; not flown, not submitted, not tipped)
+### 2026-12-04 (latest) — the funded continuation: budget, plan and a resume across 48-hour jobs (code, tests and docs; not flown, not submitted, not tipped)
+
+- **Why:** Jacky funded a continuation of about 3,900 iterations, for about 80% power on the unchanged tip bar (`V10_CONTINUATION_CHECK.md` section 9, first option). A run that long needs several 48-hour jobs resuming one run directory, so the resume was built and tested before any fly. The record is `V10_CONTINUATION_RESUME.md`, and its numbers are in `traces/2026-12-04_continuation_resume/budget.json`.
+- **Budget:**
+  - 4,000 iterations: 40 critic-only, then 3,960 actor updates. That gives 80.3% bar power at the late league's pool rate.
+  - About 84 hours of training and 1.09×10⁹ decisions at the failed run's 75.83 s and 273,562 decisions per iteration. `run.max_decisions` is 1.2×10⁹.
+  - Train-stream seed 0, which no run has used.
+- **Plan.** The play check's readings, seeds, z 1.645 and harm z 2.576 are kept. The looks are at 240, 1000, 2000 and 3000, with futility from 2000, and the final look is at the end. This was chosen from five simulated schedules. Under no change it passes 1.5%; at the late rates it passes 99.2% and exports 79.7%.
+- **Jobs:**
+  - Three 48-hour jobs. Each train process stops at 36 hours (`max_hours`, per process).
+  - The other 12 hours cover a look in flight, the final look and the 2.8-hour bar at up to 3.4 times the measured time.
+  - Two jobs would need 44.3 hours per process. That is the way job 141395 lost its evaluate.
+- **What changed:**
+  - `status.py` reads the run directory before each job and names the phase: `new`, `train`, `evaluate`, `done`, `failed` or `refused`. It checks:
+    - the configs against the run;
+    - the guard's resume and start checks;
+    - the checkpoint against `run.json`, the league snapshot files and `frozen.bin`;
+    - the play check's looks, a look in flight and the final look;
+    - the bar.
+  - `continue.sbatch`:
+    - takes the run's own config on resume, and job 1 must name `CONFIG`;
+    - holds a `flock` on the run directory;
+    - runs `status` before preflight and does only what is left.
+  - `guard.check_resume` refuses a changed `play_check` or run end, with no override.
+  - `train.py`:
+    - writes `latest.bin` and look weights atomically;
+    - deletes evicted snapshots only after the next save;
+    - reads snapshots from the run's own `weights/`;
+    - reads the final look when the decision cap lands on an interim look's iteration;
+    - records each job in `run.json` `jobs`.
+  - New: `config.continue_funded.json`.
+- **Not edited:** `runs/continue_2026-12-03`, which stays failed, is not resumed and is not exported. Also unchanged: `config.continue.json`, `playcheck.py`, the tip bar, the seat bars, the lr cap, `config.finetune.json`, `finetune.sbatch`, `tank/runscript.js` and `SPLIT_LOCK.json`. No Slurm or GPU job was started and nothing was tipped or posted.
+- **Tests:**
+  - `python3 -m unittest discover -s tank/v10/tests -t .`: 238 passed, 220 before plus 18 in the new `test_resume.py`. They cover a second job mid-run, a kill between saves, a death inside a look, a clean look that is not replayed, a failed check, a changed end or plan, the status phases and refusals, and a decision cap at a look. The multi-job runs match one uninterrupted job byte for byte.
+  - `python3 -m tank.v10.splits --check`: consistent.
+- **Next:** Jacky submits job 1 when he chooses (`FLY_v10_official_finetune.md`, last section).
+
+### 2026-12-04 — the continuation's in-run check reviewed: applied correctly, misspecified and underpowered, replaced by a pre-registered play check on the training path (research, code and tests; not flown, not submitted, not tipped)
 
 - **Why:** `runs/continue_2026-12-03` stopped at iteration 240 on its frozen-seat check, z −1.593 against −1.645 (`traces/2026-12-04_continuation_check/run_reported.json` `run.check`). Jacky asked for a review, and for a play check that is a first-class, pre-registered part of training. The review is `V10_CONTINUATION_CHECK.md`. Its research, `traces/2026-12-04_continuation_check/`, was committed first (`56f63a3`).
 - **Findings:**

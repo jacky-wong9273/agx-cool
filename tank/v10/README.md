@@ -62,13 +62,14 @@ validation evaluate and the export then run once training has returned.
 | `export.py` | single-file export and its checks; never writes a runscript |
 | `bench.py`, `mem.py` | host benchmark (`bench.json`); which critic minibatch fits the free GPU memory |
 | `job.py` | run-local `rollout.workers` from the bench's best rate, and the gate check a job exits on |
-| `deps.sh`, `deps.py` | install numpy, quickjs 1.19.4, the cu124 torch wheel and Node 20+ into conda base when missing or wrong; both sbatch files source `deps.sh` |
+| `deps.sh`, `deps.py` | install numpy, quickjs 1.19.4, the cu124 torch wheel and Node 20+ into conda base when missing or wrong; every v10 sbatch file sources `deps.sh` |
 | `probe.sbatch` | Stage 0 through the Stage 1 learning gate, one Slurm job |
 | `train.sbatch` | Stage 2, a second submit, after that gate has passed |
-| `continue.sbatch`, `config.continue.json` | the continuation from the league weights (three learning seats, one frozen), its play check, the bar and an export only on a pass. `config.continue.json` is the record of the run that failed on 3 Dec; the guard refuses it for a new run |
+| `continue.sbatch`, `config.continue.json`, `config.continue_funded.json` | the continuation from the league weights (three learning seats, one frozen), its play check, the bar and an export only on a pass. `config.continue.json` is the record of the run that failed on 3 Dec; the guard refuses it for a new run. `config.continue_funded.json` is the funded 4,000-iteration run over several 48-hour jobs (`docs/tank/V10_CONTINUATION_RESUME.md`) |
+| `status.py` | reads a continuation's run directory before each job and names what is left: `new`, `train`, `evaluate`, `done`, `failed` or `refused` |
 | `splits.py`, `SPLIT_LOCK.json` | seed streams, anchors, held-out opponents |
 | `config.smoke.json`, `config.probe.json`, `config.json` | stage `smoke`, `probe`, `main` |
-| `tests/` | 220 tests |
+| `tests/` | 238 tests |
 
 ## What stops a run that should not start
 
@@ -329,12 +330,13 @@ Holdout NLL, agreement and KL are diagnostics. The tip bar is 1200 validation se
 The league continued from the weights it ended at, with three learner seats and a frozen copy of the start at `frozen` tables (`docs/tank/V10_FINETUNE_PARADIGM.md` section 11). The fly commands are in `docs/tank/FLY_v10_official_finetune.md`.
 
 ```bash
-cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/continue.sbatch
+cd ~/tank && mkdir -p runs/slurm && CONFIG=tank/v10/config.continue_funded.json CONT=runs/continue_funded1 sbatch tank/v10/continue.sbatch
+cd ~/tank && mkdir -p runs/slurm && CONT=runs/continue_funded1 sbatch tank/v10/continue.sbatch
 ```
 
-With its defaults this exits 0 at once: `runs/continue_2026-12-03` failed its check and is never resumed, and no continuation config is fly-ready (`docs/tank/V10_CONTINUATION_CHECK.md` section 9).
+The first line is job 1 of the funded continuation. The second is every job after it. With no variables set, the sbatch exits 0 at once: `runs/continue_2026-12-03` failed its check and is never resumed.
 
-- **Start.** `config.continue.json` `init_from` names an actor blob and its sha256, the decisions it was trained on, and the critic: a checkpoint plus the sha256 of the actor saved with it, or `"fresh"`.
+- **Start.** A continuation config's `init_from` names an actor blob and its sha256, the decisions it was trained on, and the critic: a checkpoint plus the sha256 of the actor saved with it, or `"fresh"`.
   - The trainer loads the blob and that checkpoint's `critic` weights only. No optimizer, iteration, league, snapshot or RNG state is carried.
   - The run directory must be new and outside the run that holds those files. No directory or file of the run tree may be a symlink.
   - The frozen weights (the start unless `init_from.frozen` names others) are copied to `weights/frozen.bin` and checked by sha256 on every start and resume.
@@ -345,8 +347,14 @@ With its defaults this exits 0 at once: `runs/continue_2026-12-03` failed its ch
   - A stop or a failed final look writes `check_failed` to `run.json`, and the run is never resumed. A job that dies during a look plays the rest of it on resume.
   - `log.jsonl` still has `phase` and `frozen_utility` per iteration, and each look records the frozen-seat comparison as `frozen_seat_diagnostic` with `"decides": false` (`continuation.py`).
 - **Counts.** `run.json` `trained_decisions` is the start's count plus `run_decisions`. `run.max_decisions` caps `run_decisions`.
-- **Job.** `continue.sbatch` reads the same Stage 1 gates and bench as `train.sbatch`, and refuses start or reference weights with the wrong sha256 before `deps.sh`.
-  - When `play_check.status` is `passed` and `latest.bin` is the final look's weights, it runs the unchanged bar (1200 validation seeds against `a9759ab1…`, calibration pool) and the `--field` reading, each in six resumable chunks. A run cut by `max_hours` before its end is resubmitted.
+- **Jobs.** One run spans several 48-hour jobs (`docs/tank/V10_CONTINUATION_RESUME.md`).
+  - `run.max_hours` ends each train process on that process's own clock.
+  - `ckpt.pt` holds the actor, the critic, both optimizers, the league, the three RNGs, the counts and the play check. `--resume` restores all of it.
+  - The run's end (`run.iterations`, `run.max_decisions`) and its `play_check` cannot change on resume.
+  - League snapshots are read from the run's own `weights/`. An evicted snapshot is deleted only after the next save, so iterations replayed after a kill draw the same tables.
+  - `run.json` `jobs` records each job's Slurm id, host, start iteration and module hashes.
+- **Job.** `continue.sbatch` reads the same Stage 1 gates and bench as `train.sbatch`, and refuses start or reference weights with the wrong sha256 before `deps.sh`. It takes a lock on the run directory. After `deps.sh`, `python3 -m tank.v10.status` reads the run and the job does only what is left.
+  - When `play_check.status` is `passed` and `latest.bin` is the final look's weights, it runs the unchanged bar (1200 validation seeds against `a9759ab1…`, calibration pool) and the `--field` reading, each in six resumable chunks. A run cut by `max_hours` before its end is resubmitted with the second line above.
   - It exports only when the bar passes. It tips nothing.
 
 ## Networks: inputs and initialisation
@@ -448,7 +456,7 @@ creation time, so `--created-at` takes it from the platform's job list.
 - No trained weights, no GPU measurement, no platform timing, no submission. No Slurm job
   was started by the change that added these scripts.
 - The 2026-11-23 job-wall change submitted no Slurm job and did not read or rewrite `runs/main1`.
-- The 2026-12-03 continuation change submitted no Slurm job. The farm ran `continue.sbatch` once (`runs/continue_2026-12-03`), and it stopped at iteration 240 on the frozen-seat check (`docs/tank/V10_CONTINUATION_CHECK.md`). The 2026-12-04 play-check change submitted no Slurm job, and no continuation config is fly-ready (same page, section 9).
+- The 2026-12-03 continuation change submitted no Slurm job. The farm ran `continue.sbatch` once (`runs/continue_2026-12-03`), and it stopped at iteration 240 on the frozen-seat check (`docs/tank/V10_CONTINUATION_CHECK.md`). The 2026-12-04 play-check change submitted no Slurm job. The 2026-12-04 resume change submitted no Slurm job either, and the funded continuation has not run (`docs/tank/V10_CONTINUATION_RESUME.md`).
 - No clone of any rival (no rival export exists in the repository).
 - Not built: larger clone networks on the GPU, turn-aware routes, the full exploit counters,
   a held-out v10 agent from an independent training seed, a distillation fallback. Each is

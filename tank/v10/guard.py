@@ -80,6 +80,17 @@ def pinned(cfg: dict) -> dict:
     return {k: v for k, v in cfg.items() if k not in ("about", "run")}
 
 
+def run_end(cfg: dict) -> dict:
+    """The run limits that end a run. A run with a ``play_check`` reads its final look there, so they are pinned for it."""
+    return {k: cfg.get("run", {}).get(k) for k in ("iterations", "max_decisions")}
+
+
+def code_files() -> dict:
+    """sha256 of each module of tank/v10 (tests aside): the program a job of a run trained and read its looks with."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    return {n: file_sha(os.path.join(here, n)) for n in sorted(os.listdir(here)) if n.endswith(".py")}
+
+
 def hashes(cfg: dict) -> dict:
     return {"config_sha256": config_sha(cfg), "pinned_config_sha256": config_sha(pinned(cfg)), "agent_js_sha256": file_sha(AGENT_JS),
             "spec_json_sha256": file_sha(SPEC_JSON), "sim_sha256": stamp.engine_sha(), "split_lock_sha256": file_sha(splits.LOCK)}  # fmt: skip
@@ -317,7 +328,15 @@ def check_resume(cfg: dict, run_dir: str, workers: int, accept: str | None = Non
                       "Check out the recorded agent.js or start a new run.")  # fmt: skip
     if old.get("version") != VERSION:
         raise Refused(f"the run is {old.get('version')}, this code is {VERSION}")
-    was = config_sha(pinned(old.get("config", {})))
+    first = old.get("config", {})
+    if "play_check" in first or "play_check" in cfg:
+        if cfg.get("play_check") != first.get("play_check"):
+            raise Refused(f"play_check is pre-registered: the run is read with the plan it started with ({first.get('play_check')}). "
+                          "Resume with the run's own config.json; --accept-change does not apply")  # fmt: skip
+        if run_end(cfg) != run_end(first):
+            raise Refused(f"the end of a play-checked run is pre-registered: its final look is read at {run_end(first)}, this "
+                          f"config ends at {run_end(cfg)}. Resume with the run's own config.json; --accept-change does not apply")  # fmt: skip
+    was = config_sha(pinned(first))
     if was != now["pinned_config_sha256"]:
         keys = sorted(k for k in set(pinned(cfg)) | set(pinned(old.get("config", {}))) if cfg.get(k) != old.get("config", {}).get(k))
         diff.append({"what": "config", "keys": keys, "was": was, "now": now["pinned_config_sha256"]})
