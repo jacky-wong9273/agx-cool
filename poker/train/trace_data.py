@@ -503,7 +503,7 @@ def build_dataset(inputs: Sequence[str | Path], out: str | Path, init: str | Pat
         own = result["own"]
         if own is not None:
             count = labels.size
-            mu = np.zeros((count, len(cfg.raise_fractions) + 3), dtype=np.float32)
+            mu = np.full((count, act.num_actions(cfg.raise_fractions)), np.nan, dtype=np.float32)
             usable_job = False
             if verdict.get("behavior") and verdict["variant"].startswith("sample/"):
                 behavior = next(b for b in candidates if b.name == verdict["behavior"])
@@ -523,7 +523,7 @@ def build_dataset(inputs: Sequence[str | Path], out: str | Path, init: str | Pat
             row_ok = clean & usable_job & np.isfinite(logp) & (np.nan_to_num(logp, nan=-np.inf) > SUPPORT_LOGP)
             episode_ids = np.array([row["episode"] for row in own_meta_rows], dtype=np.int64)
             usable = row_ok & ~np.isin(episode_ids, episode_ids[~row_ok])
-            own.update(action=np.where(labels >= 0, labels, -1).astype(np.int8), logp=logp, mu=mu.astype(np.float32),
+            own.update(action=np.where(labels >= 0, labels, -1).astype(np.int8), logp=logp, mu_logp=mu.astype(np.float32),
                        reward=np.array([row["reward"] for row in own_meta_rows], dtype=np.float32),
                        last=np.array([row["last"] for row in own_meta_rows], dtype=bool),
                        cut=np.array([row["cut"] for row in own_meta_rows], dtype=bool),
@@ -597,12 +597,13 @@ def build_dataset(inputs: Sequence[str | Path], out: str | Path, init: str | Pat
         return manifest
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    own_keys = NET_KEYS + ("action", "logp", "mu", "reward", "last", "cut", "invested", "usable", "job", "hand",
+    own_keys = NET_KEYS + ("action", "logp", "mu_logp", "reward", "last", "cut", "invested", "usable", "job", "hand",
                            "episode")
     field_keys = NET_KEYS + ("action", "job", "hand")
     own_arrays = _concat(own_parts, own_keys)
     if own_arrays:
-        offsets = np.cumsum([0] + [part["episode"].max() + 1 for part in own_parts[:-1]])
+        offsets = np.cumsum([0] + [int(part["episode"].max()) + 1 if part["episode"].size else 0
+                                   for part in own_parts[:-1]])
         own_arrays["episode"] = np.concatenate([part["episode"] + offset for part, offset in zip(own_parts, offsets)])
     files_written = {}
     for name, arrays in (("own.npz", own_arrays), ("field.npz", _concat(field_parts, field_keys))):
