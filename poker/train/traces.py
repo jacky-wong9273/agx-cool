@@ -564,6 +564,7 @@ class HandReplay:
     deltas: list
     summary: dict
     forfeited: list
+    actions: list
 
 
 class _Phase:
@@ -746,7 +747,8 @@ def _replay_hand(hand: int, rotation: int, rotation_hand: int, group: Sequence[t
                   for c in _show_order(group, seating)],
     }
     return HandReplay(hand=hand, rotation=rotation, rotation_hand=rotation_hand, event=start_index, seating=seating,
-                      button=button, acts=acts, result=result, deltas=deltas, summary=summary, forfeited=forfeited)
+                      button=button, acts=acts, result=result, deltas=deltas, summary=summary, forfeited=forfeited,
+                      actions=table.observation(0)["actions"])
 
 
 def _show_order(group: Sequence[tuple[int, Mapping]], seating: Sequence[int]) -> list[int]:
