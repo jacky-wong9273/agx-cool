@@ -1,0 +1,144 @@
+{
+ "kind": "tank v10 continuation check, as reported",
+ "script": "docs/tank/traces/2026-12-04_continuation_check/reported.py",
+ "source": {
+  "run_dir": "runs/continue_2026-12-03/",
+  "snapshot": "C:\\Users\\jackywong\\Projects\\~\\tank-v10-seat\\runs\\continue_2026-12-03\\ (Windows copy of the farm tree), inspected 2026-12-04 09:36 HKT",
+  "reported_in": "4 Dec 2026 brief to this review (Jacky via Tank Game Expert)",
+  "files_not_in_repo": [
+   "run.json",
+   "log.jsonl",
+   "train.log",
+   "preflight.json",
+   "weights/*.bin",
+   "ckpt.pt"
+  ]
+ },
+ "run": {
+  "config": "tank/v10/config.continue.json at a7547537f42d05f51e22346f78e53325229cd082",
+  "preflight": {
+   "passed": true,
+   "at": "2026-12-03T07:43:29Z",
+   "waivers": []
+  },
+  "host": {
+   "hostname": "gpu-4080-401",
+   "python": "3.13.7",
+   "gpu": "RTX 4080 SUPER",
+   "gpu_memory_gb": 15.6,
+   "cpus": 16,
+   "workers": 4
+  },
+  "initialization": {
+   "actor_sha256": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4",
+   "critic_sha256": "10b973fe78b12eed88dc726df4c130018dcf9d1fd61cd1754efb3339723a9e0c",
+   "critic_checkpoint_iteration": 7340
+  },
+  "iteration": 240,
+  "train_seconds": 18200.1,
+  "run_decisions": 65654851,
+  "trained_decisions": 2065761945,
+  "matches": 49664,
+  "check": {
+   "at_iteration": 240,
+   "z_required": 1.645,
+   "rule": "window - baseline < -z * se",
+   "passed": false,
+   "baseline": {
+    "iterations": [
+     1,
+     40
+    ],
+    "tables": 1055,
+    "mean": 0.3721958925750395
+   },
+   "window": {
+    "iterations": [
+     141,
+     240
+    ],
+    "tables": 3262,
+    "mean": 0.3339464541181279
+   },
+   "diff": -0.03824943845691159,
+   "se": 0.02401117072535834,
+   "z": -1.5929851523864318
+  },
+  "check_failed": true,
+  "weights": {
+   "frozen.bin": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4",
+   "latest.bin": "9938f7bf3fbb9818981601974e066674a7498ce5dc34b1485a5629dd58b92c20",
+   "snap_000240.bin": "c4bc41ad7670e04d86e82d05f2451a86fabd021f55c76769a6cb892003f834fd",
+   "snapshots": "every 10 iterations from 50 to 240"
+  },
+  "absent": [
+   "val_vs_league*.json",
+   "field_vs_league*.json",
+   "tank_v10_export.js"
+  ]
+ },
+ "derived": {
+  "recomputed": {
+   "diff": -0.03824943845691159,
+   "z": -1.5929851523864318,
+   "threshold_diff": -0.03949837584321447,
+   "p_one_sided_under_no_change": 0.05558176096070294,
+   "margin_to_threshold": 0.001248937386302884
+  },
+  "variance": {
+   "per_table_var_if_equal_in_both_periods": 0.4596010784439587,
+   "per_table_sd": 0.6779388456519944,
+   "uniform_places_var": 0.5555555555555556,
+   "share_of_se2_from_baseline": 0.7556173268473476,
+   "share_of_se2_from_window": 0.24438267315265227
+  },
+  "tables_per_iteration": {
+   "baseline": 26.375,
+   "window": 32.62,
+   "pre_registered_estimate": 32
+  },
+  "throughput": {
+   "decisions_per_iteration": 273561.87916666665,
+   "matches_per_iteration": 206.93333333333334,
+   "seconds_per_iteration": 75.83375,
+   "decisions_per_second": 3607.3895747825563,
+   "actor_updates": 200
+  },
+  "scales": {
+   "rule": "with no ties a seat's place is (5 - 3u) / 2, so a change of u by d is a change of place by -1.5 d; u is the mean over the three rivals of +1 (ahead) or -1 (behind), so d is twice the change of the probability of finishing ahead of one rival",
+   "diff_as_frozen_place": 0.05737415768536738,
+   "threshold_as_frozen_place": 0.059247563764821716,
+   "diff_as_pairwise_probability": -0.019124719228455794,
+   "threshold_as_pairwise_probability": -0.019749187921607236,
+   "baseline_frozen_place_if_no_ties": 1.9417061611374407,
+   "baseline_frozen_ahead_of_a_sampling_copy": 0.6860979462875197
+  },
+  "power": {
+   "rule": "P(pass) = Phi(|delta| / se - z_required) for a true change delta of the window mean, at this se",
+   "delta_for_50pct": -0.03949837584321447,
+   "delta_for_80pct": -0.05970317238036261,
+   "at_delta": {
+    "0.00": 0.04998490553912138,
+    "0.02": 0.20838022042942578,
+    "0.03": 0.346206879512722,
+    "0.04": 0.5083338097672133,
+    "0.05": 0.669076343599054,
+    "0.06": 0.8034023237637964,
+    "0.08": 0.9541774154740905,
+    "0.10": 0.9941277259139533
+   },
+   "repeat_pass_probability_if_true_delta_equals_observed": 0.4792584313721336,
+   "likelihood_ratio_observed_vs_zero": 3.5565851175607435
+  },
+  "window_reads_drifting_weights": {
+   "rule": "rollouts of iteration i are played by the weights after i - 41 actor updates (train.py step: the rollout uses current_<i-1>, the actor trains from iteration 41)",
+   "actor_updates_behind_window_rollouts": [
+    100,
+    199
+   ],
+   "latest_bin_actor_updates": 200,
+   "window_mean_over_final_if_linear_growth": 0.7475
+  },
+  "snap_000240_is_not_latest": "snap_000240.bin is the file that played iteration 240 (train.py copies current, the pre-update weights, into the snapshot); latest.bin is saved after that iteration's update, so the two differ by one PPO update by construction"
+ }
+}

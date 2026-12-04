@@ -1,0 +1,423 @@
+{
+ "kind": "tank v10 continuation check review: derived numbers",
+ "script": "docs/tank/traces/2026-12-04_continuation_check/design.py",
+ "inputs": [
+  "run_reported.json",
+  "measure.json"
+ ],
+ "old_statistic_at_the_start": {
+  "from": "measure.json E1_frozen_tables.start_sample_random (dev 10000-11999) and run_reported.json run.check",
+  "dev_mean": 0.3395,
+  "dev_se": 0.015631799726597617,
+  "run_baseline_mean": 0.3721958925750395,
+  "run_baseline_se": 0.020872010747608916,
+  "baseline_minus_dev": 0.032695892575039465,
+  "baseline_minus_dev_z": 1.2538357801446924,
+  "run_window_mean": 0.3339464541181279,
+  "run_window_se": 0.011869940478115435,
+  "window_minus_dev": -0.005553545881872124,
+  "window_minus_dev_z": -0.282943552279371,
+  "window_minus_pooled_start": -0.016844598800584643,
+  "window_minus_pooled_start_z": -0.9868753450613735,
+  "dev_per_table_var": 0.4887063253849147,
+  "run_per_table_var": 0.4596010784439587,
+  "note": "a diagnostic of the design only; it is not applied to the failed run, which stays failed and is not exported"
+ },
+ "old_statistic_decomposition": {
+  "from": "measure.json E1_contrasts",
+  "loadout": {
+   "diff": -0.335999979,
+   "se_paired": 0.02234754394346484,
+   "z_paired": -15.03520833654105
+  },
+  "sampling": {
+   "diff": -0.0373333345,
+   "se_paired": 0.021979538801083567,
+   "z_paired": -1.6985494935935375
+  },
+  "sharpening_t0.9": {
+   "diff": 0.0009999965,
+   "se_paired": 0.020937652168028988,
+   "z_paired": 0.04776067975410143,
+   "entropy_change": -0.07810135053492961
+  },
+  "sharpening_t0.8": {
+   "diff": -0.018333329500000002,
+   "se_paired": 0.021994099107394225,
+   "z_paired": -0.8335567376722648,
+   "entropy_change": -0.16103812658206884
+  },
+  "boost_learners_sample_vs_argmax": -0.007166666666666667,
+  "learner_seats_on_the_exported_loadout": 0.2,
+  "skills": "tank/v10/league.py SKILLS = spec skills ['shield', 'boost', 'cloak', 'repair', 'pierce'], one drawn per learner seat"
+ },
+ "league_history": {
+  "from": "measure.json E1_contrasts.league_* (old statistic, utility) and E2_paired.*_vs_* (place); iterations 1100, 2123, 7340",
+  "iterations": {
+   "1100_to_2123": 1023,
+   "2123_to_7340": 5217
+  },
+  "old_statistic": {
+   "1100_to_2123": -0.10166665500000001,
+   "2123_to_7340": -0.16833333000000003,
+   "se": [
+    0.029728265396237182,
+    0.03036495042722591
+   ],
+   "per_1000_iterations": {
+    "1100_to_2123": -0.0993808944281525,
+    "2123_to_7340": -0.03226630822311674
+   }
+  },
+  "head_to_head": {
+   "1100_to_2123": -0.049375,
+   "2123_to_7340": -0.25875,
+   "se": [
+    0.03360282761161984,
+    0.02999523510614114
+   ],
+   "per_1000_iterations": {
+    "1100_to_2123": -0.04826490713587488,
+    "2123_to_7340": -0.049597469810235766
+   }
+  },
+  "calibration_pool": {
+   "1100_to_2123": -0.033125,
+   "2123_to_7340": -0.025625,
+   "se": [
+    0.014269732797877016,
+    0.013491351483436493
+   ],
+   "per_1000_iterations": {
+    "1100_to_2123": -0.0323802541544477,
+    "2123_to_7340": -0.0049118267203373586
+   }
+  },
+  "per_seed_sd": {
+   "head_to_head": [
+    0.5493316561996593,
+    0.5999047021228228,
+    0.6720565522323968
+   ],
+   "calibration_pool": [
+    0.23149328634958388,
+    0.26982702966872985,
+    0.2853946559575403
+   ]
+  },
+  "sensitivity_2123_to_7340_in_sd_per_seed": {
+   "head_to_head": 0.4313185062300516,
+   "calibration_pool": 0.09496824699682661
+  }
+ },
+ "old_check_power_at_the_late_league_rate": {
+  "effect_at_latest_bin": -0.006453261644623348,
+  "effect_window_mean": -0.004823813079355953,
+  "se": 0.02401117072535834,
+  "threshold": -0.03949837584321447,
+  "power": 0.07435524179199116,
+  "late_league_iterations_for_the_threshold": 1224.136816957461
+ },
+ "revised_check_and_bar": {
+  "continuation_actor_updates": 960,
+  "head_to_head_sd": 0.5999047021228228,
+  "head_to_head_effect_at_late_rate": -0.04761357101782634,
+  "head_to_head_by_seeds": {
+   "400": {
+    "se": 0.02999523510614114,
+    "power_at_late_rate": 0.47702213673449195,
+    "effect_for_80pct": -0.07458615161493057,
+    "futility_loss_at_720_if_linear": 0.13042425106297956
+   },
+   "600": {
+    "se": 0.024491006908287538,
+    "power_at_late_rate": 0.6175775427821579,
+    "effect_for_80pct": -0.060899337778147794,
+    "futility_loss_at_720_if_linear": 0.0842424722439119
+   },
+   "1000": {
+    "se": 0.018970652377529686,
+    "power_at_late_rate": 0.8064405832197034,
+    "effect_for_80pct": -0.04717242420196532,
+    "futility_loss_at_720_if_linear": 0.03771725577929891
+   },
+   "1500": {
+    "se": 0.015489472804221424,
+    "power_at_late_rate": 0.9234879704449135,
+    "effect_for_80pct": -0.038516123074976996,
+    "futility_loss_at_720_if_linear": 0.014726567735575902
+   }
+  },
+  "pool_sd": 0.26982702966872985,
+  "pool_effect_at_late_rate": -0.004715353651523865,
+  "pool_dev_400": {
+   "se": 0.013491351483436493,
+   "lb_above_0_if_no_change": 0.05
+  },
+  "bar": {
+   "seeds": 1200,
+   "se": 0.007789235410693915,
+   "effect_for_80pct": -0.01936871277223149,
+   "power_at_late_rate": 0.14925544570494353,
+   "late_league_iterations_for_80pct_at_the_late_rate": 3943.280957374895
+  },
+  "rates_are_averages": "each late rate averages iterations 2123-7340; the pool rate fell from the earlier span to this one, so the rate after 7340 is likely lower"
+ },
+ "farm_cost": {
+  "from": "run_reported.json derived.throughput; docs/tank/traces/2026-12-02_finetune_warm/warm_run.json validation_chunk_first_0_seeds_200 (2,209 s per 1,600 pool matches at 2 workers, scaled to 4)",
+  "training_matches_per_s": 2.7287762155152997,
+  "pool_matches_per_s_at_4_workers": 1.448619284744228,
+  "look_hours": 0.7139884915521191,
+  "start_arm_hours": 0.7139884915521191,
+  "training_hours_1000_iterations": 21.064930555555556,
+  "note": "head-to-head matches are taken at the training rollout's rate (four v10 seats, plus the update), an upper bound on their time",
+  "run_hours_with_4_looks_and_start_arm": 24.634873013316152
+ },
+ "plan_operating_characteristics": {
+  "model": "each look's delta is rate x (actor updates behind its weights) / 1000 plus noise; the start's arm is played once and shared by every look, so part of the noise is common to the looks. That part is taken from the 2123-to-7340 arms (candidates alike to each other as to the start); 0.5 and 0.9 are the sensitivity for successive candidates closer to each other",
+  "shared_share": {
+   "head_to_head": 0.06655466135076676,
+   "pool": 0.554999757959113
+  },
+  "looks": [
+   240,
+   480,
+   720
+  ],
+  "end": 1000,
+  "warmup": 40,
+  "futility_from": 720,
+  "head_to_head": {
+   "seeds": 1000,
+   "sd": 0.5999047021228228,
+   "se": 0.018970652377529686
+  },
+  "pool": {
+   "seeds": 400,
+   "sd": 0.26982702966872985,
+   "se": 0.013491351483436493
+  },
+  "rates_per_1000_iterations": {
+   "h": -0.049597469810235766,
+   "p": -0.0049118267203373586
+  },
+  "draws": 400000,
+  "rng_seed": 0,
+  "arm_correlation_seen": {
+   "league_vs_it2123_field": {
+    "corr_cand_ref_per_seed": -0.015489935655429499,
+    "sd_cand": 0.5784344960022816,
+    "sd_ref": 0.15034942592070882,
+    "shared_share_between_looks": 0.06655466135076676
+   },
+   "league_vs_it2123_calibration": {
+    "corr_cand_ref_per_seed": 0.1458422163057575,
+    "sd_cand": 0.19642401452905212,
+    "sd_ref": 0.21584968633920187,
+    "shared_share_between_looks": 0.554999757959113
+   },
+   "v13_vs_league_field": {
+    "corr_cand_ref_per_seed": 0.04223317327532345,
+    "sd_cand": 0.5460052159842665,
+    "sd_ref": 0.08767620782127128,
+    "shared_share_between_looks": 0.01877401281989953
+   },
+   "v13_vs_league_calibration": {
+    "corr_cand_ref_per_seed": 0.2604726205629874,
+    "sd_cand": 0.20682565195368216,
+    "sd_ref": 0.1709814666464203,
+    "shared_share_between_looks": 0.37364801936662645
+   }
+  },
+  "by_harm_z": {
+   "harm_z_1.645": {
+    "no_change": {
+     "rate_h": 0.0,
+     "rate_p": 0.0,
+     "pass": 0.0219075,
+     "stopped_for_harm": 0.2388075,
+     "stopped_for_futility": 0.35728,
+     "failed_at_the_end": 0.382005,
+     "mean_iterations": 768.0267
+    },
+    "late_league_rates": {
+     "rate_h": -0.049597469810235766,
+     "rate_p": -0.0049118267203373586,
+     "pass": 0.69203,
+     "stopped_for_harm": 0.1008725,
+     "stopped_for_futility": 0.03389,
+     "failed_at_the_end": 0.1732075,
+     "mean_iterations": 928.3341
+    },
+    "late_head_to_head_rate_pool_flat": {
+     "rate_h": -0.049597469810235766,
+     "rate_p": 0.0,
+     "pass": 0.659855,
+     "stopped_for_harm": 0.1293575,
+     "stopped_for_futility": 0.032855,
+     "failed_at_the_end": 0.1779325,
+     "mean_iterations": 914.9109
+    },
+    "half_the_late_head_to_head_rate_pool_flat": {
+     "rate_h": -0.024798734905117883,
+     "rate_p": 0.0,
+     "pass": 0.2413175,
+     "stopped_for_harm": 0.154595,
+     "stopped_for_futility": 0.1528825,
+     "failed_at_the_end": 0.451205,
+     "mean_iterations": 866.0767
+    },
+    "worse_at_the_late_rates": {
+     "rate_h": 0.049597469810235766,
+     "rate_p": 0.0049118267203373586,
+     "pass": 0.0,
+     "stopped_for_harm": 0.7614775,
+     "stopped_for_futility": 0.2172625,
+     "failed_at_the_end": 0.02126,
+     "mean_iterations": 572.1062
+    }
+   },
+   "harm_z_2.576": {
+    "no_change": {
+     "rate_h": 0.0,
+     "rate_p": 0.0,
+     "pass": 0.0254625,
+     "stopped_for_harm": 0.0279325,
+     "stopped_for_futility": 0.4837225,
+     "failed_at_the_end": 0.4628825,
+     "mean_iterations": 849.7622
+    },
+    "late_league_rates": {
+     "rate_h": -0.049597469810235766,
+     "rate_p": -0.0049118267203373586,
+     "pass": 0.754525,
+     "stopped_for_harm": 0.00961,
+     "stopped_for_futility": 0.0377075,
+     "failed_at_the_end": 0.1981575,
+     "mean_iterations": 983.7235
+    },
+    "late_head_to_head_rate_pool_flat": {
+     "rate_h": -0.049597469810235766,
+     "rate_p": 0.0,
+     "pass": 0.7323925,
+     "stopped_for_harm": 0.0140975,
+     "stopped_for_futility": 0.03761,
+     "failed_at_the_end": 0.2159,
+     "mean_iterations": 981.6885
+    },
+    "half_the_late_head_to_head_rate_pool_flat": {
+     "rate_h": -0.024798734905117883,
+     "rate_p": 0.0,
+     "pass": 0.272195,
+     "stopped_for_harm": 0.0163675,
+     "stopped_for_futility": 0.1834225,
+     "failed_at_the_end": 0.528015,
+     "mean_iterations": 939.3986
+    },
+    "worse_at_the_late_rates": {
+     "rate_h": 0.049597469810235766,
+     "rate_p": 0.0049118267203373586,
+     "pass": 0.0,
+     "stopped_for_harm": 0.298525,
+     "stopped_for_futility": 0.66731,
+     "failed_at_the_end": 0.034165,
+     "mean_iterations": 697.753
+    }
+   },
+   "harm_z_2.576_both_shares_0.5": {
+    "no_change": {
+     "rate_h": 0.0,
+     "rate_p": 0.0,
+     "pass": 0.0409725,
+     "stopped_for_harm": 0.0267975,
+     "stopped_for_futility": 0.4805825,
+     "failed_at_the_end": 0.4516475,
+     "mean_iterations": 851.0912
+    },
+    "late_league_rates": {
+     "rate_h": -0.049597469810235766,
+     "rate_p": -0.0049118267203373586,
+     "pass": 0.7672075,
+     "stopped_for_harm": 0.00972,
+     "stopped_for_futility": 0.036935,
+     "failed_at_the_end": 0.1861375,
+     "mean_iterations": 983.9306
+    },
+    "late_head_to_head_rate_pool_flat": {
+     "rate_h": -0.049597469810235766,
+     "rate_p": 0.0,
+     "pass": 0.74433,
+     "stopped_for_harm": 0.0143625,
+     "stopped_for_futility": 0.0367575,
+     "failed_at_the_end": 0.20455,
+     "mean_iterations": 981.8254
+    },
+    "half_the_late_head_to_head_rate_pool_flat": {
+     "rate_h": -0.024798734905117883,
+     "rate_p": 0.0,
+     "pass": 0.3088025,
+     "stopped_for_harm": 0.0165125,
+     "stopped_for_futility": 0.182615,
+     "failed_at_the_end": 0.49207,
+     "mean_iterations": 939.5889
+    },
+    "worse_at_the_late_rates": {
+     "rate_h": 0.049597469810235766,
+     "rate_p": 0.0049118267203373586,
+     "pass": 1e-05,
+     "stopped_for_harm": 0.2677775,
+     "stopped_for_futility": 0.695105,
+     "failed_at_the_end": 0.0371075,
+     "mean_iterations": 699.9795
+    }
+   },
+   "harm_z_2.576_both_shares_0.9": {
+    "no_change": {
+     "rate_h": 0.0,
+     "rate_p": 0.0,
+     "pass": 0.0475125,
+     "stopped_for_harm": 0.0179525,
+     "stopped_for_futility": 0.4868325,
+     "failed_at_the_end": 0.4477025,
+     "mean_iterations": 852.8582
+    },
+    "late_league_rates": {
+     "rate_h": -0.049597469810235766,
+     "rate_p": -0.0049118267203373586,
+     "pass": 0.78666,
+     "stopped_for_harm": 0.0068675,
+     "stopped_for_futility": 0.0363725,
+     "failed_at_the_end": 0.1701,
+     "mean_iterations": 985.254
+    },
+    "late_head_to_head_rate_pool_flat": {
+     "rate_h": -0.049597469810235766,
+     "rate_p": 0.0,
+     "pass": 0.76527,
+     "stopped_for_harm": 0.0099375,
+     "stopped_for_futility": 0.0362575,
+     "failed_at_the_end": 0.188535,
+     "mean_iterations": 983.7168
+    },
+    "half_the_late_head_to_head_rate_pool_flat": {
+     "rate_h": -0.024798734905117883,
+     "rate_p": 0.0,
+     "pass": 0.330655,
+     "stopped_for_harm": 0.011485,
+     "stopped_for_futility": 0.183985,
+     "failed_at_the_end": 0.473875,
+     "mean_iterations": 941.2442
+    },
+    "worse_at_the_late_rates": {
+     "rate_h": 0.049597469810235766,
+     "rate_p": 0.0049118267203373586,
+     "pass": 1.75e-05,
+     "stopped_for_harm": 0.2283975,
+     "stopped_for_futility": 0.7341625,
+     "failed_at_the_end": 0.0374225,
+     "mean_iterations": 703.1214
+    }
+   }
+  }
+ }
+}
