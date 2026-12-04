@@ -72,8 +72,9 @@ def doc_plan() -> dict:
 
 
 class ShippedConfig(unittest.TestCase):
-    """No continuation config is fly-ready (V10_CONTINUATION_CHECK.md section 9). The failed run's config stays as
-    the record of what flew; the documented plan is what the next continuation carries."""
+    """The failed run's config stays as the record of what flew. The documented 1000-iteration plan
+    (V10_CONTINUATION_CHECK.md 6.6) is the shape the funded run spreads over 4000 iterations
+    (config.continue_funded.json, V10_CONTINUATION_RESUME.md; test_resume.py)."""
 
     def setUp(self):
         self.old = load_config(os.path.join(HERE, "config.continue.json"))
@@ -402,7 +403,7 @@ class Sbatch(unittest.TestCase):
         self.assertIn(head, main)
         self.assertIn(". $HOME/anaconda3/etc/profile.d/conda.sh\nconda activate base\n", text)
         self.assertIn('cd "$HOME/tank"\nmkdir -p runs/slurm\n', text)
-        self.assertIn('CONFIG="${CONFIG:-tank/v10/config.continue.json}"', text)
+        self.assertIn('CONFIG="${CONFIG:-}"', text)  # job 1 names it; later jobs read the run's own config.json
         self.assertIn(f"LEAGUE_SHA={LEAGUE_SHA}", text)
         self.assertIn('--reference "v10:$REF:boost:argmax"', text)
         self.assertIn("--split validation --allow-validation --first $first --seeds 200", text)

@@ -1,0 +1,26 @@
+{
+ "about": "The funded continuation of the league from a9759ab1 (docs/tank/V10_CONTINUATION_RESUME.md): config.continue.json as flown, on train seed 0, with the pre-registered play_check over 4000 iterations (3960 actor updates after 40 critic-only iterations), for 80% power of the unchanged 1200-seed bar at the late league's pool rate. About 84 hours of training over three 48-hour jobs of continue.sbatch on one run directory; each train process stops at 36 hours. Not a tip. Starts only with a passing preflight.json that names both Stage 1 gates.",
+ "version": "tank-v10.0",
+ "stage": "main",
+ "seed": 0,
+ "device": "auto",
+ "seed_stream": "train",
+ "match": {"map_size": 21, "max_ticks": 1200, "lives": 3},
+ "rollout": {"workers": 12, "decisions_per_iteration": 262144},
+ "init_from": {
+  "weights": "runs/main1/weights/latest.bin",
+  "weights_sha256": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4",
+  "trained_decisions": 2000107094,
+  "critic": {"checkpoint": "runs/main1/ckpt.pt", "actor_sha256": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4"}
+ },
+ "continuation": {"critic_warmup_iterations": 40},
+ "play_check": {"split": "dev", "z": 1.645, "harm_z": 2.576, "looks": [240, 1000, 2000, 3000], "futility_from": 2000,
+                "head_to_head": {"first": 15000, "seeds": 1000}, "pool": {"first": 16000, "seeds": 400, "pool": "calibration"}},
+ "league": {"self": 0.35, "frozen": 0.15, "past": 0.25, "anchors": 0.2, "farm": 0.05, "snapshot_every": 10, "max_snapshots": 40},
+ "ppo": {"epochs": 3, "minibatch": 16384, "lr_actor": 0.0001, "lr_critic": 0.00025, "lr_min": 0.00001, "lr_max": 0.00025,
+         "clip": 0.2, "kl_target": 0.01, "entropy": [0.002, 0.002], "entropy_decay_iterations": 1, "lambda": 0.98,
+         "max_grad_norm": 1.0, "aux_place": 0.1, "aux_points": 0.1, "potential": true, "amp": false},
+ "critic": {"channels": 32, "blocks": 4, "hidden": 128},
+ "variants": {"crate_tries": [64, 7], "pierce_mixed_corner": ["steel", "destructible"]},
+ "run": {"iterations": 4000, "max_decisions": 1200000000, "max_hours": 36, "checkpoint_every": 10}
+}
