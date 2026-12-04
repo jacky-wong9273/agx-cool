@@ -31,8 +31,8 @@ never read.
 
 Re-simulation (`replay_hands`): each replay hand is replayed in `poker.sim` with
 the deck the replay publishes (every seat's holes from `hand_start`, then the
-board). `hand_start.holes` is the only hidden information in the replay; it
-only drives the simulator. Each acting seat's view is `Hand.observation(seat)`
+board). The `holes` field of `hand_start` is the only hidden information in
+the replay; it only drives the simulator. Each acting seat's view is `Hand.observation(seat)`
 (own cards only) through `official.official_view`, with `recent` rebuilt from
 public `award` and `show` events of earlier hands in the same phase and cleared
 at each phase boundary. A view that contains another seat's hole card is an

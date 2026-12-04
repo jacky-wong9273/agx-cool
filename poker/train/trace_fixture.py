@@ -149,9 +149,13 @@ def play_match(ckpt: str | Path, *, seed: int = 1, hands: int = 48, participant:
             styles = [rng.choice(tuple(STYLES)) for _ in range(tr.SEATS)]
             recent = []
             emit("rotation_start", hand_number, rotation, 0, A=list(seating), button=button)
-        table = Hand(tr.SEATS, button, random.Random(seed * 1000 + hand_number),
-                     starting_stacks=[tr.STARTING_STACK] * tr.SEATS, blinds=OFFICIAL_BLINDS)
-        holes = table.operator_record()["holes"]
+        deck = [card_str(card) for card in range(52)]
+        random.Random(seed * 1000 + hand_number).shuffle(deck)
+        table = Hand(tr.SEATS, button, random.Random(0), starting_stacks=[tr.STARTING_STACK] * tr.SEATS, deck=deck,
+                     blinds=OFFICIAL_BLINDS)
+        holes = [deck[2 * chair:2 * chair + 2] for chair in range(tr.SEATS)]
+        if any(table.observation(chair)["me"]["cards"] != holes[chair] for chair in range(tr.SEATS)):
+            raise RuntimeError("poker.sim did not deal the deck in the order traces.py rebuilds it")
         emit("hand_start", hand_number, rotation, rotation_hand, A=list(seating), button=button,
              start_stacks=[tr.STARTING_STACK] * tr.SEATS, holes=holes, net_before=list(net),
              forfeited=[False] * tr.SEATS)
