@@ -1,5 +1,11 @@
 # tank traces
 
+`2026-12-04_continuation_check/` is the evidence of `docs/tank/V10_CONTINUATION_CHECK.md`, the review of the continuation's in-run check. It is not a match dump.
+- `run_reported.json` holds the failed run `runs/continue_2026-12-03` as reported from the farm's snapshot, and the arithmetic on it.
+- `measure.json` holds the matches played for the review, on dev 10000–13399, with our own league exports only. These are frozen tables under the conditions that separate loadout, sampling and temperature, plus paired export-form readings across the league's history.
+- `design.json` derives every number of the review and of the play check that replaces the old one.
+- `what.md` lists the actors, the dev indices and how to reproduce.
+
 `2026-12-03_08hkt/` is official MAIN from 08:00 HKT 2 Dec through 08:00 HKT 3 Dec, collected with the MAIN key. Version 13 (`3f7fbae5…`, 171 matches, 83,145 rows, from 17:45 HKT 2 Dec) is in `jobs/` and `training/`. Version 12 (117 matches, 55,609 rows) is under `excluded/v12/`. Replays were not copied; their sha256 values are in `manifest.json`. These are v13 traces, played by the weights `582b829e…`; `docs/tank/V10_FINETUNE_PARADIGM.md` explains why they are audited, not trained on.
 
 `2026-12-03_finetune_review/` is the evidence of `docs/tank/V10_FINETUNE_PARADIGM.md`: `review.py` and its output `review.json` (the three windows, the live power, the outcome signal of the third fly, and arithmetic on the three flies), and `adv_fly.json` (the third fly as reported). It is not a match dump.

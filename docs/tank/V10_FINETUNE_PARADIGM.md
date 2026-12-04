@@ -473,6 +473,8 @@ Line numbers in trace pointers count the metadata record as line 1, so decision 
 
 #### 11.4 The in-run check (fixed here, before any code)
 
+**Superseded on 4 Dec 2026 by `docs/tank/V10_CONTINUATION_CHECK.md`.** This check was applied as written to `runs/continue_2026-12-03`, and it stopped that run at iteration 240. The review found it correctly applied but misspecified and underpowered, and replaces it with a pre-registered play check for any later run. The text below is kept as the record of what flew.
+
 - **Phases.**
   - Phase 1 is a critic warm-up of 40 iterations. The actor is not updated, so every learner seat plays the start weights.
   - Phase 2 updates both, with a fresh actor optimizer.

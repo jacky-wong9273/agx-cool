@@ -24,10 +24,18 @@ the weights have been trained on), ``ckpt.pt`` and ``weights/*.bin``.
 A config with ``init_from`` starts from exported weights instead of a random actor
 (``guard.check_continuation``): the actor blob and, unless ``critic`` is ``"fresh"``, the
 critic weights of a checkpoint, nothing else. The frozen weights are copied to
-``weights/frozen.bin``. The first ``critic_warmup_iterations`` train the critic only and give
-the baseline of the in-run check (``continuation.py``); a failed check stops the run, writes
-``check_failed`` to ``run.json``, and the run cannot be resumed. ``trained_decisions`` in
-``run.json`` adds the start's count; the decision cap counts this run's decisions.
+``weights/frozen.bin``. The first ``critic_warmup_iterations`` train the critic only.
+``trained_decisions`` in ``run.json`` adds the start's count; the decision cap counts this
+run's decisions.
+
+Such a run carries the pre-registered ``play_check`` (``playcheck.py``,
+docs/tank/V10_CONTINUATION_CHECK.md). At each of its ``looks`` and at the end of the run (the
+iterations of the config or the decision cap) the weights are written to
+``weights/look_<iteration>.bin`` and played as MAIN plays them against the start, on dev seeds;
+the rows and the record of each look go to ``check/``. A look that stops the run, or a final
+look that fails, writes ``check_failed`` to ``run.json``, and the run cannot be resumed. A job
+that dies during a look plays the rest of that look on resume. The frozen seat's utility stays
+in ``log.jsonl`` and each look as a diagnostic; it decides nothing.
 """
 
 from __future__ import annotations
@@ -52,7 +60,7 @@ import torch
 
 from tank.sim import stamp
 
-from . import VERSION, guard, mem, ppo, splits
+from . import VERSION, guard, mem, playcheck, ppo, splits
 from .continuation import frozen_check
 from .league import FROZEN, League
 from .model import CRITIC_VALUE_STD, Actor, Critic, count
@@ -209,8 +217,8 @@ class Trainer:
             with open(os.path.join(run_dir, "run.json")) as f:
                 old = json.load(f)
             if old.get("check_failed"):
-                raise guard.Refused(f"{run_dir}: the in-run check failed at iteration {old['check']['at_iteration']}. "
-                                    "This continuation is not resumed (docs/tank/V10_FINETUNE_PARADIGM.md section 11.4)")  # fmt: skip
+                raise guard.Refused(f"{run_dir}: the in-run check failed at iteration {old.get('iteration')}. This continuation is not "
+                                    "resumed (docs/tank/V10_CONTINUATION_CHECK.md)")  # fmt: skip
             changes = old.get("changes", []) + new
             initialization = old.get("initialization") if init else None
         elif os.path.exists(os.path.join(run_dir, "ckpt.pt")):
@@ -229,9 +237,9 @@ class Trainer:
         self.frozen = self.weights_path("frozen") if init else None
         cont = cfg.get("continuation") or {}
         self.warmup = cont.get("critic_warmup_iterations", 0)
-        self.check_cfg = cont.get("check")
+        self.plan = cfg.get("play_check")
         self.frozen_log: list[list[float]] = []  # [iteration, tables, sum, sum of squares] of the frozen seat's utility
-        self.check: dict | None = None
+        self.check: dict | None = {"status": "running", "looks": []} if self.plan else None
         if init:
             if not resume:
                 shutil.copyfile(start["frozen"]["path"], self.frozen)
@@ -301,7 +309,38 @@ class Trainer:
         return os.path.join(self.run_dir, "weights", name + ".bin")
 
     def check_failed(self) -> bool:
-        return self.check is not None and not self.check["passed"]
+        return self.check is not None and self.check["status"] in ("stopped", "failed")
+
+    def look_due(self, final: bool) -> bool:
+        """Whether a look is owed at this iteration: one of the plan's looks, or the final one."""
+        if self.check is None or self.check["status"] != "running":
+            return False
+        if any(x["iteration"] == self.iteration for x in self.check["looks"]):
+            return False
+        return final or self.iteration in self.plan.get("looks", [])
+
+    def look(self, final: bool) -> dict:
+        """Play the weights of this iteration against the start (``playcheck.look``) and record the decision."""
+        plan, it = self.plan, self.iteration
+        path = self.weights_path(f"look_{it:06d}")
+        self.actor.blob().tofile(path)
+        fut = plan.get("futility_from")
+        futility = not final and fut is not None and it >= fut
+        rec = playcheck.look(plan, playcheck.arm(self.frozen, name="start"), playcheck.arm(path, name="run"),
+                             os.path.join(self.run_dir, "check"), f"{it:06d}", final, futility, self.workers,
+                             self.cfg["match"])  # fmt: skip
+        window = min(100, it - self.warmup)
+        diag = frozen_check(self.frozen_log, self.warmup, {"at_iteration": it, "window": window, "z": playcheck.Z})
+        diag.pop("passed", None)
+        rec = {"iteration": it, **rec, "frozen_seat_diagnostic": {**diag, "decides": False}}
+        self.check["looks"].append(rec)
+        self.check["status"] = {"continue": "running", "stop": "stopped", "pass": "passed", "fail": "failed"}[rec["decision"]]
+        h, p = rec["readings"]["head_to_head"], rec["readings"]["pool"]
+        line = (f"look iteration {it}{' final' if final else ''} head_to_head {h['delta']:+.4f} se {h['se']:.4f} "
+                f"pool {p['delta']:+.4f} se {p['se']:.4f} decision {rec['decision']}: {rec['reason']}")  # fmt: skip
+        with open(os.path.join(self.run_dir, "train.log"), "a") as f:
+            f.write(line + "\n")
+        return rec
 
     def save(self) -> None:
         tmp = os.path.join(self.run_dir, "ckpt.pt.tmp")
@@ -313,11 +352,11 @@ class Trainer:
             "rng": self.rng.getstate(), "np_rng": self.np_rng.bit_generator.state, "torch_rng": torch.get_rng_state(),
         }  # fmt: skip
         if self.frozen:
-            ck["continuation"] = {"frozen": self.frozen_log, "check": self.check}
+            ck["continuation"] = {"frozen": self.frozen_log, "play_check": self.check}
         torch.save(ck, tmp)
         os.replace(tmp, os.path.join(self.run_dir, "ckpt.pt"))
         self.actor.blob().tofile(self.weights_path("latest"))
-        extra = {"check": self.check, "check_failed": self.check_failed()} if self.frozen else {}
+        extra = {"play_check": self.check, "check_failed": self.check_failed()} if self.frozen else {}
         tmp = os.path.join(self.run_dir, "run.json.tmp")
         with open(tmp, "w") as f:
             json.dump({**self.meta, "iteration": self.iteration, "trained_decisions": self.base_decisions + self.decisions,
@@ -329,7 +368,7 @@ class Trainer:
     def load(self) -> None:
         ck = torch.load(os.path.join(self.run_dir, "ckpt.pt"), map_location=self.device, weights_only=False)
         if self.frozen:
-            self.frozen_log, self.check = ck["continuation"]["frozen"], ck["continuation"]["check"]
+            self.frozen_log, self.check = ck["continuation"]["frozen"], ck["continuation"]["play_check"]
         self.actor.load_state_dict(ck["actor"])
         self.critic.load_state_dict(ck["critic"])
         self.opt_a.load_state_dict(ck["opt_a"])
@@ -478,9 +517,6 @@ class Trainer:
             self.frozen_log.append([self.iteration, frozen["tables"], frozen["sum"], frozen["sumsq"]])
             row["phase"] = "learn" if train_actor else "critic_warmup"
             row["frozen_utility"] = [frozen["utility"], frozen["tables"]]
-            if self.check_cfg and self.check is None and self.iteration >= self.check_cfg["at_iteration"]:
-                self.check = frozen_check(self.frozen_log, self.warmup, self.check_cfg)
-                row["check"] = self.check
         with open(os.path.join(self.run_dir, "log.jsonl"), "a") as f:
             f.write(json.dumps(row) + "\n")
         self.window.append(row)
@@ -526,8 +562,17 @@ def run(cfg: dict, run_dir: str, device: torch.device, workers: int | None = Non
     cap = guard.decision_cap(cfg)
     max_hours = lim.get("max_hours", float("inf"))
     row = {}
+    def look(final: bool) -> None:
+        tr.save()  # a job that dies during the look resumes at this iteration and plays the rest of it
+        rec = tr.look(final)
+        tr.save()
+        if not quiet:
+            print(json.dumps({"look": rec["iteration"], "final": final, "decision": rec["decision"], "reason": rec["reason"]}), flush=True)
+
     try:
-        while tr.iteration < total:
+        if tr.look_due(final=False):
+            look(final=False)
+        while tr.iteration < total and not tr.check_failed():
             # This process only. Restored tr.seconds is the total trained time
             # (job 142551 exited at 172868.1s, past 48h, with 576,595,097 decisions).
             if tr.decisions >= cap or _monotonic() - started >= 3600 * max_hours:
@@ -535,12 +580,15 @@ def run(cfg: dict, run_dir: str, device: torch.device, workers: int | None = Non
             row = tr.step()
             if not quiet:
                 keys = ("iteration", "decisions", "matches", "decisions_per_s", "kl", "ent", "value_explained", "utility_by_table",
-                        "logp_js_torch_max_abs", "phase", "frozen_utility", "check")  # fmt: skip
+                        "logp_js_torch_max_abs", "phase", "frozen_utility")  # fmt: skip
                 print(json.dumps({k: row[k] for k in keys if k in row}), flush=True)
-            if tr.check_failed():
-                break
-            if tr.iteration % lim.get("checkpoint_every", 10) == 0:
+            if tr.look_due(final=False):
+                look(final=False)
+            elif tr.iteration % lim.get("checkpoint_every", 10) == 0:
                 tr.save()
+        # the end of the run is the config's iterations or the decision cap, not --iterations or max_hours
+        if (tr.iteration >= lim["iterations"] or tr.decisions >= cap) and tr.look_due(final=True):
+            look(final=True)
         tr.save()
     finally:
         tr.close()
@@ -549,7 +597,9 @@ def run(cfg: dict, run_dir: str, device: torch.device, workers: int | None = Non
         "seconds": round(tr.seconds, 1), "job_wall_s": round(_monotonic() - started, 1), "last": row,
     }  # fmt: skip
     if tr.frozen:
-        out.update(trained_decisions=tr.base_decisions + tr.decisions, check=tr.check, stopped="check_failed" if tr.check_failed() else None)
+        out.update(trained_decisions=tr.base_decisions + tr.decisions, stopped="check_failed" if tr.check_failed() else None,
+                   check=None if tr.check is None else {"status": tr.check["status"], "looks": [
+                       {k: x[k] for k in ("iteration", "final", "decision", "reason")} for x in tr.check["looks"]]})  # fmt: skip
     return out
 
 

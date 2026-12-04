@@ -15,9 +15,11 @@ written into ``run.json``.
 ``init_from`` starts a ``smoke`` or ``main`` run from exported weights: a weights-only load of
 an actor blob, and of the critic weights of a checkpoint (or a fresh critic). No optimizer,
 iteration, league or RNG state is carried. Such a run seats its start in ``frozen`` tables,
-keeps every learning rate in 0 < lr < ``LR_CAP``, and carries the in-run check of
-``continuation`` (docs/tank/V10_FINETUNE_PARADIGM.md section 11.4). The files it reads are
-checked before anything is written (``check_start``).
+keeps every learning rate in 0 < lr < ``LR_CAP``, warms up its critic
+(``continuation.critic_warmup_iterations``) and carries the pre-registered ``play_check``
+(``tank.v10.playcheck``, docs/tank/V10_CONTINUATION_CHECK.md). The frozen-seat check of
+``continuation.check`` is retired. The files it reads are checked before anything is written
+(``check_start``).
 """
 
 from __future__ import annotations
@@ -30,7 +32,7 @@ import platform
 from tank.sim import stamp
 from tank.sim.arena import VARIANTS
 
-from . import VERSION, splits
+from . import VERSION, playcheck, splits
 from .spec import AGENT_JS, SPEC_JSON
 
 STAGES = ("smoke", "probe", "main")
@@ -178,6 +180,7 @@ def check_continuation(cfg: dict) -> list[str]:
     frozen = cfg["league"].get("frozen", 0)
     if init is None:
         bad = ["league.frozen > 0 needs init_from: the frozen seat is the weights the run starts from"] if frozen else []
+        bad += ["play_check needs init_from: it reads the run against its start"] if "play_check" in cfg else []
         return bad + (["continuation needs init_from"] if cont is not None else [])
     if cfg["stage"] == "probe":
         return ["init_from: the probe starts from random initialization"]
@@ -202,19 +205,14 @@ def check_continuation(cfg: dict) -> list[str]:
     elif not rates["lr_min"] <= rates["lr_actor"] <= rates["lr_max"]:
         bad.append(f"ppo: lr_min <= lr_actor <= lr_max ({rates})")
     if not frozen > 0:
-        bad.append("league.frozen: a run from trained weights seats its start in frozen tables, which the in-run check reads")
-    check = cont.get("check") if isinstance(cont, dict) else None
+        bad.append("league.frozen: a run from trained weights seats its start in frozen tables (V10_FINETUNE_PARADIGM.md 11.3)")
     warmup = cont.get("critic_warmup_iterations") if isinstance(cont, dict) else None
-    if not _int(warmup, 1) or not isinstance(check, dict):
-        return bad + ["continuation: {critic_warmup_iterations >= 1, check: {at_iteration, window, z}}"]
-    at, window, z = check.get("at_iteration"), check.get("window"), check.get("z")
-    if not (_int(at, 1) and _int(window, 2) and isinstance(z, (int, float)) and not isinstance(z, bool) and z > 0):
-        bad.append("continuation.check: at_iteration and window (>= 2) are integers, z > 0")
-    elif warmup + window > at:
-        bad.append(f"continuation.check: the window (iterations {at - window + 1}-{at}) must start after the critic warm-up (1-{warmup})")
-    elif at > cfg["run"].get("iterations", 0):
-        bad.append(f"continuation.check.at_iteration {at}: after run.iterations")
-    return bad
+    if not _int(warmup, 1):
+        return bad + ["continuation: {critic_warmup_iterations >= 1}"]
+    if "check" in cont:
+        bad.append("continuation.check: the frozen-seat check is retired (docs/tank/V10_CONTINUATION_CHECK.md); "
+                   "a run from trained weights carries play_check")  # fmt: skip
+    return bad + playcheck.check_plan(cfg.get("play_check"), cfg["run"].get("iterations"), warmup)
 
 
 def _links(paths: list[str]) -> list[str]:

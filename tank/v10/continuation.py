@@ -1,11 +1,14 @@
-"""The in-run check of a continuation (docs/tank/V10_FINETUNE_PARADIGM.md section 11.4).
+"""The frozen seat's utility of a continuation: a diagnostic, no longer a decision.
 
 At every ``frozen`` table the seat that plays the start weights (boost, argmax) has a pairwise
 utility. ``Trainer`` keeps, per iteration, ``[iteration, tables, sum, sum of squares]`` of it.
-The baseline is the critic warm-up, when the actor is not updated. The check compares the mean
-over the window that ends at ``at_iteration`` with that baseline. The run continues only when
-the window is below the baseline by ``z`` standard errors: the learners beat their start
-head-to-head.
+``frozen_check`` compares the mean over a window with the critic warm-up, when the actor is not
+updated. Until 2026-12-04 that comparison at iteration 240 decided whether a continuation went
+on (docs/tank/V10_FINETUNE_PARADIGM.md section 11.4, runs/continue_2026-12-03). It reads the
+learners sampling with random loadouts, four in five of them not the exported boost, against an
+in-run baseline on other seeds, so it is retired as a decision
+(docs/tank/V10_CONTINUATION_CHECK.md). ``Trainer.look`` still records it next to the play check,
+with ``"decides": false``.
 """
 
 from __future__ import annotations
