@@ -28,4 +28,9 @@
 
 Daily consolidate previously used `data/poker/` on `dev`. That path is retired for new runs.
 
+The trace fine-tune (`../DESIGN_cash_rnn_trace_ft.md`) reads official
+corpus folders in the collection layout (`manifest.json`, `jobs/`,
+`training/`, `replay/`). It needs the replay files, which stay with the
+collection and not in git.
+
 `2026-11-10_08hkt_readonly.json` is the 08:46 HKT read-only snapshot for MAIN v10. It hash-checks one completed export and does not recompute the mbb window. It is not a match dump.

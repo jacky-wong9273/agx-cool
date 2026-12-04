@@ -5,7 +5,7 @@ fold ban, behavior identification, the dataset, and the trace_ft entrypoints.
 The matches are `trace_fixture` files (synthetic, never official data). Nothing
 here runs a real fine-tune: `train` runs only as its one-update CPU dry run.
 
-    python3 -m unittest poker.train.test_traces       # about 30 seconds
+    python3 -m unittest poker.train.test_traces       # about 10 seconds
 
 With POKER_TRACE_DIR set to an official corpus folder (manifest.json, jobs/,
 training/, replay/), `RealTraceTest` also re-simulates up to two official jobs
