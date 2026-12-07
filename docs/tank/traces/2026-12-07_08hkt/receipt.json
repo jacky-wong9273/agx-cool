@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "window_start_hkt": "2026-12-06T08:00:00+08:00",
+  "window_end_hkt": "2026-12-07T08:00:00+08:00",
+  "collection_timestamp_hkt": "2026-12-07T09:00:55.012926+08:00",
+  "save_path": "/workspace/tank-v10-official-traces/2026-12-07_08hkt",
+  "live_main_version": 13,
+  "live_main_code_hash": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+  "jobs": 288,
+  "matches": 288,
+  "complete_triples": 288,
+  "decision_rows": 138226,
+  "places": {
+    "1": 56,
+    "2": 94,
+    "3": 65,
+    "4": 73
+  },
+  "by_version": {
+    "v13": {
+      "matches": 288,
+      "decision_rows": 138226,
+      "places": {
+        "1": 56,
+        "2": 94,
+        "3": 65,
+        "4": 73
+      },
+      "code_hash": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04"
+    }
+  },
+  "version_changed_mid_window": false,
+  "gap_count": 0,
+  "http_failures": 0,
+  "new_jobs": true
+}

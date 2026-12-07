@@ -1,0 +1,11 @@
+{
+  "fetch_status": "complete",
+  "train_set_version": 12,
+  "train_set_code_hash": "4dcd1948c957eb77327cf1acec19aacb6916eb96bc8e0a7e09338cb30f825f2c",
+  "train_set_matches": 144,
+  "train_set_decision_rows": 57984,
+  "excluded_versions": {},
+  "complete_triples": 144,
+  "jobs_in_window": 144,
+  "game": "poker"
+}
