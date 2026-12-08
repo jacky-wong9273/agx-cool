@@ -8,6 +8,7 @@ import json
 import math
 import os
 import random
+import subprocess
 import tempfile
 import unittest
 
@@ -554,6 +555,17 @@ class MultiWindowRealTracesAndConfigsTests(unittest.TestCase):
         for i, (n1, s1) in enumerate(used):
             for n2, s2 in used[i + 1 :]:
                 self.assertFalse(s1 & s2, f"dev seed overlap between {n1} and {n2}")
+
+    def test_all_sbatch_and_shell_scripts_pass_bash_syntax_check(self):
+        scripts = sorted(
+            os.path.join(HERE, n)
+            for n in os.listdir(HERE)
+            if n.endswith((".sbatch", ".sh"))
+        )
+        self.assertGreaterEqual(len(scripts), 5)
+        for path in scripts:
+            proc = subprocess.run(["bash", "-n", path], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, f"{path}: {proc.stderr}")
 
 
 if __name__ == "__main__":

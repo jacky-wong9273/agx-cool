@@ -76,7 +76,7 @@ EVAL="${EVAL:-1}"
 STRONG="${STRONG:-1}"
 
 python3 -c 'from tank.v10 import VERSION; print("======== VERSION %s continuation ========" % VERSION)'
-echo "config=${CONFIG:-(the run's own)} cont=$CONT ref=$REF eval=$EVAL strong=$STRONG cpus=$CPUS host=$(hostname) date=$(date -Is) job=${SLURM_JOB_ID:-local}"
+echo "config=${CONFIG:-(run-local)} cont=$CONT ref=$REF eval=$EVAL strong=$STRONG cpus=$CPUS host=$(hostname) date=$(date -Is) job=${SLURM_JOB_ID:-local}"
 
 python3 -m tank.v10.job require-gate --file "$PROBE/gate_learning.json" --name stage1_learning
 python3 -m tank.v10.job require-gate --file "$CAPACITY/probe.json" --name stage1_capacity

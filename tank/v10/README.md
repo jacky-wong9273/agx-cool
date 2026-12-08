@@ -70,7 +70,7 @@ validation evaluate and the export then run once training has returned.
 | `status.py` | reads a continuation's run directory before each job and names what is left: `new`, `train`, `evaluate`, `done`, `failed` or `refused` |
 | `splits.py`, `SPLIT_LOCK.json` | seed streams, anchors, held-out opponents |
 | `config.smoke.json`, `config.probe.json`, `config.json` | stage `smoke`, `probe`, `main` |
-| `tests/` | 251 tests |
+| `tests/` | 252 tests |
 
 ## What stops a run that should not start
 

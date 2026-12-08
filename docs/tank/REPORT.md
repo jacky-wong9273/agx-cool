@@ -22,7 +22,7 @@ Per-competition shipping + evidence log. **Do not** mix the other game into this
 - **Tests:**
   - `python3 -m tank.v10.splits --check`: consistent (`differs: []`).
   - `python3 -m unittest discover -s tank/sim/tests -t .`: 169 passed.
-  - `python3 -m unittest discover -s tank/v10/tests -t .`: 251 passed (238 before plus 13 in `test_paradigm_upgrades.py`, including byte-identical multi-job `--resume` with seeded snapshots, actor warmup and post-step KL rollback).
+  - `python3 -m unittest discover -s tank/v10/tests -t .`: 252 passed (238 before plus 14 in `test_paradigm_upgrades.py`, including `bash -n` validation of all `.sbatch`/`.sh` files and byte-identical multi-job `--resume` with seeded snapshots, actor warmup and post-step KL rollback).
 
 ### 2026-12-04 — the funded continuation: budget, plan and a resume across 48-hour jobs (code, tests and docs; not flown, not submitted, not tipped)
 
