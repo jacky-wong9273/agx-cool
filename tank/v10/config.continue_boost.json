@@ -1,0 +1,73 @@
+{
+ "about": "Boost-aligned league continuation from a9759ab1 (tank/v10/config.continue_boost.json): weights-only start from runs/main1/weights/latest.bin with the league critic's weights, on untouched train seed 0 over 4000 iterations (40 critic-only warmup iterations, 20 linear actor-LR warmup iterations, post-step undo_kl_breach rollback so cold Adam cannot overshoot 1.5 * kl_target). Addresses the 5-loadout training vs boost-only deployment mismatch by pinning learner seats to boost (learner_loadouts: {boost: 1.0}), weighting past snapshots toward boost (0.60 boost, 0.10 each other skill), and upweighting championship anchors sc45/sc51/sc35/sc1 in anchor tables. Optional init_from.snapshots may be added on the GPU host if late-league exported actor blobs exist on disk. Carries the pre-registered play_check on disjoint dev seeds (head_to_head 5000-5999, calibration pool 6000-6399, strong_anchors non-inferiority guard 6400-6799); the tip bar stays 1200 validation seeds against a9759ab1 (calibration pool, ub < 0). Not a tip. Starts only with a passing preflight.json that names both Stage 1 gates.",
+ "version": "tank-v10.0",
+ "stage": "main",
+ "seed": 0,
+ "device": "auto",
+ "seed_stream": "train",
+ "match": {"map_size": 21, "max_ticks": 1200, "lives": 3},
+ "rollout": {"workers": 12, "decisions_per_iteration": 262144},
+ "init_from": {
+  "weights": "runs/main1/weights/latest.bin",
+  "weights_sha256": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4",
+  "trained_decisions": 2000107094,
+  "critic": {"checkpoint": "runs/main1/ckpt.pt", "actor_sha256": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4"}
+ },
+ "continuation": {"critic_warmup_iterations": 40, "actor_warmup_iterations": 20},
+ "play_check": {
+  "split": "dev",
+  "z": 1.645,
+  "harm_z": 2.576,
+  "looks": [240, 1000, 2000, 3000],
+  "futility_from": 2000,
+  "head_to_head": {"first": 5000, "seeds": 1000},
+  "pool": {"first": 6000, "seeds": 400, "pool": "calibration"},
+  "strong_pool": {"first": 6400, "seeds": 400, "pool": "strong_anchors"}
+ },
+ "league": {
+  "self": 0.30,
+  "frozen": 0.20,
+  "past": 0.25,
+  "anchors": 0.20,
+  "farm": 0.05,
+  "snapshot_every": 10,
+  "max_snapshots": 40,
+  "learner_loadouts": {"boost": 1.0},
+  "past_loadouts": {"boost": 0.6, "shield": 0.1, "cloak": 0.1, "repair": 0.1, "pierce": 0.1},
+  "anchor_weights": {
+   "sc45": 3.0,
+   "sc51": 3.0,
+   "sc35": 2.0,
+   "sc1": 2.0,
+   "hunter": 1.5,
+   "sniper": 1.5,
+   "rusher": 1.5,
+   "v7": 1.0,
+   "v6": 0.5,
+   "v5": 0.25,
+   "controller": 0.25
+  }
+ },
+ "ppo": {
+  "epochs": 3,
+  "minibatch": 16384,
+  "lr_actor": 0.0001,
+  "lr_critic": 0.00025,
+  "lr_min": 0.00001,
+  "lr_max": 0.00025,
+  "clip": 0.2,
+  "kl_target": 0.01,
+  "undo_kl_breach": true,
+  "entropy": [0.002, 0.002],
+  "entropy_decay_iterations": 1,
+  "lambda": 0.98,
+  "max_grad_norm": 1.0,
+  "aux_place": 0.1,
+  "aux_points": 0.1,
+  "potential": true,
+  "amp": false
+ },
+ "critic": {"channels": 32, "blocks": 4, "hidden": 128},
+ "variants": {"crate_tries": [64, 7], "pierce_mixed_corner": ["steel", "destructible"]},
+ "run": {"iterations": 4000, "max_decisions": 1200000000, "max_hours": 36, "checkpoint_every": 10}
+}

@@ -29,6 +29,7 @@ import sys
 from . import VERSION, guard, playcheck
 
 BAR = {"bar": "val_vs_league", "field": "field_vs_league"}
+OPTIONAL_BAR = {"strong": "strong_vs_league"}
 FIRSTS = (0, 200, 400, 600, 800, 1000)  # the six 200-seed chunks of continue.sbatch
 EXPORT = "tank_v10_export.js"
 # what a job writes in CONT before the first checkpoint; a start that died there leaves nothing else that matters
@@ -61,8 +62,9 @@ def _looks(check: dict | None) -> list[dict]:
     out = []
     for x in (check or {}).get("looks", []):
         r = x.get("readings", {})
+        names = [n for n in playcheck.ALL_READINGS if n in playcheck.READINGS or n in r]
         out.append({"iteration": x["iteration"], "final": x.get("final"), "decision": x.get("decision"), "reason": x.get("reason"),
-                    **{name: r.get(name, {}).get("delta") for name in playcheck.READINGS}})  # fmt: skip
+                    **{name: r.get(name, {}).get("delta") for name in names}})  # fmt: skip
     return out
 
 
@@ -83,19 +85,25 @@ def _same_config(given: dict, local: dict) -> bool:
     return guard.pinned(g) == guard.pinned(local) and guard.run_end(g) == guard.run_end(local)
 
 
+def _read_stem(run_dir: str, stem: str) -> dict:
+    b: dict = {"chunks": [f for f in FIRSTS if os.path.exists(os.path.join(run_dir, f"{stem}_{f}.json"))], "merged": False}
+    path = os.path.join(run_dir, f"{stem}.json")
+    if os.path.exists(path):
+        try:
+            r = _json(path)
+            clean = all(v == 0 for k in ("errors", "faults", "forfeits") for v in r[k].values())
+            b.update(merged=True, delta=r["delta"], lb=r["lb"], ub=r["ub"], clean=clean, passed=r["ub"] < 0 and clean)
+        except (OSError, ValueError, KeyError, AttributeError) as e:
+            b["unreadable"] = f"{path}: {e}"
+    return b
+
+
 def _bar(run_dir: str) -> dict:
-    out: dict = {}
-    for key, stem in BAR.items():
-        b: dict = {"chunks": [f for f in FIRSTS if os.path.exists(os.path.join(run_dir, f"{stem}_{f}.json"))], "merged": False}
-        path = os.path.join(run_dir, f"{stem}.json")
-        if os.path.exists(path):
-            try:
-                r = _json(path)
-                clean = all(v == 0 for k in ("errors", "faults", "forfeits") for v in r[k].values())
-                b.update(merged=True, delta=r["delta"], lb=r["lb"], ub=r["ub"], clean=clean, passed=r["ub"] < 0 and clean)
-            except (OSError, ValueError, KeyError, AttributeError) as e:
-                b["unreadable"] = f"{path}: {e}"
-        out[key] = b
+    out: dict = {key: _read_stem(run_dir, stem) for key, stem in BAR.items()}
+    for key, stem in OPTIONAL_BAR.items():
+        b = _read_stem(run_dir, stem)
+        if b["chunks"] or b["merged"] or "unreadable" in b:
+            out[key] = b
     out["export"] = os.path.exists(os.path.join(run_dir, EXPORT))
     return out
 
@@ -132,7 +140,8 @@ def inspect(run_dir: str, config: str | None = None) -> dict:
             left += [n for n in sorted(os.listdir(run_dir)) if n.removesuffix(".tmp") not in BEFORE_FIRST_SAVE]
         weights = os.path.join(run_dir, "weights")
         if os.path.isdir(weights):
-            left += [os.path.join("weights", n) for n in sorted(os.listdir(weights)) if n != guard.FROZEN_FILE]
+            left += [os.path.join("weights", n) for n in sorted(os.listdir(weights))
+                     if n != guard.FROZEN_FILE and not (n.startswith("seed_snap_") and n.endswith(".bin"))]  # fmt: skip
         if left:
             return refused(f"{run_dir} holds {left} but no ckpt.pt: a start that died before its first checkpoint. "
                            "Use a new directory (or move these away) and submit job 1 again")  # fmt: skip
@@ -228,7 +237,7 @@ def inspect(run_dir: str, config: str | None = None) -> dict:
             out = os.path.join(run_dir, "check")
             st["look_in_flight"] = {"iteration": it, "final": ended, "records": {
                 name: {"start": _records(os.path.join(out, f"{name}_start.rows.jsonl")),
-                       "run": _records(os.path.join(out, f"{name}_{tag}.rows.jsonl"))} for name in playcheck.READINGS}}  # fmt: skip
+                       "run": _records(os.path.join(out, f"{name}_{tag}.rows.jsonl"))} for name in playcheck.plan_readings(plan)}}  # fmt: skip
         st.update(phase="train", todo=("play the final look" if ended else "train to the next look or max_hours")
                   + (", after the look in flight" if "look_in_flight" in st and not ended else ""))  # fmt: skip
         return st
@@ -246,10 +255,11 @@ def inspect(run_dir: str, config: str | None = None) -> dict:
         return refused(f"check/look_{tag}.json is missing")
     bar = _bar(run_dir)
     st["bar"] = bar
-    for b in (bar["bar"], bar["field"]):
-        if "unreadable" in b:
-            st["notes"].append(b["unreadable"] + "; the next job merges it again")
-    merged = bar["bar"]["merged"] and bar["field"]["merged"]
+    for k in ("bar", "field", *(k for k in OPTIONAL_BAR if k in bar)):
+        if "unreadable" in bar[k]:
+            st["notes"].append(bar[k]["unreadable"] + "; the next job merges it again")
+    opt_done = all(bar[k]["merged"] for k in OPTIONAL_BAR if k in bar)
+    merged = bar["bar"]["merged"] and bar["field"]["merged"] and opt_done
     done = merged and (not bar["bar"]["passed"] or bar["export"])
     st.update(phase="done" if done else "evaluate", todo=None if done else "the bar, the field reading and the export when the bar passes")
     return st

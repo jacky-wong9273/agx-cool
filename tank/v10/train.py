@@ -247,9 +247,12 @@ class Trainer:
         self.frozen = self.weights_path("frozen") if init else None
         cont = cfg.get("continuation") or {}
         self.warmup = cont.get("critic_warmup_iterations", 0)
+        self.actor_warmup = cont.get("actor_warmup_iterations", 0)
         self.plan = cfg.get("play_check")
         self.frozen_log: list[list[float]] = []  # [iteration, tables, sum, sum of squares] of the frozen seat's utility
         self.check: dict | None = {"status": "running", "looks": []} if self.plan else None
+        self.league = League(cfg["league"], frozen=self.frozen)
+        self.evicted: list[str] = []  # snapshot files deleted at the next save, once no checkpoint lists them
         if init:
             if not resume:
                 shutil.copyfile(start["frozen"]["path"], self.frozen)
@@ -261,14 +264,12 @@ class Trainer:
         self.opt_c = torch.optim.Adam(self.critic.parameters(), lr=p["lr_critic"], eps=1e-5)
         self.scaler = torch.amp.GradScaler("cuda") if p.get("amp") and device.type == "cuda" else None
         require_minibatch(device, cfg)
-        self.league = League(cfg["league"], frozen=self.frozen)
         self.iteration = 0
         self.decisions = 0  # this run's; trained_decisions in run.json adds base_decisions
         self.matches = 0
         self.seconds = 0.0  # total trained step time; max_hours does not read this
         self.logged_round = 0
         self.window: list[dict] = []
-        self.evicted: list[str] = []  # snapshot files deleted at the next save, once no checkpoint lists them
         if resume:
             self.load()
         self.pool = Pool(nw, cfg["match"])
@@ -312,11 +313,28 @@ class Trainer:
             self.critic.load_state_dict(ck["critic"])
             critic = {**start["critic"], "actor_sha256": got, "iteration": ck.get("iteration")}
             del ck, saved
-        return {
+        out = {
             "from": "weights-only", "weights": {**start["weights"], "trained_decisions": init["trained_decisions"]},
             "critic": critic, "frozen": {**start["frozen"], "copy": os.path.relpath(self.frozen, self.run_dir)},
             "carried": "the actor blob and the critic weights; no optimizer, iteration, league, snapshot or RNG state",
         }  # fmt: skip
+        if start.get("snapshots"):
+            seeded = []
+            for i, entry in enumerate(start["snapshots"]):
+                key = f"seed_snap_{i:03d}"
+                dst = self.weights_path(key)
+                shutil.copyfile(entry["path"], dst)
+                s_blob = np.fromfile(dst, dtype="<f4")
+                if s_blob.size != self.spec["params"]:
+                    raise guard.Refused(f"init_from snapshots[{i}]: {s_blob.size} floats, this agent.js reads {self.spec['params']}")
+                if os.path.islink(dst) or file_sha(dst) != entry["sha256"]:
+                    raise guard.Refused(f"{dst} is not a real copy of snapshot {entry['sha256']}")
+                self.evicted += self.league.add_snapshot(key, dst, entry["iteration"])
+                seeded.append({**entry, "copy": os.path.relpath(dst, self.run_dir)})
+            out["snapshots"] = seeded
+            out["carried"] = (f"the actor blob, the critic weights and {len(seeded)} weights-only snapshot blobs; "
+                              "no optimizer, iteration, league score or RNG state")  # fmt: skip
+        return out
 
     # ---- persistence
     def weights_path(self, name: str) -> str:
@@ -350,8 +368,12 @@ class Trainer:
         self.check["looks"].append(rec)
         self.check["status"] = {"continue": "running", "stop": "stopped", "pass": "passed", "fail": "failed"}[rec["decision"]]
         h, p = rec["readings"]["head_to_head"], rec["readings"]["pool"]
+        sp_note = ""
+        if "strong_pool" in rec["readings"]:
+            sp = rec["readings"]["strong_pool"]
+            sp_note = f" strong_pool {sp['delta']:+.4f} se {sp['se']:.4f}"
         line = (f"look iteration {it}{' final' if final else ''} head_to_head {h['delta']:+.4f} se {h['se']:.4f} "
-                f"pool {p['delta']:+.4f} se {p['se']:.4f} decision {rec['decision']}: {rec['reason']}")  # fmt: skip
+                f"pool {p['delta']:+.4f} se {p['se']:.4f}{sp_note} decision {rec['decision']}: {rec['reason']}")  # fmt: skip
         with open(os.path.join(self.run_dir, "train.log"), "a") as f:
             f.write(line + "\n")
         return rec
@@ -498,9 +520,11 @@ class Trainer:
         frac = min(1.0, self.iteration / max(1, p.get("entropy_decay_iterations", 1)))
         ent = e0 + (e1 - e0) * frac
         train_actor = self.iteration >= self.warmup
+        actor_iter = self.iteration - self.warmup
+        lr_scale = (actor_iter + 1) / self.actor_warmup if (train_actor and self.actor_warmup > 0 and actor_iter < self.actor_warmup) else 1.0
         try:
             stats = ppo.update(self.actor, self.critic, self.opt_a, self.opt_c, data, p, self.device, self.np_rng, ent, self.scaler,
-                               train_actor=train_actor)  # fmt: skip
+                               train_actor=train_actor, lr_scale=lr_scale)  # fmt: skip
         except RuntimeError as exc:
             text = str(exc)
             oom = self.device.type == "cuda" and "out of memory" in text.lower()

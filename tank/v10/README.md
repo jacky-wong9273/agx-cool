@@ -47,29 +47,30 @@ validation evaluate and the export then run once training has returned.
 |---|---|
 | `agent.js` | the front end, used unchanged in training (Node) and deployment (QuickJS): observation → belief → options → network → commands; also the label mode that reads another strategy's packets as options |
 | `spec.json`, `spec.py` | sizes declared by `agent.js`; the record layout shared with Python |
-| `model.py` | the actor (same arithmetic as `agent.js`), its imitation likelihood, and the training-only critic |
+| `model.py` | the actor (same arithmetic as `agent.js`, including sampling-temperature scaling and exact marginalized command-equivalence likelihood), the training-only 4-seat `Critic`, and the observation-only `TraceCritic` residual head |
 | `state.py` | full simulator state for the critic; potential and place utility |
 | `rollout.py` | matches on `tank.sim` with persistent JS contexts; worker pool; shadow seats that label a scripted strategy while it plays |
-| `league.py` | tables: self, past snapshots, scripted anchors, farm, a frozen copy of the start, and (opt-in) sparring clones |
-| `ppo.py`, `train.py` | advantages, update, run loop, checkpoints, resume, logs; the weights-only start of a continuation |
-| `playcheck.py` | the pre-registered play check of a run that can move the actor: the weights as exported against the start, paired on dev seeds, head to head and on the calibration pool |
+| `league.py` | tables: self, past snapshots, scripted anchors, farm, a frozen copy of the start, and (opt-in) sparring clones; optional `learner_loadouts`, `past_loadouts` and `anchor_weights` distributions |
+| `ppo.py`, `train.py` | advantages, update (with optional `actor_warmup_iterations` linear LR ramp and post-step `undo_kl_breach` rollback), run loop, checkpoints, resume, logs; the weights-only start of a continuation (and optional `init_from.snapshots`) |
+| `playcheck.py` | the pre-registered play check of a run that can move the actor: the weights as exported against the start, paired on dev seeds, head to head, on the calibration pool, and optionally on `strong_anchors` (`strong_pool`) |
 | `continuation.py` | the frozen seat's utility against its warm-up baseline: a diagnostic of a continuation, retired as a decision |
 | `guard.py` | config validation, stage caps, what a run needs before it starts or resumes, the files a continuation starts from |
 | `preflight.py` | the checks a `probe` or `main` run must pass on the training host; writes `preflight.json` |
 | `fit.py`, `probe.py` | maximum-likelihood fit of the actor to labelled decisions; the Stage 1 capacity probe against sc45 |
 | `clones.py` | sparring clones from official exports: manifest, lock, fit, check |
-| `evaluate.py` | paired, seat-rotated place comparison with split guards; reads the Stage 1 learning gate |
+| `official.py`, `finetune.py`, `finetune.sbatch`, `config.finetune.json`, `config.finetune_v13_all.json`, `config.finetune_v12_all.json` | official-MAIN multi-window trace loader (with cross-window `job_id` deduplication and stationary `job_hash` splitting), provenance audit, and dormant `sample`-mode fine-tune |
+| `evaluate.py` | paired, seat-rotated place comparison with split guards (`calibration` and `strong_anchors` pools, `--field`); reads the Stage 1 learning gate |
 | `export.py` | single-file export and its checks; never writes a runscript |
 | `bench.py`, `mem.py` | host benchmark (`bench.json`); which critic minibatch fits the free GPU memory |
 | `job.py` | run-local `rollout.workers` from the bench's best rate, and the gate check a job exits on |
 | `deps.sh`, `deps.py` | install numpy, quickjs 1.19.4, the cu124 torch wheel and Node 20+ into conda base when missing or wrong; every v10 sbatch file sources `deps.sh` |
 | `probe.sbatch` | Stage 0 through the Stage 1 learning gate, one Slurm job |
 | `train.sbatch` | Stage 2, a second submit, after that gate has passed |
-| `continue.sbatch`, `config.continue.json`, `config.continue_funded.json` | the continuation from the league weights (three learning seats, one frozen), its play check, the bar and an export only on a pass. `config.continue.json` is the record of the run that failed on 3 Dec; the guard refuses it for a new run. `config.continue_funded.json` is the funded 4,000-iteration run over several 48-hour jobs (`docs/tank/V10_CONTINUATION_RESUME.md`) |
+| `continue.sbatch`, `config.continue.json`, `config.continue_funded.json`, `config.continue_boost.json` | the continuation from the league weights (three learning seats, one frozen), its play check, the bar and an export only on a pass. `config.continue.json` is the record of the run that failed on 3 Dec; the guard refuses it for a new run. `config.continue_funded.json` is the funded baseline 4,000-iteration recipe (`docs/tank/V10_CONTINUATION_RESUME.md`); `config.continue_boost.json` adds boost-aligned learner curriculum, actor LR warmup, post-step KL rollback, championship anchor weights, and the `strong_anchors` play-check harm guard |
 | `status.py` | reads a continuation's run directory before each job and names what is left: `new`, `train`, `evaluate`, `done`, `failed` or `refused` |
 | `splits.py`, `SPLIT_LOCK.json` | seed streams, anchors, held-out opponents |
 | `config.smoke.json`, `config.probe.json`, `config.json` | stage `smoke`, `probe`, `main` |
-| `tests/` | 238 tests |
+| `tests/` | 251 tests |
 
 ## What stops a run that should not start
 
@@ -294,9 +295,11 @@ A small update of a live actor on our own official MAIN `training.jsonl` exports
 
 ```bash
 cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
+cd ~/tank && mkdir -p runs/slurm && CONFIG=tank/v10/config.finetune_v13_all.json sbatch tank/v10/finetune.sbatch
+cd ~/tank && mkdir -p runs/slurm && CONFIG=tank/v10/config.finetune_v12_all.json sbatch tank/v10/finetune.sbatch
 ```
 
-The default is the live MAIN version 13 actor on its own traces. The weights are `runs/finetune_official_2026-12-01_adv/weights/latest.bin` (`582b829e…`), the traces are `docs/tank/traces/2026-12-03_08hkt`, and the output is `runs/finetune_official_2026-12-03_audit/`.
+The default is the live MAIN version 13 actor on its 3 Dec window (`runs/finetune_official_2026-12-01_adv/weights/latest.bin`, `582b829e…`, on `docs/tank/traces/2026-12-03_08hkt`). `config.finetune_v13_all.json` pools both v13 daily windows (`2026-12-03_08hkt` and `2026-12-04_08hkt`, 459 unique matches), and `config.finetune_v12_all.json` pools all three v12 windows (`2026-12-01_08hkt`, `2026-12-02_08hkt`, and `2026-12-03_08hkt/excluded/v12`, 587 unique matches), deduplicating any overlapping `job_id` across windows.
 
 `official.LIVE_ACTORS` pairs each live export with the weights it plays, and the trainer refuses any other pairing. After labelling, it measures how often the base actor's argmax is the logged decision. Every live export so far is argmax, so the run ends with verdict `unidentified` and trains nothing: argmax traces show no option other than the one taken (`docs/tank/V10_FINETUNE_PARADIGM.md`). The update below runs only for an export registered as `sample`.
 
@@ -305,8 +308,9 @@ The three 1 Dec flies (`runs/finetune_official_2026-12-01/`, `_warm/` and `_adv/
 `objective` `advantage` is the league's reward on the official outcomes:
 
 - the score potential Phi, rebuilt from every seat's points in the observation `board`, and the place utility u at the end;
-- A from `ppo.gae` with Phi as the critic and lambda 0.98;
-- the league's clipped surrogate against the frozen starting actor, on every said decision including place 4.
+- optional observation-only residual baseline `TraceCritic` (`advantage.value_warmup_epochs`, `value_lr` < 3e-4, `value_hidden`), fitted on training matches only so `U = Phi + v_psi` reduces Monte-Carlo terminal-jump variance without leaking holdout outcomes;
+- A from `ppo.gae` with lambda 0.98;
+- the league's clipped surrogate against the frozen starting actor, on every said decision including place 4, with optional exact marginalized command-equivalence likelihood (`marginal_likelihood: true`) over all `(hull, turret)` option pairs matching the logged command at the export's sampling `temperature`.
 
 `objective` `nll` is the place-weighted likelihood of the first two flies.
 
@@ -314,14 +318,14 @@ The `update` block of `config.finetune.json`:
 
 - a linear warmup over `warmup_epochs` from a fresh Adam, then a cosine from `lr` (under 3e-4) down to `lr_end`;
 - full `minibatch` batches only;
-- KL to the frozen starting actor in the loss. Its coefficient starts at `kl_coef` and follows a proportional controller toward `kl_target` (`kl_adapt`), never below `kl_coef` and at most `kl_coef_max`;
+- KL to the frozen starting actor in the loss (marginalized over the actor's hull distribution when `marginal_likelihood: true`). Its coefficient starts at `kl_coef` and follows a proportional controller toward `kl_target` (`kl_adapt`), never below `kl_coef` and at most `kl_coef_max`;
 - a step past `kl_stop × kl_target` is undone, and the rest of the schedule is divided by `kl_backoff`. The overshoot after `kl_backoffs` cuts ends the run.
 
-An epoch is a candidate only with a positive held-out surrogate gain and no `holdout_nll_rise` blow-up. `holdout_patience` stops after that many epochs without a better gain. The run keeps one candidate, the best of them on the held-out score, before any play. The `check` block is the pre-registered play check (`playcheck.py`, `docs/tank/V10_CONTINUATION_CHECK.md` section 8): the candidate against the starting weights, head to head on dev 17000–17599 and on the calibration pool on dev 18000–18399, with the rows in `<out>/check` and resumable with `--check-only`. `weights/latest.bin` is written only when head-to-head `ub` < 0, the pool is not significantly worse and every match is clean; otherwise the verdict is `keep_league` and nothing is exported. A config with the retired `screen` block is refused.
+An epoch is a candidate only with a positive held-out surrogate gain (or positive match-clustered truncated-IS lower bound `trunc_gain - gain_z * gain_se` when `advantage.gain_z` > 0) and no `holdout_nll_rise` blow-up. `split_mode` selects `"chronological"` (default) or stationary `"job_hash"` train/holdout splitting across multi-day pools. `holdout_patience` stops after that many epochs without a better score. The run keeps one candidate, the best of them on the held-out score, before any play. The `check` block is the pre-registered play check (`playcheck.py`, `docs/tank/V10_CONTINUATION_CHECK.md` section 8): the candidate against the starting weights, head to head, on the calibration pool, and optionally on `strong_anchors` (`strong_pool`), with the rows in `<out>/check` and resumable with `--check-only`. `weights/latest.bin` is written only when head-to-head `ub` < 0, every pool reading has `lb` ≤ 0 and every match is clean; otherwise the verdict is `keep_league` and nothing is exported. A config with the retired `screen` block is refused.
 
 Holdout NLL, agreement and KL are diagnostics. The tip bar is 1200 validation seeds against the league weights `a9759ab1…` with `ub` < 0, whatever the start, and `finetune.json` `confirm` spells it out.
 
-`python3 -m tank.v10.finetune --signal` prints the reward signal of a trace directory without weights. The reviews of the first two flies and the third-fly design are in `docs/tank/V10_FINETUNE_REVIEW.md`. The 3 Dec review of all three flies and the v13 traces, with the revised paradigm, is `docs/tank/V10_FINETUNE_PARADIGM.md`. The self-play assessment is `docs/tank/V10_SELFPLAY_FEASIBILITY.md`.
+`python3 -m tank.v10.finetune --signal` prints the reward signal of one or more trace directories without weights. The reviews of the first two flies and the third-fly design are in `docs/tank/V10_FINETUNE_REVIEW.md`. The 3 Dec review of all three flies and the v13 traces, with the revised paradigm, is `docs/tank/V10_FINETUNE_PARADIGM.md`. The self-play assessment is `docs/tank/V10_SELFPLAY_FEASIBILITY.md`.
 
 `evaluate.py` with `--out` appends every finished seed to `<out>.rows.jsonl` and resumes from it. It restarts a dead Node host and replays the match, and it replaces every host after `--recycle` (400) matches. `--merge` pools disjoint chunk reports into the single-run estimator (`docs/tank/EVALUATION.md` section 11). `--field PLAYER` (repeatable) draws the opponents from the given players instead of a scripted pool; with the league actor as the only player it reads a candidate head-to-head.
 
@@ -332,18 +336,22 @@ The league continued from the weights it ended at, with three learner seats and 
 ```bash
 cd ~/tank && mkdir -p runs/slurm && CONFIG=tank/v10/config.continue_funded.json CONT=runs/continue_funded1 sbatch tank/v10/continue.sbatch
 cd ~/tank && mkdir -p runs/slurm && CONT=runs/continue_funded1 sbatch tank/v10/continue.sbatch
+
+# Boost-aligned curriculum continuation (actor LR warmup, post-step KL rollback, boost learner seats, strong_anchors guard):
+cd ~/tank && mkdir -p runs/slurm && CONFIG=tank/v10/config.continue_boost.json CONT=runs/continue_boost1 sbatch tank/v10/continue.sbatch
+cd ~/tank && mkdir -p runs/slurm && CONT=runs/continue_boost1 sbatch tank/v10/continue.sbatch
 ```
 
-The first line is job 1 of the funded continuation. The second is every job after it. With no variables set, the sbatch exits 0 at once: `runs/continue_2026-12-03` failed its check and is never resumed.
+The first line of each pair is job 1 of that continuation; the second is every job after it. With no variables set, the sbatch exits 0 at once: `runs/continue_2026-12-03` failed its check and is never resumed.
 
-- **Start.** A continuation config's `init_from` names an actor blob and its sha256, the decisions it was trained on, and the critic: a checkpoint plus the sha256 of the actor saved with it, or `"fresh"`.
-  - The trainer loads the blob and that checkpoint's `critic` weights only. No optimizer, iteration, league, snapshot or RNG state is carried.
+- **Start.** A continuation config's `init_from` names an actor blob and its sha256, the decisions it was trained on, the critic (a checkpoint plus the sha256 of the actor saved with it, or `"fresh"`), and optional exported actor `snapshots` (`{weights, weights_sha256, iteration}`) copied into `weights/seed_snap_*.bin` to populate `past` tables from iteration 1 without carrying optimizer or RNG state.
+  - The trainer loads the blob and that checkpoint's `critic` weights only. No optimizer, iteration, league, snapshot or RNG state is carried from a training checkpoint.
   - The run directory must be new and outside the run that holds those files. No directory or file of the run tree may be a symlink.
   - The frozen weights (the start unless `init_from.frozen` names others) are copied to `weights/frozen.bin` and checked by sha256 on every start and resume.
-- **Learning.** Every learning rate stays in 0 < lr < 3e-4 (`guard.LR_CAP`). The first `critic_warmup_iterations` train the critic only: the actor and its optimizer do not move, and no snapshot is taken.
+- **Curriculum and learning.** Every learning rate stays in 0 < lr < 3e-4 (`guard.LR_CAP`). The first `critic_warmup_iterations` train the critic only: the actor and its optimizer do not move, and no snapshot is taken. Optional `continuation.actor_warmup_iterations` linearly ramps the actor step size from cold Adam without inflating the saved base LR, and `ppo.undo_kl_breach` checks post-step approximate KL after `opt_a.step()` and rolls back both actor weights and Adam moments if a minibatch exceeds `1.5 × kl_target`. Optional `league.learner_loadouts`, `league.past_loadouts` and `league.anchor_weights` align training tables with boost deployment and upweight championship anchors (`sc45`, `sc51`, `sc35`, `sc1`).
 - **Check.** The config's `play_check` is fixed before the run (`playcheck.py`, `docs/tank/V10_CONTINUATION_CHECK.md` section 6).
-  - At each of its `looks` and at the end of the run (the config's `iterations` or the decision cap), the trainer writes `weights/look_<iteration>.bin` and plays it, boost and argmax, against the start on dev seeds. It reads head to head (the start in every opponent seat) and against the calibration pool, with the rows and `look_<iteration>.json` in `check/`.
-  - An interim look stops the run when a reading is worse by `harm_z` se, when a match is not clean, or, from `futility_from`, when the head-to-head delta is not below 0. Only the final look passes: head-to-head `ub` < 0, pool `lb` ≤ 0, every match clean.
+  - At each of its `looks` and at the end of the run (the config's `iterations` or the decision cap), the trainer writes `weights/look_<iteration>.bin` and plays it, boost and argmax, against the start on dev seeds. It reads head to head (the start in every opponent seat), against the calibration pool, and optionally against `strong_anchors` (`strong_pool`), with the rows and `look_<iteration>.json` in `check/`.
+  - An interim look stops the run when a reading is worse by `harm_z` se, when a match is not clean, or, from `futility_from`, when the head-to-head delta is not below 0. Only the final look passes: head-to-head `ub` < 0, every pool reading `lb` ≤ 0, every match clean.
   - A stop or a failed final look writes `check_failed` to `run.json`, and the run is never resumed. A job that dies during a look plays the rest of it on resume.
   - `log.jsonl` still has `phase` and `frozen_utility` per iteration, and each look records the frozen-seat comparison as `frozen_seat_diagnostic` with `"decides": false` (`continuation.py`).
 - **Counts.** `run.json` `trained_decisions` is the start's count plus `run_decisions`. `run.max_decisions` caps `run_decisions`.
@@ -354,8 +362,8 @@ The first line is job 1 of the funded continuation. The second is every job afte
   - League snapshots are read from the run's own `weights/`. An evicted snapshot is deleted only after the next save, so iterations replayed after a kill draw the same tables.
   - `run.json` `jobs` records each job's Slurm id, host, start iteration and module hashes.
 - **Job.** `continue.sbatch` reads the same Stage 1 gates and bench as `train.sbatch`, and refuses start or reference weights with the wrong sha256 before `deps.sh`. It takes a lock on the run directory. After `deps.sh`, `python3 -m tank.v10.status` reads the run and the job does only what is left.
-  - When `play_check.status` is `passed` and `latest.bin` is the final look's weights, it runs the unchanged bar (1200 validation seeds against `a9759ab1…`, calibration pool) and the `--field` reading, each in six resumable chunks. A run cut by `max_hours` before its end is resubmitted with the second line above.
-  - It exports only when the bar passes. It tips nothing.
+  - When `play_check.status` is `passed` and `latest.bin` is the final look's weights, it runs the unchanged primary bar (1200 validation seeds against `a9759ab1…`, calibration pool), the `--field` reading, and (when `STRONG=1`, the default) a diagnostic `strong_anchors` reading on the same 1200 validation seeds, each in six resumable chunks. A run cut by `max_hours` before its end is resubmitted with the second line above.
+  - It exports only when the primary calibration bar passes. It tips nothing.
 
 ## Networks: inputs and initialisation
 
@@ -415,6 +423,8 @@ The features are described in `docs/tank/V10_DESIGN.md` sections 3.4 and 3.5. Th
 |---|---|---|---|
 | Critic: every convolution and linear layer but the value head | Gaussian | `model.critic_std(fan_in)` = 1/√(3·fan_in), with fan_in = in_channels × 9 for a 3×3 convolution. This is the variance of PyTorch's default uniform initialisation, which trained the league critic | 0 |
 | Critic value head | Gaussian | `model.CRITIC_VALUE_STD` = 0.01, so that a fresh critic's U starts near Φ | 0 |
+| TraceCritic `emb`, `dense`, `fc` | Gaussian | `model.critic_std(maxActive)` for `emb`; `model.critic_std(fan_in)` for `dense` and `fc` | 0 |
+| TraceCritic `value` | Gaussian | `model.CRITIC_VALUE_STD` = 0.01, so that `Φ + v` starts near Φ | 0 |
 | Actor `E` | Gaussian | 0.1 | |
 | Actor `wh`, `wt`, `Wu` | Gaussian | 0.01 | `b0`, `b1`, `bh`, `bt` 0; `bu` −2.2 |
 | Actor `Wd`, `W1`, `Wh`, `Wt`, `Woh`, `Wot` | orthogonal, gain √2 | | |

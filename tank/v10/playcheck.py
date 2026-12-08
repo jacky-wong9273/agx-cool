@@ -40,9 +40,17 @@ from . import splits
 SPLITS = ("dev", "smoke")  # train is what the run learns from; validation and test belong to the bar
 Z = 1.645
 READINGS = ("head_to_head", "pool")
+OPTIONAL_READINGS = ("strong_pool",)
+ALL_READINGS = READINGS + OPTIONAL_READINGS
 COUNTS = ("errors", "faults", "forfeits")
 KEEP = ("n_seeds", "delta", "se", "sd", "ub", "lb", "place", "win_rate", "mean_points", "errors", "faults", "forfeits",
         "host_restarts")  # fmt: skip
+
+
+def plan_readings(plan: dict | None) -> tuple[str, ...]:
+    if not isinstance(plan, dict):
+        return READINGS
+    return tuple(n for n in ALL_READINGS if n in READINGS or n in plan)
 
 
 def _int(v, low: int) -> bool:
@@ -71,7 +79,8 @@ def check_plan(plan, iterations: int | None = None, warmup: int = 0, interim: bo
     if isinstance(z, bool) or not isinstance(z, (int, float)) or z < Z:
         bad.append(f"play_check.z {z!r}: at least {Z} (one-sided 5%)")
     spans = []
-    for name in READINGS:
+    names = plan_readings(plan)
+    for name in names:
         r = plan.get(name)
         if not isinstance(r, dict) or not _int(r.get("first"), 0) or not _int(r.get("seeds"), 2):
             bad.append(f"play_check.{name}: {{first >= 0, seeds >= 2}}")
@@ -79,9 +88,10 @@ def check_plan(plan, iterations: int | None = None, warmup: int = 0, interim: bo
         if split in SPLITS and r["first"] + r["seeds"] > splits.STREAMS[split][1]:
             bad.append(f"play_check.{name}: indices {r['first']}..{r['first'] + r['seeds'] - 1} outside the {split} stream")
         spans.append((r["first"], r["first"] + r["seeds"], name))
-    pool = plan.get("pool")
-    if isinstance(pool, dict) and pool.get("pool", "calibration") not in POOLS:
-        bad.append(f"play_check.pool.pool {pool.get('pool')!r}: one of {sorted(POOLS)}")
+        if name != "head_to_head":
+            default_pool = "strong_anchors" if name == "strong_pool" else "calibration"
+            if r.get("pool", default_pool) not in POOLS:
+                bad.append(f"play_check.{name}.pool {r.get('pool')!r}: one of {sorted(POOLS)}")
     spans.sort()
     for (a0, a1, an), (b0, _, bn) in zip(spans, spans[1:]):
         if b0 < a1:
@@ -124,18 +134,19 @@ def reading(plan: dict, name: str, start: dict, cand: dict, out: str, tag: str, 
 
     os.makedirs(out, exist_ok=True)
     r = plan[name]
+    default_pool = "strong_anchors" if name == "strong_pool" else "calibration"
     if name == "head_to_head":
         field = {"start": dict(start, name="start")}
         pool = ["start"]
     else:
-        field, pool = None, POOLS[r.get("pool", "calibration")]
+        field, pool = None, POOLS[r.get("pool", default_pool)]
     args = (plan["split"], r["first"], r["seeds"], pool, workers, match, None)
     ref = play_arms({"ref": start}, *args, rows=os.path.join(out, f"{name}_start.rows.jsonl"), field=field)
     got = play_arms({"cand": cand}, *args, rows=os.path.join(out, f"{name}_{tag}.rows.jsonl"), field=field)
     res = summarize({**ref["records"], **got["records"]})
     clean = all(res[k]["cand"] == 0 and res[k]["ref"] == 0 for k in COUNTS) and res["n_seeds"] == r["seeds"]
     return {"split": plan["split"], "first": r["first"], "seeds": r["seeds"],
-            "opponents": "start" if field else r.get("pool", "calibration"), "clean": clean,
+            "opponents": "start" if field else r.get("pool", default_pool), "clean": clean,
             **{k: res[k] for k in KEEP}, "seconds": ref["seconds"] + got["seconds"],
             "resumed_records": ref["resumed"] + got["resumed"]}  # fmt: skip
 
@@ -144,9 +155,10 @@ def decide(plan: dict, readings: dict, final: bool, futility: bool = False) -> t
     """``continue`` or ``stop`` at an interim look, ``pass`` or ``fail`` at the final one, with the reason."""
     z = plan["z"]
     hz = z if final else plan.get("harm_z", z)
+    names = [n for n in ALL_READINGS if n in readings]
     h, p = readings["head_to_head"], readings["pool"]
-    unclean = [n for n in READINGS if not readings[n]["clean"]]
-    worse = [n for n in READINGS if readings[n]["delta"] - hz * readings[n]["se"] > 0]
+    unclean = [n for n in names if not readings[n]["clean"]]
+    worse = [n for n in names if readings[n]["delta"] - hz * readings[n]["se"] > 0]
     no = "fail" if final else "stop"
     if unclean:
         return no, f"{unclean}: errors, faults, forfeits or missing seeds"
@@ -155,7 +167,11 @@ def decide(plan: dict, readings: dict, final: bool, futility: bool = False) -> t
     if final:
         ub = h["delta"] + z * h["se"]
         if ub < 0:
-            return "pass", f"head_to_head ub {ub:.4f} < 0 and pool lb {p['delta'] - z * p['se']:.4f} <= 0"
+            extra = ""
+            if "strong_pool" in readings:
+                sp = readings["strong_pool"]
+                extra = f" and strong_pool lb {sp['delta'] - z * sp['se']:.4f} <= 0"
+            return "pass", f"head_to_head ub {ub:.4f} < 0 and pool lb {p['delta'] - z * p['se']:.4f} <= 0{extra}"
         return "fail", f"head_to_head ub {ub:.4f} is not below 0"
     if futility and not h["delta"] < 0:
         return "stop", f"futility: head_to_head delta {h['delta']:.4f} is not below 0"
@@ -164,9 +180,9 @@ def decide(plan: dict, readings: dict, final: bool, futility: bool = False) -> t
 
 def look(plan: dict, start: dict, cand: dict, out: str, tag: str, final: bool, futility: bool = False, workers: int = 0,
          match: dict | None = None) -> dict:  # fmt: skip
-    """Both readings and the decision; the record is also written to ``<out>/look_<tag>.json``."""
+    """Readings and the decision; the record is also written to ``<out>/look_<tag>.json``."""
     os.makedirs(out, exist_ok=True)
-    readings = {name: reading(plan, name, start, cand, out, tag, workers, match) for name in READINGS}
+    readings = {name: reading(plan, name, start, cand, out, tag, workers, match) for name in plan_readings(plan)}
     decision, reason = decide(plan, readings, final, futility)
     rec = {"tag": tag, "final": final, "futility": futility, "weights": os.path.basename(cand["weights"]),
            "weights_sha256": _sha(cand["weights"]), "start_sha256": _sha(start["weights"]),

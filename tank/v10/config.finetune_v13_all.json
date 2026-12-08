@@ -1,0 +1,59 @@
+{
+ "about": "Multi-window official-trace audit (and dormant sample-mode fine-tune recipe) pooling all live MAIN version 13 official matches across 2026-12-03_08hkt and 2026-12-04_08hkt (459 unique matches, ~222k decision rows; excluded/v12 stays out and duplicate job_ids across windows are deduplicated). v13 is --mode argmax (export 3f7fbae5, weights 582b829e), so the run verifies provenance (>= 0.999 agreement) across the full 2-day v13 corpus, records the audit and live place in finetune.json, and stops with verdict unidentified without training. For a future export registered in official.LIVE_ACTORS with mode sample, enables stationary job_hash train/holdout splitting, exact marginalized command-equivalence likelihood and KL over aliased (hull, turret) pairs at the export's sampling temperature, a Gaussian-initialized observation-space TraceCritic baseline fitted on train matches only, and match-clustered lower-bound gain_z candidate gating before the disjoint dev play check (head_to_head 7000-7599, calibration pool 7600-7999, strong_anchors 8000-8399). The tip bar stays 1200 validation seeds against a9759ab1 (calibration pool, ub < 0). Not a tip.",
+ "version": "tank-v10.0",
+ "stage": "finetune",
+ "seed": 1,
+ "device": "auto",
+ "seed_stream": "official_main",
+ "loadout": "boost",
+ "mode": "argmax",
+ "weights": "runs/finetune_official_2026-12-01_adv/weights/latest.bin",
+ "weights_sha256": "582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a",
+ "base_trained_decisions": 2000194298,
+ "data": [
+  "docs/tank/traces/2026-12-03_08hkt",
+  "docs/tank/traces/2026-12-04_08hkt"
+ ],
+ "code_hash": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+ "run": "runs/finetune_official_2026-12-04_audit",
+ "rollout": {"workers": 4},
+ "split_mode": "job_hash",
+ "marginal_likelihood": true,
+ "objective": "advantage",
+ "advantage": {
+  "lambda": 0.98,
+  "clip": 0.2,
+  "value_warmup_epochs": 4,
+  "value_lr": 0.0002,
+  "value_hidden": 64,
+  "gain_z": 1.645
+ },
+ "place_weight": {"1": 1.0, "2": 0.35, "3": 0.05, "4": 0.0},
+ "holdout_share": 0.2,
+ "holdout_nll_rise": 0.05,
+ "holdout_patience": 2,
+ "update": {
+  "epochs": 8,
+  "minibatch": 1024,
+  "lr": 1e-4,
+  "warmup_epochs": 1,
+  "lr_end": 1e-5,
+  "kl_coef": 0.8,
+  "kl_adapt": 0.1,
+  "kl_coef_max": 16,
+  "kl_target": 0.003,
+  "kl_stop": 1.5,
+  "kl_backoff": 1.5,
+  "kl_backoffs": 4,
+  "max_grad_norm": 1.0,
+  "max_hours": 2
+ },
+ "check": {
+  "split": "dev",
+  "z": 1.645,
+  "head_to_head": {"first": 7000, "seeds": 600},
+  "pool": {"first": 7600, "seeds": 400, "pool": "calibration"},
+  "strong_pool": {"first": 8000, "seeds": 400, "pool": "strong_anchors"}
+ },
+ "seat_bars": {"seat_cpu_s": 5.0, "call_ms": 50.0, "init_s": 1.0}
+}

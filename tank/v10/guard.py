@@ -138,8 +138,10 @@ def check_config(cfg: dict) -> list[str]:
         bad.append(f"ppo: missing {missing}")
     elif not 1 <= p["minibatch"] <= ro.get("decisions_per_iteration", 0):
         bad.append("ppo.minibatch: between 1 and rollout.decisions_per_iteration")
+    if "undo_kl_breach" in p and not isinstance(p["undo_kl_breach"], bool):
+        bad.append("ppo.undo_kl_breach: a boolean")
     lg = cfg["league"]
-    from .league import KINDS
+    from .league import KINDS, SKILLS, parse_weights
 
     shares = {k: lg.get(k, 0) for k in KINDS}
     if any(not isinstance(v, (int, float)) or v < 0 for v in shares.values()) or sum(shares.values()) <= 0:
@@ -150,6 +152,12 @@ def check_config(cfg: dict) -> list[str]:
     wrong = [n for n in names if n in splits.HOLDOUT or n not in splits.ANCHORS]
     if wrong:
         bad.append(f"league.anchor_names: {wrong} are not training anchors (held-out opponents never enter a training table)")
+    for field, allowed in (("learner_loadouts", SKILLS), ("past_loadouts", SKILLS),
+                           ("anchor_weights", names if not wrong else splits.ANCHORS)):  # fmt: skip
+        try:
+            parse_weights(allowed, lg.get(field), f"league.{field}")
+        except ValueError as exc:
+            bad.append(str(exc))
     if shares.get("clones", 0) > 0:
         from . import clones
 
@@ -208,6 +216,14 @@ def check_continuation(cfg: dict) -> list[str]:
     fz = init.get("frozen")
     if fz is not None and not (isinstance(fz, dict) and isinstance(fz.get("weights"), str) and _sha(fz.get("weights_sha256"))):
         bad.append("init_from.frozen: leave it out to freeze the start weights, or give weights and weights_sha256")
+    snaps = init.get("snapshots")
+    if snaps is not None:
+        max_snaps = cfg["league"].get("max_snapshots", 40)
+        if not isinstance(snaps, list) or len(snaps) > max_snaps or not all(
+            isinstance(s, dict) and isinstance(s.get("weights"), str) and _sha(s.get("weights_sha256")) and _int(s.get("iteration"), 0)
+            for s in snaps
+        ):
+            bad.append(f"init_from.snapshots: a list (at most {max_snaps}) of {{weights, weights_sha256, iteration >= 0}}")
     p = cfg["ppo"]
     rates = {k: p.get(k) for k in LR_KEYS}
     wrong = [k for k, v in rates.items() if not isinstance(v, (int, float)) or isinstance(v, bool) or not 0 < v < LR_CAP]
@@ -220,9 +236,14 @@ def check_continuation(cfg: dict) -> list[str]:
     warmup = cont.get("critic_warmup_iterations") if isinstance(cont, dict) else None
     if not _int(warmup, 1):
         return bad + ["continuation: {critic_warmup_iterations >= 1}"]
+    if "actor_warmup_iterations" in cont and not _int(cont.get("actor_warmup_iterations"), 0):
+        bad.append("continuation.actor_warmup_iterations: an integer >= 0")
     if "check" in cont:
         bad.append("continuation.check: the frozen-seat check is retired (docs/tank/V10_CONTINUATION_CHECK.md); "
                    "a run from trained weights carries play_check")  # fmt: skip
+    extra_cont = sorted(set(cont) - {"critic_warmup_iterations", "actor_warmup_iterations", "check"})
+    if extra_cont:
+        bad.append(f"continuation: unknown keys {extra_cont}")
     return bad + playcheck.check_plan(cfg.get("play_check"), cfg["run"].get("iterations"), warmup)
 
 
@@ -268,6 +289,21 @@ def check_start(cfg: dict, run_dir: str) -> dict:
         if want is not None and got != want:
             raise Refused(f"init_from {name}: {path} has sha256 {got}, the config expects {want}")
         out[name] = {"path": os.path.abspath(path), "sha256": got}
+    if init.get("snapshots") is not None:
+        snaps = []
+        for i, entry in enumerate(init["snapshots"]):
+            path, want = entry["weights"], entry["weights_sha256"]
+            links += _links(run_tree(path))
+            if not os.path.isfile(path):
+                raise Refused(f"init_from snapshots[{i}]: {path} is not a file")
+            if _nested(run_dir, source_run(path)):
+                raise Refused(f"run directory {run_dir} and the run that holds {path} overlap: a run from exported weights "
+                              "writes a new directory and never into the one it reads")  # fmt: skip
+            got = file_sha(path)
+            if got != want:
+                raise Refused(f"init_from snapshots[{i}]: {path} has sha256 {got}, the config expects {want}")
+            snaps.append({"path": os.path.abspath(path), "sha256": got, "iteration": entry["iteration"]})
+        out["snapshots"] = snaps
     if links:
         raise Refused(f"symlinks in the run tree: {sorted(set(links))}. Use real directories and files")
     return out

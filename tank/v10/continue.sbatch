@@ -10,6 +10,9 @@
 # Job 1 names the config and a new run directory; every later job names only the directory:
 #   cd ~/tank && mkdir -p runs/slurm && CONFIG=tank/v10/config.continue_funded.json CONT=runs/continue_funded1 sbatch tank/v10/continue.sbatch
 #   cd ~/tank && mkdir -p runs/slurm && CONT=runs/continue_funded1 sbatch tank/v10/continue.sbatch
+# Boost-aligned curriculum continuation (actor LR warmup, post-step KL rollback, boost learner seats, strong_anchors guard):
+#   cd ~/tank && mkdir -p runs/slurm && CONFIG=tank/v10/config.continue_boost.json CONT=runs/continue_boost1 sbatch tank/v10/continue.sbatch
+#   cd ~/tank && mkdir -p runs/slurm && CONT=runs/continue_boost1 sbatch tank/v10/continue.sbatch
 #
 # docs/tank/V10_CONTINUATION_RESUME.md (the funded run, its jobs and what each job reads),
 # docs/tank/V10_CONTINUATION_CHECK.md (the play check), docs/tank/FLY_v10_official_finetune.md.
@@ -70,9 +73,10 @@ REF="${REF:-runs/main1/weights/latest.bin}"
 LEAGUE_SHA=a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4
 CPUS="${SLURM_CPUS_PER_TASK}"
 EVAL="${EVAL:-1}"
+STRONG="${STRONG:-1}"
 
 python3 -c 'from tank.v10 import VERSION; print("======== VERSION %s continuation ========" % VERSION)'
-echo "config=${CONFIG:-(the run's own)} cont=$CONT ref=$REF eval=$EVAL cpus=$CPUS host=$(hostname) date=$(date -Is) job=${SLURM_JOB_ID:-local}"
+echo "config=${CONFIG:-(the run's own)} cont=$CONT ref=$REF eval=$EVAL strong=$STRONG cpus=$CPUS host=$(hostname) date=$(date -Is) job=${SLURM_JOB_ID:-local}"
 
 python3 -m tank.v10.job require-gate --file "$PROBE/gate_learning.json" --name stage1_learning
 python3 -m tank.v10.job require-gate --file "$CAPACITY/probe.json" --name stage1_capacity
@@ -214,11 +218,23 @@ for first in 0 200 400 600 800 1000; do
     --field "v10:$REF:boost:argmax" --workers "$WORKERS" --out "$CONT/field_vs_league_$first.json"
 done
 python3 -m tank.v10.evaluate --merge "$CONT"/field_vs_league_{0,200,400,600,800,1000}.json --out "$CONT/field_vs_league.json"
+if [[ "$STRONG" == "1" ]]; then
+  for first in 0 200 400 600 800 1000; do
+    python3 -m tank.v10.evaluate \
+      --candidate "v10:$CONT/weights/latest.bin:boost:argmax" --reference "v10:$REF:boost:argmax" \
+      --split validation --allow-validation --first $first --seeds 200 \
+      --pool strong_anchors --workers "$WORKERS" --out "$CONT/strong_vs_league_$first.json"
+  done
+  python3 -m tank.v10.evaluate --merge "$CONT"/strong_vs_league_{0,200,400,600,800,1000}.json --out "$CONT/strong_vs_league.json"
+fi
 
 BAR="$(python3 -c 'import json,sys; r=json.load(open(sys.argv[1]))
 clean = all(v == 0 for k in ("errors", "faults", "forfeits") for v in r[k].values())
 print("passed" if r["ub"] < 0 and clean else "not passed")' "$CONT/val_vs_league.json")"
 echo "bar against $LEAGUE_SHA: $BAR"
+if [[ -f "$CONT/strong_vs_league.json" ]]; then
+  python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print("strong_anchors (diagnostic): delta=%.4f se=%.4f ub=%.4f lb=%.4f" % (r["delta"], r["se"], r["ub"], r["lb"]))' "$CONT/strong_vs_league.json"
+fi
 if [[ "$BAR" == "passed" ]]; then
   python3 -m tank.v10.export --weights "$CONT/weights/latest.bin" --run "$CONT" \
     --loadout boost --out "$CONT/tank_v10_export.js"

@@ -89,6 +89,7 @@ POOLS = {
     "holdout": sorted(splits.HOLDOUT),
     "controller": ["controller"],
     "calibration": ["controller", "rusher", "sniper", "v5", "v6", "v7", "hunter", "sc1", "sc35"],
+    "strong_anchors": ["hunter", "rusher", "sc1", "sc35", "sc45", "sc51", "sniper", "v7"],
 }
 
 

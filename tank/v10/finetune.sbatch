@@ -10,6 +10,9 @@
 #
 # Submit from the repo root on the GPU host:
 #   cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
+# Full multi-window official trace audits (459 v13 matches; 587 v12 matches):
+#   cd ~/tank && mkdir -p runs/slurm && CONFIG=tank/v10/config.finetune_v13_all.json sbatch tank/v10/finetune.sbatch
+#   cd ~/tank && mkdir -p runs/slurm && CONFIG=tank/v10/config.finetune_v12_all.json sbatch tank/v10/finetune.sbatch
 #
 # The weights check runs before deps.sh, so a missing or wrong checkpoint
 # exits before any install. The expected sha256 is CONFIG's weights_sha256.
@@ -23,7 +26,8 @@
 # An OUT that already holds a fine-tune is refused, so the three 1 Dec flies in
 # runs/finetune_official_2026-12-01, runs/finetune_official_2026-12-01_warm and
 # runs/finetune_official_2026-12-01_adv are never overwritten.
-# CONFIG picks the schedule file.
+# CONFIG picks the schedule file (and supplies default WEIGHTS, DATA, OUT when
+# those variables are not explicitly set in the caller's environment).
 # For an export registered as "sample", the trainer keeps one candidate (the
 # best held-out epoch) and ends with the pre-registered play check of
 # config.finetune.json "check" against the starting weights: head to head and
@@ -56,28 +60,44 @@ mkdir -p runs/slurm
 
 export PYTHONUNBUFFERED=1
 
+WEIGHTS_SET="${WEIGHTS+1}"
+DATA_SET="${DATA+1}"
+OUT_SET="${OUT+1}"
 WEIGHTS="${WEIGHTS:-runs/finetune_official_2026-12-01_adv/weights/latest.bin}"
 DATA="${DATA:-docs/tank/traces/2026-12-03_08hkt}"
 OUT="${OUT:-runs/finetune_official_2026-12-03_audit}"
 CONFIG="${CONFIG:-tank/v10/config.finetune.json}"
 EVAL="${EVAL:-1}"
 
-python3 -c 'from tank.v10 import VERSION; print("======== VERSION %s official finetune ========" % VERSION)'
-echo "weights=$WEIGHTS data=$DATA out=$OUT config=$CONFIG eval=$EVAL host=$(hostname) date=$(date -Is) job=${SLURM_JOB_ID:-local}"
-
 if [[ ! -f "$CONFIG" ]]; then
   echo "missing $CONFIG" >&2
   exit 1
 fi
+if [[ -z "$WEIGHTS_SET" ]]; then
+  WEIGHTS="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["weights"])' "$CONFIG")"
+fi
+if [[ -z "$DATA_SET" ]]; then
+  DATA="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))["data"]; print(",".join(d) if isinstance(d,list) else d)' "$CONFIG")"
+fi
+if [[ -z "$OUT_SET" ]]; then
+  OUT="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["run"])' "$CONFIG")"
+fi
+
+python3 -c 'from tank.v10 import VERSION; print("======== VERSION %s official finetune ========" % VERSION)'
+echo "weights=$WEIGHTS data=$DATA out=$OUT config=$CONFIG eval=$EVAL host=$(hostname) date=$(date -Is) job=${SLURM_JOB_ID:-local}"
+
 EXPECT="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["weights_sha256"])' "$CONFIG")"
 
 python3 -c 'import json,os,sys
-p=os.path.join(sys.argv[1],"manifest.json")
-if os.path.isfile(p):
-    d=json.load(open(p))
-    if d.get("fetch_status")=="blocked":
-        sys.stderr.write((d.get("blocker") or "trace fetch is blocked")+"\n")
-        raise SystemExit(1)
+raw=sys.argv[1]
+dirs=[raw] if os.path.exists(raw) else [s.strip() for part in raw.split(",") for s in part.split(os.pathsep) if s.strip()]
+for root in dirs:
+    p=os.path.join(root,"manifest.json")
+    if os.path.isfile(p):
+        d=json.load(open(p))
+        if d.get("fetch_status")=="blocked":
+            sys.stderr.write((d.get("blocker") or "trace fetch is blocked")+"\n")
+            raise SystemExit(1)
 ' "$DATA"
 
 if [[ ! -f "$WEIGHTS" ]]; then

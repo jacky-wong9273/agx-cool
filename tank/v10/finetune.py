@@ -81,8 +81,18 @@ import torch.nn.functional as Fn
 from . import VERSION, playcheck
 from .export import FORBIDDEN, LIMITS
 from .fit import NOT_SAID, coverage
-from .model import Actor
-from .official import LIVE_ACTORS, LOADOUT, corpus_blocker, load_matches, outcome_track, place_weights, split_holdout
+from .model import Actor, TraceCritic, count
+from .official import (
+    LIVE_ACTORS,
+    LOADOUT,
+    SPLIT_MODES,
+    corpus_blocker,
+    data_dirs,
+    load_matches,
+    outcome_track,
+    place_weights,
+    split_holdout,
+)
 from .ppo import gae
 from .spec import AGENT_JS, REPO, load
 
@@ -181,12 +191,28 @@ def check_objective(cfg: dict) -> dict:
     objective = cfg.get("objective", "nll")
     if objective not in OBJECTIVES:
         raise SystemExit(f"objective {objective!r}: one of {list(OBJECTIVES)}")
-    adv = {"lambda": LEAGUE_LAMBDA, "clip": LEAGUE_CLIP, **(cfg.get("advantage") or {})}
+    raw_adv = cfg.get("advantage") or {}
+    adv = {"lambda": LEAGUE_LAMBDA, "clip": LEAGUE_CLIP, **raw_adv}
     if not (0 < float(adv["lambda"]) <= 1):
         raise SystemExit(f"advantage lambda {adv['lambda']} must be in (0, 1]")
     if not (0 < float(adv["clip"]) < 1):
         raise SystemExit(f"advantage clip {adv['clip']} must be in (0, 1)")
-    return {"objective": objective, "lambda": float(adv["lambda"]), "clip": float(adv["clip"])}
+    out = {"objective": objective, "lambda": float(adv["lambda"]), "clip": float(adv["clip"])}
+    if "value_warmup_epochs" in raw_adv:
+        out["value_warmup_epochs"] = _whole(raw_adv["value_warmup_epochs"], "advantage.value_warmup_epochs", 0)
+    if "value_lr" in raw_adv:
+        vlr = raw_adv["value_lr"]
+        if isinstance(vlr, bool) or not isinstance(vlr, (int, float)) or not (0 < float(vlr) < LEAGUE_LR):
+            raise SystemExit(f"advantage.value_lr {vlr!r} must lie in (0, {LEAGUE_LR})")
+        out["value_lr"] = float(vlr)
+    if "value_hidden" in raw_adv:
+        out["value_hidden"] = _whole(raw_adv["value_hidden"], "advantage.value_hidden", 8)
+    if "gain_z" in raw_adv:
+        gz = raw_adv["gain_z"]
+        if isinstance(gz, bool) or not isinstance(gz, (int, float)) or float(gz) < 0:
+            raise SystemExit(f"advantage.gain_z {gz!r} must be >= 0")
+        out["gain_z"] = float(gz)
+    return out
 
 
 def check_plan(cfg: dict) -> dict:
@@ -252,11 +278,93 @@ def live_actor(cfg: dict) -> dict:
     return {"code_hash": cfg["code_hash"], **played_by}
 
 
-def advantages(track: dict, lam: float) -> np.ndarray:
-    """``ppo.gae`` with U = Phi: the league's advantage with the critic's residual at zero."""
+def advantages(track: dict, lam: float, residual: np.ndarray | None = None) -> np.ndarray:
+    """``ppo.gae`` with U = Phi (+ optional learned observation-space residual)."""
     n = len(track["tick"])
-    adv, _ = gae(track["phi"], np.zeros(n, np.int32), track["tick"], np.full(n, track["u"], np.float32), lam)
+    U = track["phi"] if residual is None else (track["phi"] + np.asarray(residual, np.float32))
+    adv, _ = gae(U, np.zeros(n, np.int32), track["tick"], np.full(n, track["u"], np.float32), lam)
     return adv
+
+
+def fit_trace_critic(spec: dict, train_lab: list[dict], hold_lab: list[dict], lam: float, *,
+                     epochs: int, lr: float = 2e-4, hidden: int = 64, minibatch: int = 1024,
+                     seed: int = 0, device: torch.device) -> dict:  # fmt: skip
+    """Fit ``TraceCritic`` on ``train_lab`` returns only, then recompute ``adv`` with U = Phi + v_psi."""
+    torch.manual_seed(seed)
+    critic = TraceCritic(spec, hidden=hidden).to(device)
+    rng = np.random.default_rng(seed)
+
+    def pack(matches: list[dict]):
+        if not matches:
+            return None
+        recs = np.concatenate([m["rec"] for m in matches])
+        phis = np.concatenate([m["track"]["phi"] for m in matches])
+        us = np.concatenate([np.full(len(m["rec"]), m["track"]["u"], np.float32) for m in matches])
+        return recs, phis, us
+
+    tr_pack = pack(train_lab)
+    ho_pack = pack(hold_lab)
+    if tr_pack is None or len(tr_pack[0]) == 0:
+        return {"epochs": 0, "parameters": count(critic)}
+
+    @torch.no_grad()
+    def eval_pack(packed) -> tuple[float, float] | tuple[None, None]:
+        if packed is None or len(packed[0]) == 0:
+            return None, None
+        recs, phis, us = packed
+        critic.eval()
+        preds = np.zeros(len(recs), np.float32)
+        for s in range(0, len(recs), 4096):
+            preds[s : s + 4096] = critic(torch.from_numpy(recs[s : s + 4096]).to(device)).float().cpu().numpy()
+        mse = float(np.mean((us - (phis + preds)) ** 2))
+        var_u = max(float(np.var(us)), 1e-8)
+        r2 = 1.0 - mse / var_u
+        return mse, r2
+
+    tr_mse0, tr_r2_0 = eval_pack(tr_pack)
+    ho_mse0, ho_r2_0 = eval_pack(ho_pack)
+    best_epoch = 0
+    best_score = ho_mse0 if ho_mse0 is not None else tr_mse0
+    best_state = {k: v.detach().cpu().clone() for k, v in critic.state_dict().items()}
+    opt = torch.optim.Adam(critic.parameters(), lr=lr, eps=1e-5)
+    recs, phis, us = tr_pack
+    n = len(recs)
+    mb = max(1, min(minibatch, n))
+    for ep in range(epochs):
+        critic.train()
+        order = rng.permutation(n)
+        for start in range(0, (n // mb) * mb or n, mb):
+            idx = order[start : start + mb]
+            rec_b = torch.from_numpy(recs[idx]).to(device)
+            phi_b = torch.from_numpy(phis[idx]).to(device)
+            u_b = torch.from_numpy(us[idx]).to(device)
+            opt.zero_grad(set_to_none=True)
+            loss = Fn.smooth_l1_loss(phi_b + critic(rec_b), u_b, beta=0.5)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(critic.parameters(), 1.0)
+            opt.step()
+        ho_mse, _ = eval_pack(ho_pack)
+        tr_mse, _ = eval_pack(tr_pack)
+        cur = ho_mse if ho_mse is not None else tr_mse
+        if cur < best_score:
+            best_score = cur
+            best_epoch = ep + 1
+            best_state = {k: v.detach().cpu().clone() for k, v in critic.state_dict().items()}
+    critic.load_state_dict(best_state)
+    critic.eval()
+    _, tr_r2_1 = eval_pack(tr_pack)
+    _, ho_r2_1 = eval_pack(ho_pack)
+    with torch.no_grad():
+        for m in train_lab + hold_lab:
+            v = np.zeros(len(m["rec"]), np.float32)
+            for s in range(0, len(v), 4096):
+                v[s : s + 4096] = critic(torch.from_numpy(m["rec"][s : s + 4096]).to(device)).float().cpu().numpy()
+            m["adv"] = advantages(m["track"], lam, residual=v)
+    return {
+        "epochs": epochs, "best_epoch": best_epoch, "lr": lr, "hidden": hidden, "parameters": count(critic),
+        "train_r2_before": tr_r2_0, "train_r2_after": tr_r2_1,
+        "holdout_r2_before": ho_r2_0, "holdout_r2_after": ho_r2_1,
+    }
 
 
 def _label_chunk(payload: tuple) -> list:
@@ -309,16 +417,16 @@ def label_matches(spec: dict, matches: list[dict], workers: int) -> tuple[list[d
         if not row or row.get("error"):
             bad.append({"job_id": match["job_id"], "why": (row or {}).get("error", "no label rows")})
             continue
-        good.append({**{k: match[k] for k in ("job_id", "place", "created_at", "opponents", "adv") if k in match},
+        good.append({**{k: match[k] for k in ("job_id", "place", "created_at", "opponents", "adv", "track") if k in match},
                      "rec": row["rec"], "lab": row["lab"]})  # fmt: skip
     return good, bad
 
 
 def stack(labeled: list[dict], weights: dict[int, float], keep_zero: bool = False) -> dict:
     """Rows the option list can say. ``w`` is the place weight; zero-weight rows stay only with ``keep_zero``."""
-    recs, labs, ws, advs = [], [], [], []
+    recs, labs, ws, advs, mids = [], [], [], [], []
     unsaid = zero = kept_zero = 0
-    for match in labeled:
+    for mid, match in enumerate(labeled):
         lab = match["lab"]
         said = (lab[:, 2].astype(np.int64) & NOT_SAID) == 0
         unsaid += int((~said).sum())
@@ -327,16 +435,19 @@ def stack(labeled: list[dict], weights: dict[int, float], keep_zero: bool = Fals
         zero += int((~keep & said).sum())
         kept_zero += int((keep & (w == 0)).sum())
         if keep.any():
+            n_keep = int(keep.sum())
             recs.append(match["rec"][keep])
             labs.append(lab[keep])
             ws.append(w[keep])
+            mids.append(np.full(n_keep, mid, np.int32))
             if "adv" in match:
                 advs.append(np.asarray(match["adv"], np.float32)[keep])
     if not recs:
         return {"rec": np.zeros((0, 1), np.float32), "lab": np.zeros((0, 3), np.float32),
-                "w": np.zeros((0,), np.float32), "unsaid": unsaid, "zero_weight": zero, "zero_weight_kept": kept_zero}  # fmt: skip
+                "w": np.zeros((0,), np.float32), "match_id": np.zeros((0,), np.int32),
+                "unsaid": unsaid, "zero_weight": zero, "zero_weight_kept": kept_zero}  # fmt: skip
     out = {"rec": np.concatenate(recs), "lab": np.concatenate(labs), "w": np.concatenate(ws),
-           "unsaid": unsaid, "zero_weight": zero, "zero_weight_kept": kept_zero}  # fmt: skip
+           "match_id": np.concatenate(mids), "unsaid": unsaid, "zero_weight": zero, "zero_weight_kept": kept_zero}  # fmt: skip
     if len(advs) == len(recs):
         out["adv"] = np.concatenate(advs)
     return out
@@ -353,90 +464,110 @@ def normalize(train: dict, *others: dict) -> dict:
     return {"raw_mean": mu, "raw_std": sd}
 
 
-def policy_kl(actor: Actor, base: Actor, rec: torch.Tensor) -> torch.Tensor:
-    """KL(actor || frozen base) per row: hull, turret given the recorded hull, legal coins.
+def policy_kl(actor: Actor, base: Actor, rec: torch.Tensor, *, marginal: bool = False, temperature: float = 1.0) -> torch.Tensor:
+    """KL(actor || frozen base) per row.
 
-    Illegal hull and turret slots are masked the same way in both actors, from
-    the record, so their contribution is zero.
+    With ``marginal=False`` (default), turret KL is conditioned on ``tail[:, 0]``. With
+    ``marginal=True``, turret KL is marginalized over ``actor``'s hull distribution
+    ``sum_i P_pi(a_h = i) KL(P_pi(a_t | i) || P_base(a_t | i))``, giving the exact chain-rule KL.
     """
     layout = actor.layout
     tail = rec[:, layout.tail :]
-    h1, gh, lh = actor._trunk(rec)
+    h1, gh, lh = actor._trunk(rec, temperature=temperature)
     with torch.no_grad():
-        h1b, ghb, lhb = base._trunk(rec)
-    a_h = tail[:, 0].long()
-    lt = actor._turret(rec, h1, gh, a_h)
-    with torch.no_grad():
-        ltb = base._turret(rec, h1b, ghb, a_h)
+        h1b, ghb, lhb = base._trunk(rec, temperature=temperature)
 
     def cat(logp, logq):
         p = logp.exp()
         return torch.where(p > 0, p * (logp - logq), torch.zeros_like(p)).sum(1)
 
+    if marginal:
+        lt_all = actor._turret_all(rec, h1, gh, temperature=temperature)
+        with torch.no_grad():
+            ltb_all = base._turret_all(rec, h1b, ghb, temperature=temperature)
+        pt = lt_all.exp()
+        kl_t_given_h = torch.where(pt > 0, pt * (lt_all - ltb_all), torch.zeros_like(pt)).sum(2)
+        kl_t = (lh.exp() * kl_t_given_h).sum(1)
+    else:
+        a_h = tail[:, 0].long()
+        lt = actor._turret(rec, h1, gh, a_h, temperature=temperature)
+        with torch.no_grad():
+            ltb = base._turret(rec, h1b, ghb, a_h, temperature=temperature)
+        kl_t = cat(lt, ltb)
+
     u = h1 @ actor.Wu.t() + actor.bu
     with torch.no_grad():
         ub = h1b @ base.Wu.t() + base.bu
+    if temperature != 1.0:
+        u = u / temperature
+        ub = ub / temperature
     p = torch.sigmoid(u)
     legal = tail[:, [2, 4]]
     bern = p * (Fn.logsigmoid(u) - Fn.logsigmoid(ub)) + (1 - p) * (Fn.logsigmoid(-u) - Fn.logsigmoid(-ub))
-    return cat(lh, lhb) + cat(lt, ltb) + (legal * bern).sum(1)
+    return cat(lh, lhb) + kl_t + (legal * bern).sum(1)
 
 
-def weighted_nll(actor: Actor, rec: torch.Tensor, lab: torch.Tensor, weight: torch.Tensor) -> torch.Tensor:
-    ll = actor.imitate(rec, lab)["ll"]
+def weighted_nll(actor: Actor, rec: torch.Tensor, lab: torch.Tensor, weight: torch.Tensor, *,
+                 marginal: bool = False, temperature: float = 1.0) -> torch.Tensor:  # fmt: skip
+    ll = actor.imitate(rec, lab, marginal=marginal, temperature=temperature)["ll"]
     mass = weight.sum()
     if float(mass.detach()) == 0:
         return ll.sum() * 0.0
     return -(ll * weight).sum() / mass
 
 
-def surrogate(actor: Actor, rec: torch.Tensor, lab: torch.Tensor, ll0: torch.Tensor, a: torch.Tensor, clip: float) -> torch.Tensor:
+def surrogate(actor: Actor, rec: torch.Tensor, lab: torch.Tensor, ll0: torch.Tensor, a: torch.Tensor, clip: float, *,
+              marginal: bool = False, temperature: float = 1.0) -> torch.Tensor:  # fmt: skip
     """The league's clipped surrogate on the logged decision, ``r = pi / pi_league``."""
-    ratio = torch.exp(actor.imitate(rec, lab)["ll"] - ll0)
+    ratio = torch.exp(actor.imitate(rec, lab, marginal=marginal, temperature=temperature)["ll"] - ll0)
     return -torch.min(ratio * a, torch.clamp(ratio, 1 - clip, 1 + clip) * a).mean()
 
 
-def base_ll(base: Actor, rows: dict, device: torch.device, batch: int = 4096) -> np.ndarray:
+def base_ll(base: Actor, rows: dict, device: torch.device, batch: int = 4096, *,
+            marginal: bool = False, temperature: float = 1.0) -> np.ndarray:  # fmt: skip
     out = np.zeros(len(rows["w"]), np.float32)
     with torch.no_grad():
         for i in range(0, len(out), batch):
             rec = torch.from_numpy(rows["rec"][i : i + batch]).to(device)
             lab = torch.from_numpy(rows["lab"][i : i + batch]).to(device)
-            out[i : i + batch] = base.imitate(rec, lab)["ll"].float().cpu().numpy()
+            out[i : i + batch] = base.imitate(rec, lab, marginal=marginal, temperature=temperature)["ll"].float().cpu().numpy()
     return out
 
 
-def measure(actor: Actor, rows: dict, device: torch.device, base: Actor | None = None, batch: int = 4096) -> dict:
+def measure(actor: Actor, rows: dict, device: torch.device, base: Actor | None = None, batch: int = 4096, *,
+            marginal: bool = False, temperature: float = 1.0, trunc_max: float = 2.0) -> dict:  # fmt: skip
     """Diagnostics of ``actor`` on ``rows``.
 
-    ``nll``: place-weighted NLL (``w``), the definition of the first two flies. ``agree``:
-    share of rows whose argmax decision is inside the label; the labels are the league's
-    own argmax, so ``1 - agree`` is the share of decisions the deployed policy now makes
-    differently. ``kl``: mean KL to ``base``. With advantages: ``gain`` is the surrogate
-    gain ``mean((r - 1) a)`` against the frozen league actor, and ``changed_adv`` is the
-    mean ``a`` of the logged decision on the rows whose argmax changed.
+    ``nll``: place-weighted NLL (``w``). ``agree``: share of rows whose argmax decision is inside
+    the label. ``kl``: mean KL to ``base``. With advantages: ``gain`` is the surrogate gain
+    ``mean((r - 1) a)``, ``trunc_gain`` caps importance ratios at ``trunc_max`` with match-clustered
+    ``gain_se`` when ``match_id`` spans at least two matches, and ``changed_adv`` is the mean ``a``
+    on rows whose argmax changed.
     """
-    out = {"nll": None, "agree": None, "kl": None, "gain": None, "changed_adv": None}
+    out = {"nll": None, "agree": None, "kl": None, "gain": None, "trunc_gain": None, "gain_se": None, "changed_adv": None}
     n = len(rows["w"])
     if n == 0:
         return out
     actor.eval()
     total = mass = agree = kl = gain = changed = changed_a = 0.0
+    trunc_parts: list[np.ndarray] = []
     with torch.no_grad():
         for i in range(0, n, batch):
             rec = torch.from_numpy(rows["rec"][i : i + batch]).to(device)
             lab = torch.from_numpy(rows["lab"][i : i + batch]).to(device)
             w = torch.from_numpy(rows["w"][i : i + batch]).to(device)
-            res = actor.imitate(rec, lab)
+            res = actor.imitate(rec, lab, marginal=marginal, temperature=temperature)
             total += float((-res["ll"] * w).sum())
             mass += float(w.sum())
             agree += float(res["agree_all"].sum())
             if base is not None:
-                kl += float(policy_kl(actor, base, rec).sum())
+                kl += float(policy_kl(actor, base, rec, marginal=marginal, temperature=temperature).sum())
             if "a" in rows and "ll0" in rows:
                 a = torch.from_numpy(rows["a"][i : i + batch]).to(device)
                 ll0 = torch.from_numpy(rows["ll0"][i : i + batch]).to(device)
-                gain += float(((torch.exp(res["ll"] - ll0) - 1.0) * a).sum())
+                ratio = torch.exp(res["ll"] - ll0)
+                gain += float(((ratio - 1.0) * a).sum())
+                trunc_parts.append(((torch.clamp(ratio, max=trunc_max) - 1.0) * a).float().cpu().numpy())
                 off = ~res["agree_all"]
                 changed += float(off.sum())
                 changed_a += float(a[off].sum())
@@ -447,6 +578,14 @@ def measure(actor: Actor, rows: dict, device: torch.device, base: Actor | None =
         out["kl"] = kl / n
     if "a" in rows and "ll0" in rows:
         out["gain"] = gain / n
+        tg = np.concatenate(trunc_parts)
+        out["trunc_gain"] = float(tg.mean())
+        if "match_id" in rows:
+            mids = rows["match_id"]
+            uniq = np.unique(mids)
+            if len(uniq) >= 2:
+                per_match = np.array([float(tg[mids == m].mean()) for m in uniq], dtype=np.float64)
+                out["gain_se"] = float(per_match.std(ddof=1) / math.sqrt(len(uniq)))
         out["changed_adv"] = changed_a / changed if changed else None
     return out
 
@@ -512,10 +651,12 @@ def _cpu_state(actor: Actor) -> dict:
 
 def train_loop(actor: Actor, base: Actor, train_rows: dict, hold_rows: dict, update: dict, device: torch.device, *,
                seed: int, rise: float, patience: int | None = None, deadline: float | None = None,
-               objective: str = "nll", clip: float = LEAGUE_CLIP, keep: int = 3) -> dict:  # fmt: skip
+               objective: str = "nll", clip: float = LEAGUE_CLIP, keep: int = 3,
+               marginal: bool = False, temperature: float = 1.0, gain_z: float = 0.0) -> dict:  # fmt: skip
     """Run the schedule in ``update`` and leave ``actor`` holding the best epoch's weights.
 
-    The holdout score is the surrogate gain for ``advantage`` and minus the NLL for ``nll``;
+    The holdout score is the surrogate gain for ``advantage`` (or the match-clustered truncated-IS
+    lower bound ``trunc_gain - gain_z * gain_se`` when ``gain_z > 0``) and minus the NLL for ``nll``;
     epoch 0 (the league weights) scores 0 gain or its own NLL. ``candidates`` are the at most
     ``keep`` epochs that beat epoch 0 on that score without the 5% NLL blow-up, best first.
     Without a holdout the last epoch is the only candidate.
@@ -541,13 +682,18 @@ def train_loop(actor: Actor, base: Actor, train_rows: dict, hold_rows: dict, upd
     clip_grad = float(update["max_grad_norm"])
     opt = torch.optim.Adam(actor.parameters(), lr=lr_at(0, total, warmup, peak, end), eps=1e-5)
     rng = np.random.default_rng(seed)
+    mkw = {"marginal": marginal, "temperature": temperature}
 
     def score(m: dict):
         if objective == "advantage":
+            if gain_z > 0:
+                if m["trunc_gain"] is None:
+                    return None
+                return m["trunc_gain"] - gain_z * (m["gain_se"] or 0.0)
             return m["gain"]
         return None if m["nll"] is None else -m["nll"]
 
-    hold_before = measure(actor, hold_rows, device, base)
+    hold_before = measure(actor, hold_rows, device, base, **mkw)
     s0 = score(hold_before)
     best_score, best_epoch, best_state = s0, 0, _cpu_state(actor)
     candidates: list[dict] = []
@@ -584,15 +730,15 @@ def train_loop(actor: Actor, base: Actor, train_rows: dict, hold_rows: dict, upd
             if objective == "advantage":
                 a = torch.from_numpy(train_rows["a"][idx]).to(device)
                 ll0 = torch.from_numpy(train_rows["ll0"][idx]).to(device)
-                core = surrogate(actor, rec, lab, ll0, a, clip)
+                core = surrogate(actor, rec, lab, ll0, a, clip, **mkw)
             else:
-                core = weighted_nll(actor, rec, lab, torch.from_numpy(train_rows["w"][idx]).to(device))
-            loss = core + beta * policy_kl(actor, base, rec).mean()
+                core = weighted_nll(actor, rec, lab, torch.from_numpy(train_rows["w"][idx]).to(device), **mkw)
+            loss = core + beta * policy_kl(actor, base, rec, **mkw).mean()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(actor.parameters(), clip_grad)
             opt.step()
             with torch.no_grad():
-                stepped = float(policy_kl(actor, base, rec).mean())
+                stepped = float(policy_kl(actor, base, rec, **mkw).mean())
             step += 1
             steps += 1
             last_kl = stepped
@@ -608,12 +754,13 @@ def train_loop(actor: Actor, base: Actor, train_rows: dict, hold_rows: dict, upd
                 continue
             kls.append(stepped)
             beta = kl_control(beta, stepped, target, adapt, floor, cap)
-        hold = measure(actor, hold_rows, device, base)
-        train_m = measure(actor, train_rows, device)
+        hold = measure(actor, hold_rows, device, base, **mkw)
+        train_m = measure(actor, train_rows, device, **mkw)
         s = score(hold)
         row = {
             "epoch": epoch + 1, "steps": steps, "undone": undone_epoch, "lr": lr, "lr_scale": scale, "kl_coef": beta,
             "train_nll": train_m["nll"], "train_gain": train_m["gain"], "holdout_nll": hold["nll"], "holdout_gain": hold["gain"],
+            "holdout_trunc_gain": hold["trunc_gain"], "holdout_gain_se": hold["gain_se"],
             "holdout_agree": hold["agree"], "holdout_changed": None if hold["agree"] is None else 1.0 - hold["agree"],
             "holdout_changed_adv": hold["changed_adv"], "holdout_kl": hold["kl"], "minibatch_kl": last_kl,
             "kl_mean": sum(kls) / len(kls) if kls else None, "kl_max": max(kls) if kls else None,
@@ -644,14 +791,16 @@ def train_loop(actor: Actor, base: Actor, train_rows: dict, hold_rows: dict, upd
         candidates = sorted(candidates, key=lambda c: (-c["score"], c["epoch"]))[:keep]
     actor.load_state_dict(best_state)
     actor.eval()
+    score_name = ("holdout_trunc_gain_lb" if gain_z > 0 else "holdout_gain") if objective == "advantage" else "holdout_nll"
     return {
         "stop": stop, "epochs": len(log), "best_epoch": best_epoch, "log": log, "kl_undone": undone, "lr_scale": scale,
         "kl_coef_end": beta, "holdout_before": hold_before, "train_seconds": round(time.monotonic() - t0, 3),
-        "candidates": candidates, "score": "holdout_gain" if objective == "advantage" else "holdout_nll",
+        "candidates": candidates, "score": score_name,
         "schedule": {"minibatch": mb, "steps_per_epoch": per_epoch, "dropped_tail_rows": n - per_epoch * mb,
                      "total_steps": total, "warmup_steps": warmup, "lr_peak": peak, "lr_end": end,
                      "kl_ceiling": ceiling, "kl_backoff": backoff, "kl_backoffs": cuts, "holdout_patience": patience,
-                     "kl_coef": floor, "kl_adapt": adapt, "kl_coef_max": cap},
+                     "kl_coef": floor, "kl_adapt": adapt, "kl_coef_max": cap,
+                     "marginal": marginal, "temperature": temperature, "gain_z": gain_z},
     }  # fmt: skip
 
 
@@ -676,6 +825,13 @@ def _write(path: str, doc: dict) -> None:
     os.replace(tmp, path)
 
 
+def _format_data(data: str | list[str] | tuple[str, ...], *, rel: bool = False):
+    dirs = data_dirs(data)
+    conv = (lambda d: os.path.relpath(os.path.abspath(d), REPO)) if rel else os.path.abspath
+    mapped = [conv(d) for d in dirs]
+    return mapped[0] if (isinstance(data, str) and len(mapped) == 1) else mapped
+
+
 def _place_means(labeled: list[dict]) -> dict:
     """Mean normalised advantage and share above 0, by official place, over every decision of ``labeled``."""
     out = {}
@@ -687,8 +843,9 @@ def _place_means(labeled: list[dict]) -> dict:
     return out
 
 
-def signal_report(data: str, code_hash: str, loadout: str = LOADOUT, lambdas=(LEAGUE_LAMBDA, 1.0), share: float = 0.2) -> dict:
-    """The reward signal of a trace directory, with no weights: Phi, u and the advantage by place."""
+def signal_report(data: str | list[str] | tuple[str, ...], code_hash: str, loadout: str = LOADOUT,
+                  lambdas=(LEAGUE_LAMBDA, 1.0), share: float = 0.2, split_mode: str = "chronological") -> dict:  # fmt: skip
+    """The reward signal of one or more trace directories, with no weights: Phi, u and the advantage by place."""
     matches, rejected = load_matches(data, code_hash, loadout)
     tracks, bad = [], []
     for m in matches:
@@ -696,10 +853,10 @@ def signal_report(data: str, code_hash: str, loadout: str = LOADOUT, lambdas=(LE
             tracks.append((m, outcome_track(m)))
         except ValueError as exc:
             bad.append({"job_id": m["job_id"], "why": f"board: {exc}"})
-    train_m, hold_m = split_holdout([m for m, _ in tracks], share)
+    train_m, hold_m = split_holdout([m for m, _ in tracks], share, mode=split_mode)
     held = {m["job_id"] for m in hold_m}
     rows = sum(len(t["tick"]) for _, t in tracks)
-    report = {"data": os.path.relpath(os.path.abspath(data), REPO), "code_hash": code_hash, "matches": len(tracks),
+    report = {"data": _format_data(data, rel=True), "code_hash": code_hash, "split_mode": split_mode, "matches": len(tracks),
               "rejected": len(rejected), "board_rejected": bad, "rows": rows, "train_matches": len(train_m),
               "holdout_matches": len(hold_m),
               "decisions_followed_by_a_phi_change": float(np.mean(np.concatenate([np.diff(t["phi"]) != 0 for _, t in tracks]))),
@@ -791,7 +948,7 @@ def check(out: str, *, workers: int | None = None) -> dict:
     return report
 
 
-def run(cfg: dict, weights: str, data: str, out: str, check_now: bool = True) -> dict:
+def run(cfg: dict, weights: str, data: str | list[str] | tuple[str, ...], out: str, check_now: bool = True) -> dict:
     assert_bars()
     assert_out(out, weights)
     assert_fresh(out)
@@ -802,9 +959,16 @@ def run(cfg: dict, weights: str, data: str, out: str, check_now: bool = True) ->
     patience = cfg.get("holdout_patience")
     if patience is not None:
         _whole(patience, "holdout_patience", 1)
+    split_mode = cfg.get("split_mode", "chronological")
+    if split_mode not in SPLIT_MODES:
+        raise SystemExit(f"split_mode {split_mode!r}: expected one of {list(SPLIT_MODES)}")
     spec = load()
     expect = cfg["weights_sha256"]
     played_by = live_actor(cfg)
+    raw_temp = played_by.get("temperature", cfg.get("temperature", 1.0))
+    if isinstance(raw_temp, bool) or not isinstance(raw_temp, (int, float)) or float(raw_temp) <= 0:
+        raise SystemExit(f"temperature {raw_temp!r} must be positive")
+    temperature = float(raw_temp)
     blob = assert_weights(weights, expect)
     if blob.size != spec["params"]:
         raise SystemExit(f"{weights} has {blob.size} floats, the actor has {spec['params']}")
@@ -818,18 +982,20 @@ def run(cfg: dict, weights: str, data: str, out: str, check_now: bool = True) ->
     kept = []
     for match in matches:
         try:
-            match["adv"] = advantages(outcome_track(match), obj["lambda"])
+            track = outcome_track(match)
+            match["track"] = track
+            match["adv"] = advantages(track, obj["lambda"])
             kept.append(match)
         except ValueError as exc:
             rejected.append({"file": os.path.basename(match["file"]), "job_id": match["job_id"], "why": f"board: {exc}"})
     matches = kept
     if not matches:
         raise SystemExit(f"no official MAIN matches in {data}; rejected {len(rejected)}")
-    train_m, hold_m = split_holdout(matches, cfg.get("holdout_share", 0.2))
+    train_m, hold_m = split_holdout(matches, cfg.get("holdout_share", 0.2), mode=split_mode)
     workers = _workers(cfg)
     t0 = time.monotonic()
     print(f"======== VERSION {VERSION} official finetune ({obj['objective']}) ========", flush=True)
-    print(f"matches {len(matches)} train {len(train_m)} holdout {len(hold_m)} label_workers {workers}", flush=True)
+    print(f"matches {len(matches)} train {len(train_m)} holdout {len(hold_m)} split {split_mode} label_workers {workers}", flush=True)
     labeled, failed = label_matches(spec, train_m + hold_m, workers)
     label_seconds = round(time.monotonic() - t0, 3)
     hold_ids = {x["job_id"] for x in hold_m}
@@ -837,13 +1003,8 @@ def run(cfg: dict, weights: str, data: str, out: str, check_now: bool = True) ->
     keep_zero = obj["objective"] == "advantage"
     train_lab = [m for m in labeled if m["job_id"] not in hold_ids and m["job_id"] not in failed_ids]
     hold_lab = [m for m in labeled if m["job_id"] in hold_ids]
-    train_rows = stack(train_lab, table, keep_zero)
-    hold_rows = stack(hold_lab, table, keep_zero)
     for match in train_m + hold_m:
         match.pop("rows", None)
-    if len(train_rows["w"]) == 0:
-        raise SystemExit("no decisions to update")
-    adv_stats = normalize(train_rows, hold_rows)
     device = _device(cfg.get("device", "auto"))
     torch.manual_seed(int(cfg["seed"]))
     actor = Actor(spec, seed=int(cfg["seed"]))
@@ -874,7 +1035,8 @@ def run(cfg: dict, weights: str, data: str, out: str, check_now: bool = True) ->
         "identification": ident,
         "audit": audit,
         "live_place": _live_place(matches),
-        "data": os.path.abspath(data),
+        "data": _format_data(data),
+        "split_mode": split_mode,
         "matches": len(matches),
         "place_counts": {str(place): sum(1 for m in matches if m["place"] == place) for place in (1, 2, 3, 4)},
         "train_matches": len(train_m),
@@ -910,17 +1072,33 @@ def run(cfg: dict, weights: str, data: str, out: str, check_now: bool = True) ->
         print(json.dumps({"verdict": report["verdict"], "matches": report["matches"], "live_place": report["live_place"],
                           **{k: audit[k] for k in ("rows", "agree_all", "disagree_rows")}}), flush=True)  # fmt: skip
         return report
+    critic_note: str | dict = "Phi (the league critic with its residual at 0)"
+    val_epochs = obj.get("value_warmup_epochs", 0)
+    if obj["objective"] == "advantage" and val_epochs > 0:
+        critic_note = fit_trace_critic(
+            spec, train_lab, hold_lab, obj["lambda"], epochs=val_epochs,
+            lr=obj.get("value_lr", 2e-4), hidden=obj.get("value_hidden", 64),
+            minibatch=int(update["minibatch"]), seed=int(cfg["seed"]), device=device,
+        )
+    train_rows = stack(train_lab, table, keep_zero)
+    hold_rows = stack(hold_lab, table, keep_zero)
+    if len(train_rows["w"]) == 0:
+        raise SystemExit("no decisions to update")
+    adv_stats = normalize(train_rows, hold_rows)
+    marginal = bool(cfg.get("marginal_likelihood", True))
+    mkw = {"marginal": marginal, "temperature": temperature}
     for rows in (train_rows, hold_rows):
         if "a" in rows:
-            rows["ll0"] = base_ll(base, rows, device)
-    train_before = measure(actor, train_rows, device)
+            rows["ll0"] = base_ll(base, rows, device, **mkw)
+    train_before = measure(actor, train_rows, device, **mkw)
     result = train_loop(actor, base, train_rows, hold_rows, update, device, seed=int(cfg["seed"]),
                         rise=float(cfg["holdout_nll_rise"]), patience=patience,
                         deadline=t0 + float(update["max_hours"]) * 3600.0, objective=obj["objective"],
-                        clip=obj["clip"], keep=1)  # fmt: skip
+                        clip=obj["clip"], keep=1, marginal=marginal, temperature=temperature,
+                        gain_z=obj.get("gain_z", 0.0))  # fmt: skip
     hold_before = result["holdout_before"]
-    hold_after = measure(actor, hold_rows, device, base)
-    train_after = measure(actor, train_rows, device)
+    hold_after = measure(actor, hold_rows, device, base, **mkw)
+    train_after = measure(actor, train_rows, device, **mkw)
     log = result["log"]
     os.makedirs(os.path.join(out, "weights"), exist_ok=True)
     probe = Actor(spec, seed=0)
@@ -931,7 +1109,8 @@ def run(cfg: dict, weights: str, data: str, out: str, check_now: bool = True) ->
         probe.blob().tofile(os.path.join(out, name))
         h = c["hold"]
         cands.append({"epoch": c["epoch"], "file": name, "sha256": sha256_file(os.path.join(out, name)),
-                      "holdout_score": c["score"], "holdout_gain": h["gain"], "holdout_nll": h["nll"],
+                      "holdout_score": c["score"], "holdout_gain": h["gain"], "holdout_trunc_gain": h["trunc_gain"],
+                      "holdout_gain_se": h["gain_se"], "holdout_nll": h["nll"],
                       "holdout_agree": h["agree"], "holdout_changed_adv": h["changed_adv"], "holdout_kl": h["kl"]})  # fmt: skip
     finetune_rows = int(len(train_rows["w"]))
     if adv_stats:
@@ -939,7 +1118,7 @@ def run(cfg: dict, weights: str, data: str, out: str, check_now: bool = True) ->
             m["a"] = (np.asarray(m["adv"], np.float32) - adv_stats["raw_mean"]) / (adv_stats["raw_std"] + 1e-8)
     report = {
         **common,
-        "advantage": {"lambda": obj["lambda"], "clip": obj["clip"], "critic": "Phi (the league critic with its residual at 0)",
+        "advantage": {"lambda": obj["lambda"], "clip": obj["clip"], "critic": critic_note,
                       **adv_stats, "train_by_place": _place_means(train_lab) if adv_stats else {}},  # fmt: skip
         "finetune_rows": finetune_rows,
         "trained_decisions": base_trained,
@@ -957,6 +1136,8 @@ def run(cfg: dict, weights: str, data: str, out: str, check_now: bool = True) ->
         "holdout_agree_before": hold_before["agree"],
         "holdout_agree_after": hold_after["agree"],
         "holdout_gain_after": hold_after["gain"],
+        "holdout_trunc_gain_after": hold_after["trunc_gain"],
+        "holdout_gain_se_after": hold_after["gain_se"],
         "holdout_changed_adv_after": hold_after["changed_adv"],
         "holdout_kl_after": hold_after["kl"],
         "train_coverage": coverage(np.concatenate([m["lab"] for m in train_lab])) if train_lab else {},
@@ -1022,7 +1203,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.signal:
         lam = check_objective(cfg)["lambda"]
         print(json.dumps(signal_report(data, cfg["code_hash"], cfg.get("loadout", LOADOUT), (lam, 1.0),
-                                       cfg.get("holdout_share", 0.2)), indent=1))  # fmt: skip
+                                       cfg.get("holdout_share", 0.2), cfg.get("split_mode", "chronological")), indent=1))  # fmt: skip
         return
     if args.check_only:
         check(out)

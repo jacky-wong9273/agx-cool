@@ -70,7 +70,7 @@ class Actor(nn.Module):
                 p.copy_(torch.from_numpy(np.asarray(blob[o : o + size], dtype=np.float32).copy()).reshape(p.shape))
                 o += size
 
-    def _trunk(self, rec: torch.Tensor):
+    def _trunk(self, rec: torch.Tensor, temperature: float = 1.0):
         """Shared part of the forward pass: trunk output, hull option embeddings and hull log-probabilities."""
         sp, L = self.spec, self.layout
         B = rec.shape[0]
@@ -84,10 +84,14 @@ class Actor(nn.Module):
         n_h = rec[:, L.n_hull].long()
         hf = rec[:, L.hull].reshape(B, HM, F)
         gh = torch.relu((h1 @ self.Wh.t() + self.bh).unsqueeze(1) + hf @ self.Woh.t())
-        sh = (gh @ self.wh).masked_fill(torch.arange(HM, device=rec.device).unsqueeze(0) >= n_h.unsqueeze(1), NEG)
+        sh = gh @ self.wh
+        if temperature != 1.0:
+            sh = sh / temperature
+        sh = sh.masked_fill(torch.arange(HM, device=rec.device).unsqueeze(0) >= n_h.unsqueeze(1), NEG)
         return h1, gh, torch.log_softmax(sh, dim=1)
 
-    def _turret(self, rec: torch.Tensor, h1: torch.Tensor, gh: torch.Tensor, a_h: torch.Tensor) -> torch.Tensor:
+    def _turret(self, rec: torch.Tensor, h1: torch.Tensor, gh: torch.Tensor, a_h: torch.Tensor,
+                temperature: float = 1.0) -> torch.Tensor:  # fmt: skip
         """Turret log-probabilities given the hull option that was taken."""
         sp, L = self.spec, self.layout
         B = rec.shape[0]
@@ -96,8 +100,26 @@ class Actor(nn.Module):
         tf = rec[:, L.tur].reshape(B, TM, F)
         ct = h1 @ self.Wt.t() + self.bt + gh[torch.arange(B, device=rec.device), a_h]
         gt = torch.relu(ct.unsqueeze(1) + tf @ self.Wot.t())
-        st = (gt @ self.wt).masked_fill(torch.arange(TM, device=rec.device).unsqueeze(0) >= n_t.unsqueeze(1), NEG)
+        st = gt @ self.wt
+        if temperature != 1.0:
+            st = st / temperature
+        st = st.masked_fill(torch.arange(TM, device=rec.device).unsqueeze(0) >= n_t.unsqueeze(1), NEG)
         return torch.log_softmax(st, dim=1)
+
+    def _turret_all(self, rec: torch.Tensor, h1: torch.Tensor, gh: torch.Tensor, temperature: float = 1.0) -> torch.Tensor:
+        """Turret log-probabilities ``[B, hullMax, turMax]`` conditioned on every hull option."""
+        sp, L = self.spec, self.layout
+        B = rec.shape[0]
+        F, TM = sp["optF"], sp["turMax"]
+        n_t = rec[:, L.n_tur].long()
+        tf = rec[:, L.tur].reshape(B, TM, F)
+        ct = (h1 @ self.Wt.t() + self.bt).unsqueeze(1) + gh
+        gt = torch.relu(ct.unsqueeze(2) + (tf @ self.Wot.t()).unsqueeze(1))
+        st = gt @ self.wt
+        if temperature != 1.0:
+            st = st / temperature
+        mask = torch.arange(TM, device=rec.device).view(1, 1, TM) >= n_t.view(B, 1, 1)
+        return torch.log_softmax(st.masked_fill(mask, NEG), dim=2)
 
     def forward(self, rec: torch.Tensor) -> dict:
         """``rec``: [B, REC] trace records. Returns log-probability and entropy of the recorded actions."""
@@ -123,34 +145,48 @@ class Actor(nn.Module):
             "entropy_parts": torch.stack([ent_h, ent_t, ent_u[:, 0], ent_u[:, 1]], dim=1),
         }
 
-    def imitate(self, rec: torch.Tensor, lab: torch.Tensor) -> dict:
+    def imitate(self, rec: torch.Tensor, lab: torch.Tensor, *, marginal: bool = False, temperature: float = 1.0) -> dict:
         """Likelihood of another strategy's decisions (rows from ``label`` in agent.js).
 
         ``lab``: [B, 3] hull option mask, turret option mask, flags. Several options can say the
-        same thing, so the likelihood of a decision is the probability mass on its mask. The
-        turret is scored given the masked hull option this actor rates highest, which is the one
-        it would take itself in argmax mode. ``agree_*`` say whether the actor's own argmax is
+        same thing, so the likelihood of a decision is the probability mass on its mask. With
+        ``marginal=False`` (default, for argmax teachers) the turret is scored given the masked
+        hull option this actor rates highest. With ``marginal=True`` (for sampled exports at
+        ``temperature``) the exact marginal ``sum_{i in hm} P_T(a_h = i) P_T(a_t in tm | a_h = i)``
+        is summed over all matching hull options. ``agree_*`` say whether the actor's own argmax is
         inside the mask.
         """
+        if temperature <= 0:
+            raise ValueError(f"temperature {temperature} must be positive")
         sp, L = self.spec, self.layout
         tail = rec[:, L.tail :]
         hm = (lab[:, 0].long().unsqueeze(1) >> torch.arange(sp["hullMax"], device=rec.device)) & 1 > 0
         tm = (lab[:, 1].long().unsqueeze(1) >> torch.arange(sp["turMax"], device=rec.device)) & 1 > 0
         rows = torch.arange(rec.shape[0], device=rec.device)
-        h1, gh, lh = self._trunk(rec)
-        a_h = lh.masked_fill(~hm, NEG).argmax(1)
-        lt = self._turret(rec, h1, gh, a_h)
+        h1, gh, lh = self._trunk(rec, temperature=temperature)
         u = h1 @ self.Wu.t() + self.bu
+        ut = u / temperature if temperature != 1.0 else u
         legal = tail[:, [2, 4]]
         chosen = tail[:, [3, 5]]
-        lu = legal * (chosen * Fn.logsigmoid(u) + (1 - chosen) * Fn.logsigmoid(-u))
+        lu = legal * (chosen * Fn.logsigmoid(ut) + (1 - chosen) * Fn.logsigmoid(-ut))
         ll_h = torch.logsumexp(lh.masked_fill(~hm, NEG), dim=1)
-        ll_t = torch.logsumexp(lt.masked_fill(~tm, NEG), dim=1)
-        ok_h = hm[rows, lh.argmax(1)]
+        if marginal:
+            lt_all = self._turret_all(rec, h1, gh, temperature=temperature)
+            ll_t_given_h = torch.logsumexp(lt_all.masked_fill(~tm.unsqueeze(1), NEG), dim=2)
+            ll_ht = torch.logsumexp((lh + ll_t_given_h).masked_fill(~hm, NEG), dim=1)
+            ll_t = ll_ht - ll_h
+            ll_total = ll_ht + lu.sum(1)
+        else:
+            a_h = lh.masked_fill(~hm, NEG).argmax(1)
+            lt = self._turret(rec, h1, gh, a_h, temperature=temperature)
+            ll_t = torch.logsumexp(lt.masked_fill(~tm, NEG), dim=1)
+            ll_total = ll_h + ll_t + lu.sum(1)
+        top_h = lh.argmax(1)
+        ok_h = hm[rows, top_h]
         # the turret the actor would choose after its own hull choice, as in play
-        ok_t = tm[rows, self._turret(rec, h1, gh, lh.argmax(1)).argmax(1)]
+        ok_t = tm[rows, self._turret(rec, h1, gh, top_h).argmax(1)]
         ok_u = ((u > 0).float() == chosen) | (legal == 0)
-        return {"ll": ll_h + ll_t + lu.sum(1), "ll_parts": torch.stack([ll_h, ll_t, lu[:, 0], lu[:, 1]], dim=1),
+        return {"ll": ll_total, "ll_parts": torch.stack([ll_h, ll_t, lu[:, 0], lu[:, 1]], dim=1),
                 "agree_hull": ok_h, "agree_turret": ok_t, "agree_skill": ok_u[:, 0], "agree_bomb": ok_u[:, 1],
                 "agree_all": ok_h & ok_t & ok_u[:, 0] & ok_u[:, 1]}  # fmt: skip
 
@@ -205,6 +241,44 @@ class Critic(nn.Module):
         at = flat.gather(2, own.long().view(B, 1, 1).expand(B, C, 1)).squeeze(2)
         h = self.head(torch.cat([flat.mean(2), at, self.vec(vec)], dim=1))
         return self.value(h).squeeze(1), self.place(h), self.points(h).squeeze(1)
+
+
+class TraceCritic(nn.Module):
+    """Observation-only residual value over Phi from actor record features (active + dense).
+
+    Fitted only on training matches during sampled official-trace fine-tuning, where the 4-seat
+    simulator state of ``Critic`` is unobserved. Every weight matrix is Gaussian (never zero):
+    ``emb`` uses ``critic_std(maxActive)``, hidden linear layers ``critic_std(fan_in)``, and
+    ``value`` uses ``CRITIC_VALUE_STD`` so U = Phi + v starts near Phi.
+    """
+
+    def __init__(self, spec: dict, hidden: int = 64):
+        super().__init__()
+        self.spec = spec
+        self.layout = Layout(spec)
+        self.emb = nn.Embedding(spec["rows"], hidden)
+        self.dense = nn.Linear(spec["dense"], hidden)
+        self.fc = nn.Linear(hidden, hidden)
+        self.value = nn.Linear(hidden, 1)
+        self.reset_parameters()
+
+    def reset_parameters(self) -> None:
+        with torch.no_grad():
+            self.emb.weight.normal_(0.0, critic_std(self.spec["maxActive"]))
+            for m in (self.dense, self.fc):
+                m.weight.normal_(0.0, critic_std(m.weight[0].numel()))
+                m.bias.zero_()
+            self.value.weight.normal_(0.0, CRITIC_VALUE_STD)
+            self.value.bias.zero_()
+
+    def forward(self, rec: torch.Tensor) -> torch.Tensor:
+        L = self.layout
+        idx = rec[:, L.active].long()
+        pad = idx < 0
+        emb = self.emb(idx.clamp(min=0)).masked_fill(pad.unsqueeze(-1), 0.0).sum(1)
+        h0 = torch.relu(self.dense(rec[:, L.dense]) + emb)
+        h1 = torch.relu(self.fc(h0))
+        return self.value(h1).squeeze(1)
 
 
 def count(m: nn.Module) -> int:

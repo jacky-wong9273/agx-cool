@@ -1,0 +1,60 @@
+{
+ "about": "Multi-window official-trace audit pooling all live MAIN version 12 official matches across 2026-12-01_08hkt, 2026-12-02_08hkt, and 2026-12-03_08hkt/excluded/v12 (587 unique matches, ~282k decision rows played by league weights a9759ab1, export 0330b221). v12 is --mode argmax, so the run verifies provenance (>= 0.999 agreement) across the complete 3-window v12 corpus, records the audit and live place in finetune.json, and stops with verdict unidentified without training. Carries the same upgraded sample-mode estimator settings (job_hash split, marginalized command-equivalence likelihood, Gaussian TraceCritic residual baseline, match-clustered gain_z gating) and disjoint dev play check (head_to_head 8500-9099, calibration pool 9100-9499, strong_anchors 9500-9899). Not a tip.",
+ "version": "tank-v10.0",
+ "stage": "finetune",
+ "seed": 1,
+ "device": "auto",
+ "seed_stream": "official_main",
+ "loadout": "boost",
+ "mode": "argmax",
+ "weights": "runs/main1/weights/latest.bin",
+ "weights_sha256": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4",
+ "base_trained_decisions": 2000107094,
+ "data": [
+  "docs/tank/traces/2026-12-01_08hkt",
+  "docs/tank/traces/2026-12-02_08hkt",
+  "docs/tank/traces/2026-12-03_08hkt/excluded/v12"
+ ],
+ "code_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+ "run": "runs/finetune_official_v12_audit",
+ "rollout": {"workers": 4},
+ "split_mode": "job_hash",
+ "marginal_likelihood": true,
+ "objective": "advantage",
+ "advantage": {
+  "lambda": 0.98,
+  "clip": 0.2,
+  "value_warmup_epochs": 4,
+  "value_lr": 0.0002,
+  "value_hidden": 64,
+  "gain_z": 1.645
+ },
+ "place_weight": {"1": 1.0, "2": 0.35, "3": 0.05, "4": 0.0},
+ "holdout_share": 0.2,
+ "holdout_nll_rise": 0.05,
+ "holdout_patience": 2,
+ "update": {
+  "epochs": 8,
+  "minibatch": 1024,
+  "lr": 1e-4,
+  "warmup_epochs": 1,
+  "lr_end": 1e-5,
+  "kl_coef": 0.8,
+  "kl_adapt": 0.1,
+  "kl_coef_max": 16,
+  "kl_target": 0.003,
+  "kl_stop": 1.5,
+  "kl_backoff": 1.5,
+  "kl_backoffs": 4,
+  "max_grad_norm": 1.0,
+  "max_hours": 2
+ },
+ "check": {
+  "split": "dev",
+  "z": 1.645,
+  "head_to_head": {"first": 8500, "seeds": 600},
+  "pool": {"first": 9100, "seeds": 400, "pool": "calibration"},
+  "strong_pool": {"first": 9500, "seeds": 400, "pool": "strong_anchors"}
+ },
+ "seat_bars": {"seat_cpu_s": 5.0, "call_ms": 50.0, "init_s": 1.0}
+}

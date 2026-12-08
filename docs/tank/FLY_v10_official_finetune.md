@@ -66,8 +66,8 @@ On the GPU host (`~/tank` is the repo root):
 
 ```bash
 cd ~/tank
-git fetch origin cursor/tank-v10-continuation-resume-b5e0
-git checkout cursor/tank-v10-continuation-resume-b5e0
+git fetch origin cursor/tank-v10-paradigm-impl
+git checkout cursor/tank-v10-paradigm-impl
 sha256sum runs/main1/weights/latest.bin
 sha256sum runs/finetune_official_2026-12-01_adv/weights/latest.bin
 sha256sum runs/finetune_official_2026-12-01_adv/tank_v10_finetune_export.js
@@ -87,9 +87,12 @@ The same node class as the league job: HKU `gpu2gate1`, partition `batch`, one G
 
 ```bash
 cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
+# Or pool all official windows for v13 (459 matches across 3 Dec + 4 Dec) or v12 (587 matches across 1-3 Dec):
+cd ~/tank && mkdir -p runs/slurm && CONFIG=tank/v10/config.finetune_v13_all.json sbatch tank/v10/finetune.sbatch
+cd ~/tank && mkdir -p runs/slurm && CONFIG=tank/v10/config.finetune_v12_all.json sbatch tank/v10/finetune.sbatch
 ```
 
-The sbatch uses these defaults:
+The sbatch uses these defaults (when `CONFIG` is not set; when `CONFIG` names another schedule file, unset `WEIGHTS`, `DATA`, and `OUT` default to that config's fields):
 
 - `WEIGHTS`: `runs/finetune_official_2026-12-01_adv/weights/latest.bin`.
 - `DATA`: `docs/tank/traces/2026-12-03_08hkt`.
@@ -288,11 +291,11 @@ DATA=docs/tank/traces/<window> OUT=runs/finetune_official_<window> sbatch tank/v
 
 The trainer keeps the third fly's update. It runs only when the traces come from an export registered as `sample`, whose logged options have probabilities above 0 (paradigm section 6.6). The objective and schedule are the `objective`, `advantage` and `update` blocks of `config.finetune.json`, and the check is its `check` block:
 
-- the league reward, with Φ rebuilt from the observation `board` and u from ranks;
-- A from `ppo.gae` with Φ as the critic and λ 0.98;
-- the clipped surrogate (clip 0.2) against the frozen starting actor, with a KL controller from 0.8 toward 0.003;
-- candidates need a positive held-out gain and no 5% NLL rise;
-- one candidate, the best held-out epoch, read once by the play check against the starting weights: head to head on dev 17000–17599 and on the calibration pool on dev 18000–18399 (`docs/tank/V10_CONTINUATION_CHECK.md` section 8). A check that died leaves verdict `check_pending`; `python3 -m tank.v10.finetune --check-only --out <run>` resumes it from `<run>/check`.
+- the league reward, with Φ rebuilt from the observation `board` and u from ranks, plus an optional Gaussian-initialised observation-only `TraceCritic` residual head (`advantage.value_warmup_epochs`, `value_lr` < 3e-4, `value_hidden`) fitted on training matches only;
+- A from `ppo.gae` with λ 0.98;
+- the clipped surrogate (clip 0.2) against the frozen starting actor, with optional exact marginalized command-equivalence likelihood (`marginal_likelihood: true`) at the export's sampling `temperature` and a KL controller from 0.8 toward 0.003;
+- candidates need a positive held-out gain (or positive match-clustered truncated-IS lower bound `trunc_gain - gain_z * gain_se` when `advantage.gain_z` > 0) and no 5% NLL rise, under chronological or stationary `job_hash` train/holdout splitting;
+- one candidate, the best held-out epoch, read once by the play check against the starting weights: head to head on dev 17000–17599 and on the calibration pool on dev 18000–18399 (`docs/tank/V10_CONTINUATION_CHECK.md` section 8; multi-window configs also add `strong_pool` on `strong_anchors` over disjoint dev seeds). A check that died leaves verdict `check_pending`; `python3 -m tank.v10.finetune --check-only --out <run>` resumes it from `<run>/check`.
 
 The epoch log fields, stop reasons and the reading of `finetune.json` are as the third fly documented them. See `docs/tank/V10_FINETUNE_REVIEW.md` from "The warm fly" onward, and this file at commit `71d5d7c`. The seat bars stay 5.0s / 50.0 ms / 1.0s, and the rate stays under the league's 3e-4.
 
@@ -300,30 +303,34 @@ The epoch log fields, stop reasons and the reading of `finetune.json` are as the
 
 Paradigm section 11, and the 4 Dec review `docs/tank/V10_CONTINUATION_CHECK.md`. `tank/v10/continue.sbatch`.
 
-**Status: one run failed its check, and the funded continuation has not flown.**
+**Status: one run failed its check, and neither 4,000-iteration continuation has flown yet.**
 
 - `runs/continue_2026-12-03/` ran `tank/v10/config.continue.json` at `a7547537` on `gpu-4080-401`. It stopped at iteration 240 with `check_failed`: z −1.593 against the −1.645 required (`docs/tank/traces/2026-12-04_continuation_check/run_reported.json` `run.check`). Nothing was evaluated or exported.
 - It is never resumed or resubmitted, and no new bar is applied to it. With its defaults `continue.sbatch` exits 0 at once, `tank.v10.status` reads it as `failed`, and the trainer refuses `--resume`.
 - The frozen-seat check it carried is retired, and the guard refuses `config.continue.json` for any new run directory. The file stays as the record of what flew. Why: the review, sections 2–5.
-- `tank/v10/config.continue_funded.json` is the funded continuation. It is `config.continue.json` as flown, with these changes:
-  - train-stream seed 0, never used before;
-  - the play check in place of the retired check;
-  - an end at 4,000 iterations or 1.2×10⁹ decisions;
-  - `max_hours` 36 per train process.
-  Its budget, plan and jobs are derived in `docs/tank/V10_CONTINUATION_RESUME.md` from `docs/tank/traces/2026-12-04_continuation_resume/budget.json`.
+- `tank/v10/config.continue_funded.json` is the baseline funded continuation (`config.continue.json` as flown, on train-stream seed 0, over 4,000 iterations or 1.2×10⁹ decisions, `max_hours` 36, with the pre-registered `play_check`; `docs/tank/V10_CONTINUATION_RESUME.md`).
+- `tank/v10/config.continue_boost.json` is the upgraded boost-aligned continuation paradigm over the same 4,000-iteration budget:
+  - 40 critic-only warmup iterations followed by 20 linear actor-LR warmup iterations (`actor_warmup_iterations: 20`) and post-step `undo_kl_breach: true` rollback so cold Adam cannot overshoot `1.5 × kl_target`;
+  - boost-aligned training curriculum (`learner_loadouts: {"boost": 1.0}`, `past_loadouts` 0.60 boost / 0.10 each other skill, `frozen: 0.20`, championship-weighted `anchor_weights` upweighting `sc45`/`sc51`/`sc35`/`sc1`), plus optional `init_from.snapshots` seeding if late-league exported blobs exist on the GPU host;
+  - disjoint dev `play_check` (`head_to_head` 5000–5999, `calibration` `pool` 6000–6399, and `strong_anchors` `strong_pool` harm guard 6400–6799), while keeping the primary 1,200-seed validation bar (`calibration` pool, `ub` < 0 against `a9759ab1…`) unchanged alongside a diagnostic `strong_anchors` validation reading (`STRONG=1`).
 
-**Submit.** Three 48-hour jobs on one run directory, `runs/continue_funded1`, which must be a real directory and not a symlink. Each job's train process stops itself at 36 hours. The other 12 hours hold a look in flight, the final look and the bar: three jobs either way, and the reserve covers that work at 3.4 times the measured time (resume doc section 4).
+**Submit.** Three 48-hour jobs on one run directory (`runs/continue_boost1` for the upgraded boost-aligned recipe, or `runs/continue_funded1` for the baseline recipe), which must be a real directory and not a symlink. Each job's train process stops itself at 36 hours. The other 12 hours hold a look in flight, the final look and the bar: three jobs either way, and the reserve covers that work at 3.4 times the measured time (resume doc section 4).
 
-Job 1 names the config:
+Baseline funded recipe (Job 1, then Job 2+):
 
 ```bash
 cd ~/tank && mkdir -p runs/slurm && CONFIG=tank/v10/config.continue_funded.json CONT=runs/continue_funded1 sbatch tank/v10/continue.sbatch
 ```
 
-Job 2 and every job after it, once the previous job has ended:
-
 ```bash
 cd ~/tank && mkdir -p runs/slurm && CONT=runs/continue_funded1 sbatch tank/v10/continue.sbatch
+```
+
+Upgraded boost-aligned recipe (Job 1, then Job 2+):
+
+```bash
+cd ~/tank && mkdir -p runs/slurm && CONFIG=tank/v10/config.continue_boost.json CONT=runs/continue_boost1 sbatch tank/v10/continue.sbatch
+cd ~/tank && mkdir -p runs/slurm && CONT=runs/continue_boost1 sbatch tank/v10/continue.sbatch
 ```
 
 To queue a job behind the running one, add `--dependency=afterany:<job id>` after `sbatch`. A job that starts after the run has ended reads `done` or `failed` and exits 0. A slower node needs a fourth job, which is the same job-2 line.

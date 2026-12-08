@@ -13,6 +13,7 @@ Nothing here trains, posts, or reads a key.
 from __future__ import annotations
 
 import glob
+import hashlib
 import json
 import os
 
@@ -20,6 +21,8 @@ import numpy as np
 
 from .clones import parse
 from .state import potential, utility
+
+SPLIT_MODES = ("chronological", "job_hash")
 
 # Live official identities verified on 2026-11-30. The fine-tune config repeats
 # the MAIN hash and the loader checks the file, so a later dump of the same
@@ -119,15 +122,36 @@ def admission(parsed: dict, code_hash: str, loadout: str = LOADOUT) -> tuple[boo
     return True, "ok"
 
 
-def corpus_blocker(data_dir: str) -> str | None:
-    """A sentence when the directory was scaffolded but the bodies were not fetched."""
-    path = os.path.join(data_dir, "manifest.json")
-    if not os.path.isfile(path):
-        return None
-    with open(path) as f:
-        doc = json.load(f)
-    if doc.get("fetch_status") == "blocked":
-        return doc.get("blocker") or "official trace fetch is blocked"
+def data_dirs(data: str | list[str] | tuple[str, ...]) -> list[str]:
+    """Normalise a trace corpus argument (one path, ``os.pathsep``/comma-separated paths, or a list of paths)."""
+    if isinstance(data, (list, tuple)):
+        dirs = [str(d).strip() for d in data if str(d).strip()]
+        if not dirs:
+            raise ValueError("data directory list is empty")
+        return dirs
+    if not isinstance(data, str) or not data.strip():
+        raise ValueError("data directory must be a path or non-empty list of paths")
+    text = data.strip()
+    if os.path.exists(text):
+        return [text]
+    for sep in (",", os.pathsep):
+        if sep in text:
+            dirs = [part.strip() for part in text.split(sep) if part.strip()]
+            if dirs:
+                return dirs
+    return [text]
+
+
+def corpus_blocker(data_dir: str | list[str] | tuple[str, ...]) -> str | None:
+    """A sentence when any named directory was scaffolded but the bodies were not fetched."""
+    for d in data_dirs(data_dir):
+        path = os.path.join(d, "manifest.json")
+        if not os.path.isfile(path):
+            continue
+        with open(path) as f:
+            doc = json.load(f)
+        if doc.get("fetch_status") == "blocked":
+            return doc.get("blocker") or "official trace fetch is blocked"
     return None
 
 
@@ -197,12 +221,12 @@ def compare_inventory(downloaded: list[dict], inventory) -> dict:
 
 
 def training_paths(data_dir: str) -> list[str]:
-    """``*_training.jsonl`` files under ``data_dir``, excluding an ``excluded`` directory."""
+    """``*_training.jsonl`` files under ``data_dir``, excluding any nested ``excluded`` subdirectory."""
     found = glob.glob(os.path.join(data_dir, "**", "*_training.jsonl"), recursive=True)
     out = []
     for path in sorted(found):
-        parts = set(os.path.normpath(path).split(os.sep))
-        if "excluded" in parts:
+        rel_parts = set(os.path.normpath(os.path.relpath(path, data_dir)).split(os.sep))
+        if "excluded" in rel_parts:
             continue
         out.append(path)
     return out
@@ -254,50 +278,57 @@ def manifest_ids(manifest: dict, code_hash: str) -> set[str]:
     return {row["id"] for row in jobs if row.get("source_hash") == code_hash}
 
 
-def load_matches(data_dir: str, code_hash: str, loadout: str = LOADOUT) -> tuple[list[dict], list[dict]]:
-    """Included matches and the rejects. Reads training files and, when present, job json.
+def load_matches(data_dir: str | list[str] | tuple[str, ...], code_hash: str,
+                 loadout: str = LOADOUT) -> tuple[list[dict], list[dict]]:  # fmt: skip
+    """Included matches and the rejects across one or more trace directories, deduplicated by ``job_id``.
 
-    A ``manifest.json`` in ``data_dir`` limits the corpus to the job ids of ``manifest_ids``.
+    A ``manifest.json`` in a directory limits that directory to the job ids of ``manifest_ids``.
     A directory with no manifest is every non-excluded training file that passes ``admission``.
     """
-    wanted = None
-    manifest_path = os.path.join(data_dir, "manifest.json")
-    if os.path.isfile(manifest_path):
-        with open(manifest_path) as f:
-            manifest = json.load(f)
-        wanted = manifest_ids(manifest, code_hash)
     included, rejected = [], []
-    for path in training_paths(data_dir):
-        with open(path, "rb") as f:
-            blob = f.read()
-        parsed = parse(blob)
-        job_id = (parsed.get("meta") or {}).get("job_id")
-        if wanted is not None and job_id not in wanted:
-            rejected.append({"file": os.path.basename(path), "job_id": job_id, "why": "not_in_manifest"})
-            continue
-        ok, why = admission(parsed, code_hash, loadout)
-        if not ok:
-            rejected.append({"file": os.path.basename(path), "job_id": job_id, "why": why,
-                             "source_hash": (parsed.get("who") or {}).get("source_hash")})
-            continue
-        job = load_job(job_path(data_dir, job_id))
-        seat = parsed["seat"]
-        included.append({
-            "job_id": job_id,
-            "file": path,
-            "seat": seat,
-            "place": place_of(parsed),
-            "ranks": list(parsed["outcome"]["ranks"]),
-            "rows": parsed["rows"],
-            "seed": parsed["meta"].get("seed"),
-            "created_at": (job or {}).get("created_at"),
-            "source_hash": parsed["who"].get("source_hash"),
-            "version_id": parsed["who"].get("version_id"),
-            "agent_id": parsed["who"].get("agent_id"),
-            "max_ticks": ((parsed.get("outcome") or {}).get("config") or {}).get("max_ticks", 1200),
-            "opponents": opponents(job, seat),
-            "loadout": loadout,
-        })
+    seen_ids: set[str] = set()
+    for single_dir in data_dirs(data_dir):
+        wanted = None
+        manifest_path = os.path.join(single_dir, "manifest.json")
+        if os.path.isfile(manifest_path):
+            with open(manifest_path) as f:
+                manifest = json.load(f)
+            wanted = manifest_ids(manifest, code_hash)
+        for path in training_paths(single_dir):
+            with open(path, "rb") as f:
+                blob = f.read()
+            parsed = parse(blob)
+            job_id = (parsed.get("meta") or {}).get("job_id")
+            if wanted is not None and job_id not in wanted:
+                rejected.append({"file": os.path.basename(path), "job_id": job_id, "why": "not_in_manifest"})
+                continue
+            if job_id in seen_ids:
+                rejected.append({"file": os.path.basename(path), "job_id": job_id, "why": "duplicate_job_id"})
+                continue
+            ok, why = admission(parsed, code_hash, loadout)
+            if not ok:
+                rejected.append({"file": os.path.basename(path), "job_id": job_id, "why": why,
+                                 "source_hash": (parsed.get("who") or {}).get("source_hash")})
+                continue
+            seen_ids.add(job_id)
+            job = load_job(job_path(single_dir, job_id))
+            seat = parsed["seat"]
+            included.append({
+                "job_id": job_id,
+                "file": path,
+                "seat": seat,
+                "place": place_of(parsed),
+                "ranks": list(parsed["outcome"]["ranks"]),
+                "rows": parsed["rows"],
+                "seed": parsed["meta"].get("seed"),
+                "created_at": (job or {}).get("created_at"),
+                "source_hash": parsed["who"].get("source_hash"),
+                "version_id": parsed["who"].get("version_id"),
+                "agent_id": parsed["who"].get("agent_id"),
+                "max_ticks": ((parsed.get("outcome") or {}).get("config") or {}).get("max_ticks", 1200),
+                "opponents": opponents(job, seat),
+                "loadout": loadout,
+            })
     included.sort(key=lambda m: (m["created_at"] or "", m["job_id"]))
     return included, rejected
 
@@ -328,17 +359,24 @@ def outcome_track(match: dict) -> dict:
     return {"tick": np.array(ticks, np.int32), "phi": np.array(phi, np.float32), "u": float(utility(ranks, seat))}
 
 
-def split_holdout(matches: list[dict], share: float = 0.2) -> tuple[list[dict], list[dict]]:
-    """Newest ``share`` of matches, by ``created_at``, held out of the update.
+def split_holdout(matches: list[dict], share: float = 0.2, mode: str = "chronological") -> tuple[list[dict], list[dict]]:
+    """Hold out ``share`` of matches by ``created_at`` (``chronological``) or ``sha256(job_id)`` (``job_hash``).
 
     Fewer than five matches hold nothing out: a unit corpus stays one piece.
     """
     if share < 0 or share >= 1:
         raise ValueError(f"holdout share {share}")
+    if mode not in SPLIT_MODES:
+        raise ValueError(f"split mode {mode!r}: expected one of {list(SPLIT_MODES)}")
     ordered = sorted(matches, key=lambda m: (m["created_at"] or "", m["job_id"]))
     n_hold = 0 if len(ordered) < 5 else max(1, int(round(len(ordered) * share)))
-    # ordered[-0:] is the whole list; an empty holdout has to be built as an empty set.
-    held_ids = {m["job_id"] for m in ordered[-n_hold:]} if n_hold else set()
+    if not n_hold:
+        return ordered, []
+    if mode == "job_hash":
+        ranked = sorted(ordered, key=lambda m: (hashlib.sha256(str(m["job_id"]).encode()).hexdigest(), m["job_id"]))
+        held_ids = {m["job_id"] for m in ranked[-n_hold:]}
+    else:
+        held_ids = {m["job_id"] for m in ordered[-n_hold:]}
     train = [m for m in ordered if m["job_id"] not in held_ids]
     held = [m for m in ordered if m["job_id"] in held_ids]
     return train, held
