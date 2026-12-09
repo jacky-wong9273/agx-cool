@@ -1,0 +1,14 @@
+# What is in this corpus
+
+Bodies were collected from the official MAIN API with the MAIN key only, then arranged on disk at `/workspace/poker-official-traces/2026-12-09_08hkt`. No row was invented. Official TEST bodies were not saved.
+
+- jobs/ and training/: 144 live official MAIN v12 matches. These are the train-set files.
+- jobs_index.json: the mine=true list rows inside the window.
+- manifest.json: collection inventory, per-job sha256, gaps, and HTTP results. fetch_status is `complete` (144/144 complete job+training+replay triples).
+- manifest.md and receipt.json: the collection note and compact receipt.
+- Replay sha256 values are recorded in the manifest. Replay files stay on the box under replay/ and are not in git, following the prior official-MAIN fine-tune corpus convention.
+
+0 of 144 expected 10-minute official slots have no mine=true job. The list is in manifest.json under missing_slots_hkt.
+
+This corpus does not tip, merge, start a GPU job, or edit runscript.js.
+

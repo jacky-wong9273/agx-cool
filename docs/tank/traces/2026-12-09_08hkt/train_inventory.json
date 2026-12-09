@@ -1,0 +1,11 @@
+{
+  "fetch_status": "complete",
+  "train_set_version": 13,
+  "train_set_code_hash": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+  "train_set_matches": 288,
+  "train_set_decision_rows": 138575,
+  "excluded_versions": {},
+  "complete_triples": 288,
+  "jobs_in_window": 288,
+  "game": "tank"
+}
