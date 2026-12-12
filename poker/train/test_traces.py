@@ -16,9 +16,11 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import hashlib
 import io
 import json
 import os
+import random
 import shutil
 import tempfile
 import unittest
@@ -34,10 +36,10 @@ from poker.train import trace_fixture as fx
 from poker.train import trace_ft
 from poker.train import traces as tr
 from poker.train.config import TRACE_FT_FIELDS, preset
-from poker.train.features_rnn import EncoderRNN
+from poker.train.features_rnn import MIN_RAISE_COLUMNS, EncoderRNN
 from poker.train.model import build_model
 from poker.train.model_rnn import batch_to_tensors_rnn
-from poker.train.official import HANDS_PER_ROTATION
+from poker.train.official import HANDS_PER_ROTATION, OFFICIAL_BLINDS, official_action_types, official_view
 from poker.train.ppo import RNN_NET_INPUTS
 from poker.train.train import main as train_main
 
@@ -414,6 +416,303 @@ class TrainerTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             _quiet(trace_ft.main, ["build", "--traces", str(out / "fx" / "traces"), "--init",
                                    str(out / "fx" / "random_init.pt"), "--out", str(out / "x"), "--competition", "bad"])
+
+
+def _write_scripted_official_match(folder: Path, ckpt: Path, *, auto_pure_shove: bool = False) -> tr.JobFiles:
+    """Write a two-hand match whose training observations use literal official `canRaise`/`legal` values
+    (never calling `traces.normalize_legal`), exercising unopened postflop bets, BB option, cover-calls,
+    and pure-shove spots (`max < full_min`, `max == full_min`, and unopened `toCall == 0`)."""
+    from poker.sim.cards import card_str
+    from poker.sim.holdem import Hand
+
+    source = export_rnn.load_source(ckpt)
+    code_sha = hashlib.sha256(export_rnn.render(source, "sample", "int8").text.encode("utf-8")).hexdigest()
+    job_id = "11111111-2222-3333-4444-555555555555" if not auto_pure_shove else "11111111-2222-3333-4444-666666666666"
+    participant = 3
+    seating = [2, 4, 0, 3, 1, 5]  # chair 3 holds our participant 3
+    events: list[dict] = []
+    rows: list[dict] = []
+    net = [0] * tr.SEATS
+    recent: list[dict] = []
+    step = 0
+
+    # Each scripted step for our chair 3 carries the literal official (canRaise, legal) the platform sends.
+    scripts = [
+        # Hand 1 (button 0, SB=1, BB=2, our chair=3 UTG):
+        # preflop UTG 2.5x open to 725 -> BB calls; flop BB checks, we bet 2250 (requested as 'raise');
+        # turn BB bets 5000 (our stack 7025 < full_min 10000: pure shove), we call;
+        # river BB shoves 2025 (our stack 2025 == toCall: cover call), we call.
+        (0, [
+            (3, {"type": "raise", "to": 725}, {"type": "raise", "to": 725}, False,
+             True, ["fold", "call", "raise", "allin"]),
+            (4, {"type": "fold"}, {"type": "fold"}, False, None, None),
+            (5, {"type": "fold"}, {"type": "fold"}, False, None, None),
+            (0, {"type": "fold"}, {"type": "fold"}, False, None, None),
+            (1, {"type": "fold"}, {"type": "fold"}, False, None, None),
+            (2, {"type": "call"}, {"type": "call"}, False, None, None),
+            (2, {"type": "check"}, {"type": "check"}, False, None, None),
+            (3, {"type": "raise", "to": 2250}, {"type": "bet", "to": 2250}, False,
+             True, ["check", "raise", "allin"]),
+            (2, {"type": "call"}, {"type": "call"}, False, None, None),
+            (2, {"type": "bet", "to": 5000}, {"type": "bet", "to": 5000}, False, None, None),
+            (3, {"type": "raise", "to": 7024} if auto_pure_shove else {"type": "call"},
+             {"type": "allin"} if auto_pure_shove else {"type": "call"},
+             auto_pure_shove,
+             True, ["fold", "call", "raise", "allin"]),
+            *([(2, {"type": "call"}, {"type": "call"}, False, None, None)] if auto_pure_shove else [
+                (2, {"type": "allin"}, {"type": "allin"}, False, None, None),
+                (3, {"type": "call"}, {"type": "call"}, False,
+                 False, ["fold", "call", "allin"]),
+            ]),
+        ]),
+        # Hand 2 (button 1, SB=2, BB=3 ours):
+        # preflop folds to SB complete, BB option checks;
+        # flop SB bets 4950 (our stack 9900 == full_min 9900: exact-min pure shove), we call;
+        # turn SB bets 4900 (our stack 4950: pure shove), we call -> 50 left;
+        # river SB checks, we face toCall=0 with stack=min=max=50 (unopened pure shove) and jam.
+        (1, [
+            (4, {"type": "fold"}, {"type": "fold"}, False, None, None),
+            (5, {"type": "fold"}, {"type": "fold"}, False, None, None),
+            (0, {"type": "fold"}, {"type": "fold"}, False, None, None),
+            (1, {"type": "fold"}, {"type": "fold"}, False, None, None),
+            (2, {"type": "call"}, {"type": "call"}, False, None, None),
+            (3, {"type": "check"}, {"type": "check"}, False,
+             True, ["check", "raise", "allin"]),
+            (2, {"type": "bet", "to": 4950}, {"type": "bet", "to": 4950}, False, None, None),
+            (3, {"type": "call"}, {"type": "call"}, False,
+             True, ["fold", "call", "raise", "allin"]),
+            (2, {"type": "bet", "to": 4900}, {"type": "bet", "to": 4900}, False, None, None),
+            (3, {"type": "call"}, {"type": "call"}, False,
+             True, ["fold", "call", "raise", "allin"]),
+            (2, {"type": "check"}, {"type": "check"}, False, None, None),
+            (3, {"type": "allin"}, {"type": "allin"}, False,
+             True, ["check", "raise", "allin"]),
+            (2, {"type": "call"}, {"type": "call"}, False, None, None),
+        ]),
+    ]
+
+    def emit(kind: str, hand: int, rotation_hand: int, **fields) -> None:
+        events.append({"event": kind, "i": len(events), "hand": hand, "rotation": 0,
+                       "rotation_hand": rotation_hand, "source_tick": 1000 * len(events),
+                       "t": {"numerator": 1000 * len(events), "denominator": 24000}, **fields})
+
+    emit("rotation_start", 1, 0, A=list(seating), button=0)
+    for hand_number, (button, plan) in enumerate(scripts, start=1):
+        deck = [card_str((hand_number * 7 + c) % 52) for c in range(52)]
+        table = Hand(tr.SEATS, button, random.Random(0), starting_stacks=[tr.STARTING_STACK] * tr.SEATS,
+                     deck=deck, blinds=OFFICIAL_BLINDS)
+        holes = [deck[2 * c:2 * c + 2] for c in range(tr.SEATS)]
+        emit("hand_start", hand_number, hand_number, A=list(seating), button=button,
+             start_stacks=[tr.STARTING_STACK] * tr.SEATS, holes=holes, net_before=list(net),
+             forfeited=[False] * tr.SEATS)
+        emit("blind", hand_number, hand_number, blind="small", seat=table.sb_seat, amount=OFFICIAL_BLINDS[0])
+        emit("blind", hand_number, hand_number, blind="big", seat=table.bb_seat, amount=OFFICIAL_BLINDS[1])
+        emit("deal", hand_number, hand_number, street="preflop", cards=[])
+        ctx = fx._Phase(seating, hand_number, 0, hand_number, recent)
+        board_seen = 0
+        for chair, requested, sim_act, auto, off_can_raise, off_legal in plan:
+            assert table.to_act == chair, (hand_number, table.to_act, chair)
+            obs = table.observation(chair)
+            raw_view = json.loads(json.dumps(official_view(obs, ctx)))
+            raw_view["rules"] = fx.RULES_STRING
+            before = table.invested[chair]
+            table.act(chair, sim_act)
+            logged = table.observation(chair)["actions"]
+            kind = official_action_types(logged, OFFICIAL_BLINDS[1])[-1]
+            to = logged[-1]["to"]
+            all_in = table.stack[chair] == 0
+            emit("act", hand_number, hand_number, seat=chair, player=seating[chair], street=obs["street"],
+                 action=kind, amount=table.invested[chair] - before, to=to, all_in=all_in, auto=auto, forfeited=False)
+            if seating[chair] == participant:
+                step += 1
+                raw_view["canRaise"] = off_can_raise
+                raw_view["legal"] = list(off_legal)
+                applied_kind = "raise" if kind == "bet" else kind
+                applied = {"type": applied_kind, "auto": auto} if applied_kind in ("fold", "check") else \
+                    {"type": applied_kind, "to": to, "auto": auto}
+                rows.append({"seat": participant, "step": step, "observation": raw_view,
+                             "action": requested, "applied_action": applied, "fault": False})
+            if len(table.board) > board_seen:
+                board_seen = len(table.board)
+                emit("street", hand_number, hand_number, street={3: "flop", 4: "turn", 5: "river"}[board_seen],
+                     board=[card_str(c) for c in table.board])
+        assert table.done
+        result = table.result()
+        won, uncalled = fx._settlement(result)
+        for chair, amount in uncalled:
+            emit("uncalled", hand_number, hand_number, seat=chair, amount=amount)
+        shown = []
+        if result["status"] == "showdown":
+            live = [row["seat"] for row in result["shown"]]
+            runout = table.observation(0)["actions"][-1]["street"] != "river"
+            if runout:
+                emit("table", hand_number, hand_number, to_act=None,
+                     tabled=[c in live for c in range(tr.SEATS)], pot=result["pot"])
+            for chair in live:
+                if runout or won[chair] > 0:
+                    emit("show", hand_number, hand_number, player=seating[chair], cards=holes[chair])
+                    shown.append(chair)
+                else:
+                    emit("muck", hand_number, hand_number, player=seating[chair])
+        emit("award", hand_number, hand_number, awards=won)
+        for chair in range(tr.SEATS):
+            net[seating[chair]] += result["deltas"][chair]
+        emit("hand_end", hand_number, hand_number,
+             end_stacks=[tr.STARTING_STACK + d for d in result["deltas"]], net=list(net), awards=won,
+             forfeited=[False] * tr.SEATS)
+        final_board = [card_str(c) for c in table.board]
+        recent = (recent + [{"hand": hand_number, "board": final_board if result["status"] == "showdown" else [],
+                             "winners": [{"seat": c, "player": seating[c], "amount": won[c]}
+                                         for c in range(tr.SEATS) if won[c] > 0],
+                             "shown": [{"seat": c, "player": seating[c], "cards": holes[c],
+                                        "rank": tr._rank(holes[c], final_board)} for c in shown]}])[-3:]
+    ranks = [sorted(range(tr.SEATS), key=lambda p: -net[p]).index(p) for p in range(tr.SEATS)]
+    events.append({"event": "match_end", "i": len(events), "hand": 2, "net": list(net), "ranks": ranks, "hands": 2})
+    events.append({"event": "final", "i": len(events), "hand": 2, "net": list(net), "ranks": ranks, "hands": 2})
+
+    meta = {"type": "metadata", "schema": tr.TRAINING_SCHEMAS[0], "complete": False, "job_id": job_id,
+            "game_id": tr.GAME_ID, "rules_version": tr.RULES_VERSION,
+            "participants": [{"seat": participant, "agent_id": "synthetic", "version_id": "synthetic",
+                              "source_hash": code_sha, "team": participant, "role": 0}],
+            "decision_encoding": "original-jsonl-bytes", "observation_semantics": "recorded_policy_input",
+            "completion_record": "export_complete", "synthetic": fx.NOTE}
+    lines = [json.dumps(row, separators=(",", ":")).encode("utf-8") for row in rows]
+    outcome = {"type": "outcome", "net": net, "ranks": ranks, "hands": 2, "seating_id": "synthetic"}
+    trailer = {"type": "export_complete", "complete": True, "rows": len(lines),
+               "raw_bytes": sum(len(line) + 1 for line in lines),
+               "sha256": hashlib.sha256(b"".join(line + b"\n" for line in lines)).hexdigest(),
+               "seat_calls": {str(participant): len(lines)}}
+    training = folder / "training" / f"{job_id}_training.jsonl"
+    training.parent.mkdir(parents=True, exist_ok=True)
+    training.write_bytes(b"".join(p + b"\n" for p in [
+        json.dumps(meta, separators=(",", ":")).encode("utf-8"), *lines,
+        json.dumps(outcome, separators=(",", ":")).encode("utf-8"),
+        json.dumps(trailer, separators=(",", ":")).encode("utf-8"),
+    ]))
+    res_obj = {"net": net, "ranks": ranks, "hands": 2, "rotations": 6, "base_hands": HANDS_PER_ROTATION,
+               "reason": "synthetic"}
+    job_path = folder / "jobs" / f"{job_id}.json"
+    job_path.parent.mkdir(parents=True, exist_ok=True)
+    job_path.write_text(json.dumps({
+        "id": job_id, "game_id": tr.GAME_ID, "competition_id": fx.FIXTURE_COMPETITION, "status": "succeeded",
+        "participants": [{"seat": i, "team": i, "role": 0, "display_name": f"P{i}", "is_mine": i == participant,
+                          "avatar_url": None} for i in range(tr.SEATS)],
+        "training_seats": list(range(tr.SEATS)), "result": res_obj, "synthetic": fx.NOTE,
+    }, indent=1) + "\n", encoding="utf-8")
+    size, events_sha = tr.event_lines_digest(events)
+    replay_path = folder / "replay" / f"{job_id}_replay.json"
+    replay_path.parent.mkdir(parents=True, exist_ok=True)
+    replay_path.write_text(json.dumps({
+        "schema": tr.REPLAY_SCHEMA,
+        "descriptor": {"schema": tr.REPLAY_DESCRIPTOR, "job_id": job_id, "game_id": tr.GAME_ID,
+                       "rules_version": tr.RULES_VERSION, "participant_count": tr.SEATS, "result": res_obj,
+                       "streams": {"public_static": {"chunks": 1, "rows": 1},
+                                   "public_frames": {"chunks": 0, "rows": 0},
+                                   "public_events": {"chunks": 1, "rows": len(events), "raw_bytes": size,
+                                                     "sha256": events_sha}},
+                       "complete": True, "simulation_version": fx.RULES_STRING},
+        "streams": {"public_static": [{"type": "replay_metadata", "replay": {"game_id": tr.GAME_ID}}],
+                    "public_frames": [], "public_events": events},
+        "complete": True, "synthetic": fx.NOTE,
+    }) + "\n", encoding="utf-8")
+    return tr.JobFiles(job_id=job_id, job=job_path, training=training, replay=replay_path)
+
+
+class OfficialVocabularyTest(unittest.TestCase):
+    """Verify replay parity, labels, and encoding against literal official platform `canRaise`/`legal` values."""
+
+    def setUp(self):
+        self.root = Fixtures.get()
+
+    def test_literal_official_legal_and_pure_shove_parity(self):
+        folder = Path(tempfile.mkdtemp(dir=self.root))
+        files = _write_scripted_official_match(folder, self.root / "init.pt")
+        match = tr.load_match(files, competition=None, allow_synthetic=True)
+        hands = list(tr.replay_hands(match.replay, rules=fx.RULES_STRING))
+        pairs, problems = tr.pair_own_decisions(match, hands)
+        self.assertEqual(problems, [])
+        self.assertEqual(len(pairs), 8)
+        for hand in hands:
+            for item in hand.acts:
+                self.assertNotIn("bet", item.view["legal"])
+                self.assertEqual(item.legal_types, item.view["legal"])
+        # Action history still uses "bet" for unopened street wagers.
+        turn_obs = match.export.decisions[2].observation
+        self.assertIn("bet", [entry["type"] for entry in turn_obs["actions"]])
+        # Unopened postflop own request is {"type": "raise", "to": 2250} and maps to RAISE0 + 4 (1.5x pot).
+        flop_obs = match.export.decisions[1].observation
+        self.assertEqual(flop_obs["legal"], ["check", "raise", "allin"])
+        self.assertEqual(td.own_label(flop_obs, {"type": "raise", "to": 2250}, FRACTIONS, True), (act.RAISE0 + 4, None))
+        self.assertEqual(td.own_label(flop_obs, {"type": "bet", "to": 2250}, FRACTIONS, True),
+                         (None, "bet where the policy submits raise"))
+        # Pure-shove spots (both own and field) set canRaise True, unlock RAISE0, and keep min-raise scalars active.
+        encoder = EncoderRNN(FRACTIONS, 8, ban_free_fold=True)
+        pure_turn = pairs[2][0].view
+        self.assertEqual((pure_turn["minRaiseTo"], pure_turn["maxRaiseTo"], pure_turn["canRaise"], pure_turn["legal"]),
+                         (7025, 7025, True, ["fold", "call", "raise", "allin"]))
+        encoded = encoder.encode_batch([pure_turn, pairs[2][1].observation])
+        self.assertTrue(np.array_equal(encoded["legal"][0], encoded["legal"][1]))
+        self.assertTrue(encoded["legal"][0, act.RAISE0] and encoded["legal"][0, act.allin_index(FRACTIONS)])
+        self.assertFalse(encoded["legal"][0, act.RAISE0 + 1:act.allin_index(FRACTIONS)].any())
+        self.assertTrue((encoded["scalars"][0, list(MIN_RAISE_COLUMNS)] != 0).all())
+        # Field row at river unopened pure-shove (chair 2, stack=min=max=50, toCall=0) also gets official vocabulary.
+        river_field_check = hands[1].acts[-3]
+        self.assertEqual((river_field_check.chair, river_field_check.view["canRaise"], river_field_check.view["legal"]),
+                         (2, True, ["check", "raise", "allin"]))
+        river_field_jam = copy.deepcopy(river_field_check.view)
+        self.assertEqual(td.field_label(river_field_jam, "bet", 50, True, FRACTIONS, True), act.allin_index(FRACTIONS))
+        # Full dataset build accepts all 8 own decisions as usable.
+        out = folder / "data"
+        built = td.build_dataset([folder], out, self.root / "init.pt", competition=None, allow_synthetic=True, **QUIET)
+        self.assertEqual((built["counts"]["jobs_ok"], built["counts"]["own_decisions"], built["counts"]["own_usable"]),
+                         (1, 8, 8))
+
+    def test_pure_shove_clamped_raise_is_in_support_and_auto_excluded(self):
+        folder = Path(tempfile.mkdtemp(dir=self.root))
+        files = _write_scripted_official_match(folder, self.root / "init.pt", auto_pure_shove=True)
+        out = folder / "data"
+        built = td.build_dataset([folder], out, self.root / "init.pt", competition=None, allow_synthetic=True, **QUIET)
+        # Hand 1 had 3 own decisions and its turn pure-shove raise to max-1 was auto-clamped to max; Hand 2 (4 own) stays usable.
+        self.assertEqual(built["counts"]["jobs_ok"], 1)
+        self.assertEqual(built["jobs"][0]["own_outside_support"], 0)
+        self.assertEqual(built["jobs"][0]["own_auto"], 1)
+        self.assertEqual(built["counts"]["own_usable"], 4)
+
+    def test_closed_action_or_no_active_opponent_keeps_can_raise_false(self):
+        # All opponents already all-in (others_in == 0) with stack > toCall: cannot raise.
+        all_jammed = {
+            "seat": 0, "toCall": 4000, "minRaiseTo": 8000, "maxRaiseTo": 10000, "canRaise": False,
+            "legal": ["fold", "call", "allin"], "me": {"stack": 10000},
+            "players": [
+                {"seat": 0, "state": "in"},
+                {"seat": 1, "state": "allin"},
+                {"seat": 2, "state": "folded"},
+            ],
+        }
+        self.assertEqual(tr.normalize_legal(all_jammed, raise_open=True)["canRaise"], False)
+        self.assertEqual(tr.normalize_legal(all_jammed, raise_open=True)["legal"], ["fold", "call", "allin"])
+        # Short all-in did not reopen raising (raise_open == False) on a pure-shove stack (min == max, stack > toCall).
+        unreopened = {
+            "seat": 0, "toCall": 1500, "minRaiseTo": 2500, "maxRaiseTo": 2500, "canRaise": False,
+            "legal": ["fold", "call", "allin"], "me": {"stack": 2500},
+            "players": [
+                {"seat": 0, "state": "in"},
+                {"seat": 1, "state": "allin"},
+                {"seat": 2, "state": "in"},
+            ],
+        }
+        self.assertEqual(tr.normalize_legal(unreopened, raise_open=False)["canRaise"], False)
+        self.assertEqual(tr.normalize_legal(unreopened, raise_open=False)["legal"], ["fold", "call", "allin"])
+        self.assertEqual(tr.normalize_legal(unreopened, raise_open=True)["canRaise"], True)
+        self.assertEqual(tr.normalize_legal(unreopened, raise_open=True)["legal"], ["fold", "call", "raise", "allin"])
+        # Official-view caller remains untouched (self-play and JS export path).
+        from poker.sim.holdem import Hand
+        hand = Hand(6, 0, random.Random(0), blinds=OFFICIAL_BLINDS)
+        for chair in (3, 4, 5, 0, 1):
+            hand.act(chair, {"type": "call"} if chair == 1 else {"type": "fold"})
+        hand.act(2, {"type": "check"})
+        flop_obs = hand.observation(1)
+        self.assertIn("bet", official_view(flop_obs, fx._Phase(list(range(6)), 1, 0, 1, []))["legal"])
 
 
 @unittest.skipUnless(os.environ.get("POKER_TRACE_DIR"), "set POKER_TRACE_DIR to an official corpus folder")

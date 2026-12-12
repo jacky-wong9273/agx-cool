@@ -33,7 +33,8 @@ Re-simulation (`replay_hands`): each replay hand is replayed in `poker.sim` with
 the deck the replay publishes (every seat's holes from `hand_start`, then the
 board). The `holes` field of `hand_start` is the only hidden information in
 the replay; it only drives the simulator. Each acting seat's view is `Hand.observation(seat)`
-(own cards only) through `official.official_view`, with `recent` rebuilt from
+(own cards only) through `official.official_view` and `normalize_legal` (the
+platform's `canRaise` / `legal` vocabulary), with `recent` rebuilt from
 public `award` and `show` events of earlier hands in the same phase and cleared
 at each phase boundary. A view that contains another seat's hole card is an
 error. Every act, board, blind, and settlement must agree with the simulator.
@@ -607,6 +608,32 @@ def _sim_action(event: Mapping, obs: Mapping, where: str) -> dict:
     raise TraceError(f"{where}: unknown action {kind!r}")
 
 
+def normalize_legal(view: Mapping, *, raise_open: bool | None = None) -> dict:
+    """Apply the official platform's `canRaise` and `legal` vocabulary to a rebuilt view.
+
+    `poker.sim` names an unopened sized wager `"bet"` in `legal` and turns `canRaise`
+    off when `minRaiseTo == maxRaiseTo` (a pure shove, including a short shove with
+    `me.stack > toCall`). Official exports never put `"bet"` in `legal` (history
+    `actions[].type` still uses `"bet"`), and set `canRaise` true with `"raise"` in
+    `legal` whenever raising is open to the acting seat, at least one other seat is
+    `"in"`, and `me.stack > toCall`.
+    """
+    seat = view["seat"]
+    to_call = view["toCall"]
+    stack = view["me"]["stack"]
+    others_in = any(row["seat"] != seat and row["state"] == "in" for row in view["players"])
+    if raise_open is None and view["minRaiseTo"] < view["maxRaiseTo"]:
+        can_raise = bool(view["canRaise"])
+    else:
+        can_raise = bool((True if raise_open is None else raise_open) and others_in and stack > to_call)
+    legal = ["fold", "call"] if to_call > 0 else ["check"]
+    if can_raise:
+        legal.append("raise")
+    if stack > 0:
+        legal.append("allin")
+    return {**view, "canRaise": can_raise, "legal": legal}
+
+
 def _leak_guard(view: Mapping, holes: Sequence[Sequence[str]], chair: int, where: str) -> None:
     _require(list(view["me"]["cards"]) == list(holes[chair]), where, "view cards are not the actor's hole cards")
     public = json.dumps({key: value for key, value in view.items() if key != "recent"})
@@ -681,7 +708,8 @@ def _replay_hand(hand: int, rotation: int, rotation_hand: int, group: Sequence[t
             _require(event.get("player") == seating[chair], at, f"player {event.get('player')!r} is not A[{chair}]")
             obs = table.observation(chair)
             _require(event.get("street") == obs["street"], at, f"street {event.get('street')!r} != {obs['street']}")
-            view = json.loads(json.dumps(official_view(obs, ctx)))
+            view = normalize_legal(json.loads(json.dumps(official_view(obs, ctx))),
+                                   raise_open=bool(table.raise_ok[chair]))
             if rules is not None:
                 view["rules"] = rules
             _leak_guard(view, holes, chair, at)
@@ -699,7 +727,7 @@ def _replay_hand(hand: int, rotation: int, rotation_hand: int, group: Sequence[t
             acts.append(Act(event=index, chair=chair, player=seating[chair], street=obs["street"], kind=event["action"],
                             to=int(event.get("to", 0)), amount=int(added), all_in=bool(event.get("all_in")),
                             auto=bool(event.get("auto")), forfeited=bool(event.get("forfeited") or forfeited[chair]),
-                            view=view, added=int(added), step_kind=int(step_kind), legal_types=list(obs["legal"])))
+                            view=view, added=int(added), step_kind=int(step_kind), legal_types=list(view["legal"])))
         elif kind == "street":
             dealt_board = [card_str(card) for card in table.board]
             _require(dealt_board[:len(event["board"])] == list(event["board"]), at,

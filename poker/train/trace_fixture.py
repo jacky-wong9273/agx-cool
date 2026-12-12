@@ -89,12 +89,24 @@ def _scripted(view: dict, style: str, rng: random.Random) -> dict:
         return {"type": "fold"}
     if roll < fold_p + call_p:
         return {"type": "check" if "check" in legal else "call"}
-    if not view["canRaise"] or rng.random() < 0.08:
+    if not view["canRaise"] or view["minRaiseTo"] >= view["maxRaiseTo"] or rng.random() < 0.08:
         return {"type": "allin"} if "allin" in legal else {"type": "check" if "check" in legal else "call"}
     curbet = max(row["bet"] for row in view["players"])
     to = int(curbet + rng.choice((0.4, 0.66, 1.1, 2.0)) * (view["pot"] + view["toCall"])) + rng.randint(-37, 37)
     to = min(max(to, view["minRaiseTo"]), view["maxRaiseTo"] - 1)
     return {"type": "raise" if "raise" in legal else "bet", "to": to}
+
+
+def _sim_requested(requested: dict, obs: dict) -> tuple[dict, bool]:
+    """Translate an action against a platform-vocabulary view into a `poker.sim` action and `auto` flag."""
+    kind = requested["type"]
+    if kind in ("bet", "raise"):
+        if not obs["canRaise"]:
+            if requested["to"] < 1 and "check" in obs["legal"]:
+                return {"type": "check"}, True
+            return {"type": "allin"}, True
+        return {"type": "raise" if "raise" in obs["legal"] else "bet", "to": requested["to"]}, False
+    return dict(requested), False
 
 
 class _Phase:
@@ -167,25 +179,28 @@ def play_match(ckpt: str | Path, *, seed: int = 1, hands: int = 48, participant:
         while table.to_act is not None:
             chair = table.to_act
             obs = table.observation(chair)
-            view = json.loads(json.dumps(official_view(obs, ctx)))
+            view = tr.normalize_legal(json.loads(json.dumps(official_view(obs, ctx))),
+                                      raise_open=bool(table.raise_ok[chair]))
             view["rules"] = RULES_STRING
             player = seating[chair]
             if player == participant:
                 requested = ours.act(view)
             else:
                 requested = _scripted(view, styles[player], rng)
+            sim_action, auto = _sim_requested(requested, obs)
             before = table.invested[chair]
-            table.act(chair, requested)
+            table.act(chair, sim_action)
             logged = table.observation(chair)["actions"]
             kind = official_action_types(logged, OFFICIAL_BLINDS[1])[-1]
             to = logged[-1]["to"]
             all_in = table.stack[chair] == 0
             emit("act", hand_number, rotation, rotation_hand, seat=chair, player=player, street=obs["street"],
-                 action=kind, amount=table.invested[chair] - before, to=to, all_in=all_in, auto=False, forfeited=False)
+                 action=kind, amount=table.invested[chair] - before, to=to, all_in=all_in, auto=auto, forfeited=False)
             if player == participant:
                 step += 1
-                applied = {"type": kind, "auto": False} if kind in ("fold", "check") else \
-                    {"type": kind, "to": to, "auto": False}
+                applied_kind = "raise" if kind == "bet" else kind
+                applied = {"type": applied_kind, "auto": auto} if applied_kind in ("fold", "check") else \
+                    {"type": applied_kind, "to": to, "auto": auto}
                 rows.append({"seat": participant, "step": step, "observation": view, "action": requested,
                              "applied_action": applied, "fault": False})
             if len(table.board) > board_seen:
