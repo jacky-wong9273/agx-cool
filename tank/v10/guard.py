@@ -211,8 +211,19 @@ def check_continuation(cfg: dict) -> list[str]:
     if not _int(init.get("trained_decisions"), 0):
         bad.append("init_from.trained_decisions: the decisions the start weights were trained on, an integer >= 0")
     critic = init.get("critic")
-    if critic != "fresh" and not (isinstance(critic, dict) and isinstance(critic.get("checkpoint"), str) and _sha(critic.get("actor_sha256"))):
-        bad.append('init_from.critic: "fresh", or {"checkpoint": <ckpt.pt>, "actor_sha256": <sha256 of the actor saved with that critic>}')
+    if critic != "fresh":
+        ok_critic = (
+            isinstance(critic, dict)
+            and isinstance(critic.get("checkpoint"), str)
+            and _sha(critic.get("actor_sha256"))
+            and ("checkpoint_sha256" not in critic or _sha(critic.get("checkpoint_sha256")))
+            and set(critic) <= {"checkpoint", "actor_sha256", "checkpoint_sha256"}
+        )
+        if not ok_critic:
+            bad.append(
+                'init_from.critic: "fresh", or {"checkpoint": <ckpt.pt>, "actor_sha256": <sha256 of the actor saved with that critic>'
+                ', optional "checkpoint_sha256": <sha256 of ckpt.pt>}'
+            )
     fz = init.get("frozen")
     if fz is not None and not (isinstance(fz, dict) and isinstance(fz.get("weights"), str) and _sha(fz.get("weights_sha256"))):
         bad.append("init_from.frozen: leave it out to freeze the start weights, or give weights and weights_sha256")
@@ -276,7 +287,7 @@ def check_start(cfg: dict, run_dir: str) -> dict:
     fz = init.get("frozen") or {"weights": init["weights"], "weights_sha256": init["weights_sha256"]}
     files["frozen"] = (fz["weights"], fz["weights_sha256"])
     if init["critic"] != "fresh":
-        files["critic"] = (init["critic"]["checkpoint"], None)
+        files["critic"] = (init["critic"]["checkpoint"], init["critic"].get("checkpoint_sha256"))
     out: dict = {}
     for name, (path, want) in files.items():
         links += _links(run_tree(path))

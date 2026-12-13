@@ -1,0 +1,1647 @@
+{
+ "kind": "tank v10 official-MAIN v13 trace diagnosis",
+ "version": "tank-v10.0",
+ "usage": "measurement and simulator curriculum diagnosis only; never actor gradient training on argmax traces",
+ "actor": {
+  "live_version": 13,
+  "code_hash": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+  "weights_sha256": "582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a",
+  "trained_decisions": 2000194298,
+  "loadout": "boost",
+  "mode": "argmax",
+  "verified_binary": {
+   "weights_path": "evidence/runs/finetune_official_2026-12-01_adv/weights/latest.bin",
+   "weights_sha256": "582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a",
+   "matches_v13_weights_sha256": true,
+   "rebuilt_export_bytes": 487860,
+   "rebuilt_export_sha256": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+   "matches_v13_code_hash": true
+  }
+ },
+ "corpus": {
+  "windows_scanned": 9,
+  "windows_with_v13_matches": 9,
+  "matches": 2475,
+  "places": {
+   "1": 550,
+   "2": 715,
+   "3": 607,
+   "4": 603
+  },
+  "mean_place": 2.5103,
+  "sd_place": 1.0872,
+  "se_place": 0.0219,
+  "win_rate": 0.2222,
+  "place_4_rate": 0.2436,
+  "decision_rows": 1192557,
+  "mean_decisions_per_match": 481.84,
+  "time_limit_matches": 1840,
+  "last_standing_matches": 635,
+  "excluded_dir_files_skipped": 117,
+  "rejected_total": 0,
+  "rejected_by_reason": {},
+  "windows": [
+   {
+    "window": "2026-12-03_08hkt",
+    "path": "docs/tank/traces/2026-12-03_08hkt",
+    "matches": 171,
+    "places": {
+     "1": 37,
+     "2": 48,
+     "3": 45,
+     "4": 41
+    },
+    "mean_place": 2.5263,
+    "sd_place": 1.0809,
+    "se_place": 0.0827,
+    "win_rate": 0.2164,
+    "place_4_rate": 0.2398,
+    "decision_rows": 83145,
+    "time_limit_matches": 131,
+    "last_standing_matches": 40,
+    "excluded_dir_files_skipped": 117,
+    "rejected": {},
+    "first_created_at": "2026-12-02T09:45:06.300210+00:00",
+    "last_created_at": "2026-12-02T23:55:03.645974+00:00"
+   },
+   {
+    "window": "2026-12-04_08hkt",
+    "path": "docs/tank/traces/2026-12-04_08hkt",
+    "matches": 288,
+    "places": {
+     "1": 70,
+     "2": 77,
+     "3": 78,
+     "4": 63
+    },
+    "mean_place": 2.4653,
+    "sd_place": 1.0847,
+    "se_place": 0.0639,
+    "win_rate": 0.2431,
+    "place_4_rate": 0.2188,
+    "decision_rows": 139316,
+    "time_limit_matches": 215,
+    "last_standing_matches": 73,
+    "excluded_dir_files_skipped": 0,
+    "rejected": {},
+    "first_created_at": "2026-12-03T00:00:11.561719+00:00",
+    "last_created_at": "2026-12-03T23:55:04.058597+00:00"
+   },
+   {
+    "window": "2026-12-07_08hkt",
+    "path": "docs/tank/traces/2026-12-07_08hkt",
+    "matches": 288,
+    "places": {
+     "1": 56,
+     "2": 94,
+     "3": 65,
+     "4": 73
+    },
+    "mean_place": 2.5382,
+    "sd_place": 1.0716,
+    "se_place": 0.0631,
+    "win_rate": 0.1944,
+    "place_4_rate": 0.2535,
+    "decision_rows": 138226,
+    "time_limit_matches": 220,
+    "last_standing_matches": 68,
+    "excluded_dir_files_skipped": 0,
+    "rejected": {},
+    "first_created_at": "2026-12-06T00:00:12.244586+00:00",
+    "last_created_at": "2026-12-06T23:55:04.124218+00:00"
+   },
+   {
+    "window": "2026-12-08_08hkt",
+    "path": "docs/tank/traces/2026-12-08_08hkt",
+    "matches": 288,
+    "places": {
+     "1": 67,
+     "2": 78,
+     "3": 76,
+     "4": 67
+    },
+    "mean_place": 2.4965,
+    "sd_place": 1.0884,
+    "se_place": 0.0641,
+    "win_rate": 0.2326,
+    "place_4_rate": 0.2326,
+    "decision_rows": 137989,
+    "time_limit_matches": 208,
+    "last_standing_matches": 80,
+    "excluded_dir_files_skipped": 0,
+    "rejected": {},
+    "first_created_at": "2026-12-07T00:00:12.492574+00:00",
+    "last_created_at": "2026-12-07T23:55:04.028953+00:00"
+   },
+   {
+    "window": "2026-12-09_08hkt",
+    "path": "docs/tank/traces/2026-12-09_08hkt",
+    "matches": 288,
+    "places": {
+     "1": 65,
+     "2": 78,
+     "3": 63,
+     "4": 82
+    },
+    "mean_place": 2.5625,
+    "sd_place": 1.1275,
+    "se_place": 0.0664,
+    "win_rate": 0.2257,
+    "place_4_rate": 0.2847,
+    "decision_rows": 138575,
+    "time_limit_matches": 215,
+    "last_standing_matches": 73,
+    "excluded_dir_files_skipped": 0,
+    "rejected": {},
+    "first_created_at": "2026-12-08T00:00:14.324897+00:00",
+    "last_created_at": "2026-12-08T23:55:04.148009+00:00"
+   },
+   {
+    "window": "2026-12-10_08hkt",
+    "path": "docs/tank/traces/2026-12-10_08hkt",
+    "matches": 288,
+    "places": {
+     "1": 63,
+     "2": 85,
+     "3": 65,
+     "4": 75
+    },
+    "mean_place": 2.5278,
+    "sd_place": 1.1008,
+    "se_place": 0.0649,
+    "win_rate": 0.2188,
+    "place_4_rate": 0.2604,
+    "decision_rows": 137667,
+    "time_limit_matches": 204,
+    "last_standing_matches": 84,
+    "excluded_dir_files_skipped": 0,
+    "rejected": {},
+    "first_created_at": "2026-12-09T00:00:12.783000+00:00",
+    "last_created_at": "2026-12-09T23:55:04.188153+00:00"
+   },
+   {
+    "window": "2026-12-11_08hkt",
+    "path": "docs/tank/traces/2026-12-11_08hkt",
+    "matches": 288,
+    "places": {
+     "1": 67,
+     "2": 87,
+     "3": 68,
+     "4": 66
+    },
+    "mean_place": 2.4618,
+    "sd_place": 1.0845,
+    "se_place": 0.0639,
+    "win_rate": 0.2326,
+    "place_4_rate": 0.2292,
+    "decision_rows": 137883,
+    "time_limit_matches": 205,
+    "last_standing_matches": 83,
+    "excluded_dir_files_skipped": 0,
+    "rejected": {},
+    "first_created_at": "2026-12-10T00:00:14.273350+00:00",
+    "last_created_at": "2026-12-10T23:55:04.124827+00:00"
+   },
+   {
+    "window": "2026-12-12_08hkt",
+    "path": "docs/tank/traces/2026-12-12_08hkt",
+    "matches": 288,
+    "places": {
+     "1": 61,
+     "2": 83,
+     "3": 77,
+     "4": 67
+    },
+    "mean_place": 2.5208,
+    "sd_place": 1.0688,
+    "se_place": 0.063,
+    "win_rate": 0.2118,
+    "place_4_rate": 0.2326,
+    "decision_rows": 139773,
+    "time_limit_matches": 220,
+    "last_standing_matches": 68,
+    "excluded_dir_files_skipped": 0,
+    "rejected": {},
+    "first_created_at": "2026-12-11T00:00:14.837328+00:00",
+    "last_created_at": "2026-12-11T23:55:04.454977+00:00"
+   },
+   {
+    "window": "2026-12-13_08hkt",
+    "path": "docs/tank/traces/2026-12-13_08hkt",
+    "matches": 288,
+    "places": {
+     "1": 64,
+     "2": 85,
+     "3": 70,
+     "4": 69
+    },
+    "mean_place": 2.5,
+    "sd_place": 1.0852,
+    "se_place": 0.0639,
+    "win_rate": 0.2222,
+    "place_4_rate": 0.2396,
+    "decision_rows": 139983,
+    "time_limit_matches": 222,
+    "last_standing_matches": 66,
+    "excluded_dir_files_skipped": 0,
+    "rejected": {},
+    "first_created_at": "2026-12-12T00:00:14.171279+00:00",
+    "last_created_at": "2026-12-12T23:55:04.098743+00:00"
+   }
+  ]
+ },
+ "survival_and_elimination": {
+  "regimes": {
+   "elim_gt40_before_end": {
+    "matches": 666,
+    "places": {
+     "1": 9,
+     "2": 63,
+     "3": 195,
+     "4": 399
+    },
+    "mean_place": 3.4775,
+    "sd_place": 0.7215,
+    "se_place": 0.028,
+    "win_rate": 0.0135,
+    "place_4_rate": 0.5991,
+    "share_of_matches": 0.2691
+   },
+   "elim_3_to_40_before_end": {
+    "matches": 77,
+    "places": {
+     "1": 5,
+     "2": 18,
+     "3": 29,
+     "4": 25
+    },
+    "mean_place": 2.961,
+    "sd_place": 0.9096,
+    "se_place": 0.1037,
+    "win_rate": 0.0649,
+    "place_4_rate": 0.3247,
+    "share_of_matches": 0.0311
+   },
+   "last_standing_final_tick_1life": {
+    "matches": 246,
+    "places": {
+     "1": 64,
+     "2": 95,
+     "3": 62,
+     "4": 25
+    },
+    "mean_place": 2.1951,
+    "sd_place": 0.9403,
+    "se_place": 0.06,
+    "win_rate": 0.2602,
+    "place_4_rate": 0.1016,
+    "share_of_matches": 0.0994
+   },
+   "confirmed_survivor": {
+    "matches": 1486,
+    "places": {
+     "1": 472,
+     "2": 539,
+     "3": 321,
+     "4": 154
+    },
+    "mean_place": 2.1057,
+    "sd_place": 0.9683,
+    "se_place": 0.0251,
+    "win_rate": 0.3176,
+    "place_4_rate": 0.1036,
+    "share_of_matches": 0.6004
+   }
+  },
+  "pre_end_life_runout": {
+   "rule": "last_lives == 1 and (outcome.steps - last_decision_tick) > 2 (a living v10 seat is called every 2 ticks)",
+   "matches": 743,
+   "places": {
+    "1": 14,
+    "2": 81,
+    "3": 224,
+    "4": 424
+   },
+   "mean_place": 3.424,
+   "sd_place": 0.759,
+   "se_place": 0.0278,
+   "win_rate": 0.0188,
+   "place_4_rate": 0.5707,
+   "share_of_matches": 0.3002,
+   "share_of_place_4": 0.7032,
+   "share_of_place_3": 0.369
+  },
+  "paradigm_3dec_heuristic": {
+   "rule": "not winner of last_standing, or (time_limit and last_lives <= 1 and steps - last_tick > 40)",
+   "matches": 911,
+   "share_of_matches": 0.3681,
+   "by_place": {
+    "1": 4,
+    "2": 190,
+    "3": 276,
+    "4": 441
+   }
+  },
+  "pre_end_elimination_by_quarter": {
+   "q1_tick_le_300": {
+    "matches": 0,
+    "places": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "mean_place": null,
+    "sd_place": null,
+    "se_place": null,
+    "win_rate": null,
+    "place_4_rate": null,
+    "share_of_matches": 0.0
+   },
+   "q2_tick_301_600": {
+    "matches": 54,
+    "places": {
+     "1": 0,
+     "2": 0,
+     "3": 4,
+     "4": 50
+    },
+    "mean_place": 3.9259,
+    "sd_place": 0.2644,
+    "se_place": 0.036,
+    "win_rate": 0.0,
+    "place_4_rate": 0.9259,
+    "share_of_matches": 0.0218
+   },
+   "q3_tick_601_900": {
+    "matches": 319,
+    "places": {
+     "1": 1,
+     "2": 26,
+     "3": 80,
+     "4": 212
+    },
+    "mean_place": 3.5768,
+    "sd_place": 0.6537,
+    "se_place": 0.0366,
+    "win_rate": 0.0031,
+    "place_4_rate": 0.6646,
+    "share_of_matches": 0.1289
+   },
+   "q4_tick_901_1200": {
+    "matches": 370,
+    "places": {
+     "1": 13,
+     "2": 55,
+     "3": 140,
+     "4": 162
+    },
+    "mean_place": 3.2189,
+    "sd_place": 0.8252,
+    "se_place": 0.0429,
+    "win_rate": 0.0351,
+    "place_4_rate": 0.4378,
+    "share_of_matches": 0.1495
+   }
+  },
+  "pre_end_elimination_by_table_order": {
+   "first_out_3_rivals_alive": {
+    "matches": 414,
+    "places": {
+     "1": 2,
+     "2": 19,
+     "3": 70,
+     "4": 323
+    },
+    "mean_place": 3.7246,
+    "sd_place": 0.5666,
+    "se_place": 0.0278,
+    "win_rate": 0.0048,
+    "place_4_rate": 0.7802
+   },
+   "second_out_2_rivals_alive": {
+    "matches": 326,
+    "places": {
+     "1": 11,
+     "2": 61,
+     "3": 154,
+     "4": 100
+    },
+    "mean_place": 3.0521,
+    "sd_place": 0.7925,
+    "se_place": 0.0439,
+    "win_rate": 0.0337,
+    "place_4_rate": 0.3067
+   },
+   "third_out_1_rival_alive": {
+    "matches": 3,
+    "places": {
+     "1": 1,
+     "2": 1,
+     "3": 0,
+     "4": 1
+    },
+    "mean_place": 2.3333,
+    "sd_place": 1.5275,
+    "se_place": 0.8819,
+    "win_rate": 0.3333,
+    "place_4_rate": 0.3333
+   }
+  },
+  "early_nonterminal_life_losses": {
+   "death1_le_150": {
+    "threshold_tick": 150,
+    "affected": {
+     "matches": 201,
+     "places": {
+      "1": 27,
+      "2": 46,
+      "3": 46,
+      "4": 82
+     },
+     "mean_place": 2.9104,
+     "sd_place": 1.0826,
+     "se_place": 0.0764,
+     "win_rate": 0.1343,
+     "place_4_rate": 0.408
+    },
+    "share_of_matches": 0.0812,
+    "unaffected_mean_place": 2.4749,
+    "unaffected_place_4_rate": 0.2291,
+    "place_penalty_delta": 0.4355
+   },
+   "death1_le_200": {
+    "threshold_tick": 200,
+    "affected": {
+     "matches": 377,
+     "places": {
+      "1": 51,
+      "2": 89,
+      "3": 93,
+      "4": 144
+     },
+     "mean_place": 2.8753,
+     "sd_place": 1.0708,
+     "se_place": 0.0551,
+     "win_rate": 0.1353,
+     "place_4_rate": 0.382
+    },
+    "share_of_matches": 0.1523,
+    "unaffected_mean_place": 2.4447,
+    "unaffected_place_4_rate": 0.2188,
+    "place_penalty_delta": 0.4306
+   },
+   "death1_le_300": {
+    "threshold_tick": 300,
+    "affected": {
+     "matches": 790,
+     "places": {
+      "1": 120,
+      "2": 178,
+      "3": 202,
+      "4": 290
+     },
+     "mean_place": 2.838,
+     "sd_place": 1.0841,
+     "se_place": 0.0386,
+     "win_rate": 0.1519,
+     "place_4_rate": 0.3671
+    },
+    "share_of_matches": 0.3192,
+    "unaffected_mean_place": 2.3567,
+    "unaffected_place_4_rate": 0.1858,
+    "place_penalty_delta": 0.4813
+   },
+   "death2_le_400": {
+    "threshold_tick": 400,
+    "affected": {
+     "matches": 152,
+     "places": {
+      "1": 9,
+      "2": 24,
+      "3": 29,
+      "4": 90
+     },
+     "mean_place": 3.3158,
+     "sd_place": 0.945,
+     "se_place": 0.0766,
+     "win_rate": 0.0592,
+     "place_4_rate": 0.5921
+    },
+    "share_of_matches": 0.0614,
+    "unaffected_mean_place": 2.4576,
+    "unaffected_place_4_rate": 0.2208,
+    "place_penalty_delta": 0.8582
+   },
+   "death2_le_600": {
+    "threshold_tick": 600,
+    "affected": {
+     "matches": 548,
+     "places": {
+      "1": 46,
+      "2": 105,
+      "3": 131,
+      "4": 266
+     },
+     "mean_place": 3.1259,
+     "sd_place": 0.9994,
+     "se_place": 0.0427,
+     "win_rate": 0.0839,
+     "place_4_rate": 0.4854
+    },
+    "share_of_matches": 0.2214,
+    "unaffected_mean_place": 2.3352,
+    "unaffected_place_4_rate": 0.1749,
+    "place_penalty_delta": 0.7907
+   }
+  },
+  "lead_throws": {
+   "lead_ge_4": {
+    "matches_reaching_lead": 809,
+    "finished_3rd_or_4th": 126,
+    "throw_rate": 0.1557,
+    "pre_end_eliminated_among_throws": 71,
+    "pre_end_elim_share_of_throws": 0.5635
+   },
+   "lead_ge_6": {
+    "matches_reaching_lead": 545,
+    "finished_3rd_or_4th": 44,
+    "throw_rate": 0.0807,
+    "pre_end_eliminated_among_throws": 27,
+    "pre_end_elim_share_of_throws": 0.6136
+   }
+  }
+ },
+ "combat_and_tactical_modes": {
+  "deaths_analyzed": {
+   "total": 4946,
+   "non_terminal_logged": 4203,
+   "pre_end_terminal": 743,
+   "hp_before_death": {
+    "1": 4650,
+    "2": 286,
+    "3": 10
+   },
+   "hp_1_share": 0.9402,
+   "visible_rivals_before_death": {
+    "0": 496,
+    "1": 2451,
+    "2": 1612,
+    "3": 387
+   },
+   "multi_rival_2plus_share": 0.4042,
+   "unseen_0_rival_share": 0.1003,
+   "ammo_0_before_death": 251,
+   "ammo_0_share": 0.0507,
+   "post_respawn_deaths_measured": 2559,
+   "post_respawn_le_60_ticks": 37,
+   "post_respawn_le_100_ticks": 253,
+   "post_respawn_le_100_share": 0.0989
+  },
+  "self_damage": {
+   "own_ricochet_shell_hits": 1014,
+   "own_bomb_hits": 50,
+   "total_self_hits": 1064,
+   "rival_1dmg_hits": 20125,
+   "rival_2dmg_hits": 447,
+   "matches_with_self_hit": 828,
+   "share_matches_with_self_hit": 0.3345,
+   "mean_place_with_self_hit": 2.5592,
+   "mean_place_without_self_hit": 2.4857,
+   "confirmed_nonterminal_self_kills": 180,
+   "matches_with_confirmed_self_kill": 177
+  },
+  "hp1_exposure": {
+   "hp1_decision_rows": 160274,
+   "share_of_all_decisions": 0.1344,
+   "hp1_fire_rows": 19879,
+   "hp1_fire_rate": 0.124
+  },
+  "command_rejections": {
+   "go:blocked_tank": 3396
+  },
+  "events_total": {
+   "died": 4203,
+   "hit_dealt": 17949,
+   "hit_taken": 21636,
+   "kill": 4561,
+   "pickup": 27111,
+   "rejected": 3396,
+   "respawn": 4203
+  },
+  "pickups_per_match_by_place": {
+   "1": {
+    "star": 7.875,
+    "ammo": 1.695,
+    "repair": 4.207
+   },
+   "2": {
+    "star": 6.232,
+    "ammo": 1.79,
+    "repair": 4.043
+   },
+   "3": {
+    "star": 4.83,
+    "ammo": 1.631,
+    "repair": 3.871
+   },
+   "4": {
+    "star": 3.184,
+    "ammo": 1.403,
+    "repair": 3.1
+   }
+  }
+ },
+ "survivor_point_races": {
+  "confirmed_survivors_total": 1486,
+  "non_win_survivors": 1014,
+  "non_win_share_of_survivors": 0.6824,
+  "by_place": {
+   "1": {
+    "matches": 472,
+    "mean_points": 27.99,
+    "mean_kills": 2.85,
+    "mean_stars": 7.97,
+    "mean_lives": 1.75,
+    "mean_deficit_to_leader": 0.18
+   },
+   "2": {
+    "matches": 539,
+    "mean_points": 21.84,
+    "mean_kills": 2.08,
+    "mean_stars": 6.32,
+    "mean_lives": 1.47,
+    "mean_deficit_to_leader": 7.18
+   },
+   "3": {
+    "matches": 321,
+    "mean_points": 16.85,
+    "mean_kills": 1.45,
+    "mean_stars": 4.96,
+    "mean_lives": 1.29,
+    "mean_deficit_to_leader": 11.51
+   },
+   "4": {
+    "matches": 154,
+    "mean_points": 12.14,
+    "mean_kills": 0.87,
+    "mean_stars": 3.46,
+    "mean_lives": 1.31,
+    "mean_deficit_to_leader": 15.12
+   }
+  },
+  "last_standing_sole_survivor_lives_ge_2": {
+   "matches": 124,
+   "lost_first_place": 37,
+   "lost_first_place_rate": 0.2984,
+   "places": {
+    "1": 87,
+    "2": 25,
+    "3": 8,
+    "4": 4
+   }
+  }
+ },
+ "live_field_and_opponents": {
+  "distinct_opponents": 131,
+  "rival_seat_instances_total": 7425,
+  "rival_seat_instances_seen": 7424,
+  "rival_seats_observed_boost": 6920,
+  "rival_seats_boost_share_of_seen": 0.9321,
+  "rival_seats_observed_shield": 294,
+  "rival_seats_shield_share_of_seen": 0.0396,
+  "by_boost_rivals_at_table": {
+   "0": {
+    "matches": 8,
+    "places": {
+     "1": 4,
+     "2": 2,
+     "3": 0,
+     "4": 2
+    },
+    "mean_place": 2.0,
+    "sd_place": 1.3093,
+    "se_place": 0.4629,
+    "win_rate": 0.5,
+    "place_4_rate": 0.25,
+    "share_of_matches": 0.0032,
+    "pre_end_elim_rate": 0.375
+   },
+   "1": {
+    "matches": 28,
+    "places": {
+     "1": 10,
+     "2": 6,
+     "3": 7,
+     "4": 5
+    },
+    "mean_place": 2.25,
+    "sd_place": 1.1426,
+    "se_place": 0.2159,
+    "win_rate": 0.3571,
+    "place_4_rate": 0.1786,
+    "share_of_matches": 0.0113,
+    "pre_end_elim_rate": 0.1786
+   },
+   "2": {
+    "matches": 425,
+    "places": {
+     "1": 98,
+     "2": 135,
+     "3": 103,
+     "4": 89
+    },
+    "mean_place": 2.4306,
+    "sd_place": 1.062,
+    "se_place": 0.0515,
+    "win_rate": 0.2306,
+    "place_4_rate": 0.2094,
+    "share_of_matches": 0.1717,
+    "pre_end_elim_rate": 0.28
+   },
+   "3": {
+    "matches": 2014,
+    "places": {
+     "1": 438,
+     "2": 572,
+     "3": 497,
+     "4": 507
+    },
+    "mean_place": 2.5328,
+    "sd_place": 1.0899,
+    "se_place": 0.0243,
+    "win_rate": 0.2175,
+    "place_4_rate": 0.2517,
+    "share_of_matches": 0.8137,
+    "pre_end_elim_rate": 0.3059
+   }
+  },
+  "tables_with_shield_rival": {
+   "matches": 258,
+   "places": {
+    "1": 70,
+    "2": 87,
+    "3": 57,
+    "4": 44
+   },
+   "mean_place": 2.2907,
+   "sd_place": 1.046,
+   "se_place": 0.0651,
+   "win_rate": 0.2713,
+   "place_4_rate": 0.1705,
+   "share_of_matches": 0.1042,
+   "pre_end_elim_rate": 0.2364
+  },
+  "tables_without_shield_rival": {
+   "matches": 2217,
+   "places": {
+    "1": 480,
+    "2": 628,
+    "3": 550,
+    "4": 559
+   },
+   "mean_place": 2.5359,
+   "sd_place": 1.0893,
+   "se_place": 0.0231,
+   "win_rate": 0.2165,
+   "place_4_rate": 0.2521,
+   "share_of_matches": 0.8958,
+   "pre_end_elim_rate": 0.3076
+  },
+  "most_frequent_opponents": [
+   {
+    "display_name": "Sandrone",
+    "matches": 338,
+    "places": {
+     "1": 87,
+     "2": 98,
+     "3": 70,
+     "4": 83
+    },
+    "mean_place": 2.4408,
+    "sd_place": 1.1208,
+    "se_place": 0.061,
+    "win_rate": 0.2574,
+    "place_4_rate": 0.2456,
+    "pre_end_elim_rate": 0.2811,
+    "last_standing_rate": 0.1331
+   },
+   {
+    "display_name": "Isidore Chan",
+    "matches": 329,
+    "places": {
+     "1": 91,
+     "2": 86,
+     "3": 86,
+     "4": 66
+    },
+    "mean_place": 2.386,
+    "sd_place": 1.0932,
+    "se_place": 0.0603,
+    "win_rate": 0.2766,
+    "place_4_rate": 0.2006,
+    "pre_end_elim_rate": 0.2736,
+    "last_standing_rate": 0.1945
+   },
+   {
+    "display_name": "小刘鸭",
+    "matches": 329,
+    "places": {
+     "1": 87,
+     "2": 96,
+     "3": 63,
+     "4": 83
+    },
+    "mean_place": 2.4316,
+    "sd_place": 1.1325,
+    "se_place": 0.0624,
+    "win_rate": 0.2644,
+    "place_4_rate": 0.2523,
+    "pre_end_elim_rate": 0.2857,
+    "last_standing_rate": 0.2128
+   },
+   {
+    "display_name": "jp h",
+    "matches": 306,
+    "places": {
+     "1": 63,
+     "2": 88,
+     "3": 87,
+     "4": 68
+    },
+    "mean_place": 2.5229,
+    "sd_place": 1.0532,
+    "se_place": 0.0602,
+    "win_rate": 0.2059,
+    "place_4_rate": 0.2222,
+    "pre_end_elim_rate": 0.2614,
+    "last_standing_rate": 0.2843
+   },
+   {
+    "display_name": "赌怪",
+    "matches": 306,
+    "places": {
+     "1": 50,
+     "2": 101,
+     "3": 86,
+     "4": 69
+    },
+    "mean_place": 2.5686,
+    "sd_place": 1.0131,
+    "se_place": 0.0579,
+    "win_rate": 0.1634,
+    "place_4_rate": 0.2255,
+    "pre_end_elim_rate": 0.2745,
+    "last_standing_rate": 0.2288
+   },
+   {
+    "display_name": "xwdp",
+    "matches": 291,
+    "places": {
+     "1": 78,
+     "2": 91,
+     "3": 71,
+     "4": 51
+    },
+    "mean_place": 2.3265,
+    "sd_place": 1.0537,
+    "se_place": 0.0618,
+    "win_rate": 0.268,
+    "place_4_rate": 0.1753,
+    "pre_end_elim_rate": 0.2509,
+    "last_standing_rate": 0.3574
+   },
+   {
+    "display_name": "廣州市第十六中學",
+    "matches": 277,
+    "places": {
+     "1": 72,
+     "2": 93,
+     "3": 48,
+     "4": 64
+    },
+    "mean_place": 2.3755,
+    "sd_place": 1.1049,
+    "se_place": 0.0664,
+    "win_rate": 0.2599,
+    "place_4_rate": 0.231,
+    "pre_end_elim_rate": 0.2635,
+    "last_standing_rate": 0.2996
+   },
+   {
+    "display_name": "Miao",
+    "matches": 263,
+    "places": {
+     "1": 62,
+     "2": 78,
+     "3": 75,
+     "4": 48
+    },
+    "mean_place": 2.4144,
+    "sd_place": 1.0408,
+    "se_place": 0.0642,
+    "win_rate": 0.2357,
+    "place_4_rate": 0.1825,
+    "pre_end_elim_rate": 0.2167,
+    "last_standing_rate": 0.2738
+   },
+   {
+    "display_name": "SHUYU YUE",
+    "matches": 250,
+    "places": {
+     "1": 61,
+     "2": 77,
+     "3": 52,
+     "4": 60
+    },
+    "mean_place": 2.444,
+    "sd_place": 1.1044,
+    "se_place": 0.0698,
+    "win_rate": 0.244,
+    "place_4_rate": 0.24,
+    "pre_end_elim_rate": 0.308,
+    "last_standing_rate": 0.3
+   },
+   {
+    "display_name": "God",
+    "matches": 240,
+    "places": {
+     "1": 44,
+     "2": 62,
+     "3": 60,
+     "4": 74
+    },
+    "mean_place": 2.6833,
+    "sd_place": 1.0976,
+    "se_place": 0.0709,
+    "win_rate": 0.1833,
+    "place_4_rate": 0.3083,
+    "pre_end_elim_rate": 0.3542,
+    "last_standing_rate": 0.1333
+   },
+   {
+    "display_name": "team87",
+    "matches": 216,
+    "places": {
+     "1": 43,
+     "2": 70,
+     "3": 57,
+     "4": 46
+    },
+    "mean_place": 2.4907,
+    "sd_place": 1.0387,
+    "se_place": 0.0707,
+    "win_rate": 0.1991,
+    "place_4_rate": 0.213,
+    "pre_end_elim_rate": 0.3194,
+    "last_standing_rate": 0.3519
+   },
+   {
+    "display_name": "软糯丰川祥",
+    "matches": 210,
+    "places": {
+     "1": 53,
+     "2": 61,
+     "3": 44,
+     "4": 52
+    },
+    "mean_place": 2.4524,
+    "sd_place": 1.1197,
+    "se_place": 0.0773,
+    "win_rate": 0.2524,
+    "place_4_rate": 0.2476,
+    "pre_end_elim_rate": 0.3238,
+    "last_standing_rate": 0.4762
+   },
+   {
+    "display_name": "EVA量產機002",
+    "matches": 198,
+    "places": {
+     "1": 44,
+     "2": 55,
+     "3": 51,
+     "4": 48
+    },
+    "mean_place": 2.5202,
+    "sd_place": 1.0885,
+    "se_place": 0.0774,
+    "win_rate": 0.2222,
+    "place_4_rate": 0.2424,
+    "pre_end_elim_rate": 0.3182,
+    "last_standing_rate": 0.3131
+   },
+   {
+    "display_name": "Codex",
+    "matches": 196,
+    "places": {
+     "1": 40,
+     "2": 54,
+     "3": 51,
+     "4": 51
+    },
+    "mean_place": 2.5765,
+    "sd_place": 1.0857,
+    "se_place": 0.0775,
+    "win_rate": 0.2041,
+    "place_4_rate": 0.2602,
+    "pre_end_elim_rate": 0.3265,
+    "last_standing_rate": 0.0918
+   },
+   {
+    "display_name": "声声Man",
+    "matches": 175,
+    "places": {
+     "1": 44,
+     "2": 58,
+     "3": 39,
+     "4": 34
+    },
+    "mean_place": 2.36,
+    "sd_place": 1.0622,
+    "se_place": 0.0803,
+    "win_rate": 0.2514,
+    "place_4_rate": 0.1943,
+    "pre_end_elim_rate": 0.24,
+    "last_standing_rate": 0.2514
+   }
+  ],
+  "hardest_opponents_min_25_matches": [
+   {
+    "display_name": "厦门大学",
+    "matches": 34,
+    "places": {
+     "1": 3,
+     "2": 3,
+     "3": 10,
+     "4": 18
+    },
+    "mean_place": 3.2647,
+    "sd_place": 0.9632,
+    "se_place": 0.1652,
+    "win_rate": 0.0882,
+    "place_4_rate": 0.5294,
+    "pre_end_elim_rate": 0.6176,
+    "last_standing_rate": 0.2353
+   },
+   {
+    "display_name": "EVA量產機005",
+    "matches": 25,
+    "places": {
+     "1": 1,
+     "2": 6,
+     "3": 6,
+     "4": 12
+    },
+    "mean_place": 3.16,
+    "sd_place": 0.9434,
+    "se_place": 0.1887,
+    "win_rate": 0.04,
+    "place_4_rate": 0.48,
+    "pre_end_elim_rate": 0.44,
+    "last_standing_rate": 0.24
+   },
+   {
+    "display_name": "ha2333ley",
+    "matches": 77,
+    "places": {
+     "1": 6,
+     "2": 14,
+     "3": 22,
+     "4": 35
+    },
+    "mean_place": 3.1169,
+    "sd_place": 0.973,
+    "se_place": 0.1109,
+    "win_rate": 0.0779,
+    "place_4_rate": 0.4545,
+    "pre_end_elim_rate": 0.4416,
+    "last_standing_rate": 0.1558
+   },
+   {
+    "display_name": "xixi",
+    "matches": 77,
+    "places": {
+     "1": 7,
+     "2": 14,
+     "3": 26,
+     "4": 30
+    },
+    "mean_place": 3.026,
+    "sd_place": 0.973,
+    "se_place": 0.1109,
+    "win_rate": 0.0909,
+    "place_4_rate": 0.3896,
+    "pre_end_elim_rate": 0.3896,
+    "last_standing_rate": 0.2078
+   },
+   {
+    "display_name": "faker",
+    "matches": 58,
+    "places": {
+     "1": 5,
+     "2": 14,
+     "3": 14,
+     "4": 25
+    },
+    "mean_place": 3.0172,
+    "sd_place": 1.0172,
+    "se_place": 0.1336,
+    "win_rate": 0.0862,
+    "place_4_rate": 0.431,
+    "pre_end_elim_rate": 0.4483,
+    "last_standing_rate": 0.1724
+   },
+   {
+    "display_name": "tutu",
+    "matches": 84,
+    "places": {
+     "1": 6,
+     "2": 24,
+     "3": 21,
+     "4": 33
+    },
+    "mean_place": 2.9643,
+    "sd_place": 0.9872,
+    "se_place": 0.1077,
+    "win_rate": 0.0714,
+    "place_4_rate": 0.3929,
+    "pre_end_elim_rate": 0.4167,
+    "last_standing_rate": 0.119
+   },
+   {
+    "display_name": "chomi",
+    "matches": 42,
+    "places": {
+     "1": 5,
+     "2": 11,
+     "3": 11,
+     "4": 15
+    },
+    "mean_place": 2.8571,
+    "sd_place": 1.0493,
+    "se_place": 0.1619,
+    "win_rate": 0.119,
+    "place_4_rate": 0.3571,
+    "pre_end_elim_rate": 0.3571,
+    "last_standing_rate": 0.119
+   },
+   {
+    "display_name": "shiyaxuan ye",
+    "matches": 71,
+    "places": {
+     "1": 9,
+     "2": 15,
+     "3": 26,
+     "4": 21
+    },
+    "mean_place": 2.831,
+    "sd_place": 0.9998,
+    "se_place": 0.1187,
+    "win_rate": 0.1268,
+    "place_4_rate": 0.2958,
+    "pre_end_elim_rate": 0.338,
+    "last_standing_rate": 0.1268
+   },
+   {
+    "display_name": "Yu",
+    "matches": 120,
+    "places": {
+     "1": 16,
+     "2": 31,
+     "3": 34,
+     "4": 39
+    },
+    "mean_place": 2.8,
+    "sd_place": 1.042,
+    "se_place": 0.0951,
+    "win_rate": 0.1333,
+    "place_4_rate": 0.325,
+    "pre_end_elim_rate": 0.45,
+    "last_standing_rate": 0.2417
+   },
+   {
+    "display_name": "小号",
+    "matches": 160,
+    "places": {
+     "1": 22,
+     "2": 47,
+     "3": 36,
+     "4": 55
+    },
+    "mean_place": 2.775,
+    "sd_place": 1.0696,
+    "se_place": 0.0846,
+    "win_rate": 0.1375,
+    "place_4_rate": 0.3438,
+    "pre_end_elim_rate": 0.3937,
+    "last_standing_rate": 0.2188
+   },
+   {
+    "display_name": "mov",
+    "matches": 122,
+    "places": {
+     "1": 13,
+     "2": 39,
+     "3": 34,
+     "4": 36
+    },
+    "mean_place": 2.7623,
+    "sd_place": 0.9963,
+    "se_place": 0.0902,
+    "win_rate": 0.1066,
+    "place_4_rate": 0.2951,
+    "pre_end_elim_rate": 0.2377,
+    "last_standing_rate": 0.1885
+   },
+   {
+    "display_name": "梁文锋",
+    "matches": 119,
+    "places": {
+     "1": 18,
+     "2": 33,
+     "3": 30,
+     "4": 38
+    },
+    "mean_place": 2.7395,
+    "sd_place": 1.0693,
+    "se_place": 0.098,
+    "win_rate": 0.1513,
+    "place_4_rate": 0.3193,
+    "pre_end_elim_rate": 0.3109,
+    "last_standing_rate": 0.2437
+   }
+  ]
+ },
+ "examples": {
+  "early_pre_end_eliminations": [
+   {
+    "window": "2026-12-03_08hkt",
+    "job_id": "17075bde-b582-4ced-8470-f496179e399e",
+    "line": 201,
+    "last_decision_tick": 490,
+    "match_end_tick": 947,
+    "termination": "last_standing",
+    "place": 4,
+    "our_points": 9,
+    "last_hp": 1,
+    "rivals_alive": 3
+   },
+   {
+    "window": "2026-12-04_08hkt",
+    "job_id": "7087dd98-3155-441f-9f76-83fddd149637",
+    "line": 181,
+    "last_decision_tick": 447,
+    "match_end_tick": 1200,
+    "termination": "time_limit",
+    "place": 4,
+    "our_points": 4,
+    "last_hp": 1,
+    "rivals_alive": 3
+   },
+   {
+    "window": "2026-12-04_08hkt",
+    "job_id": "8aba6756-70e9-4d57-b8c1-62452aa8dd70",
+    "line": 168,
+    "last_decision_tick": 413,
+    "match_end_tick": 993,
+    "termination": "last_standing",
+    "place": 4,
+    "our_points": 7,
+    "last_hp": 1,
+    "rivals_alive": 3
+   },
+   {
+    "window": "2026-12-04_08hkt",
+    "job_id": "98fcdbd4-a27e-40c5-946b-38c7fb689938",
+    "line": 175,
+    "last_decision_tick": 455,
+    "match_end_tick": 1200,
+    "termination": "time_limit",
+    "place": 4,
+    "our_points": 5,
+    "last_hp": 1,
+    "rivals_alive": 3
+   },
+   {
+    "window": "2026-12-07_08hkt",
+    "job_id": "7146b656-2de6-4faf-bbc7-0fae3c7565a5",
+    "line": 187,
+    "last_decision_tick": 478,
+    "match_end_tick": 1200,
+    "termination": "time_limit",
+    "place": 4,
+    "our_points": 2,
+    "last_hp": 1,
+    "rivals_alive": 3
+   }
+  ],
+  "lead_throws_via_elimination": [
+   {
+    "window": "2026-12-03_08hkt",
+    "job_id": "3b0cfd76-42e6-445d-a722-38bc866526cc",
+    "peak_lead": 9,
+    "peak": {
+     "line": 75,
+     "tick": 166,
+     "our_points": 15,
+     "rival_points": [
+      6,
+      6,
+      4
+     ],
+     "lives": 3,
+     "hp": 1
+    },
+    "final_line": 400,
+    "last_decision_tick": 923,
+    "final_points": 17,
+    "place": 4
+   },
+   {
+    "window": "2026-12-07_08hkt",
+    "job_id": "451ec525-2ac6-48a1-8198-0b9f579209dd",
+    "peak_lead": 8,
+    "peak": {
+     "line": 176,
+     "tick": 365,
+     "our_points": 16,
+     "rival_points": [
+      8,
+      4,
+      8
+     ],
+     "lives": 3,
+     "hp": 3
+    },
+    "final_line": 448,
+    "last_decision_tick": 1001,
+    "final_points": 16,
+    "place": 4
+   },
+   {
+    "window": "2026-12-08_08hkt",
+    "job_id": "5af03dcb-cafd-498c-85de-f66990b19505",
+    "peak_lead": 7,
+    "peak": {
+     "line": 65,
+     "tick": 133,
+     "our_points": 13,
+     "rival_points": [
+      4,
+      6,
+      6
+     ],
+     "lives": 3,
+     "hp": 3
+    },
+    "final_line": 474,
+    "last_decision_tick": 1050,
+    "final_points": 17,
+    "place": 4
+   },
+   {
+    "window": "2026-12-09_08hkt",
+    "job_id": "3d4ac0a1-ec72-4f64-b5d9-725fb23aca36",
+    "peak_lead": 6,
+    "peak": {
+     "line": 205,
+     "tick": 418,
+     "our_points": 16,
+     "rival_points": [
+      8,
+      9,
+      10
+     ],
+     "lives": 3,
+     "hp": 2
+    },
+    "final_line": 361,
+    "last_decision_tick": 810,
+    "final_points": 17,
+    "place": 4
+   },
+   {
+    "window": "2026-12-10_08hkt",
+    "job_id": "19a9b541-1102-4e7c-8da0-c687d9028c17",
+    "peak_lead": 6,
+    "peak": {
+     "line": 170,
+     "tick": 366,
+     "our_points": 17,
+     "rival_points": [
+      11,
+      6,
+      7
+     ],
+     "lives": 3,
+     "hp": 1
+    },
+    "final_line": 360,
+    "last_decision_tick": 835,
+    "final_points": 17,
+    "place": 4
+   }
+  ],
+  "confirmed_self_kills": [
+   {
+    "window": "2026-12-03_08hkt",
+    "job_id": "0ea1ea80-c57b-4c13-97a3-c08207cd29eb",
+    "line": 231,
+    "tick_before_death": 530,
+    "respawn_obs_tick": 561,
+    "place": 1,
+    "self_hit_causes": [
+     "own_ricochet_shell"
+    ]
+   },
+   {
+    "window": "2026-12-03_08hkt",
+    "job_id": "2b16f4cd-01a6-4b23-9d24-d85cbb9eee84",
+    "line": 134,
+    "tick_before_death": 298,
+    "respawn_obs_tick": 329,
+    "place": 1,
+    "self_hit_causes": [
+     "own_bomb"
+    ]
+   },
+   {
+    "window": "2026-12-03_08hkt",
+    "job_id": "40a75a2a-8dfc-4949-a0c3-101400046a7d",
+    "line": 333,
+    "tick_before_death": 753,
+    "respawn_obs_tick": 785,
+    "place": 2,
+    "self_hit_causes": [
+     "own_ricochet_shell"
+    ]
+   },
+   {
+    "window": "2026-12-03_08hkt",
+    "job_id": "c5b507b0-d3bd-498e-bf3d-f5e81b4f9017",
+    "line": 410,
+    "tick_before_death": 911,
+    "respawn_obs_tick": 942,
+    "place": 4,
+    "self_hit_causes": [
+     "own_ricochet_shell"
+    ]
+   },
+   {
+    "window": "2026-12-03_08hkt",
+    "job_id": "ddface68-247a-4eef-abc1-f02f5def9e4d",
+    "line": 147,
+    "tick_before_death": 327,
+    "respawn_obs_tick": 358,
+    "place": 2,
+    "self_hit_causes": [
+     "own_ricochet_shell"
+    ]
+   },
+   {
+    "window": "2026-12-03_08hkt",
+    "job_id": "e7ed1c51-0b60-41c2-b0a0-cc11d39265b3",
+    "line": 203,
+    "tick_before_death": 431,
+    "respawn_obs_tick": 462,
+    "place": 1,
+    "self_hit_causes": [
+     "own_ricochet_shell"
+    ]
+   }
+  ],
+  "sole_survivor_point_losses": [
+   {
+    "window": "2026-12-03_08hkt",
+    "job_id": "a2b0ee2a-8974-4619-8a66-15a0c3203798",
+    "line": 406,
+    "last_decision_tick": 878,
+    "match_end_tick": 879,
+    "place": 2,
+    "our_lives": 2,
+    "our_points": 22,
+    "leader_points": 31
+   },
+   {
+    "window": "2026-12-04_08hkt",
+    "job_id": "44e0adcd-d2b1-421d-8a50-7626e235bfa7",
+    "line": 455,
+    "last_decision_tick": 992,
+    "match_end_tick": 993,
+    "place": 3,
+    "our_lives": 2,
+    "our_points": 15,
+    "leader_points": 27
+   },
+   {
+    "window": "2026-12-04_08hkt",
+    "job_id": "710ee903-b012-4bb5-9567-be5ae5a397cd",
+    "line": 435,
+    "last_decision_tick": 1005,
+    "match_end_tick": 1006,
+    "place": 4,
+    "our_lives": 2,
+    "our_points": 10,
+    "leader_points": 27
+   },
+   {
+    "window": "2026-12-07_08hkt",
+    "job_id": "4ad9cab9-87fd-434e-bfc3-125067179386",
+    "line": 460,
+    "last_decision_tick": 1045,
+    "match_end_tick": 1046,
+    "place": 2,
+    "our_lives": 2,
+    "our_points": 16,
+    "leader_points": 29
+   },
+   {
+    "window": "2026-12-07_08hkt",
+    "job_id": "7a3691c8-e837-4ad2-b27f-a9899f0b7d34",
+    "line": 496,
+    "last_decision_tick": 1052,
+    "match_end_tick": 1053,
+    "place": 2,
+    "our_lives": 3,
+    "our_points": 17,
+    "leader_points": 27
+   }
+  ],
+  "time_limit_survivor_4th_places": [
+   {
+    "window": "2026-12-03_08hkt",
+    "job_id": "1565bcc8-dbe9-45b0-81af-4e645ab6c484",
+    "line": 521,
+    "last_decision_tick": 1200,
+    "our_lives": 1,
+    "our_kills": 0,
+    "our_stars": 3,
+    "our_points": 8,
+    "leader_points": 29,
+    "place": 4
+   },
+   {
+    "window": "2026-12-03_08hkt",
+    "job_id": "1b588b6f-3fa8-4eb2-ac00-26d910e94f49",
+    "line": 540,
+    "last_decision_tick": 1200,
+    "our_lives": 1,
+    "our_kills": 2,
+    "our_stars": 2,
+    "our_points": 12,
+    "leader_points": 23,
+    "place": 4
+   },
+   {
+    "window": "2026-12-03_08hkt",
+    "job_id": "33e16c67-d054-4999-a036-e24dc05bc6ff",
+    "line": 534,
+    "last_decision_tick": 1199,
+    "our_lives": 1,
+    "our_kills": 3,
+    "our_stars": 2,
+    "our_points": 15,
+    "leader_points": 22,
+    "place": 4
+   },
+   {
+    "window": "2026-12-03_08hkt",
+    "job_id": "41bb8d1e-83b3-47c3-81ad-c4714f7cd3db",
+    "line": 535,
+    "last_decision_tick": 1199,
+    "our_lives": 1,
+    "our_kills": 0,
+    "our_stars": 3,
+    "our_points": 8,
+    "leader_points": 37,
+    "place": 4
+   },
+   {
+    "window": "2026-12-03_08hkt",
+    "job_id": "4b8a8d9a-970e-4aac-ae68-7d83dd421a92",
+    "line": 533,
+    "last_decision_tick": 1200,
+    "our_lives": 1,
+    "our_kills": 1,
+    "our_stars": 5,
+    "our_points": 15,
+    "leader_points": 27,
+    "place": 4
+   }
+  ]
+ },
+ "curriculum_implications": [
+  {
+   "finding": "93.21% of seen live rival seats use boost and 81.37% of live matches are 4-boost tables (mean place 2.5328, 30.59% pre-end elimination) vs 2.2907 (23.64% elimination) when >=1 shield rival is present.",
+   "curriculum_change": "Keep learner_loadouts at {boost: 1.0}; raise past_loadouts boost share from 0.60 to 0.88 ({boost: 0.88, shield: 0.06, pierce: 0.02, cloak: 0.02, repair: 0.02}); shift table shares to self 0.35, frozen 0.25, past 0.25, anchors 0.12, farm 0.03 (~78.4% 4-boost tables vs ~57.2% in config.continue_boost.json)."
+  },
+  {
+   "finding": "Pre-end life-runout eliminations occur in 743/2475 matches (30.02%, mean place 3.424) and account for 424/603 (70.32%) of all 4th places; 94.02% of analyzed deaths occur from 1 HP, 40.42% with 2+ visible rivals, and 33.45% of matches include own-ricochet/bomb self-hits (1064 self-hits, 180 confirmed self-kills).",
+   "curriculum_change": "Increase peer 4-boost v10 melee exposure (self 0.35 + frozen v13 0.25 + boost-heavy past 0.25 = 0.85) and upweight aggressive boost/pierce anchors (hunter 3.0, rusher 2.5, sniper 2.0 alongside sc45 3.0, sc51 3.0, sc35 2.0, sc1 2.0) to penalize early life loss, 1-HP over-extension, and close-wall ricochet self-damage."
+  },
+  {
+   "finding": "Among 1486 confirmed survivors, 1014 (68.24%) finish 2nd-4th on kill+star point deficits (27.99 pts at 1st vs 12.14 pts at 4th), including 37/124 (29.84%) last_standing sole-survivor matches lost on points to an eliminated rival.",
+   "curriculum_change": "Higher peer boost-racer density (self/frozen/past 0.85) plus championship star-racer anchors (sc45/sc51/sc35/sc1) trains active star+kill tempo rather than passive survival."
+  }
+ ]
+}

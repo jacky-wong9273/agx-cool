@@ -1,0 +1,77 @@
+{
+ "about": "Diagnosis-driven boost-aligned league continuation starting from live MAIN v13 actor weights 582b829e (evidence/runs/finetune_official_2026-12-01_adv/weights/latest.bin; on the GPU farm also $HOME/tank/runs/finetune_official_2026-12-01_adv/weights/latest.bin) and loading critic weights from the Stage-2 league checkpoint evidence/runs/main1/ckpt.pt (sha256 10b973fe, saved with league actor a9759ab1 rather than v13 582b829e; adapted over 40 critic-only warmup iterations before 20 linear actor-LR warmup iterations and post-step undo_kl_breach rollback). Does NOT start from version 14 (ef6bef78) and does NOT update the actor on argmax traces. Curriculum changes point directly to measured counts across all 2475 official MAIN v13 matches (1,192,557 decisions, 2026-12-03_08hkt through 2026-12-13_08hkt, docs/tank/V13_TRACE_DIAGNOSIS.json): (1) 93.21% of observed live rival seats run boost and 81.37% of live matches are 4-boost tables where v13 places 2.5328 (30.59% pre-end elimination) vs 2.2907 against shield tables, so past_loadouts raises boost from 0.60 to 0.88 ({boost: 0.88, shield: 0.06, pierce: 0.02, cloak: 0.02, repair: 0.02}) and table shares shift to self 0.35, frozen 0.25, past 0.25, anchors 0.12, farm 0.03 (~78.4% 4-boost tables); (2) pre-end life-runout eliminations account for 70.32% (424/603) of 4th places (94.02% of analyzed deaths from 1 HP, 40.42% with 2+ visible rivals, 1064 own-ricochet/bomb self-hits in 33.45% of matches) and 68.24% (1014/1486) of confirmed survivors lose 1st place on kill+star races, so anchor_weights upweights aggressive boost/pierce combat bots (hunter 3.0, rusher 2.5, sniper 2.0) alongside championship star-racers (sc45 3.0, sc51 3.0, sc35 2.0, sc1 2.0). Carries disjoint dev play_check (head_to_head 2000-2999, calibration pool 3000-3399, strong_anchors 3400-3799); the 1200-seed validation tip bar stays anchored against league weights a9759ab1 (ub < 0). Not a tip.",
+ "version": "tank-v10.0",
+ "stage": "main",
+ "seed": 0,
+ "device": "auto",
+ "seed_stream": "train",
+ "match": {"map_size": 21, "max_ticks": 1200, "lives": 3},
+ "rollout": {"workers": 12, "decisions_per_iteration": 262144},
+ "init_from": {
+  "weights": "evidence/runs/finetune_official_2026-12-01_adv/weights/latest.bin",
+  "weights_sha256": "582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a",
+  "trained_decisions": 2000194298,
+  "critic": {
+   "checkpoint": "evidence/runs/main1/ckpt.pt",
+   "checkpoint_sha256": "10b973fe78b12eed88dc726df4c130018dcf9d1fd61cd1754efb3339723a9e0c",
+   "actor_sha256": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4"
+  }
+ },
+ "continuation": {"critic_warmup_iterations": 40, "actor_warmup_iterations": 20},
+ "play_check": {
+  "split": "dev",
+  "z": 1.645,
+  "harm_z": 2.576,
+  "looks": [240, 1000, 2000, 3000],
+  "futility_from": 2000,
+  "head_to_head": {"first": 2000, "seeds": 1000},
+  "pool": {"first": 3000, "seeds": 400, "pool": "calibration"},
+  "strong_pool": {"first": 3400, "seeds": 400, "pool": "strong_anchors"}
+ },
+ "league": {
+  "self": 0.35,
+  "frozen": 0.25,
+  "past": 0.25,
+  "anchors": 0.12,
+  "farm": 0.03,
+  "snapshot_every": 10,
+  "max_snapshots": 40,
+  "learner_loadouts": {"boost": 1.0},
+  "past_loadouts": {"boost": 0.88, "shield": 0.06, "pierce": 0.02, "cloak": 0.02, "repair": 0.02},
+  "anchor_weights": {
+   "sc45": 3.0,
+   "sc51": 3.0,
+   "hunter": 3.0,
+   "rusher": 2.5,
+   "sc35": 2.0,
+   "sc1": 2.0,
+   "sniper": 2.0,
+   "v7": 1.0,
+   "v6": 0.5,
+   "v5": 0.25,
+   "controller": 0.25
+  }
+ },
+ "ppo": {
+  "epochs": 3,
+  "minibatch": 16384,
+  "lr_actor": 0.0001,
+  "lr_critic": 0.00025,
+  "lr_min": 0.00001,
+  "lr_max": 0.00025,
+  "clip": 0.2,
+  "kl_target": 0.01,
+  "undo_kl_breach": true,
+  "entropy": [0.002, 0.002],
+  "entropy_decay_iterations": 1,
+  "lambda": 0.98,
+  "max_grad_norm": 1.0,
+  "aux_place": 0.1,
+  "aux_points": 0.1,
+  "potential": true,
+  "amp": false
+ },
+ "critic": {"channels": 32, "blocks": 4, "hidden": 128},
+ "variants": {"crate_tries": [64, 7], "pierce_mixed_corner": ["steel", "destructible"]},
+ "run": {"iterations": 4000, "max_decisions": 1200000000, "max_hours": 36, "checkpoint_every": 10}
+}

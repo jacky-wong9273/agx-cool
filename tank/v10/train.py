@@ -311,7 +311,19 @@ class Trainer:
                 raise guard.Refused(f"init_from critic: the actor saved with {path} has sha256 {got}; "
                                     f"the config expects {init['critic']['actor_sha256']}")  # fmt: skip
             self.critic.load_state_dict(ck["critic"])
-            critic = {**start["critic"], "actor_sha256": got, "iteration": ck.get("iteration")}
+            same_actor = got == start["weights"]["sha256"]
+            critic = {
+                **start["critic"],
+                "actor_sha256": got,
+                "actor_matches_start": same_actor,
+                "iteration": ck.get("iteration"),
+            }
+            if not same_actor:
+                critic["note"] = (
+                    f"critic weights loaded from checkpoint trained with actor {got}, "
+                    f"not starting actor {start['weights']['sha256']}; "
+                    f"adapted during {self.warmup} critic_warmup_iterations before actor updates"
+                )
             del ck, saved
         out = {
             "from": "weights-only", "weights": {**start["weights"], "trained_decisions": init["trained_decisions"]},
