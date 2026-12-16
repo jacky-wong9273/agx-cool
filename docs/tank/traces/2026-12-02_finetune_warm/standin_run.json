@@ -1,0 +1,253 @@
+{
+ "kind": "tank v10 advantage fine-tune on the official corpus with a stand-in actor (mechanics only)",
+ "what": "tank.v10.finetune run on all 231 matches of docs/tank/traces/2026-12-01_08hkt with tank/v10/config.finetune.json except: weights = Actor(seed 7) random init (tank.v10.tests.util.weights_file), weights_sha256 set to that file, run = a temp dir, screen.seeds = 8. CPU, 4 label and screen workers, this VM.",
+ "not_evidence": "The stand-in is not the league actor. Its argmax agrees with the official labels on 1.5% of rows, so gain, KL and screen numbers here say nothing about a9759ab1. This file shows the pipeline runs end to end and how the KL controller behaves on 87,204 rows.",
+ "code": "cursor/tank-v10-finetune-outcome-6841 at fac8ded",
+ "command": "python3 -m tank.v10.finetune --config /tmp/ft_e2e/config.json",
+ "finetune_rows": 87204,
+ "zero_weight_rows_in_update": 16154,
+ "holdout_rows": 22446,
+ "advantage": {
+  "lambda": 0.98,
+  "clip": 0.2,
+  "critic": "Phi (the league critic with its residual at 0)",
+  "raw_mean": 0.00185,
+  "raw_std": 0.178145,
+  "train_by_place": {
+   "1": {
+    "rows": 21183,
+    "mean": 0.253145,
+    "share_above_0": 0.53576
+   },
+   "2": {
+    "rows": 27589,
+    "mean": 0.083522,
+    "share_above_0": 0.499764
+   },
+   "3": {
+    "rows": 22278,
+    "mean": -0.093247,
+    "share_above_0": 0.395009
+   },
+   "4": {
+    "rows": 16154,
+    "mean": -0.346001,
+    "share_above_0": 0.300235
+   }
+  }
+ },
+ "schedule": {
+  "minibatch": 1024,
+  "steps_per_epoch": 85,
+  "dropped_tail_rows": 164,
+  "total_steps": 680,
+  "warmup_steps": 85,
+  "lr_peak": 0.0001,
+  "lr_end": 1e-05,
+  "kl_ceiling": 0.0045000000000000005,
+  "kl_backoff": 1.5,
+  "kl_backoffs": 4,
+  "holdout_patience": 2,
+  "kl_coef": 0.8,
+  "kl_adapt": 0.1,
+  "kl_coef_max": 16.0
+ },
+ "stop": null,
+ "epochs": 8,
+ "kl_undone": 0,
+ "kl_coef_end": 1.007259,
+ "seconds": 92.242,
+ "label_seconds": 7.037,
+ "train_seconds": 80.111,
+ "device": "cpu",
+ "log": [
+  {
+   "epoch": 1,
+   "steps": 85,
+   "undone": 0,
+   "lr": 0.0001,
+   "kl_coef": 0.8,
+   "holdout_gain": 0.003281,
+   "holdout_nll": 4.096098,
+   "holdout_kl": 0.000597,
+   "kl_mean": 0.000145,
+   "kl_max": 0.000625,
+   "holdout_changed": 0.968769
+  },
+  {
+   "epoch": 2,
+   "steps": 85,
+   "undone": 0,
+   "lr": 9.6e-05,
+   "kl_coef": 0.8,
+   "holdout_gain": 0.00787,
+   "holdout_nll": 4.078949,
+   "holdout_kl": 0.002046,
+   "kl_mean": 0.00135,
+   "kl_max": 0.002106,
+   "holdout_changed": 0.958968
+  },
+  {
+   "epoch": 3,
+   "steps": 85,
+   "undone": 0,
+   "lr": 8.3e-05,
+   "kl_coef": 0.8,
+   "holdout_gain": 0.010474,
+   "holdout_nll": 4.075483,
+   "holdout_kl": 0.00276,
+   "kl_mean": 0.002444,
+   "kl_max": 0.002844,
+   "holdout_changed": 0.956161
+  },
+  {
+   "epoch": 4,
+   "steps": 85,
+   "undone": 0,
+   "lr": 6.5e-05,
+   "kl_coef": 0.872962,
+   "holdout_gain": 0.011658,
+   "holdout_nll": 4.077084,
+   "holdout_kl": 0.003058,
+   "kl_mean": 0.002968,
+   "kl_max": 0.003209,
+   "holdout_changed": 0.955671
+  },
+  {
+   "epoch": 5,
+   "steps": 85,
+   "undone": 0,
+   "lr": 4.5e-05,
+   "kl_coef": 0.995146,
+   "holdout_gain": 0.011969,
+   "holdout_nll": 4.080505,
+   "holdout_kl": 0.003011,
+   "kl_mean": 0.003046,
+   "kl_max": 0.003227,
+   "holdout_changed": 0.95585
+  },
+  {
+   "epoch": 6,
+   "steps": 85,
+   "undone": 0,
+   "lr": 2.7e-05,
+   "kl_coef": 1.185737,
+   "holdout_gain": 0.012164,
+   "holdout_nll": 4.081605,
+   "holdout_kl": 0.002986,
+   "kl_mean": 0.003062,
+   "kl_max": 0.00322,
+   "holdout_changed": 0.955181
+  },
+  {
+   "epoch": 7,
+   "steps": 85,
+   "undone": 0,
+   "lr": 1.4e-05,
+   "kl_coef": 1.127093,
+   "holdout_gain": 0.012112,
+   "holdout_nll": 4.082793,
+   "holdout_kl": 0.002886,
+   "kl_mean": 0.002982,
+   "kl_max": 0.003182,
+   "holdout_changed": 0.954691
+  },
+  {
+   "epoch": 8,
+   "steps": 85,
+   "undone": 0,
+   "lr": 1e-05,
+   "kl_coef": 1.007259,
+   "holdout_gain": 0.012244,
+   "holdout_nll": 4.08269,
+   "holdout_kl": 0.002919,
+   "kl_mean": 0.00296,
+   "kl_max": 0.003144,
+   "holdout_changed": 0.954691
+  }
+ ],
+ "candidates": [
+  {
+   "epoch": 8,
+   "holdout_gain": 0.012244,
+   "holdout_kl": 0.002919
+  },
+  {
+   "epoch": 6,
+   "holdout_gain": 0.012164,
+   "holdout_kl": 0.002986
+  },
+  {
+   "epoch": 7,
+   "holdout_gain": 0.012112,
+   "holdout_kl": 0.002886
+  }
+ ],
+ "screen": {
+  "split": "dev",
+  "seeds": 8,
+  "seconds": 0.0,
+  "candidates": [
+   {
+    "epoch": 8,
+    "n_seeds": 8,
+    "delta": 0.03125,
+    "se": 0.03125,
+    "errors": {
+     "cand": 0,
+     "ref": 0
+    },
+    "faults": {
+     "cand": 0,
+     "ref": 0
+    },
+    "forfeits": {
+     "cand": 0,
+     "ref": 0
+    }
+   },
+   {
+    "epoch": 6,
+    "n_seeds": 8,
+    "delta": -0.03125,
+    "se": 0.073762,
+    "errors": {
+     "cand": 0,
+     "ref": 0
+    },
+    "faults": {
+     "cand": 0,
+     "ref": 0
+    },
+    "forfeits": {
+     "cand": 0,
+     "ref": 0
+    }
+   },
+   {
+    "epoch": 7,
+    "n_seeds": 8,
+    "delta": -0.0625,
+    "se": 0.078348,
+    "errors": {
+     "cand": 0,
+     "ref": 0
+    },
+    "faults": {
+     "cand": 0,
+     "ref": 0
+    },
+    "forfeits": {
+     "cand": 0,
+     "ref": 0
+    }
+   }
+  ]
+ },
+ "screen_resume": {
+  "command": "python3 -m tank.v10.finetune --screen-only --out /tmp/ft_e2e/run",
+  "resumed_records": 32,
+  "seconds": 1.4,
+  "same_result": true
+ }
+}

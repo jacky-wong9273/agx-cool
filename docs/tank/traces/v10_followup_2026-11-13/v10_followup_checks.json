@@ -1,0 +1,58 @@
+{
+ "kind": "tank v10 follow-up check index",
+ "measured_at": "2026-11-13T12:47:32Z",
+ "python": "3.12.3",
+ "node": "v22.23.4",
+ "torch": "2.15.0+cpu",
+ "base": "df0f9f807e9f2f09170c15d1834827cfa44d06f5",
+ "sim_tests": {
+  "tests": 169,
+  "pass": 169,
+  "fail": 0,
+  "skip": 0,
+  "seconds": 43.12
+ },
+ "v10_tests": {
+  "tests": 72,
+  "pass": 72,
+  "fail": 0,
+  "skip": 0,
+  "seconds": 77.38
+ },
+ "splits": {
+  "consistent": true,
+  "differs": []
+ },
+ "validation_stamped_at": "2026-11-13T12:20:29Z",
+ "capacity_gate": {
+  "passed": true,
+  "delta": 0.05625,
+  "se": 0.04184191579129028,
+  "ub": 0.1250799514766725,
+  "lb": -0.012579951476672506,
+  "place": {
+   "cand": 1.82625,
+   "ref": 1.77
+  },
+  "held_agree_all": 0.9201,
+  "seconds": 1039.2,
+  "faults": {
+   "cand": 0,
+   "ref": 0
+  }
+ },
+ "clone_held_agree_all": 0.52,
+ "bench_decisions_per_s": [
+  3514.7,
+  5257.6,
+  7561.2
+ ],
+ "export_bytes": 485393,
+ "export_gates_passed": true,
+ "cold_start": {
+  "merged_timeouts": 13,
+  "fixed_timeouts": 0,
+  "cases": 20
+ },
+ "weights_committed": false
+}

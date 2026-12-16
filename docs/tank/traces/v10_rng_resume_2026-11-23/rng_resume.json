@@ -1,0 +1,120 @@
+{
+  "kind": "tank v10 resume rng",
+  "date": "2026-11-23",
+  "base": "9ec20c255b7e453db45bd2bf7e253a55caadbc9d",
+  "parent_pr": 232,
+  "parent_branch": "cursor/tank-v10-bench-host-aa6c",
+  "branch": "cursor/tank-v10-rng-resume-6a2a",
+  "no_slurm_job": true,
+  "no_gpu": true,
+  "not_tipped": true,
+  "farm_checkpoint_not_read": true,
+  "crash": {
+    "checkpoint": "runs/main1/ckpt.pt",
+    "saved_by_job": 141395,
+    "iteration": 2123,
+    "decisions": 576038551,
+    "wall": "48-hour checkpoint",
+    "first_load": "141395 only saved; 141878 died in preflight before load; this resume is the first Trainer.load of that file",
+    "preflight": "passed on the #232 host rule",
+    "file": "tank/v10/train.py",
+    "function": "Trainer.load",
+    "line_at_232_tip": 235,
+    "source": "torch.set_rng_state(ck[\"torch_rng\"])",
+    "error": "TypeError: RNG state must be a torch.ByteTensor",
+    "farm_python": "3.13",
+    "farm_torch": "/userhome/cs2/jacky417/anaconda3/lib/python3.13/site-packages/torch/random.py"
+  },
+  "vm": {
+    "python": "3.12.3",
+    "torch": "2.15.0+cpu",
+    "cuda": false,
+    "rng_numel": 5056,
+    "bytes_above_127": 1253,
+    "bytes_above_127_state": "manual_seed(12345) then torch.rand(8), the state in cases"
+  },
+  "check_observed_here": "set_rng_state accepts a strided contiguous CPU uint8 tensor. A non-CPU uint8 tensor and a CPU int8 tensor raise TypeError: RNG state must be a torch.ByteTensor. A non-contiguous CPU uint8 tensor raises RuntimeError: RNG state must be contiguous.",
+  "cuda_generator": "save stores torch.get_rng_state() only. torch.cuda.get_rng_state is not in this tree and was not added.",
+  "cases": {
+    "saved_get_rng_state": {
+      "input": {"type": "Tensor", "isinstance_byte_tensor": true, "dtype": "torch.uint8", "device": "cpu", "contiguous": true},
+      "one_liner": {"accepted": true},
+      "cpu_byte_rng": {"isinstance_byte_tensor": true, "equal_saved": true, "next_rand_matches": true}
+    },
+    "plain_cpu_uint8": {
+      "input": {"type": "Tensor", "isinstance_byte_tensor": true, "dtype": "torch.uint8", "device": "cpu", "contiguous": true},
+      "one_liner": {"accepted": true},
+      "cpu_byte_rng": {"isinstance_byte_tensor": true, "equal_saved": true, "next_rand_matches": true},
+      "note": "type is torch.Tensor. On this build isinstance(..., torch.ByteTensor) is already true, so the one-liner does not raise. The test also forces that check false and the torch.ByteTensor rebuild still matches."
+    },
+    "cpu_int8_same_bytes": {
+      "role": "non-ByteTensor CPU stand-in, used because CUDA is not available",
+      "input": {"type": "Tensor", "isinstance_byte_tensor": false, "dtype": "torch.int8", "device": "cpu", "contiguous": true, "bytes_equal_saved": true},
+      "one_liner": {"accepted": false, "error_type": "TypeError", "error": "RNG state must be a torch.ByteTensor"},
+      "cpu_byte_rng": {"isinstance_byte_tensor": true, "dtype": "torch.uint8", "device": "cpu", "contiguous": true, "equal_saved": true, "next_rand_matches": true}
+    },
+    "noncontiguous_cpu_uint8": {
+      "input": {"isinstance_byte_tensor": true, "dtype": "torch.uint8", "device": "cpu", "contiguous": false},
+      "one_liner": {"accepted": false, "error_type": "RuntimeError", "error": "RNG state must be contiguous"},
+      "cpu_byte_rng": {"contiguous": true, "equal_saved": true, "next_rand_matches": true}
+    },
+    "meta_uint8": {
+      "input": {"isinstance_byte_tensor": false, "dtype": "torch.uint8", "device": "meta"},
+      "one_liner": {"accepted": false, "error_type": "TypeError", "error": "RNG state must be a torch.ByteTensor"},
+      "note": "Same TypeError as a tensor that is not on CPU. A meta tensor has no bytes, so cpu_byte_rng was not applied and this is not a test input."
+    },
+    "torch_load_map_location_cpu": {
+      "rng_isinstance_byte_tensor": true,
+      "rng_device": "cpu",
+      "weight_device": "cpu",
+      "weight_dtype": "torch.float32",
+      "one_liner_accepted": true,
+      "note": "CPU resume leaves the saved RNG acceptable. The crash is the CUDA map_location."
+    },
+    "cuda_uint8": {
+      "executed": false,
+      "reason": "torch.cuda.is_available() is false on this VM. test_resume_rng runs the CUDA map when a device is available."
+    }
+  },
+  "load_test": {
+    "config": "tank/v10/config.smoke.json",
+    "device": "cpu",
+    "workers": 0,
+    "checkpoint_torch_rng_replaced_with": "int8 clone of the saved CPU state",
+    "one_liner_on_torch_load": "TypeError: RNG state must be a torch.ByteTensor",
+    "map_location_passed_to_torch_load": "the Trainer device object",
+    "rng_restored": true,
+    "actor_and_critic_device": "cpu",
+    "file_torch_rng_after_load": "still int8, equal to the bytes written before resume"
+  },
+  "limits_unchanged": {
+    "planning_factor": 4.8,
+    "calls_assumed": 600,
+    "seat_cpu_s": 5.0,
+    "call_ms": 50.0,
+    "init_s": 1.0
+  },
+  "sha256": {
+    "tank/v10/train.py": "8448d9dfb658f395faa657458450baa24eeda0d35b07079eb1faeb0ba7c10c6e",
+    "tank/v10/train.py at 9ec20c2": "9be7bfb6f50f9145883353807743fc0824dde1316f1732c8c8eec82a56ab0d03",
+    "tank/v10/tests/test_resume_rng.py": "319bc65012b8cd4562be443ad22aaa9adb8b1623ddcfe2f056ededc23ef93c67",
+    "tank/v10/train.sbatch": "c2ba44f2b7fb497a0fbcc14cd90fa83c6d15ab47ead941843f34b4f8a485435c",
+    "tank/v10/probe.sbatch": "d937ff7bcdfaab977c90021c9d2c876e7e9902aa178e36e33b47697cddff8fc0",
+    "tank/v10/deps.sh": "b88e2bef80e00602fbb67e415b821f68cd84b13f57953aac9b15c90b4e47fc1f",
+    "tank/v10/export.py": "d7c443769d16c02a588815b17bd6bb175a9d5bc50fd9f201ff65fe4f94055f54",
+    "tank/v10/guard.py": "2bc0e55dddf7f7c666dcb389b5fb2259c4a5e0233321a3d660d478c4e5d8aced",
+    "tank/v10/preflight.py": "1733c4738ec7f13ac8356e09c686bb696e90befb0cd2c20d93733fd8a4aa582e",
+    "tank/v10/evaluate.py": "6d1135bde5b14726336e86693f21b5a1be5c5109330501da60069cf37141e0f6",
+    "docs/tank/MODEL.md": "25d17b38d9e53ed167c608788fd8ced70ceae6ef1991cc81554879f95596a307",
+    "docs/tank/REPORT.md": "d8214a6bb21b6aaa9352538f4259b584361520aa171e74010d5635b9b202eab6"
+  },
+  "tests": {
+    "command": "python3 -m unittest discover -s tank/v10/tests -t .",
+    "ran": 113,
+    "ok": true,
+    "seconds": 75.906,
+    "new_file": "python3 -m unittest tank.v10.tests.test_resume_rng",
+    "new_ran": 3,
+    "new_seconds": 0.856
+  }
+}

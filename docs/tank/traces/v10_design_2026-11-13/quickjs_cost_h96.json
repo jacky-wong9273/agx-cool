@@ -1,0 +1,18 @@
+{
+ "engine": "pip quickjs 1.19.x on this 4-vCPU cloud VM (Intel Xeon), single thread; best of 5 repeats",
+ "shape": "sparse rows 110x96 + dense 80x96 + 96x96 + 96x32 + 14 options x (28x32+32) + 4x96",
+ "multiply_adds_per_call": 43904,
+ "net_ms_per_call": 1.4423,
+ "ns_per_multiply_add": 32.85,
+ "bfs_cells_reached": 366,
+ "bfs_ms": 0.0879,
+ "json_parse_official_observation_ms": 0.0184,
+ "observation_bytes": 916,
+ "projection": {
+  "assumed_calls": 600,
+  "assumed_scale_platform_x_load": 4.8,
+  "seat_s_net_only": 4.154,
+  "seat_s_net_plus_4_bfs_plus_parse": 5.219
+ },
+ "note": "synthetic random weights and inputs; arithmetic cost only; the 3.2 platform factor and 1.5 load factor are the repository constants (factor measured on two forfeited matches of one file), not re-measured"
+}

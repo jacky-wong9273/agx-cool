@@ -1,0 +1,287 @@
+{
+ "star_phase": {
+  "obs_at_tick_mult50": 28,
+  "no_star_at_mult50_then_new_star_within_2_ticks": 23,
+  "new_star_first_seen_at_mult50": 0
+ },
+ "crate_phase": {
+  "obs_at_spawn_tick": 6,
+  "no_crate_at_spawn_tick_then_new_crates_within_2_ticks": 4,
+  "new_crates_first_seen_at_spawn_tick": 0
+ },
+ "hit_taken_fields": {
+  "('a_other_seat_or_-1', 'b=1')": 51,
+  "('a_is_own_seat', 'b=1')": 3
+ },
+ "hit_dealt_fields": {
+  "('a_other_seat', 'b=1')": 31
+ },
+ "died_payload_values": {
+  "-1": 1,
+  "0": 2,
+  "1": 2,
+  "2": 1,
+  "3": 2
+ },
+ "crate_waves": [
+  {
+   "job": "042440ae",
+   "T": 75,
+   "kind_expected": "ammo",
+   "last_obs_tick_before": 72,
+   "non_star_before": 0,
+   "same_kind_before": 0,
+   "new_crates": 4,
+   "new_kinds": [
+    "ammo"
+   ],
+   "official_rule_predicts_spawn": true,
+   "sim_rule_predicts_spawn": true
+  },
+  {
+   "job": "042440ae",
+   "T": 225,
+   "kind_expected": "repair",
+   "last_obs_tick_before": 225,
+   "non_star_before": 3,
+   "same_kind_before": 0,
+   "new_crates": 4,
+   "new_kinds": [
+    "repair"
+   ],
+   "official_rule_predicts_spawn": true,
+   "sim_rule_predicts_spawn": true
+  },
+  {
+   "job": "042440ae",
+   "T": 375,
+   "kind_expected": "ammo",
+   "last_obs_tick_before": 374,
+   "non_star_before": 5,
+   "same_kind_before": 3,
+   "new_crates": 0,
+   "new_kinds": [],
+   "official_rule_predicts_spawn": false,
+   "sim_rule_predicts_spawn": false
+  },
+  {
+   "job": "042440ae",
+   "T": 525,
+   "kind_expected": "repair",
+   "last_obs_tick_before": 524,
+   "non_star_before": 3,
+   "same_kind_before": 0,
+   "new_crates": 4,
+   "new_kinds": [
+    "repair"
+   ],
+   "official_rule_predicts_spawn": true,
+   "sim_rule_predicts_spawn": true
+  },
+  {
+   "job": "042440ae",
+   "T": 675,
+   "kind_expected": "ammo",
+   "last_obs_tick_before": 674,
+   "non_star_before": 4,
+   "same_kind_before": 3,
+   "new_crates": 4,
+   "new_kinds": [
+    "ammo"
+   ],
+   "official_rule_predicts_spawn": true,
+   "sim_rule_predicts_spawn": false
+  },
+  {
+   "job": "3be57eab",
+   "T": 75,
+   "kind_expected": "ammo",
+   "last_obs_tick_before": 74,
+   "non_star_before": 0,
+   "same_kind_before": 0,
+   "new_crates": 4,
+   "new_kinds": [
+    "ammo"
+   ],
+   "official_rule_predicts_spawn": true,
+   "sim_rule_predicts_spawn": true
+  },
+  {
+   "job": "3be57eab",
+   "T": 225,
+   "kind_expected": "repair",
+   "last_obs_tick_before": 225,
+   "non_star_before": 4,
+   "same_kind_before": 0,
+   "new_crates": 4,
+   "new_kinds": [
+    "repair"
+   ],
+   "official_rule_predicts_spawn": true,
+   "sim_rule_predicts_spawn": true
+  },
+  {
+   "job": "3be57eab",
+   "T": 375,
+   "kind_expected": "ammo",
+   "last_obs_tick_before": 372,
+   "non_star_before": 6,
+   "same_kind_before": 4,
+   "new_crates": 0,
+   "new_kinds": [],
+   "official_rule_predicts_spawn": false,
+   "sim_rule_predicts_spawn": false
+  },
+  {
+   "job": "3be57eab",
+   "T": 525,
+   "kind_expected": "repair",
+   "last_obs_tick_before": 525,
+   "non_star_before": 4,
+   "same_kind_before": 0,
+   "new_crates": 4,
+   "new_kinds": [
+    "repair"
+   ],
+   "official_rule_predicts_spawn": true,
+   "sim_rule_predicts_spawn": true
+  },
+  {
+   "job": "3be57eab",
+   "T": 675,
+   "kind_expected": "ammo",
+   "last_obs_tick_before": 674,
+   "non_star_before": 7,
+   "same_kind_before": 4,
+   "new_crates": 0,
+   "new_kinds": [],
+   "official_rule_predicts_spawn": false,
+   "sim_rule_predicts_spawn": false
+  },
+  {
+   "job": "3be57eab",
+   "T": 825,
+   "kind_expected": "repair",
+   "last_obs_tick_before": 825,
+   "non_star_before": 5,
+   "same_kind_before": 1,
+   "new_crates": 0,
+   "new_kinds": [],
+   "official_rule_predicts_spawn": false,
+   "sim_rule_predicts_spawn": false
+  },
+  {
+   "job": "5f5aaa58",
+   "T": 75,
+   "kind_expected": "ammo",
+   "last_obs_tick_before": 74,
+   "non_star_before": 0,
+   "same_kind_before": 0,
+   "new_crates": 4,
+   "new_kinds": [
+    "ammo"
+   ],
+   "official_rule_predicts_spawn": true,
+   "sim_rule_predicts_spawn": true
+  },
+  {
+   "job": "5f5aaa58",
+   "T": 225,
+   "kind_expected": "repair",
+   "last_obs_tick_before": 209,
+   "non_star_before": 4,
+   "same_kind_before": 0,
+   "new_crates": 4,
+   "new_kinds": [
+    "repair"
+   ],
+   "official_rule_predicts_spawn": true,
+   "sim_rule_predicts_spawn": true
+  },
+  {
+   "job": "5f5aaa58",
+   "T": 375,
+   "kind_expected": "ammo",
+   "last_obs_tick_before": 373,
+   "non_star_before": 6,
+   "same_kind_before": 4,
+   "new_crates": 0,
+   "new_kinds": [],
+   "official_rule_predicts_spawn": false,
+   "sim_rule_predicts_spawn": false
+  },
+  {
+   "job": "5f5aaa58",
+   "T": 525,
+   "kind_expected": "repair",
+   "last_obs_tick_before": 524,
+   "non_star_before": 5,
+   "same_kind_before": 1,
+   "new_crates": 0,
+   "new_kinds": [],
+   "official_rule_predicts_spawn": false,
+   "sim_rule_predicts_spawn": false
+  },
+  {
+   "job": "5f5aaa58",
+   "T": 675,
+   "kind_expected": "ammo",
+   "last_obs_tick_before": 675,
+   "non_star_before": 4,
+   "same_kind_before": 4,
+   "new_crates": 4,
+   "new_kinds": [
+    "ammo"
+   ],
+   "official_rule_predicts_spawn": true,
+   "sim_rule_predicts_spawn": false
+  },
+  {
+   "job": "6ce239f9",
+   "T": 75,
+   "kind_expected": "ammo",
+   "last_obs_tick_before": 74,
+   "non_star_before": 0,
+   "same_kind_before": 0,
+   "new_crates": 4,
+   "new_kinds": [
+    "ammo"
+   ],
+   "official_rule_predicts_spawn": true,
+   "sim_rule_predicts_spawn": true
+  },
+  {
+   "job": "6ce239f9",
+   "T": 225,
+   "kind_expected": "repair",
+   "last_obs_tick_before": 224,
+   "non_star_before": 4,
+   "same_kind_before": 0,
+   "new_crates": 4,
+   "new_kinds": [
+    "repair"
+   ],
+   "official_rule_predicts_spawn": true,
+   "sim_rule_predicts_spawn": true
+  },
+  {
+   "job": "6ce239f9",
+   "T": 375,
+   "kind_expected": "ammo",
+   "last_obs_tick_before": 375,
+   "non_star_before": 3,
+   "same_kind_before": 3,
+   "new_crates": 4,
+   "new_kinds": [
+    "ammo"
+   ],
+   "official_rule_predicts_spawn": true,
+   "sim_rule_predicts_spawn": false
+  }
+ ],
+ "crate_rule_agreement": {
+  "n_waves": 19,
+  "official_rule_matches_observed": 19,
+  "sim_rule_matches_observed": 16
+ }
+}

@@ -1,0 +1,1051 @@
+{
+ "files": [
+  {
+   "job": "042440ae-ecd1-4c9b-adc9-ac8b9b91a619",
+   "schema": "agent-tournament.training-export.v2",
+   "seed": 1433925419,
+   "seat": 3,
+   "decisions": 279,
+   "spawn_index": 2,
+   "spawn_formula_ok": true,
+   "hull_ok": true,
+   "turret_ok": true,
+   "outcome_reason": "time_limit",
+   "calls": [
+    533,
+    562,
+    494,
+    279
+   ],
+   "ranks": [
+    0,
+    2,
+    1,
+    3
+   ]
+  },
+  {
+   "job": "3be57eab-2a5c-4afc-92ac-688806515496",
+   "schema": "agent-tournament.training-export.v2",
+   "seed": 1257893444,
+   "seat": 1,
+   "decisions": 331,
+   "spawn_index": 1,
+   "spawn_formula_ok": true,
+   "hull_ok": true,
+   "turret_ok": true,
+   "outcome_reason": "time_limit",
+   "calls": [
+    578,
+    331,
+    357,
+    254
+   ],
+   "ranks": [
+    0,
+    3,
+    1,
+    2
+   ]
+  },
+  {
+   "job": "5f5aaa58-251d-4217-a66b-1b427ba0d98a",
+   "schema": "agent-tournament.training-export.v2",
+   "seed": 1751448099,
+   "seat": 2,
+   "decisions": 274,
+   "spawn_index": 1,
+   "spawn_formula_ok": true,
+   "hull_ok": true,
+   "turret_ok": true,
+   "outcome_reason": "last_standing",
+   "calls": [
+    549,
+    316,
+    274,
+    502
+   ],
+   "ranks": [
+    0,
+    1,
+    3,
+    2
+   ]
+  },
+  {
+   "job": "6ce239f9-9ec9-4053-adc1-8a38fd8ead12",
+   "schema": "agent-tournament.training-export.v2",
+   "seed": 1830797854,
+   "seat": 2,
+   "decisions": 200,
+   "spawn_index": 0,
+   "spawn_formula_ok": true,
+   "hull_ok": true,
+   "turret_ok": true,
+   "outcome_reason": "last_standing",
+   "calls": [
+    269,
+    321,
+    200,
+    323
+   ],
+   "ranks": [
+    2,
+    1,
+    3,
+    0
+   ]
+  }
+ ],
+ "n_decisions": 1084,
+ "schemas": {
+  "agent-tournament.training-export.v2": 4
+ },
+ "spawn_formula_ok": [
+  4,
+  4
+ ],
+ "obs_top_keys": [
+  "board",
+  "bombs",
+  "center",
+  "events",
+  "first",
+  "map",
+  "me",
+  "pickups",
+  "rivals",
+  "shells",
+  "size",
+  "tick"
+ ],
+ "me_keys": [
+  "ammo",
+  "bombActive",
+  "bombCd",
+  "cell",
+  "deaths",
+  "effects",
+  "fireCd",
+  "hp",
+  "hull",
+  "kills",
+  "lives",
+  "moving",
+  "pierce",
+  "reload",
+  "score",
+  "seat",
+  "shieldHp",
+  "skill",
+  "skillCd",
+  "stars",
+  "turret",
+  "x",
+  "y"
+ ],
+ "rival_keys": [
+  "cell",
+  "effects",
+  "hp",
+  "hull",
+  "moving",
+  "seat",
+  "turret",
+  "x",
+  "y"
+ ],
+ "map_tile_fraction_first_obs": {
+  ".": 0.4966,
+  "b": 0.1088,
+  "g": 0.0862,
+  "m": 0.0454,
+  "s": 0.2381,
+  "w": 0.0249
+ },
+ "event_shapes": {
+  "rejected": {
+   "('str', 'str')": 40
+  },
+  "hit_taken": {
+   "('int', 'int')": 54
+  },
+  "hit_dealt": {
+   "('int', 'int')": 31
+  },
+  "died": {
+   "('int',)": 8
+  },
+  "respawn": {
+   "('int', 'int')": 8
+  },
+  "pickup": {
+   "('str',)": 14
+  },
+  "kill": {
+   "('int',)": 2
+  }
+ },
+ "event_examples": {
+  "rejected": [
+   [
+    "rejected",
+    "fire",
+    "fire_cooldown"
+   ],
+   [
+    "rejected",
+    "fire",
+    "fire_cooldown"
+   ],
+   [
+    "rejected",
+    "fire",
+    "fire_cooldown"
+   ],
+   [
+    "rejected",
+    "fire",
+    "fire_cooldown"
+   ]
+  ],
+  "hit_taken": [
+   [
+    "hit_taken",
+    0,
+    1
+   ],
+   [
+    "hit_taken",
+    0,
+    1
+   ],
+   [
+    "hit_taken",
+    1,
+    1
+   ],
+   [
+    "hit_taken",
+    2,
+    1
+   ]
+  ],
+  "hit_dealt": [
+   [
+    "hit_dealt",
+    0,
+    1
+   ],
+   [
+    "hit_dealt",
+    2,
+    1
+   ],
+   [
+    "hit_dealt",
+    2,
+    1
+   ],
+   [
+    "hit_dealt",
+    0,
+    1
+   ]
+  ],
+  "died": [
+   [
+    "died",
+    2
+   ],
+   [
+    "died",
+    0
+   ],
+   [
+    "died",
+    3
+   ],
+   [
+    "died",
+    -1
+   ]
+  ],
+  "respawn": [
+   [
+    "respawn",
+    18,
+    18
+   ],
+   [
+    "respawn",
+    18,
+    18
+   ],
+   [
+    "respawn",
+    18,
+    2
+   ],
+   [
+    "respawn",
+    18,
+    2
+   ]
+  ],
+  "pickup": [
+   [
+    "pickup",
+    "repair"
+   ],
+   [
+    "pickup",
+    "star"
+   ],
+   [
+    "pickup",
+    "repair"
+   ],
+   [
+    "pickup",
+    "star"
+   ]
+  ],
+  "kill": [
+   [
+    "kill",
+    2
+   ],
+   [
+    "kill",
+    1
+   ]
+  ]
+ },
+ "events_len_hist": {
+  "0": 958,
+  "1": 104,
+  "2": 14,
+  "3": 7,
+  "4": 1
+ },
+ "events_prev_list_repeated": [
+  1,
+  30
+ ],
+ "call_gap_hist": {
+  "2": 696,
+  "3": 257,
+  "4": 105,
+  "5": 14,
+  "31": 4,
+  "32": 3,
+  "33": 1
+ },
+ "star_first_seen_(tick_mod_50,gap)": {
+  "(1, 2)": 15,
+  "(1, 3)": 1,
+  "(2, 2)": 23,
+  "(2, 3)": 5,
+  "(2, 4)": 2,
+  "(3, 3)": 4,
+  "(3, 31)": 1,
+  "(4, 5)": 1,
+  "(5, 5)": 1,
+  "(12, 33)": 1,
+  "(14, 31)": 1,
+  "(25, 32)": 1
+ },
+ "crate_new": [
+  {
+   "job": "042440ae",
+   "kind": "ammo",
+   "tick": 76,
+   "prev_tick": 72,
+   "cell": [
+    9,
+    5
+   ],
+   "tile": "."
+  },
+  {
+   "job": "042440ae",
+   "kind": "ammo",
+   "tick": 76,
+   "prev_tick": 72,
+   "cell": [
+    11,
+    15
+   ],
+   "tile": "."
+  },
+  {
+   "job": "042440ae",
+   "kind": "ammo",
+   "tick": 76,
+   "prev_tick": 72,
+   "cell": [
+    5,
+    11
+   ],
+   "tile": "."
+  },
+  {
+   "job": "042440ae",
+   "kind": "ammo",
+   "tick": 76,
+   "prev_tick": 72,
+   "cell": [
+    15,
+    9
+   ],
+   "tile": "."
+  },
+  {
+   "job": "042440ae",
+   "kind": "repair",
+   "tick": 227,
+   "prev_tick": 225,
+   "cell": [
+    5,
+    6
+   ],
+   "tile": "."
+  },
+  {
+   "job": "042440ae",
+   "kind": "repair",
+   "tick": 227,
+   "prev_tick": 225,
+   "cell": [
+    14,
+    5
+   ],
+   "tile": "."
+  },
+  {
+   "job": "042440ae",
+   "kind": "repair",
+   "tick": 227,
+   "prev_tick": 225,
+   "cell": [
+    6,
+    15
+   ],
+   "tile": "."
+  },
+  {
+   "job": "042440ae",
+   "kind": "repair",
+   "tick": 227,
+   "prev_tick": 225,
+   "cell": [
+    15,
+    14
+   ],
+   "tile": "."
+  },
+  {
+   "job": "042440ae",
+   "kind": "repair",
+   "tick": 526,
+   "prev_tick": 524,
+   "cell": [
+    2,
+    5
+   ],
+   "tile": "."
+  },
+  {
+   "job": "042440ae",
+   "kind": "repair",
+   "tick": 526,
+   "prev_tick": 524,
+   "cell": [
+    15,
+    2
+   ],
+   "tile": "."
+  },
+  {
+   "job": "042440ae",
+   "kind": "repair",
+   "tick": 526,
+   "prev_tick": 524,
+   "cell": [
+    5,
+    18
+   ],
+   "tile": "."
+  },
+  {
+   "job": "042440ae",
+   "kind": "repair",
+   "tick": 526,
+   "prev_tick": 524,
+   "cell": [
+    18,
+    15
+   ],
+   "tile": "."
+  },
+  {
+   "job": "042440ae",
+   "kind": "ammo",
+   "tick": 676,
+   "prev_tick": 674,
+   "cell": [
+    6,
+    6
+   ],
+   "tile": "."
+  },
+  {
+   "job": "042440ae",
+   "kind": "ammo",
+   "tick": 676,
+   "prev_tick": 674,
+   "cell": [
+    14,
+    6
+   ],
+   "tile": "."
+  },
+  {
+   "job": "042440ae",
+   "kind": "ammo",
+   "tick": 676,
+   "prev_tick": 674,
+   "cell": [
+    6,
+    14
+   ],
+   "tile": "."
+  },
+  {
+   "job": "042440ae",
+   "kind": "ammo",
+   "tick": 676,
+   "prev_tick": 674,
+   "cell": [
+    14,
+    14
+   ],
+   "tile": "."
+  },
+  {
+   "job": "3be57eab",
+   "kind": "ammo",
+   "tick": 76,
+   "prev_tick": 74,
+   "cell": [
+    6,
+    6
+   ],
+   "tile": "."
+  },
+  {
+   "job": "3be57eab",
+   "kind": "ammo",
+   "tick": 76,
+   "prev_tick": 74,
+   "cell": [
+    14,
+    6
+   ],
+   "tile": "."
+  },
+  {
+   "job": "3be57eab",
+   "kind": "ammo",
+   "tick": 76,
+   "prev_tick": 74,
+   "cell": [
+    6,
+    14
+   ],
+   "tile": "."
+  },
+  {
+   "job": "3be57eab",
+   "kind": "ammo",
+   "tick": 76,
+   "prev_tick": 74,
+   "cell": [
+    14,
+    14
+   ],
+   "tile": "."
+  },
+  {
+   "job": "3be57eab",
+   "kind": "repair",
+   "tick": 227,
+   "prev_tick": 225,
+   "cell": [
+    2,
+    17
+   ],
+   "tile": "."
+  },
+  {
+   "job": "3be57eab",
+   "kind": "repair",
+   "tick": 227,
+   "prev_tick": 225,
+   "cell": [
+    18,
+    3
+   ],
+   "tile": "."
+  },
+  {
+   "job": "3be57eab",
+   "kind": "repair",
+   "tick": 227,
+   "prev_tick": 225,
+   "cell": [
+    17,
+    18
+   ],
+   "tile": "."
+  },
+  {
+   "job": "3be57eab",
+   "kind": "repair",
+   "tick": 227,
+   "prev_tick": 225,
+   "cell": [
+    3,
+    2
+   ],
+   "tile": "."
+  },
+  {
+   "job": "3be57eab",
+   "kind": "repair",
+   "tick": 527,
+   "prev_tick": 525,
+   "cell": [
+    2,
+    1
+   ],
+   "tile": "."
+  },
+  {
+   "job": "3be57eab",
+   "kind": "repair",
+   "tick": 527,
+   "prev_tick": 525,
+   "cell": [
+    18,
+    19
+   ],
+   "tile": "."
+  },
+  {
+   "job": "3be57eab",
+   "kind": "repair",
+   "tick": 527,
+   "prev_tick": 525,
+   "cell": [
+    19,
+    2
+   ],
+   "tile": "."
+  },
+  {
+   "job": "3be57eab",
+   "kind": "repair",
+   "tick": 527,
+   "prev_tick": 525,
+   "cell": [
+    1,
+    18
+   ],
+   "tile": "."
+  },
+  {
+   "job": "5f5aaa58",
+   "kind": "ammo",
+   "tick": 76,
+   "prev_tick": 74,
+   "cell": [
+    1,
+    11
+   ],
+   "tile": "."
+  },
+  {
+   "job": "5f5aaa58",
+   "kind": "ammo",
+   "tick": 76,
+   "prev_tick": 74,
+   "cell": [
+    11,
+    19
+   ],
+   "tile": "."
+  },
+  {
+   "job": "5f5aaa58",
+   "kind": "ammo",
+   "tick": 76,
+   "prev_tick": 74,
+   "cell": [
+    9,
+    1
+   ],
+   "tile": "."
+  },
+  {
+   "job": "5f5aaa58",
+   "kind": "ammo",
+   "tick": 76,
+   "prev_tick": 74,
+   "cell": [
+    19,
+    9
+   ],
+   "tile": "."
+  },
+  {
+   "job": "5f5aaa58",
+   "kind": "repair",
+   "tick": 240,
+   "prev_tick": 209,
+   "cell": [
+    1,
+    17
+   ],
+   "tile": "."
+  },
+  {
+   "job": "5f5aaa58",
+   "kind": "repair",
+   "tick": 240,
+   "prev_tick": 209,
+   "cell": [
+    19,
+    3
+   ],
+   "tile": "."
+  },
+  {
+   "job": "5f5aaa58",
+   "kind": "repair",
+   "tick": 240,
+   "prev_tick": 209,
+   "cell": [
+    3,
+    1
+   ],
+   "tile": "."
+  },
+  {
+   "job": "5f5aaa58",
+   "kind": "repair",
+   "tick": 240,
+   "prev_tick": 209,
+   "cell": [
+    17,
+    19
+   ],
+   "tile": "."
+  },
+  {
+   "job": "5f5aaa58",
+   "kind": "ammo",
+   "tick": 677,
+   "prev_tick": 675,
+   "cell": [
+    19,
+    18
+   ],
+   "tile": "."
+  },
+  {
+   "job": "5f5aaa58",
+   "kind": "ammo",
+   "tick": 677,
+   "prev_tick": 675,
+   "cell": [
+    1,
+    2
+   ],
+   "tile": "."
+  },
+  {
+   "job": "5f5aaa58",
+   "kind": "ammo",
+   "tick": 677,
+   "prev_tick": 675,
+   "cell": [
+    18,
+    1
+   ],
+   "tile": "."
+  },
+  {
+   "job": "5f5aaa58",
+   "kind": "ammo",
+   "tick": 677,
+   "prev_tick": 675,
+   "cell": [
+    2,
+    19
+   ],
+   "tile": "."
+  },
+  {
+   "job": "6ce239f9",
+   "kind": "ammo",
+   "tick": 76,
+   "prev_tick": 74,
+   "cell": [
+    5,
+    17
+   ],
+   "tile": "."
+  },
+  {
+   "job": "6ce239f9",
+   "kind": "ammo",
+   "tick": 76,
+   "prev_tick": 74,
+   "cell": [
+    17,
+    15
+   ],
+   "tile": "."
+  },
+  {
+   "job": "6ce239f9",
+   "kind": "ammo",
+   "tick": 76,
+   "prev_tick": 74,
+   "cell": [
+    15,
+    3
+   ],
+   "tile": "."
+  },
+  {
+   "job": "6ce239f9",
+   "kind": "ammo",
+   "tick": 76,
+   "prev_tick": 74,
+   "cell": [
+    3,
+    5
+   ],
+   "tile": "."
+  },
+  {
+   "job": "6ce239f9",
+   "kind": "repair",
+   "tick": 227,
+   "prev_tick": 224,
+   "cell": [
+    12,
+    8
+   ],
+   "tile": "."
+  },
+  {
+   "job": "6ce239f9",
+   "kind": "repair",
+   "tick": 227,
+   "prev_tick": 224,
+   "cell": [
+    8,
+    12
+   ],
+   "tile": "."
+  },
+  {
+   "job": "6ce239f9",
+   "kind": "repair",
+   "tick": 227,
+   "prev_tick": 224,
+   "cell": [
+    8,
+    8
+   ],
+   "tile": "."
+  },
+  {
+   "job": "6ce239f9",
+   "kind": "repair",
+   "tick": 227,
+   "prev_tick": 224,
+   "cell": [
+    12,
+    12
+   ],
+   "tile": "."
+  },
+  {
+   "job": "6ce239f9",
+   "kind": "ammo",
+   "tick": 378,
+   "prev_tick": 375,
+   "cell": [
+    18,
+    14
+   ],
+   "tile": "."
+  },
+  {
+   "job": "6ce239f9",
+   "kind": "ammo",
+   "tick": 378,
+   "prev_tick": 375,
+   "cell": [
+    6,
+    18
+   ],
+   "tile": "."
+  },
+  {
+   "job": "6ce239f9",
+   "kind": "ammo",
+   "tick": 378,
+   "prev_tick": 375,
+   "cell": [
+    2,
+    6
+   ],
+   "tile": "."
+  },
+  {
+   "job": "6ce239f9",
+   "kind": "ammo",
+   "tick": 378,
+   "prev_tick": 375,
+   "cell": [
+    14,
+    2
+   ],
+   "tile": "."
+  }
+ ],
+ "shell_list_len_hist": {
+  "0": 769,
+  "1": 248,
+  "2": 51,
+  "3": 13,
+  "4": 2,
+  "5": 1
+ },
+ "shell_sorted_by_dist_to_me_xy": [
+  67,
+  67
+ ],
+ "rival_cell_semantics_when_moving": {
+  "('orig', 'near=orig')": 185,
+  "('dest', 'near=dest')": 180
+ },
+ "me_cell_semantics_when_moving": {
+  "dest": 505
+ },
+ "respawn_obs": [
+  {
+   "tick": 225,
+   "spawn_guard": 19,
+   "respawn_xy": [
+    18,
+    18
+   ],
+   "me_cell": [
+    18,
+    18
+   ]
+  },
+  {
+   "tick": 500,
+   "spawn_guard": 19,
+   "respawn_xy": [
+    18,
+    18
+   ],
+   "me_cell": [
+    18,
+    18
+   ]
+  },
+  {
+   "tick": 162,
+   "spawn_guard": 19,
+   "respawn_xy": [
+    18,
+    2
+   ],
+   "me_cell": [
+    18,
+    2
+   ]
+  },
+  {
+   "tick": 638,
+   "spawn_guard": 19,
+   "respawn_xy": [
+    18,
+    2
+   ],
+   "me_cell": [
+    18,
+    2
+   ]
+  },
+  {
+   "tick": 240,
+   "spawn_guard": 19,
+   "respawn_xy": [
+    18,
+    2
+   ],
+   "me_cell": [
+    18,
+    2
+   ]
+  },
+  {
+   "tick": 562,
+   "spawn_guard": 19,
+   "respawn_xy": [
+    18,
+    2
+   ],
+   "me_cell": [
+    18,
+    2
+   ]
+  },
+  {
+   "tick": 203,
+   "spawn_guard": 19,
+   "respawn_xy": [
+    2,
+    2
+   ],
+   "me_cell": [
+    2,
+    2
+   ]
+  },
+  {
+   "tick": 364,
+   "spawn_guard": 19,
+   "respawn_xy": [
+    2,
+    2
+   ],
+   "me_cell": [
+    2,
+    2
+   ]
+  }
+ ],
+ "bomb_rows_seen": 5
+}

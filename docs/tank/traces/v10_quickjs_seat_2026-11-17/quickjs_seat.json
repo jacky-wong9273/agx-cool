@@ -1,0 +1,125 @@
+{
+  "kind": "tank v10 QuickJS seat_cpu diagnosis",
+  "date": "2026-11-17",
+  "base": "486e22fa6ca09f76c5bf4f24d4073483a1eea04e",
+  "parent_pr": 218,
+  "parent_branch": "cursor/tank-v10-sbatch-7aa9",
+  "agent_js_sha256": "28babbd78685677a7620977c277bde0e0e5fc6458f05a9dc4872560a40a213b1",
+  "agent_js_bytes": 38328,
+  "committed_agent_js_bytes": 35832,
+  "export_source_bytes_actor_seed_0": 487843,
+  "limits_unchanged": {
+    "planning_factor": 4.8,
+    "calls_assumed": 600,
+    "seat_cpu_s": 5.0,
+    "call_ms": 50.0,
+    "init_s": 1.0,
+    "formula": "(mean_ms * 600 / 1000 + max_init_s) * 4.8"
+  },
+  "job_141259": {
+    "host": "gpu-4080-401",
+    "started": "2026-11-17T10:28:52+08:00",
+    "checkout": "7d11de5474529ddb7280400d33e576f7b064e946",
+    "byte_identical_engine_and_tank_v10_to": "486e22fa6ca09f76c5bf4f24d4073483a1eea04e",
+    "after": "CRLF from the transfer was restored",
+    "not_used": "job 141061 on gpu-4080-402, dirty tree, projected 5.171 s",
+    "weights": "Actor seed 0",
+    "weights_sha256": "fce76e4f1d09535acf8158127de6ac9b1a2a7465b0154a8ca76891c20b03bd0d",
+    "smoke_indexes": [90000, 90001],
+    "match_seeds": [124090000, 124090001],
+    "observations": 917,
+    "equal": 917,
+    "throws": 0,
+    "local_ms_per_call": {"mean": 2.0711, "p50": 2.0681, "p99": 2.478, "max": 2.7858},
+    "local_init_s_max": 0.1096,
+    "projected_worst_call_ms": 13.372,
+    "projected_init_s": 0.526,
+    "projected_seat_cpu_s": 6.491,
+    "passed": {"equal": true, "no_throws": true, "worst_call": true, "init": true, "seat_cpu": false},
+    "mean_ms_to_land_on_5s_at_this_init": 1.5534,
+    "required_mean_ratio": 0.75
+  },
+  "review_vm": {
+    "python": "3.12.3",
+    "quickjs": "1.19.4",
+    "node": "v22.23.4",
+    "cpu": "Intel Xeon, KVM, 4 vCPU, paired passes pinned to one core",
+    "not_the_4080": true,
+    "same_weights_and_same_917_calls_as_job_141259": true
+  },
+  "phase_split_committed_agent_review_vm": {
+    "samples": 917,
+    "observe_includes_parse_ms": 0.2347,
+    "observe_minus_parse_ms": 0.2184,
+    "hull_ms": 0.0114,
+    "turret_includes_parse_ms": 0.0525,
+    "turret_minus_parse_ms": 0.0362,
+    "net_ms": 0.7382,
+    "parse_ms": 0.0163,
+    "empty_call_boundary_ms": 0.0007,
+    "note": "The Python call boundary sits inside every phase. Subtract empty_call_boundary_ms once per phase. This is not a 4080 timing."
+  },
+  "sparsity_on_the_917_calls": {
+    "mean_nActive_of_128": 92.796,
+    "mean_nH": 5.651,
+    "mean_nT": 9.363,
+    "mean_dense_exact_zero_of_80": 44.212,
+    "mean_h0_exact_zero_of_64": 34.219,
+    "mean_h1_exact_zero_of_64": 35.194,
+    "mean_hull_features_nonzero": 28.345,
+    "mean_hull_features": 146.927,
+    "mean_turret_features_nonzero": 58.808,
+    "mean_turret_features": 243.442
+  },
+  "kernel_screen_review_vm": {
+    "note": "Each ratio is that kernel against this session's own baseline (median mean 1.0102 ms, median init 0.0530 s), then scaled onto job 141259. The shipped file was remeasured afterwards and is the paired_passes object, not both_f64.",
+    "fill_only": {"ratio_mean": 0.9627, "projected_4080_seat_cpu_s": 6.261, "equal": [917, 917, 0]},
+    "column_axpy_without_fill": {"ratio_mean": 0.6975, "projected_4080_seat_cpu_s": 4.676, "equal": [917, 917, 0]},
+    "fill_plus_column_axpy_f64": {"ratio_mean": 0.661, "projected_4080_seat_cpu_s": 4.462, "equal": [917, 917, 0]},
+    "fill_plus_column_axpy_f32": {"ratio_mean": 0.6717, "projected_4080_seat_cpu_s": 4.53, "equal": [917, 917, 0]},
+    "fill_plus_column_axpy_no_dense_zero_skip": {"ratio_mean": 0.7442, "projected_4080_mean_ms": 1.5413, "projected_4080_seat_cpu_s": 4.965, "equal": [917, 917, 0]}
+  },
+  "paired_passes_shipped_file_review_vm": {
+    "baseline_mean_ms": [1.0183, 1.0407, 1.0417, 1.0423],
+    "fast_mean_ms": [0.6034, 0.6092, 0.6102, 0.627],
+    "baseline_init_s": [0.0533, 0.055, 0.0564, 0.0538],
+    "fast_init_s": [0.0537, 0.0575, 0.0527, 0.0555],
+    "median_baseline_mean_ms": 1.0412,
+    "median_fast_mean_ms": 0.6097,
+    "median_baseline_init_s": 0.0544,
+    "median_fast_init_s": 0.0546,
+    "ratio_mean": 0.5856,
+    "ratio_init": 1.0039,
+    "equal": 917,
+    "observations": 917,
+    "throws": 0,
+    "bit_mismatch_h0_h1_scores": 0,
+    "training_front_end": {"observations": 917, "equal": 917, "passed": true},
+    "one_official_shaped_pass_on_this_vm": {
+      "local_ms_per_call": {"mean": 0.6459, "p50": 0.6388, "p99": 0.874, "max": 0.9622},
+      "local_init_s_max": 0.0555,
+      "projected_seat_cpu_s_if_this_vm_were_the_platform_input": 2.126,
+      "note": "A single pass on the review VM. The 2.126 s figure is this VM run through the formula. It is not a 4080 projection."
+    }
+  },
+  "scaled_onto_job_141259": {
+    "method": "4080_value * (review_vm_fast / review_vm_baseline), using the paired medians",
+    "projected_4080_mean_ms": 1.2128,
+    "projected_4080_init_s": 0.11,
+    "projected_4080_seat_cpu_s": 4.021,
+    "projected_4080_seat_cpu_s_init_held_at_0_1096": 4.019,
+    "pessimistic_pairing_slowest_fast_over_fastest_baseline": {
+      "ratio_mean": 0.6157,
+      "projected_4080_mean_ms": 1.2752,
+      "projected_4080_seat_cpu_s_init_held": 4.199
+    },
+    "if_the_4080_keeps_part_of_the_gain_init_held": [
+      {"fraction_of_gain_kept": 1.0, "projected_seat_cpu_s": 4.019},
+      {"fraction_of_gain_kept": 0.7, "projected_seat_cpu_s": 4.761},
+      {"fraction_of_gain_kept": 0.6, "projected_seat_cpu_s": 5.008}
+    ],
+    "not_a_4080_measurement": true
+  },
+  "tests": {"command": "python3 -m unittest discover -s tank/v10/tests", "ran": 97, "result": "OK", "seconds": 80.139},
+  "must_remeasure_on_the_4080": "CPU export QuickJS of this agent.js, Actor seed 0, smoke indexes 90000 and 90001, quickjs 1.19.4. Read projected_seat_cpu_s. Do not submit probe.sbatch or train.sbatch for this question."
+}
