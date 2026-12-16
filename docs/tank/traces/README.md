@@ -6,7 +6,9 @@
 
 `2026-12-01_finetune_first/` holds the first fine-tune fly's figures as reported (`first_run.json`) and the arithmetic derived from them. It is not a match dump. The run directory and its weights, sha256 `446804c9…`, are on the GPU host and not in git. The review that reads it is `docs/tank/V10_FINETUNE_REVIEW.md`.
 
-`main` does not store match dumps. Training and match data live on the revision’s train branch, inside that version’s folder. This one-shot directory is on the unmerged fine-tune branch because that branch is the data the morning job reads.
+`main` does not store match dumps. Training and match data live on the revision’s train branch, inside that version’s folder. This one-shot directory is included from `71d5d7c9` because that commit holds the data the morning job reads.
+
+`2026-12-02_v10_finetune_main_tip/` is the official MAIN receipt for the tank v10 advantage fine-tune. It holds the posted bytes, the export check, `finetune.json`, the job 146788 log, `tip.json`, `trace.json`, `what.md`, and `why.md`. The 1200-seed bar was skipped. The 200-dev-seed screen is recorded there and is not that bar. Platform version 13, sha256 `3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04`. It is not a match dump.
 
 Daily consolidate previously used `data/tank/` on `dev`. That path is retired for new runs.
 
