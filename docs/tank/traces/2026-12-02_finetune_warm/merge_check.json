@@ -1,0 +1,96 @@
+{
+ "kind": "tank v10 evaluate --merge on reports of the 501b9d4 evaluate.py",
+ "machine": "cloud-agent VM; random stand-in weights (tank.v10.tests.util.weights_file seeds 1 and 2); smoke split, never evidence about any player",
+ "purpose": "The 200-seed validation chunks on gpu2gate1 are written by evaluate.py at 501b9d4. This checks that --merge of this branch pools such reports into what one run over the union gives.",
+ "commands": [
+  "git worktree add /tmp/old501 501b9d4 && cd /tmp/old501",
+  "python3 -m tank.v10.evaluate --candidate v10:a.bin:boost:argmax --reference v10:b.bin:boost:argmax --split smoke --first 0 --seeds 2 --pool calibration --workers 2 --out old_0.json",
+  "the same with --first 2 --out old_2.json",
+  "cd <this branch> && python3 -m tank.v10.evaluate --candidate v10:a.bin:boost:argmax --reference v10:b.bin:boost:argmax --split smoke --first 0 --seeds 4 --pool calibration --workers 2 --out new_4.json",
+  "python3 -m tank.v10.evaluate --merge old_0.json old_2.json --out merged.json"
+ ],
+ "chunks_501b9d4": [
+  {
+   "first": 0,
+   "n_seeds": 2,
+   "delta": -0.25,
+   "sd": 0.0,
+   "ub": -0.25
+  },
+  {
+   "first": 2,
+   "n_seeds": 2,
+   "delta": -0.25,
+   "sd": 0.3535533905932738,
+   "ub": 0.16125
+  }
+ ],
+ "merged": {
+  "n_seeds": 4,
+  "delta": -0.25,
+  "sd": 0.20412414523193154,
+  "se": 0.10206207261596577,
+  "ub": -0.08210789054673631,
+  "lb": -0.4178921094532637,
+  "place": {
+   "cand": 3.5625,
+   "ref": 3.8125
+  },
+  "win_rate": {
+   "cand": 0.0,
+   "ref": 0.0
+  },
+  "mean_points": {
+   "cand": 3.875,
+   "ref": 4.1875
+  },
+  "errors": {
+   "cand": 0,
+   "ref": 0
+  },
+  "faults": {
+   "cand": 0,
+   "ref": 0
+  },
+  "forfeits": {
+   "cand": 0,
+   "ref": 0
+  }
+ },
+ "single_run_this_branch": {
+  "n_seeds": 4,
+  "delta": -0.25,
+  "sd": 0.2041241452319315,
+  "se": 0.10206207261596575,
+  "ub": -0.08210789054673634,
+  "lb": -0.41789210945326366,
+  "place": {
+   "cand": 3.5625,
+   "ref": 3.8125
+  },
+  "win_rate": {
+   "cand": 0.0,
+   "ref": 0.0
+  },
+  "mean_points": {
+   "cand": 3.875,
+   "ref": 4.1875
+  },
+  "errors": {
+   "cand": 0,
+   "ref": 0
+  },
+  "faults": {
+   "cand": 0,
+   "ref": 0
+  },
+  "forfeits": {
+   "cand": 0,
+   "ref": 0
+  }
+ },
+ "equal": true,
+ "same_hashes": true,
+ "sim_sha256": "0eee3c6f63aa11058b41a49bca674da87d2859e49676ee12543c7791e3f841a2",
+ "agent_js_sha256": "28babbd78685677a7620977c277bde0e0e5fc6458f05a9dc4872560a40a213b1"
+}

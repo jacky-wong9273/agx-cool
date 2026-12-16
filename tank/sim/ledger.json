@@ -1,0 +1,671 @@
+{
+ "kind": "tank.sim rule ledger",
+ "about": "How each rule of the simulator is known. Checked by tank/sim/tests/test_stamp.py: every test named here exists and every switch in arena.VARIANTS belongs to exactly one rule. Numbers are from docs/tank/traces/v10_followup_2026-11-13/.",
+ "statuses": {
+  "confirmed": "stated by the official text and reproduced on official data",
+  "data": "the text is silent or ambiguous; recovered from official data, and the alternative contradicts that data",
+  "text": "stated by the official text; official data never exercises it",
+  "choice": "neither text nor data decides; a default is implemented and tested, with a switch where the alternative could matter",
+  "unreachable": "a clause of the text that cannot fire on an official field; implemented as written, with a proof and an invariant test",
+  "external": "outside what the repository can know"
+ },
+ "text": {
+  "cited": "Section numbers (S1 to S14) refer to docs/tank/official/tank.en.md, retrieved 2026-11-13T06:58:34Z (sha256 805bba04...).",
+  "later_revision": "By 2026-11-13T10:42:55Z the page had replaced section 13 ('Building a simulator, distillation and RL') with 'Strategy development'; sections 1 to 12 are byte-identical. Copy in docs/tank/official/2026-11-13_1042Z/.",
+  "text_now": {
+   "present": "the present page still states the rule in sections 1 to 12",
+   "partly": "the present page states part of it; text_now_note says which part is gone",
+   "withdrawn": "only the withdrawn section 13 stated it"
+  }
+ },
+ "rules": [
+  {
+   "id": "tick.order",
+   "status": "confirmed",
+   "rule": "One tick: freeze observations of due seats, call policies on the snapshots, parse packets, scan queues, skills, crew commands by seat, hull turns, go by priority, movement, two shell half-steps, bombs, damage and deaths, pickups, respawns, item spawns, timers, visibility (S2, S13).",
+   "evidence": "77,653 ticks of 74 official replays (30 used to build the engine, 44 held out), 0 differing; results equal on 74 of 74.",
+   "tests": [
+    "determinism.OfficialCorpus.test_every_tick_and_every_observation_matches",
+    "determinism.OfficialHeldOut.test_every_tick_and_every_observation_matches"
+   ],
+   "text_now": "present"
+  },
+  {
+   "id": "cadence.decision_gap",
+   "status": "confirmed",
+   "rule": "A living seat with an empty queue is called every DECISION_GAP = 2 ticks; the first call is tick 1 (S9).",
+   "evidence": "Call ticks equal on 70 of 70 replay-backed exports; 235 export-only files start at tick 1 and never show a gap under 2.",
+   "tests": [
+    "queue.Cadence.test_gap_of_two_ticks_with_empty_queues",
+    "exports.ExportsWithoutReplays.test_observations_keep_the_format_of_the_replay_corpus"
+   ]
+  },
+  {
+   "id": "spawn.assignment",
+   "status": "confirmed",
+   "rule": "Seat s starts on spawn (s + seed % 4) % 4 with hull (1 + spawn) % 4 and turret (3 + 2 spawn) % 8 (S13).",
+   "evidence": "70 of 70 seeded replays and 235 of 235 export-only files.",
+   "tests": [
+    "static.MapGeneration.test_spawn_and_facing_rule",
+    "exports.ExportsWithoutReplays.test_every_map_and_spawn_follows_from_the_seed"
+   ],
+   "text_now": "withdrawn",
+   "text_now_note": "The seat-to-spawn and starting-direction formulas were only in section 13."
+  },
+  {
+   "id": "determinism.replay",
+   "status": "text",
+   "rule": "Equal seed, configuration and actions reproduce the match; engine randomness is the map stream and the supply stream only (S13).",
+   "evidence": "Stated by the text; consistent with every replay being reproduced from seed and actions.",
+   "tests": [
+    "determinism.Determinism.test_equal_seed_and_actions_reproduce_the_match",
+    "determinism.Determinism.test_supply_stream_does_not_depend_on_play"
+   ],
+   "text_now": "partly",
+   "text_now_note": "Still stated: a deterministic state machine (S1), equal seed and configuration give an equal initial state (S2), the two stream names (S5). Gone: 'equal actions, seed and configuration reproduce the simulation'."
+  },
+  {
+   "id": "config.ranges",
+   "status": "text",
+   "rule": "map_size 17 to 25 (odd), max_ticks 300 to 1200, lives 1 to 5 (S2).",
+   "evidence": "Every official match in hand is 21 / 1200 / 3. Other sizes run and keep every invariant, but have no official data.",
+   "tests": [
+    "static.Constants.test_config_ranges_are_enforced",
+    "static.MapGeneration.test_structure_for_every_size",
+    "determinism.Invariants.test_random_play_keeps_every_invariant"
+   ]
+  },
+  {
+   "id": "map.generator",
+   "status": "confirmed",
+   "rule": "Map stream random.Random('tank-v3-map:<seed>:<size>'), four-fold rotation, terrain thresholds, connectivity check with regeneration (S5, S13). The order in which the stream is drawn is recovered from data.",
+   "evidence": "Every official map with a known seed is rebuilt from the seed: 70 replay-backed and 235 export-only files (attempts 0, 1 and 2 all occur).",
+   "tests": [
+    "static.MapGeneration.test_official_maps_with_known_seed",
+    "static.MapGeneration.test_seed_17_first_observation_equals_the_published_sample"
+   ],
+   "text_now": "present"
+  },
+  {
+   "id": "terrain.damage",
+   "status": "confirmed",
+   "rule": "Brick takes 2 hits, mound 1, steel none; water and grass do not stop shells (S3).",
+   "evidence": "1,339 terrain_damaged and 1,367 terrain_destroyed events reproduced.",
+   "tests": [
+    "combat.Shells.test_brick_takes_two_hits_mound_one_and_water_none"
+   ]
+  },
+  {
+   "id": "obs.schema",
+   "status": "confirmed",
+   "rule": "Top-level keys, me and rivals fields, four-decimal coordinates, board, pickups, bombs, capped lists (S6).",
+   "evidence": "18,667 official observations equal field by field; 56,558 more pass the format check.",
+   "tests": [
+    "observation.Schema.test_random_play_observations_satisfy_the_official_schema",
+    "observation.Fields.test_coordinates_have_four_decimals"
+   ]
+  },
+  {
+   "id": "obs.map_resend",
+   "status": "confirmed",
+   "rule": "map is sent on the first call and on the next call after a terrain change (S6).",
+   "evidence": "Part of the 18,667 equal observations.",
+   "tests": [
+    "observation.Fields.test_map_is_sent_first_and_after_any_terrain_change"
+   ]
+  },
+  {
+   "id": "obs.brick_damage_resends_map",
+   "status": "data",
+   "rule": "A brick that is damaged but still a brick also re-sends map.",
+   "evidence": "The alternative breaks the replays (sim_knockouts.json).",
+   "tests": [
+    "observation.Fields.test_map_is_sent_first_and_after_any_terrain_change"
+   ],
+   "variant": "brick_damage_resends_map"
+  },
+  {
+   "id": "obs.rival_cell",
+   "status": "data",
+   "rule": "rivals[].cell of a moving rival is its nearest cell; me.cell is the destination.",
+   "evidence": "The alternative breaks the replays (sim_knockouts.json).",
+   "tests": [
+    "observation.Fields.test_me_cell_is_the_destination_and_rival_cell_the_nearest"
+   ],
+   "variant": "rival_cell"
+  },
+  {
+   "id": "obs.visibility",
+   "status": "confirmed",
+   "rule": "Nearest cell, squared distance at most 64, supercover line blocked by steel, brick and mound; grass and cloak hide beyond Chebyshev distance 1 (S3).",
+   "evidence": "43,612 seat-target cases in every class (open, grass, cloak, revealed, adjacent, with and without line of sight).",
+   "tests": [
+    "observation.Visibility.test_radius_is_squared_distance_sixty_four",
+    "observation.Visibility.test_grass_hides_a_distant_tank_but_not_an_adjacent_one",
+    "observation.Visibility.test_cloak_hides_beyond_adjacent_range_and_still_needs_line_of_sight"
+   ]
+  },
+  {
+   "id": "obs.reveal_after_fire",
+   "status": "data",
+   "rule": "A shot keeps a distant grass tank visible for REVEAL_AFTER_FIRE + 2 observations; the text gives the constant, not the offset.",
+   "evidence": "With +0 or +1 the replays break (sim_knockouts.json).",
+   "tests": [
+    "observation.Visibility.test_firing_reveals_a_grass_tank_for_the_next_six_observations"
+   ],
+   "variant": "reveal_extra"
+  },
+  {
+   "id": "obs.shell_cell",
+   "status": "confirmed",
+   "rule": "A rival shell is listed when its cell is visible. A shell is on a cell centre whenever observations are frozen, so the cell is never in doubt.",
+   "evidence": "Follows from the movement rule (two half-steps of one direction vector per tick); 0 shells off a centre in official frames and in random play. The former variant shell_cell had no effect and was removed.",
+   "tests": [
+    "determinism.Invariants.test_random_play_keeps_every_invariant"
+   ]
+  },
+  {
+   "id": "obs.shell_order",
+   "status": "data",
+   "rule": "Shells are listed by squared distance from the seat's unrounded position in double precision, then by creation order.",
+   "evidence": "131 pairs at exactly equal distance in 68,943 official observations. In 9 the doubles differ in the last places and the official order follows them (distances from the rounded position would give the opposite order in all 9). 37 pairs with equal doubles lie in replay-backed exports and are reproduced in creation order.",
+   "tests": [
+    "observation.Fields.test_shells_at_equal_distance_from_a_moving_tank_follow_double_precision",
+    "observation.Fields.test_equal_distance_shells_are_ordered_by_id",
+    "exports.ShellOrder.test_equal_distance_shells_are_in_the_order_of_the_engine_key"
+   ]
+  },
+  {
+   "id": "obs.shell_cap",
+   "status": "text",
+   "rule": "At most OBS_SHELLS = 12 shells are listed, the nearest first (S6).",
+   "evidence": "No official observation has more than 12 visible shells, so which ones are dropped is not shown by data.",
+   "tests": [
+    "observation.Fields.test_own_shells_always_rival_shells_by_cell_and_at_most_twelve_nearest_first"
+   ]
+  },
+  {
+   "id": "obs.events",
+   "status": "confirmed",
+   "rule": "The latest 12 inbox entries with the tuple formats of S6, delivered once.",
+   "evidence": "Events equal on all 18,667 compared observations.",
+   "tests": [
+    "observation.Fields.test_events_are_delivered_once_and_only_the_latest_twelve"
+   ]
+  },
+  {
+   "id": "queue.slots",
+   "status": "confirmed",
+   "rule": "Per tick one crew command and one hull command; the scan starts at the head; a blocked head holds what is behind it; a rejected command uses its slot (S2, S3).",
+   "evidence": "Replay frames of every seat: 36,570 ticks with a move and 27,928 with a turn outside boost, never two hull commands in one tick; 6,320 crew commands executed while moving.",
+   "tests": [
+    "queue.Slots.test_hull_and_crew_slots_are_independent",
+    "queue.Slots.test_a_blocked_hull_head_holds_back_the_commands_behind_it",
+    "queue.Slots.test_a_rejected_command_still_uses_its_slot",
+    "determinism.SlotCheck.test_one_hull_and_one_crew_command_per_tick"
+   ]
+  },
+  {
+   "id": "queue.boost_free_turn",
+   "status": "confirmed",
+   "rule": "While boost is active the first turn of a tick takes no hull slot (S2).",
+   "evidence": "Frames under boost: 962 ticks with a turn and a move, 559 with two turns, never three hull commands. Taking the slot instead contradicts 1,521 ticks (sim_knockouts.json).",
+   "tests": [
+    "queue.Slots.test_boost_makes_the_first_turn_free",
+    "queue.Slots.test_boost_frees_only_the_first_turn",
+    "determinism.SlotCheck.test_boost_gives_one_free_turn_and_only_while_it_is_active"
+   ],
+   "variant": "boost_free_turn"
+  },
+  {
+   "id": "queue.scan_before_effects",
+   "status": "confirmed",
+   "rule": "Commands are assigned to slots before their effects are attempted: the tick in which boost is activated has no free turn yet (S2).",
+   "evidence": "90 official ticks in which boost starts and a hull command runs: never two hull commands.",
+   "tests": [
+    "determinism.SlotCheck.test_boost_gives_one_free_turn_and_only_while_it_is_active"
+   ]
+  },
+  {
+   "id": "move.timing",
+   "status": "confirmed",
+   "rule": "A move takes 3 ticks, 2 under boost; position start + 0.5 + delta * progress / total; the nearest cell switches when 2 * progress >= total (S3).",
+   "evidence": "Positions of every tank in 77,653 frames.",
+   "tests": [
+    "combat.Movement.test_progress_and_position",
+    "combat.Movement.test_boost_moves_in_two_ticks_and_switches_cell_at_once"
+   ]
+  },
+  {
+   "id": "go.rejections",
+   "status": "confirmed",
+   "rule": "go priority (seat - tick) % 4; blocked_tank for a cell held or entered by a living tank; blocked_terrain for impassable terrain (S2, S3).",
+   "evidence": "362 blocked_tank and 143 blocked_terrain rejections reproduced.",
+   "tests": [
+    "queue.Slots.test_go_priority_rotates_with_the_tick",
+    "combat.Movement.test_go_is_rejected_by_terrain_and_by_a_tank"
+   ]
+  },
+  {
+   "id": "go.out_of_bounds",
+   "status": "unreachable",
+   "rule": "A move off the field is rejected with out_of_bounds (S7).",
+   "evidence": "Cannot occur on an official field: the border is steel and steel is never destroyed, so the move is blocked_terrain. Never seen in official data or random play.",
+   "tests": [
+    "combat.Movement.test_out_of_bounds",
+    "determinism.Invariants.test_random_play_keeps_every_invariant"
+   ]
+  },
+  {
+   "id": "fire.magazine",
+   "status": "confirmed",
+   "rule": "Magazine 4, reload 12 ticks per shell, cooldown 5 (S3).",
+   "evidence": "10,118 shots; solo replay of 235 exports notices a wrong reload, cooldown or move constant.",
+   "tests": [
+    "combat.Shells.test_fire_cooldown_and_reload",
+    "exports.ExportsWithoutReplays.test_solo_replay_notices_a_wrong_constant"
+   ]
+  },
+  {
+   "id": "shell.motion_and_hits",
+   "status": "confirmed",
+   "rule": "Shells at doubled coordinates, two half-steps per tick; a hit when both differences are below HITBOX; an unreflected shell cannot hit its owner (S13).",
+   "evidence": "3,151 hits, 135 own-shell hits after a ricochet, 1,253 hits on moving tanks.",
+   "tests": [
+    "combat.Shells.test_hitbox_is_strict",
+    "combat.Shells.test_a_shell_covers_one_cell_per_tick",
+    "combat.Shells.test_an_unreflected_shell_passes_through_its_owner"
+   ],
+   "text_now": "present"
+  },
+  {
+   "id": "shell.steel",
+   "status": "confirmed",
+   "rule": "Steel stops a straight shell; a diagonal one reflects the blocked axis or both; at most 2 bounces (S3, S13).",
+   "evidence": "2,291 ricochets in every class, 617 bounce-limit removals, 1,336 straight stops.",
+   "tests": [
+    "combat.Shells.test_diagonal_shell_reflects_the_blocked_axis",
+    "combat.Shells.test_third_steel_contact_ends_the_shell"
+   ],
+   "text_now": "partly",
+   "text_now_note": "Still stated in S3. Gone: the front and back cell formulas for terrain contact."
+  },
+  {
+   "id": "shell.mixed_corner",
+   "status": "data",
+   "rule": "A corner of one steel and one destructible cell is a steel contact and the destructible cell is spared.",
+   "evidence": "91 official cases; treating the corner as destructible breaks the replays (sim_knockouts.json).",
+   "tests": [
+    "combat.Shells.test_steel_and_brick_corner_reflects_and_spares_the_brick"
+   ],
+   "variant": "mixed_corner"
+  },
+  {
+   "id": "shell.pierce_at_mixed_corner",
+   "status": "choice",
+   "rule": "A pierce shell at such a corner: implemented like a plain shell (steel contact, charge kept). The alternative lets it through the destructible cell.",
+   "evidence": "Not in the text and not in any official match (coverage key shell.mixed_corner.pierce_shell is 0 over 74 replays).",
+   "tests": [
+    "combat.Skills.test_pierce_shell_at_a_steel_and_brick_corner_is_a_steel_contact_and_keeps_its_charge"
+   ],
+   "variant": "pierce_mixed_corner"
+  },
+  {
+   "id": "shell.clash_same_point",
+   "status": "confirmed",
+   "rule": "Shells of different owners cancel when they are on the same point (S13).",
+   "evidence": "1,300 clashes of two shells and 2 of three.",
+   "tests": [
+    "combat.Shells.test_head_on_shells_cancel",
+    "combat.Shells.test_three_shells_on_one_point_are_one_clash",
+    "combat.Shells.test_shells_of_one_owner_do_not_cancel"
+   ],
+   "text_now": "present"
+  },
+  {
+   "id": "shell.clash_swapped",
+   "status": "unreachable",
+   "rule": "Shells of different owners cancel when they swap positions (S13).",
+   "evidence": "Cannot occur: every shell starts on a cell centre and moves one half-cell per half-step, so all shells share coordinate parity and two that approach each other meet on one point. Implemented as written; 0 cases in official data and random play.",
+   "tests": [
+    "combat.Shells.test_shells_that_swap_positions_cancel",
+    "determinism.Invariants.test_random_play_keeps_every_invariant"
+   ],
+   "text_now": "present"
+  },
+  {
+   "id": "fire.reject_first",
+   "status": "data",
+   "rule": "no_ammo is reported before fire_cooldown when both apply.",
+   "evidence": "1 official case; the other order breaks it (sim_knockouts.json).",
+   "tests": [
+    "combat.Shells.test_no_ammo"
+   ],
+   "variant": "fire_reject_first"
+  },
+  {
+   "id": "fire.cooldown_while_dead",
+   "status": "data",
+   "rule": "The fire cooldown keeps counting down while the tank is dead.",
+   "evidence": "The alternative breaks the replays (sim_knockouts.json).",
+   "tests": [
+    "lifecycle.DeathAndRespawn.test_cooldowns_keep_running_while_dead"
+   ],
+   "variant": "fire_cd_runs_while_dead"
+  },
+  {
+   "id": "shell.pierce",
+   "status": "confirmed",
+   "rule": "Pierce: 2 damage, one penetration at the first destructible contact, both cells at a corner (S4).",
+   "evidence": "93 pierce shells, 32 front and 2 corner penetrations.",
+   "tests": [
+    "combat.Skills.test_pierce_shell_does_two_damage_and_passes_one_brick",
+    "combat.Skills.test_pierce_passes_only_one_destructible_contact"
+   ]
+  },
+  {
+   "id": "skills.table",
+   "status": "confirmed",
+   "rule": "Five skills with the cooldowns and durations of S4; the first packet chooses; unknown or missing selects shield.",
+   "evidence": "1,489 skill uses: shield 1,083, boost 176, cloak 106, pierce 94, repair 30.",
+   "tests": [
+    "static.Constants.test_skill_table",
+    "combat.Skills.test_timers_lose_one_on_the_activation_tick",
+    "queue.PacketHandling.test_default_and_unknown_loadout_select_shield_and_are_recorded_as_not_accepted"
+   ]
+  },
+  {
+   "id": "skills.before_crew",
+   "status": "text",
+   "rule": "All skills resolve before any seat's crew command (S2).",
+   "evidence": "Stated by the text; no official case isolates it.",
+   "tests": [
+    "lifecycle.Damage.test_skills_of_every_seat_resolve_before_any_crew_command"
+   ]
+  },
+  {
+   "id": "shield.absorb",
+   "status": "confirmed",
+   "rule": "Shield absorbs min(total damage, shield points); the rest reaches the hull (S4).",
+   "evidence": "742 absorbed hits, 6 overflows.",
+   "tests": [
+    "lifecycle.Damage.test_shield_absorbs_two_points_then_ends",
+    "lifecycle.Damage.test_shield_overflow_reaches_the_hull"
+   ]
+  },
+  {
+   "id": "shield.spent_ends",
+   "status": "data",
+   "rule": "A shield whose points are spent ends at once.",
+   "evidence": "Keeping the timer breaks the replays (sim_knockouts.json).",
+   "tests": [
+    "lifecycle.Damage.test_shield_absorbs_two_points_then_ends"
+   ],
+   "variant": "spent_shield_ends"
+  },
+  {
+   "id": "cloak.fire_ends",
+   "status": "confirmed",
+   "rule": "Firing ends cloak (S4).",
+   "evidence": "46 official cases.",
+   "tests": [
+    "combat.Skills.test_firing_ends_cloak"
+   ]
+  },
+  {
+   "id": "bomb.placement_and_blast",
+   "status": "confirmed",
+   "rule": "Placed on the start cell even while moving; fuse 20 counted from the placement tick; cross of range 2; steel stops a ray, brick or mound takes one damage and stops it; blasts of one tick use one terrain snapshot; damage 2, also to the owner (S3, S13).",
+   "evidence": "125 bombs (96 placed while moving), 198 stopped rays, 7 ticks with several blasts, 15 owner hits.",
+   "tests": [
+    "combat.Bombs.test_bomb_lies_on_the_start_cell_of_a_moving_tank",
+    "combat.Bombs.test_fuse_counts_the_placement_tick",
+    "combat.Bombs.test_blast_shape_steel_and_brick",
+    "combat.Bombs.test_blasts_of_one_tick_use_one_terrain_snapshot"
+   ],
+   "text_now": "partly",
+   "text_now_note": "Still stated in S3. Gone: 'decrement the fuse on the placement tick too'."
+  },
+  {
+   "id": "bomb.moving_tank_cells",
+   "status": "confirmed",
+   "rule": "A moving tank is tested on its start cell and on its destination cell (S13).",
+   "evidence": "All three cases occur: both cells 7, destination only 10, start only 8. The start-only case was absent from the replays the engine was built on and appears in the held-out ones.",
+   "tests": [
+    "combat.Bombs.test_blast_tests_start_and_destination_of_a_moving_tank"
+   ],
+   "text_now": "withdrawn",
+   "text_now_note": "The start-and-destination test was only in section 13."
+  },
+  {
+   "id": "bomb.active_rejection",
+   "status": "confirmed",
+   "rule": "A second bomb while one is armed is rejected with bomb_active (S7).",
+   "evidence": "3 official cases.",
+   "tests": [
+    "combat.Bombs.test_one_bomb_per_seat_and_cooldown_after_the_blast"
+   ]
+  },
+  {
+   "id": "bomb.cooldown_rejection",
+   "status": "text",
+   "rule": "A bomb during the cooldown after a blast is rejected with bomb_cooldown (S7).",
+   "evidence": "Never occurs in official data.",
+   "tests": [
+    "combat.Bombs.test_one_bomb_per_seat_and_cooldown_after_the_blast"
+   ]
+  },
+  {
+   "id": "supply.schedule",
+   "status": "confirmed",
+   "rule": "A star every 50 ticks on one of five sites when none is on the field; crates every 150 ticks as a four-fold orbit on ground (S3, S5).",
+   "evidence": "1,151 stars and 242 crate groups placed where the official engine placed them, in 70 seeded matches.",
+   "tests": [
+    "lifecycle.Supplies.test_star_appears_on_tick_fifty_on_a_star_site_and_only_one_at_a_time",
+    "lifecycle.Supplies.test_crates_come_in_one_orbit_ammo_first_then_repair_up_to_the_cap"
+   ]
+  },
+  {
+   "id": "supply.stream_use",
+   "status": "data",
+   "rule": "Stream random.Random('tank-v3:<seed>') (text); star = choice(eligible) in the order centre, north, east, south, west; crates = two randint(1, c-1) draws, redrawn until the orbit is eligible (recovered).",
+   "evidence": "Every star and crate placement of 70 seeded matches.",
+   "tests": [
+    "determinism.OfficialCorpus.test_every_tick_and_every_observation_matches",
+    "determinism.OfficialHeldOut.test_every_tick_and_every_observation_matches"
+   ]
+  },
+  {
+   "id": "supply.crate_cap",
+   "status": "data",
+   "rule": "A crate group is skipped when more than 4 crates are on the field.",
+   "evidence": "Applying the cap of 8 before the group instead breaks the replays (sim_knockouts.json).",
+   "tests": [
+    "lifecycle.Supplies.test_crates_come_in_one_orbit_ammo_first_then_repair_up_to_the_cap"
+   ],
+   "variant": "crate_cap"
+  },
+  {
+   "id": "supply.crate_tries",
+   "status": "choice",
+   "rule": "Redraws before a crate group is given up: 64. The official limit is not published.",
+   "evidence": "242 official groups needed 1 to 7 draws (134, 58, 26, 13, 7, 3, 1), so the limit is at least 7; 64 and 7 give the same replays.",
+   "tests": [
+    "lifecycle.Supplies.test_the_crate_redraw_limit_is_a_variant"
+   ],
+   "variant": "crate_tries"
+  },
+  {
+   "id": "pickup.stationary",
+   "status": "confirmed",
+   "rule": "Only a stationary tank collects; ammo refills and clears reload; repair +1 HP; star +1 (S3).",
+   "evidence": "1,761 pickups; letting a moving tank collect breaks the replays (sim_knockouts.json).",
+   "tests": [
+    "lifecycle.Supplies.test_pickup_effects"
+   ],
+   "variant": "pickup_needs_stationary"
+  },
+  {
+   "id": "pickup.after_deaths",
+   "status": "text",
+   "rule": "Deaths resolve before pickups (S13).",
+   "evidence": "Stated by the text; no official case isolates it.",
+   "tests": [
+    "lifecycle.Supplies.test_a_tank_killed_on_arrival_does_not_collect"
+   ],
+   "text_now": "present"
+  },
+  {
+   "id": "damage.resolution",
+   "status": "confirmed",
+   "rule": "Damage of a tick is summed before deaths; spawn guard absorbs all; every non-self attacker of the lethal tick gets kill credit; the named killer is by damage, then seat (S13).",
+   "evidence": "653 kills, 24 ticks with several hits on one tank, 26 guard absorptions, 11 kills credited to two seats.",
+   "tests": [
+    "lifecycle.Damage.test_every_attacker_of_the_lethal_tick_gets_a_kill",
+    "lifecycle.Damage.test_named_killer_is_the_highest_damage",
+    "lifecycle.Damage.test_spawn_guard_absorbs_everything"
+   ],
+   "text_now": "present"
+  },
+  {
+   "id": "death.cell",
+   "status": "data",
+   "rule": "A tank killed while moving is left on its nearest cell.",
+   "evidence": "Leaving it on the start cell breaks the replays (sim_knockouts.json).",
+   "tests": [
+    "lifecycle.DeathAndRespawn.test_death_clears_queue_effects_and_movement"
+   ],
+   "variant": "death_cell"
+  },
+  {
+   "id": "respawn.timing",
+   "status": "confirmed",
+   "rule": "Respawn after 30 ticks with HP and ammunition restored and a 20-tick guard; skill and bomb cooldowns continue (S3).",
+   "evidence": "492 respawns in replays, 516 in exports.",
+   "tests": [
+    "lifecycle.DeathAndRespawn.test_respawn_after_thirty_ticks_restores_the_tank_with_spawn_guard",
+    "lifecycle.DeathAndRespawn.test_a_dead_seat_is_not_called_and_is_called_the_tick_after_respawn"
+   ]
+  },
+  {
+   "id": "respawn.search_order",
+   "status": "confirmed",
+   "rule": "Respawn cell: breadth-first from the spawn, each layer sorted by (x, y), first passable unoccupied cell (S13).",
+   "evidence": "One official respawn of 516 is away from the spawn cell (job 3e8cea45, 2026-10-15): spawn (2, 2) occupied, all four neighbours free, respawn on (1, 2). Sorting by (y, x) or keeping the order of discovery gives (2, 1). One case.",
+   "tests": [
+    "lifecycle.DeathAndRespawn.test_the_official_respawn_beside_an_occupied_spawn",
+    "exports.Respawns.test_every_recorded_respawn_is_where_the_search_puts_it"
+   ],
+   "variant": "respawn_order",
+   "text_now": "present"
+  },
+  {
+   "id": "respawn.search_terrain",
+   "status": "text",
+   "rule": "The search passes through non-steel terrain and waits when no cell is free (S13).",
+   "evidence": "No official respawn needed more than the first layer.",
+   "tests": [
+    "lifecycle.DeathAndRespawn.test_respawn_search_crosses_water_and_brick_but_not_steel",
+    "lifecycle.DeathAndRespawn.test_respawn_waits_when_no_cell_is_free"
+   ],
+   "text_now": "partly",
+   "text_now_note": "Still stated in S3: waits longer if no cell is available. Gone: 'may traverse non-steel terrain'."
+  },
+  {
+   "id": "score.points_and_end",
+   "status": "confirmed",
+   "rule": "Points 3 kills + 2 stars + 2 lives; the match ends at max_ticks or when one seat is left (S10).",
+   "evidence": "Result equal on 74 of 74 replays.",
+   "tests": [
+    "lifecycle.EndAndRanking.test_points",
+    "lifecycle.EndAndRanking.test_last_standing",
+    "lifecycle.EndAndRanking.test_time_limit"
+   ]
+  },
+  {
+   "id": "result.ranks",
+   "status": "confirmed",
+   "rule": "Ranks by points, lives, living HP, damage dealt, elimination tick; identical keys share a rank (S10). placement is the settlement view of S9 in which every seat that left ties for last.",
+   "evidence": "ranks equal on 74 of 74 replays. placement is from the text only: no official replay has a seat that left.",
+   "tests": [
+    "lifecycle.EndAndRanking.test_rank_keys_in_order",
+    "determinism.Runner.test_all_seats_leaving_voids_the_match"
+   ]
+  },
+  {
+   "id": "result.winner_on_shared_first",
+   "status": "choice",
+   "rule": "winner is the lowest seat among those that share rank 0.",
+   "evidence": "Not published; no official match has a shared first rank. Nothing in v10 reads winner: evaluation splits a shared first place equally (S10).",
+   "tests": [
+    "lifecycle.EndAndRanking.test_a_shared_first_rank_names_the_lowest_seat_as_winner"
+   ]
+  },
+  {
+   "id": "packet.schema",
+   "status": "confirmed",
+   "rule": "Packet schema of S7; a malformed packet is a fault that installs an empty queue and is not a forfeit; loadout only on the first call.",
+   "evidence": "1,273 rejections with their reasons reproduced; the parser agrees with the published action schema.",
+   "tests": [
+    "static.Packets.test_parser_agrees_with_the_official_action_schema",
+    "queue.PacketHandling.test_a_fault_empties_the_queue_drops_speech_and_loadout_and_is_not_a_forfeit"
+   ]
+  },
+  {
+   "id": "fault.exception_latches",
+   "status": "data",
+   "rule": "A strategy exception latches the seat: it stays on the field and every later call is a fault.",
+   "evidence": "7,754 fault events of the replays reproduced.",
+   "tests": [
+    "determinism.Runner.test_an_exception_latches_the_seat_and_every_later_call_is_a_fault"
+   ]
+  },
+  {
+   "id": "budget.limits",
+   "status": "text",
+   "rule": "Initialisation 2.0 s, 0.2 s per call, 10 s per seat, 4 MiB source (S9); the runner latches a seat on these limits when it is given a budget.",
+   "evidence": "Limits are text; how platform CPU time relates to local time is external (platform.cpu_factor).",
+   "tests": [
+    "determinism.Runner.test_time_budget"
+   ]
+  },
+  {
+   "id": "host.strategy_files",
+   "status": "confirmed",
+   "rule": "A strategy file given the recorded observations returns the recorded packets, under Node (the training host) and QuickJS.",
+   "evidence": "230 official exports name a source hash that is a file of this repository (v5, v6, v7, sc1): 54,237 of 54,237 packets equal under both engines.",
+   "tests": [
+    "exports.StrategyFiles.test_the_file_an_export_names_returns_the_recorded_packets",
+    "determinism.JavaScriptHost.test_sample_strategies_play_a_whole_match_without_faults_and_reproducibly"
+   ]
+  },
+  {
+   "id": "platform.engine_revision",
+   "status": "external",
+   "rule": "Which revision of the official engine is live.",
+   "evidence": "Not published. Every replay from 2026-10-14 to 2026-11-09 carries simulation_version rsi-tank-3.0 and rules_version rsi-tank-3.1; a silent change after 2026-11-09 would not be visible here.",
+   "tests": []
+  },
+  {
+   "id": "platform.cpu_factor",
+   "status": "external",
+   "rule": "Platform CPU time per call relative to local QuickJS time.",
+   "evidence": "Not published and not measured for v10; needs a TEST-slot timing probe, which is not approved.",
+   "tests": []
+  },
+  {
+   "id": "platform.math_random",
+   "status": "external",
+   "rule": "The per-seat Math.random stream of the platform.",
+   "evidence": "Not published. The host seeds each context from the seed it is given; a strategy that draws random numbers cannot be compared with the platform draw by draw.",
+   "tests": []
+  },
+  {
+   "id": "docs.section11_outcomes",
+   "status": "external",
+   "rule": "The outcomes printed for the examples of S11.",
+   "evidence": "The official local opponents are not published, so the examples cannot be re-played.",
+   "tests": []
+  }
+ ]
+}

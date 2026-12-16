@@ -1,0 +1,182 @@
+{
+ "defaults": {
+  "boost_free_turn": true,
+  "brick_damage_resends_map": true,
+  "crate_cap": "after",
+  "crate_tries": 64,
+  "death_cell": "nearest",
+  "fire_cd_runs_while_dead": true,
+  "fire_reject_first": "no_ammo",
+  "mixed_corner": "steel",
+  "pickup_needs_stationary": true,
+  "pierce_mixed_corner": "steel",
+  "respawn_order": "xy",
+  "reveal_extra": 2,
+  "rival_cell": "nearest",
+  "spent_shield_ends": true
+ },
+ "exports": 70,
+ "not_distinguished": [
+  "crate_tries=7",
+  "pierce_mixed_corner=destructible"
+ ],
+ "obs_rows": 18667,
+ "replays": 74,
+ "runs": {
+  "boost_free_turn=False": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 70,
+   "exports_obs_exact": 70,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 74,
+   "replays_state_exact": 55,
+   "ticks_diff": 1470
+  },
+  "brick_damage_resends_map=False": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 70,
+   "exports_obs_exact": 0,
+   "obs_rows_diff": 900,
+   "replays_result_exact": 74,
+   "replays_state_exact": 74,
+   "ticks_diff": 0
+  },
+  "crate_cap=before": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 56,
+   "exports_obs_exact": 16,
+   "obs_rows_diff": 8047,
+   "replays_result_exact": 18,
+   "replays_state_exact": 13,
+   "ticks_diff": 33842
+  },
+  "crate_tries=7": {
+   "distinguished_by_corpus": false,
+   "export_call_ticks_exact": 70,
+   "exports_obs_exact": 70,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 74,
+   "replays_state_exact": 74,
+   "ticks_diff": 0
+  },
+  "death_cell=start": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 70,
+   "exports_obs_exact": 70,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 74,
+   "replays_state_exact": 24,
+   "ticks_diff": 8683
+  },
+  "default": {
+   "export_call_ticks_exact": 70,
+   "exports_obs_exact": 70,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 74,
+   "replays_state_exact": 74,
+   "ticks_diff": 0
+  },
+  "fire_cd_runs_while_dead=False": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 70,
+   "exports_obs_exact": 70,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 74,
+   "replays_state_exact": 5,
+   "ticks_diff": 17436
+  },
+  "fire_reject_first=fire_cooldown": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 70,
+   "exports_obs_exact": 70,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 74,
+   "replays_state_exact": 73,
+   "ticks_diff": 1
+  },
+  "mixed_corner=destructible": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 61,
+   "exports_obs_exact": 49,
+   "obs_rows_diff": 1739,
+   "replays_result_exact": 58,
+   "replays_state_exact": 48,
+   "ticks_diff": 8426
+  },
+  "pickup_needs_stationary=False": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 70,
+   "exports_obs_exact": 3,
+   "obs_rows_diff": 1442,
+   "replays_result_exact": 68,
+   "replays_state_exact": 0,
+   "ticks_diff": 9031
+  },
+  "pierce_mixed_corner=destructible": {
+   "distinguished_by_corpus": false,
+   "export_call_ticks_exact": 70,
+   "exports_obs_exact": 70,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 74,
+   "replays_state_exact": 74,
+   "ticks_diff": 0
+  },
+  "respawn_order=insertion": {
+   "distinguished_by_corpus": false,
+   "distinguished_by_exports": true,
+   "export_call_ticks_exact": 70,
+   "exports_obs_exact": 70,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 74,
+   "replays_state_exact": 74,
+   "ticks_diff": 0
+  },
+  "respawn_order=yx": {
+   "distinguished_by_corpus": false,
+   "distinguished_by_exports": true,
+   "export_call_ticks_exact": 70,
+   "exports_obs_exact": 70,
+   "obs_rows_diff": 0,
+   "replays_result_exact": 74,
+   "replays_state_exact": 74,
+   "ticks_diff": 0
+  },
+  "reveal_extra=0": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 70,
+   "exports_obs_exact": 30,
+   "obs_rows_diff": 147,
+   "replays_result_exact": 74,
+   "replays_state_exact": 4,
+   "ticks_diff": 1630
+  },
+  "reveal_extra=1": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 70,
+   "exports_obs_exact": 40,
+   "obs_rows_diff": 76,
+   "replays_result_exact": 74,
+   "replays_state_exact": 4,
+   "ticks_diff": 798
+  },
+  "rival_cell=destination": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 70,
+   "exports_obs_exact": 5,
+   "obs_rows_diff": 1854,
+   "replays_result_exact": 74,
+   "replays_state_exact": 74,
+   "ticks_diff": 0
+  },
+  "spent_shield_ends=False": {
+   "distinguished_by_corpus": true,
+   "export_call_ticks_exact": 70,
+   "exports_obs_exact": 24,
+   "obs_rows_diff": 483,
+   "replays_result_exact": 74,
+   "replays_state_exact": 11,
+   "ticks_diff": 2742
+  }
+ },
+ "ticks": 77653
+}

@@ -1,0 +1,71 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "/docs/schema/poker.action.schema.json",
+ "title": "Multiplayer Texas Hold’em recommended action",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "type"
+ ],
+ "description": "Closed recommended output. Runtime normalization accepts some other objects; shape validity does not establish turn legality.",
+ "properties": {
+  "type": {
+   "type": "string",
+   "enum": [
+    "fold",
+    "check",
+    "call",
+    "bet",
+    "raise",
+    "allin",
+    "all_in"
+   ],
+   "maxLength": 6
+  },
+  "to": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 10000
+  },
+  "amount": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 10000
+  },
+  "say": {
+   "type": "string",
+   "maxLength": 60
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "enum": [
+       "bet",
+       "raise"
+      ]
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "anyOf": [
+     {
+      "required": [
+       "to"
+      ]
+     },
+     {
+      "required": [
+       "amount"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

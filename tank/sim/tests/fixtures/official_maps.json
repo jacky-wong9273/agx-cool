@@ -1,0 +1,156 @@
+{
+ "maps": {
+  "1129378948": {
+   "attempt": 0,
+   "job": "717d3b7e-f5be-4a85-8de7-10b69d340650",
+   "sha256": "fe61a9fd4c1bb7301f59fafbac3e7f6de4557fd58f9b25224008055f27bc49f4"
+  },
+  "1147532060": {
+   "attempt": 0,
+   "job": "0e07003c-bc48-46ff-b25c-1b53ce2e9e17",
+   "sha256": "23a40a8c2d4cda12b6701b6f0b72beffa3355b8b780930158e02e89683f711e6"
+  },
+  "1257893444": {
+   "attempt": 0,
+   "job": "3be57eab-2a5c-4afc-92ac-688806515496",
+   "sha256": "180b9ee18061d521cdcc20616bff49a104fcd9b2d659974a58cc3d10bc8d2a3c"
+  },
+  "1276053146": {
+   "attempt": 2,
+   "job": "8868342e-03f5-4dd5-b7ab-3b3a19002f5f",
+   "sha256": "879ee33286a24caf2db6247384f6ebff12d11965c8d8d6afbce90d8e4cc00330"
+  },
+  "1307760231": {
+   "attempt": 0,
+   "job": "2784130e-45ef-4ec9-9fec-524657f788b9",
+   "sha256": "b2860c00c801d1c6acff4195a8650fdd42b63d1020f4070eccac786aa6a42747"
+  },
+  "1327158901": {
+   "attempt": 0,
+   "job": "4a4df395-b1ac-4e8e-99e6-aa9901a87ff5",
+   "sha256": "1c53ee73a47b0b422cc8a73257269d9ae1b1d44437d054c86be148ed1ab6c563"
+  },
+  "1336744380": {
+   "attempt": 0,
+   "job": "a77f407c-dc03-4c59-aeb7-d1c7173c8fb5",
+   "sha256": "6e72137de9c20d68be947741a630e9eaf1db6462cac1f3d3bfcd1511d70b9b67"
+  },
+  "1349054562": {
+   "attempt": 0,
+   "job": "fd24a8d6-dbef-494f-9d40-0a03fba76233",
+   "sha256": "f3c23402697077ebd88893367799c947113d0c979ee73bf17733473c876fcedc"
+  },
+  "1394575545": {
+   "attempt": 2,
+   "job": "209569d1-34b8-42e8-9df6-da7caa32d263",
+   "sha256": "94f1b257b74f3ecfd4d0bb22e267cb18c3e42c3dd6282185cbb31c28edc03fd3"
+  },
+  "1428725694": {
+   "attempt": 0,
+   "job": "cf343b16-a1af-4d1f-84e6-816b1f0ebe44",
+   "sha256": "6d442934eb2146152a8124d991b19b83d92e84564bfad24ae8bc9229d5a349e3"
+  },
+  "1433925419": {
+   "attempt": 0,
+   "job": "042440ae-ecd1-4c9b-adc9-ac8b9b91a619",
+   "sha256": "5f8d27db1cc81de73979b0e4b095e94c2fb35cff25f33d1631983349ebffaed6"
+  },
+  "1460719376": {
+   "attempt": 0,
+   "job": "39d7b97d-ad60-45b7-8786-60ae7abbe472",
+   "sha256": "ece8d87d32c85f84bf791d4d7f1f810e9cef8bcedf9faf6522a5ed0711b41c63"
+  },
+  "1533793519": {
+   "attempt": 0,
+   "job": "18bea66a-c587-430a-9dcf-4285c2d08ca8",
+   "sha256": "10056a052f5ca5e114d4e07863b009220babf5376e1eebdbfe2d1918beca1fd4"
+  },
+  "1537914621": {
+   "attempt": 1,
+   "job": "48736ec6-d16d-46e0-b4ee-2bb9de770fc7",
+   "sha256": "6f5479da2864988525f2da5d7b7bf317f6d05f9c95f1e73f11db671066d26d86"
+  },
+  "1539286807": {
+   "attempt": 0,
+   "job": "36426aff-60df-4df6-ad58-34f5728bcbb2",
+   "sha256": "b1105ba0dfcd7a2f03e7dbc70f9e61c578bf987ee1e324f3d6a653529e5a0c47"
+  },
+  "1592458990": {
+   "attempt": 0,
+   "job": "d920d974-d46b-48d2-9af4-d77bf56a8446",
+   "sha256": "93adc0ed884d78deaad01e2409f61bf809190b0bcccc3d4f2b3948fc14d97ec5"
+  },
+  "1694286693": {
+   "attempt": 0,
+   "job": "ba36dda1-7757-4d21-9171-c2c2ecad15d0",
+   "sha256": "df27c7de512d98cd7e47d269de085109ce01fbf0619a0fd349e397b1357570a4"
+  },
+  "1751448099": {
+   "attempt": 0,
+   "job": "5f5aaa58-251d-4217-a66b-1b427ba0d98a",
+   "sha256": "1d4256b667a56fac0d21e9516dea9297e1d1ff6696ed52821e50bb8dcb59a9cc"
+  },
+  "1755284913": {
+   "attempt": 0,
+   "job": "c0541ec1-d973-491c-aeb6-816bdbbee33f",
+   "sha256": "878421244d7edd113025f7c7e08e5c4fec14d4ba5be65f8ff0a40aec745c254c"
+  },
+  "1755425532": {
+   "attempt": 0,
+   "job": "bea6ef79-c69e-43e6-b9cb-264ef68dce44",
+   "sha256": "93bb4a848b1c36eee5011e4f2c8c0cd96f71526f482258efed21a6bc5ed464df"
+  },
+  "1761487800": {
+   "attempt": 0,
+   "job": "bec45a47-f0a7-476c-942e-e0ae99f41058",
+   "sha256": "a3a811a0dcf1d270f22a7657e62c75ebbe0d89bd8a031b663a749e9257b0df8f"
+  },
+  "1789128464": {
+   "attempt": 0,
+   "job": "22c12050-71bc-4cfc-9ea5-333ff82f3f1d",
+   "sha256": "b1c72342c18cb7456f88600a3f3d1fc1994c732c7c0db6388c43d5a3a6e2e4b8"
+  },
+  "1822971951": {
+   "attempt": 0,
+   "job": "bcdad33e-eab9-4350-9777-c0e66d823ef0",
+   "sha256": "f909c23acedffc86f8b725c7eb99d9243a603f6512ac17ca3faabcd4b49f5499"
+  },
+  "1830797854": {
+   "attempt": 0,
+   "job": "6ce239f9-9ec9-4053-adc1-8a38fd8ead12",
+   "sha256": "f8eaa87ae54d9da636ffb8639307bb41d345d86716f43437cc837fa8b361a350"
+  },
+  "1902637274": {
+   "attempt": 0,
+   "job": "33104186-3dea-46fa-a511-72b84ab7a9ca",
+   "sha256": "a51122a9f95cf6c47337ea0219d6108af5b3a9ddf6d1af9f7070c555344dc30a"
+  },
+  "2074669706": {
+   "attempt": 0,
+   "job": "9ab2d5d3-d479-4769-a6a2-877ed71d0400",
+   "sha256": "a4b663635fa6ef2b380355549c9b1e19753a743979e18a81712f6080a9290706"
+  },
+  "2113739164": {
+   "attempt": 0,
+   "job": "a5b6b5fa-5a3b-4351-b841-584e20572773",
+   "sha256": "7261dd84ca4728f79ded2fc88d89a03e24eb11d399ad21b5bfe277804cecd81c"
+  },
+  "2128365565": {
+   "attempt": 0,
+   "job": "60d05e1f-c68b-4d2e-81bd-cf30f0c7d178",
+   "sha256": "9f81c67ac107f6ec9c853e33120b0ab546f588bac024f679f9e27af8023a0593"
+  },
+  "2133613424": {
+   "attempt": 1,
+   "job": "5d2a1148-bfa4-4240-a10c-fb66837517bd",
+   "sha256": "6899d6ec783817c37c379317d73c86c91422e19a863bfa0dabd25e1b3cf4f062"
+  },
+  "2142606902": {
+   "attempt": 0,
+   "job": "a981601b-875f-45ca-844b-14347a36561d",
+   "sha256": "b6cfadd91f3a39511f3e235fc3f321e02ec51c30a36e475372003f53f0023890"
+  }
+ },
+ "source": "public replays of 2026-10-16 (cursor/tank-v8-4-sim-parity-467b@646242d, docs/tank/traces/platform) and policy-input exports of 2026-11-06 (docs/tank/traces/v10_design_2026-11-13/official_maps.json)",
+ "what": "sha256 of '\\n'.join(map rows) for official matches whose seed is known; attempt = 0-based generation attempt that passed the connectivity test"
+}

@@ -1,0 +1,1484 @@
+{
+ "coverage": {
+  "bomb.hits_moving_tank.both_cells": 5,
+  "bomb.hits_moving_tank.destination_only": 3,
+  "bomb.hits_owner": 6,
+  "bomb.hits_rival": 16,
+  "bomb.placed": 60,
+  "bomb.placed_while_moving": 55,
+  "bomb.ray_stopped_by_brick": 61,
+  "bomb.ray_stopped_by_mound": 13,
+  "bomb.ray_stopped_by_steel": 25,
+  "bomb.several_blasts_same_tick": 7,
+  "crate.draws.1": 41,
+  "crate.draws.2": 23,
+  "crate.draws.3": 9,
+  "crate.draws.4": 7,
+  "crate.draws.5": 2,
+  "crate.draws.6": 2,
+  "crate.placed.with_0_on_field": 31,
+  "crate.placed.with_1_on_field": 1,
+  "crate.placed.with_2_on_field": 11,
+  "crate.placed.with_3_on_field": 18,
+  "crate.placed.with_4_on_field": 46,
+  "crate.skipped.with_5_on_field": 24,
+  "crate.skipped.with_6_on_field": 22,
+  "crate.skipped.with_7_on_field": 22,
+  "crate.skipped.with_8_on_field": 28,
+  "event.blocked": 2117,
+  "event.bomb_placed": 115,
+  "event.clash": 481,
+  "event.eliminated": 71,
+  "event.explosion": 115,
+  "event.fault": 2667,
+  "event.hit": 1288,
+  "event.kill": 279,
+  "event.loadout": 120,
+  "event.pickup": 711,
+  "event.rejected": 498,
+  "event.respawn": 208,
+  "event.ricochet": 870,
+  "event.shield_block": 294,
+  "event.shot": 4356,
+  "event.skill": 608,
+  "event.speech": 699,
+  "event.terrain_damaged": 575,
+  "event.terrain_destroyed": 661,
+  "fire.ends_cloak": 26,
+  "fire.no_ammo_and_cooldown_together": 1,
+  "fire.pierce_shell": 47,
+  "fire.while_moving": 3026,
+  "go.boosted": 1308,
+  "hit.absorbed_by_shield": 281,
+  "hit.absorbed_by_spawn_guard": 11,
+  "hit.own_shell_after_ricochet": 57,
+  "hit.several_on_one_tank_same_tick": 8,
+  "hit.shell_on_moving_tank": 528,
+  "hit.shield_overflow": 2,
+  "hit.spawn_guard_with_shield_up": 3,
+  "kill.credited_to_0": 12,
+  "kill.credited_to_1": 264,
+  "kill.credited_to_2": 3,
+  "kill.while_moving": 113,
+  "pickup.ammo": 94,
+  "pickup.ammo_at_full": 47,
+  "pickup.repair": 147,
+  "pickup.repair_at_full_hp": 16,
+  "pickup.star": 470,
+  "queue.crew_command_while_moving": 2937,
+  "rejected.bomb.bomb_active": 3,
+  "rejected.fire.fire_cooldown": 286,
+  "rejected.fire.no_ammo": 1,
+  "rejected.go.blocked_tank": 157,
+  "rejected.go.blocked_terrain": 19,
+  "rejected.skill.skill_cooldown": 32,
+  "respawn.at_spawn": 208,
+  "shell.bounce_limit": 228,
+  "shell.clash.same_point.2": 479,
+  "shell.clash.same_point.3": 2,
+  "shell.mixed_corner.bs": 13,
+  "shell.mixed_corner.ms": 5,
+  "shell.mixed_corner.sb": 20,
+  "shell.mixed_corner.sm": 3,
+  "shell.pierce_through.corner": 1,
+  "shell.pierce_through.front": 16,
+  "shell.ricochet.both.sides_open": 150,
+  "shell.ricochet.both.sides_solid": 170,
+  "shell.ricochet.x": 302,
+  "shell.ricochet.y": 248,
+  "shell.stopped_by_destructible.corner": 51,
+  "shell.stopped_by_destructible.front": 1046,
+  "shell.stopped_by_steel.straight": 792,
+  "skill.boost": 92,
+  "skill.cloak": 44,
+  "skill.pierce": 48,
+  "skill.repair": 6,
+  "skill.shield": 418,
+  "star.eligible_sites.2": 2,
+  "star.eligible_sites.3": 20,
+  "star.eligible_sites.4": 168,
+  "star.eligible_sites.5": 303,
+  "visibility.cloak.adjacent.los": 10,
+  "visibility.cloak.adjacent.no_los": 1,
+  "visibility.cloak.distant.los": 41,
+  "visibility.cloak.distant.no_los": 11,
+  "visibility.grass.adjacent.los": 14,
+  "visibility.grass.adjacent.no_los": 2,
+  "visibility.grass.distant.concealed.los": 305,
+  "visibility.grass.distant.concealed.no_los": 347,
+  "visibility.grass.distant.revealed.los": 169,
+  "visibility.grass.distant.revealed.no_los": 90,
+  "visibility.open.los": 2724,
+  "visibility.open.no_los": 1758,
+  "visibility.out_of_range": 7749
+ },
+ "files_sha256": {
+  "main_18bea66a-c587-430a-9dcf-4285c2d08ca8_replay.json.gz": "31d43dadf767c1c1bf491f3ed64f72738e5e5c855fd38caa21bdb919b05a6029",
+  "main_18bea66a-c587-430a-9dcf-4285c2d08ca8_training.jsonl.gz": "3853ab5c1f1311fcbe8f64e20e72563e3cc1b0dcc355328d48a89e6f5b989b53",
+  "main_2784130e-45ef-4ec9-9fec-524657f788b9_replay.json.gz": "a6b55a6e796b3f837d1a3f9e187ac81cdd52b6aa9e06b77b73d2f8f4a61bb79c",
+  "main_2784130e-45ef-4ec9-9fec-524657f788b9_training.jsonl.gz": "26607e4473cef315ee4a568273aca4575285b4d8e8805b1b87fdb04dd2dbe42e",
+  "main_33104186-3dea-46fa-a511-72b84ab7a9ca_replay.json.gz": "4ea5a4c0c14a2832b995fa7cfa77e0856cc2512eca27441027268114a347815c",
+  "main_33104186-3dea-46fa-a511-72b84ab7a9ca_training.jsonl.gz": "5f2f5651b5471987087329d6eeefc3a6622884696cf96b973db2248ce0c352e9",
+  "main_336d0bba-70c5-4ba3-8843-059787e29a62_replay.json.gz": "d34fbf58f080e3cbcd5e9dc419761708eefb2be6b8fe2c42b697d5764c9fc877",
+  "main_36426aff-60df-4df6-ad58-34f5728bcbb2_replay.json.gz": "2d124c96b8222dabb4c04a5aa55c2c12049f6b2f2e9befd6b5ce430c412336d1",
+  "main_36426aff-60df-4df6-ad58-34f5728bcbb2_training.jsonl.gz": "4e635dd078a2328cede1eca38688476f259943fd530d1b4ec2c98c007df59ae4",
+  "main_39d7b97d-ad60-45b7-8786-60ae7abbe472_replay.json.gz": "4575d41bb5a197710a0c7d263544c0f561765936debb861107dae9907c3fc9ae",
+  "main_39d7b97d-ad60-45b7-8786-60ae7abbe472_training.jsonl.gz": "8979d4fc8f8cc8b2a1300a5d887ce213c76df029b4959b78bb4ca162dddd3084",
+  "main_4a4df395-b1ac-4e8e-99e6-aa9901a87ff5_replay.json.gz": "dea763ab52c55656bab0c7a8e365e1f4e654af9c9f5e6a1ca083b3c2e70999a9",
+  "main_4a4df395-b1ac-4e8e-99e6-aa9901a87ff5_training.jsonl.gz": "78738e94a3abe6989d693274abcd58f5e8a4b6d6cc3d552e12b9b5e91f56e6d7",
+  "main_60d05e1f-c68b-4d2e-81bd-cf30f0c7d178_replay.json.gz": "22bbf7634cf266611a04012c3f34625477b3b46692b34a2d46aecda23f45f1c2",
+  "main_60d05e1f-c68b-4d2e-81bd-cf30f0c7d178_training.jsonl.gz": "bcd981de384916716813a86ba5bdab6e7acae0d59b4178c6b3e4edb30e6e0584",
+  "main_6ab74258-2be7-4c51-b486-d6b99eed4e3f_replay.json.gz": "bcf372113b0874bb48b62ffa0ca6ddf37c90c6b3ec2234f268998559ce908926",
+  "main_717d3b7e-f5be-4a85-8de7-10b69d340650_replay.json.gz": "4b6ec508ee1eaa97c7d81f3832c6fe991a91080fa821af277c225494771fba7f",
+  "main_717d3b7e-f5be-4a85-8de7-10b69d340650_training.jsonl.gz": "3931eeb37211e5ba03f5eae6a9c23f3ce390388b0c48383f354c26f58664bc3b",
+  "main_8868342e-03f5-4dd5-b7ab-3b3a19002f5f_replay.json.gz": "6369d2f0ee39efe81e345e18693683088fd22122b66a948be32fda11f2181020",
+  "main_8868342e-03f5-4dd5-b7ab-3b3a19002f5f_training.jsonl.gz": "6f1e3049e831f58a9fc6c8a4e5290cc60694e2d637457188b32dedc24176a2d1",
+  "main_a5b6b5fa-5a3b-4351-b841-584e20572773_replay.json.gz": "49907b3fc626f78e84b6c420c59058283f83883ff2577845db3c9cd7eaf7f350",
+  "main_a5b6b5fa-5a3b-4351-b841-584e20572773_training.jsonl.gz": "20394db64274130dfc22e1889a17abceb4f29f63f5a6c062e676f679c1a83742",
+  "main_a77f407c-dc03-4c59-aeb7-d1c7173c8fb5_replay.json.gz": "c1a4f0aed5ba22eb9bc97807fa2a4e4c20d46680f571a6dc842dc5d151bb863b",
+  "main_a77f407c-dc03-4c59-aeb7-d1c7173c8fb5_training.jsonl.gz": "ab4f197f1b8576492f8b6420e69c1d47f98ad59cf3e928696fed2ef42ec000a2",
+  "main_ba36dda1-7757-4d21-9171-c2c2ecad15d0_replay.json.gz": "8200641d9d8d920372666d9ed9fda66c0c78a1fd90f4ca05b1ee2c2adbcd9ffd",
+  "main_ba36dda1-7757-4d21-9171-c2c2ecad15d0_training.jsonl.gz": "8d20c3e782b5753221a71b1b136003c9f05e4e14b85d1cb69347c7463c98dbef",
+  "main_d7a5f7fb-2b32-4f77-9fff-25efc1408053_replay.json.gz": "e724c865c8e3c5c4af1f44a3cbfca54166457aadc0c405ab3aac1a09f659fc20",
+  "main_f9412342-d0a1-432b-ad0a-71851d6ef575_replay.json.gz": "a07d224b8c06e2af6efe52a1b9ecc14adc32aabb4c35d00ddd1fe6ace88fe1f3",
+  "main_fd24a8d6-dbef-494f-9d40-0a03fba76233_replay.json.gz": "22f5b7ca8d1ee9a00e42d26c1e24cd39bf658a07658d07e63b5a65558297501b",
+  "main_fd24a8d6-dbef-494f-9d40-0a03fba76233_training.jsonl.gz": "74cd366feec6a2bbae886ffb46d99fb457afb32e68f04cf098f464a7350e39e3",
+  "test_0e07003c-bc48-46ff-b25c-1b53ce2e9e17_replay.json.gz": "57811c22cf79bacd2c7914e8219eb2299659204bb9c7934ee623fccf692b0374",
+  "test_0e07003c-bc48-46ff-b25c-1b53ce2e9e17_training.jsonl.gz": "b3ddaf6ff3a8b6a3b3041fcf1e625ba3d45af3f5c09b5cbac645be1f8ee43ce8",
+  "test_209569d1-34b8-42e8-9df6-da7caa32d263_replay.json.gz": "0d52b764105b38306376b4bdce147de0df662f8484cb77ca6a00080faada475f",
+  "test_209569d1-34b8-42e8-9df6-da7caa32d263_training.jsonl.gz": "d685bbf4fa1e5480c395adf04015e459bcaaaeef9e88c3fac7f335db50d86b8d",
+  "test_22c12050-71bc-4cfc-9ea5-333ff82f3f1d_replay.json.gz": "207de506f377d8602b7f03a193f9b49fe4663b8894726d1918b08f49b8d2dd5d",
+  "test_22c12050-71bc-4cfc-9ea5-333ff82f3f1d_training.jsonl.gz": "f26dcb3cc87d2c8f0b141e775593869912ecbeb81ba43f86a7567be78fec8859",
+  "test_48736ec6-d16d-46e0-b4ee-2bb9de770fc7_replay.json.gz": "dff9f15cdf186111da9ed72ffdc04372b33d30ed7fc8a0179a1c07456917a8a7",
+  "test_48736ec6-d16d-46e0-b4ee-2bb9de770fc7_training.jsonl.gz": "664cd8263cbc323f3fa645d8c545c2016ed82d8206dbfa8eb636263e80d995f3",
+  "test_5d2a1148-bfa4-4240-a10c-fb66837517bd_replay.json.gz": "8d70c40756461f92549f2479b76dde0ffba4305f0f1b533506d90c00efe3d616",
+  "test_5d2a1148-bfa4-4240-a10c-fb66837517bd_training.jsonl.gz": "d9fe1d2e184e4a3f6ddb17ee693c99675858e335dc96dcdf298ba5f220fb4c23",
+  "test_9ab2d5d3-d479-4769-a6a2-877ed71d0400_replay.json.gz": "60f0431a030d570084e01de20507aa3ac0d978d42e1722b4c8fbe6c235123d01",
+  "test_9ab2d5d3-d479-4769-a6a2-877ed71d0400_training.jsonl.gz": "d445c9dc5d67772c65a9b9e42832c920b43981b80822d4141dca5f9b12d63be2",
+  "test_a981601b-875f-45ca-844b-14347a36561d_replay.json.gz": "923c56e7a93aa760a4376e57671ff77d93dec84037af48454362876e0781b310",
+  "test_a981601b-875f-45ca-844b-14347a36561d_training.jsonl.gz": "73cd56adc34baf9a9318cda5edb47671a7638c511212379b2a15ba3f71329a6f",
+  "test_bcdad33e-eab9-4350-9777-c0e66d823ef0_replay.json.gz": "4ed98ecf712744338ce6d081a403fbb9c0f6771e4de2ecd94cee99747fa9c109",
+  "test_bcdad33e-eab9-4350-9777-c0e66d823ef0_training.jsonl.gz": "9f8196d54fba4ab4a69a1b9cdc2b695b000b20c61e8e4a20ee359c13ef4455b0",
+  "test_bea6ef79-c69e-43e6-b9cb-264ef68dce44_replay.json.gz": "8bf0fdee798632744c5f90357d9fdbe760fc775f9119c78e3a360bcbee94da64",
+  "test_bea6ef79-c69e-43e6-b9cb-264ef68dce44_training.jsonl.gz": "594957be868f991cfc1a2baddf0843c0fa13e4e58ddb1b397a7c013374fa1030",
+  "test_bec45a47-f0a7-476c-942e-e0ae99f41058_replay.json.gz": "27b47a78346cfa0b00faf5fcf14eb0fe441bd462847ae14f3117f74558f23eba",
+  "test_bec45a47-f0a7-476c-942e-e0ae99f41058_training.jsonl.gz": "6380d2946b702a469784c01556ffa371f4a8df1bf7db616705baf0bf3a0afe73",
+  "test_c0541ec1-d973-491c-aeb6-816bdbbee33f_replay.json.gz": "cf62003bfc35c7b2c495c3da484014ff2afe4ce842d57195e5961db722578eeb",
+  "test_c0541ec1-d973-491c-aeb6-816bdbbee33f_training.jsonl.gz": "2483d403383bccc03454f60e0092ee743cf50a12c92eda3096ed40f620213446",
+  "test_cf343b16-a1af-4d1f-84e6-816b1f0ebe44_replay.json.gz": "984ee72027a81017851545b1e8472764a1ac7fbca3243d07232c6a2178710fbb",
+  "test_cf343b16-a1af-4d1f-84e6-816b1f0ebe44_training.jsonl.gz": "55a9e8544fa110d0725014734b7f07721b5972075779881ca199809ae5c5f3fd",
+  "test_d920d974-d46b-48d2-9af4-d77bf56a8446_replay.json.gz": "5f459759c43c768bbc6f5c1eca0a1fcf52143d7e7a3a95159955fa24499757e6",
+  "test_d920d974-d46b-48d2-9af4-d77bf56a8446_training.jsonl.gz": "3c056cd1c4519b39f206f92cd4ae14486c8d0b56a315c17ccf1a4bf9e6471aa4"
+ },
+ "replays": [
+  {
+   "file": "main_18bea66a-c587-430a-9dcf-4285c2d08ca8_replay.json.gz",
+   "frame0": true,
+   "job": "18bea66a-c587-430a-9dcf-4285c2d08ca8",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 241,
+    "calls_sim": 241,
+    "examples": [],
+    "faults_official": 0,
+    "faults_sim": 0,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 241
+    },
+    "seat": 0,
+    "summary_calls_equal": true
+   },
+   "reason": "last_standing",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1533793519,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 1066
+   },
+   "supply": {
+    "crate_ok": 5,
+    "star_ok": 21
+   },
+   "ticks": 1066
+  },
+  {
+   "file": "main_2784130e-45ef-4ec9-9fec-524657f788b9_replay.json.gz",
+   "frame0": true,
+   "job": "2784130e-45ef-4ec9-9fec-524657f788b9",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 78,
+    "calls_sim": 78,
+    "examples": [],
+    "faults_official": 0,
+    "faults_sim": 0,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 78
+    },
+    "seat": 2,
+    "summary_calls_equal": true
+   },
+   "reason": "last_standing",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1307760231,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 610
+   },
+   "supply": {
+    "crate_ok": 2,
+    "star_ok": 11
+   },
+   "ticks": 610
+  },
+  {
+   "file": "main_33104186-3dea-46fa-a511-72b84ab7a9ca_replay.json.gz",
+   "frame0": true,
+   "job": "33104186-3dea-46fa-a511-72b84ab7a9ca",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 229,
+    "calls_sim": 229,
+    "examples": [],
+    "faults_official": 0,
+    "faults_sim": 0,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 229
+    },
+    "seat": 0,
+    "summary_calls_equal": true
+   },
+   "reason": "last_standing",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1902637274,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 872
+   },
+   "supply": {
+    "crate_ok": 3,
+    "star_ok": 16
+   },
+   "ticks": 872
+  },
+  {
+   "file": "main_336d0bba-70c5-4ba3-8843-059787e29a62_replay.json.gz",
+   "frame0": true,
+   "job": "336d0bba-70c5-4ba3-8843-059787e29a62",
+   "reason": "time_limit",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": null,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 1200
+   },
+   "ticks": 1200
+  },
+  {
+   "file": "main_36426aff-60df-4df6-ad58-34f5728bcbb2_replay.json.gz",
+   "frame0": true,
+   "job": "36426aff-60df-4df6-ad58-34f5728bcbb2",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 372,
+    "calls_sim": 372,
+    "examples": [],
+    "faults_official": 0,
+    "faults_sim": 0,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 372
+    },
+    "seat": 1,
+    "summary_calls_equal": true
+   },
+   "reason": "time_limit",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1539286807,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 1200
+   },
+   "supply": {
+    "crate_ok": 3,
+    "star_ok": 23
+   },
+   "ticks": 1200
+  },
+  {
+   "file": "main_39d7b97d-ad60-45b7-8786-60ae7abbe472_replay.json.gz",
+   "frame0": true,
+   "job": "39d7b97d-ad60-45b7-8786-60ae7abbe472",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 83,
+    "calls_sim": 83,
+    "examples": [],
+    "faults_official": 0,
+    "faults_sim": 0,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 83
+    },
+    "seat": 1,
+    "summary_calls_equal": true
+   },
+   "reason": "last_standing",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1460719376,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 1109
+   },
+   "supply": {
+    "crate_ok": 4,
+    "star_ok": 22
+   },
+   "ticks": 1109
+  },
+  {
+   "file": "main_4a4df395-b1ac-4e8e-99e6-aa9901a87ff5_replay.json.gz",
+   "frame0": true,
+   "job": "4a4df395-b1ac-4e8e-99e6-aa9901a87ff5",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 93,
+    "calls_sim": 93,
+    "examples": [],
+    "faults_official": 0,
+    "faults_sim": 0,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 93
+    },
+    "seat": 2,
+    "summary_calls_equal": true
+   },
+   "reason": "time_limit",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1327158901,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 1200
+   },
+   "supply": {
+    "crate_ok": 4,
+    "star_ok": 24
+   },
+   "ticks": 1200
+  },
+  {
+   "file": "main_60d05e1f-c68b-4d2e-81bd-cf30f0c7d178_replay.json.gz",
+   "frame0": true,
+   "job": "60d05e1f-c68b-4d2e-81bd-cf30f0c7d178",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 212,
+    "calls_sim": 212,
+    "examples": [],
+    "faults_official": 0,
+    "faults_sim": 0,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 212
+    },
+    "seat": 1,
+    "summary_calls_equal": true
+   },
+   "reason": "last_standing",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 2128365565,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 803
+   },
+   "supply": {
+    "crate_ok": 3,
+    "star_ok": 16
+   },
+   "ticks": 803
+  },
+  {
+   "file": "main_6ab74258-2be7-4c51-b486-d6b99eed4e3f_replay.json.gz",
+   "frame0": true,
+   "job": "6ab74258-2be7-4c51-b486-d6b99eed4e3f",
+   "reason": "last_standing",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": null,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 918
+   },
+   "ticks": 918
+  },
+  {
+   "file": "main_717d3b7e-f5be-4a85-8de7-10b69d340650_replay.json.gz",
+   "frame0": true,
+   "job": "717d3b7e-f5be-4a85-8de7-10b69d340650",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 264,
+    "calls_sim": 264,
+    "examples": [],
+    "faults_official": 0,
+    "faults_sim": 0,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 264
+    },
+    "seat": 3,
+    "summary_calls_equal": true
+   },
+   "reason": "last_standing",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1129378948,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 998
+   },
+   "supply": {
+    "crate_ok": 5,
+    "star_ok": 18
+   },
+   "ticks": 998
+  },
+  {
+   "file": "main_8868342e-03f5-4dd5-b7ab-3b3a19002f5f_replay.json.gz",
+   "frame0": true,
+   "job": "8868342e-03f5-4dd5-b7ab-3b3a19002f5f",
+   "map_from_seed": {
+    "attempt": 2,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 330,
+    "calls_sim": 330,
+    "examples": [],
+    "faults_official": 0,
+    "faults_sim": 0,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 330
+    },
+    "seat": 1,
+    "summary_calls_equal": true
+   },
+   "reason": "time_limit",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1276053146,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 1200
+   },
+   "supply": {
+    "crate_ok": 4,
+    "star_ok": 23
+   },
+   "ticks": 1200
+  },
+  {
+   "file": "main_a5b6b5fa-5a3b-4351-b841-584e20572773_replay.json.gz",
+   "frame0": true,
+   "job": "a5b6b5fa-5a3b-4351-b841-584e20572773",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 108,
+    "calls_sim": 108,
+    "examples": [],
+    "faults_official": 0,
+    "faults_sim": 0,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 108
+    },
+    "seat": 0,
+    "summary_calls_equal": true
+   },
+   "reason": "last_standing",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 2113739164,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 1023
+   },
+   "supply": {
+    "crate_ok": 6,
+    "star_ok": 20
+   },
+   "ticks": 1023
+  },
+  {
+   "file": "main_a77f407c-dc03-4c59-aeb7-d1c7173c8fb5_replay.json.gz",
+   "frame0": true,
+   "job": "a77f407c-dc03-4c59-aeb7-d1c7173c8fb5",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 108,
+    "calls_sim": 108,
+    "examples": [],
+    "faults_official": 0,
+    "faults_sim": 0,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 108
+    },
+    "seat": 1,
+    "summary_calls_equal": true
+   },
+   "reason": "last_standing",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1336744380,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 614
+   },
+   "supply": {
+    "crate_ok": 2,
+    "star_ok": 11
+   },
+   "ticks": 614
+  },
+  {
+   "file": "main_ba36dda1-7757-4d21-9171-c2c2ecad15d0_replay.json.gz",
+   "frame0": true,
+   "job": "ba36dda1-7757-4d21-9171-c2c2ecad15d0",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 82,
+    "calls_sim": 82,
+    "examples": [],
+    "faults_official": 0,
+    "faults_sim": 0,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 82
+    },
+    "seat": 0,
+    "summary_calls_equal": true
+   },
+   "reason": "last_standing",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1694286693,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 926
+   },
+   "supply": {
+    "crate_ok": 3,
+    "star_ok": 17
+   },
+   "ticks": 926
+  },
+  {
+   "file": "main_d7a5f7fb-2b32-4f77-9fff-25efc1408053_replay.json.gz",
+   "frame0": true,
+   "job": "d7a5f7fb-2b32-4f77-9fff-25efc1408053",
+   "reason": "last_standing",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": null,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 980
+   },
+   "ticks": 980
+  },
+  {
+   "file": "main_f9412342-d0a1-432b-ad0a-71851d6ef575_replay.json.gz",
+   "frame0": true,
+   "job": "f9412342-d0a1-432b-ad0a-71851d6ef575",
+   "reason": "time_limit",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": null,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 1200
+   },
+   "ticks": 1200
+  },
+  {
+   "file": "main_fd24a8d6-dbef-494f-9d40-0a03fba76233_replay.json.gz",
+   "frame0": true,
+   "job": "fd24a8d6-dbef-494f-9d40-0a03fba76233",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 173,
+    "calls_sim": 173,
+    "examples": [],
+    "faults_official": 0,
+    "faults_sim": 0,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 173
+    },
+    "seat": 1,
+    "summary_calls_equal": true
+   },
+   "reason": "last_standing",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1349054562,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 666
+   },
+   "supply": {
+    "crate_ok": 4,
+    "star_ok": 13
+   },
+   "ticks": 666
+  },
+  {
+   "file": "test_0e07003c-bc48-46ff-b25c-1b53ce2e9e17_replay.json.gz",
+   "frame0": true,
+   "job": "0e07003c-bc48-46ff-b25c-1b53ce2e9e17",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 141,
+    "calls_sim": 141,
+    "examples": [],
+    "faults_official": 0,
+    "faults_sim": 0,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 141
+    },
+    "seat": 2,
+    "summary_calls_equal": true
+   },
+   "reason": "last_standing",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1147532060,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 931
+   },
+   "supply": {
+    "crate_ok": 3,
+    "star_ok": 12
+   },
+   "ticks": 931
+  },
+  {
+   "file": "test_209569d1-34b8-42e8-9df6-da7caa32d263_replay.json.gz",
+   "frame0": true,
+   "job": "209569d1-34b8-42e8-9df6-da7caa32d263",
+   "map_from_seed": {
+    "attempt": 2,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 306,
+    "calls_sim": 306,
+    "examples": [],
+    "faults_official": 95,
+    "faults_sim": 95,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 306
+    },
+    "seat": 1,
+    "summary_calls_equal": true
+   },
+   "reason": "time_limit",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1394575545,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 1200
+   },
+   "supply": {
+    "crate_ok": 3,
+    "star_ok": 12
+   },
+   "ticks": 1200
+  },
+  {
+   "file": "test_22c12050-71bc-4cfc-9ea5-333ff82f3f1d_replay.json.gz",
+   "frame0": true,
+   "job": "22c12050-71bc-4cfc-9ea5-333ff82f3f1d",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 116,
+    "calls_sim": 116,
+    "examples": [],
+    "faults_official": 0,
+    "faults_sim": 0,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 116
+    },
+    "seat": 2,
+    "summary_calls_equal": true
+   },
+   "reason": "last_standing",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1789128464,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 578
+   },
+   "supply": {
+    "crate_ok": 2,
+    "star_ok": 3
+   },
+   "ticks": 578
+  },
+  {
+   "file": "test_48736ec6-d16d-46e0-b4ee-2bb9de770fc7_replay.json.gz",
+   "frame0": true,
+   "job": "48736ec6-d16d-46e0-b4ee-2bb9de770fc7",
+   "map_from_seed": {
+    "attempt": 1,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 155,
+    "calls_sim": 155,
+    "examples": [],
+    "faults_official": 0,
+    "faults_sim": 0,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 155
+    },
+    "seat": 2,
+    "summary_calls_equal": true
+   },
+   "reason": "last_standing",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1537914621,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 762
+   },
+   "supply": {
+    "crate_ok": 2,
+    "star_ok": 9
+   },
+   "ticks": 762
+  },
+  {
+   "file": "test_5d2a1148-bfa4-4240-a10c-fb66837517bd_replay.json.gz",
+   "frame0": true,
+   "job": "5d2a1148-bfa4-4240-a10c-fb66837517bd",
+   "map_from_seed": {
+    "attempt": 1,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 382,
+    "calls_sim": 382,
+    "examples": [],
+    "faults_official": 209,
+    "faults_sim": 209,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 382
+    },
+    "seat": 2,
+    "summary_calls_equal": true
+   },
+   "reason": "time_limit",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 2133613424,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 1200
+   },
+   "supply": {
+    "crate_ok": 3,
+    "star_ok": 23
+   },
+   "ticks": 1200
+  },
+  {
+   "file": "test_9ab2d5d3-d479-4769-a6a2-877ed71d0400_replay.json.gz",
+   "frame0": true,
+   "job": "9ab2d5d3-d479-4769-a6a2-877ed71d0400",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 293,
+    "calls_sim": 293,
+    "examples": [],
+    "faults_official": 81,
+    "faults_sim": 81,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 293
+    },
+    "seat": 3,
+    "summary_calls_equal": true
+   },
+   "reason": "time_limit",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 2074669706,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 1200
+   },
+   "supply": {
+    "crate_ok": 2,
+    "star_ok": 16
+   },
+   "ticks": 1200
+  },
+  {
+   "file": "test_a981601b-875f-45ca-844b-14347a36561d_replay.json.gz",
+   "frame0": true,
+   "job": "a981601b-875f-45ca-844b-14347a36561d",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 320,
+    "calls_sim": 320,
+    "examples": [],
+    "faults_official": 108,
+    "faults_sim": 108,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 320
+    },
+    "seat": 1,
+    "summary_calls_equal": true
+   },
+   "reason": "time_limit",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 2142606902,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 1200
+   },
+   "supply": {
+    "crate_ok": 2,
+    "star_ok": 7
+   },
+   "ticks": 1200
+  },
+  {
+   "file": "test_bcdad33e-eab9-4350-9777-c0e66d823ef0_replay.json.gz",
+   "frame0": true,
+   "job": "bcdad33e-eab9-4350-9777-c0e66d823ef0",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 378,
+    "calls_sim": 378,
+    "examples": [],
+    "faults_official": 203,
+    "faults_sim": 203,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 378
+    },
+    "seat": 2,
+    "summary_calls_equal": true
+   },
+   "reason": "time_limit",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1822971951,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 1200
+   },
+   "supply": {
+    "crate_ok": 3,
+    "star_ok": 6
+   },
+   "ticks": 1200
+  },
+  {
+   "file": "test_bea6ef79-c69e-43e6-b9cb-264ef68dce44_replay.json.gz",
+   "frame0": true,
+   "job": "bea6ef79-c69e-43e6-b9cb-264ef68dce44",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 155,
+    "calls_sim": 155,
+    "examples": [],
+    "faults_official": 0,
+    "faults_sim": 0,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 155
+    },
+    "seat": 3,
+    "summary_calls_equal": true
+   },
+   "reason": "time_limit",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1755425532,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 1200
+   },
+   "supply": {
+    "crate_ok": 3,
+    "star_ok": 19
+   },
+   "ticks": 1200
+  },
+  {
+   "file": "test_bec45a47-f0a7-476c-942e-e0ae99f41058_replay.json.gz",
+   "frame0": true,
+   "job": "bec45a47-f0a7-476c-942e-e0ae99f41058",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 208,
+    "calls_sim": 208,
+    "examples": [],
+    "faults_official": 55,
+    "faults_sim": 55,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 208
+    },
+    "seat": 3,
+    "summary_calls_equal": true
+   },
+   "reason": "last_standing",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1761487800,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 831
+   },
+   "supply": {
+    "crate_ok": 2,
+    "star_ok": 9
+   },
+   "ticks": 831
+  },
+  {
+   "file": "test_c0541ec1-d973-491c-aeb6-816bdbbee33f_replay.json.gz",
+   "frame0": true,
+   "job": "c0541ec1-d973-491c-aeb6-816bdbbee33f",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 364,
+    "calls_sim": 364,
+    "examples": [],
+    "faults_official": 182,
+    "faults_sim": 182,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 364
+    },
+    "seat": 3,
+    "summary_calls_equal": true
+   },
+   "reason": "time_limit",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1755284913,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 1200
+   },
+   "supply": {
+    "crate_ok": 3,
+    "star_ok": 20
+   },
+   "ticks": 1200
+  },
+  {
+   "file": "test_cf343b16-a1af-4d1f-84e6-816b1f0ebe44_replay.json.gz",
+   "frame0": true,
+   "job": "cf343b16-a1af-4d1f-84e6-816b1f0ebe44",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 395,
+    "calls_sim": 395,
+    "examples": [],
+    "faults_official": 228,
+    "faults_sim": 228,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 395
+    },
+    "seat": 1,
+    "summary_calls_equal": true
+   },
+   "reason": "time_limit",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1428725694,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 1200
+   },
+   "supply": {
+    "crate_ok": 3,
+    "star_ok": 22
+   },
+   "ticks": 1200
+  },
+  {
+   "file": "test_d920d974-d46b-48d2-9af4-d77bf56a8446_replay.json.gz",
+   "frame0": true,
+   "job": "d920d974-d46b-48d2-9af4-d77bf56a8446",
+   "map_from_seed": {
+    "attempt": 0,
+    "equal": true
+   },
+   "own_seat": {
+    "call_ticks_equal": true,
+    "calls_official": 387,
+    "calls_sim": 387,
+    "examples": [],
+    "faults_official": 210,
+    "faults_sim": 210,
+    "first_call_tick_diff": null,
+    "observations": {
+     "rows": 387
+    },
+    "seat": 0,
+    "summary_calls_equal": true
+   },
+   "reason": "time_limit",
+   "result": {
+    "done": true,
+    "points": true,
+    "ranks": true,
+    "reason": true,
+    "scores": true,
+    "standings": true,
+    "ticks": true
+   },
+   "seed": 1592458990,
+   "spawn_rule": true,
+   "state": {
+    "counts": {},
+    "examples": [],
+    "first_diff_tick": null,
+    "ticks_checked": 1200
+   },
+   "supply": {
+    "crate_ok": 5,
+    "star_ok": 21
+   },
+   "ticks": 1200
+  }
+ ],
+ "supply_mode": "seeded",
+ "totals": {
+  "export_call_ticks_exact": 26,
+  "exports": 26,
+  "exports_obs_exact": 26,
+  "map_attempt_0": 22,
+  "map_attempt_1": 2,
+  "map_attempt_2": 2,
+  "map_from_seed_exact": 26,
+  "obs_rows": 5973,
+  "obs_rows_diff": 0,
+  "replays": 30,
+  "replays_result_exact": 30,
+  "replays_state_exact": 30,
+  "seeded": 26,
+  "spawn_rule_ok": 26,
+  "supply_crate_ok": 84,
+  "supply_star_ok": 414,
+  "ticks": 30487,
+  "ticks_diff": 0
+ }
+}

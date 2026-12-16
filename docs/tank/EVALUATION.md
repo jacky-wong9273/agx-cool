@@ -226,3 +226,51 @@ These are never waived and never traded for place:
 - **sc35 on 65M.** The FAIL was decided by a test-invalid proxy kill. The 65M place pass alone was not certifiable, because of the reused stream and a Bonferroni UB of +0.0103. The 73M confirmatory test then gave S+.
 - **sc36 and sc38.** "Early 116 better" is not supported (10 vs 14 discordant, p 0.54). sc38's and sc37's early bars were forced identical.
 - **Everything else labelled I.** It is inconclusive at the tested setting on an underpowered, reused stream. The minimum detectable effect at 80% power was 0.017–0.09 place. No family is closed by these results.
+
+## 11. v10 paired evaluate: rows, resume, host restarts and chunk merge
+
+`tank/v10/evaluate.py` uses the estimator of sections 1 and 2 unchanged:
+
+- One seed is one table `[X, o1, o2, o3]` in 4 rotations with the same match seed.
+- Δ = cand − ref mean place, and **negative is better**.
+- SE = sd(per-seed Δ, n − 1) / √n.
+- UB = Δ + 1.645·SE.
+
+The v10 fine-tune tip bar is 1200 validation seeds against the league weights `a9759ab1…` with UB < 0 (`docs/tank/V10_FINETUNE_REVIEW.md`, "Selection and acceptance"). The mechanics below change how a long run survives and is assembled, not what it estimates.
+
+**Why.** On gpu2gate1, full 1200-seed runs at `--workers 4` and `--workers 2` died with `tank.sim.jshost.HostError: host.js exited`. One died after 55 healthy minutes. Each death lost every finished seed, because the JSON was written only at the end. 200-seed chunks finished. Source: `docs/tank/traces/2026-12-02_finetune_warm/warm_run.json` `play.full_1200_runs`. The cause is not known.
+
+On a 4-CPU VM, node v22, one host's RSS stayed at 105–111 MB over 1200 matches. 3000 context loads moved it from 116 to 131 MB (`host_probe.json`). The crash did not reproduce.
+
+**Rows and resume.**
+
+- With `--out`, every finished seed is appended to `<out>.rows.jsonl`, one record per seed and arm, and synced to disk. `--rows` names another file, and `--no-rows` turns the file off.
+- The first line holds the comparison's identity: every arm with its file sha256, loadout and mode, the split, first, seeds and pool, the match settings and variants, and `sim_sha256` and `agent_js_sha256` (`evaluate.identity`).
+- The same command run again skips the seeds already recorded. A torn last line is dropped.
+- A rows file of a different comparison is refused, so swapped arms or other seeds cannot be mixed in.
+- The report is computed from the records exactly as from a single pass. `resumed_records` says how many came from the file.
+- Tests: `tank/v10/tests/test_evaluate_robust.py`, `test_rows_resume_after_a_torn_write_and_give_the_same_report` and `test_rows_of_another_comparison_are_refused`.
+
+**Host restarts.**
+
+- Evaluate's runners use `rollout.Host`, which keeps Node's stderr in a temp file. A `host.js exited` error then carries the exit code and the last 2000 bytes of stderr.
+- When a host dies mid-match, the runner starts a new host and replays that match from its seed, at most `--retries` (2) times per match. The engine is deterministic given the seed, so the replayed match is the match that would have been played (`test_a_host_that_dies_mid_match_is_restarted_and_the_match_is_the_same`, `test_a_recycled_host_plays_the_same_matches`).
+- Every host is also replaced after `--recycle` (400) matches. That is half of the roughly 800 matches per host that a finished 200-seed chunk at `--workers 2` ran. A restart costs about 0.03 s (`host_probe.json` `restart_cost`).
+- `host_restarts` in the report counts both kinds. An error reply from a live host is a match error, not a restart.
+- `tank/sim/host.js` and `tank/sim/jshost.py` are not edited, so `sim_sha256` stays `0eee3c6f…` (`test_the_engine_files_are_unchanged`).
+
+**Chunk merge.** `python3 -m tank.v10.evaluate --merge A.json B.json … --out M.json` pools reports of disjoint seed ranges of one comparison. Every report must agree on `kind`, `version`, `split`, `pool`, `sha256`, `sim_sha256`, `agent_js_sha256`, `variants`, `prereg` and `block`. With \(n_i\), \(\Delta_i\) and \(\text{sd}_i\) of each report and \(N = \sum n_i\):
+
+\[
+\Delta = \frac{\sum n_i \Delta_i}{N}, \qquad
+\text{sd}^2 = \frac{\sum \big[(n_i - 1)\,\text{sd}_i^2 + n_i (\Delta_i - \Delta)^2\big]}{N - 1}, \qquad
+\text{SE} = \frac{\text{sd}}{\sqrt N}, \qquad \text{UB} = \Delta + 1.645\,\text{SE}
+\]
+
+This is the exact pooled mean and pooled n − 1 variance, so Δ, sd, SE, UB and LB equal those of one run over the union of the seeds. Place, win rate and points are weighted by \(n_i\). Errors, faults and forfeits are summed. `place_by_opponent_present` is pooled from the reports' 4-decimal means.
+
+- `merge` refuses one report, mismatched fields, overlapping ranges, test-split reports (one preregistered block each) and gate reports.
+- The merged report lists `seed_ranges`, `contiguous` and `merged_files` with their sha256.
+- Reports written by `evaluate.py` at `501b9d4`, the code of the chunks now on gpu2gate1, merge to the same values as one run of this branch over the union (`docs/tank/traces/2026-12-02_finetune_warm/merge_check.json`, `equal` true). Tests: `test_merged_chunks_are_the_single_run`, `test_merge_refuses_overlaps_and_other_comparisons`.
+
+The 1200-seed validation bar is read on a report, single or merged, that covers validation seeds 0 to 1199 for the candidate and reference it names: `first` 0 and `n_seeds` 1200, and for a merged report `contiguous` true.

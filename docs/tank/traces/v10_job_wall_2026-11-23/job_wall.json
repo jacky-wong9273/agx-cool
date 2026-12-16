@@ -1,0 +1,107 @@
+{
+  "kind": "tank v10 job wall",
+  "date": "2026-11-23",
+  "base": "cce7d300d166a48feeb34a7a9f2977e1e6e8295b",
+  "parent_pr": 235,
+  "parent_branch": "cursor/tank-v10-rng-resume-6a2a",
+  "parent_of_235": "9ec20c255b7e453db45bd2bf7e253a55caadbc9d",
+  "branch": "cursor/tank-v10-job-wall-6f97",
+  "no_slurm_job": true,
+  "no_gpu": true,
+  "not_tipped": true,
+  "not_merged": true,
+  "farm_checkpoint_not_read": true,
+  "farm_checkpoint_not_rewritten": true,
+  "job_142551": {
+    "host": "gpu-4080-401",
+    "started": "2026-11-23T12:10:04+08:00",
+    "tree": "cce7d300d166a48feeb34a7a9f2977e1e6e8295b",
+    "preflight": "passed",
+    "rng_load": "passed",
+    "stopped_after": "about 30 minutes",
+    "exit_summary": {"iteration": 2125, "decisions": 576595097, "seconds": 172868.1},
+    "then": "EVAL=1 ran the 1200-seed validation and the export"
+  },
+  "job_141395": {
+    "saved": "48-hour wall",
+    "iteration": 2123,
+    "decisions": 576038551,
+    "source": "docs/tank/traces/v10_rng_resume_2026-11-23/"
+  },
+  "arithmetic": {
+    "iterations_from_141395_save_to_142551_summary": 2,
+    "decisions_from_141395_save_to_142551_summary": 556546,
+    "decisions_per_iteration_in_config": 262144,
+    "two_iteration_targets": 524288,
+    "max_hours": 48,
+    "max_seconds": 172800,
+    "seconds_minus_max_seconds": 68.1,
+    "seconds_in_hours": 48.01891666666667
+  },
+  "elimination": {
+    "iteration_2125_below_7630": true,
+    "decisions_576595097_below_2000000000": true,
+    "seconds_172868_1_at_or_past_172800": true,
+    "check_that_was_true_on_235": "tr.seconds >= 3600 * max_hours, with tr.seconds restored from ckpt.pt"
+  },
+  "cap": {
+    "clock": "time.monotonic from the start of run",
+    "exit_field": "job_wall_s",
+    "checkpoint_seconds": "saved, restored, and added to by later steps",
+    "checkpoint_keys": ["version", "iteration", "decisions", "matches", "seconds", "logged_round", "actor", "critic", "opt_a", "opt_c", "league", "rng", "np_rng", "torch_rng"],
+    "max_hours_main": 48,
+    "max_hours_probe": 6,
+    "max_decisions_main": 2000000000,
+    "iterations_main": 7630
+  },
+  "vm": {"python": "3.12.3", "torch": "2.15.0+cpu", "cuda": false},
+  "tests": {
+    "command": "python3 -m unittest discover -s tank/v10/tests -t .",
+    "ran": 119,
+    "ok": true,
+    "seconds": 75.425,
+    "new_file": "python3 -m unittest tank.v10.tests.test_job_wall",
+    "new_ran": 6,
+    "new_seconds": 0.936,
+    "step": "replaced; no matches were played",
+    "clock": "tank.v10.train._monotonic replaced",
+    "farm_checkpoint": "not opened",
+    "cases": {
+      "restored_seconds_past_48h": "checkpoint seconds 172868.1, decisions 576595097, iteration 2125; clock held at 0; four further iterations run; saved seconds are that total plus 40",
+      "job_wall": "same checkpoint; one step at clock 0 and one at 48h minus 1s; the next check is exactly 48h and the run stops; saved seconds are the restored total plus 20",
+      "decision_cap_at_2e9": "seconds 12345.5, decisions 2000000000, clock 0; zero steps; saved seconds stay 12345.5",
+      "cross_2e9_with_seconds_past_48h": "seconds 172868.1, decisions 1999999990, clock 0; one step reaches 2000000000 and the next check stops; saved seconds are 172868.1 plus 10",
+      "max_hours_from_config": "max_hours 6 and seconds already past 6h; two steps while the clock stays 0; a second resume stops after one step once the clock reaches 6h"
+    }
+  },
+  "limits_unchanged": {
+    "planning_factor": 4.8,
+    "calls_assumed": 600,
+    "seat_cpu_s": 5.0,
+    "call_ms": 50.0,
+    "init_s": 1.0,
+    "sbatch_time": "48:00:00",
+    "eval_default": "1"
+  },
+  "sha256": {
+    "tank/v10/train.py": "d6316beaa5ff9fc7f53c3ebcad3bf327140f6b416a64a056927d8a3ced284c39",
+    "tank/v10/train.py at cce7d30": "8448d9dfb658f395faa657458450baa24eeda0d35b07079eb1faeb0ba7c10c6e",
+    "tank/v10/tests/test_job_wall.py": "c4ab1b4f4e5e39578b735db6bb8b7f26928fdc54de418152567edc32a8cf54fb",
+    "tank/v10/train.sbatch": "a0c95ad1a4a6031d01bd67ec2d2659c3941cb7a62c1395e032ba032cbf62d8e4",
+    "tank/v10/probe.sbatch": "bb39969c92cf83242d3afbc75ef3dd4b03cc4ad2a49646925949f622a9461ead",
+    "tank/v10/deps.sh": "b88e2bef80e00602fbb67e415b821f68cd84b13f57953aac9b15c90b4e47fc1f",
+    "tank/v10/export.py": "d7c443769d16c02a588815b17bd6bb175a9d5bc50fd9f201ff65fe4f94055f54",
+    "tank/v10/guard.py": "2bc0e55dddf7f7c666dcb389b5fb2259c4a5e0233321a3d660d478c4e5d8aced",
+    "tank/v10/preflight.py": "1733c4738ec7f13ac8356e09c686bb696e90befb0cd2c20d93733fd8a4aa582e",
+    "tank/v10/evaluate.py": "6d1135bde5b14726336e86693f21b5a1be5c5109330501da60069cf37141e0f6",
+    "tank/v10/config.json": "aa3b814224f2a34a02722d30f27b40394403f48a3a67491b431bdc3186780984",
+    "tank/v10/config.probe.json": "1e8e7a23acfb772e0a3d9bf224530a3454b136e9568ac856b5ca248d8da2a840",
+    "tank/v10/README.md": "811e26b911ac970093b000ea8674f698843305b4ec2d3f0b01060bd92d2cc80f",
+    "docs/tank/MODEL.md": "470a7714eb6c24850523b3714ff75767955a9e47c07e06cca722a3d261b244fc",
+    "docs/tank/REPORT.md": "46b6e3a4bbe5c6897f28adddffb1516ea8475cbf2a9378c0aac5b2ebef6fbac3",
+    "docs/tank/V10_IMPLEMENTATION.md": "08fef20dd20dce65b838633c4b89af73f014de3b227f1fa7d59fe21da224acdd",
+    "docs/tank/traces/README.md": "66ff22b9736cc743800318db2e1b297efc49830019d023abb997a004260df23c",
+    "docs/tank/traces/v10_job_wall_2026-11-23/why.md": "43a1a94f706ed8372dd7b7be651a3ac4d88e966b9561cd5cf73967367ac61b55",
+    "docs/tank/traces/v10_job_wall_2026-11-23/what.md": "5c622a8189914ed16128ace0a67041764062d1e2d2e3c5e592e86f8fe014d610"
+  }
+}

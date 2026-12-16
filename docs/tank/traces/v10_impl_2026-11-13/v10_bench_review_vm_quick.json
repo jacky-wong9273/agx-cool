@@ -1,0 +1,87 @@
+{
+ "kind": "tank v10 host benchmark",
+ "version": "tank-v10.0",
+ "quick": true,
+ "host": {
+  "python": "3.12.3",
+  "torch": "2.15.0+cpu",
+  "machine": "x86_64",
+  "cpus": 4,
+  "device": "cpu",
+  "cuda": false
+ },
+ "target_host": false,
+ "weights": "random initialization",
+ "config": "config.json",
+ "critic": {
+  "channels": 8,
+  "blocks": 1,
+  "hidden": 32
+ },
+ "critic_parameters": 8142,
+ "actor_parameters": 84226,
+ "rollout": [
+  {
+   "processes": 1,
+   "matches": 3,
+   "decisions": 1810,
+   "seconds": 0.53,
+   "decisions_per_s": 3391.4,
+   "ticks_per_s": 3824.2
+  },
+  {
+   "processes": 2,
+   "matches": 6,
+   "decisions": 3541,
+   "seconds": 0.71,
+   "decisions_per_s": 5014.9,
+   "ticks_per_s": 5526.2
+  },
+  {
+   "processes": 4,
+   "matches": 12,
+   "decisions": 7543,
+   "seconds": 1.01,
+   "decisions_per_s": 7501.7,
+   "ticks_per_s": 7960.2
+  }
+ ],
+ "rollout_shares": {
+  "decisions": 2381,
+  "seconds": 0.767,
+  "share": {
+   "critic_state": 0.12,
+   "engine_tick": 0.086,
+   "host_round_trips": 0.61,
+   "host_round_trips_js_only": 0.369,
+   "host_round_trips_json_and_pipe": 0.241,
+   "observations": 0.051
+  },
+  "js_ms_per_decision": 0.119
+ },
+ "critic_training": [
+  {
+   "minibatch": 1024,
+   "amp": false,
+   "ran": true,
+   "samples_per_s": 15969.3
+  },
+  {
+   "minibatch": 4096,
+   "amp": false,
+   "ran": true,
+   "samples_per_s": 10495.3
+  }
+ ],
+ "iteration": {
+  "workers": 4,
+  "decisions": 8427,
+  "rollout_s": 2.53,
+  "learn_s": 3.33,
+  "decisions_per_s": 1438.1,
+  "learner_share": 0.568,
+  "epochs": 3,
+  "minibatch": 1024
+ },
+ "sizing_rule": "choose the largest critic for which learner_share <= 0.5; if total rollout decisions_per_s is below 10,000, look at rollout_shares before changing anything else"
+}

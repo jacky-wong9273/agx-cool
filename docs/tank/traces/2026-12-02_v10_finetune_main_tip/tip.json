@@ -1,0 +1,180 @@
+{
+ "kind": "tank_main_tip",
+ "date": "2026-12-02",
+ "timezone": "Asia/Hong_Kong",
+ "account": "MAIN",
+ "key": "agx_cool_api_key",
+ "key_env": "AGX_COOL_API_KEY",
+ "test_key_used_for_post": false,
+ "test_key_used_for_read": false,
+ "poker_posted": false,
+ "tool": "direct POST /api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submissions",
+ "tool_note": "scripts/submit.sh was not used. Its default notes include a git SHA. The posted notes are the receipt PR number only.",
+ "competition_id": "4e549814-238e-529f-a048-6dc71fadd109",
+ "notes": "249",
+ "pr": "https://github.com/jacky-wong9273/agx-cool/pull/249",
+ "pr_number": 249,
+ "pr_merged": false,
+ "base": "bf7f57c370a27b06306fcccabb8b688919493db5",
+ "copy_commit": "c7b06d8bc583f6279a311ff1d1a45ae7c02d23c5",
+ "branch_started_from_open_prs": false,
+ "file_sha256": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+ "file_bytes": 487860,
+ "weights_sha256": "582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a",
+ "trained_decisions": 2000194298,
+ "opts": {
+  "loadout": "boost",
+  "mode": "argmax"
+ },
+ "live_improvement_claimed": false,
+ "twelve_hundred_seed_bar": {
+  "ran": false,
+  "val_vs_league_json": null,
+  "claim": "This tip does not claim ub < 0 on 1200 validation seeds, a live official G2 or Stage 4 result, or that the export is proven better than live MAIN v12."
+ },
+ "why": "Jacky authorized an official MAIN tip of this fine-tune export at 17:31:27 HKT on 2 Dec 2026 after being told the 1200-seed bar was not met. The 200-dev-seed screen is recorded and is not that bar.",
+ "authority": {
+  "first": "Jacky, Tank Game Expert chat, 17:24:43 HKT Asia/Hong_Kong 2 Dec 2026: finetuning completed with Claude's version; check the content and tip to main.",
+  "after_bar_warning": "Jacky, same chat, 17:31:27 HKT Asia/Hong_Kong 2 Dec 2026: Directly tip.",
+  "scope": "Official MAIN only. TEST stays untouched by this tip. Git main is not merged by this receipt."
+ },
+ "replaced": {
+  "version": 12,
+  "code_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+  "code_hash_short": "0330b2216142",
+  "bytes": 487860,
+  "created_at": "2026-11-30T03:22:33.382754+00:00",
+  "platform_notes": "241",
+  "version_read_x_request_id": "e4ac3f74794c4bcb844bfa3d5130f50b",
+  "note": "Live MAIN v12 at the pre-check. The trace code hash in finetune.json is this same hash. It is the export that played the training traces, not the hash of the fine-tune that this tip posted."
+ },
+ "precheck": {
+  "http": 200,
+  "x_request_id": "e7cd3663f3724a7a846da5550a282b79",
+  "tank_version": 12,
+  "tank_code_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+  "tank_created_at": "2026-11-30T03:22:33.382754+00:00",
+  "tank_rank": 74,
+  "tank_rating": 3167.84,
+  "tank_games": 13977,
+  "poker_version": 11,
+  "poker_code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+  "poker_created_at": "2026-11-13T05:15:22.159709+00:00",
+  "in_flight_round": {
+   "round_id": "1cdeb2a4-31c8-4765-a3cb-08229ea8d80c",
+   "round_start_at": "2026-12-02T09:40:00+00:00",
+   "round_end_at": "2026-12-02T09:45:00+00:00",
+   "job_id": "44b72e44-7729-40a1-988d-4f29ecb47ec6",
+   "assigned_version": 12,
+   "assigned_code_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe"
+  },
+  "next_round_start_at": "2026-12-02T09:45:00+00:00"
+ },
+ "submission": {
+  "post": {
+   "http": 202,
+   "code": "admission_checking",
+   "x_request_id": "662600e4951a46abb3821214d3400e3a",
+   "request_id": "1e73916e-0166-585e-9a21-c0f2819209dc",
+   "source_sha256": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+   "status_url": "/api/v1/competitions/4e549814-238e-529f-a048-6dc71fadd109/submission-check?source_sha256=3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+   "retry_after": 3,
+   "notes": "249"
+  },
+  "status_poll": [
+   {
+    "http": 200,
+    "status": "checking",
+    "x_request_id": "fe36dcfe722c4fa0bf9ba87dbe6fb2bf"
+   },
+   {
+    "http": 200,
+    "status": "checking",
+    "x_request_id": "656fc1e743d54080aee2cb77c618b447"
+   },
+   {
+    "http": 200,
+    "status": "checking",
+    "x_request_id": "826af5cb3e9f4a3bb7db47b9e67ff917"
+   },
+   {
+    "http": 200,
+    "status": "passed",
+    "x_request_id": "f0177f50203b4180aecf674ec54c8e67",
+    "source_sha256": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04"
+   }
+  ],
+  "confirm": {
+   "http": 201,
+   "x_request_id": "00afb31314ce4cc98d012210a5d166e6",
+   "as_of": "2026-12-02T09:41:24.798353+00:00",
+   "version": 13,
+   "code_hash": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+   "code_hash_short": "3f7fbae51da5",
+   "created_at": "2026-12-02T09:41:24.734075+00:00",
+   "created_at_hkt": "2026-12-02T17:41:24.734075+08:00",
+   "entry": {
+    "state": "active",
+    "effective": "next_round",
+    "auto_match": true
+   },
+   "request_id": "1e73916e-0166-585e-9a21-c0f2819209dc",
+   "target_round_start_at": "2026-12-02T09:45:00+00:00",
+   "target_round_start_at_hkt": "2026-12-02T17:45:00+08:00",
+   "target_round_end_at": "2026-12-02T09:50:00+00:00",
+   "target_round_end_at_hkt": "2026-12-02T17:50:00+08:00",
+   "target_round_id": null,
+   "target_round_note": "The confirm body returns target_round_start_at and entry.effective next_round. It does not return a target round id. The /me next_round window after confirm is 09:45:00Z to 09:50:00Z."
+  }
+ },
+ "version_source_check": {
+  "http": 200,
+  "url": "/api/v1/me/competitions/4e549814-238e-529f-a048-6dc71fadd109/versions/13",
+  "x_request_id": "d2353c2676f2404f8d0f6386915f76a7",
+  "source_sha256": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+  "source_bytes": 487860,
+  "equals_attached_export": true,
+  "equals_tank_runscript_js": true,
+  "notes": "249",
+  "created_at": "2026-12-02T09:41:24.734075+00:00"
+ },
+ "me_after_confirm": {
+  "http": 200,
+  "x_request_id": "a51d826e5be44b5a9af63b23925706cf",
+  "tank_version": 13,
+  "tank_code_hash_short": "3f7fbae51da5",
+  "tank_created_at": "2026-12-02T09:41:24.734075+00:00",
+  "tank_rank": 74,
+  "tank_rating": 3171.99,
+  "tank_games": 13978,
+  "tank_rating_note": "Games moved from 13977 to 13978 and the rating from 3167.84 to 3171.99 while the in-flight round was still version 12. That is not a version-13 result.",
+  "poker_version": 11,
+  "poker_code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+  "poker_created_at": "2026-11-13T05:15:22.159709+00:00",
+  "poker_unchanged": true,
+  "in_flight_round_still_version_12": {
+   "round_id": "1cdeb2a4-31c8-4765-a3cb-08229ea8d80c",
+   "job_id": "44b72e44-7729-40a1-988d-4f29ecb47ec6",
+   "round_start_at": "2026-12-02T09:40:00+00:00",
+   "round_end_at": "2026-12-02T09:45:00+00:00",
+   "assigned_version": 12,
+   "assigned_code_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe"
+  },
+  "next_round_start_at": "2026-12-02T09:45:00+00:00"
+ },
+ "local_runscript_sha256": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+ "local_runscript_bytes": 487860,
+ "local_poker_runscript_sha256": "9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc",
+ "local_poker_runscript_bytes": 1184992,
+ "local_poker_note": "Unchanged from git main bf7f57c. Live poker version 11 is a different hash. This tip did not edit the file and did not post poker.",
+ "seat_bars": {
+  "seat_cpu_s": 5.0,
+  "call_ms": 50.0,
+  "init_s": 1.0,
+  "loosened": false,
+  "waiver": false,
+  "projected_seat_cpu_s": 2.326,
+  "projected_worst_call_ms": 24.214,
+  "projected_init_s": 0.281
+ }
+}

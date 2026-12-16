@@ -1,0 +1,173 @@
+{
+ "kind": "tank v10 official-MAIN fine-tune tip trace",
+ "timezone": "Asia/Hong_Kong",
+ "tip": "docs/tank/traces/2026-12-02_v10_finetune_main_tip/tip.json",
+ "pr": "https://github.com/jacky-wong9273/agx-cool/pull/249",
+ "pr_number": 249,
+ "pr_merged": false,
+ "base": "bf7f57c370a27b06306fcccabb8b688919493db5",
+ "copy_commit": "c7b06d8bc583f6279a311ff1d1a45ae7c02d23c5",
+ "started_from_pr_246": false,
+ "trainer_tree_not_used_as_base": {
+  "pr": 246,
+  "sha": "71d5d7c9d04b2152f32fd2e1f1b33259068bac50",
+  "note": "Job 146788 was trained on that unmerged tree. This receipt branch does not start from it."
+ },
+ "job": {
+  "id": 146788,
+  "host": "gpu-4080-402",
+  "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+  "started_at": "2026-12-02T16:55:50+08:00",
+  "log": "docs/tank/traces/2026-12-02_v10_finetune_main_tip/tank-v10-finetune-146788.out",
+  "objective": "advantage",
+  "data": "docs/tank/traces/2026-12-01_08hkt",
+  "matches": 231,
+  "train_matches": 185,
+  "holdout_matches": 46,
+  "finetune_rows": 87204,
+  "stop": "holdout_plateau",
+  "epochs": 3,
+  "best_epoch_by_holdout_gain": 1,
+  "selected_epoch": 2,
+  "verdict": "candidate",
+  "seconds": 23.514,
+  "label_seconds": 9.899,
+  "train_seconds": 8.538,
+  "screen_seconds": 323.1
+ },
+ "weights": {
+  "base_sha256": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4",
+  "base_trained_decisions": 2000107094,
+  "selected_sha256": "582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a",
+  "selected_file": "weights/epoch_2.bin",
+  "trained_decisions": 2000194298,
+  "trace_code_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe",
+  "trace_code_hash_note": "Live MAIN v12 export that played the traces. Not the hash of this fine-tune export."
+ },
+ "export": {
+  "file": "tank_v10_finetune_export.js",
+  "posted_as": "tank/runscript.js",
+  "bytes": 487860,
+  "sha256": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+  "opts": {
+   "loadout": "boost",
+   "mode": "argmax"
+  },
+  "gates_passed": true,
+  "limits": {
+   "seat_cpu_s": 5.0,
+   "call_ms": 50.0,
+   "init_s": 1.0
+  },
+  "projected_seat_cpu_s": 2.326,
+  "projected_worst_call_ms": 24.214,
+  "projected_init_s": 0.281,
+  "training_front_end_equal": "10211/10211",
+  "quickjs_equal": "10211/10211",
+  "quickjs_throws": 0,
+  "packet_faults": 0,
+  "exceptions_caught_by_agent": 0,
+  "forfeits": 0,
+  "fault_injection_passed": true,
+  "cold_start_passed": true,
+  "waiver": false,
+  "bars_loosened": false
+ },
+ "holdout": {
+  "nll_before": 0.3848912328079857,
+  "nll_after_best_holdout_epoch": 0.3878994227833348,
+  "gain_epoch_1": 0.0010974783741470795,
+  "gain_epoch_2": 0.0006874543157032145,
+  "gain_epoch_3": 0.0007063697644821476,
+  "agree_before": 0.999955448632273,
+  "agree_after_epoch_1": 0.9754076450147019
+ },
+ "screen": {
+  "split": "dev",
+  "seeds": 200,
+  "pool": "calibration",
+  "candidates_scored": 3,
+  "biased_toward_luck": true,
+  "is_the_tip_bar": false,
+  "rule": "lowest paired dev delta among candidates with 0 errors, faults and forfeits; kept only if delta < 0.0",
+  "reading": "delta = candidate - league mean place on dev seeds; exploration, biased toward luck by the choice among candidates; the confirmatory bar is 1200 validation seeds",
+  "reference_sha256": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4",
+  "candidates": [
+   {
+    "epoch": 1,
+    "sha256": "a4a4402fe0299a8f8b32e9fe87691860a1a8eaf250bce7654a5b1f2bc2df1a7e",
+    "clean": true,
+    "delta": 0.02875,
+    "se": 0.01526333958135897,
+    "ub": 0.05385819361133551,
+    "lb": 0.003641806388664494,
+    "place_cand": 1.135,
+    "place_ref": 1.10625
+   },
+   {
+    "epoch": 3,
+    "sha256": "4032866fe424cf88e6421814f2c9e35213bb9ca06940e1abc592cb5a5727c947",
+    "clean": true,
+    "delta": 0.0025,
+    "se": 0.015036596896610474,
+    "ub": 0.02723520189492423,
+    "lb": -0.02223520189492423,
+    "place_cand": 1.10875,
+    "place_ref": 1.10625
+   },
+   {
+    "epoch": 2,
+    "sha256": "582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a",
+    "clean": true,
+    "chosen": true,
+    "n_seeds": 200,
+    "delta": -0.0125,
+    "se": 0.015219293164339483,
+    "sd": 0.21523330802741036,
+    "ub": 0.01253573725533845,
+    "lb": -0.03753573725533845,
+    "place_cand": 1.09375,
+    "place_ref": 1.10625,
+    "win_rate_cand": 0.91375,
+    "win_rate_ref": 0.90375,
+    "mean_points_cand": 36.48125,
+    "mean_points_ref": 36.02,
+    "errors": 0,
+    "faults": 0,
+    "forfeits": 0,
+    "host_restarts": 0
+   }
+  ]
+ },
+ "confirmatory_1200": {
+  "ran": false,
+  "val_vs_league_json_present": false,
+  "required_comparison": "ub < 0 versus a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4 on 1200 validation seeds",
+  "recorded_command": "python3 -m tank.v10.evaluate --candidate v10:runs/finetune_official_2026-12-01_adv/weights/latest.bin:boost:argmax --reference v10:/userhome/cs2/jacky417/tank/runs/main1/weights/latest.bin:boost:argmax --split validation --allow-validation --seeds 1200 --pool calibration --workers 2 --out runs/finetune_official_2026-12-01_adv/val_vs_league.json",
+  "claim_allowed": false
+ },
+ "official_post": {
+  "account": "MAIN",
+  "version": 13,
+  "code_hash": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+  "request_id": "1e73916e-0166-585e-9a21-c0f2819209dc",
+  "created_at": "2026-12-02T09:41:24.734075+00:00",
+  "created_at_hkt": "2026-12-02T17:41:24.734075+08:00",
+  "entry_state": "active",
+  "effective": "next_round",
+  "target_round_start_at": "2026-12-02T09:45:00+00:00",
+  "target_round_start_at_hkt": "2026-12-02T17:45:00+08:00",
+  "notes": "249",
+  "test_posted": false,
+  "poker_posted": false
+ },
+ "data_files": [
+  "finetune.json",
+  "tank_v10_finetune_export.js",
+  "tank_v10_finetune_export.js.check.json",
+  "tank-v10-finetune-146788.out",
+  "tip.json",
+  "what.md",
+  "why.md"
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "kind": "tank v10 official-trace fine-tune, first fly, figures as reported",
+ "source": "Figures as reported by Jacky from runs/finetune_official_2026-12-01/finetune.json and log.jsonl on the GPU host. The run directory and its weights are not in git.",
+ "code": "cursor/tank-v10-official-finetune-8544 at 966ea71f8598ba902556e7903667eb864016db4c, tank/v10/finetune.py",
+ "config": {"lr": 3e-5, "epochs": 4, "minibatch": 1024, "kl_coef": 0.8, "kl_target": 0.003, "kl_stop": 1.5, "max_grad_norm": 1.0, "max_hours": 2, "holdout_nll_rise": 0.05, "holdout_share": 0.2},
+ "base_weights_sha256": "a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4",
+ "latest_weights_sha256": "446804c9981e4ed6be6fe525ae1690c6608b17a78abf7ebf9921b62262a3ff89",
+ "reported": {
+  "stop": null,
+  "epochs": 4,
+  "finetune_rows": 71050,
+  "steps_per_epoch": 70,
+  "updates": 280,
+  "seconds_about": 23,
+  "holdout_nll_before": 0.384891,
+  "holdout_nll_after": 0.381379,
+  "log": [
+   {"epoch": 1, "train_nll": 0.365080, "holdout_nll": 0.382681, "minibatch_kl": 0.001580},
+   {"epoch": 2, "train_nll": 0.359473, "holdout_nll": 0.381684, "minibatch_kl": 0.001977},
+   {"epoch": 3, "train_nll": 0.354949, "holdout_nll": 0.381299, "minibatch_kl": 0.002384},
+   {"epoch": 4, "train_nll": 0.350895, "holdout_nll": 0.381379, "minibatch_kl": 0.003437}
+  ]
+ },
+ "derived": {
+  "note": "Arithmetic on the reported figures and the 966ea71 code. Not measured on the farm.",
+  "full_minibatches_per_epoch": 69,
+  "tail_rows_per_epoch": 394,
+  "tail_note": "range(0, n, mb) at 966ea71 finetune.py L293 makes the 70th step a 394-row batch; it is the last step of every epoch, so minibatch_kl (L310-311, the KL after the last step) is read on that batch",
+  "holdout_rows": 18444,
+  "holdout_rows_note": "89,494 positive-weight rows (docs/tank/traces/2026-12-01_08hkt/what.md) minus 71,050 train rows",
+  "holdout_change_by_epoch": [-0.002210, -0.000997, -0.000385, 0.000080],
+  "holdout_best_epoch": 3,
+  "holdout_gain_at_best": -0.003592,
+  "holdout_gain_at_best_relative": -0.00933,
+  "holdout_gain_saved": -0.003512,
+  "saved_epoch": 4,
+  "saved_epoch_note": "966ea71 finetune.py L332 keeps the weights of every epoch that passes the 5% check at L327, so the last epoch is saved, not the best",
+  "holdout_minus_train_by_epoch": [0.017601, 0.022211, 0.026350, 0.030484],
+  "kl_ceiling": 0.0045,
+  "kl_ceiling_note": "kl_stop * kl_target at 966ea71 finetune.py L313",
+  "kl_share_of_ceiling_by_epoch": [0.351, 0.439, 0.530, 0.764],
+  "kl_change_by_epoch": [0.001580, 0.000397, 0.000407, 0.001053],
+  "holdout_5pct_threshold": 0.404136,
+  "holdout_5pct_threshold_over_gain": 5.36,
+  "integrated_lr": 0.0084,
+  "integrated_lr_end_epoch3": 0.0063,
+  "max_hours_share_used": 0.0032
+ }
+}
