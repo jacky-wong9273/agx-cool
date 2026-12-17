@@ -240,7 +240,10 @@ class Gates(unittest.TestCase):
         with open(sbatch) as f:
             text = f.read()
         self.assertIn("#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=04:00:00 --mail-type=ALL", text)
-        self.assertIn(". $HOME/anaconda3/etc/profile.d/conda.sh\nconda activate base", text)
+        self.assertIn('conda activate "${CONDA_ENV:-base}"', text)
+        self.assertIn('cd "$REPO_ROOT"', text)
+        self.assertNotIn("$HOME/anaconda3", text)
+        self.assertNotIn("$HOME/tank", text)
         self.assertIn(BASE_SHA256, text)
         self.assertIn("--loadout boost --mode argmax", text)
         self.assertIn("docs/tank/traces/2026-12-01_08hkt", text)

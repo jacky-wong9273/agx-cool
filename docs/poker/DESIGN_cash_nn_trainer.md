@@ -362,12 +362,13 @@ snapshots is progress evidence, not an exploitability bound.
 
 ## 13. The 24-hour run
 
-On the 4080 node the checkout is `~/poker` (the repo root) and the way to run
-it is the Slurm script, which uses the locked site format (partition `batch`,
-conda `base`, one GPU, 16 CPUs, 26 hours):
+Submit from the `agx-cool` repository root with the Slurm script, which uses
+the locked site resource format (partition `batch`, optional `CONDA_SH` /
+`CONDA_ENV` defaulting to `base`, `REPO_ROOT` resolution, one GPU, 16 CPUs, 26
+hours):
 
 ```bash
-cd ~/poker && mkdir -p runs/slurm && sbatch poker/train/train_24h_4080.sbatch
+mkdir -p runs/slurm && sbatch poker/train/train_24h_4080.sbatch
 ```
 
 That script calls `bash poker/train/run_24h_4080.sh runs/cash24`, which resumes

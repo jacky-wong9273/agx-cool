@@ -214,7 +214,7 @@ def assert_weights(path: str, expect: str) -> np.ndarray:
     if not os.path.isfile(path):
         raise SystemExit(
             f"missing {path}\nexpected sha256 {expect}\n"
-            "The finished Stage 2 file is $HOME/tank/runs/main1/weights/latest.bin "
+            "The finished Stage 2 file is runs/main1/weights/latest.bin "
             "from the 2e9 run. It is not in git."
         )
     digest = sha256_file(path)

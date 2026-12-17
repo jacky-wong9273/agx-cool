@@ -40,10 +40,10 @@ The advantage objective keeps place 4, so its update has 87,204 train rows (85 s
 
 Official TEST was still the iteration-1100 observe export, code hash `26869856d763549bfe6ea1bb8dc88bab213441c35bca3a1a475a36b1eb26ea9a`. Those traces are not in this directory.
 
-The finished weights are not in git. On the GPU host they are the Stage 2 file from job 144362:
+The finished weights are not in git. Place the Stage 2 file from job 144362 at the repository-relative path:
 
 ```text
-$HOME/tank/runs/main1/weights/latest.bin
+runs/main1/weights/latest.bin
 sha256 a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4
 ```
 
@@ -51,24 +51,19 @@ sha256 a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4
 
 ## Checkout
 
-On the GPU host, from the tank tree (`~/tank` is the repo root):
+From the `agx-cool` repository root on `main` (for a fresh clone, `git clone https://github.com/jacky-wong9273/agx-cool.git && cd agx-cool`):
 
 ```bash
-cd ~/tank
-git fetch origin cursor/tank-v10-finetune-outcome-6841
-git checkout cursor/tank-v10-finetune-outcome-6841
 sha256sum runs/main1/weights/latest.bin
-sha256sum runs/finetune_official_2026-12-01/weights/latest.bin
-sha256sum runs/finetune_official_2026-12-01_warm/weights/latest.bin
 ```
 
-The three checksums must be:
+To reproduce the third (advantage) fly, `runs/main1/weights/latest.bin` must match `a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4` (league). If the earlier fly directories are also present in `runs/`, their checksums are:
 
 - `a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4` (league);
-- `446804c9…` (first fly);
-- `37e06b85…` (warm fly).
+- `446804c9…` (`runs/finetune_official_2026-12-01/weights/latest.bin`, first fly);
+- `37e06b85…` (`runs/finetune_official_2026-12-01_warm/weights/latest.bin`, warm fly).
 
-Leave all three where they are. The job writes `runs/finetune_official_2026-12-01_adv/`. Do not check out this branch inside a checkout that a running evaluate is reading. The 1200-seed chunks on gpu2gate1 run the `501b9d4` code, and they are not touched by this job.
+Leave any existing fly directories where they are. The job writes `runs/finetune_official_2026-12-01_adv/`. The 1200-seed warm-fly chunks on gpu2gate1 ran the `501b9d4` code and are not touched by this job.
 
 Optional provenance check, on CPU. It rebuilds the boost/argmax export of the league weights and should print `487860 0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe`, the live MAIN version-12 size and code hash. A match confirms that the training labels are this actor's own argmax play. A mismatch means this checkout's `agent.js` or `export.py`, or the league `run.json`, differs from the one that built version 12.
 
@@ -83,12 +78,11 @@ Optional, no weights: `python3 -m tank.v10.finetune --signal` prints the reward 
 Same node class as the v10 league job: HKU `gpu2gate1`, partition `batch`, one GPU, RTX 4080 SUPER, `--cpus-per-task=4`. `rollout.workers` is 4: the label processes and the screen processes. No `bench.json` in this tree names a different winner inside the 4-CPU farm cap, so the fine-tune does not call `apply-workers`. The league config's 12 is the pre-bench initial and is not used here.
 
 ```bash
-cd ~/tank
 mkdir -p runs/slurm
 sbatch tank/v10/finetune.sbatch
 ```
 
-Slurm opens `runs/slurm/` relative to the directory you submit from, before the script `cd`s. Submit from `~/tank`.
+Slurm opens `runs/slurm/` relative to the directory you submit from, before the script `cd`s to `REPO_ROOT`. Submit from the `agx-cool` repository root.
 
 The script asks for 4 hours. Labelling and training took 20.9 s on this node in the warm fly (`warm_run.json` `reported.seconds`), and `max_hours` 2 caps training. The screen then plays up to 3 candidates and one league arm on 200 dev seeds with 4 workers. The warm fly's first validation chunk played 2 arms on 200 seeds in 2209 s on 2 workers. Twice the arms on twice the workers is therefore an estimate of roughly 40 minutes, not a measurement.
 

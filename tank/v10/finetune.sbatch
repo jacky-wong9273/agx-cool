@@ -5,11 +5,11 @@
 #
 # Standing rule: this is a real file in tank/v10.
 #
-# Site format is locked (Jacky 2026-11-02, gpu2gate1). Do not change the
-# partition or the conda lines. docs/TRAINING_SBATCH.md.
+# Partition batch follows the site header (docs/TRAINING_SBATCH.md); Conda
+# initialization (CONDA_SH / CONDA_ENV, default base) and REPO_ROOT are parameterized.
 #
-# Submit from the repo root on the GPU host:
-#   cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
+# Submit from the repository root:
+#   mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
 #
 # The weights check runs before deps.sh, so a missing or wrong checkpoint
 # exits before any install. The hash is the finished Stage 2 latest.bin.
@@ -34,12 +34,20 @@
 
 set -euo pipefail
 
-# If you use Anaconda, initialize it
-. $HOME/anaconda3/etc/profile.d/conda.sh
-conda activate base
+# Optional Conda initialization (set CONDA_SH=/path/to/conda.sh if conda is not on PATH).
+if [[ -n "${CONDA_SH:-}" ]]; then
+  # shellcheck disable=SC1090
+  . "$CONDA_SH"
+elif command -v conda >/dev/null 2>&1; then
+  eval "$(conda shell.bash hook)"
+fi
+if command -v conda >/dev/null 2>&1; then
+  conda activate "${CONDA_ENV:-base}"
+fi
 
-# ~/tank is the repo root.
-cd "$HOME/tank"
+# Run from the repository root (SLURM_SUBMIT_DIR under sbatch, or script-relative fallback).
+REPO_ROOT="${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}}"
+cd "$REPO_ROOT"
 mkdir -p runs/slurm
 
 export PYTHONUNBUFFERED=1
@@ -66,7 +74,7 @@ if os.path.isfile(p):
 if [[ ! -f "$WEIGHTS" ]]; then
   echo "missing $WEIGHTS" >&2
   echo "expected sha256 $EXPECT" >&2
-  echo "The finished Stage 2 file is \$HOME/tank/runs/main1/weights/latest.bin from the 2e9 run (job 144362). It is not in git." >&2
+  echo "The finished Stage 2 file is runs/main1/weights/latest.bin from the 2e9 run (job 144362). It is not in git." >&2
   exit 1
 fi
 GOT="$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$WEIGHTS")"

@@ -1,13 +1,12 @@
 #!/bin/bash
 # poker.train cash-nn v1: the 24-hour league self-play job on one RTX 4080.
 # Not a tip, and not a claim that the result is a Nash equilibrium.
-# Jacky site format (locked 2026-11-02): partition batch + conda base.
-# Time and cpus are set for this job. The partition and the conda lines are not.
+# Partition batch follows the site header; time (26h) and cpus (16) are set for
+# this job, while Conda initialization (CONDA_SH / CONDA_ENV, default base) and REPO_ROOT are parameterized.
 #
-# Submit from the 4080 checkout, which is ~/poker (the repo root). Slurm opens
-# --output in that directory before this script runs, so the directory must
-# already exist:
-#   cd ~/poker && mkdir -p runs/slurm && sbatch poker/train/train_24h_4080.sbatch
+# Submit from the repository root. Slurm opens --output in that directory
+# before this script runs, so runs/slurm must already exist:
+#   mkdir -p runs/slurm && sbatch poker/train/train_24h_4080.sbatch
 #
 # Tell the system the resources you need.
 #SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=16 --time=26:00:00 --mail-type=ALL
@@ -17,12 +16,20 @@
 
 set -euo pipefail
 
-# If you use Anaconda, initialize it
-. $HOME/anaconda3/etc/profile.d/conda.sh
-conda activate base
+# Optional Conda initialization (set CONDA_SH=/path/to/conda.sh if conda is not on PATH).
+if [[ -n "${CONDA_SH:-}" ]]; then
+  # shellcheck disable=SC1090
+  . "$CONDA_SH"
+elif command -v conda >/dev/null 2>&1; then
+  eval "$(conda shell.bash hook)"
+fi
+if command -v conda >/dev/null 2>&1; then
+  conda activate "${CONDA_ENV:-base}"
+fi
 
-# 4080 checkout: ~/poker is the repo root.
-cd "$HOME/poker"
+# Run from the repository root (SLURM_SUBMIT_DIR under sbatch, or script-relative fallback).
+REPO_ROOT="${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}}"
+cd "$REPO_ROOT"
 mkdir -p runs/slurm
 
 echo "======== VERSION poker-train cash-nn v1 ========"

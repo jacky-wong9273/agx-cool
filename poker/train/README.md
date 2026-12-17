@@ -18,22 +18,32 @@ create a separate environment for this job.
 
 ## The 24-hour run on the 4080 node
 
-The checkout on that node is `~/poker`, the repo root. From there:
+Submit from the repository root:
 
 ```bash
-cd ~/poker && mkdir -p runs/slurm && sbatch poker/train/train_24h_4080.sbatch
+mkdir -p runs/slurm && sbatch poker/train/train_24h_4080.sbatch
 ```
 
 `mkdir -p runs/slurm` has to happen before `sbatch`. Slurm creates
 `runs/slurm/poker-cash-nn-24h-<jobid>.out` and `.err` in the directory you
-submit from, before the script changes directory.
+submit from, before the script runs.
 
-`poker/train/train_24h_4080.sbatch` is the locked site format: partition
-`batch`, one GPU, and
+`poker/train/train_24h_4080.sbatch` requests partition `batch` and one GPU,
+optionally initializes Conda (`CONDA_SH` if set, or `conda shell.bash hook`
+when `conda` is on `PATH`), activates `${CONDA_ENV:-base}`, and resolves
+`REPO_ROOT` (`SLURM_SUBMIT_DIR` under `sbatch`, or a script-relative fallback):
 
 ```bash
-. $HOME/anaconda3/etc/profile.d/conda.sh
-conda activate base
+if [[ -n "${CONDA_SH:-}" ]]; then
+  . "$CONDA_SH"
+elif command -v conda >/dev/null 2>&1; then
+  eval "$(conda shell.bash hook)"
+fi
+if command -v conda >/dev/null 2>&1; then
+  conda activate "${CONDA_ENV:-base}"
+fi
+REPO_ROOT="${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}}"
+cd "$REPO_ROOT"
 ```
 
 It then runs `bash poker/train/run_24h_4080.sh runs/cash24`.
@@ -85,10 +95,11 @@ Progress is printed every minute and logged to:
 The second paradigm, `docs/poker/DESIGN_cash_rnn_distill.md`, trains a small
 recurrent student on the published observation at 50/100 and distills it
 from the full24h `best.pt` (s011; the trainer checks its weights sha256
-`729309bd…`). With that file at `runs/cash24/best.pt` on the 4080 node:
+`729309bd…`). With that file at `runs/cash24/best.pt`, submit from the
+repository root:
 
 ```bash
-cd ~/poker && mkdir -p runs/slurm && sbatch poker/train/train_rnn_4080.sbatch
+mkdir -p runs/slurm && sbatch poker/train/train_rnn_4080.sbatch
 ```
 
 That sbatch uses the tank resource line (4 CPUs, 2 actors) and runs
