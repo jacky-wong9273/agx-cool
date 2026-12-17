@@ -19,14 +19,14 @@ Run directory layout:
 
 Usage:
 
-    cd ~/poker && mkdir -p runs/slurm && sbatch poker/train/train_24h_4080.sbatch
+    mkdir -p runs/slurm && sbatch poker/train/train_24h_4080.sbatch
     python -m poker.train.train --preset full24h --run-dir runs/cash24
     python -m poker.train.train --run-dir runs/cash24 --resume
     python -m poker.train.train --preset smoke --run-dir /tmp/smoke
 
 cash-rnn (docs/poker/DESIGN_cash_rnn_distill.md), distilling from the full24h best.pt:
 
-    cd ~/poker && mkdir -p runs/slurm && sbatch poker/train/train_rnn_4080.sbatch
+    mkdir -p runs/slurm && sbatch poker/train/train_rnn_4080.sbatch
     python -m poker.train.train --preset rnn-distill --device cuda --seats 6 \
         --teacher runs/cash24/best.pt --run-dir runs/cashrnn
     python -m poker.train.train --preset rnn-distill --device cuda --seats 6 \

@@ -4,11 +4,11 @@
 #
 # Standing rule: this is a real file in tank/v10.
 #
-# Site format is locked (Jacky 2026-11-02, gpu2gate1). Do not change the
-# partition or the conda lines. docs/TRAINING_SBATCH.md.
+# Partition batch follows the site header (docs/TRAINING_SBATCH.md); Conda
+# initialization (CONDA_SH / CONDA_ENV, default base) and REPO_ROOT are parameterized.
 #
-# Submit after probe.sbatch has written a passing learning gate:
-#   cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/train.sbatch
+# Submit from the repository root after probe.sbatch has written a passing learning gate:
+#   mkdir -p runs/slurm && sbatch tank/v10/train.sbatch
 #
 # The first commands read that gate. A missing file or a failed gate exits
 # before preflight and before train. This script does not run the bench or
@@ -38,12 +38,20 @@
 
 set -euo pipefail
 
-# If you use Anaconda, initialize it
-. $HOME/anaconda3/etc/profile.d/conda.sh
-conda activate base
+# Optional Conda initialization (set CONDA_SH=/path/to/conda.sh if conda is not on PATH).
+if [[ -n "${CONDA_SH:-}" ]]; then
+  # shellcheck disable=SC1090
+  . "$CONDA_SH"
+elif command -v conda >/dev/null 2>&1; then
+  eval "$(conda shell.bash hook)"
+fi
+if command -v conda >/dev/null 2>&1; then
+  conda activate "${CONDA_ENV:-base}"
+fi
 
-# ~/tank is the repo root.
-cd "$HOME/tank"
+# Run from the repository root (SLURM_SUBMIT_DIR under sbatch, or script-relative fallback).
+REPO_ROOT="${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}}"
+cd "$REPO_ROOT"
 mkdir -p runs/slurm
 
 export PYTHONUNBUFFERED=1

@@ -1,15 +1,15 @@
 #!/bin/bash
 # poker.train cash-rnn v1: the 24-hour distillation + league self-play job on one RTX 4080.
 # Not a tip, and not a claim that the result is a Nash equilibrium.
-# Jacky site format (locked 2026-11-02): the resource line is the tank line.
-# The node rejected a different CPU or wall-time request. Do not change it.
-# (The line is the one commit e298f6f put in train_24h_4080.sbatch.)
+# Partition batch and the 4-CPU / 48-hour resource line follow the site header
+# (the node rejected a different CPU or wall-time request; commit e298f6f), while
+# Conda initialization (CONDA_SH / CONDA_ENV, default base) and REPO_ROOT are parameterized.
 #
 # Needs the full24h teacher at runs/cash24/best.pt (s011 of job 146369; the
-# trainer checks its weights sha256 729309bd...). Submit from the 4080
-# checkout, which is ~/poker (the repo root). Slurm opens --output in that
-# directory before this script runs, so the directory must already exist:
-#   cd ~/poker && mkdir -p runs/slurm && sbatch poker/train/train_rnn_4080.sbatch
+# trainer checks its weights sha256 729309bd...). Submit from the repository
+# root. Slurm opens --output in that directory before this script runs, so
+# runs/slurm must already exist:
+#   mkdir -p runs/slurm && sbatch poker/train/train_rnn_4080.sbatch
 #
 # Tell the system the resources you need.
 #SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL
@@ -19,12 +19,20 @@
 
 set -euo pipefail
 
-# If you use Anaconda, initialize it
-. $HOME/anaconda3/etc/profile.d/conda.sh
-conda activate base
+# Optional Conda initialization (set CONDA_SH=/path/to/conda.sh if conda is not on PATH).
+if [[ -n "${CONDA_SH:-}" ]]; then
+  # shellcheck disable=SC1090
+  . "$CONDA_SH"
+elif command -v conda >/dev/null 2>&1; then
+  eval "$(conda shell.bash hook)"
+fi
+if command -v conda >/dev/null 2>&1; then
+  conda activate "${CONDA_ENV:-base}"
+fi
 
-# 4080 checkout: ~/poker is the repo root.
-cd "$HOME/poker"
+# Run from the repository root (SLURM_SUBMIT_DIR under sbatch, or script-relative fallback).
+REPO_ROOT="${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}}"
+cd "$REPO_ROOT"
 mkdir -p runs/slurm
 
 echo "======== VERSION poker-train cash-rnn v1 ========"

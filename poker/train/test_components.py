@@ -321,24 +321,39 @@ class ConfigTest(unittest.TestCase):
 class SbatchTest(unittest.TestCase):
     def test_locked_site_format(self):
         directory = Path(__file__).resolve().parent
-        script = (directory / "train_24h_4080.sbatch").read_text(encoding="utf-8")
         readme = (directory / "README.md").read_text(encoding="utf-8")
-        self.assertIn(
-            "#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=16 --time=26:00:00 --mail-type=ALL",
-            script,
+        self.assertNotIn("cd ~/poker", readme)
+        self.assertNotIn("$HOME/poker", readme)
+        self.assertNotIn("$HOME/anaconda3", readme)
+        specs = (
+            (
+                "train_24h_4080.sbatch",
+                "#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=16 --time=26:00:00 --mail-type=ALL",
+                "bash poker/train/run_24h_4080.sh runs/cash24",
+            ),
+            (
+                "train_rnn_4080.sbatch",
+                "#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL",
+                "bash poker/train/run_rnn_4080.sh runs/cashrnn runs/cash24/best.pt",
+            ),
         )
-        self.assertIn(". $HOME/anaconda3/etc/profile.d/conda.sh", script)
-        self.assertIn("conda activate base", script)
-        self.assertEqual(script.count("conda activate"), 1)
-        self.assertNotIn("EDIT_PARTITION", script)
-        self.assertNotIn("module load", script)
-        self.assertIn('cd "$HOME/poker"', script)
-        self.assertIn("bash poker/train/run_24h_4080.sh runs/cash24", script)
-        self.assertIn("mkdir -p runs/slurm", script)
-        submit = "cd ~/poker && mkdir -p runs/slurm && sbatch poker/train/train_24h_4080.sbatch"
-        self.assertIn(submit, script)
-        self.assertIn(submit, readme)
-        subprocess.run(["bash", "-n", str(directory / "train_24h_4080.sbatch")], check=True)
+        for name, header, cmd in specs:
+            script = (directory / name).read_text(encoding="utf-8")
+            self.assertIn(header, script)
+            self.assertIn('conda activate "${CONDA_ENV:-base}"', script)
+            self.assertEqual(script.count("conda activate"), 1)
+            self.assertNotIn("EDIT_PARTITION", script)
+            self.assertNotIn("module load", script)
+            self.assertNotIn("$HOME/anaconda3", script)
+            self.assertNotIn("$HOME/poker", script)
+            self.assertNotIn("cd ~/poker", script)
+            self.assertIn('cd "$REPO_ROOT"', script)
+            self.assertIn(cmd, script)
+            self.assertIn("mkdir -p runs/slurm", script)
+            submit = f"mkdir -p runs/slurm && sbatch poker/train/{name}"
+            self.assertIn(submit, script)
+            self.assertIn(submit, readme)
+            subprocess.run(["bash", "-n", str(directory / name)], check=True)
 
 
 if __name__ == "__main__":

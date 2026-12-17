@@ -112,7 +112,10 @@ class ShippedCaps(unittest.TestCase):
         with open(os.path.join(HERE, "train.sbatch"), newline="") as f:
             text = f.read()
         self.assertIn("#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL", text)
-        self.assertIn(". $HOME/anaconda3/etc/profile.d/conda.sh\nconda activate base\n", text)
+        self.assertIn('conda activate "${CONDA_ENV:-base}"\n', text)
+        self.assertIn('cd "$REPO_ROOT"\n', text)
+        self.assertNotIn("$HOME/anaconda3", text)
+        self.assertNotIn("$HOME/tank", text)
         self.assertIn('EVAL="${EVAL:-1}"', text)
         self.assertIn('python3 -m tank.v10.train --config "$MAIN/config.json" --run "$MAIN" --resume', text)
         self.assertIn('python3 -m tank.v10.train --config "$MAIN/config.json" --run "$MAIN"\n', text)

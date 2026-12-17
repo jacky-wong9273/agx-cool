@@ -10,28 +10,29 @@ from the design and what was measured: `docs/tank/V10_IMPLEMENTATION.md`.
 
 ## Submit
 
-On the GPU node the repo root is `~/tank`. Slurm opens `runs/slurm/%x-%j.out` and `.err` in
-the directory you submit from, before the script `cd`s, so create that directory there:
+Submit from the `agx-cool` repository root. Slurm opens `runs/slurm/%x-%j.out` and `.err` in
+the directory you submit from, before the script runs, so create that directory there:
 
 ```bash
-git fetch origin train/tank-v10 && git checkout train/tank-v10
-cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/probe.sbatch
+mkdir -p runs/slurm && sbatch tank/v10/probe.sbatch
 ```
 
-`probe.sbatch` is one job. It `cd`s to `$HOME/tank` and runs Stage 0 through the Stage 1
-learning gate, in the order below, and stops when a command fails or a gate does not pass.
+`probe.sbatch` is one job. It resolves `REPO_ROOT` (`SLURM_SUBMIT_DIR` under `sbatch`, or a
+script-relative fallback), `cd`s to the repository root, and runs Stage 0 through the Stage 1
+learning gate, in the order below, stopping when a command fails or a gate does not pass.
 It does not start Stage 2.
 
 When `runs/probe1/gate_learning.json` records a passing `stage1_learning` gate:
 
 ```bash
-cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/train.sbatch
+mkdir -p runs/slurm && sbatch tank/v10/train.sbatch
 ```
 
 `train.sbatch` reads that gate, and the capacity gate, before preflight or training. A missing
 file or a gate that did not pass ends the job there. Submitting it again resumes a Stage 2
-checkpoint. The header, the partition `batch`, and the two conda lines are the locked
-gpu2gate1 form (`docs/TRAINING_SBATCH.md`). Run one of these two jobs at a time in a tree:
+checkpoint. The `#SBATCH` resource header keeps partition `batch`, while Conda activation
+(`CONDA_SH` / `CONDA_ENV`, default `base`) and `REPO_ROOT` are parameterized
+(`docs/TRAINING_SBATCH.md`). Run one of these two jobs at a time in a tree:
 they share `runs/bench.json` and the gate files.
 
 `probe.sbatch` asks for 4 CPUs and 10 hours (the Stage 1b cap is 6 hours of that
@@ -60,7 +61,7 @@ validation evaluate and the export then run once training has returned.
 | `export.py` | single-file export and its checks; never writes a runscript |
 | `bench.py`, `mem.py` | host benchmark (`bench.json`); which critic minibatch fits the free GPU memory |
 | `job.py` | run-local `rollout.workers` from the bench's best rate, and the gate check a job exits on |
-| `deps.sh`, `deps.py` | install numpy, quickjs 1.19.4, the cu124 torch wheel and Node 20+ into conda base when missing or wrong; both sbatch files source `deps.sh` |
+| `deps.sh`, `deps.py` | install numpy, quickjs 1.19.4, the cu124 torch wheel and Node 20+ into conda base when missing or wrong; all three sbatch files source `deps.sh` |
 | `probe.sbatch` | Stage 0 through the Stage 1 learning gate, one Slurm job |
 | `train.sbatch` | Stage 2, a second submit, after that gate has passed |
 | `splits.py`, `SPLIT_LOCK.json` | seed streams, anchors, held-out opponents |
@@ -99,14 +100,22 @@ Stage `smoke` needs no preflight, plays smoke seeds only and stops at 400,000 de
 
 ## What the job activates
 
-Both sbatch files run these two lines, then `cd "$HOME/tank"`, then `. tank/v10/deps.sh`:
+Each sbatch file (`probe.sbatch`, `train.sbatch`, `finetune.sbatch`) optionally initializes Conda (sourcing `CONDA_SH` if set, or `conda shell.bash hook` when `conda` is on `PATH`), activates `${CONDA_ENV:-base}`, resolves `REPO_ROOT` (`SLURM_SUBMIT_DIR` under `sbatch`, or a script-relative fallback) and `cd`s to the repository root, and then sources `. tank/v10/deps.sh` (after pre-install gate or weights checks in `train.sbatch` and `finetune.sbatch`):
 
 ```bash
-. $HOME/anaconda3/etc/profile.d/conda.sh
-conda activate base
+if [[ -n "${CONDA_SH:-}" ]]; then
+  . "$CONDA_SH"
+elif command -v conda >/dev/null 2>&1; then
+  eval "$(conda shell.bash hook)"
+fi
+if command -v conda >/dev/null 2>&1; then
+  conda activate "${CONDA_ENV:-base}"
+fi
+REPO_ROOT="${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}}"
+cd "$REPO_ROOT"
 ```
 
-`deps.sh` checks that base environment and installs only what is missing or the wrong build:
+`deps.sh` checks that active environment and installs only what is missing or the wrong build:
 
 - numpy >= 1.26 and < 3
 - `quickjs==1.19.4`
@@ -283,8 +292,10 @@ decisions per second.
 
 A small update of the finished league actor on our own official MAIN `training.jsonl` exports. It is not a new league and it does not call `fit`. The fly commands, the weights hash, and the Slurm script are in `docs/tank/FLY_v10_official_finetune.md`.
 
+Submit from the `agx-cool` repository root:
+
 ```bash
-cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
+mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
 ```
 
 The checkpoint stays `runs/main1/weights/latest.bin`. The train set is `docs/tank/traces/2026-12-01_08hkt` (live MAIN version 12). The default output is the third fly, `runs/finetune_official_2026-12-01_adv/`. The first fly (`runs/finetune_official_2026-12-01/`) and the warm fly (`runs/finetune_official_2026-12-01_warm/`) stay where they are, and a directory that already holds a fine-tune is refused. Loadout is boost and the export mode is argmax. Seat bars stay 5.0s / 50.0 ms / 1.0s.

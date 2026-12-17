@@ -775,11 +775,17 @@ class BenchHost(unittest.TestCase):
         with open(os.path.join(REPO, "tank/v10/train.sbatch"), newline="") as f:
             text = f.read()
         self.assertIn("#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL", text)
-        self.assertIn(". $HOME/anaconda3/etc/profile.d/conda.sh\nconda activate base\n", text)
+        self.assertIn('conda activate "${CONDA_ENV:-base}"\n', text)
+        self.assertIn('cd "$REPO_ROOT"\n', text)
+        self.assertNotIn("$HOME/anaconda3", text)
+        self.assertNotIn("$HOME/tank", text)
         with open(os.path.join(REPO, "tank/v10/probe.sbatch"), newline="") as f:
             probe = f.read()
         self.assertIn("#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=10:00:00 --mail-type=ALL", probe)
-        self.assertIn(". $HOME/anaconda3/etc/profile.d/conda.sh\nconda activate base\n", probe)
+        self.assertIn('conda activate "${CONDA_ENV:-base}"\n', probe)
+        self.assertIn('cd "$REPO_ROOT"\n', probe)
+        self.assertNotIn("$HOME/anaconda3", probe)
+        self.assertNotIn("$HOME/tank", probe)
 
 
 if __name__ == "__main__":

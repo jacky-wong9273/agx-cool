@@ -169,13 +169,14 @@ class Sbatch(unittest.TestCase):
             )
             self.assertIn("#SBATCH --output=runs/slurm/%x-%j.out", lines)
             self.assertIn("#SBATCH --error=runs/slurm/%x-%j.err", lines)
-            self.assertIn('cd "$HOME/tank"', lines)
+            self.assertIn('cd "$REPO_ROOT"', lines)
             self.assertNotIn("EDIT_PARTITION", text)
             self.assertNotIn("module load", text)
             self.assertNotIn("venv", text)
-            conda = [i for i, line in enumerate(lines) if line == ". $HOME/anaconda3/etc/profile.d/conda.sh"]
+            self.assertNotIn("$HOME/anaconda3", text)
+            self.assertNotIn("$HOME/tank", text)
+            conda = [i for i, line in enumerate(lines) if line.strip() == 'conda activate "${CONDA_ENV:-base}"']
             self.assertEqual(len(conda), 1, name)
-            self.assertEqual(lines[conda[0] + 1], "conda activate base")
             for line in logical_lines(text):
                 self.assertFalse(line.startswith("sbatch"), line)
             self.assertNotIn("v10_capacity_probe.json", text)
@@ -250,8 +251,11 @@ class Sbatch(unittest.TestCase):
         self.assertIn('"$MAIN/tank_v10_export.js"', modules[7])
         with open(os.path.join(job.HERE, "README.md")) as f:
             readme = f.read()
-        self.assertIn("cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/probe.sbatch", readme)
-        self.assertIn("cd ~/tank && mkdir -p runs/slurm && sbatch tank/v10/train.sbatch", readme)
+        self.assertIn("mkdir -p runs/slurm && sbatch tank/v10/probe.sbatch", readme)
+        self.assertIn("mkdir -p runs/slurm && sbatch tank/v10/train.sbatch", readme)
+        self.assertNotIn("cd ~/tank", readme)
+        self.assertNotIn("$HOME/tank", readme)
+        self.assertNotIn("$HOME/anaconda3", readme)
 
     def test_both_jobs_install_and_recheck_before_bench_or_train(self):
         probe = self.text("probe.sbatch")
@@ -264,8 +268,8 @@ class Sbatch(unittest.TestCase):
         for text in (probe, main):
             self.assertNotIn("import torch", text)
             self.assertEqual(text.count("\n. tank/v10/deps.sh\n"), 1)
-            conda = text.index("conda activate base")
-            cd = text.index('cd "$HOME/tank"')
+            conda = text.index('conda activate "${CONDA_ENV:-base}"')
+            cd = text.index('cd "$REPO_ROOT"')
             deps_at = text.index("\n. tank/v10/deps.sh\n")
             self.assertLess(conda, cd)
             self.assertLess(cd, deps_at)

@@ -393,13 +393,15 @@ per-update logs check it at startup.
 
 ### The 4080 command
 
-Prerequisite: the full24h `best.pt` at `runs/cash24/best.pt` in the 4080
-checkout `~/poker`. Submit with the tank line (`#SBATCH -p batch --nodes=1
---gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL`, conda
-`base`, `OMP_NUM_THREADS=1`; commit `e298f6f`'s line):
+Prerequisite: the full24h `best.pt` at `runs/cash24/best.pt` under the
+`agx-cool` repository root. Submit from the `agx-cool` repository root with the
+tank line (`#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4
+--time=48:00:00 --mail-type=ALL`, optional `CONDA_SH` / `CONDA_ENV` defaulting
+to `base`, `REPO_ROOT` resolution, `OMP_NUM_THREADS=1`; commit `e298f6f`'s
+resource line):
 
 ```bash
-cd ~/poker && mkdir -p runs/slurm && sbatch poker/train/train_rnn_4080.sbatch
+mkdir -p runs/slurm && sbatch poker/train/train_rnn_4080.sbatch
 ```
 
 That runs `poker/train/run_rnn_4080.sh`. The script checks CUDA, resumes
