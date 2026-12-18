@@ -59,7 +59,7 @@ export PYTHONUNBUFFERED=1
 BENCH="${BENCH:-runs/bench.json}"
 CAPACITY="${CAPACITY:-runs/capacity}"
 PROBE="${PROBE:-runs/probe1}"
-CPUS="${SLURM_CPUS_PER_TASK}"
+CPUS="${SLURM_CPUS_PER_TASK:-4}"
 
 python3 -c 'from tank.v10 import VERSION; print("======== VERSION %s probe ========" % VERSION)'
 echo "bench=$BENCH capacity=$CAPACITY probe=$PROBE cpus=$CPUS host=$(hostname) date=$(date -Is) job=${SLURM_JOB_ID:-local}"

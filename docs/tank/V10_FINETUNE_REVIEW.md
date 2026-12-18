@@ -1,6 +1,6 @@
 # v10 official-trace fine-tune: review of the first two flies and the third-fly design
 
-This note reviews the first two official-trace fine-tunes and describes the third. No third fly has been started.
+This note reviews the first two official-trace fine-tunes and records the pre-run design of the third (advantage) fly. **Current status (official MAIN version 13):** That third fly subsequently ran on 2 Dec 2026 as Slurm job `146788` (`runs/finetune_official_2026-12-01_adv/`), stopped on `holdout_plateau` at epoch 3, selected epoch 2 (`582b829e…`) on the 200-dev-seed screen, and was tipped on Jacky's direct instruction as official MAIN **version 13** (`tank/runscript.js`, sha256 `3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04`; see `docs/tank/MODEL.md` and `docs/tank/REPORT.md`).
 
 Everything from "What the first fly was" through "What was checked in this review" was written before the second (warm) fly and is kept as written. The sections from "The warm fly" onward review that fly and describe the third. Their summary: **the warm fly is the reference case showing that NLL-only fine-tuning on our own argmax was not meaningful.** The third fly therefore changes the objective to the league's outcome advantage. It also chooses epochs by held-out advantage and by play against the league weights, and it keeps the league weights when nothing beats them.
 
@@ -231,7 +231,7 @@ An epoch is a **candidate** only if \(G > 0\) and its holdout NLL is not 5% abov
 
 **Play screen.** The candidates are played against the league weights on `screen.seeds` (200) **dev** seeds in the calibration pool, with one shared league arm. The function is `finetune.screen`, which runs `evaluate.play_arms` and `evaluate.summarize`, with the estimator of `docs/tank/EVALUATION.md` section 11. The rows go to `screen_rows.jsonl` as seeds finish. The screen uses dev because `tank/v10/splits.py` marks dev "tuning … reusable, never confirmatory", and choosing among epochs is tuning. The validation seeds then confirm on seeds the choice never saw. The trainer refuses a screen on validation or test (`check_screen`).
 
-The **verdict** is `candidate` only if the lowest paired delta among candidates with 0 errors, faults and forfeits is below `screen.max_delta` (0). Then `weights/latest.bin` is that epoch and `finetune.json` `confirm` holds the 1200-seed command. Otherwise the verdict is `keep_league`. In that case there is no `latest.bin` and no export, and `finetune.sbatch` exits 0 with MAIN version 12 unchanged. A run with no candidate at all is also `keep_league`, without playing.
+The **verdict** is `candidate` only if the lowest paired delta among candidates with 0 errors, faults and forfeits is below `screen.max_delta` (0). Then `weights/latest.bin` is that epoch and `finetune.json` `confirm` holds the 1200-seed command. Otherwise the verdict is `keep_league`. In that case there is no `latest.bin` and no export, and `finetune.sbatch` exits 0 with the base league weights unchanged. A run with no candidate at all is also `keep_league`, without playing.
 
 **What the screen can and cannot do.** Data: `warm_run.json` `derived.detectable`, from the warm chunk's per-seed sd of 0.245.
 
@@ -278,7 +278,7 @@ The rest of the schedule is the warm fly's:
 ## What the third fly can and cannot show
 
 - `finetune.json` `verdict` is `keep_league`, `candidate`, or `screen_pending` if the screen died. Resume a dead screen with `--screen-only`; it reuses `screen_rows.jsonl`.
-- **`keep_league` is a valid outcome.** It means that either no epoch had a positive held-out gain or no candidate beat the league weights on dev seeds. MAIN version 12 stays, and the run leaves only diagnostics.
+- **`keep_league` is a valid outcome.** It means that either no epoch had a positive held-out gain or no candidate beat the league weights on dev seeds. The base league weights stay unchanged, and the run leaves only diagnostics.
 - **`candidate` is not a tip.** It means a candidate is worth the 1200-seed validation run. Only `ub < 0` in that run says the fine-tune plays better than `a9759ab1`.
 - Whatever the verdict, `holdout_gain_after`, `holdout_changed_adv_after` and `advantage.train_by_place` describe what the update did. Holdout NLL and agreement describe how far it moved from MAIN v12.
 
@@ -304,4 +304,4 @@ The rest of the schedule is the warm fly's:
   - the third-fly config: objective advantage, dev screen, the unchanged KL and NLL knobs, and the new `run`;
   - that the sbatch exits before export unless the verdict is `candidate`.
 - `standin_run.json`: `run` and the screen on all 231 matches on CPU in 92 s plus 11 s for an 8-seed screen. `--screen-only` reproduced the verdict from the rows file in 1.4 s.
-- No farm job, no GPU job and no third fly were started.
+- No farm job, no GPU job and no third fly were started by the commit that added the third-fly design (job `146788` ran afterward on 2 Dec 2026; see `docs/tank/REPORT.md`).

@@ -213,12 +213,12 @@ def kl_control(beta: float, kl: float, target: float, gain: float, floor: float,
 def assert_weights(path: str, expect: str) -> np.ndarray:
     if not os.path.isfile(path):
         raise SystemExit(
-            f"missing {path}\nexpected sha256 {expect}\n"
+            f"missing {path}\nexpected sha256 {expect or 'any'}\n"
             "The finished Stage 2 file is runs/main1/weights/latest.bin "
             "from the 2e9 run. It is not in git."
         )
     digest = sha256_file(path)
-    if digest != expect:
+    if expect and expect != "any" and digest != expect:
         raise SystemExit(f"weights sha256 {digest}\nexpected {expect}")
     blob = np.fromfile(path, dtype="<f4")
     return blob
@@ -729,8 +729,9 @@ def run(cfg: dict, weights: str, data: str, out: str, screen_now: bool = True) -
     if patience is not None:
         _whole(patience, "holdout_patience", 1)
     spec = load()
-    expect = cfg["weights_sha256"]
+    expect = cfg.get("weights_sha256", "")
     blob = assert_weights(weights, expect)
+    base_sha = sha256_file(weights)
     if blob.size != spec["params"]:
         raise SystemExit(f"{weights} has {blob.size} floats, the actor has {spec['params']}")
     table = place_weights(cfg["place_weight"])
@@ -818,7 +819,7 @@ def run(cfg: dict, weights: str, data: str, out: str, screen_now: bool = True) -
         "loadout": cfg.get("loadout", LOADOUT),
         "mode": cfg.get("mode", "argmax"),
         "base_weights": os.path.abspath(weights),
-        "base_weights_sha256": expect,
+        "base_weights_sha256": base_sha,
         "base_trained_decisions": base_trained,
         "finetune_rows": finetune_rows,
         "trained_decisions": base_trained,
@@ -898,6 +899,11 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default=os.path.join(os.path.dirname(__file__), "config.finetune.json"))
     ap.add_argument("--weights")
+    ap.add_argument(
+        "--weights-sha256",
+        default=None,
+        help="expected sha256 of --weights (default: config weights_sha256; '' or 'any' skips the pin)",
+    )
     ap.add_argument("--data")
     ap.add_argument("--out")
     ap.add_argument("--no-screen", action="store_true", help="train and write candidates; screen later with --screen-only")
@@ -906,6 +912,8 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
     with open(args.config) as f:
         cfg = json.load(f)
+    if args.weights_sha256 is not None:
+        cfg = {**cfg, "weights_sha256": args.weights_sha256}
     data = args.data or cfg["data"]
     out = args.out or cfg["run"]
     if args.signal:

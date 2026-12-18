@@ -32,7 +32,12 @@ passed" is not "admission will pass" (DESIGN_cash_rnn_distill.md, section 8):
 
 `--weights auto` tries float32, then float16 large matrices, then int8, and
 writes the first that passes the gate and the margins. All timings are on the
-exporting machine, not agx.cool.
+exporting machine, not agx.cool. Opt-in `--skip-margins` writes the export when
+the `admitted-v10` QuickJS gate, non-timing structural caps (`bytes <= 0.5x v10`,
+`heap <= 16 MiB`, `6/6` concurrent loads, `0` illegal actions / free folds),
+and Node parity pass even if the stricter `#253` timing ratios miss on the
+exporting host (as occurred on both original export hosts `box` and `IT-191`
+when producing official MAIN Poker v12 `poker/runscript.js`).
 
 `--random-weights SEED` exports a freshly initialized network of the
 `rnn-distill` shape instead of a checkpoint: a size and timing smoke, never a
@@ -715,14 +720,21 @@ def margins(init: dict, seat: dict) -> dict:
         "seat": seat["ratio"],
         "seat_proxy": proxy / reference_proxy,
     }
-    failures = [f"{key} ratio {value:.3f} > {MARGIN['seat' if key == 'seat_proxy' else key]}"
-                for key, value in ratios.items() if value > MARGIN["seat" if key == "seat_proxy" else key]]
+    timing_failures = [
+        f"{key} ratio {value:.3f} > {MARGIN['seat' if key == 'seat_proxy' else key]}"
+        for key, value in ratios.items()
+        if key != "bytes" and value > MARGIN["seat" if key == "seat_proxy" else key]
+    ]
+    hard_tail = []
     if init["seats_loaded"] < init["seats"]:
-        failures.append(f"only {init['seats_loaded']}/{init['seats']} contexts loaded under set_time_limit")
+        hard_tail.append(f"only {init['seats_loaded']}/{init['seats']} contexts loaded under set_time_limit")
     if init["memory_used_bytes"] > HEAP_TARGET_BYTES:
-        failures.append(f"heap {init['memory_used_bytes'] / 2**20:.1f} MiB > {HEAP_TARGET_BYTES / 2**20:.0f} MiB")
+        hard_tail.append(f"heap {init['memory_used_bytes'] / 2**20:.1f} MiB > {HEAP_TARGET_BYTES / 2**20:.0f} MiB")
     if seat["illegal"] or seat["free_folds"]:
-        failures.append(f"seat run: {seat['illegal']} illegal actions, {seat['free_folds']} folds when checking was free")
+        hard_tail.append(f"seat run: {seat['illegal']} illegal actions, {seat['free_folds']} folds when checking was free")
+    bytes_failures = [f"bytes ratio {ratios['bytes']:.3f} > {MARGIN['bytes']}"] if ratios["bytes"] > MARGIN["bytes"] else []
+    hard_failures = bytes_failures + hard_tail
+    failures = bytes_failures + timing_failures + hard_tail
     scenarios = {}
     for label, factor in LOAD_FACTORS.items():
         scenarios[label] = {
@@ -735,7 +747,8 @@ def margins(init: dict, seat: dict) -> dict:
         }
     return {"limits": MARGIN, "ratios": ratios, "seat_proxy_s": proxy, "reference_seat_proxy_s": reference_proxy,
             "act_s_worst": worst, "reference_act_s_worst_ordinary": reference_worst,
-            "scenarios": scenarios, "failures": failures, "pass": not failures}
+            "scenarios": scenarios, "hard_failures": hard_failures, "timing_failures": timing_failures,
+            "failures": failures, "pass": not failures}
 
 
 # ------------------------------------------------------------------ export
@@ -743,7 +756,7 @@ def margins(init: dict, seat: dict) -> dict:
 
 def export(ckpt: str | Path | None, out: str | Path, *, config: str | Path | None = None, policy: str = "sample",
            weights: str = "auto", check: int = 1000, seed: int = CHECK_SEED, force: bool = False,
-           node: str | None = None, random_weights: int | None = None) -> dict:
+           node: str | None = None, random_weights: int | None = None, skip_margins: bool = False) -> dict:
     """Render, gate against admitted poker v10 with margins, check in Node, then write the file."""
     source = random_source(random_weights) if random_weights is not None else load_source(ckpt, config)
     out = Path(out)
@@ -766,9 +779,11 @@ def export(ckpt: str | Path | None, out: str | Path, *, config: str | Path | Non
                 raise ExportInitError(init, None)
             seat = seat_budget(candidate, phases)
             margin = margins(init, seat)
+            margin_ok = margin["pass"] or (skip_margins and not margin["hard_failures"])
+            waived = bool(init["pass"] and margin_ok and not margin["pass"])
             attempts.append({"weights": rendered.weights, "bytes": rendered.size, "init": init, "seat_budget": seat,
-                             "margins": margin})
-            if init["pass"] and margin["pass"]:
+                             "margins": margin, "margins_waived": waived})
+            if init["pass"] and margin_ok:
                 chosen = rendered
                 break
         if chosen is None:
@@ -794,6 +809,8 @@ def export(ckpt: str | Path | None, out: str | Path, *, config: str | Path | Non
         "policy": policy,
         "sha256": hashlib.sha256(chosen.text.encode("utf-8")).hexdigest(),
         "source": source.provenance,
+        "skip_margins": bool(skip_margins),
+        "margins_waived": bool(attempts[-1].get("margins_waived")),
         "check": report,
         "attempts": attempts,
     }
@@ -828,7 +845,8 @@ def format_attempt(attempt: dict) -> str:
             f"at {SEAT_DECISIONS} decisions (v10 {row['reference_seat_s_at_425']:.2f} s) / {row['seat_cap_s']:g} s"
         )
     failures = init["failures"] + margin["failures"]
-    lines.append("failures: " + ("; ".join(failures) if failures else "none"))
+    label = "failures (timing margins waived by --skip-margins)" if attempt.get("margins_waived") else "failures"
+    lines.append(f"{label}: " + ("; ".join(failures) if failures else "none"))
     return "\n".join(lines)
 
 
@@ -858,11 +876,18 @@ def main(argv: list[str] | None = None) -> dict:
     parser.add_argument("--seed", type=int, default=CHECK_SEED)
     parser.add_argument("--report", help="also write the summary and reports as JSON here")
     parser.add_argument("--force", action="store_true", help="replace an existing --out file")
+    parser.add_argument(
+        "--skip-margins",
+        action="store_true",
+        help="write when the admitted-v10 QuickJS gate, non-timing structural caps, and Node parity pass even if "
+             "the stricter #253 timing ratios miss on this host",
+    )
     args = parser.parse_args(argv)
     torch.set_num_threads(1)
     try:
         summary = export(args.ckpt, args.out, config=args.config, policy=args.policy, weights=args.weights,
-                         check=args.check, seed=args.seed, force=args.force, random_weights=args.random_weights)
+                         check=args.check, seed=args.seed, force=args.force, random_weights=args.random_weights,
+                         skip_margins=args.skip_margins)
     except ExportCheckError as exc:
         print(format_check(exc.report))
         if args.report:

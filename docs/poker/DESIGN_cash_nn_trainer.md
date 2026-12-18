@@ -501,7 +501,7 @@ histories of a fixed sample; mean `act` is over 100 fixed `poker.sim` views.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | poker v9 `c85b255a…` | admitted | 999,615 | 48–62 ms | 55 ms | 6.2 MiB | 5 / 5 ms | 6 of 6 load |
 | poker v10 `9fb1d1cd…` | admitted; hash-verified jobs with 0 decision faults through 2026-11-12 | 1,184,992 | 54–62 ms | 63 ms | 6.7 MiB | 31 / 13 ms | 6 of 6 |
-| poker v11 `94f279a8…` (live) | admitted | 215,829 | 14–16 ms | 15 ms | 1.3 MiB | 0.6 / 0.1 ms | 6 of 6 |
+| poker v11 `94f279a8…` (live at diagnosis time; superseded by MAIN v12 `4dcd1948…`) | admitted | 215,829 | 14–16 ms | 15 ms | 1.3 MiB | 0.6 / 0.1 ms | 6 of 6 |
 | tank v13 `3f7fbae5…` (v10–v12 the same loader) | admitted | 487,860 | 4 ms; the weights decode in the first `act`, 48 ms | 5 ms | 1.3 MiB | not poker | 6 of 6 |
 | `730b8586…` | rejected `init_failed` | 3,633,257 | 612–677 ms | 25 ms | 15.6 MiB | 177 / 106 ms | 0 of 6 |
 | `c25b7c72…` | rejected `init_failed` | 3,635,222 | 413–437 ms | 24 ms | 15.6 MiB | 179 / 103 ms | 0 of 6 |

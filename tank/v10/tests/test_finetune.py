@@ -250,6 +250,7 @@ class Gates(unittest.TestCase):
         self.assertIn('OUT="${OUT:-runs/finetune_official_2026-12-01_adv}"', text)
         self.assertIn('CONFIG="${CONFIG:-tank/v10/config.finetune.json}"', text)
         self.assertIn('--config "$CONFIG"', text)
+        self.assertIn('--weights-sha256 "$EXPECT"', text)
         self.assertLess(text.index("already holds a fine-tune"), text.index(". tank/v10/deps.sh"))
         # a keep_league verdict exits before the export
         self.assertLess(text.index('if [[ "$VERDICT" != "candidate" ]]'), text.index("python3 -m tank.v10.export"))
@@ -264,6 +265,8 @@ class Gates(unittest.TestCase):
             np.zeros(4, "<f4").tofile(path)
             with self.assertRaises(SystemExit):
                 assert_weights(path, BASE_SHA256)
+            self.assertEqual(assert_weights(path, "any").size, 4)
+            self.assertEqual(assert_weights(path, "").size, 4)
             with self.assertRaises(SystemExit):
                 assert_out(os.path.dirname(os.path.dirname(path)), path)
             with self.assertRaises(SystemExit):

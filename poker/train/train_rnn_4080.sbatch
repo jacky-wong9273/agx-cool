@@ -5,8 +5,10 @@
 # (the node rejected a different CPU or wall-time request; commit e298f6f), while
 # Conda initialization (CONDA_SH / CONDA_ENV, default base) and REPO_ROOT are parameterized.
 #
-# Needs the full24h teacher at runs/cash24/best.pt (s011 of job 146369; the
-# trainer checks its weights sha256 729309bd...). Submit from the repository
+# Needs the full24h teacher at runs/cash24/best.pt (pinned by default to s011 of
+# job 146369, weights sha256 729309bd...; set TEACHER_SHA256=<sha256> or
+# TEACHER_SHA256=any when distilling from freshly trained Stage 1 weights).
+# Submit from the repository
 # root. Slurm opens --output in that directory before this script runs, so
 # runs/slurm must already exist:
 #   mkdir -p runs/slurm && sbatch poker/train/train_rnn_4080.sbatch

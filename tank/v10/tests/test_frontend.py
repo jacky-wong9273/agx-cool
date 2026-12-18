@@ -234,7 +234,8 @@ class OfficialObservations(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             d = corpus.extract(tmp)
             if d is None:
-                self.skipTest(f"corpus commit {corpus.COMMIT[:8]} not in this clone; git fetch origin {corpus.BRANCH}")
+                c = corpus.CONSTRUCTION
+                self.skipTest(f"corpus commit {c.commit[:8]} not in this clone; git fetch origin {c.fetch}")
             w = util.weights_file(tmp, 9)
             total = seats = 0
             for _, exp in parity.corpus_files(d):

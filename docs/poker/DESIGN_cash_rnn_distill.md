@@ -8,10 +8,9 @@ trained, but none of its exports fits what official admission has passed
 (that doc, section 14). This paradigm is shaped around the published run-time
 limits first and the network second.
 
-This is a design and a runnable training path. No training run was started.
-Nothing was posted to agx.cool, nothing here is a tip, `poker/runscript.js`
-is untouched, and nothing claims a Nash equilibrium or that a file will pass
-official admission. Every timing is process CPU on the development VM (4-CPU
+**Current status (official MAIN version 12):** Written as the pre-training design for `cash-rnn` (`rnn-distill`). Slurm job `146966` subsequently trained this preset for 23.736 h on `gpu-4080-401` (1,838 PPO updates, 29,032,011 hands, distilled from job `146369` `cash24` `s011` `729309bd…`), and periodic snapshot `s021` (`best.pt`, weights sha256 `631283ea…`) exported as `int8` `sample` with `ban_free_fold` is the current submitted `poker/runscript.js` (official MAIN Poker **version 12**, 443,741 bytes, sha256 `4dcd1948c957eb77327cf1acec19aacb6916eb96bc8e0a7e09338cb30f825f2c`; see `docs/poker/MODEL.md`, `docs/poker/REPORT.md`, and `docs/reproduction/README.md`).
+
+*Historical design note (pre-job `146966`):* When this document was authored, no `cash-rnn` training run had been started yet and `poker/runscript.js` had not yet been updated to v12; nothing here claims a Nash equilibrium. Every timing below is process CPU on the development VM (4-CPU
 Intel Xeon; pip quickjs 1.19.4 for timing, Node for parity). Networks were
 timed with random weights. None of it was measured on agx.cool, and random
 weights say nothing about strength.
@@ -474,7 +473,12 @@ A candidate is written only if all of these hold on the exporting machine:
    init, 0.2 s per decision, and 20 s per seat at 425 decisions.
 
 `--weights auto` tries float32, then float16, then int8, and writes the first
-that passes everything. `--skip-init-check` does not exist here.
+that passes everything by default. `--skip-init-check` does not exist here;
+opt-in `--skip-margins` was later added so a candidate that passes the
+admitted-v10 QuickJS gate, structural byte/heap/6-context/legality checks, and
+Node parity can still be written on hosts whose local CPU misses the stricter
+`#253` timing ratios (as occurred on both `box` and `IT-191` when producing
+official MAIN v12 `poker/runscript.js`; see `docs/reproduction/README.md`).
 
 These are not strength criteria. Whether a trained checkpoint is worth
 posting is read from its evaluation report, the exporter's int8 drift, and
@@ -581,8 +585,9 @@ The official stream is why another paradigm is worth trying. The public
 competition record shows 331 entries and 254,400 succeeded and 8 failed jobs.
 The 39 v10 jobs of section 2 placed 1st 14 times, 2nd 6, 3rd 2, 4th 1, 5th
 5, and 6th 11, a mean place of 3.26. `MODEL.md` records v10 around rank
-249–250 with a rating of 1207–1246, 1260–1270 below fifth place. Live MAIN is now
-v11 (`94f279a8…`). Those places come from the stream as recorded, and none of
+249–250 with a rating of 1207–1246, 1260–1270 below fifth place. At the time
+this design was written (before job `146966` and the 2026-12-04 tip), live MAIN
+was v11 (`94f279a8…`); live MAIN is now v12 (`4dcd1948…`, `cashrnn` `s021` `int8`). Those places come from the stream as recorded, and none of
 those traces is a training input.
 
 ## 10. Data sources
@@ -594,7 +599,7 @@ those traces is a training input.
 | Job 146369 | Jacky's brief for this design: the full24h 24-hour job on gpu-4080-401, 34,287,935 hands, 2007 updates, `best.pt` = s011. No receipt in the repo records these totals |
 | Actor throughput | One actor process per worker type on the VM, random weights of each shape (a full24h-shaped teacher where teachers play), `step` loop for 40 s, hands per CPU second |
 | Rejections | Receipts PR #250 (`730b8586…`, request `bae5137d-…`), #251 (`c25b7c72…`, `ba8525f3-…`), #252 (`71cb483c…`, `ede4de33-415e-5bc9-b00a-652f84a8e6f4`): `init_failed`, run 0, seed 0, step 0. Unchanged here |
-| Admitted references | v10 `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` (`poker/train/export_admitted_v10.js`); live v11 code_hash `94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8` |
+| Admitted references | v10 `9fb1d1cdee0b6443df60237be1ec913ff3e9e31449a191c594568f7ebefbb2fc` (`poker/train/export_admitted_v10.js`); prior live v11 (at design time) code_hash `94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8` (superseded by live MAIN v12 `4dcd1948…`) |
 | v10 decisions and places | 39 jobs with source hash `9fb1d1cd…` in `docs/poker/traces/2026-11-{10,11,12,13}_*_readonly.json` (fields `n_decisions`, `steps`, or `decision_rows`, and `place`); the maximum is job `4e031932-221d-4dbb-a0d9-c6dbe91c02ce` |
 | Gate and loader diagnosis | `DESIGN_cash_nn_trainer.md` §14 and §17 |
 | Platform factor | `tank/scripted/engine/constants.py` `PLATFORM_QUICKJS_FACTOR` (read only) |
@@ -672,8 +677,5 @@ Other choices with reasons:
   decays to zero by mid-run.
 - The 4080 throughput is an estimate from VM ratios, and the GPU side of the
   recurrent learner was not timed on a 4080.
-- `train_24h_4080.sbatch` on this branch still carries its own resource
-  line. `train_rnn_4080.sbatch` uses the tank line from commit `e298f6f`.
-- A trained checkpoint's strength is unknown until it is trained,
-  evaluated, and, if Jacky chooses, posted. Its placements will come from
-  the stream.
+- At design time `train_24h_4080.sbatch` carried a 16-CPU / 26-hour header while `train_rnn_4080.sbatch` used the 4-CPU / 48-hour farm line from commit `e298f6f`; `train_24h_4080.sbatch` is now aligned on `main` to `--cpus-per-task=4 --time=48:00:00` matching job `146369` and `docs/TRAINING_SBATCH.md`.
+- Job `146966` (`s021`) subsequently trained this paradigm and was tipped as official MAIN version 12 (`docs/poker/REPORT.md`).

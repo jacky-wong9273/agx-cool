@@ -328,7 +328,7 @@ class SbatchTest(unittest.TestCase):
         specs = (
             (
                 "train_24h_4080.sbatch",
-                "#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=16 --time=26:00:00 --mail-type=ALL",
+                "#SBATCH -p batch --nodes=1 --gres=gpu:1 --cpus-per-task=4 --time=48:00:00 --mail-type=ALL",
                 "bash poker/train/run_24h_4080.sh runs/cash24",
             ),
             (
