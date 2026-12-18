@@ -1,0 +1,28 @@
+{
+  "fetch_status": "incomplete_window",
+  "listed_jobs_complete": true,
+  "complete_triples": 143,
+  "jobs_in_window": 143,
+  "expected_slots": 144,
+  "gap_count": 1,
+  "missing_slots_hkt": [
+    "2026-12-03T23:40:00+08:00"
+  ],
+  "http_failures": 0,
+  "train_set_version": 11,
+  "train_set_code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8",
+  "train_set_matches": 141,
+  "train_set_decision_rows": 47172,
+  "excluded_versions": {
+    "unknown": {
+      "matches": 2,
+      "decision_rows": 862,
+      "places": {
+        "5": 2
+      },
+      "code_hash": null
+    }
+  },
+  "game": "poker",
+  "note": "143/143 listed own-entry jobs have complete triples, but 1 of 144 official 10-minute slots is missing. Train set is the 141 hash-verified v11 matches only."
+}

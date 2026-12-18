@@ -1,0 +1,26 @@
+# Official MAIN poker traces — 2026-12-04 08:00 HKT daily collection
+
+- Window (HKT Asia/Hong_Kong): 2026-12-03T08:00:00+08:00 inclusive to 2026-12-04T08:00:00+08:00 exclusive
+- Collection timestamp: 2026-12-04T08:43:51.311963+08:00 HKT
+- Save path: /workspace/poker-official-traces/2026-12-04_08hkt
+- Live official MAIN: version 11, code_hash 94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8, created 2026-11-13T13:15:22.159709+08:00, effective next_round 2026-12-04T08:50:00+08:00, version GET request_id c81f436804fa4f28b79a0f751d05553b
+- Mid-window version change: False
+- Jobs / matches in window: 143
+- Complete job+training+replay triples: 143 / 143
+- Decision rows: 48034
+- Places: {1: 14, 2: 9, 3: 17, 4: 13, 5: 41, 6: 49}
+- By version: {"v11": {"matches": 141, "decision_rows": 47172, "places": {"1": 14, "2": 9, "3": 17, "4": 13, "5": 39, "6": 49}, "code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8"}, "unknown": {"matches": 2, "decision_rows": 862, "places": {"5": 2}, "code_hash": null}}
+- Gaps: 1 of 144 expected 5-minute slots missing
+- Missing slots (HKT):
+  - 2026-12-03T23:40:00+08:00
+- HTTP failures / incomplete files: 0
+- Oldest edge jobs:
+  - c198c44e-a584-4bd0-887c-330b2c5f9ea6 2026-12-03T08:00:03.075907+08:00 place=5 v11 rows=361
+  - a2e37e47-db65-413a-afb3-8c67237310d4 2026-12-03T08:10:03.236553+08:00 place=2 v11 rows=299
+  - 8d9f3b23-6736-4560-97bb-c07dd1c08e5b 2026-12-03T08:20:03.100636+08:00 place=1 v11 rows=324
+- Newest edge jobs:
+  - f9eec2fa-96a1-4ec3-badd-91ab5b383a4c 2026-12-04T07:30:02.764411+08:00 place=5 v11 rows=413
+  - a24c2df8-aaf9-4c23-bab8-4738d9b50112 2026-12-04T07:40:02.836650+08:00 place=5 v11 rows=323
+  - cb434ef4-1ed1-424d-b1b8-d2f205759ba5 2026-12-04T07:50:02.901724+08:00 place=6 v11 rows=327
+- This MAIN key's GET /api/v1/me/competitions returned only MAIN poker (b70f410e-2e0b-5136-8883-2e81f340cb7e) and these other competitions: ["Multiplayer Tank Battle"]; official TEST was not present and no TEST bodies were saved.
+- No API keys, tokens, or Authorization header values were written.
