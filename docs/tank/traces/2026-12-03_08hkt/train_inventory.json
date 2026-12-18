@@ -1,0 +1,23 @@
+{
+  "fetch_status": "complete",
+  "train_set_version": 13,
+  "train_set_code_hash": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04",
+  "train_set_matches": 171,
+  "train_set_decision_rows": 83145,
+  "excluded_versions": {
+    "v12": {
+      "matches": 117,
+      "decision_rows": 55609,
+      "places": {
+        "1": 25,
+        "2": 30,
+        "3": 26,
+        "4": 36
+      },
+      "code_hash": "0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe"
+    }
+  },
+  "complete_triples": 288,
+  "jobs_in_window": 288,
+  "game": "tank"
+}

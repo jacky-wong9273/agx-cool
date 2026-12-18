@@ -1,0 +1,24 @@
+# Official MAIN poker traces — 2026-12-03 08:00 HKT daily collection
+
+- Window (HKT Asia/Hong_Kong): 2026-12-02T08:00:00+08:00 inclusive to 2026-12-03T08:00:00+08:00 exclusive
+- Collection timestamp: 2026-12-03T08:39:02.210983+08:00 HKT
+- Save path: /workspace/poker-official-traces/2026-12-03_08hkt
+- Live official MAIN: version 11, code_hash 94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8, created 2026-11-13T13:15:22.159709+08:00, effective next_round 2026-12-03T08:40:00+08:00, version GET request_id e13d2d178f1a45ddab064fac2d2a83ac
+- Mid-window version change: False
+- Jobs / matches in window: 144
+- Complete job+training+replay triples: 144 / 144
+- Decision rows: 49510
+- Places: {1: 19, 2: 18, 3: 10, 4: 16, 5: 40, 6: 41}
+- By version: {"v11": {"matches": 143, "decision_rows": 49093, "places": {"1": 19, "2": 18, "3": 10, "4": 15, "5": 40, "6": 41}, "code_hash": "94f279a8c5f8e777783b37c2c8a7665dc12afc43cae4e320f88c129afc19f8b8"}, "unknown": {"matches": 1, "decision_rows": 417, "places": {"4": 1}, "code_hash": null}}
+- Gaps: 0 of 144 expected 5-minute slots missing
+- HTTP failures / incomplete files: 0
+- Oldest edge jobs:
+  - ee34db29-5be4-42b2-b32c-e9da9323899c 2026-12-02T08:00:03.069400+08:00 place=6 v11 rows=316
+  - 3711f6a3-63b4-4a88-b68c-433bdfc14680 2026-12-02T08:10:02.928731+08:00 place=6 v11 rows=320
+  - 13f040ac-cd4e-404b-b8dd-fb0b5580f89b 2026-12-02T08:20:02.884121+08:00 place=5 v11 rows=317
+- Newest edge jobs:
+  - aeb012d4-8240-4fb2-b625-e90945d4eb34 2026-12-03T07:30:02.768631+08:00 place=1 v11 rows=325
+  - 6acd2951-61ed-4615-aebe-18ae9bbf2381 2026-12-03T07:40:02.825387+08:00 place=3 v11 rows=384
+  - 000539a4-efec-44cc-a39f-6d9c0da3c326 2026-12-03T07:50:02.842037+08:00 place=6 v11 rows=340
+- This MAIN key's GET /api/v1/me/competitions returned only MAIN poker (b70f410e-2e0b-5136-8883-2e81f340cb7e) and these other competitions: ["Multiplayer Tank Battle"]; official TEST was not present and no TEST bodies were saved.
+- No API keys, tokens, or Authorization header values were written.
