@@ -1,0 +1,40 @@
+{
+  "status": "ok",
+  "window_start_hkt": "2026-12-06T08:00:00+08:00",
+  "window_end_hkt": "2026-12-07T08:00:00+08:00",
+  "collection_timestamp_hkt": "2026-12-07T08:17:24.027592+08:00",
+  "save_path": "/workspace/poker-official-traces/2026-12-07_08hkt",
+  "live_main_version": 12,
+  "live_main_code_hash": "4dcd1948c957eb77327cf1acec19aacb6916eb96bc8e0a7e09338cb30f825f2c",
+  "jobs": 144,
+  "matches": 144,
+  "complete_triples": 144,
+  "decision_rows": 57984,
+  "places": {
+    "1": 42,
+    "2": 30,
+    "3": 18,
+    "4": 14,
+    "5": 25,
+    "6": 15
+  },
+  "by_version": {
+    "v12": {
+      "matches": 144,
+      "decision_rows": 57984,
+      "places": {
+        "1": 42,
+        "2": 30,
+        "3": 18,
+        "4": 14,
+        "5": 25,
+        "6": 15
+      },
+      "code_hash": "4dcd1948c957eb77327cf1acec19aacb6916eb96bc8e0a7e09338cb30f825f2c"
+    }
+  },
+  "version_changed_mid_window": false,
+  "gap_count": 0,
+  "http_failures": 0,
+  "new_jobs": true
+}

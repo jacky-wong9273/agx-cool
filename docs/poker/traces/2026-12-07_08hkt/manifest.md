@@ -1,0 +1,24 @@
+# Official MAIN poker traces — 2026-12-07 08:00 HKT daily collection
+
+- Window (HKT Asia/Hong_Kong): 2026-12-06T08:00:00+08:00 inclusive to 2026-12-07T08:00:00+08:00 exclusive
+- Collection timestamp: 2026-12-07T08:17:24.027592+08:00 HKT
+- Save path: /workspace/poker-official-traces/2026-12-07_08hkt
+- Live official MAIN: version 12, code_hash 4dcd1948c957eb77327cf1acec19aacb6916eb96bc8e0a7e09338cb30f825f2c, created 2026-12-04T11:01:21.688371+08:00, effective next_round 2026-12-07T08:20:00+08:00, version GET request_id 6141b5528c12437482d805370d917748
+- Mid-window version change: False
+- Jobs / matches in window: 144
+- Complete job+training+replay triples: 144 / 144
+- Decision rows: 57984
+- Places: {1: 42, 2: 30, 3: 18, 4: 14, 5: 25, 6: 15}
+- By version: {"v12": {"matches": 144, "decision_rows": 57984, "places": {"1": 42, "2": 30, "3": 18, "4": 14, "5": 25, "6": 15}, "code_hash": "4dcd1948c957eb77327cf1acec19aacb6916eb96bc8e0a7e09338cb30f825f2c"}}
+- Gaps: 0 of 144 expected 5-minute slots missing
+- HTTP failures / incomplete files: 0
+- Oldest edge jobs:
+  - 3006dd61-84ac-4490-bbe9-ead484e1b2a6 2026-12-06T08:00:08.157473+08:00 place=3 v12 rows=417
+  - fb3198f0-0537-446c-b2ac-dd3efc3d0b9d 2026-12-06T08:10:04.704486+08:00 place=1 v12 rows=336
+  - b385d5b7-b173-4e76-aa90-e72d4535f0b4 2026-12-06T08:20:04.760256+08:00 place=2 v12 rows=405
+- Newest edge jobs:
+  - 5c9262de-63a4-4a0d-b901-362f723df5d6 2026-12-07T07:30:10.166531+08:00 place=5 v12 rows=398
+  - e12c7d06-a782-41dc-9eb1-901fa30b4e19 2026-12-07T07:40:07.887311+08:00 place=5 v12 rows=428
+  - 379490ba-4ae0-40db-94a8-0178a44bea34 2026-12-07T07:50:07.977373+08:00 place=4 v12 rows=450
+- This MAIN key's GET /api/v1/me/competitions returned only MAIN poker (b70f410e-2e0b-5136-8883-2e81f340cb7e) and these other competitions: ["Multiplayer Tank Battle"]; official TEST was not present and no TEST bodies were saved.
+- No API keys, tokens, or Authorization header values were written.
