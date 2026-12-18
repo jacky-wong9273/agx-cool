@@ -1,0 +1,24 @@
+# Official MAIN tank traces — 2026-12-12 08:00 HKT daily collection
+
+- Window (HKT Asia/Hong_Kong): 2026-12-11T08:00:00+08:00 inclusive to 2026-12-12T08:00:00+08:00 exclusive
+- Collection timestamp: 2026-12-12T08:46:26.907182+08:00 HKT
+- Save path: /workspace/tank-v10-official-traces/2026-12-12_08hkt
+- Live official MAIN: version 13, code_hash 3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04, created 2026-12-02T17:41:24.734075+08:00, effective next_round 2026-12-02T17:45:00+08:00, version GET request_id 981352409ed14346ba3a6c50b529fdf8
+- Mid-window version change: False
+- Jobs / matches in window: 288
+- Complete job+training+replay triples: 288 / 288
+- Decision rows: 139773
+- Places: {1: 61, 2: 83, 3: 77, 4: 67}
+- By version: {"v13": {"matches": 288, "decision_rows": 139773, "places": {"1": 61, "2": 83, "3": 77, "4": 67}, "code_hash": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04"}}
+- Gaps: 0 of 288 expected 5-minute slots missing
+- HTTP failures / incomplete files: 0
+- Oldest edge jobs:
+  - f9992852-8f2a-4171-88e8-2cda3ce9dc53 2026-12-11T08:00:14.837328+08:00 place=2 v13 rows=456
+  - 142b5b54-4cf7-4dde-b0e0-ba1784a02810 2026-12-11T08:05:04.057066+08:00 place=2 v13 rows=486
+  - 0c5a2412-6329-4c9c-8cc3-95c3be3a1a45 2026-12-11T08:10:06.430190+08:00 place=3 v13 rows=539
+- Newest edge jobs:
+  - 512a5809-338e-4438-a8a8-bb551aa23d17 2026-12-12T07:45:04.287883+08:00 place=4 v13 rows=331
+  - 599ed383-d88c-4dfb-8964-a3031fd9e375 2026-12-12T07:50:06.555332+08:00 place=4 v13 rows=235
+  - 78f6f967-1607-4af9-946f-0f98efa29df8 2026-12-12T07:55:04.454977+08:00 place=2 v13 rows=534
+- This MAIN key's GET /api/v1/me/competitions returned only MAIN tank (4e549814-238e-529f-a048-6dc71fadd109) and these other competitions: ["Multiplayer Texas Hold\u2019em"]; official TEST was not present and no TEST bodies were saved.
+- No API keys, tokens, or Authorization header values were written.
