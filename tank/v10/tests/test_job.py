@@ -170,6 +170,7 @@ class Sbatch(unittest.TestCase):
             self.assertIn("#SBATCH --output=runs/slurm/%x-%j.out", lines)
             self.assertIn("#SBATCH --error=runs/slurm/%x-%j.err", lines)
             self.assertIn('cd "$REPO_ROOT"', lines)
+            self.assertIn('CPUS="${SLURM_CPUS_PER_TASK:-4}"', lines)
             self.assertNotIn("EDIT_PARTITION", text)
             self.assertNotIn("module load", text)
             self.assertNotIn("venv", text)

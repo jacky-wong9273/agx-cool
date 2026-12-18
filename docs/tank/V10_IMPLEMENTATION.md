@@ -1,6 +1,8 @@
 # tank v10: what was built
 
-**State: code only, untrained.** No v10 weights are in the repository. Nothing was submitted, tipped or merged. MAIN stays sc45 version 9 and TEST stays sc51 version 7 (`docs/tank/MODEL.md`). The design this starts from is `docs/tank/V10_DESIGN.md` (PR #212). The simulator it runs on is `tank/sim/` (`docs/tank/SIM_SPEC.md`, `docs/tank/SIM_PARITY.md`). PR #213 built the simulator and the training code; the follow-up of 2026-11-13 built what PR #213 had left out and the safeguards around a run. That follow-up's worktree was never committed. The source here was recovered onto `df0f9f80` and then remeasured; section 3.1 is this VM's measurement. Reports of the first round are in `docs/tank/traces/v10_impl_2026-11-13/`, those of the follow-up in `docs/tank/traces/v10_followup_2026-11-13/`.
+**Current status (official MAIN version 13):** Stage 2 league PPO finished on 2026-11-30 at `2,000,107,094` decisions (job `144362`, exported as prior official MAIN version 12 `0330b221…`) and Stage 3 official-trace advantage fine-tuning (job `146788`, `tank/v10/finetune.py` / `tank/v10/finetune.sbatch` on `docs/tank/traces/2026-12-01_08hkt/`) produced the current submitted `tank/runscript.js` (official MAIN Tank **version 13**, 487,860 bytes, sha256 `3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04`, loadout `boost`, mode `argmax`, direct `act(o)` front end; see `docs/tank/MODEL.md`, `docs/tank/REPORT.md`, and `docs/reproduction/README.md`). Intermediate `runs/` checkpoints remain gitignored.
+
+*Historical construction record (2026-11-13, pre-training):* When this implementation note was first written (before Stage 2 and Stage 3 ran on the GPU farm, when MAIN was still sc45 version 9 and TEST was sc51 version 7), the code was newly built from `docs/tank/V10_DESIGN.md` (PR #212) on `tank/sim/` (`docs/tank/SIM_SPEC.md`, `docs/tank/SIM_PARITY.md`). PR #213 built the simulator and the training code; the follow-up of 2026-11-13 built what PR #213 had left out and the safeguards around a run. That follow-up's worktree was never committed. The source here was recovered onto `df0f9f80` and then remeasured; section 3.1 is that review VM's 2026-11-13 measurement. Reports of the first round are in `docs/tank/traces/v10_impl_2026-11-13/`, those of the follow-up in `docs/tank/traces/v10_followup_2026-11-13/`.
 
 **Read first.** On 2026-11-13 the official page dropped its section 13, the simulator, distillation and RL guide this work was commissioned from, and now says that strategies are to be improved from the rules and from one's own match logs and replays (`docs/tank/official/SOURCE.json`, `later_revision`; `SIM_SPEC.md` section 1). No rule changed, so nothing here became wrong. Whether the organisers still intend simulator-trained entries, and exports of other seats as study material, is not something this repository can settle. It is the first prerequisite in section 7.
 
@@ -24,8 +26,9 @@
 | Benchmark | `tank/v10/bench.py`, `mem.py` | The measurement to make on the RTX 4080 before any stage. Each critic size is freed. A size that does not fit an empty 16 GiB card with headroom (65,536 rows of the shipped critic) is `ran: false` and has no speed. 4,096 and 16,384 are attempted. The minibatch stays 16,384. |
 | Splits | `tank/v10/splits.py`, `SPLIT_LOCK.json`, `docs/tank/SEED_REGISTRY.json` | Five streams, anchors and held-out opponents with hashes. |
 | Configs | `tank/v10/config.smoke.json`, `config.probe.json`, `config.json` | CPU smoke, Stage 1b learning probe, main run. |
-| Submit | `tank/v10/probe.sbatch`, `train.sbatch`, `job.py`, `deps.sh` | Locked gpu2gate1 sbatch. After conda base, `deps.sh` installs missing numpy, quickjs 1.19.4, the cu124 torch wheel and Node 20+. `probe.sbatch` runs bench through the learning gate. `train.sbatch` is Stage 2 and starts only when that gate passed. |
-| Tests | `tank/sim/tests/` (169), `tank/v10/tests/` (97) | Standard library `unittest`. |
+| Official-trace fine-tune | `tank/v10/finetune.py`, `official.py`, `official_fetch.py`, `config.finetune.json`, `finetune.sbatch` | Stage 3 advantage (and historical NLL) fine-tune of the finished Stage 2 actor on official MAIN `training.jsonl` traces, with 200-seed dev screen (`docs/tank/FLY_v10_official_finetune.md`). |
+| Submit | `tank/v10/probe.sbatch`, `train.sbatch`, `finetune.sbatch`, `job.py`, `deps.sh` | Repository-root `batch` Slurm wrappers (`docs/TRAINING_SBATCH.md`). `deps.sh` installs missing numpy, quickjs 1.19.4, the cu124 torch wheel and Node 20+. `probe.sbatch` runs bench through the learning gate; `train.sbatch` runs Stage 2; `finetune.sbatch` runs Stage 3. |
+| Tests | `tank/sim/tests/` (165), `tank/v10/tests/` (169) | Standard library `unittest` (97 `tank/v10` tests at the 2026-11-13 snapshot; expanded to 169 on `main`). |
 
 The GPU-node submit, and the commands those sbatch scripts run, are in `tank/v10/README.md`.
 
@@ -55,7 +58,7 @@ Unchanged from the design: random initialization, canonical frame by spawn corne
 
 ## 3. What has been run, and what it shows
 
-Everything here ran on the review VM: 4 virtual CPUs, no GPU, torch 2.15.0 CPU build, Node 22.23.4. None of it is a measurement of the target host and none of it is a claim about the strength of v10, which does not exist.
+Everything in subsections 3.1 and 3.2 ran on the review VM during the 2026-11-13 pre-training construction checks (4 virtual CPUs, no GPU, torch 2.15.0 CPU build, Node 22.23.4) before Stage 2 and Stage 3 ran on the GPU farm. None of those VM runs was a measurement of the GPU host or of the later trained v10 models (MAIN v12 and MAIN v13).
 
 ### 3.1 Follow-up, on the final tree (`traces/v10_followup_2026-11-13/`)
 
@@ -146,7 +149,7 @@ Simulator (`SIM_SPEC.md` section 5, `SIM_PARITY.md` Limits, `tank/sim/ledger.jso
 
 Training:
 
-7. Stage 2 has run on the farm; the numbers are in `docs/tank/traces/v10_job_wall_2026-11-23/`. This repository still has no v10 weights and no `bench.json`. `config.json` keeps `amp` false. Sizing in the shipped configs is unchanged.
+7. Stage 2 finished on the farm at `2,000,107,094` decisions (job `144362`, MAIN v12 `0330b221…`; earlier wall-clock resume record in `docs/tank/traces/v10_job_wall_2026-11-23/`) and Stage 3 advantage fine-tuning finished in job `146788` (MAIN v13 `3f7fbae5…`, inlined in `tank/runscript.js`). Intermediate `runs/` checkpoints and `runs/bench.json` remain gitignored and not in git. `config.json` keeps `amp` false. Sizing in the shipped configs is unchanged.
 8. Hyperparameters are the design's initial values.
 9. The capacity gate passed on this VM (one-sided upper bound +0.125 against a limit of +0.15). The same sample's lower bound is −0.013, so it does not separate the fitted actor from sc45. Whether PPO from random initialization finds such a policy in 2e9 decisions is the open question the stages exist to answer, and nothing here answers it.
 10. Not built, each by decision: larger clone networks (section 2); turn-aware routes and the full exploit counters (until a probe shows what the front end lacks); a held-out v10 agent from an independent training seed (needs a second main run); a distillation fallback (the design invokes it only after a failed main run).

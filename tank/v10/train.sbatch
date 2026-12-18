@@ -60,7 +60,7 @@ BENCH="${BENCH:-runs/bench.json}"
 CAPACITY="${CAPACITY:-runs/capacity}"
 PROBE="${PROBE:-runs/probe1}"
 MAIN="${MAIN:-runs/main1}"
-CPUS="${SLURM_CPUS_PER_TASK}"
+CPUS="${SLURM_CPUS_PER_TASK:-4}"
 EVAL="${EVAL:-1}"
 
 python3 -c 'from tank.v10 import VERSION; print("======== VERSION %s main ========" % VERSION)'

@@ -475,6 +475,76 @@ class ExportRnnTest(unittest.TestCase):
         self.assertLessEqual(len(rendered.text.encode("utf-8")), 0.5 * export_rnn.ADMITTED_BYTES)
         self.assertIn("Not a tip", rendered.text.splitlines()[1])
 
+    def test_skip_margins_writes_only_when_v10_gate_and_hard_caps_pass(self):
+        from unittest import mock
+        from poker.train import export_rnn
+
+        fake_init = {
+            "pass": True,
+            "bytes": 443_741,
+            "reference_bytes": 1_184_992,
+            "init_s_median": 0.0293,
+            "reference_init_s_median": 0.0534,
+            "init_ratio": 0.549,
+            "seats": 6,
+            "seat_time_limit_s": 0.625,
+            "seats_loaded": 6,
+            "reference_seats_loaded": 6,
+            "memory_used_bytes": 1_430_000,
+            "act": [
+                {"view": "published opening view", "s": 0.0054, "reference_s": 0.0060},
+                {"view": "river, 33 actions", "s": 0.0194, "reference_s": 0.0350},
+                {"view": "river, 130 actions (min-raise war)", "s": 0.0243, "reference_s": 0.1265},
+            ],
+            "act_s_max": 0.0243,
+            "act_max_ratio": 0.192,
+            "act_sample": 100,
+            "act_s_mean": 0.0107,
+            "reference_act_s_mean": 0.0135,
+            "act_mean_ratio": 0.796,
+            "failures": [],
+        }
+        fake_seat = {
+            "decisions": 791,
+            "total_s": 9.63,
+            "reference_total_s": 12.84,
+            "ratio": 0.750,
+            "act_max_s": 0.039,
+            "reference_act_max_s": 0.045,
+            "illegal": 0,
+            "free_folds": 0,
+        }
+        out_path = self.tmp / "cashrnn_int8.js"
+        with (
+            mock.patch.object(export_rnn, "find_quickjs", return_value=None),
+            mock.patch.object(export_rnn, "admitted_reference", return_value="ref"),
+            mock.patch.object(export_rnn, "timing_views", return_value=[]),
+            mock.patch.object(export_rnn, "collect_views", return_value=[]),
+            mock.patch.object(export_rnn, "seat_phases", return_value=[]),
+            mock.patch.object(export_rnn, "init_check", return_value=fake_init),
+            mock.patch.object(export_rnn, "seat_budget", return_value=fake_seat),
+        ):
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+                export_rnn.main(["--random-weights", "3", "--weights", "int8", "--check", "0", "--out", str(out_path)])
+            self.assertFalse(out_path.exists())
+            with contextlib.redirect_stdout(io.StringIO()):
+                summary = export_rnn.main(
+                    ["--random-weights", "3", "--weights", "int8", "--check", "0", "--skip-margins", "--out", str(out_path)]
+                )
+            self.assertTrue(out_path.exists())
+            self.assertTrue(summary["skip_margins"])
+            self.assertTrue(summary["margins_waived"])
+            self.assertEqual(out_path.read_text(encoding="utf-8"), export_rnn.render(export_rnn.random_source(3), "sample", "int8").text)
+
+            bad_gate = {**fake_init, "pass": False, "failures": ["load > 1.05x"]}
+            out_bad = self.tmp / "bad_gate.js"
+            with mock.patch.object(export_rnn, "init_check", return_value=bad_gate):
+                with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+                    export_rnn.main(
+                        ["--random-weights", "3", "--weights", "int8", "--check", "0", "--skip-margins", "--out", str(out_bad)]
+                    )
+            self.assertFalse(out_bad.exists())
+
 
 class ConfigAndCliTest(unittest.TestCase):
     def test_v1_presets_keep_v1_behavior(self):
@@ -503,6 +573,10 @@ class ConfigAndCliTest(unittest.TestCase):
         self.assertEqual(plan["parameters"], 207_240)
         self.assertEqual(plan["level"]["table_seats"], 6)
         self.assertFalse(run_dir.exists())
+
+        wrapper = (Path(__file__).resolve().parent / "run_rnn_4080.sh").read_text(encoding="utf-8")
+        self.assertIn("TEACHER_SHA256", wrapper)
+        self.assertIn("--teacher-sha256", wrapper)
 
 
 if __name__ == "__main__":

@@ -4,9 +4,7 @@ The v10 training paradigm: a small policy trained from random initialization by 
 self-play (PPO) on `tank/sim`, the simulator written from the official text. It uses no
 code, weights or rewards of v5–v8 and nothing of `tank/scripted/engine/`.
 
-**State: untrained.** No v10 weights exist in this repository. Nothing here was submitted.
-No GPU has run this code. Design: `docs/tank/V10_DESIGN.md`. What was built, how it differs
-from the design and what was measured: `docs/tank/V10_IMPLEMENTATION.md`.
+**Current status (official MAIN version 13):** This tree trained the Stage 2 league actor (`2,000,107,094` decisions, job `144362`, exported as prior official MAIN version 12 `0330b221…`) and the Stage 3 official-trace advantage fine-tune (job `146788` on `docs/tank/traces/2026-12-01_08hkt/`, epoch 2, `2,000,194,298` total decisions) shipped in `tank/runscript.js` (official MAIN Tank **version 13**, 487,860 bytes, sha256 `3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04`, loadout `boost`, mode `argmax`, direct `act(o)` front end from `agent.js`; see `docs/tank/MODEL.md`, `docs/tank/REPORT.md`, and `docs/reproduction/README.md`). Intermediate `runs/` checkpoints (`.pt` / `.bin`) are gitignored and not stored in git; deployed weights are inlined in `tank/runscript.js`. Design: `docs/tank/V10_DESIGN.md`. Pre-training construction record: `docs/tank/V10_IMPLEMENTATION.md`.
 
 ## Submit
 
@@ -64,9 +62,11 @@ validation evaluate and the export then run once training has returned.
 | `deps.sh`, `deps.py` | install numpy, quickjs 1.19.4, the cu124 torch wheel and Node 20+ into conda base when missing or wrong; all three sbatch files source `deps.sh` |
 | `probe.sbatch` | Stage 0 through the Stage 1 learning gate, one Slurm job |
 | `train.sbatch` | Stage 2, a second submit, after that gate has passed |
+| `finetune.py`, `config.finetune.json`, `finetune.sbatch` | Stage 3 official-trace advantage (and historical NLL) fine-tune of the Stage 2 actor, 200-seed dev screen, schedule config, and 4-hour Slurm job |
+| `official.py`, `official_fetch.py` | official MAIN `training.jsonl` corpus loader, outcome score-potential / place-utility reconstruction, and manual one-shot trace fetcher |
 | `splits.py`, `SPLIT_LOCK.json` | seed streams, anchors, held-out opponents |
 | `config.smoke.json`, `config.probe.json`, `config.json` | stage `smoke`, `probe`, `main` |
-| `tests/` | 119 tests |
+| `tests/` | 169 tests |
 
 ## What stops a run that should not start
 
@@ -144,8 +144,8 @@ python3 -m tank.sim.validate --out /tmp/sim_validation --fetch
 
 ## What `probe.sbatch` runs
 
-The commands in this section are the body of that job, in order. Nothing here has been run on the target host. No GPU figure in this repository is a measurement.
-Paths default to the ones shown; `BENCH`, `CAPACITY` and `PROBE` override them.
+The commands in this section are the body of that job, in order.
+Paths default to the ones shown; `BENCH`, `CAPACITY` and `PROBE` override them (`CPUS` defaults to `${SLURM_CPUS_PER_TASK:-4}`).
 
 Before those steps the job sources `tank/v10/deps.sh`. That is the install and the re-check: numpy, `quickjs==1.19.4`, the cu124 torch wheel, and Node 20 or newer, each only when it is missing or wrong. The bench starts after that check passes.
 
@@ -269,8 +269,8 @@ exit summary also has `job_wall_s`, the elapsed time of that process.
 
 ## How long (estimates, labelled)
 
-Stage 2 has been submitted on the farm (`docs/tank/traces/v10_job_wall_2026-11-23/`).
-The rates below are still the review VM's. `probe.sbatch` asks Slurm for 10 hours and
+Stage 2 ran on the farm across resumed 48-hour Slurm submissions (`docs/tank/traces/v10_job_wall_2026-11-23/`) and completed `2,000,107,094` decisions at iteration `7340` in job `144362` (exported as prior official MAIN version 12 `0330b221…`, then fine-tuned in job `146788` to official MAIN version 13 `3f7fbae5…`; `docs/tank/REPORT.md`).
+The review-VM rates below are kept as the original pre-farm sizing estimates. `probe.sbatch` asks Slurm for 10 hours and
 `train.sbatch` for 48. Inside those walls the configs stop Stage 1b at 6 hours of that
 train process and Stage 2 at 48 hours of that train process. A resumed checkpoint's
 `seconds` stay the total trained time. The cap reads this process's elapsed time.
@@ -290,7 +290,7 @@ decisions per second.
 
 ## Official-trace fine-tune
 
-A small update of the finished league actor on our own official MAIN `training.jsonl` exports. It is not a new league and it does not call `fit`. The fly commands, the weights hash, and the Slurm script are in `docs/tank/FLY_v10_official_finetune.md`.
+A small update of the finished league actor on our own official MAIN `training.jsonl` exports. It is not a new league and it does not call `fit`. On 2 Dec 2026, Slurm job `146788` ran the third (advantage) fly (`runs/finetune_official_2026-12-01_adv/`) on the 231 official MAIN v12 matches in `docs/tank/traces/2026-12-01_08hkt`, stopped on `holdout_plateau` at epoch 3, selected epoch 2 on the 200-dev-seed screen, and produced the export tipped as current live official MAIN **version 13** (`tank/runscript.js`, sha256 `3f7fbae5…`; receipt `docs/tank/traces/2026-12-02_v10_finetune_main_tip/`). The fly commands, the weights hash, and the Slurm script are in `docs/tank/FLY_v10_official_finetune.md`.
 
 Submit from the `agx-cool` repository root:
 
@@ -298,7 +298,7 @@ Submit from the `agx-cool` repository root:
 mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
 ```
 
-The checkpoint stays `runs/main1/weights/latest.bin`. The train set is `docs/tank/traces/2026-12-01_08hkt` (live MAIN version 12). The default output is the third fly, `runs/finetune_official_2026-12-01_adv/`. The first fly (`runs/finetune_official_2026-12-01/`) and the warm fly (`runs/finetune_official_2026-12-01_warm/`) stay where they are, and a directory that already holds a fine-tune is refused. Loadout is boost and the export mode is argmax. Seat bars stay 5.0s / 50.0 ms / 1.0s.
+The default checkpoint is `runs/main1/weights/latest.bin` (pinned by default to original Stage 2 job `144362` sha256 `a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4`, which is not in git; for from-scratch reproduction with newly trained Stage 2 weights, pass `EXPECT=<new_sha256>` or `EXPECT=any` to `finetune.sbatch`, or `--weights-sha256` to `tank.v10.finetune`, noting that `2026-12-01_08hkt` traces were played by the original v12 `0330b221…` actor). The train set is `docs/tank/traces/2026-12-01_08hkt` (prior live MAIN version 12). The default output is the third fly, `runs/finetune_official_2026-12-01_adv/`. The first fly (`runs/finetune_official_2026-12-01/`) and the warm fly (`runs/finetune_official_2026-12-01_warm/`) stay where they are, and a directory that already holds a fine-tune is refused. Loadout is boost and the export mode is argmax. Seat bars stay 5.0s / 50.0 ms / 1.0s.
 
 `objective` `advantage` is the league's reward on the official outcomes:
 
@@ -355,8 +355,7 @@ creation time, so `--created-at` takes it from the platform's job list.
 
 ## Not here
 
-- No trained weights, no GPU measurement, no platform timing, no submission. No Slurm job
-  was started by the change that added these scripts.
+- Intermediate `runs/` checkpoints (`runs/main1/weights/latest.bin`, `ckpt.pt`, `runs/finetune_official_2026-12-01_adv/`) and `runs/bench.json` are gitignored and not committed in git; the deployed version-13 weights are inlined in `tank/runscript.js` (and its receipt copy in `docs/tank/traces/2026-12-02_v10_finetune_main_tip/tank_v10_finetune_export.js`). The training and export scripts themselves never post or overwrite `tank/runscript.js`.
 - The 2026-11-23 job-wall change submitted no Slurm job and did not read or rewrite `runs/main1`.
 - No clone of any rival (no rival export exists in the repository).
 - Not built: larger clone networks on the GPU, turn-aware routes, the full exploit counters,

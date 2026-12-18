@@ -1,12 +1,13 @@
 # poker.train
 
 League self-play PPO trainer for the `poker.sim` cash table
-(`poker-4-cash` / `rsi-poker-4.1`), sized for a 24-hour run on one RTX 4080
-16 GB. The design, its budget math, and what was left out are in
-[`docs/poker/DESIGN_cash_nn_trainer.md`](../../docs/poker/DESIGN_cash_nn_trainer.md).
+(`poker-4-cash` / `rsi-poker-4.1`), sized for 24-hour runs on one RTX 4080
+16 GB.
 
-Nothing here reads, edits, or tips `poker/runscript.js`. A checkpoint can be
-exported to a separate, new AGX `act(view)` file (below); the exporter refuses
+**Current submitted model (official MAIN version 12):** The Stage 2 `cash-rnn` (`rnn-distill`) paradigm in this package (`model_rnn.py`, `features_rnn.py`, `selfplay_rnn.py`, `export_rnn.py`; design [`docs/poker/DESIGN_cash_rnn_distill.md`](../../docs/poker/DESIGN_cash_rnn_distill.md)) produced the currently submitted `poker/runscript.js` — official MAIN Poker **version 12** (`cashrnn` snapshot `s021` `int8` `sample` with `ban_free_fold`, 443,741 bytes, sha256 `4dcd1948c957eb77327cf1acec19aacb6916eb96bc8e0a7e09338cb30f825f2c`, trained in Slurm job `146966` by distilling Stage 1 `full24h` teacher `runs/cash24/best.pt` `s011` from job `146369`; see [`docs/poker/MODEL.md`](../../docs/poker/MODEL.md), [`docs/poker/REPORT.md`](../../docs/poker/REPORT.md), and [`docs/reproduction/README.md`](../../docs/reproduction/README.md)). The Stage 1 `full24h` feed-forward network (`model.py`, `features.py`; design [`docs/poker/DESIGN_cash_nn_trainer.md`](../../docs/poker/DESIGN_cash_nn_trainer.md)) serves as the teacher for `rnn-distill`. Intermediate `runs/` checkpoints and `export/` bundles are gitignored and not stored in git.
+
+Nothing in these scripts reads, edits, or auto-tips `poker/runscript.js`. A checkpoint can be
+exported to a separate, new AGX `act(view)` file (below); both exporters refuse
 to write `runscript.js`, and an exported file is not a tip.
 
 ## Setup
@@ -48,18 +49,10 @@ cd "$REPO_ROOT"
 
 It then runs `bash poker/train/run_24h_4080.sh runs/cash24`.
 
-Two numbers differ from the tank pilot, and both are safe to edit:
+Resource line (`docs/TRAINING_SBATCH.md`):
 
-- `--cpus-per-task=16`. Self-play is the bottleneck: one actor process per
-  CPU, with two CPUs kept for the learner thread and the evaluation process.
-  Sixteen CPUs means 14 actors, the 16-thread row in the design (about 500M
-  hands in 23.5 h). The tank pilot's 4 CPUs would leave 2 actors. The trainer
-  reads `SLURM_CPUS_PER_TASK` and resizes, and it does not use the whole
-  machine's CPU count. Lower this number if the queue rejects 16.
-- `--time=26:00:00`. The trainer stops itself after 24 hours of its own clock:
-  23.5 h of training, then the final evaluation, which it abandons after 60
-  minutes. The extra two hours are startup slack so Slurm does not kill the
-  job first.
+- `--cpus-per-task=4` (matching the GPU-farm `batch` queue line and how Stage 1 job `146369` actually ran). One actor process runs per CPU after keeping two CPUs for the learner thread and evaluation process, so 4 CPUs run 2 actors. The trainer reads `SLURM_CPUS_PER_TASK` and resizes automatically; on clusters that allow larger allocations, passing `sbatch --cpus-per-task=16` scales to 14 actors (the 16-thread row in `docs/poker/DESIGN_cash_nn_trainer.md`).
+- `--time=48:00:00` (matching the farm Slurm wall line). The trainer stops itself after 24 hours of its own clock: 23.5 h of training, then the final evaluation, which it abandons after 60 minutes.
 
 There is no memory request, matching the working tank script, so the
 partition default applies. A full-size actor peaked near 0.7 GB on the dev
@@ -90,30 +83,63 @@ Progress is printed every minute and logged to:
 | `latest.pt`, `final.pt`, `best.pt`, `snapshots/sNNN.pt` | checkpoints (`final.pt` is the run's output) |
 | `final_report.json` | summary and final evaluation |
 
-## The cash-rnn run (`rnn-distill`)
+## The cash-rnn run (`rnn-distill` — official MAIN v12 architecture)
 
-The second paradigm, `docs/poker/DESIGN_cash_rnn_distill.md`, trains a small
-recurrent student on the published observation at 50/100 and distills it
-from the full24h `best.pt` (s011; the trainer checks its weights sha256
-`729309bd…`). With that file at `runs/cash24/best.pt`, submit from the
-repository root:
+The second paradigm, `docs/poker/DESIGN_cash_rnn_distill.md`, trains the
+street-clocked recurrent student (`RecurrentPolicyNet` + `EncoderRNN` v2) on
+the published observation at 50/100 and distills it from the Stage 1 `full24h`
+`best.pt`. By default, `PRESETS["rnn-distill"]` pins `teacher_sha256` to
+`729309bd0fb4c2feea8a4e005199b148b65cf128c583610045b8f463d07c0a0f` (`s011` of
+original job `146369`, which is not committed in git). With that file at
+`runs/cash24/best.pt`, submit from the repository root:
 
 ```bash
 mkdir -p runs/slurm && sbatch poker/train/train_rnn_4080.sbatch
 ```
 
-That sbatch uses the tank resource line (4 CPUs, 2 actors) and runs
-`poker/train/run_rnn_4080.sh`, which resumes `runs/cashrnn` or starts
+**From-scratch teacher override:** If you trained `runs/cash24/best.pt` from
+scratch via `train_24h_4080.sbatch`, its weights SHA-256 will differ from the
+original `729309bd…` pin. Override it explicitly via `TEACHER_SHA256`:
+
+```bash
+# Pin to your newly trained Stage 1 teacher hash, or pass 'any' / '' to skip the pin:
+mkdir -p runs/slurm && TEACHER_SHA256=any sbatch poker/train/train_rnn_4080.sbatch
+# Or without Slurm:
+TEACHER_SHA256=any bash poker/train/run_rnn_4080.sh runs/cashrnn runs/cash24/best.pt
+```
+
+`train_rnn_4080.sbatch` uses the 4-CPU / 48-hour farm resource line (2 actors)
+and runs `poker/train/run_rnn_4080.sh`, which resumes `runs/cashrnn` or starts:
 
 ```bash
 python3 -m poker.train.train --preset rnn-distill --device cuda --seats 6 \
     --teacher runs/cash24/best.pt --run-dir runs/cashrnn
 ```
 
-`--dry-run` prints the plan and writes nothing. Export with
-`python3 -m poker.train.export_rnn --ckpt runs/cashrnn/best.pt --out export/cashrnn_best.js`.
-It runs the same Node parity check and admitted-v10 gate as `export_js`,
-plus the tighter margins of the design's section 8.
+(`--teacher-sha256 ""` on the CLI likewise disables the teacher hash pin.)
+`--dry-run` prints the plan and writes nothing.
+
+Export a `cash-rnn` checkpoint with:
+
+```bash
+python3 -m poker.train.export_rnn --ckpt runs/cashrnn/best.pt --out export/cashrnn_best.js
+```
+
+By default, `export_rnn.py` requires the 1,000-view Node parity check, the
+`admitted-v10` QuickJS gate (`<= 1.05x` of `export_admitted_v10.js`), and the
+stricter `#253` timing margins (`MARGIN = 0.5 / 0.5 / 0.6 / 0.65 / 0.65`,
+section 8 of `DESIGN_cash_rnn_distill.md`). On both original export hosts
+(`box` and `IT-191`), `cashrnn` `s021` `int8` passed Node parity, byte/heap/6-context/legality
+checks, and the `admitted-v10` gate (and passed official `agx.cool` admission
+as MAIN v12 `4dcd1948…`), while missing the machine-dependent `#253` timing
+ratios (`docs/poker/traces/2026-12-04_cashrnn_s021_main_tip/REPORT.md`). Pass
+`--skip-margins` to write the export when `admitted-v10`, non-timing structural
+caps, and Node parity pass even if local `#253` timing margins miss:
+
+```bash
+python3 -m poker.train.export_rnn --ckpt runs/cashrnn/best.pt --out export/cashrnn_best.js --skip-margins
+```
+
 `--random-weights SEED` in place of `--ckpt` is a size and timing smoke,
 never a posting candidate. `rnn-smoke` is the CPU-sized shape of the preset.
 
@@ -230,7 +256,7 @@ one with the full24h shape. It needs no trained weights.
 
 | Module | Role |
 | --- | --- |
-| `config.py` | `TrainConfig`, `full24h` and `smoke` presets |
+| `config.py` | `TrainConfig` and presets (`full24h`, `smoke`, `rnn-distill`, `rnn-smoke`) |
 | `train.py` | learner process: actors, league, PPO updates, checkpoints, evaluation requests |
 | `selfplay.py` | actor: batched tables, policy bank, episodes, hand logs |
 | `features.py` | leak-free observation encoder |

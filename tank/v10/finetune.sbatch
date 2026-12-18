@@ -12,7 +12,10 @@
 #   mkdir -p runs/slurm && sbatch tank/v10/finetune.sbatch
 #
 # The weights check runs before deps.sh, so a missing or wrong checkpoint
-# exits before any install. The hash is the finished Stage 2 latest.bin.
+# exits before any install. By default EXPECT pins the finished Stage 2
+# latest.bin (a9759ab1..., job 144362); for from-scratch reproduction with
+# newly trained Stage 2 weights, pass EXPECT=<new_sha256> or EXPECT=any
+# (or WEIGHTS_SHA256=...).
 # The default OUT is the third (advantage) fly. An OUT that already holds a
 # fine-tune is refused, so the first and warm flies in
 # runs/finetune_official_2026-12-01 and runs/finetune_official_2026-12-01_warm
@@ -57,7 +60,12 @@ DATA="${DATA:-docs/tank/traces/2026-12-01_08hkt}"
 OUT="${OUT:-runs/finetune_official_2026-12-01_adv}"
 CONFIG="${CONFIG:-tank/v10/config.finetune.json}"
 EVAL="${EVAL:-1}"
-EXPECT=a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4
+DEFAULT_EXPECT=a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4
+if [[ -z "${EXPECT+x}" && -z "${WEIGHTS_SHA256+x}" && -f "$CONFIG" ]]; then
+  EXPECT="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("weights_sha256",""))' "$CONFIG")"
+else
+  EXPECT="${EXPECT-${WEIGHTS_SHA256-$DEFAULT_EXPECT}}"
+fi
 
 python3 -c 'from tank.v10 import VERSION; print("======== VERSION %s official finetune ========" % VERSION)'
 echo "weights=$WEIGHTS data=$DATA out=$OUT config=$CONFIG eval=$EVAL host=$(hostname) date=$(date -Is) job=${SLURM_JOB_ID:-local}"
@@ -78,7 +86,7 @@ if [[ ! -f "$WEIGHTS" ]]; then
   exit 1
 fi
 GOT="$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$WEIGHTS")"
-if [[ "$GOT" != "$EXPECT" ]]; then
+if [[ -n "$EXPECT" && "$EXPECT" != "any" && "$GOT" != "$EXPECT" ]]; then
   echo "weights sha256 $GOT" >&2
   echo "expected $EXPECT" >&2
   exit 1
@@ -100,7 +108,7 @@ nvidia-smi -L || true
 # Install into this conda base only what is missing or wrong, then re-check.
 . tank/v10/deps.sh
 
-python3 -m tank.v10.finetune --config "$CONFIG" --weights "$WEIGHTS" --data "$DATA" --out "$OUT"
+python3 -m tank.v10.finetune --config "$CONFIG" --weights "$WEIGHTS" --weights-sha256 "$EXPECT" --data "$DATA" --out "$OUT"
 
 VERDICT="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["verdict"])' "$OUT/finetune.json")"
 echo "verdict=$VERDICT"

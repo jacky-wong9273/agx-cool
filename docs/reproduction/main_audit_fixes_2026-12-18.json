@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-18",
+  "base_main_commit": "08583bf39d1855844d5691eb3d981830a7676148",
+  "runscripts_unchanged": {
+    "poker/runscript.js": {
+      "version": 12,
+      "bytes": 443741,
+      "sha256": "4dcd1948c957eb77327cf1acec19aacb6916eb96bc8e0a7e09338cb30f825f2c"
+    },
+    "tank/runscript.js": {
+      "version": 13,
+      "bytes": 487860,
+      "sha256": "3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04"
+    }
+  },
+  "why": [
+    "F3.1 & F3.9: Root README.md still described Poker v9, Tank sc1 (onIdle), and pre-consolidation train/poker-v10 and train/tank-v8.7 layouts instead of Poker MAIN v12 (cashrnn s021 int8, poker/train/, poker/sim/) and Tank MAIN v13 (tank-v10.0 advantage fine-tune, tank/v10/, tank/sim/, direct act(o)); docs/README.md and docs/RULES.md lacked links and rules reflecting the consolidated v12/v13 trees, docs/TRAINING_SBATCH.md, docs/reproduction/README.md, and the committed Tank v12 trace window.",
+    "F3.2: Two internal Round 6 notes under docs/reproduction/ falsely stated the 21 PR #268 files were not yet on main, referenced nonexistent staging and manuscript directories, and included local filesystem paths and personal identifiers instead of an end-user reproduction guide.",
+    "F3.3, F3.4, F3.5, F3.6, F3.7, F3.8 & F3.10: Reader-facing docs (tank/v10/README.md, docs/tank/MODEL.md, docs/tank/FLY_v10_official_finetune.md, docs/tank/V10_IMPLEMENTATION.md, docs/tank/V10_FINETUNE_REVIEW.md, docs/poker/DESIGN_cash_rnn_distill.md, poker/train/README.md, docs/poker/MODEL.md, docs/tank/REPORT.md, docs/poker/DESIGN_cash_nn_trainer.md, and docs/TRAINING_SBATCH.md) still carried pre-submission banners ('State: untrained', 'No v10 model exists', 'This receipt is open and unmerged', 'Third fly (not started)', 'LIVE agx version 9', 'poker v11 (live)'), omitted prior live Tank MAIN v12 from Model history, or omitted reproduction pin/export caveats.",
+    "F2.4: poker/train/export_rnn.py had no opt-in CLI flag to write an export when the admitted-v10 QuickJS gate, structural byte/heap/6-context/legality checks, and Node parity pass but machine-dependent #253 timing ratios miss (which occurred on both original v12 export hosts).",
+    "F2.5: Hardcoded original-run checkpoint SHA-256 pins (729309bd... for Poker Stage 1 teacher and a9759ab1... for Tank Stage 2 weights) had no wrapper/CLI override in poker/train/run_rnn_4080.sh or tank/v10/finetune.{sbatch,py} for from-scratch reproduction.",
+    "F2.6: tank/v10/probe.sbatch and tank/v10/train.sbatch read SLURM_CPUS_PER_TASK without a fallback under set -u, failing immediately when invoked outside Slurm.",
+    "F2.7: poker/train/train_24h_4080.sbatch still requested 16 CPUs / 26h instead of the 4-CPU / 48-hour farm batch line that Stage 1 job 146369 actually ran.",
+    "F2.9: tank/v10/tests/test_frontend.py referenced removed corpus.COMMIT and corpus.BRANCH attributes when skipping an unfetched historical replay corpus."
+  ],
+  "what": [
+    "Updated README.md, docs/README.md, docs/RULES.md, and docs/TRAINING_SBATCH.md to describe Poker MAIN v12 and Tank MAIN v13, link all current model/report/reproduction entry points, and document checkpoint SHA-256 pin overrides and export commands.",
+    "Removed the two internal loop notes in docs/reproduction/ and added docs/reproduction/README.md plus this JSON verification record, clearly stating which artifacts are committed in git versus gitignored under runs/ and export/.",
+    "Updated stale status banners and history labels in tank/v10/README.md (including 169 test count and Stage 3 file rows), docs/tank/MODEL.md (removing 'open and unmerged', labelling sc45/onIdle and pre-completion v10 notes as history, and adding prior live MAIN v12 0330b221... to Model history), docs/tank/FLY_v10_official_finetune.md, docs/tank/V10_IMPLEMENTATION.md, docs/tank/V10_FINETUNE_REVIEW.md, docs/poker/DESIGN_cash_rnn_distill.md, poker/train/README.md, docs/poker/MODEL.md, docs/tank/REPORT.md, and docs/poker/DESIGN_cash_nn_trainer.md while leaving dated historical logs and trace files untouched.",
+    "Added opt-in --skip-margins to poker/train/export_rnn.py (preserving strict #253 gating by default while allowing writes when admitted-v10, structural byte/heap/6-context/legality checks, and Node parity pass) with unit coverage in poker/train/test_rnn.py.",
+    "Kept original checkpoint SHA-256 pins as defaults and added explicit overrides: TEACHER_SHA256 and extra-arg forwarding in poker/train/run_rnn_4080.sh, and EXPECT / WEIGHTS_SHA256 / --weights-sha256 in tank/v10/finetune.sbatch and tank/v10/finetune.py (recording actual base_weights_sha256 in finetune.json).",
+    "Defaulted CPUS=\"${SLURM_CPUS_PER_TASK:-4}\" in tank/v10/probe.sbatch and tank/v10/train.sbatch, aligned poker/train/train_24h_4080.sbatch (and poker/train/test_components.py) to --cpus-per-task=4 --time=48:00:00, and fixed tank/v10/tests/test_frontend.py to skip via corpus.CONSTRUCTION."
+  ],
+  "changed_files": {
+    "added": [
+      "docs/reproduction/README.md",
+      "docs/reproduction/main_audit_fixes_2026-12-18.json"
+    ],
+    "removed": [
+      "docs/reproduction/CARBON_LOOP6_REWRITE.md",
+      "docs/reproduction/carbon_loop6_changes.json"
+    ],
+    "modified": [
+      "README.md",
+      "docs/README.md",
+      "docs/RULES.md",
+      "docs/TRAINING_SBATCH.md",
+      "docs/poker/DESIGN_cash_nn_trainer.md",
+      "docs/poker/DESIGN_cash_rnn_distill.md",
+      "docs/poker/MODEL.md",
+      "docs/tank/FLY_v10_official_finetune.md",
+      "docs/tank/MODEL.md",
+      "docs/tank/REPORT.md",
+      "docs/tank/V10_FINETUNE_REVIEW.md",
+      "docs/tank/V10_IMPLEMENTATION.md",
+      "poker/train/README.md",
+      "poker/train/export_rnn.py",
+      "poker/train/run_rnn_4080.sh",
+      "poker/train/test_components.py",
+      "poker/train/test_rnn.py",
+      "poker/train/train_24h_4080.sbatch",
+      "poker/train/train_rnn_4080.sbatch",
+      "tank/v10/README.md",
+      "tank/v10/finetune.py",
+      "tank/v10/finetune.sbatch",
+      "tank/v10/probe.sbatch",
+      "tank/v10/tests/test_finetune.py",
+      "tank/v10/tests/test_frontend.py",
+      "tank/v10/tests/test_job.py",
+      "tank/v10/train.sbatch"
+    ]
+  },
+  "verification": {
+    "runscripts_sha256_unchanged": true,
+    "bash_syntax_check": "8/8 passed (bash -n on poker/train/train_{24h,rnn}_4080.sbatch, poker/train/run_{24h,rnn}_4080.sh, tank/v10/{probe,train,finetune}.sbatch, tank/v10/deps.sh)",
+    "tank_sbatch_unbound_cpu_check": "bash tank/v10/train.sbatch and bash tank/v10/probe.sbatch with SLURM_CPUS_PER_TASK unset printed cpus=4 without unbound-variable failure (train.sbatch stopped cleanly at missing stage1_learning gate before deps.sh/training; probe.sbatch stopped cleanly at deps.sh stub before pip installs/GPU bench)",
+    "tank_frontend_test": "18 tests run: 16 passed, 2 skipped, 0 errors (corpus.COMMIT AttributeError resolved)",
+    "poker_cpu_unit_tests": "81/81 passed across poker.sim.test_holdem, poker.train.test_features, poker.train.test_components, poker.train.test_rnn",
+    "tank_sim_cpu_unit_tests": "165 tests run: 159 passed, 6 skipped (unfetched historical corpus branches), 0 failed, 0 errors",
+    "tank_v10_cpu_unit_tests": "169 tests run: 164 passed, 3 skipped, 1 failed + 1 error (only the two test_construct.Guards preflight tests requiring quickjs==1.19.4 in a CPU-only environment without quickjs installed)",
+    "tank_splits_and_signal": "tank.v10.splits --check consistent=true (differs=[]); tank.v10.finetune --signal reproduced 231 matches (185 train / 46 holdout, 109650 rows, 0 rejected)",
+    "hygiene_and_isolation": "0 b21585f2 markers in tank/v10/; 0 local filesystem path or internal staging directory leaks in docs/reproduction/"
+  }
+}

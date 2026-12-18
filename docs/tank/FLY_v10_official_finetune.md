@@ -1,6 +1,8 @@
 # Fly the official-MAIN fine-tune
 
-This job fine-tunes the finished tank-v10.0 league actor on our own official MAIN version-12 traces from 08:00 HKT 30 Nov 2026 through 08:00 HKT 1 Dec 2026. It does not tip, does not post, and does not write `tank/runscript.js`. It does not start the league and it does not overwrite `runs/main1`.
+This job fine-tunes the finished tank-v10.0 league actor on our own official MAIN version-12 traces from 08:00 HKT 30 Nov 2026 through 08:00 HKT 1 Dec 2026. The script itself does not tip, does not post, and does not write `tank/runscript.js`. It does not start the league and it does not overwrite `runs/main1`.
+
+**Current status (official MAIN version 13):** The third (advantage) fly ran on 2 Dec 2026 as Slurm job `146788` on `gpu-4080-402`, stopped on `holdout_plateau` at epoch 3, selected epoch 2 on the 200-dev-seed screen (weights sha256 `582b829e8d58b86c909a178518059e4f24ff5ec42349c38181dfdaf8b4a9215a`), and produced the 487,860-byte `boost`/`argmax` export now shipped in `tank/runscript.js` as live official MAIN **version 13** (sha256 `3f7fbae51da52d6e656fa150958c026903a53893363adfe63b927062debc9f04`; receipt `docs/tank/traces/2026-12-02_v10_finetune_main_tip/`, `docs/tank/MODEL.md`, `docs/tank/REPORT.md`).
 
 The train directory is `docs/tank/traces/2026-12-01_08hkt/`. The 30 Nov one-shot under `docs/tank/traces/2026-11-30_oneshot_official_main/` stays on the branch and is not the default.
 
@@ -8,15 +10,15 @@ There are three flies:
 
 - **First fly (done):** constant 3e-5 for 4 epochs, place-weighted NLL, written to `runs/finetune_official_2026-12-01/`. Output weights sha256 `446804c9981e4ed6be6fe525ae1690c6608b17a78abf7ebf9921b62262a3ff89`. Figures: `docs/tank/traces/2026-12-01_finetune_first/`.
 - **Second (warm) fly (done):** the same place-weighted NLL with a warmup to 1e-4, a cosine, the KL backoff and best-holdout-NLL selection, written to `runs/finetune_official_2026-12-01_warm/`. It stopped on `kl` at epoch 3 after 5 undone steps, with holdout NLL −0.94%. 2.89% of held-out decisions changed. Weights `37e06b858b02b3741fd564e188bfe3a1749b194f280c24e155369d655103c8dd`, export `80bfe2b8…`. Its first 200 validation seeds against the league weights gave delta +0.03 with lb +0.0015, so it placed worse on those seeds. The other validation chunks were still running on gpu2gate1 when this was written, and no 1200-seed result is assumed. Figures: `docs/tank/traces/2026-12-02_finetune_warm/warm_run.json`.
-- **Third fly (not started):** the league's advantage objective on official outcomes. The KL penalty follows a controller. Epochs are chosen by held-out advantage gain and by a 200-seed dev screen against the league weights, and the league weights are kept when nothing beats them. Output goes to `runs/finetune_official_2026-12-01_adv/`.
+- **Third fly (done — job `146788`, shipped as official MAIN version 13):** the league's advantage objective on official outcomes. The KL penalty follows a controller. Epochs are chosen by held-out advantage gain and by a 200-seed dev screen against the league weights, and the league weights are kept when nothing beats them. Output goes to `runs/finetune_official_2026-12-01_adv/`. Job `146788` selected epoch 2 (`582b829e…`) and exported `3f7fbae5…` (`docs/tank/traces/2026-12-02_v10_finetune_main_tip/`).
 
 Why the third fly differs: the warm fly is the reference showing that NLL-only fine-tuning on our own argmax was not meaningful. `docs/tank/V10_FINETUNE_REVIEW.md`, from "The warm fly" onward, has the evidence and the formulas.
 
 `finetune.sbatch` and `config.finetune.json` now default to the third fly. Both refuse an output directory that already holds `weights/latest.bin` or `finetune.json`, so neither earlier fly can be overwritten.
 
-Live official MAIN, verified from `GET /api/v1/me/competitions` and `GET /api/v1/me/competitions/{tank}/versions/12` on 30 Nov 2026:
+Prior live official MAIN at trace-collection time (verified from `GET /api/v1/me/competitions` and `GET /api/v1/me/competitions/{tank}/versions/12` on 30 Nov 2026, before the 2 Dec 2026 version-13 tip):
 
-- version **12**
+- version **12** (superseded on 2 Dec 2026 by version **13**, `3f7fbae5…`)
 - code hash `0330b22161427ef1d45c969bbbcf5ad5f907e024c00edeaac031acf4eea63cbe`
 - source 487860 bytes, loadout boost, mode argmax
 - created `2026-11-30T03:22:33.382754+00:00` (11:22:33 HKT)
@@ -47,7 +49,7 @@ runs/main1/weights/latest.bin
 sha256 a9759ab1ae8184c249c0b667e3ada868e8746ad70192cdc0f096f96493fc2ad4
 ```
 
-`trained_decisions` on that run was 2000107094 at iteration 7340. The bin does not store the count. If the file is missing or the hash differs, the job exits before training.
+`trained_decisions` on that run was 2000107094 at iteration 7340. The bin does not store the count. By default, if the file is missing or the hash differs, the job exits before training (for from-scratch reproduction with newly trained Stage 2 weights, pass `EXPECT=<new_sha256>` or `EXPECT=any` to `finetune.sbatch`, or `--weights-sha256` to `tank.v10.finetune`; see `docs/reproduction/README.md`).
 
 ## Checkout
 
@@ -124,6 +126,7 @@ The same `--merge` pools the warm fly's validation chunks, written by the `501b9
 Other overrides:
 
 - `EVAL=0 sbatch tank/v10/finetune.sbatch` trains and screens, and skips the export.
+- `EXPECT=<sha256|any>` (or `WEIGHTS_SHA256=<sha256|any>`, forwarded via `--weights-sha256` to `tank.v10.finetune`) overrides the default `a9759ab1…` Stage 2 weights SHA-256 pin for from-scratch reproduction.
 - `OUT=<new dir>` writes elsewhere.
 - `CONFIG=<file>` picks another schedule. `finetune.py` still refuses any of these:
   - an `lr` of 3e-4 or more;
@@ -179,7 +182,7 @@ Reading it:
 
 - **Agreement before should be close to 1.** The labels are the league actor's own argmax play, so `holdout_agree_before` should be close to 1 (0.999946 in the warm fly). If it is not, stop and find out why.
 - **A candidate needs a positive held-out gain.** An epoch counts only if `holdout_gain` > 0 and its holdout NLL is not 5% above the start. A lower holdout NLL alone does not count.
-- **`keep_league` is an honest result.** It means no epoch beat the league weights on the held-out matches, or no candidate beat them on the dev seeds. There is then no `latest.bin`, and MAIN version 12 stays.
+- **`keep_league` is an honest result.** It means no epoch beat the league weights on the held-out matches, or no candidate beat them on the dev seeds. There is then no `latest.bin`, and the base league weights stay unchanged.
 - **`candidate` is not a tip.** It sends the chosen epoch to "Confirm a candidate".
 
 Stop reasons in `finetune.json`:
